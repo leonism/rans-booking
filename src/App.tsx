@@ -69,8 +69,9 @@ export default function App() {
     return INITIAL_BOOKINGS;
   });
 
-  // Fetch initial data from server API
+  // Fetch initial data from server API & Google Sheets
   useEffect(() => {
+    // 1. Fetch from local Node API if available
     fetch('/api/config')
       .then(res => res.json())
       .then(data => {
@@ -90,6 +91,56 @@ export default function App() {
         }
       })
       .catch(() => {});
+
+    // 2. Fetch directly from Google Sheets Webhook to sync latest config and bookings across devices
+    const savedConfigStr = localStorage.getItem('rans_system_config');
+    let webhookUrl = '';
+    if (savedConfigStr) {
+      try {
+        const parsed = JSON.parse(savedConfigStr);
+        webhookUrl = parsed.googleSheetWebhookUrl || '';
+      } catch (e) {}
+    }
+
+    if (webhookUrl) {
+      fetch(webhookUrl)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            if (data.config) {
+              setConfig(prev => {
+                const merged = { ...prev, ...data.config };
+                localStorage.setItem('rans_system_config', JSON.stringify(merged));
+                return merged;
+              });
+            }
+            if (data.bookings && Array.isArray(data.bookings) && data.bookings.length > 0) {
+              setBookings(prev => {
+                const map = new Map<string, Booking>();
+                prev.forEach(b => map.set(b.id, b));
+                data.bookings.forEach((b: any) => {
+                  const existing = map.get(b.id);
+                  map.set(b.id, {
+                    ...existing,
+                    ...b,
+                    id: b.id,
+                    visitorName: b.visitorName || existing?.visitorName || 'Pengunjung',
+                    visitDate: b.visitDate,
+                    timeSlotStart: b.timeSlotStart,
+                    timeSlotEnd: b.timeSlotEnd,
+                    visitorCount: Number(b.visitorCount) || 1,
+                    status: b.status || 'pending'
+                  });
+                });
+                const combined = Array.from(map.values());
+                localStorage.setItem('rans_bookings_db', JSON.stringify(combined));
+                return combined;
+              });
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // Save to local storage on changes
@@ -101,9 +152,12 @@ export default function App() {
     localStorage.setItem('rans_bookings_db', JSON.stringify(bookings));
   }, [bookings]);
 
-  // Handler: Update Config
+  // Handler: Update Config (Saves to state, localStorage, server, and Google Sheets)
   const handleUpdateConfig = async (newConfig: SystemConfig) => {
     setConfig(newConfig);
+    localStorage.setItem('rans_system_config', JSON.stringify(newConfig));
+
+    // 1. Save to Node.js backend if available
     try {
       await fetch('/api/config', {
         method: 'PUT',
@@ -111,6 +165,23 @@ export default function App() {
         body: JSON.stringify(newConfig)
       });
     } catch (e) {}
+
+    // 2. Direct client-side push to Google Sheets Webhook (essential for Cloudflare Pages)
+    if (newConfig.googleSheetWebhookUrl) {
+      try {
+        await fetch(newConfig.googleSheetWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'save_config',
+            config: newConfig
+          })
+        });
+      } catch (err) {
+        console.warn('Direct Google Sheet config sync notice:', err);
+      }
+    }
   };
 
   // Handler: Create Booking
