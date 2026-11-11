@@ -157,7 +157,8 @@ app.post('/api/bookings', async (req, res) => {
     try {
       fetch(systemConfig.googleSheetWebhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
         body: JSON.stringify({
           action: 'create_booking',
           booking: newBooking
@@ -199,7 +200,8 @@ app.patch('/api/bookings/:id/status', async (req, res) => {
     try {
       fetch(systemConfig.googleSheetWebhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
         body: JSON.stringify({
           action: 'update_status',
           bookingId: id,
@@ -253,7 +255,8 @@ app.post('/api/sheets/test-webhook', async (req, res) => {
   try {
     const response = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
+      redirect: 'follow',
       body: JSON.stringify({
         action: 'ping_test',
         timestamp: new Date().toISOString(),

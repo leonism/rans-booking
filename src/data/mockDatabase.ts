@@ -15,7 +15,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
   leadTimeHours: 12,
-  googleSheetWebhookUrl: '',
+  googleSheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbzWLujmJTdr-4kkM6XRsmKrOTim4_wrzuzZUU0nX-KErs2SSzwdyeugkCYR58FnWOoD/exec',
   googleSheetId: '',
   emailNotificationAdmin: true,
   emailNotificationVisitor: true,

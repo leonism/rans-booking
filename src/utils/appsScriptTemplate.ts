@@ -29,12 +29,29 @@ var ADMIN_EMAIL = "${adminEmail || 'rans@rumahanaksurga.com'}";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
+var SPREADSHEET_ID = "${sheetId || ''}";
 
-/**
- * Run once from Apps Script editor to initialize the spreadsheet headers
- */
+function getSpreadsheet() {
+  if (SPREADSHEET_ID && SPREADSHEET_ID.trim() !== "") {
+    try {
+      return SpreadsheetApp.openById(SPREADSHEET_ID.trim());
+    } catch (e) {
+      Logger.log("Gagal openById: " + e.toString());
+    }
+  }
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  throw new Error("Spreadsheet tidak ditemukan. Jika script standalone, isi SPREADSHEET_ID.");
+}
+
+function testRun() {
+  Logger.log("Memulai test run Rumah Anak Surga...");
+  initialSetup();
+  Logger.log("Test run BERHASIL!");
+}
+
 function initialSetup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet();
   
   // 1. Setup Bookings Sheet
   var bookingSheet = ss.getSheetByName("Bookings") || ss.insertSheet("Bookings");
@@ -79,7 +96,9 @@ function initialSetup() {
   }
   
   // Setup daily trigger for reminders
-  setupDailyTrigger();
+  try {
+    setupDailyTrigger();
+  } catch(e){}
   Logger.log("Rumah Anak Surga spreadsheet setup completed successfully!");
 }
 
@@ -94,7 +113,7 @@ function doPost(e) {
     var rawData = e.postData.contents;
     var payload = JSON.parse(rawData);
     var action = payload.action;
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getSpreadsheet();
     var bookingSheet = ss.getSheetByName("Bookings") || ss.insertSheet("Bookings");
     
     if (action === "create_booking") {
@@ -191,7 +210,7 @@ function doPost(e) {
  */
 function doGet(e) {
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getSpreadsheet();
     var sheet = ss.getSheetByName("Bookings");
     if (!sheet) {
       return createJsonResponse({ bookings: [] });
@@ -207,8 +226,8 @@ function doGet(e) {
         list.push({
           id: row[0],
           visitDate: formatDateString(row[6]),
-          timeSlotStart: String(row[7]),
-          timeSlotEnd: String(row[8]),
+          timeSlotStart: formatTimeString(row[7]),
+          timeSlotEnd: formatTimeString(row[8]),
           visitorCount: Number(row[9]) || 1,
           status: String(row[12])
         });
@@ -378,7 +397,7 @@ function setupDailyTrigger() {
 }
 
 function runDailyAutomations() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet();
   var sheet = ss.getSheetByName("Bookings");
   if (!sheet) return;
   
@@ -408,6 +427,20 @@ function formatDateString(val) {
     return Utilities.formatDate(val, "Asia/Jakarta", "yyyy-MM-dd");
   }
   return String(val).substring(0, 10);
+}
+
+function formatTimeString(val) {
+  if (!val) return "";
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, "Asia/Jakarta", "HH:mm");
+  }
+  var str = String(val);
+  var match = str.match(/\d{1,2}:\d{2}/);
+  if (match) {
+    var parts = match[0].split(":");
+    return parts[0].padStart(2, "0") + ":" + parts[1];
+  }
+  return str.substring(0, 5);
 }
 
 function escapeHtml(text) {
