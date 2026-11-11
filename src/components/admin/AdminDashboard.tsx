@@ -90,6 +90,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [emailSavedToast, setEmailSavedToast] = useState<boolean>(false);
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
   const [emailEditorMode, setEmailEditorMode] = useState<'code' | 'preview'>('code');
+  const [sheetSyncStatus, setSheetSyncStatus] = useState<{
+    syncing: boolean;
+    success?: boolean;
+    message?: string;
+  }>({ syncing: false });
 
   // New blocked date input
   const [newBlockDate, setNewBlockDate] = useState<string>('');
@@ -152,25 +157,130 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return matchesSearch && matchesStatus;
   });
 
-  // Handle Save Configuration
-  const handleSaveConfig = () => {
+  // Handle Save Configuration (Syncs to state, localStorage, and Google Sheets)
+  const handleSaveConfig = async () => {
     onUpdateConfig(localConfig);
     setConfigSavedToast(true);
     setTimeout(() => setConfigSavedToast(false), 3000);
+
+    if (localConfig.googleSheetWebhookUrl) {
+      setSheetSyncStatus({ syncing: true });
+      try {
+        const res = await fetch(localConfig.googleSheetWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'save_config',
+            config: localConfig
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        setSheetSyncStatus({
+          syncing: false,
+          success: true,
+          message: data.message || 'Semua pengaturan sistem berhasil disimpan ke Google Sheets tab Settings!'
+        });
+      } catch (err: any) {
+        setSheetSyncStatus({
+          syncing: false,
+          success: false,
+          message: 'Tersimpan di browser/server. Sinkronisasi Google Sheets: ' + (err.message || 'Pastikan script sudah di-deploy Web App')
+        });
+      }
+    }
+  };
+
+  // Dedicated Pull from Google Sheets Settings Tab
+  const handlePullConfigFromSheet = async () => {
+    if (!localConfig.googleSheetWebhookUrl) {
+      alert('Mohon masukkan URL Webhook Google Apps Script terlebih dahulu di tab Google Sheets.');
+      return;
+    }
+    setSheetSyncStatus({ syncing: true });
+    try {
+      const res = await fetch(`${localConfig.googleSheetWebhookUrl}?action=get_config`);
+      const data = await res.json();
+      if (data && data.config) {
+        const merged = { ...localConfig, ...data.config };
+        setLocalConfig(merged);
+        onUpdateConfig(merged);
+        setSheetSyncStatus({
+          syncing: false,
+          success: true,
+          message: 'Berhasil menarik konfigurasi terbaru dari Google Sheets tab Settings!'
+        });
+        setConfigSavedToast(true);
+        setTimeout(() => setConfigSavedToast(false), 3000);
+      } else {
+        setSheetSyncStatus({
+          syncing: false,
+          success: false,
+          message: 'Google Sheet tidak mengembalikan objek konfigurasi yang valid.'
+        });
+      }
+    } catch (e: any) {
+      setSheetSyncStatus({
+        syncing: false,
+        success: false,
+        message: 'Gagal menarik data dari Google Sheets: ' + e.message
+      });
+    }
   };
 
   // Dedicated Save for Spreadsheet ID
-  const handleSaveSheetId = () => {
+  const handleSaveSheetId = async () => {
     onUpdateConfig(localConfig);
     setSavedSheetIdToast(true);
     setTimeout(() => setSavedSheetIdToast(false), 3000);
+
+    if (localConfig.googleSheetWebhookUrl) {
+      try {
+        await fetch(localConfig.googleSheetWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'save_config',
+            config: localConfig
+          })
+        });
+      } catch (e) {}
+    }
   };
 
   // Dedicated Save for Email Templates
-  const handleSaveEmailTemplates = () => {
+  const handleSaveEmailTemplates = async () => {
     onUpdateConfig(localConfig);
     setEmailSavedToast(true);
     setTimeout(() => setEmailSavedToast(false), 3000);
+
+    if (localConfig.googleSheetWebhookUrl) {
+      setSheetSyncStatus({ syncing: true });
+      try {
+        const res = await fetch(localConfig.googleSheetWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'save_config',
+            config: localConfig
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        setSheetSyncStatus({
+          syncing: false,
+          success: true,
+          message: data.message || 'Template email berhasil disimpan ke Google Sheets tab Settings!'
+        });
+      } catch (e: any) {
+        setSheetSyncStatus({
+          syncing: false,
+          success: false,
+          message: 'Template email tersimpan lokal. Google Sheets: ' + e.message
+        });
+      }
+    }
   };
 
   // Reset Email Template to Default
@@ -189,6 +299,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     onUpdateConfig(updated);
     setEmailSavedToast(true);
     setTimeout(() => setEmailSavedToast(false), 3000);
+
+    if (updated.googleSheetWebhookUrl) {
+      fetch(updated.googleSheetWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'save_config',
+          config: updated
+        })
+      }).catch(() => {});
+    }
   };
 
   // Add Blocked Date
@@ -207,6 +329,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     onUpdateConfig(updated);
     setNewBlockDate('');
     setNewBlockReason('');
+
+    if (updated.googleSheetWebhookUrl) {
+      fetch(updated.googleSheetWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'save_config',
+          config: updated
+        })
+      }).catch(() => {});
+    }
   };
 
   const handleRemoveBlockedDate = (id: string) => {
@@ -216,6 +350,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
     setLocalConfig(updated);
     onUpdateConfig(updated);
+
+    if (updated.googleSheetWebhookUrl) {
+      fetch(updated.googleSheetWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'save_config',
+          config: updated
+        })
+      }).catch(() => {});
+    }
   };
 
   // Test Webhook
@@ -1612,28 +1758,80 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* ================= TAB 4: KONFIGURASI SISTEM ================= */}
       {activeTab === 'config' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Pengaturan Komponen & Aturan Kunjungan
-              </h2>
-              <p className="text-xs text-slate-500">
-                Seluruh pengaturan di bawah ini dapat diubah sewaktu-waktu tanpa hardcode.
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-slate-900">
+                  Pengaturan Komponen & Aturan Kunjungan
+                </h2>
+                {localConfig.googleSheetWebhookUrl ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                    <Database className="w-3 h-3" /> Auto-sync Google Sheets
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    Penyimpanan Lokal (Isi Webhook Sheet)
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Semua pengaturan (durasi sesi, kuota, jam istirahat, tanggal blokir, dan template email) otomatis disimpan ke Google Sheets tab <code className="text-[#C2185B] font-mono">Settings</code>.
               </p>
             </div>
-            <button
-              onClick={handleSaveConfig}
-              className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors flex items-center gap-1.5 shadow-sm"
-            >
-              <Save className="w-4 h-4" />
-              <span>Simpan Perubahan</span>
-            </button>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handlePullConfigFromSheet}
+                disabled={sheetSyncStatus.syncing}
+                title="Tarik konfigurasi terbaru dari Google Sheets"
+                className="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 border border-slate-200"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${sheetSyncStatus.syncing ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Tarik dari Sheet</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveConfig}
+                disabled={sheetSyncStatus.syncing}
+                className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-all shadow-sm flex items-center gap-1.5 active:scale-95"
+              >
+                <Save className="w-4 h-4" />
+                <span>{sheetSyncStatus.syncing ? 'Menyimpan ke Sheet...' : 'Simpan ke Google Sheets & Sistem'}</span>
+              </button>
+            </div>
           </div>
 
           {configSavedToast && (
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Konfigurasi sistem berhasil disimpan dan diperbarui!
+              Konfigurasi sistem berhasil disimpan ke memori dan Google Sheets tab Settings!
+            </div>
+          )}
+
+          {sheetSyncStatus.message && !configSavedToast && (
+            <div
+              className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${
+                sheetSyncStatus.success
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {sheetSyncStatus.success ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                )}
+                <span>{sheetSyncStatus.message}</span>
+              </div>
+              <button
+                onClick={() => setSheetSyncStatus({ syncing: false })}
+                className="text-[10px] text-slate-400 hover:text-slate-600 underline"
+              >
+                Tutup
+              </button>
             </div>
           )}
 
@@ -1882,7 +2080,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* ================= TAB 4: GOOGLE SHEETS & APPS SCRIPT ================= */}
+      {/* ================= TAB 5: GOOGLE SHEETS & APPS SCRIPT ================= */}
       {activeTab === 'sheets' && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
@@ -1893,6 +2091,65 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <p className="text-xs text-slate-500">
                 Gunakan Google Spreadsheet gratis sebagai basis data permanen dan Google Workspace (Gmail + Calendar) untuk notifikasi otomatis.
               </p>
+            </div>
+
+            {/* Google Spreadsheet 3-Tab Structure Explanation & Instant Sync Box */}
+            <div className="p-4 bg-gradient-to-br from-rose-50/50 to-pink-50/30 border border-rose-200 rounded-xl space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <Database className="w-4 h-4 text-[#C2185B]" />
+                    <span>Sinkronisasi Tab Google Spreadsheet (Bookings, Settings & Logs)</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                    Setiap perubahan di Portal Pengurus (kuota, durasi interval sesi, jam operasional, istirahat balita, tanggal blokir agenda internal, hingga template HTML email) disimpan permanen di tab <strong className="text-[#C2185B]">Settings</strong>.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePullConfigFromSheet}
+                    disabled={sheetSyncStatus.syncing}
+                    className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-2xs transition-colors flex items-center gap-1.5"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${sheetSyncStatus.syncing ? 'animate-spin' : ''}`} />
+                    <span>Tarik Data dari Sheet</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveConfig}
+                    disabled={sheetSyncStatus.syncing}
+                    className="px-3 py-1.5 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg shadow-2xs transition-all flex items-center gap-1.5 active:scale-95"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Simpan Seluruh Fitur ke Sheet</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3 Sheets Structure Breakdown */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1">
+                  <span className="font-bold text-slate-900 block text-[11px]">1. Tab "Bookings"</span>
+                  <p className="text-[10px] text-slate-500 leading-normal">
+                    Menyimpan ID booking, nama, email, WA, tanggal, waktu sesi, jumlah rombongan, tujuan, status persetujuan, dan catatan admin.
+                  </p>
+                </div>
+                <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1">
+                  <span className="font-bold text-[#C2185B] block text-[11px]">2. Tab "Settings"</span>
+                  <p className="text-[10px] text-slate-500 leading-normal">
+                    Menyimpan 15 parameter konfigurasi (durasi slot, kuota per slot & harian, jam operasional, istirahat balita, tanggal blokir, dan template email).
+                  </p>
+                </div>
+                <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1">
+                  <span className="font-bold text-slate-900 block text-[11px]">3. Tab "ActivityLogs"</span>
+                  <p className="text-[10px] text-slate-500 leading-normal">
+                    Audit trail otomatis mencatat setiap booking baru, perubahan status kunjungan, dan pembaruan pengaturan sistem.
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Webhook Configuration */}

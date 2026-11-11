@@ -57,15 +57,98 @@ app.get('/api/config', (_req, res) => {
   res.json({ success: true, config: systemConfig });
 });
 
-// 2. Update system configuration (Admin only)
-app.put('/api/config', (req, res) => {
+// 2. Update system configuration (Admin only) & sync to Google Sheets
+app.put('/api/config', async (req, res) => {
   const newConfig = req.body;
   if (!newConfig) {
     return res.status(400).json({ success: false, error: 'Config payload required' });
   }
   systemConfig = { ...systemConfig, ...newConfig };
-  addLog('CONFIG_UPDATE', 'Admin', `Updated slot interval to ${systemConfig.slotIntervalMinutes}m, mode: ${systemConfig.approvalMode}`);
-  res.json({ success: true, config: systemConfig });
+  addLog('CONFIG_UPDATE', 'Admin', `Updated system configuration, slot: ${systemConfig.slotIntervalMinutes}m, mode: ${systemConfig.approvalMode}`);
+
+  let sheetSyncStatus = { attempted: false, success: false, message: '' };
+
+  // Sync to Google Sheet Webhook if URL exists
+  if (systemConfig.googleSheetWebhookUrl) {
+    sheetSyncStatus.attempted = true;
+    try {
+      const sheetRes = await fetch(systemConfig.googleSheetWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'save_config',
+          config: systemConfig
+        })
+      });
+      const sheetData: any = await sheetRes.json().catch(() => ({}));
+      sheetSyncStatus.success = true;
+      sheetSyncStatus.message = sheetData.message || 'Tersimpan ke Google Sheets tab Settings';
+      addLog('SHEET_CONFIG_SYNC', 'System', 'Configuration synchronized to Google Sheets tab Settings');
+    } catch (err: any) {
+      sheetSyncStatus.success = false;
+      sheetSyncStatus.message = 'Gagal sync ke Google Sheets: ' + err.message;
+      console.error('Config sheet sync error:', err);
+    }
+  }
+
+  res.json({
+    success: true,
+    config: systemConfig,
+    sheetSync: sheetSyncStatus
+  });
+});
+
+// 2b. Explicit sync configuration to/from Google Sheets
+app.post('/api/config/sync-sheet', async (req, res) => {
+  const { direction } = req.body; // 'push' or 'pull'
+  const webhookUrl = req.body.webhookUrl || systemConfig.googleSheetWebhookUrl;
+
+  if (!webhookUrl) {
+    return res.status(400).json({
+      success: false,
+      error: 'URL Webhook Google Apps Script belum dikonfigurasi.'
+    });
+  }
+
+  try {
+    if (direction === 'pull') {
+      const response = await fetch(`${webhookUrl}?action=get_config`, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      const data: any = await response.json();
+      if (data && data.config) {
+        systemConfig = { ...systemConfig, ...data.config };
+        addLog('SHEET_CONFIG_PULL', 'Admin', 'Configuration pulled from Google Sheets tab Settings');
+        return res.json({ success: true, config: systemConfig, message: 'Berhasil menarik konfigurasi dari Google Sheets!' });
+      }
+      return res.status(500).json({ success: false, error: 'Google Sheet tidak mengembalikan data config' });
+    } else {
+      // Push config to Google Sheet
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'save_config',
+          config: systemConfig
+        })
+      });
+      const data: any = await response.json().catch(() => ({}));
+      addLog('SHEET_CONFIG_PUSH', 'Admin', 'Configuration pushed to Google Sheets tab Settings');
+      return res.json({
+        success: true,
+        message: data.message || 'Seluruh konfigurasi berhasil disimpan ke Google Sheets tab Settings!',
+        response: data
+      });
+    }
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: 'Gagal sinkronisasi Google Sheets: ' + err.message
+    });
+  }
 });
 
 // 3. Get bookings with optional status or date filters
