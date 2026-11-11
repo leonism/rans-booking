@@ -289,10 +289,79 @@ function sendVisitorBookingNotification(b) {
   }
 }
 
+function getSampleBooking() {
+  return {
+    id: "RANS-SAMPLE-001",
+    visitorName: "Pengunjung Uji Coba",
+    email: ADMIN_EMAIL,
+    whatsapp: ORG_PHONE,
+    organization: "Komunitas Peduli Anak",
+    visitDate: formatDateString(new Date()),
+    timeSlotStart: "10:00",
+    timeSlotEnd: "11:00",
+    visitorCount: 2,
+    purpose: "silaturahmi",
+    donationNotes: "Uji coba notifikasi dari editor Apps Script",
+    status: "pending",
+    confirmationCode: "KNF-12345"
+  };
+}
+
+/**
+ * Helper to dispatch visitor confirmation email
+ */
+function sendVisitorBookingNotification(b) {
+  if (!b) b = getSampleBooking();
+  if (!b.email || b.email.indexOf("@") === -1) return;
+  
+  var subject = "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id;
+  var statusLabel = b.status === "approved" ? "TERKONFIRMASI (RESMI)" : "MENUNGGU PERSETUJUAN ADMIN";
+  
+  var htmlBody = 
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
+      '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
+        '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
+        '<p style="color: #666; font-size: 13px; margin: 4px 0 0 0;">Yayasan & Panti Asuhan Bayi & Balita Terlantar</p>' +
+      '</div>' +
+      '<div style="padding: 20px 0;">' +
+        '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+        '<p>Terima kasih atas kepedulian dan niat baik Anda untuk berkunjung ke Rumah Anak Surga.</p>' +
+        '<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 14px; margin: 16px 0; border-radius: 4px;">' +
+          '<p style="margin: 0 0 6px 0;"><strong>Kode Booking:</strong> ' + b.id + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tanggal:</strong> ' + b.visitDate + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Waktu:</strong> ' + b.timeSlotStart + ' - ' + b.timeSlotEnd + ' WIB</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Jumlah Pengunjung:</strong> ' + b.visitorCount + ' orang</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tujuan:</strong> ' + b.purpose + '</p>' +
+          '<p style="margin: 0;"><strong>Status:</strong> <span style="color: #D81B60; font-weight: bold;">' + statusLabel + '</span></p>' +
+        '</div>' +
+        '<p style="font-size: 13px; color: #555;">' +
+          '<strong>Etika Kunjungan:</strong><br>' +
+          '• Mohon hadir 10 menit sebelum waktu kunjungan.<br>' +
+          '• Mengingat anak-anak adalah bayi & balita, pengunjung wajib cuci tangan/sanitasi dan dalam kondisi sehat.<br>' +
+          '• Pengambilan foto/video anak demi privasi & etika wajib atas izin pengasuh bertugas.' +
+        '</p>' +
+        '<p style="font-size: 13px; color: #666; margin-top: 20px;">' +
+          'Alamat: ' + ORG_ADDRESS + '<br>' +
+          'WhatsApp Kunjungan: ' + ORG_PHONE +
+        '</p>' +
+      '</div>' +
+    '</div>';
+    
+  try {
+    GmailApp.sendEmail(b.email, subject, "Terima kasih atas reservasi kunjungan Anda ke Rumah Anak Surga.", {
+      htmlBody: htmlBody,
+      name: "Rumah Anak Surga Semarang"
+    });
+  } catch(e) {
+    Logger.log("Failed to send visitor email: " + e.toString());
+  }
+}
+
 /**
  * Send alert to Admin email
  */
 function sendAdminBookingNotification(b) {
+  if (!b) b = getSampleBooking();
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + b.visitorName + " (" + b.visitDate + ")";
   var body = 
     "Ada reservasi kunjungan baru ke Rumah Anak Surga:\n\n" +
@@ -321,6 +390,7 @@ function sendAdminBookingNotification(b) {
  * Send approval email to visitor
  */
 function sendApprovalEmail(b) {
+  if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI! - " + b.id;
   var htmlBody = 
@@ -340,6 +410,10 @@ function sendApprovalEmail(b) {
  * Send decline email with reason
  */
 function sendDeclineEmail(b, reason) {
+  if (!b) {
+    b = getSampleBooking();
+    reason = reason || "Kapasitas ruangan penuh (uji coba)";
+  }
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + b.id;
   var htmlBody = 
@@ -358,6 +432,7 @@ function sendDeclineEmail(b, reason) {
  * Google Calendar Event Creation
  */
 function createCalendarEvent(b) {
+  if (!b) b = getSampleBooking();
   try {
     var calendar = CalendarApp.getDefaultCalendar();
     var startDateTime = new Date(b.visitDate + "T" + b.timeSlotStart + ":00");

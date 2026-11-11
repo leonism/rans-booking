@@ -295,9 +295,31 @@ function doGet(e) {
 }
 
 /**
+ * Data sampel untuk pengujian langsung dari editor Apps Script
+ */
+function getSampleBooking() {
+  return {
+    id: "RANS-SAMPLE-001",
+    visitorName: "Pengunjung Uji Coba",
+    email: ADMIN_EMAIL,
+    whatsapp: ORG_PHONE,
+    organization: "Komunitas Peduli Anak",
+    visitDate: formatDateString(new Date()),
+    timeSlotStart: "10:00",
+    timeSlotEnd: "11:00",
+    visitorCount: 2,
+    purpose: "silaturahmi",
+    donationNotes: "Uji coba pengiriman email & kalender dari editor Apps Script",
+    status: "pending",
+    confirmationCode: "KNF-12345"
+  };
+}
+
+/**
  * Email Konfirmasi ke Pengunjung
  */
 function sendVisitorBookingNotification(b) {
+  if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
   
   var subject = "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id;
@@ -343,6 +365,7 @@ function sendVisitorBookingNotification(b) {
  * Notifikasi Email ke Pengurus
  */
 function sendAdminBookingNotification(b) {
+  if (!b) b = getSampleBooking();
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + b.visitorName + " (" + b.visitDate + ")";
   var body = 
     "Ada reservasi kunjungan baru ke Rumah Anak Surga:\n\n" +
@@ -364,6 +387,7 @@ function sendAdminBookingNotification(b) {
 }
 
 function sendApprovalEmail(b) {
+  if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI! - " + b.id;
   var htmlBody = 
@@ -378,6 +402,10 @@ function sendApprovalEmail(b) {
 }
 
 function sendDeclineEmail(b, reason) {
+  if (!b) {
+    b = getSampleBooking();
+    reason = reason || "Kapasitas ruangan penuh (uji coba)";
+  }
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + b.id;
   var htmlBody = 
@@ -391,6 +419,7 @@ function sendDeclineEmail(b, reason) {
 }
 
 function createCalendarEvent(b) {
+  if (!b) b = getSampleBooking();
   var calendar = CalendarApp.getDefaultCalendar();
   var startDateTime = new Date(b.visitDate + "T" + b.timeSlotStart + ":00");
   var endDateTime = new Date(b.visitDate + "T" + b.timeSlotEnd + ":00");
