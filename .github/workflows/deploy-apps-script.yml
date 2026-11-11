@@ -1,0 +1,42 @@
+name: Deploy Google Apps Script to Production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'google-apps-script/**'
+      - '.github/workflows/deploy-apps-script.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Google Clasp
+        run: npm install -g @google/clasp
+
+      - name: Configure Clasp Credentials
+        run: |
+          echo "${{ secrets.CLASPRC_JSON_SECRET }}" > ~/.clasprc.json
+          cat << EOF > .clasp.json
+          {
+            "scriptId": "${{ secrets.SCRIPT_ID }}",
+            "rootDir": "./google-apps-script"
+          }
+          EOF
+
+      - name: Push Code to Apps Script
+        run: clasp push --force
+
+      - name: Deploy Web App to Production
+        run: |
+          clasp deploy --description "Deploy from GitHub Actions commit ${GITHUB_SHA::7}"
