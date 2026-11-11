@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Check,
-  ChevronRight,
-  ChevronLeft,
-  Calendar as CalendarIcon,
-  Clock,
-  User,
-  Mail,
-  Phone,
-  Building,
-  Users,
-  Gift,
-  Sparkles,
-  CheckCircle2,
+import { 
+  Check, 
+  ChevronRight, 
+  ChevronLeft, 
+  Calendar as CalendarIcon, 
+  Clock, 
+  User, 
+  Mail, 
+  Phone, 
+  Building, 
+  Users, 
+  Gift, 
+  Sparkles, 
+  CheckCircle2, 
   AlertCircle,
   ExternalLink,
   CalendarPlus,
@@ -52,20 +52,20 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [email, setEmail] = useState<string>('');
   const [whatsapp, setWhatsapp] = useState<string>('');
   const [organization, setOrganization] = useState<string>('');
-
+  
   const [purpose, setPurpose] = useState<BookingPurpose>('silaturahmi');
   const [visitorCount, setVisitorCount] = useState<number>(2);
   const [donationNotes, setDonationNotes] = useState<string>('');
-
+  
   // Tomorrow's date as default
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const defaultDateStr = tomorrow.toISOString().split('T')[0];
-
+  
   const [selectedDate, setSelectedDate] = useState<string>(defaultDateStr);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
   const [consentChecked, setConsentChecked] = useState<boolean>(false);
-
+  
   // Validation errors
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -553,7 +553,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Data Diri & Kontak Pengunjung</h2>
               <p className="text-xs text-slate-500">
-                Informasi ini digunakan untuk mengirimkan email tiket konfirmasi dan koordinasi pengurus.
+                Informasi ini digunakan untuk mengirimkan tiket konfirmasi dan koordinasi pengurus.
               </p>
             </div>
 
@@ -889,7 +889,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               <label className="block text-xs font-semibold text-slate-800 mb-2">
                 Pilih Jam Kunjungan Tersedia (Interval {config.slotIntervalMinutes} Menit) <span className="text-[#D81B60]">*</span>
               </label>
-
+              
               {availableSlots.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
                   Tidak ada slot kunjungan yang dibuka pada tanggal ini.

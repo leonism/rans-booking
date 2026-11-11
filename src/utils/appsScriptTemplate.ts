@@ -1,8 +1,7 @@
 /**
  * Generates ready-to-deploy Google Apps Script Code.gs
  * with custom webhook endpoints, GmailApp email dispatches,
- * Google Calendar integration, and full Google Sheets database mapping
- * for Bookings, Settings (SystemConfig), and ActivityLogs.
+ * Google Calendar integration, and Google Sheets database mapping.
  */
 export function generateAppsScriptCode(sheetId: string = '', adminEmail: string = 'rans@rumahanaksurga.com'): string {
   return `/**
@@ -12,14 +11,18 @@ export function generateAppsScriptCode(sheetId: string = '', adminEmail: string 
  * 
  * Instructions:
  * 1. Open Google Sheets (create a new sheet or use an existing one).
- * 2. In Google Sheets menu, click: Extensions -> Apps Script.
- * 3. Replace all code in 'Code.gs' with this entire code and save (Ctrl+S).
- * 4. Run the function 'initialSetup()' once to initialize sheets, headers, & default settings.
- * 5. Click 'Deploy' -> 'New deployment' -> Select type: 'Web app'.
- *    - Description: Rumah Anak Surga Booking & Config API
+ * 2. Create 3 tabs (sheet names):
+ *    - "Bookings"
+ *    - "Settings"
+ *    - "ActivityLogs"
+ * 3. In Google Sheets menu, click: Extensions -> Apps Script.
+ * 4. Paste this entire code into 'Code.gs' and save (Ctrl+S).
+ * 5. Run the function 'initialSetup()' once to initialize headers & permissions.
+ * 6. Click 'Deploy' -> 'New deployment' -> Select type: 'Web app'.
+ *    - Description: Rumah Anak Surga Booking API
  *    - Execute as: Me (your Google account)
  *    - Who has access: Anyone
- * 6. Copy the Web App URL and paste it into the Admin Settings of this app!
+ * 7. Copy the Web App URL and paste it into the Admin Settings of this app!
  */
 
 var ADMIN_EMAIL = "${adminEmail || 'rans@rumahanaksurga.com'}";
@@ -27,52 +30,6 @@ var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
 var SPREADSHEET_ID = "${sheetId || ''}";
-
-var DEFAULT_CONFIG = {
-  slotIntervalMinutes: 60,
-  operatingHoursStart: "09:00",
-  operatingHoursEnd: "16:30",
-  breakStartTime: "11:30",
-  breakEndTime: "13:00",
-  operatingDays: [0, 2, 3, 4, 5, 6],
-  approvalMode: "manual",
-  maxVisitorsPerSlot: 10,
-  maxVisitorsPerDay: 25,
-  leadTimeHours: 12,
-  organizationName: ORG_NAME,
-  location: ORG_ADDRESS,
-  contactPhone: ORG_PHONE,
-  contactEmail: ADMIN_EMAIL,
-  googleSheetId: SPREADSHEET_ID,
-  emailNotificationAdmin: true,
-  emailNotificationVisitor: true,
-  reminderLeadHours: 24,
-  thankYouDelayHours: 4,
-  blockedDates: [
-    {
-      id: "block-1",
-      date: "2026-11-20",
-      reason: "Pemeriksaan Kesehatan Rutin Balita oleh Tim Medis Puskesmas Genuk"
-    }
-  ],
-  emailTemplates: {
-    pendingRegistration: {
-      subject: "[Rumah Anak Surga] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)",
-      description: "Notifikasi awal saat pengunjung mengisi formulir reservasi kunjungan.",
-      body: "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;'><div style='text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;'><h2 style='color: #C2185B; margin: 0;'>Rumah Anak Surga Semarang</h2><p style='color: #666; font-size: 13px; margin: 4px 0 0 0;'>Yayasan & Panti Asuhan Bayi & Balita Terlantar</p></div><div style='padding: 20px 0;'><p>Halo <strong>{{visitorName}}</strong>,</p><p>Terima kasih atas niat mulia dan kepedulian Anda untuk berkunjung ke Yayasan Rumah Anak Surga Semarang.</p><div style='background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 14px; margin: 16px 0; border-radius: 6px;'><p style='margin: 0 0 6px 0;'><strong>Kode Booking:</strong> {{bookingId}}</p><p style='margin: 0 0 6px 0;'><strong>Tanggal Kunjungan:</strong> {{visitDate}}</p><p style='margin: 0 0 6px 0;'><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</p><p style='margin: 0 0 6px 0;'><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</p><p style='margin: 0 0 6px 0;'><strong>Tujuan:</strong> {{purpose}}</p><p style='margin: 0;'><strong>Status:</strong> <span style='color: #D81B60; font-weight: bold;'>MENUNGGU KONFIRMASI PENGURUS</span></p></div><p style='font-size: 13px; color: #555;'>Tim pengurus sedang memverifikasi jadwal dan ketersediaan ruangan agar tidak berbenturan dengan waktu istirahat balita dan bayi di panti. Kami akan segera mengirimkan konfirmasi resmi setelah jadwal disetujui.</p><p style='font-size: 13px; color: #666; margin-top: 20px;'>Alamat Panti: {{orgAddress}}<br>WhatsApp Kunjungan: {{orgPhone}}</p></div></div>"
-    },
-    approvalNotification: {
-      subject: "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - {{bookingId}}",
-      description: "Konfirmasi resmi saat admin menyetujui jadwal permohonan kunjungan.",
-      body: "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;'><div style='text-align: center; padding-bottom: 16px; border-bottom: 2px solid #2E7D32;'><h2 style='color: #2E7D32; margin: 0;'>Kunjungan Anda Telah Disetujui!</h2><p style='color: #666; font-size: 13px; margin: 4px 0 0 0;'>Yayasan Rumah Anak Surga Semarang</p></div><div style='padding: 20px 0;'><p>Halo <strong>{{visitorName}}</strong>,</p><p>Kabar gembira! Permohonan jadwal kunjungan Anda ke Rumah Anak Surga Semarang telah <strong>RESMI DISETUJUI</strong>.</p><div style='background-color: #F1F8E9; border-left: 4px solid #4CAF50; padding: 14px; margin: 16px 0; border-radius: 6px;'><p style='margin: 0 0 6px 0;'><strong>Kode Booking:</strong> {{bookingId}}</p><p style='margin: 0 0 6px 0;'><strong>Tanggal Kunjungan:</strong> {{visitDate}}</p><p style='margin: 0 0 6px 0;'><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</p><p style='margin: 0 0 6px 0;'><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</p><p style='margin: 0;'><strong>Lokasi:</strong> {{orgAddress}}</p></div><p style='font-size: 13px; color: #555;'><strong>Panduan & Etika Kunjungan:</strong><br>• Mohon hadir 10 menit lebih awal sebelum sesi dimulai.<br>• Seluruh pengunjung wajib mencuci tangan/hand sanitizer dan dalam kondisi sehat.<br>• Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.</p><p style='font-size: 13px; color: #666; margin-top: 20px;'>Sampai jumpa di Rumah Anak Surga!</p></div></div>"
-    },
-    thankYouNote: {
-      subject: "[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - {{bookingId}}",
-      description: "Dikirim setelah kunjungan selesai dilaksanakan sebagai apresiasi dan doa.",
-      body: "<div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;'><div style='text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;'><h2 style='color: #C2185B; margin: 0;'>Rumah Anak Surga Semarang</h2><p style='color: #666; font-size: 13px; margin: 4px 0 0 0;'>Yayasan & Panti Asuhan Bayi & Balita Terlantar</p></div><div style='padding: 20px 0;'><h3 style='color: #2E7D32; margin-top: 0;'>Terima Kasih Atas Kunjungan & Silaturahmi Anda</h3><p>Halo <strong>{{visitorName}}</strong>,</p><p>Alhamdulillah, kami segenap pengasuh, pengurus, serta adik-adik bayi & balita di Rumah Anak Surga Semarang mengucapkan terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda pada tanggal <strong>{{visitDate}}</strong>.</p><p>Kehadiran, pelukan hangat, serta kepedulian yang Anda hadirkan membawa kebahagiaan dan keceriaan tak terhingga bagi anak-anak kami.</p><p>Semoga Allah SWT membalas segala ketulusan hati, waktu, serta donasi yang telah Anda berikan dengan limpahan kesehatan, keselamatan, dan keberkahan rizki untuk Anda sekeluarga.</p><div style='background-color: #F8F9FA; border-left: 4px solid #4CAF50; padding: 12px; margin: 16px 0; border-radius: 4px; font-size: 13px;'><strong>Kode Reservasi:</strong> {{bookingId}}<br><strong>Kontak Silaturahmi Lanjutan (WA):</strong> {{orgPhone}}</div><p style='font-size: 13px; color: #666;'>Pintu silaturahmi Rumah Anak Surga selalu terbuka menyambut kehadiran Anda kembali.</p></div></div>"
-    }
-  }
-};
 
 function getSpreadsheet() {
   if (SPREADSHEET_ID && SPREADSHEET_ID.trim() !== "") {
@@ -122,13 +79,12 @@ function initialSetup() {
     bookingSheet.setFrozenRows(1);
   }
   
-  // 2. Setup Settings Sheet (Full SystemConfig mapping)
+  // 2. Setup Settings Sheet
   var settingsSheet = ss.getSheetByName("Settings") || ss.insertSheet("Settings");
   if (settingsSheet.getLastRow() === 0) {
     settingsSheet.appendRow(["Key", "Value", "Description", "Last Updated"]);
     settingsSheet.getRange(1, 1, 1, 4).setFontWeight("bold").setBackground("#FCE4EC");
     settingsSheet.setFrozenRows(1);
-    saveConfigToSheet(settingsSheet, DEFAULT_CONFIG);
   }
 
   // 3. Setup Logs Sheet
@@ -147,124 +103,6 @@ function initialSetup() {
 }
 
 /**
- * Persists all configuration key-values into the 'Settings' sheet
- */
-function saveConfigToSheet(settingsSheet, cfg) {
-  if (!settingsSheet) return;
-  if (!cfg) cfg = {};
-
-  var descriptions = {
-    slotIntervalMinutes: "Durasi interval setiap sesi kunjungan (menit: 30, 45, 60, 90)",
-    operatingHoursStart: "Jam buka operasional kunjungan publik (HH:mm)",
-    operatingHoursEnd: "Jam selesai operasional kunjungan publik (HH:mm)",
-    breakStartTime: "Mulai waktu istirahat & makan balita (HH:mm)",
-    breakEndTime: "Selesai waktu istirahat balita (HH:mm)",
-    operatingDays: "Hari operasional buka (JSON Array: 0=Min, 1=Sen, ...)",
-    approvalMode: "Alur persetujuan: manual atau auto_confirm",
-    maxVisitorsPerSlot: "Kapasitas maksimum pengunjung per slot waktu",
-    maxVisitorsPerDay: "Kapasitas maksimum total pengunjung per hari",
-    leadTimeHours: "Batas minimum pemesanan sebelum jam kunjungan (jam)",
-    organizationName: "Nama yayasan / panti asuhan",
-    location: "Alamat lengkap panti asuhan",
-    contactPhone: "Nomor WhatsApp resmi pengurus",
-    contactEmail: "Email kontak pengurus",
-    googleSheetWebhookUrl: "URL Webhook Google Apps Script",
-    googleSheetId: "Google Spreadsheet ID",
-    emailNotificationAdmin: "Kirim email notifikasi ke admin (true/false)",
-    emailNotificationVisitor: "Kirim email notifikasi ke pengunjung (true/false)",
-    reminderLeadHours: "Jam pengingat sebelum jadwal kunjungan",
-    thankYouDelayHours: "Jam jeda kirim ucapan terima kasih",
-    blockedDates: "Daftar tanggal ditutup / libur agenda internal (JSON)",
-    emailTemplates: "Template email notifikasi otomatis (JSON: pending, approval, thank you)"
-  };
-
-  // Ensure header row exists
-  if (settingsSheet.getLastRow() === 0) {
-    settingsSheet.appendRow(["Key", "Value", "Description", "Last Updated"]);
-    settingsSheet.getRange(1, 1, 1, 4).setFontWeight("bold").setBackground("#FCE4EC");
-    settingsSheet.setFrozenRows(1);
-  }
-
-  var data = settingsSheet.getDataRange().getValues();
-  var keyRowMap = {};
-  for (var i = 1; i < data.length; i++) {
-    var k = String(data[i][0]).trim();
-    if (k) {
-      keyRowMap[k] = i + 1;
-    }
-  }
-
-  var nowStr = new Date().toISOString();
-
-  for (var key in cfg) {
-    var rawVal = cfg[key];
-    var valStr = "";
-    if (typeof rawVal === "object" && rawVal !== null) {
-      valStr = JSON.stringify(rawVal);
-    } else {
-      valStr = String(rawVal === undefined || rawVal === null ? "" : rawVal);
-    }
-
-    var desc = descriptions[key] || "Pengaturan sistem Rumah Anak Surga";
-
-    if (keyRowMap[key]) {
-      var rowNum = keyRowMap[key];
-      settingsSheet.getRange(rowNum, 2).setValue(valStr);
-      settingsSheet.getRange(rowNum, 3).setValue(desc);
-      settingsSheet.getRange(rowNum, 4).setValue(nowStr);
-    } else {
-      settingsSheet.appendRow([key, valStr, desc, nowStr]);
-      keyRowMap[key] = settingsSheet.getLastRow();
-    }
-  }
-}
-
-/**
- * Loads all configuration from the 'Settings' sheet, falling back to DEFAULT_CONFIG
- */
-function loadConfigFromSheet(ss) {
-  var config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-  if (!ss) return config;
-
-  var sheet = ss.getSheetByName("Settings");
-  if (!sheet || sheet.getLastRow() <= 1) return config;
-
-  var data = sheet.getDataRange().getValues();
-  for (var i = 1; i < data.length; i++) {
-    var key = String(data[i][0]).trim();
-    var val = data[i][1];
-    if (!key) continue;
-
-    try {
-      if (key === "blockedDates" || key === "operatingDays" || key === "emailTemplates") {
-        if (typeof val === "string" && val.trim() !== "") {
-          config[key] = JSON.parse(val);
-        } else if (typeof val === "object") {
-          config[key] = val;
-        }
-      } else if (
-        key === "slotIntervalMinutes" ||
-        key === "maxVisitorsPerSlot" ||
-        key === "maxVisitorsPerDay" ||
-        key === "leadTimeHours" ||
-        key === "reminderLeadHours" ||
-        key === "thankYouDelayHours"
-      ) {
-        config[key] = Number(val) || config[key];
-      } else if (key === "emailNotificationAdmin" || key === "emailNotificationVisitor") {
-        config[key] = val === true || String(val).toLowerCase() === "true";
-      } else {
-        config[key] = String(val);
-      }
-    } catch (e) {
-      Logger.log("Error parsing setting " + key + ": " + e.toString());
-    }
-  }
-
-  return config;
-}
-
-/**
  * Handle incoming POST requests from the React Applet
  */
 function doPost(e) {
@@ -277,43 +115,7 @@ function doPost(e) {
     var action = payload.action;
     var ss = getSpreadsheet();
     var bookingSheet = ss.getSheetByName("Bookings") || ss.insertSheet("Bookings");
-
-    // 1. SAVE SYSTEM CONFIGURATION TO GOOGLE SHEETS
-    if (action === "save_config" || action === "save_settings") {
-      var cfg = payload.config || payload.settings || {};
-      var settingsSheet = ss.getSheetByName("Settings") || ss.insertSheet("Settings");
-      saveConfigToSheet(settingsSheet, cfg);
-      var updated = loadConfigFromSheet(ss);
-
-      try {
-        var logsSheet = ss.getSheetByName("ActivityLogs") || ss.insertSheet("ActivityLogs");
-        logsSheet.appendRow([
-          "LOG-" + Date.now(),
-          new Date().toISOString(),
-          "CONFIG_UPDATE",
-          "-",
-          payload.actor || "Admin",
-          "Konfigurasi sistem diperbarui dan disimpan ke Google Sheets tab 'Settings'"
-        ]);
-      } catch(e){}
-
-      return createJsonResponse({
-        success: true,
-        message: "Seluruh konfigurasi sistem berhasil disimpan ke Google Sheets tab 'Settings'!",
-        config: updated
-      });
-    }
-
-    // 2. GET SYSTEM CONFIGURATION FROM GOOGLE SHEETS
-    if (action === "get_config") {
-      var currentConfig = loadConfigFromSheet(ss);
-      return createJsonResponse({
-        success: true,
-        config: currentConfig
-      });
-    }
-
-    // 3. CREATE BOOKING
+    
     if (action === "create_booking") {
       var b = payload.booking;
       
@@ -338,7 +140,7 @@ function doPost(e) {
         false
       ]);
       
-      // Send notification emails via GmailApp using custom templates from Settings
+      // Send notification emails via GmailApp
       sendVisitorBookingNotification(b);
       sendAdminBookingNotification(b);
       
@@ -350,7 +152,6 @@ function doPost(e) {
       return createJsonResponse({ success: true, message: "Booking saved to Google Sheets", id: b.id });
     }
     
-    // 4. UPDATE BOOKING STATUS
     if (action === "update_status") {
       var targetId = payload.bookingId;
       var newStatus = payload.status;
@@ -372,15 +173,12 @@ function doPost(e) {
             visitorName: data[i][2],
             email: data[i][3],
             whatsapp: data[i][4],
-            organization: data[i][5],
-            visitDate: formatDateString(data[i][6]),
-            timeSlotStart: formatTimeString(data[i][7]),
-            timeSlotEnd: formatTimeString(data[i][8]),
+            visitDate: data[i][6],
+            timeSlotStart: data[i][7],
+            timeSlotEnd: data[i][8],
             visitorCount: data[i][9],
             purpose: data[i][10],
-            donationNotes: data[i][11],
             status: newStatus,
-            adminNotes: adminNotes,
             confirmationCode: data[i][14]
           };
           break;
@@ -400,12 +198,8 @@ function doPost(e) {
       }
       return createJsonResponse({ success: false, error: "Booking ID not found" }, 404);
     }
-
-    if (action === "ping_test") {
-      return createJsonResponse({ success: true, message: "Google Apps Script webhook is active and connected!" });
-    }
     
-    return createJsonResponse({ success: false, error: "Unknown action: " + action }, 400);
+    return createJsonResponse({ success: false, error: "Unknown action" }, 400);
   } catch (err) {
     return createJsonResponse({ success: false, error: err.toString() }, 500);
   } finally {
@@ -414,99 +208,87 @@ function doPost(e) {
 }
 
 /**
- * Handle GET requests: Return slot bookings and system configuration
+ * Handle GET requests: Return slot availability summary
  */
 function doGet(e) {
   try {
     var ss = getSpreadsheet();
-    var paramAction = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
-    var paramType = (e && e.parameter && e.parameter.type) ? e.parameter.type : "";
-
-    // Explicit config request
-    if (paramAction === "get_config" || paramType === "config") {
-      var currentConfig = loadConfigFromSheet(ss);
-      return createJsonResponse({ success: true, config: currentConfig });
-    }
-
     var sheet = ss.getSheetByName("Bookings");
+    if (!sheet) {
+      return createJsonResponse({ bookings: [] });
+    }
+    
+    var data = sheet.getDataRange().getValues();
     var list = [];
-    if (sheet) {
-      var data = sheet.getDataRange().getValues();
-      for (var i = 1; i < data.length; i++) {
-        var row = data[i];
-        if (row[0]) {
-          list.push({
-            id: String(row[0]),
-            visitorName: String(row[2] || ""),
-            email: String(row[3] || ""),
-            whatsapp: String(row[4] || ""),
-            organization: String(row[5] || ""),
-            visitDate: formatDateString(row[6]),
-            timeSlotStart: formatTimeString(row[7]),
-            timeSlotEnd: formatTimeString(row[8]),
-            visitorCount: Number(row[9]) || 1,
-            purpose: String(row[10] || "silaturahmi"),
-            donationNotes: String(row[11] || ""),
-            status: String(row[12] || "pending"),
-            adminNotes: String(row[13] || ""),
-            confirmationCode: String(row[14] || "")
-          });
-        }
+    
+    // Return sanitized public slot data
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      if (row[0]) {
+        list.push({
+          id: row[0],
+          visitDate: formatDateString(row[6]),
+          timeSlotStart: formatTimeString(row[7]),
+          timeSlotEnd: formatTimeString(row[8]),
+          visitorCount: Number(row[9]) || 1,
+          status: String(row[12])
+        });
       }
     }
-
-    var cfgObj = loadConfigFromSheet(ss);
-    return createJsonResponse({ success: true, bookings: list, config: cfgObj });
+    
+    return createJsonResponse({ success: true, bookings: list });
   } catch (err) {
     return createJsonResponse({ success: false, error: err.toString() }, 500);
   }
 }
 
 /**
- * Helper to render custom email templates stored in the Settings sheet
+ * Helper to dispatch visitor confirmation email
  */
-function renderEmailFromTemplate(templateKey, b, defaultSubject, defaultHtml) {
-  var ss = getSpreadsheet();
-  var cfg = loadConfigFromSheet(ss);
-  var tpl = (cfg && cfg.emailTemplates && cfg.emailTemplates[templateKey])
-    ? cfg.emailTemplates[templateKey]
-    : null;
-
-  var rawSubject = (tpl && tpl.subject) ? tpl.subject : defaultSubject;
-  var rawBody = (tpl && tpl.body) ? tpl.body : defaultHtml;
-
-  var orgAddr = (cfg && cfg.location) ? cfg.location : ORG_ADDRESS;
-  var orgPh = (cfg && cfg.contactPhone) ? cfg.contactPhone : ORG_PHONE;
-  var orgNm = (cfg && cfg.organizationName) ? cfg.organizationName : ORG_NAME;
-
-  var subject = rawSubject
-    .replace(/\{\{visitorName\}\}/g, b.visitorName || "")
-    .replace(/\{\{bookingId\}\}/g, b.id || "")
-    .replace(/\{\{visitDate\}\}/g, b.visitDate || "")
-    .replace(/\{\{timeSlot\}\}/g, (b.timeSlotStart + " - " + b.timeSlotEnd) || "")
-    .replace(/\{\{visitorCount\}\}/g, String(b.visitorCount || 1))
-    .replace(/\{\{purpose\}\}/g, b.purpose || "")
-    .replace(/\{\{donationNotes\}\}/g, b.donationNotes || "-")
-    .replace(/\{\{orgAddress\}\}/g, orgAddr)
-    .replace(/\{\{orgPhone\}\}/g, orgPh)
-    .replace(/\{\{organizationName\}\}/g, orgNm);
-
-  var body = rawBody
-    .replace(/\{\{visitorName\}\}/g, escapeHtml(b.visitorName || ""))
-    .replace(/\{\{bookingId\}\}/g, b.id || "")
-    .replace(/\{\{visitDate\}\}/g, b.visitDate || "")
-    .replace(/\{\{timeSlot\}\}/g, (b.timeSlotStart + " - " + b.timeSlotEnd) || "")
-    .replace(/\{\{visitorCount\}\}/g, String(b.visitorCount || 1))
-    .replace(/\{\{purpose\}\}/g, b.purpose || "")
-    .replace(/\{\{donationNotes\}\}/g, escapeHtml(b.donationNotes || "-"))
-    .replace(/\{\{orgAddress\}\}/g, orgAddr)
-    .replace(/\{\{orgPhone\}\}/g, orgPh)
-    .replace(/\{\{organizationName\}\}/g, orgNm);
-
-  var isHtml = /<[a-z][\s\S]*>/i.test(body);
-  var finalHtml = isHtml ? body : body.replace(/\\n/g, "<br/>");
-
-  return { subject: subject, htmlBody: finalHtml };
+function sendVisitorBookingNotification(b) {
+  if (!b.email || b.email.indexOf("@") === -1) return;
+  
+  var subject = "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id;
+  var statusLabel = b.status === "approved" ? "TERKONFIRMASI (RESMI)" : "MENUNGGU PERSETUJUAN ADMIN";
+  
+  var htmlBody = 
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
+      '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
+        '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
+        '<p style="color: #666; font-size: 13px; margin: 4px 0 0 0;">Yayasan & Panti Asuhan Bayi & Balita Terlantar</p>' +
+      '</div>' +
+      '<div style="padding: 20px 0;">' +
+        '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+        '<p>Terima kasih atas kepedulian dan niat baik Anda untuk berkunjung ke Rumah Anak Surga.</p>' +
+        '<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 14px; margin: 16px 0; border-radius: 4px;">' +
+          '<p style="margin: 0 0 6px 0;"><strong>Kode Booking:</strong> ' + b.id + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tanggal:</strong> ' + b.visitDate + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Waktu:</strong> ' + b.timeSlotStart + ' - ' + b.timeSlotEnd + ' WIB</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Jumlah Pengunjung:</strong> ' + b.visitorCount + ' orang</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tujuan:</strong> ' + b.purpose + '</p>' +
+          '<p style="margin: 0;"><strong>Status:</strong> <span style="color: #D81B60; font-weight: bold;">' + statusLabel + '</span></p>' +
+        '</div>' +
+        '<p style="font-size: 13px; color: #555;">' +
+          '<strong>Etika Kunjungan:</strong><br>' +
+          '• Mohon hadir 10 menit sebelum waktu kunjungan.<br>' +
+          '• Mengingat anak-anak adalah bayi & balita, pengunjung wajib cuci tangan/sanitasi dan dalam kondisi sehat.<br>' +
+          '• Pengambilan foto/video anak demi privasi & etika wajib atas izin pengasuh bertugas.' +
+        '</p>' +
+        '<p style="font-size: 13px; color: #666; margin-top: 20px;">' +
+          'Alamat: ' + ORG_ADDRESS + '<br>' +
+          'WhatsApp Kunjungan: ' + ORG_PHONE +
+        '</p>' +
+      '</div>' +
+    '</div>';
+    
+  try {
+    GmailApp.sendEmail(b.email, subject, "Terima kasih atas reservasi kunjungan Anda ke Rumah Anak Surga.", {
+      htmlBody: htmlBody,
+      name: "Rumah Anak Surga Semarang"
+    });
+  } catch(e) {
+    Logger.log("Failed to send visitor email: " + e.toString());
+  }
 }
 
 function getSampleBooking() {
@@ -528,23 +310,49 @@ function getSampleBooking() {
 }
 
 /**
- * Dispatch visitor confirmation email using custom template
+ * Helper to dispatch visitor confirmation email
  */
 function sendVisitorBookingNotification(b) {
   if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
-
-  var rendered = renderEmailFromTemplate(
-    "pendingRegistration",
-    b,
-    "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id,
-    DEFAULT_CONFIG.emailTemplates.pendingRegistration.body
-  );
-
+  
+  var subject = "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id;
+  var statusLabel = b.status === "approved" ? "TERKONFIRMASI (RESMI)" : "MENUNGGU PERSETUJUAN ADMIN";
+  
+  var htmlBody = 
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
+      '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
+        '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
+        '<p style="color: #666; font-size: 13px; margin: 4px 0 0 0;">Yayasan & Panti Asuhan Bayi & Balita Terlantar</p>' +
+      '</div>' +
+      '<div style="padding: 20px 0;">' +
+        '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+        '<p>Terima kasih atas kepedulian dan niat baik Anda untuk berkunjung ke Rumah Anak Surga.</p>' +
+        '<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 14px; margin: 16px 0; border-radius: 4px;">' +
+          '<p style="margin: 0 0 6px 0;"><strong>Kode Booking:</strong> ' + b.id + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tanggal:</strong> ' + b.visitDate + '</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Waktu:</strong> ' + b.timeSlotStart + ' - ' + b.timeSlotEnd + ' WIB</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Jumlah Pengunjung:</strong> ' + b.visitorCount + ' orang</p>' +
+          '<p style="margin: 0 0 6px 0;"><strong>Tujuan:</strong> ' + b.purpose + '</p>' +
+          '<p style="margin: 0;"><strong>Status:</strong> <span style="color: #D81B60; font-weight: bold;">' + statusLabel + '</span></p>' +
+        '</div>' +
+        '<p style="font-size: 13px; color: #555;">' +
+          '<strong>Etika Kunjungan:</strong><br>' +
+          '• Mohon hadir 10 menit sebelum waktu kunjungan.<br>' +
+          '• Mengingat anak-anak adalah bayi & balita, pengunjung wajib cuci tangan/sanitasi dan dalam kondisi sehat.<br>' +
+          '• Pengambilan foto/video anak demi privasi & etika wajib atas izin pengasuh bertugas.' +
+        '</p>' +
+        '<p style="font-size: 13px; color: #666; margin-top: 20px;">' +
+          'Alamat: ' + ORG_ADDRESS + '<br>' +
+          'WhatsApp Kunjungan: ' + ORG_PHONE +
+        '</p>' +
+      '</div>' +
+    '</div>';
+    
   try {
-    GmailApp.sendEmail(b.email, rendered.subject, "Terima kasih atas reservasi kunjungan Anda ke Rumah Anak Surga.", {
-      htmlBody: rendered.htmlBody,
-      name: ORG_NAME
+    GmailApp.sendEmail(b.email, subject, "Terima kasih atas reservasi kunjungan Anda ke Rumah Anak Surga.", {
+      htmlBody: htmlBody,
+      name: "Rumah Anak Surga Semarang"
     });
   } catch(e) {
     Logger.log("Failed to send visitor email: " + e.toString());
@@ -558,18 +366,17 @@ function sendAdminBookingNotification(b) {
   if (!b) b = getSampleBooking();
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + b.visitorName + " (" + b.visitDate + ")";
   var body = 
-    "Ada reservasi kunjungan baru ke Rumah Anak Surga:\\n\\n" +
-    "ID: " + b.id + "\\n" +
-    "Nama: " + b.visitorName + "\\n" +
-    "Email: " + b.email + "\\n" +
-    "WhatsApp: " + b.whatsapp + "\\n" +
-    "Organisasi: " + (b.organization || "-") + "\\n" +
-    "Tanggal: " + b.visitDate + "\\n" +
-    "Waktu: " + b.timeSlotStart + " - " + b.timeSlotEnd + " WIB\\n" +
-    "Jumlah Orang: " + b.visitorCount + "\\n" +
-    "Tujuan: " + b.purpose + "\\n" +
-    "Catatan Donasi: " + (b.donationNotes || "-") + "\\n" +
-    "Status: " + b.status + "\\n\\n" +
+    "Ada reservasi kunjungan baru ke Rumah Anak Surga:\n\n" +
+    "ID: " + b.id + "\n" +
+    "Nama: " + b.visitorName + "\n" +
+    "Email: " + b.email + "\n" +
+    "WhatsApp: " + b.whatsapp + "\n" +
+    "Tanggal: " + b.visitDate + "\n" +
+    "Waktu: " + b.timeSlotStart + " - " + b.timeSlotEnd + "\n" +
+    "Jumlah Orang: " + b.visitorCount + "\n" +
+    "Tujuan: " + b.purpose + "\n" +
+    "Catatan Donasi: " + (b.donationNotes || "-") + "\n" +
+    "Status: " + b.status + "\n\n" +
     "Buka Admin Dashboard untuk mengelola reservasi ini.";
     
   try {
@@ -582,27 +389,23 @@ function sendAdminBookingNotification(b) {
 }
 
 /**
- * Send approval email to visitor using custom template
+ * Send approval email to visitor
  */
 function sendApprovalEmail(b) {
   if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
-
-  var rendered = renderEmailFromTemplate(
-    "approvalNotification",
-    b,
-    "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - " + b.id,
-    DEFAULT_CONFIG.emailTemplates.approvalNotification.body
-  );
-
+  var subject = "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI! - " + b.id;
+  var htmlBody = 
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">' +
+      '<h2 style="color: #2E7D32;">Kunjungan Anda Telah Disetujui!</h2>' +
+      '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+      '<p>Kunjungan Anda ke Rumah Anak Surga pada tanggal <strong>' + b.visitDate + '</strong> pukul <strong>' + b.timeSlotStart + ' - ' + b.timeSlotEnd + ' WIB</strong> telah resmi kami jadwalkan.</p>' +
+      '<p>Kami sangat berterima kasih dan anak-anak menantikan kehadiran Anda dengan penuh kehangatan.</p>' +
+      '<p style="color: #666; font-size: 13px;">Lokasi: ' + ORG_ADDRESS + '</p>' +
+    '</div>';
   try {
-    GmailApp.sendEmail(b.email, rendered.subject, "Kunjungan Anda ke Rumah Anak Surga telah disetujui.", {
-      htmlBody: rendered.htmlBody,
-      name: ORG_NAME
-    });
-  } catch(e){
-    Logger.log("Failed to send approval email: " + e.toString());
-  }
+    GmailApp.sendEmail(b.email, subject, "Kunjungan Anda ke Rumah Anak Surga telah disetujui.", { htmlBody: htmlBody });
+  } catch(e){}
 }
 
 /**
@@ -611,18 +414,30 @@ function sendApprovalEmail(b) {
 function sendThankYouEmail(b) {
   if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
-
-  var rendered = renderEmailFromTemplate(
-    "thankYouNote",
-    b,
-    "[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - " + b.id,
-    DEFAULT_CONFIG.emailTemplates.thankYouNote.body
-  );
-
+  var subject = "[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - " + b.id;
+  var htmlBody = 
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
+      '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
+        '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
+        '<p style="color: #666; font-size: 13px; margin: 4px 0 0 0;">Yayasan & Panti Asuhan Bayi & Balita Terlantar</p>' +
+      '</div>' +
+      '<div style="padding: 20px 0;">' +
+        '<h3 style="color: #2E7D32; margin-top: 0;">Terima Kasih Atas Kunjungan & Silaturahmi Anda</h3>' +
+        '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+        '<p>Alhamdulillah, kami segenap pengasuh, pengurus, serta adik-adik bayi & balita di Rumah Anak Surga Semarang mengucapkan terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda pada tanggal <strong>' + b.visitDate + '</strong>.</p>' +
+        '<p>Kehadiran, pelukan hangat, serta kepedulian yang Anda hadirkan membawa kebahagiaan dan keceriaan tak terhingga bagi anak-anak kami.</p>' +
+        '<p>Semoga Allah SWT membalas segala ketulusan hati, waktu, serta donasi yang telah Anda berikan dengan limpahan kesehatan, keselamatan, dan keberkahan rizki untuk Anda sekeluarga.</p>' +
+        '<div style="background-color: #F8F9FA; border-left: 4px solid #4CAF50; padding: 12px; margin: 16px 0; border-radius: 4px; font-size: 13px;">' +
+          '<strong>Kode Reservasi:</strong> ' + b.id + '<br>' +
+          '<strong>Kontak Silaturahmi Lanjutan (WA):</strong> ' + ORG_PHONE +
+        '</div>' +
+        '<p style="font-size: 13px; color: #666;">Pintu silaturahmi Rumah Anak Surga selalu terbuka menyambut kehadiran Anda kembali.</p>' +
+      '</div>' +
+    '</div>';
   try {
-    GmailApp.sendEmail(b.email, rendered.subject, "Terima kasih yang sebesar-besarnya atas kunjungan Anda ke Rumah Anak Surga Semarang.", {
-      htmlBody: rendered.htmlBody,
-      name: ORG_NAME
+    GmailApp.sendEmail(b.email, subject, "Terima kasih yang sebesar-besarnya atas kunjungan Anda ke Rumah Anak Surga Semarang.", {
+      htmlBody: htmlBody,
+      name: "Rumah Anak Surga Semarang"
     });
   } catch(e){
     Logger.log("Failed to send thank you email: " + e.toString());
@@ -635,7 +450,7 @@ function sendThankYouEmail(b) {
 function sendDeclineEmail(b, reason) {
   if (!b) {
     b = getSampleBooking();
-    reason = reason || "Kapasitas ruangan penuh";
+    reason = reason || "Kapasitas ruangan penuh (uji coba)";
   }
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + b.id;
@@ -647,10 +462,7 @@ function sendDeclineEmail(b, reason) {
       '<p>Silakan memilih jadwal alternatif atau hubungi kami via WhatsApp: ' + ORG_PHONE + '</p>' +
     '</div>';
   try {
-    GmailApp.sendEmail(b.email, subject, "Informasi Reservasi Kunjungan Rumah Anak Surga", {
-      htmlBody: htmlBody,
-      name: ORG_NAME
-    });
+    GmailApp.sendEmail(b.email, subject, "Informasi Reservasi Kunjungan Rumah Anak Surga", { htmlBody: htmlBody });
   } catch(e){}
 }
 
@@ -706,6 +518,7 @@ function runDailyAutomations() {
   var today = new Date();
   var tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   var tomorrowStr = Utilities.formatDate(tomorrow, "Asia/Jakarta", "yyyy-MM-dd");
+  var todayStr = Utilities.formatDate(today, "Asia/Jakarta", "yyyy-MM-dd");
   
   for (var i = 1; i < data.length; i++) {
     var rowDate = formatDateString(data[i][6]);
@@ -735,7 +548,7 @@ function formatTimeString(val) {
     return Utilities.formatDate(val, "Asia/Jakarta", "HH:mm");
   }
   var str = String(val);
-  var match = str.match(/\\d{1,2}:\\d{2}/);
+  var match = str.match(/\d{1,2}:\d{2}/);
   if (match) {
     var parts = match[0].split(":");
     return parts[0].padStart(2, "0") + ":" + parts[1];
