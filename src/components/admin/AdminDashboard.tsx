@@ -33,7 +33,13 @@ import {
   FileText,
   RotateCcw,
   ArrowRight,
-  Sparkles
+  Sparkles,
+  Code,
+  Bold,
+  Italic,
+  List,
+  Heading,
+  Link as LinkIcon
 } from 'lucide-react';
 import { Booking, BookingStatus, SystemConfig, BlockedDate, DailyCapacity, EmailTemplates } from '../../types/booking';
 import { generateAppsScriptCode } from '../../utils/appsScriptTemplate';
@@ -83,6 +89,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [savedSheetIdToast, setSavedSheetIdToast] = useState<boolean>(false);
   const [emailSavedToast, setEmailSavedToast] = useState<boolean>(false);
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
+  const [emailEditorMode, setEmailEditorMode] = useState<'code' | 'preview'>('code');
 
   // New blocked date input
   const [newBlockDate, setNewBlockDate] = useState<string>('');
@@ -127,6 +134,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const todayStr = new Date().toISOString().split('T')[0];
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
   const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
+
+  // Upcoming confirmed visits for dashboard-01 activity column
+  const upcomingApprovedBookings = bookings
+    .filter(b => b.status === 'approved' && b.visitDate >= todayStr)
+    .sort((a, b) => a.visitDate.localeCompare(b.visitDate) || a.timeSlotStart.localeCompare(b.timeSlotStart))
+    .slice(0, 5);
 
   // Filtered bookings
   const filteredBookings = bookings.filter(b => {
@@ -429,115 +442,115 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* KPI Stats Strip - Clickable Quick Navigation */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 my-6">
-        <button
-          type="button"
+      {/* shadcn Dashboard-01 KPI Cards Row */}
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4 my-6">
+        <div
           onClick={() => {
             setActiveTab('bookings');
             setStatusFilter('pending');
             setSearchQuery('');
           }}
-          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+          className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
             statusFilter === 'pending' && activeTab === 'bookings'
-              ? 'bg-rose-50/70 border-[#D81B60] ring-2 ring-[#D81B60]/20'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-[#D81B60]/30 border-[#D81B60]'
+              : 'border-slate-200'
           }`}
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-500 font-medium">Perlu Persetujuan</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-[#C2185B] font-bold border border-rose-100">
-              Pending
-            </span>
+          <div className="flex flex-row items-center justify-between pb-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Perlu Persetujuan</h3>
+            <AlertCircle className="h-4 w-4 text-[#D81B60]" />
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#D81B60] font-mono tabular-nums">
+          <div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-[#D81B60]">
               {pendingCount}
-            </span>
-            <span className="text-[10px] text-slate-400 group-hover:text-[#C2185B] transition-colors flex items-center gap-0.5 font-medium">
-              Filter <ArrowRight className="w-2.5 h-2.5" />
-            </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+              <span>Menunggu verifikasi admin</span>
+              <span className="text-[10px] text-[#C2185B] font-semibold flex items-center gap-0.5">
+                Filter <ArrowRight className="w-2.5 h-2.5" />
+              </span>
+            </p>
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
           onClick={() => {
             setActiveTab('bookings');
             setStatusFilter('approved');
             setSearchQuery('');
           }}
-          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+          className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
             statusFilter === 'approved' && activeTab === 'bookings'
-              ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/20'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-emerald-500/30 border-emerald-500'
+              : 'border-slate-200'
           }`}
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-500 font-medium">Kunjungan Terjadwal</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-100">
-              Disetujui
-            </span>
+          <div className="flex flex-row items-center justify-between pb-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kunjungan Terjadwal</h3>
+            <CalendarCheck className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+          <div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {approvedCount}
-            </span>
-            <span className="text-[10px] text-slate-400 group-hover:text-emerald-700 transition-colors flex items-center gap-0.5 font-medium">
-              Filter <ArrowRight className="w-2.5 h-2.5" />
-            </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+              <span>Telah diverifikasi & disetujui</span>
+              <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-0.5">
+                Filter <ArrowRight className="w-2.5 h-2.5" />
+              </span>
+            </p>
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
           onClick={() => {
             setActiveTab('bookings');
             setStatusFilter('all');
             setSearchQuery(todayStr);
           }}
-          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+          className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
             searchQuery === todayStr && activeTab === 'bookings'
-              ? 'bg-blue-50/70 border-blue-500 ring-2 ring-blue-500/20'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-blue-500/30 border-blue-500'
+              : 'border-slate-200'
           }`}
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-500 font-medium">Pengunjung Hari Ini</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-100">
-              Hari Ini
-            </span>
+          <div className="flex flex-row items-center justify-between pb-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengunjung Hari Ini</h3>
+            <Users className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+          <div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
-            </span>
-            <span className="text-[10px] text-slate-400 group-hover:text-blue-700 transition-colors flex items-center gap-0.5 font-medium">
-              Lihat <ArrowRight className="w-2.5 h-2.5" />
-            </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+              <span>{todayBookings.length} rombongan hari ini</span>
+              <span className="text-[10px] text-blue-700 font-semibold flex items-center gap-0.5">
+                Lihat <ArrowRight className="w-2.5 h-2.5" />
+              </span>
+            </p>
           </div>
-        </button>
+        </div>
 
-        <button
-          type="button"
+        <div
           onClick={() => setActiveTab('config')}
-          className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 shadow-2xs text-left transition-all hover:scale-[1.01] cursor-pointer group"
+          className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer"
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-500 font-medium">Mode Persetujuan</span>
-            <span className="text-[10px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded font-mono font-medium">
-              {config.slotIntervalMinutes}m Sesi
-            </span>
+          <div className="flex flex-row items-center justify-between pb-2">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mode Persetujuan</h3>
+            <Settings className="h-4 w-4 text-slate-400" />
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-sm font-bold text-slate-800">
-              {config.approvalMode === 'manual' ? 'Review Manual' : 'Auto-Confirm'}
-            </span>
-            <span className="text-[10px] text-slate-400 group-hover:text-slate-800 transition-colors flex items-center gap-0.5 font-medium">
-              Ubah <ArrowRight className="w-2.5 h-2.5" />
-            </span>
+          <div>
+            <div className="text-sm font-bold text-slate-900 truncate">
+              {config.approvalMode === 'manual' ? 'Persetujuan Manual' : 'Konfirmasi Otomatis'}
+            </div>
+            <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+              <span>Sesi {config.slotIntervalMinutes}m · Max {config.maxVisitorsPerSlot}/slot</span>
+              <span className="text-[10px] text-slate-700 font-semibold flex items-center gap-0.5">
+                Ubah <ArrowRight className="w-2.5 h-2.5" />
+              </span>
+            </p>
           </div>
-        </button>
+        </div>
       </div>
 
       {/* Tabs Navigation Bar (Responsive & Smooth) */}
@@ -578,49 +591,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         })}
       </div>
 
-      {/* ================= TAB 1: DAFTAR RESERVASI ================= */}
+      {/* ================= TAB 1: DAFTAR RESERVASI (DASHBOARD-01 2-COLUMN LAYOUT) ================= */}
       {activeTab === 'bookings' && (
-        <div className="space-y-4">
-          {/* Search & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Cari nama, email, WhatsApp, kode..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
-              />
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3">
+          {/* Left Column: xl:col-span-2 - Main Bookings Card */}
+          <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
+            {/* Card Header: Title, Description, and Integrated Search/Filter Toolbar */}
+            <div className="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 tracking-tight leading-none">
+                  Reservasi Kunjungan
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Daftar permohonan kunjungan masyarakat dan status persetujuan.
+                </p>
+              </div>
+
+              {/* Search & Filter Toolbar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder="Cari nama, email, WA..."
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pb-0.5">
+                  {[
+                    { id: 'all', label: 'Semua' },
+                    { id: 'pending', label: 'Menunggu' },
+                    { id: 'approved', label: 'Disetujui' },
+                    { id: 'completed', label: 'Selesai' },
+                    { id: 'declined', label: 'Ditolak' }
+                  ].map(st => (
+                    <button
+                      key={st.id}
+                      onClick={() => setStatusFilter(st.id)}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                        statusFilter === st.id
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
-              {[
-                { id: 'all', label: 'Semua' },
-                { id: 'pending', label: 'Menunggu' },
-                { id: 'approved', label: 'Disetujui' },
-                { id: 'completed', label: 'Selesai' },
-                { id: 'declined', label: 'Ditolak' }
-              ].map(st => (
-                <button
-                  key={st.id}
-                  onClick={() => setStatusFilter(st.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
-                    statusFilter === st.id
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Bookings View: Desktop Table & Mobile Cards */}
-          {/* 1. Desktop Table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Bookings View: Desktop Table & Mobile Cards */}
+            {/* 1. Desktop Table */}
+            <div className="hidden md:block flex-1 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                   <tr>
@@ -747,11 +773,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </tbody>
               </table>
             </div>
-          </div>
 
-          {/* 2. Mobile Responsive Cards View */}
-          <div className="block md:hidden space-y-3">
-            {filteredBookings.length === 0 ? (
+            {/* 2. Mobile Responsive Cards View */}
+            <div className="block md:hidden space-y-3 p-4">
+              {filteredBookings.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-400 text-xs">
                 Tidak ada data reservasi kunjungan yang sesuai dengan filter.
               </div>
@@ -897,6 +922,103 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))
             )}
+          </div>
+          </div>
+
+          {/* Right Column: xl:col-span-1 - Recent Activity / Upcoming Visits Card */}
+          <div className="xl:col-span-1 rounded-xl border border-slate-200 bg-white shadow-2xs flex flex-col justify-between">
+            <div>
+              <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm leading-none tracking-tight text-slate-900">
+                    Jadwal Terdekat
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Kunjungan terkonfirmasi mendatang.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('calendar')}
+                  className="text-xs font-semibold text-[#C2185B] hover:text-[#A01349] flex items-center gap-1 transition-colors"
+                >
+                  <span>Kalender</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+
+              <div className="p-5">
+                {upcomingApprovedBookings.length === 0 ? (
+                  <div className="py-8 text-center text-slate-400 text-xs">
+                    <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    Belum ada jadwal kunjungan mendatang yang disetujui.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {upcomingApprovedBookings.map(b => (
+                      <div
+                        key={b.id}
+                        className="p-3 rounded-xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/80 transition-all flex items-start gap-3 group"
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-rose-100 text-[#C2185B] font-bold text-xs flex items-center justify-center shrink-0 border border-rose-200 shadow-2xs">
+                          {b.visitorName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-slate-900 truncate">
+                              {b.visitorName}
+                            </span>
+                            <span className="text-[10px] font-mono font-bold text-[#C2185B] bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
+                              +{b.visitorCount} org
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
+                            <span>{b.visitDate}</span>
+                            <span>·</span>
+                            <span>{b.timeSlotStart} - {b.timeSlotEnd}</span>
+                          </div>
+                          {b.organization && (
+                            <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                              {b.organization}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-2 pt-1.5 border-t border-slate-200/60">
+                            <a
+                              href={`https://wa.me/${b.whatsapp.replace(/\D/g, '')}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+                            >
+                              <Phone className="w-2.5 h-2.5" />
+                              <span>WhatsApp</span>
+                            </a>
+                            <button
+                              onClick={() => setSelectedBookingDetail(b)}
+                              className="text-[10px] font-semibold text-slate-600 hover:text-slate-900 ml-auto"
+                            >
+                              Detail
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Quick helper tip card at bottom of right column */}
+            <div className="p-5 pt-0">
+              <div className="p-3.5 rounded-xl bg-gradient-to-br from-rose-50/60 to-pink-50/40 border border-rose-100 text-[11px] text-slate-600">
+                <div className="flex items-center gap-1.5 font-bold text-[#C2185B] mb-1">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
+                  <span>Kapasitas Hari Ini</span>
+                </div>
+                <p className="text-slate-600 leading-relaxed text-[11px]">
+                  {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung ({Math.round((todayVisitors / config.maxVisitorsPerDay) * 100)}% kuota). Pastikan jam istirahat balita ({config.breakStartTime} - {config.breakEndTime} WIB) tetap kondusif.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -1168,8 +1290,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 });
               };
 
+              const handleInsertSnippet = (snippet: string) => {
+                handleUpdateBody(activeTemplate.body + '\n' + snippet);
+              };
+
               const handleInsertVariable = (varTag: string) => {
                 handleUpdateBody(activeTemplate.body + ' ' + varTag);
+              };
+
+              // Check if body contains HTML tags, format accordingly for preview
+              const hasHtmlTags = /<[a-z][\s\S]*>/i.test(activeTemplate.body);
+              const previewHtml = hasHtmlTags
+                ? renderPreview(activeTemplate.body)
+                : renderPreview(activeTemplate.body).replace(/\n/g, '<br/>');
+
+              const handleCopyHtml = () => {
+                navigator.clipboard.writeText(activeTemplate.body);
+                setCopiedEmailToast(true);
+                setTimeout(() => setCopiedEmailToast(false), 3000);
               };
 
               const handleCopyRendered = () => {
@@ -1181,15 +1319,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-                  {/* Left Column: Form Editor */}
-                  <div className="space-y-4">
+                  {/* Left Column: Simple HTML Editor */}
+                  <div className="space-y-3">
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-bold text-slate-800">
                           Subjek Email
                         </label>
                         <span className="text-[10px] text-slate-400">
-                          Dapat memuat variabel seperti {'{{bookingId}}'}
+                          Variabel didukung: {'{{bookingId}}'}, {'{{visitorName}}'}
                         </span>
                       </div>
                       <input
@@ -1200,51 +1338,186 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       />
                     </div>
 
-                    {/* Quick Variable Chips */}
-                    <div>
-                      <span className="text-[11px] font-semibold text-slate-700 block mb-1.5">
-                        Variabel Dinamis (Klik untuk sisipkan):
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { tag: '{{visitorName}}', desc: 'Nama' },
-                          { tag: '{{bookingId}}', desc: 'ID' },
-                          { tag: '{{visitDate}}', desc: 'Tgl' },
-                          { tag: '{{timeSlot}}', desc: 'Jam' },
-                          { tag: '{{visitorCount}}', desc: 'Jml' },
-                          { tag: '{{purpose}}', desc: 'Tujuan' },
-                          { tag: '{{donationNotes}}', desc: 'Donasi' },
-                          { tag: '{{orgPhone}}', desc: 'WA' },
-                          { tag: '{{orgAddress}}', desc: 'Alamat' }
-                        ].map(item => (
+                    {/* Simple HTML Formatting Toolbar */}
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
+                      <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
+                        <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                          <Code className="w-3.5 h-3.5 text-[#C2185B]" />
+                          <span>Toolbar Format HTML Sederhana</span>
+                        </span>
+                        <div className="flex items-center gap-1 text-[10px]">
                           <button
-                            key={item.tag}
                             type="button"
-                            onClick={() => handleInsertVariable(item.tag)}
-                            className="px-2 py-1 text-[10px] font-mono font-medium rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-[#C2185B] text-slate-700 border border-slate-200 transition-colors cursor-pointer"
-                            title={`Sisipkan ${item.desc}`}
+                            onClick={() => setEmailEditorMode('code')}
+                            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
+                              emailEditorMode === 'code'
+                                ? 'bg-slate-900 text-white'
+                                : 'text-slate-600 hover:bg-slate-200'
+                            }`}
                           >
-                            + {item.tag}
+                            Kode HTML
                           </button>
-                        ))}
+                          <button
+                            type="button"
+                            onClick={() => setEmailEditorMode('preview')}
+                            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
+                              emailEditorMode === 'preview'
+                                ? 'bg-[#D81B60] text-white'
+                                : 'text-slate-600 hover:bg-slate-200'
+                            }`}
+                          >
+                            Visual
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Formatting Action Buttons */}
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<strong>Teks Tebal</strong>')}
+                          className="px-2 py-1 text-[11px] font-bold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Teks Tebal (strong)"
+                        >
+                          <Bold className="w-3 h-3" />
+                          <span>Tebal</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<em>Teks Miring</em>')}
+                          className="px-2 py-1 text-[11px] italic bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Teks Miring (em)"
+                        >
+                          <Italic className="w-3 h-3" />
+                          <span>Miring</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<h3 style="color: #C2185B; margin-top: 14px; margin-bottom: 6px; font-weight: bold;">Judul Bagian</h3>')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Judul Bagian (H3)"
+                        >
+                          <Heading className="w-3 h-3" />
+                          <span>Judul</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<p style="margin-bottom: 12px; line-height: 1.6;">Paragraf penjelasan di sini...</p>')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Paragraf"
+                        >
+                          <FileText className="w-3 h-3" />
+                          <span>Paragraf</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<ul style="margin: 8px 0; padding-left: 20px; line-height: 1.6;">\n  <li>Poin 1</li>\n  <li>Poin 2</li>\n</ul>')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Daftar Poin"
+                        >
+                          <List className="w-3 h-3" />
+                          <span>Daftar Poin</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 12px 16px; border-radius: 6px; margin: 14px 0;">\n  <strong style="color: #C2185B;">Catatan Penting:</strong>\n  <p style="margin: 4px 0 0 0; color: #475569;">Mohon konfirmasi kedatangan minimal 1 jam sebelum sesi.</p>\n</div>')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Kotak Catatan / Highlight"
+                        >
+                          <Sparkles className="w-3 h-3 text-[#C2185B]" />
+                          <span>Kotak Catatan</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<a href="https://wa.me/{{orgPhone}}" style="display: inline-block; background-color: #D81B60; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 12px 0;">Hubungi Pengurus WhatsApp</a>')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Tombol Aksi"
+                        >
+                          <LinkIcon className="w-3 h-3" />
+                          <span>Tombol Link</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInsertSnippet('<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />')}
+                          className="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 hover:text-[#C2185B] border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
+                          title="Sisipkan Garis Pembatas"
+                        >
+                          <span>— Garis</span>
+                        </button>
+                      </div>
+
+                      {/* Quick Variable Chips */}
+                      <div className="pt-1.5 border-t border-slate-200/80">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                          Sisipkan Variabel Dinamis:
+                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          {[
+                            { tag: '{{visitorName}}', desc: 'Nama' },
+                            { tag: '{{bookingId}}', desc: 'ID' },
+                            { tag: '{{visitDate}}', desc: 'Tgl' },
+                            { tag: '{{timeSlot}}', desc: 'Jam' },
+                            { tag: '{{visitorCount}}', desc: 'Jml' },
+                            { tag: '{{purpose}}', desc: 'Tujuan' },
+                            { tag: '{{donationNotes}}', desc: 'Donasi' },
+                            { tag: '{{orgPhone}}', desc: 'WA' },
+                            { tag: '{{orgAddress}}', desc: 'Alamat' }
+                          ].map(item => (
+                            <button
+                              key={item.tag}
+                              type="button"
+                              onClick={() => handleInsertVariable(item.tag)}
+                              className="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded bg-white hover:bg-rose-50 hover:text-[#C2185B] text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                              title={`Sisipkan ${item.desc}`}
+                            >
+                              + {item.tag}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Email Body Textarea */}
-                    <div>
-                      <label className="text-xs font-bold text-slate-800 block mb-1">
-                        Isi Pesan Email (Plain Text / Template)
-                      </label>
-                      <textarea
-                        rows={11}
-                        value={activeTemplate.body}
-                        onChange={e => handleUpdateBody(e.target.value)}
-                        className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] leading-relaxed"
-                      />
-                    </div>
+                    {/* Email Body: Code Editor or In-place Visual Mode */}
+                    {emailEditorMode === 'code' ? (
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-bold text-slate-800">
+                            Isi Pesan (Kode HTML & Variabel)
+                          </label>
+                          <span className="text-[10px] text-slate-400">
+                            Mendukung tag HTML & variabel {'{{...}}'}
+                          </span>
+                        </div>
+                        <textarea
+                          rows={13}
+                          value={activeTemplate.body}
+                          onChange={e => handleUpdateBody(e.target.value)}
+                          className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] leading-relaxed text-slate-800"
+                          placeholder="Ketik konten email atau gunakan tombol toolbar di atas..."
+                        />
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-2">
+                        <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
+                          <span className="font-semibold text-slate-700">Editor Visual (Pratinjau Nyata)</span>
+                          <span className="text-[10px] text-slate-400">Gunakan toolbar di atas untuk menambah elemen</span>
+                        </div>
+                        <div
+                          className="min-h-[260px] max-h-[340px] overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans"
+                          dangerouslySetInnerHTML={{ __html: previewHtml }}
+                        />
+                      </div>
+                    )}
 
                     {/* Editor Control Buttons */}
-                    <div className="flex items-center justify-between gap-2 pt-2">
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => handleResetEmailTemplate(selectedEmailTab)}
@@ -1254,14 +1527,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span>Reset ke Default</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={handleCopyRendered}
-                        className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Salin Teks Preview</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleCopyHtml}
+                          className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+                        >
+                          <Code className="w-3.5 h-3.5" />
+                          <span>Salin Kode HTML</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCopyRendered}
+                          className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Salin Teks Polos</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -1270,9 +1553,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
-                        <span>Simulasi Tampilan Email Penerima (Live Preview)</span>
+                        <span>Simulasi Tampilan Email Penerima (Live HTML Preview)</span>
                       </span>
-                      <span className="text-[10px] text-slate-400">Contoh data pengunjung nyata</span>
+                      <span className="text-[10px] text-slate-400">Render HTML & CSS nyata</span>
                     </div>
 
                     <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs space-y-3">
@@ -1298,10 +1581,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
                       </div>
 
-                      {/* Email Body Simulation Box */}
-                      <div className="bg-white p-4 rounded-xl border border-slate-200 max-h-96 overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-wrap">
-                        {renderPreview(activeTemplate.body)}
-                      </div>
+                      {/* Email Body Simulation Box (Full HTML Render) */}
+                      <div
+                        className="bg-white p-4 rounded-xl border border-slate-200 max-h-[380px] overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans"
+                        dangerouslySetInnerHTML={{ __html: previewHtml }}
+                      />
 
                       {/* Quick Test Action */}
                       <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">

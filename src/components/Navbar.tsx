@@ -41,32 +41,32 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-            <button
-              onClick={() => setActiveView('public')}
-              className={`hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                activeView === 'public' ? 'text-[#C2185B] font-semibold' : ''
-              }`}
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Jadwal Kunjungan</span>
-            </button>
-            <button
-              onClick={onOpenGuidelines}
-              className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span>Etika & Kebutuhan Donasi</span>
-            </button>
-            <button
-              onClick={onOpenLocation}
-              className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
-            >
-              <MapPin className="w-4 h-4" />
-              <span>Lokasi Genuk</span>
-            </button>
-          </nav>
+          {/* Zone 2: Navigation Links (Only shown on public view, completely deleted on /buna/) */}
+          {activeView === 'public' && (
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+              <button
+                onClick={() => setActiveView('public')}
+                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-[#C2185B] font-semibold"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Jadwal Kunjungan</span>
+              </button>
+              <button
+                onClick={onOpenGuidelines}
+                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span>Etika & Kebutuhan Donasi</span>
+              </button>
+              <button
+                onClick={onOpenLocation}
+                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>Lokasi Genuk</span>
+              </button>
+            </nav>
+          )}
 
           {/* Zone 3: Action Area (Secret Admin Portal: No admin button on public view) */}
           <div className="flex items-center gap-3 shrink-0">
