@@ -1,12 +1,12 @@
 import React from 'react';
-import { Heart, Calendar, ShieldCheck, HelpCircle, MapPin, UserCheck } from 'lucide-react';
+import { Calendar, HelpCircle, MapPin, Phone, ShieldCheck, ArrowLeft } from 'lucide-react';
 
 interface NavbarProps {
   activeView: 'public' | 'admin';
   setActiveView: (view: 'public' | 'admin') => void;
   onOpenGuidelines: () => void;
   onOpenLocation: () => void;
-  pendingCount: number;
+  pendingCount?: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -14,31 +14,34 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveView,
   onOpenGuidelines,
   onOpenLocation,
-  pendingCount
+  pendingCount = 0
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8 h-16">
-          {/* Zone 1: Single text wordmark with warm identity mark */}
+        <div className="flex items-center justify-between gap-4 h-16">
+          {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
           <button
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-2.5 text-left group focus:outline-none shrink-0"
+            className="flex items-center gap-3 text-left group focus:outline-none shrink-0"
+            title="Beranda Rumah Anak Surga"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#C2185B] to-[#E91E63] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <Heart className="w-5 h-5 fill-white" />
-            </div>
+            <img
+              src="/assets/aistudio/rumahanaksurga_09862866.jpg"
+              alt="Rumah Anak Surga Semarang"
+              className="w-10 h-10 object-contain rounded-xl border border-slate-100 bg-white shadow-2xs group-hover:scale-105 transition-transform p-0.5"
+            />
             <div>
               <span className="text-base font-bold text-slate-900 tracking-tight block leading-tight">
                 Rumah Anak Surga
               </span>
-              <span className="text-xs text-[#C2185B] font-medium block leading-tight">
+              <span className="text-xs text-[#C2185B] font-semibold block leading-tight">
                 Semarang · Panti Bayi & Balita
               </span>
             </div>
           </button>
 
-          {/* Zone 2: Clean single-line text navigation links */}
+          {/* Zone 2: Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <button
               onClick={() => setActiveView('public')}
@@ -65,29 +68,38 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: Primary Action / Mode Switch */}
+          {/* Zone 3: Action Area (Secret Admin Portal: No admin button on public view) */}
           <div className="flex items-center gap-3 shrink-0">
             {activeView === 'public' ? (
-              <button
-                onClick={() => setActiveView('admin')}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border border-slate-200"
+              <a
+                href="https://wa.me/6281226057151"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-2xs"
               >
-                <ShieldCheck className="w-4 h-4 text-slate-600" />
-                <span>Portal Pengurus</span>
-                {pendingCount > 0 && (
-                  <span className="ml-1 px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-[10px] font-bold">
-                    {pendingCount}
-                  </span>
-                )}
-              </button>
+                <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="hidden sm:inline">WhatsApp Pengurus</span>
+                <span className="sm:hidden">WhatsApp</span>
+              </a>
             ) : (
-              <button
-                onClick={() => setActiveView('public')}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-sm"
-              >
-                <UserCheck className="w-4 h-4" />
-                <span>Lihat Form Publik</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C2185B]" />
+                  <span>Portal Pengurus (/buna)</span>
+                  {pendingCount > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-[10px] font-bold">
+                      {pendingCount}
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setActiveView('public')}
+                  className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-xs"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Kembali ke Beranda</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

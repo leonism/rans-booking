@@ -8,10 +8,44 @@ import { Booking, BookingStatus, SystemConfig } from './types/booking';
 import { DEFAULT_CONFIG, INITIAL_BOOKINGS } from './data/mockDatabase';
 import { Heart, MapPin, Phone, ShieldCheck, Sparkles, HelpCircle } from 'lucide-react';
 
+// Helper to check if current URL points to admin portal /buna/
+const isBunaRoute = () => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  return path === '/buna' || path.startsWith('/buna/');
+};
+
 export default function App() {
-  const [activeView, setActiveView] = useState<'public' | 'admin'>('public');
+  const [activeView, setActiveView] = useState<'public' | 'admin'>(() => {
+    return isBunaRoute() ? 'admin' : 'public';
+  });
   const [isGuidelinesOpen, setIsGuidelinesOpen] = useState<boolean>(false);
   const [isLocationOpen, setIsLocationOpen] = useState<boolean>(false);
+
+  // Sync state with browser URL popstate
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveView(isBunaRoute() ? 'admin' : 'public');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Safe navigation that updates the address bar
+  const handleNavigate = (view: 'public' | 'admin') => {
+    setActiveView(view);
+    if (typeof window !== 'undefined') {
+      if (view === 'admin') {
+        if (!isBunaRoute()) {
+          window.history.pushState({}, '', '/buna/');
+        }
+      } else {
+        if (isBunaRoute()) {
+          window.history.pushState({}, '', '/');
+        }
+      }
+    }
+  };
 
   // System config state
   const [config, setConfig] = useState<SystemConfig>(() => {
@@ -106,7 +140,7 @@ export default function App() {
       {/* Top Navbar */}
       <Navbar
         activeView={activeView}
-        setActiveView={setActiveView}
+        setActiveView={handleNavigate}
         onOpenGuidelines={() => setIsGuidelinesOpen(true)}
         onOpenLocation={() => setIsLocationOpen(true)}
         pendingCount={pendingCount}
@@ -191,8 +225,12 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-          <div className="flex items-center justify-center gap-1.5 mb-1.5 text-slate-700 font-medium">
-            <Heart className="w-3.5 h-3.5 fill-[#C2185B] text-[#C2185B]" />
+          <div className="flex items-center justify-center gap-2 mb-1.5 text-slate-700 font-medium">
+            <img
+              src="/assets/aistudio/rumahanaksurga_09862866.jpg"
+              alt="Logo"
+              className="w-5 h-5 object-contain rounded"
+            />
             <span>Yayasan Rumah Anak Surga Semarang (RAnS)</span>
           </div>
           <p className="text-[11px] text-slate-400 max-w-md mx-auto">
