@@ -1,0 +1,1256 @@
+import React, { useState } from 'react';
+import {
+  ShieldCheck,
+  Calendar as CalendarIcon,
+  Clock,
+  Settings,
+  Database,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Search,
+  Filter,
+  Copy,
+  ExternalLink,
+  ChevronLeft,
+  ChevronRight,
+  Save,
+  Trash2,
+  Plus,
+  RefreshCw,
+  LogOut,
+  Lock,
+  Eye,
+  EyeOff,
+  User,
+  Phone,
+  Mail,
+  Building,
+  Check,
+  Send,
+  CalendarCheck
+} from 'lucide-react';
+import { Booking, BookingStatus, SystemConfig, BlockedDate, DailyCapacity } from '../../types/booking';
+import { generateAppsScriptCode } from '../../utils/appsScriptTemplate';
+import { getDailyCapacity } from '../../data/mockDatabase';
+
+interface AdminDashboardProps {
+  config: SystemConfig;
+  onUpdateConfig: (newConfig: SystemConfig) => void;
+  bookings: Booking[];
+  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => void;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  config,
+  onUpdateConfig,
+  bookings,
+  onUpdateBookingStatus
+}) => {
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return sessionStorage.getItem('rans_admin_auth') === 'true';
+  });
+  const [usernameInput, setUsernameInput] = useState<string>('admin');
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string>('');
+
+  // Active admin tab
+  const [activeTab, setActiveTab] = useState<'bookings' | 'calendar' | 'config' | 'sheets'>('bookings');
+
+  // Booking filters & search
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [selectedBookingDetail, setSelectedBookingDetail] = useState<Booking | null>(null);
+
+  // Decline action modal
+  const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
+  const [declineReason, setDeclineReason] = useState<string>('');
+
+  // Config local form state
+  const [localConfig, setLocalConfig] = useState<SystemConfig>({ ...config });
+  const [configSavedToast, setConfigSavedToast] = useState<boolean>(false);
+
+  // New blocked date input
+  const [newBlockDate, setNewBlockDate] = useState<string>('');
+  const [newBlockReason, setNewBlockReason] = useState<string>('');
+
+  // Apps Script code copy state
+  const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const [webhookTestStatus, setWebhookTestStatus] = useState<{
+    testing: boolean;
+    success?: boolean;
+    message?: string;
+  }>({ testing: false });
+
+  // Calendar month state
+  const [calYear, setCalYear] = useState<number>(new Date().getFullYear());
+  const [calMonth, setCalMonth] = useState<number>(new Date().getMonth());
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
+
+  // Handle Login
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      (usernameInput === 'admin' || usernameInput === 'pengurus') &&
+      (passwordInput === 'rans2026' || passwordInput === 'admin123')
+    ) {
+      setIsAuthenticated(true);
+      sessionStorage.setItem('rans_admin_auth', 'true');
+      setAuthError('');
+    } else {
+      setAuthError('Username atau kata sandi pengurus salah. (Petunjuk: admin / rans2026)');
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem('rans_admin_auth');
+  };
+
+  // KPI Calculations
+  const pendingCount = bookings.filter(b => b.status === 'pending').length;
+  const approvedCount = bookings.filter(b => b.status === 'approved').length;
+  const todayStr = new Date().toISOString().split('T')[0];
+  const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
+  const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
+
+  // Filtered bookings
+  const filteredBookings = bookings.filter(b => {
+    const matchesSearch =
+      b.visitorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      b.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      b.whatsapp.includes(searchQuery) ||
+      b.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Handle Save Configuration
+  const handleSaveConfig = () => {
+    onUpdateConfig(localConfig);
+    setConfigSavedToast(true);
+    setTimeout(() => setConfigSavedToast(false), 3000);
+  };
+
+  // Add Blocked Date
+  const handleAddBlockedDate = () => {
+    if (!newBlockDate) return;
+    const newBlocked: BlockedDate = {
+      id: 'block-' + Date.now(),
+      date: newBlockDate,
+      reason: newBlockReason || 'Agenda Internal Panti'
+    };
+    const updated = {
+      ...localConfig,
+      blockedDates: [...localConfig.blockedDates, newBlocked]
+    };
+    setLocalConfig(updated);
+    onUpdateConfig(updated);
+    setNewBlockDate('');
+    setNewBlockReason('');
+  };
+
+  const handleRemoveBlockedDate = (id: string) => {
+    const updated = {
+      ...localConfig,
+      blockedDates: localConfig.blockedDates.filter(b => b.id !== id)
+    };
+    setLocalConfig(updated);
+    onUpdateConfig(updated);
+  };
+
+  // Test Webhook
+  const handleTestWebhook = async () => {
+    if (!localConfig.googleSheetWebhookUrl) {
+      alert('Mohon masukkan URL Webhook Google Apps Script terlebih dahulu.');
+      return;
+    }
+    setWebhookTestStatus({ testing: true });
+    try {
+      const res = await fetch('/api/sheets/test-webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ webhookUrl: localConfig.googleSheetWebhookUrl })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setWebhookTestStatus({
+          testing: false,
+          success: true,
+          message: 'Berhasil terhubung ke Google Apps Script!'
+        });
+      } else {
+        setWebhookTestStatus({
+          testing: false,
+          success: false,
+          message: data.error || 'Gagal tersambung.'
+        });
+      }
+    } catch (e: any) {
+      setWebhookTestStatus({
+        testing: false,
+        success: false,
+        message: 'Koneksi gagal atau URL belum dideploy sebagai Web App publik.'
+      });
+    }
+  };
+
+  // Copy Apps Script Code
+  const handleCopyAppsScript = () => {
+    const code = generateAppsScriptCode(localConfig.googleSheetId, localConfig.contactEmail);
+    navigator.clipboard.writeText(code);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 3000);
+  };
+
+  // LOGIN SCREEN
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-md mx-auto py-12 px-4 sm:px-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 text-[#C2185B] flex items-center justify-center mx-auto mb-4 border border-rose-100">
+            <Lock className="w-6 h-6" />
+          </div>
+
+          <h2 className="text-xl font-bold text-center text-slate-900 mb-1">
+            Portal Pengurus Rumah Anak Surga
+          </h2>
+          <p className="text-xs text-center text-slate-500 mb-6">
+            Masuk untuk mengelola jadwal kunjungan, kapasitas, dan integrasi Google Workspace.
+          </p>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Username Pengurus
+              </label>
+              <input
+                type="text"
+                value={usernameInput}
+                onChange={e => setUsernameInput(e.target.value)}
+                placeholder="admin"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={passwordInput}
+                  onChange={e => setPasswordInput(e.target.value)}
+                  placeholder="rans2026"
+                  className="w-full px-3 py-2 pr-9 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <p className="text-xs text-red-500 bg-red-50 p-2.5 rounded-lg border border-red-200">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors shadow-sm"
+            >
+              Masuk Dashboard Pengurus
+            </button>
+          </form>
+
+          <div className="mt-6 pt-4 border-t border-slate-200 text-center">
+            <button
+              onClick={() => {
+                setUsernameInput('admin');
+                setPasswordInput('rans2026');
+              }}
+              className="text-[11px] text-[#C2185B] hover:underline"
+            >
+              Gunakan Akun Default (admin / rans2026)
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Monthly Calendar Generator Helpers
+  const renderCalendarDays = () => {
+    const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const grid: React.ReactNode[] = [];
+
+    // Empty lead slots
+    for (let i = 0; i < firstDayIndex; i++) {
+      grid.push(<div key={`empty-${i}`} className="h-20 bg-slate-50/50 rounded-lg border border-transparent" />);
+    }
+
+    // Days in current month
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      const dayCapacity = getDailyCapacity(dateStr, config, bookings);
+      const isSelected = selectedCalendarDate === dateStr;
+
+      let badgeBg = 'bg-slate-100 text-slate-600';
+      if (dayCapacity.status === 'closed') badgeBg = 'bg-slate-200 text-slate-500';
+      else if (dayCapacity.status === 'full') badgeBg = 'bg-red-100 text-red-700 font-bold';
+      else if (dayCapacity.status === 'moderate') badgeBg = 'bg-amber-100 text-amber-700';
+      else if (dayCapacity.status === 'available') badgeBg = 'bg-emerald-50 text-emerald-700';
+
+      grid.push(
+        <button
+          key={dateStr}
+          type="button"
+          onClick={() => setSelectedCalendarDate(dateStr)}
+          className={`h-20 p-2 text-left rounded-xl border flex flex-col justify-between transition-all relative ${
+            isSelected
+              ? 'border-[#D81B60] bg-rose-50/50 ring-2 ring-[#D81B60]/30'
+              : 'border-slate-200 hover:border-slate-300 bg-white'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-800 font-mono">{day}</span>
+            {dayCapacity.isBlocked && (
+              <span className="text-[10px] text-red-500" title="Tanggal Diblokir / Libur">
+                ●
+              </span>
+            )}
+          </div>
+          <div className="mt-auto">
+            {dayCapacity.isClosedDay ? (
+              <span className="text-[10px] text-slate-400 block truncate">Tutup</span>
+            ) : (
+              <span className={`text-[10px] px-1.5 py-0.5 rounded block truncate font-mono ${badgeBg}`}>
+                {dayCapacity.totalVisitors} / {config.maxVisitorsPerDay} org
+              </span>
+            )}
+          </div>
+        </button>
+      );
+    }
+
+    return grid;
+  };
+
+  const monthNames = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      {/* Top Admin Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+              Dashboard Pengurus · Rumah Anak Surga
+            </h1>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Kelola jadwal kunjungan balita, waktu istirahat, dan integrasi Google Sheets secara fleksibel.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="text-right hidden sm:block">
+            <span className="text-xs font-semibold text-slate-800 block">Admin Bertugas</span>
+            <span className="text-[11px] text-slate-400">admin@rumahanaksurga.com</span>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Stats Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span className="text-xs text-slate-500 block mb-1">Perlu Persetujuan</span>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-[#D81B60] font-mono tabular-nums">
+              {pendingCount}
+            </span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-[#C2185B] font-semibold">
+              Pending
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span className="text-xs text-slate-500 block mb-1">Kunjungan Terjadwal</span>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+              {approvedCount}
+            </span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
+              Disetujui
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span className="text-xs text-slate-500 block mb-1">Pengunjung Hari Ini</span>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+              {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
+            </span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+              Hari Ini
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span className="text-xs text-slate-500 block mb-1">Mode Persetujuan</span>
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-bold text-slate-800">
+              {config.approvalMode === 'manual' ? 'Review Manual' : 'Otomatis'}
+            </span>
+            <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+              {config.slotIntervalMinutes}m Slot
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs Navigation */}
+      <div className="flex items-center gap-1 border-b border-slate-200 mb-6 overflow-x-auto pb-1">
+        {[
+          { id: 'bookings', label: `Daftar Reservasi (${bookings.length})`, icon: CalendarIcon },
+          { id: 'calendar', label: 'Kalender & Kepadatan', icon: CalendarCheck },
+          { id: 'config', label: 'Konfigurasi Sistem', icon: Settings },
+          { id: 'sheets', label: 'Google Sheets & Apps Script', icon: Database }
+        ].map(tab => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 py-2.5 text-xs font-semibold rounded-t-xl transition-all whitespace-nowrap flex items-center gap-2 border-b-2 ${
+                isActive
+                  ? 'border-[#D81B60] text-[#D81B60] bg-rose-50/40'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ================= TAB 1: DAFTAR RESERVASI ================= */}
+      {activeTab === 'bookings' && (
+        <div className="space-y-4">
+          {/* Search & Filter Toolbar */}
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="relative w-full sm:w-80">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Cari nama, email, WhatsApp, kode..."
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+              {[
+                { id: 'all', label: 'Semua' },
+                { id: 'pending', label: 'Menunggu' },
+                { id: 'approved', label: 'Disetujui' },
+                { id: 'completed', label: 'Selesai' },
+                { id: 'declined', label: 'Ditolak' }
+              ].map(st => (
+                <button
+                  key={st.id}
+                  onClick={() => setStatusFilter(st.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                    statusFilter === st.id
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Bookings Table Card */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">Kode & Pengunjung</th>
+                    <th className="py-3 px-4 font-semibold">Jadwal & Waktu</th>
+                    <th className="py-3 px-4 font-semibold">Jumlah & Tujuan</th>
+                    <th className="py-3 px-4 font-semibold">Status</th>
+                    <th className="py-3 px-4 font-semibold text-right">Aksi Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-slate-700">
+                  {filteredBookings.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-12 text-center text-slate-400">
+                        Tidak ada data reservasi kunjungan yang sesuai dengan filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredBookings.map(b => (
+                      <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <span className="font-mono text-[11px] font-bold text-[#C2185B] block">
+                            {b.id}
+                          </span>
+                          <span className="font-semibold text-slate-900 block text-xs mt-0.5">
+                            {b.visitorName}
+                          </span>
+                          <span className="text-[11px] text-slate-500 block">
+                            {b.whatsapp} · {b.email}
+                          </span>
+                          {b.organization && (
+                            <span className="text-[10px] text-slate-400 block">
+                              Org: {b.organization}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <span className="font-semibold text-slate-900 block font-mono">
+                            {b.visitDate}
+                          </span>
+                          <span className="text-slate-500 block font-mono text-[11px]">
+                            {b.timeSlotStart} - {b.timeSlotEnd} WIB
+                          </span>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <span className="font-bold text-slate-800 font-mono block">
+                            {b.visitorCount} Orang
+                          </span>
+                          <span className="text-[11px] uppercase tracking-wider text-slate-500 block">
+                            {b.purpose}
+                          </span>
+                          {b.donationNotes && (
+                            <span className="text-[11px] text-slate-400 italic block truncate max-w-xs" title={b.donationNotes}>
+                              "{b.donationNotes}"
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          {b.status === 'pending' && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                              Menunggu Review
+                            </span>
+                          )}
+                          {b.status === 'approved' && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Disetujui
+                            </span>
+                          )}
+                          {b.status === 'completed' && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                              Selesai
+                            </span>
+                          )}
+                          {b.status === 'declined' && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                              Ditolak
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {b.status === 'pending' && (
+                              <>
+                                <button
+                                  onClick={() => onUpdateBookingStatus(b.id, 'approved')}
+                                  title="Setujui Kunjungan"
+                                  className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => setDeclineTarget(b)}
+                                  title="Tolak Kunjungan"
+                                  className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
+                            {b.status === 'approved' && (
+                              <button
+                                onClick={() => onUpdateBookingStatus(b.id, 'completed')}
+                                title="Tandai Selesai Hadir"
+                                className="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium border border-blue-200 transition-colors"
+                              >
+                                Selesai
+                              </button>
+                            )}
+                            <button
+                              onClick={() => setSelectedBookingDetail(b)}
+                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors"
+                            >
+                              Detail
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 2: KALENDER & KEPADATAN ================= */}
+      {activeTab === 'calendar' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5">
+            {/* Calendar Month Header */}
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-bold text-slate-900">
+                {monthNames[calMonth]} {calYear}
+              </h2>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => {
+                    if (calMonth === 0) {
+                      setCalMonth(11);
+                      setCalYear(calYear - 1);
+                    } else {
+                      setCalMonth(calMonth - 1);
+                    }
+                  }}
+                  className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4 text-slate-600" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (calMonth === 11) {
+                      setCalMonth(0);
+                      setCalYear(calYear + 1);
+                    } else {
+                      setCalMonth(calMonth + 1);
+                    }
+                  }}
+                  className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4 text-slate-600" />
+                </button>
+              </div>
+            </div>
+
+            {/* Weekday Names */}
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-500 mb-2">
+              <span>Min</span>
+              <span>Sen</span>
+              <span>Sel</span>
+              <span>Rab</span>
+              <span>Kam</span>
+              <span>Jum</span>
+              <span>Sab</span>
+            </div>
+
+            {/* Calendar Days Grid */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {renderCalendarDays()}
+            </div>
+
+            <div className="flex items-center gap-4 text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-200">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300" />
+                Tersedia
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300" />
+                Mendekati Kuota
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded bg-red-100 border border-red-300" />
+                Penuh ({config.maxVisitorsPerDay}+ org)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded bg-slate-200" />
+                Tutup / Libur
+              </span>
+            </div>
+          </div>
+
+          {/* Day Detail Sidebar */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5">
+            <h3 className="text-sm font-bold text-slate-900 mb-1">
+              Rincian Kunjungan Harian
+            </h3>
+            {selectedCalendarDate ? (
+              <div>
+                <span className="text-xs font-mono font-semibold text-[#D81B60] block mb-3">
+                  Tanggal: {selectedCalendarDate}
+                </span>
+
+                {(() => {
+                  const dayBookings = bookings.filter(b => b.visitDate === selectedCalendarDate);
+                  const isBlocked = config.blockedDates.find(b => b.date === selectedCalendarDate);
+
+                  return (
+                    <div className="space-y-3">
+                      {isBlocked && (
+                        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800">
+                          <strong>Tanggal Diblokir:</strong> {isBlocked.reason}
+                        </div>
+                      )}
+
+                      <div className="text-xs text-slate-600">
+                        Total Tamu Terjadwal:{' '}
+                        <strong className="text-slate-900 font-mono">
+                          {dayBookings.filter(b => b.status === 'approved').reduce((s, b) => s + b.visitorCount, 0)}
+                        </strong>{' '}
+                        orang
+                      </div>
+
+                      <div className="space-y-2 mt-3">
+                        {dayBookings.length === 0 ? (
+                          <p className="text-xs text-slate-400 italic">
+                            Belum ada jadwal kunjungan terdaftar pada tanggal ini.
+                          </p>
+                        ) : (
+                          dayBookings.map(b => (
+                            <div
+                              key={b.id}
+                              className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                            >
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="font-bold text-slate-900">{b.visitorName}</span>
+                                <span className="font-mono text-[#C2185B]">{b.timeSlotStart} - {b.timeSlotEnd}</span>
+                              </div>
+                              <div className="flex items-center justify-between text-slate-500">
+                                <span>{b.visitorCount} Orang ({b.purpose})</span>
+                                <span className="capitalize font-semibold">{b.status}</span>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 py-8 text-center">
+                Klik salah satu tanggal pada kalender untuk melihat rincian pengunjung hari tersebut.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 3: KONFIGURASI SISTEM ================= */}
+      {activeTab === 'config' && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Pengaturan Komponen & Aturan Kunjungan
+              </h2>
+              <p className="text-xs text-slate-500">
+                Seluruh pengaturan di bawah ini dapat diubah sewaktu-waktu tanpa hardcode.
+              </p>
+            </div>
+            <button
+              onClick={handleSaveConfig}
+              className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors flex items-center gap-1.5 shadow-sm"
+            >
+              <Save className="w-4 h-4" />
+              <span>Simpan Perubahan</span>
+            </button>
+          </div>
+
+          {configSavedToast && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              Konfigurasi sistem berhasil disimpan dan diperbarui!
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Slot Duration & Approval Mode */}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Durasi Interval Slot Waktu Kunjungan
+                </label>
+                <select
+                  value={localConfig.slotIntervalMinutes}
+                  onChange={e =>
+                    setLocalConfig({ ...localConfig, slotIntervalMinutes: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+                >
+                  <option value={30}>30 Menit per Sesi Kunjungan</option>
+                  <option value={45}>45 Menit per Sesi Kunjungan</option>
+                  <option value={60}>60 Menit (1 Jam) per Sesi Kunjungan</option>
+                  <option value={90}>90 Menit (1.5 Jam) per Sesi Kunjungan</option>
+                </select>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Perubahan interval slot otomatis mengubah opsi waktu di formulir booking publik.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Alur Persetujuan Reservasi
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLocalConfig({ ...localConfig, approvalMode: 'manual' })}
+                    className={`p-2.5 text-left rounded-xl border text-xs font-medium transition-all ${
+                      localConfig.approvalMode === 'manual'
+                        ? 'border-[#D81B60] bg-rose-50/50 text-[#C2185B]'
+                        : 'border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    <span className="font-bold block">Persetujuan Manual</span>
+                    <span className="text-[10px] text-slate-500">Admin harus klik Setujui</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocalConfig({ ...localConfig, approvalMode: 'auto_confirm' })}
+                    className={`p-2.5 text-left rounded-xl border text-xs font-medium transition-all ${
+                      localConfig.approvalMode === 'auto_confirm'
+                        ? 'border-[#D81B60] bg-rose-50/50 text-[#C2185B]'
+                        : 'border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    <span className="font-bold block">Konfirmasi Otomatis</span>
+                    <span className="text-[10px] text-slate-500">Langsung approved jika kuota ada</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Maks. Pengunjung per Slot
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={localConfig.maxVisitorsPerSlot}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, maxVisitorsPerSlot: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Maks. Pengunjung per Hari
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={localConfig.maxVisitorsPerDay}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, maxVisitorsPerDay: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Operating Hours & Nap time Break */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Jam Buka Kunjungan
+                  </label>
+                  <input
+                    type="time"
+                    value={localConfig.operatingHoursStart}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, operatingHoursStart: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Jam Selesai Kunjungan
+                  </label>
+                  <input
+                    type="time"
+                    value={localConfig.operatingHoursEnd}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, operatingHoursEnd: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Mulai Istirahat / Makan Siang Balita
+                  </label>
+                  <input
+                    type="time"
+                    value={localConfig.breakStartTime}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, breakStartTime: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Selesai Istirahat Balita
+                  </label>
+                  <input
+                    type="time"
+                    value={localConfig.breakEndTime}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, breakEndTime: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                  Hari Buka Kunjungan Publik
+                </label>
+                <div className="grid grid-cols-7 gap-1">
+                  {[
+                    { id: 0, label: 'Min' },
+                    { id: 1, label: 'Sen' },
+                    { id: 2, label: 'Sel' },
+                    { id: 3, label: 'Rab' },
+                    { id: 4, label: 'Kam' },
+                    { id: 5, label: 'Jum' },
+                    { id: 6, label: 'Sab' }
+                  ].map(day => {
+                    const isChecked = localConfig.operatingDays.includes(day.id);
+                    return (
+                      <button
+                        key={day.id}
+                        type="button"
+                        onClick={() => {
+                          const updated = isChecked
+                            ? localConfig.operatingDays.filter(d => d !== day.id)
+                            : [...localConfig.operatingDays, day.id];
+                          setLocalConfig({ ...localConfig, operatingDays: updated });
+                        }}
+                        className={`py-2 text-xs font-bold rounded-lg border transition-colors ${
+                          isChecked
+                            ? 'bg-[#D81B60] text-white border-[#D81B60]'
+                            : 'bg-slate-100 text-slate-400 border-slate-200'
+                        }`}
+                      >
+                        {day.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[10px] text-slate-500 mt-1">
+                  Hari yang tidak aktif (misal Senin) akan tertutup di formulir publik.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Blocked Dates Section */}
+          <div className="pt-4 border-t border-slate-200">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
+              Daftar Tanggal Ditutup / Libur Agenda Internal
+            </h3>
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <input
+                type="date"
+                value={newBlockDate}
+                onChange={e => setNewBlockDate(e.target.value)}
+                className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl"
+              />
+              <input
+                type="text"
+                value={newBlockReason}
+                onChange={e => setNewBlockReason(e.target.value)}
+                placeholder="Alasan penutupan (misal: Vaksinasi balita / Renovasi)"
+                className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl flex-1"
+              />
+              <button
+                type="button"
+                onClick={handleAddBlockedDate}
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-xl flex items-center justify-center gap-1 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Tambah Blokir
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {localConfig.blockedDates.map(b => (
+                <div
+                  key={b.id}
+                  className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                >
+                  <div>
+                    <span className="font-mono font-bold text-slate-800 mr-2">{b.date}</span>
+                    <span className="text-slate-600">{b.reason}</span>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveBlockedDate(b.id)}
+                    className="p-1 text-slate-400 hover:text-red-600 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 4: GOOGLE SHEETS & APPS SCRIPT ================= */}
+      {activeTab === 'sheets' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Integrasi Database Google Sheets & Apps Script
+              </h2>
+              <p className="text-xs text-slate-500">
+                Gunakan Google Spreadsheet gratis sebagai basis data permanen dan Google Workspace (Gmail + Calendar) untuk notifikasi otomatis.
+              </p>
+            </div>
+
+            {/* Webhook Configuration */}
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-slate-800">
+                URL Webhook Google Apps Script (Web App Deployment URL)
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={localConfig.googleSheetWebhookUrl}
+                  onChange={e =>
+                    setLocalConfig({ ...localConfig, googleSheetWebhookUrl: e.target.value })
+                  }
+                  placeholder="https://script.google.com/macros/s/AKfycbx.../exec"
+                  className="flex-1 px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleTestWebhook}
+                  disabled={webhookTestStatus.testing}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors flex items-center justify-center gap-1.5 shrink-0"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${webhookTestStatus.testing ? 'animate-spin' : ''}`} />
+                  <span>Uji Koneksi (Test Ping)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveConfig}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors shrink-0"
+                >
+                  Simpan URL
+                </button>
+              </div>
+
+              {webhookTestStatus.message && (
+                <p
+                  className={`text-xs p-2.5 rounded-lg border ${
+                    webhookTestStatus.success
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-red-50 text-red-800 border-red-200'
+                  }`}
+                >
+                  {webhookTestStatus.message}
+                </p>
+              )}
+            </div>
+
+            {/* Ready to Deploy Code.gs */}
+            <div className="pt-4 border-t border-slate-200">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-slate-900 block">
+                  Kode Sumber Google Apps Script (<code className="text-[#C2185B]">Code.gs</code>)
+                </span>
+                <button
+                  onClick={handleCopyAppsScript}
+                  className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5 border border-slate-200"
+                >
+                  {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedCode ? 'Tersalin ke Clipboard!' : 'Salin Seluruh Kode'}</span>
+                </button>
+              </div>
+
+              <div className="relative">
+                <pre className="p-4 bg-slate-950 text-slate-200 rounded-xl text-[11px] font-mono overflow-x-auto max-h-64 scrollbar-thin">
+                  {generateAppsScriptCode(localConfig.googleSheetId, localConfig.contactEmail)}
+                </pre>
+              </div>
+            </div>
+
+            {/* 5-Step Instructions */}
+            <div className="p-4 bg-rose-50/50 border border-rose-100 rounded-xl space-y-2 text-xs text-slate-700">
+              <span className="font-bold text-[#C2185B] block text-xs uppercase tracking-wide">
+                Langkah Cepat 3 Menit Menghubungkan Google Sheet:
+              </span>
+              <ol className="list-decimal list-inside space-y-1 leading-relaxed">
+                <li>Buka Google Spreadsheet baru di akun Google Rumah Anak Surga.</li>
+                <li>Klik menu <strong>Extensions (Ekstensi)</strong> &rarr; <strong>Apps Script</strong>.</li>
+                <li>Hapus kode bawaan di file <code>Code.gs</code>, lalu <strong>Paste</strong> kode yang telah disalin di atas.</li>
+                <li>Jalankan fungsi <code>initialSetup</code> satu kali untuk membuat judul kolom otomatis.</li>
+                <li>Klik tombol <strong>Deploy (Terapkan)</strong> &rarr; <strong>New deployment</strong> &rarr; Pilih Web app (Akses: Siapa saja / Anyone), lalu salin URL Webhook-nya ke input di atas.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DETAIL MODAL */}
+      {selectedBookingDetail && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-base font-bold text-slate-900 mb-3">
+              Rincian Reservasi Kunjungan
+            </h3>
+            <div className="space-y-3 text-xs text-slate-700">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-2 gap-2">
+                <div>
+                  <span className="text-slate-500 block">Kode Registrasi:</span>
+                  <span className="font-mono font-bold text-[#C2185B]">{selectedBookingDetail.id}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Status:</span>
+                  <span className="font-semibold uppercase">{selectedBookingDetail.status}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Nama Pengunjung:</span>
+                  <span className="font-semibold text-slate-900">{selectedBookingDetail.visitorName}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">WhatsApp:</span>
+                  <a
+                    href={`https://wa.me/${selectedBookingDetail.whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-emerald-700 hover:underline"
+                  >
+                    {selectedBookingDetail.whatsapp}
+                  </a>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Tanggal Kunjungan:</span>
+                  <span className="font-semibold">{selectedBookingDetail.visitDate}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Jam Sesi:</span>
+                  <span className="font-semibold font-mono">{selectedBookingDetail.timeSlotStart} - {selectedBookingDetail.timeSlotEnd} WIB</span>
+                </div>
+              </div>
+
+              {selectedBookingDetail.donationNotes && (
+                <div>
+                  <span className="text-slate-500 block mb-1">Catatan Donasi / Kunjungan:</span>
+                  <p className="p-3 bg-slate-50 rounded-xl border border-slate-200 italic">
+                    "{selectedBookingDetail.donationNotes}"
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => setSelectedBookingDetail(null)}
+                className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DECLINE ACTION MODAL */}
+      {declineTarget && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-base font-bold text-slate-900 mb-1">
+              Tolak Reservasi Kunjungan
+            </h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Masukkan alasan penolakan. Keterangan ini akan dikirimkan ke email pengunjung ({declineTarget.visitorName}).
+            </p>
+
+            <textarea
+              rows={3}
+              value={declineReason}
+              onChange={e => setDeclineReason(e.target.value)}
+              placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
+              className="w-full p-3 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/20 mb-4"
+            />
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setDeclineTarget(null);
+                  setDeclineReason('');
+                }}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => {
+                  onUpdateBookingStatus(declineTarget.id, 'declined', declineReason);
+                  setDeclineTarget(null);
+                  setDeclineReason('');
+                }}
+                className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
+              >
+                Konfirmasi Tolak
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

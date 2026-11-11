@@ -1,0 +1,6 @@
+{
+  "name": "Rumah Anak Surga - Booking Kunjungan",
+  "description": "Sistem reservasi kunjungan dan manajemen jadwal donatur Panti Asuhan Rumah Anak Surga Semarang dengan integrasi Google Sheets & Apps Script.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
