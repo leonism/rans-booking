@@ -27,7 +27,73 @@ export const DEFAULT_CONFIG: SystemConfig = {
       date: '2026-11-20',
       reason: 'Pemeriksaan Kesehatan Rutin Balita oleh Tim Medis Puskesmas Genuk'
     }
-  ]
+  ],
+  emailTemplates: {
+    pendingRegistration: {
+      subject: '[Rumah Anak Surga] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)',
+      description: 'Dikirim otomatis sesaat setelah pengunjung mengisi dan mengirim formulir reservasi kunjungan.',
+      body: `Halo {{visitorName}},
+
+Terima kasih atas niat mulia dan kepedulian Anda untuk berkunjung ke Yayasan Rumah Anak Surga Semarang.
+
+Data registrasi kunjungan Anda telah kami terima dengan rincian berikut:
+• Kode Booking: {{bookingId}}
+• Tanggal Kunjungan: {{visitDate}}
+• Waktu: {{timeSlot}} WIB
+• Jumlah Pengunjung: {{visitorCount}} orang
+• Tujuan: {{purpose}}
+• Catatan / Donasi: {{donationNotes}}
+
+Status Saat Ini: MENUNGGU KONFIRMASI PENGURUS
+Tim pengurus sedang memverifikasi jadwal dan ketersediaan ruangan agar tidak berbenturan dengan waktu istirahat balita dan bayi di panti. Kami akan segera mengirimkan konfirmasi resmi setelah jadwal disetujui.
+
+Alamat Panti: {{orgAddress}}
+Kontak WhatsApp Pengurus: {{orgPhone}}
+
+Salam hangat & penuh cinta,
+Pengasuh & Pengurus Rumah Anak Surga Semarang`
+    },
+    approvalNotification: {
+      subject: '[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - {{bookingId}}',
+      description: 'Dikirim saat pengurus menyetujui jadwal permohonan kunjungan.',
+      body: `Halo {{visitorName}},
+
+Kabar gembira! Permohonan jadwal kunjungan Anda ke Rumah Anak Surga Semarang telah RESMI DISETUJUI.
+
+Jadwal Kunjungan Anda:
+• Kode Booking: {{bookingId}}
+• Tanggal: {{visitDate}}
+• Waktu Sesi: {{timeSlot}} WIB
+• Jumlah Rombongan: {{visitorCount}} orang
+• Lokasi: {{orgAddress}}
+
+Panduan & Etika Kunjungan:
+1. Mohon hadir 10 menit lebih awal sebelum sesi dimulai.
+2. Demi kesehatan adik-adik bayi & balita, seluruh pengunjung wajib mencuci tangan / hand sanitizer dan dalam kondisi tubuh fit (tidak sedang flu/demam).
+3. Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.
+
+Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!
+
+Salam hormat,
+Pengurus Yayasan Rumah Anak Surga Semarang`
+    },
+    thankYouNote: {
+      subject: '[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - {{bookingId}}',
+      description: 'Dikirim setelah kunjungan selesai dilaksanakan sebagai apresiasi dan doa.',
+      body: `Halo {{visitorName}},
+
+Alhamdulillah, terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda ke Rumah Anak Surga Semarang pada {{visitDate}}.
+
+Kehadiran, senyuman, serta kehangatan kasih yang Anda berikan sangat berarti bagi kebahagiaan dan tumbuh kembang adik-adik bayi & balita di sini. 
+
+Kebaikan dan kepedulian Anda adalah pelita harapan bagi mereka. Semoga Allah SWT membalas segala ketulusan, waktu, serta donasi yang telah Anda salurkan dengan kesehatan, keberkahan rizki, dan kebahagiaan berlimpah untuk Anda dan sekeluarga.
+
+Pintu silaturahmi Rumah Anak Surga selalu terbuka untuk Anda.
+
+Dengan penuh rasa syukur,
+Keluarga Besar & Adik-Adik Rumah Anak Surga Semarang`
+    }
+  }
 };
 
 // Initial realistic bookings for Rumah Anak Surga
