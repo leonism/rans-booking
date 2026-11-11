@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-primary: #D81B60;
+  --color-brand-dark: #C2185B;
+  --color-brand-light: #FCE4EC;
+  --color-brand-soft: #FFF0F5;
+  --color-brand-accent: #E91E63;
+}
