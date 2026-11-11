@@ -210,15 +210,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return (
       <div className="max-w-md mx-auto py-12 px-4 sm:px-6">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-          <div className="w-12 h-12 rounded-xl bg-rose-50 text-[#C2185B] flex items-center justify-center mx-auto mb-4 border border-rose-100">
-            <Lock className="w-6 h-6" />
+          <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center mx-auto mb-4 border border-slate-200 shadow-2xs p-1.5">
+            <img
+              src="/assets/aistudio/rumahanaksurga_09862866.jpg"
+              alt="Rumah Anak Surga Logo"
+              className="w-full h-full object-contain rounded-xl"
+            />
           </div>
 
           <h2 className="text-xl font-bold text-center text-slate-900 mb-1">
-            Portal Pengurus Rumah Anak Surga
+            Portal Pengurus (Buna)
           </h2>
           <p className="text-xs text-center text-slate-500 mb-6">
-            Masuk untuk mengelola jadwal kunjungan, kapasitas, dan integrasi Google Workspace.
+            Akses khusus pengurus Rumah Anak Surga Semarang untuk verifikasi dan kelola kunjungan.
           </p>
 
           <form onSubmit={handleLogin} className="space-y-4">

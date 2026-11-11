@@ -449,7 +449,11 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       {/* Hero Welcome Banner */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-100 text-[#C2185B] text-xs font-semibold mb-3">
-          <Heart className="w-3.5 h-3.5 fill-[#C2185B]" />
+          <img
+            src="/assets/aistudio/rumahanaksurga_09862866.jpg"
+            alt="Logo"
+            className="w-4 h-4 object-contain rounded"
+          />
           <span>Yayasan Rumah Anak Surga Semarang</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
