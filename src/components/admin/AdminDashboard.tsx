@@ -1105,18 +1105,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
             </div>
 
-            {/* Ready to Deploy Code.gs */}
-            <div className="pt-4 border-t border-slate-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-900 block">
-                  Kode Sumber Google Apps Script (<code className="text-[#C2185B]">Code.gs</code>)
+            {/* Spreadsheet ID Configuration (for Standalone scripts) */}
+            <div className="space-y-2 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-800">
+                  Google Spreadsheet ID (Opsional jika Script Standalone)
+                </label>
+                <span className="text-[10px] text-slate-400">
+                  Ambil dari URL Spreadsheet antara /d/ dan /edit
                 </span>
+              </div>
+              <input
+                type="text"
+                value={localConfig.googleSheetId || ''}
+                onChange={e =>
+                  setLocalConfig({ ...localConfig, googleSheetId: e.target.value })
+                }
+                placeholder="Contoh: 1B720VxQYyT5f8aBcDeFgHiJkLmNoPqRsTuVwXyZ"
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+              />
+            </div>
+
+            {/* Ready to Deploy Code.gs */}
+            <div className="pt-2 border-t border-slate-200">
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <span className="text-xs font-semibold text-slate-900 block">
+                    Kode Sumber Google Apps Script (<code className="text-[#C2185B]">Code.gs</code>)
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    Mendukung script di dalam Sheet (Container-bound) maupun script mandiri (Standalone)
+                  </span>
+                </div>
                 <button
                   onClick={handleCopyAppsScript}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5 border border-slate-200"
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
                 >
-                  {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCode ? 'Tersalin ke Clipboard!' : 'Salin Seluruh Kode'}</span>
+                  {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>
                 </button>
               </div>
 
@@ -1127,18 +1153,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            {/* 5-Step Instructions */}
-            <div className="p-4 bg-rose-50/50 border border-rose-100 rounded-xl space-y-2 text-xs text-slate-700">
-              <span className="font-bold text-[#C2185B] block text-xs uppercase tracking-wide">
-                Langkah Cepat 3 Menit Menghubungkan Google Sheet:
-              </span>
-              <ol className="list-decimal list-inside space-y-1 leading-relaxed">
-                <li>Buka Google Spreadsheet baru di akun Google Rumah Anak Surga.</li>
-                <li>Klik menu <strong>Extensions (Ekstensi)</strong> &rarr; <strong>Apps Script</strong>.</li>
-                <li>Hapus kode bawaan di file <code>Code.gs</code>, lalu <strong>Paste</strong> kode yang telah disalin di atas.</li>
-                <li>Jalankan fungsi <code>initialSetup</code> satu kali untuk membuat judul kolom otomatis.</li>
-                <li>Klik tombol <strong>Deploy (Terapkan)</strong> &rarr; <strong>New deployment</strong> &rarr; Pilih Web app (Akses: Siapa saja / Anyone), lalu salin URL Webhook-nya ke input di atas.</li>
-              </ol>
+            {/* Troubleshooting & Solutions Guide */}
+            <div className="space-y-3 pt-2">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Panduan Solusi Masalah Deployment (Troubleshooting)
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                {/* Issue 1: GitHub CI/CD */}
+                <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1.5 text-amber-900">
+                  <span className="font-bold block text-xs flex items-center gap-1.5 text-amber-800">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    1. Kenapa GitHub Actions Tidak Update?
+                  </span>
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-800 leading-relaxed">
+                    <li>
+                      <strong>Google Apps Script API belum ON:</strong> Kunjungi <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" className="underline font-bold">script.google.com/home/usersettings</a> dan nyalakan Google Apps Script API.
+                    </li>
+                    <li>
+                      <strong>GitHub Secrets belum diisi:</strong> Buka Repo GitHub &rarr; Settings &rarr; Secrets &rarr; Actions. Wajib ada <code>SCRIPT_ID</code> dan <code>CLASPRC_JSON_SECRET</code>.
+                    </li>
+                    <li>
+                      <strong>Branch bukan main:</strong> Jika default branch Anda <code>master</code>, workflow terbaru kami kini mendukung <code>main</code> dan <code>master</code>.
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Issue 2: Google Script Console Error */}
+                <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl space-y-1.5 text-rose-950">
+                  <span className="font-bold block text-xs flex items-center gap-1.5 text-[#C2185B]">
+                    <AlertCircle className="w-4 h-4 text-[#C2185B] shrink-0" />
+                    2. Error di Google Script Console?
+                  </span>
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-700 leading-relaxed">
+                    <li>
+                      <strong>Wajib Tekan Simpan (Ctrl+S / Cmd+S):</strong> Setelah paste <code>Code.gs</code>, Anda <em>harus</em> menekan tombol Simpan sebelum klik Deploy. Jika tidak, Google mendeploy file kosong!
+                    </li>
+                    <li>
+                      <strong>Izin Akses (Authorization Required):</strong> Klik menu Run pada fungsi <code>testRun</code>, lalu klik Review Permissions &rarr; pilih Akun &rarr; Advanced &rarr; Go to... (unsafe) &rarr; Allow.
+                    </li>
+                    <li>
+                      <strong>Deploy Web App:</strong> Klik Deploy &rarr; New deployment &rarr; Pilih jenis <em>Web app</em> &rarr; Siapa saja (Anyone) &rarr; Deploy.
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
         </div>

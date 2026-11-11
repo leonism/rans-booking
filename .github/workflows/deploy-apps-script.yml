@@ -4,9 +4,7 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'google-apps-script/**'
-      - '.github/workflows/deploy-apps-script.yml'
+      - master
   workflow_dispatch:
 
 jobs:
@@ -21,22 +19,39 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Validate GitHub Secrets
+        run: |
+          if [ -z "${{ secrets.SCRIPT_ID }}" ]; then
+            echo "::error::Secret SCRIPT_ID is missing! Go to Repo Settings -> Secrets and variables -> Actions and add SCRIPT_ID."
+            exit 1
+          fi
+          if [ -z "${{ secrets.CLASPRC_JSON_SECRET }}" ]; then
+            echo "::error::Secret CLASPRC_JSON_SECRET is missing! Run 'npx @google/clasp login' locally, copy ~/.clasprc.json, and add it to GitHub Secrets."
+            exit 1
+          fi
+          echo "GitHub Secrets validated successfully."
+
       - name: Install Google Clasp
         run: npm install -g @google/clasp
 
-      - name: Configure Clasp Credentials
+      - name: Configure Clasp Credentials & Target
         run: |
-          echo "${{ secrets.CLASPRC_JSON_SECRET }}" > ~/.clasprc.json
-          cat << EOF > .clasp.json
+          mkdir -p ~/.clasprc.json
+          rm -rf ~/.clasprc.json
+          echo '${{ secrets.CLASPRC_JSON_SECRET }}' > ~/.clasprc.json
+          chmod 600 ~/.clasprc.json
+          cat << 'EOF' > .clasp.json
           {
             "scriptId": "${{ secrets.SCRIPT_ID }}",
             "rootDir": "./google-apps-script"
           }
           EOF
+          echo "Clasp configured for Script ID: ${{ secrets.SCRIPT_ID }}"
 
       - name: Push Code to Apps Script
-        run: clasp push --force
+        run: |
+          npx @google/clasp push --force
 
       - name: Deploy Web App to Production
         run: |
-          clasp deploy --description "Deploy from GitHub Actions commit ${GITHUB_SHA::7}"
+          npx @google/clasp deploy --description "Automated deploy via GitHub commit ${{ github.sha }}"
