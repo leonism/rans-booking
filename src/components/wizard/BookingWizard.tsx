@@ -17,7 +17,8 @@ import {
   ExternalLink,
   CalendarPlus,
   Share2,
-  Heart
+  Heart,
+  Copy
 } from 'lucide-react';
 import { Booking, BookingPurpose, SystemConfig, TimeSlotOption, DailyCapacity } from '../../types/booking';
 import { generateTimeSlots, getDailyCapacity } from '../../data/mockDatabase';
@@ -38,6 +39,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
+  const [copiedBookingId, setCopiedBookingId] = useState<boolean>(false);
+
+  const handleCopyBookingId = (id: string) => {
+    navigator.clipboard.writeText(id);
+    setCopiedBookingId(true);
+    setTimeout(() => setCopiedBookingId(false), 3000);
+  };
 
   // Form states
   const [visitorName, setVisitorName] = useState<string>('');
@@ -314,13 +322,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   // SUCCESS VIEW
   if (submittedBooking) {
     return (
-      <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-16 h-16 rounded-2xl bg-rose-50 text-[#C2185B] flex items-center justify-center mx-auto mb-4 border border-rose-100">
-            <CheckCircle2 className="w-9 h-9" />
+      <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
+          {/* Subtle Celebration Badge */}
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <span className="text-xl animate-bounce">✨</span>
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#D81B60] to-[#E91E63] text-white flex items-center justify-center shadow-md shadow-rose-200">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <span className="text-xl animate-bounce delay-100">🎉</span>
           </div>
 
-          <span className="text-xs font-semibold text-[#D81B60] uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-[#D81B60] uppercase tracking-wider block mb-1">
             Reservasi Berhasil Terdaftar
           </span>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
@@ -331,11 +344,30 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <strong className="text-slate-900">{submittedBooking.email}</strong> serta pengurus Rumah Anak Surga Semarang.
           </p>
 
-          {/* Booking Summary Box */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-6 text-left max-w-lg mx-auto">
+          {/* Booking Summary Box with Copy Button */}
+          <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 mb-6 text-left max-w-lg mx-auto shadow-2xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
-              <span className="text-xs text-slate-500">Kode Registrasi Kunjungan:</span>
-              <span className="text-sm font-bold text-[#C2185B] font-mono">{submittedBooking.id}</span>
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">KODE REGISTRASI KUNJUNGAN:</span>
+                <span className="text-base font-bold text-[#C2185B] font-mono tracking-wider">{submittedBooking.id}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyBookingId(submittedBooking.id)}
+                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              >
+                {copiedBookingId ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-700">Tersalin!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Salin Kode</span>
+                  </>
+                )}
+              </button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -483,20 +515,26 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             const isCurrent = currentStep === s.step;
             return (
               <div key={s.step} className="relative z-10 flex flex-col items-center">
-                <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors shadow-2xs ${
+                <button
+                  type="button"
+                  disabled={!isCompleted}
+                  onClick={() => {
+                    if (isCompleted) setCurrentStep(s.step);
+                  }}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-2xs ${
                     isCompleted
-                      ? 'bg-[#C2185B] text-white'
+                      ? 'bg-[#C2185B] text-white hover:scale-110 active:scale-95 cursor-pointer ring-2 ring-white'
                       : isCurrent
-                      ? 'bg-[#D81B60] text-white ring-4 ring-rose-100'
-                      : 'bg-white border border-slate-300 text-slate-500'
+                      ? 'bg-[#D81B60] text-white ring-4 ring-rose-200 scale-105'
+                      : 'bg-white border border-slate-300 text-slate-400 cursor-not-allowed'
                   }`}
+                  title={isCompleted ? `Kembali ke langkah ${s.step}: ${s.label}` : s.label}
                 >
                   {isCompleted ? <Check className="w-4 h-4" /> : s.step}
-                </div>
+                </button>
                 <span
                   className={`text-[11px] font-medium mt-1.5 whitespace-nowrap hidden sm:block ${
-                    isCurrent ? 'text-[#C2185B] font-semibold' : 'text-slate-500'
+                    isCurrent ? 'text-[#C2185B] font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-400'
                   }`}
                 >
                   {s.label}
@@ -632,56 +670,76 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   {
                     id: 'silaturahmi',
                     title: 'Silaturahmi & Interaksi Kasih',
-                    desc: 'Bermain dan menyapa langsung bayi & balita di area panti.'
+                    desc: 'Bermain dan menyapa langsung bayi & balita di area panti.',
+                    icon: Heart
                   },
                   {
                     id: 'donation',
                     title: 'Penyerahan Donasi Fisik',
-                    desc: 'Menyerahkan susu formula, popok bayi, sembako, atau pakaian.'
+                    desc: 'Menyerahkan susu formula, popok bayi, sembako, atau pakaian.',
+                    icon: Gift
                   },
                   {
                     id: 'celebration',
                     title: 'Syukuran / Tasyakuran',
-                    desc: 'Berbagi kebahagiaan syukuran ulang tahun / nazar keluarga.'
+                    desc: 'Berbagi kebahagiaan syukuran ulang tahun / nazar keluarga.',
+                    icon: Sparkles
                   },
                   {
                     id: 'volunteering',
                     title: 'Layanan Medis / Edukasi',
-                    desc: 'Pemeriksaan kesehatan, stimulasi tumbuh kembang anak.'
+                    desc: 'Pemeriksaan kesehatan, stimulasi tumbuh kembang anak.',
+                    icon: Users
                   }
-                ].map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setPurpose(item.id as BookingPurpose)}
-                    className={`p-3 text-left rounded-xl border transition-all ${
-                      purpose === item.id
-                        ? 'border-[#D81B60] bg-rose-50/50 ring-1 ring-[#D81B60]'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
-                    }`}
-                  >
-                    <span className="font-semibold text-xs text-slate-900 block mb-0.5">
-                      {item.title}
-                    </span>
-                    <span className="text-[11px] text-slate-500 block leading-normal">
-                      {item.desc}
-                    </span>
-                  </button>
-                ))}
+                ].map(item => {
+                  const Icon = item.icon;
+                  const isSelected = purpose === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setPurpose(item.id as BookingPurpose)}
+                      className={`p-3.5 text-left rounded-2xl border transition-all cursor-pointer relative ${
+                        isSelected
+                          ? 'border-[#D81B60] bg-rose-50/60 ring-2 ring-[#D81B60]/20 shadow-xs scale-[1.01]'
+                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/60 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? 'bg-[#D81B60] text-white' : 'bg-slate-100 text-slate-600'}`}>
+                            <Icon className="w-3.5 h-3.5" />
+                          </div>
+                          <span className="font-bold text-xs text-slate-900 block leading-tight">
+                            {item.title}
+                          </span>
+                        </div>
+                        {isSelected && (
+                          <div className="w-4 h-4 rounded-full bg-[#D81B60] text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="w-2.5 h-2.5" />
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-slate-500 block leading-normal pl-9">
+                        {item.desc}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Visitor Counter */}
+            {/* Visitor Counter with Quick Presets */}
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                 Perkiraan Jumlah Rombongan Pengunjung <span className="text-[#D81B60]">*</span>
               </label>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setVisitorCount(Math.max(1, visitorCount - 1))}
-                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors"
+                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
                   >
                     -
                   </button>
@@ -691,10 +749,28 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisitorCount(Math.min(config.maxVisitorsPerSlot, visitorCount + 1))}
-                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors"
+                    className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
                   >
                     +
                   </button>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex items-center gap-1.5">
+                  {[2, 4, 6, 8, 10].map(cnt => (
+                    <button
+                      key={cnt}
+                      type="button"
+                      onClick={() => setVisitorCount(Math.min(config.maxVisitorsPerSlot, cnt))}
+                      className={`px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-all cursor-pointer active:scale-95 ${
+                        visitorCount === cnt
+                          ? 'bg-[#D81B60] text-white border-[#D81B60] shadow-2xs'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {cnt} org
+                    </button>
+                  ))}
                 </div>
                 <span className="text-xs text-slate-500">
                   Orang (Maksimal {config.maxVisitorsPerSlot} orang per sesi kunjungan)

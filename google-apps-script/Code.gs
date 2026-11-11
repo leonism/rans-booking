@@ -240,6 +240,10 @@ function doPost(e) {
             sendApprovalEmail(updatedBooking);
             createCalendarEvent(updatedBooking);
           } catch(e){}
+        } else if (newStatus === "completed") {
+          try {
+            sendThankYouEmail(updatedBooking);
+          } catch(e){}
         } else if (newStatus === "declined") {
           try {
             sendDeclineEmail(updatedBooking, adminNotes);
@@ -399,6 +403,39 @@ function sendApprovalEmail(b) {
       '<p style="color: #666; font-size: 13px;">Lokasi: ' + ORG_ADDRESS + '</p>' +
     '</div>';
   GmailApp.sendEmail(b.email, subject, "Kunjungan Anda ke Rumah Anak Surga telah disetujui.", { htmlBody: htmlBody });
+}
+
+function sendThankYouEmail(b) {
+  if (!b) b = getSampleBooking();
+  if (!b.email || b.email.indexOf("@") === -1) return;
+  var subject = "[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - " + b.id;
+  var htmlBody =
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
+      '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
+        '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
+        '<p style="color: #666; font-size: 13px; margin: 4px 0 0 0;">Yayasan & Panti Asuhan Bayi & Balita Terlantar</p>' +
+      '</div>' +
+      '<div style="padding: 20px 0;">' +
+        '<h3 style="color: #2E7D32; margin-top: 0;">Terima Kasih Atas Kunjungan & Silaturahmi Anda</h3>' +
+        '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
+        '<p>Alhamdulillah, kami segenap pengasuh, pengurus, serta adik-adik bayi & balita di Rumah Anak Surga Semarang mengucapkan terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda pada tanggal <strong>' + b.visitDate + '</strong>.</p>' +
+        '<p>Kehadiran, senyuman, serta kehangatan kasih yang Anda hadirkan membawa kebahagiaan tak terhingga bagi anak-anak kami.</p>' +
+        '<p>Semoga Allah SWT membalas segala ketulusan hati, waktu, serta donasi yang telah Anda berikan dengan limpahan kesehatan, keselamatan, dan keberkahan rizki untuk Anda sekeluarga.</p>' +
+        '<div style="background-color: #F8F9FA; border-left: 4px solid #4CAF50; padding: 12px; margin: 16px 0; border-radius: 4px; font-size: 13px;">' +
+          '<strong>Kode Reservasi:</strong> ' + b.id + '<br>' +
+          '<strong>Kontak Silaturahmi Lanjutan (WA):</strong> ' + ORG_PHONE +
+        '</div>' +
+        '<p style="font-size: 13px; color: #666;">Pintu silaturahmi Rumah Anak Surga selalu terbuka menyambut kehadiran Anda kembali.</p>' +
+      '</div>' +
+    '</div>';
+  try {
+    GmailApp.sendEmail(b.email, subject, "Terima kasih yang sebesar-besarnya atas kunjungan Anda ke Rumah Anak Surga Semarang.", {
+      htmlBody: htmlBody,
+      name: "Rumah Anak Surga Semarang"
+    });
+  } catch(e) {
+    Logger.log("Failed to send thank you email: " + e.toString());
+  }
 }
 
 function sendDeclineEmail(b, reason) {

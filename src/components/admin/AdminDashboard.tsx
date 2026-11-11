@@ -28,11 +28,16 @@ import {
   Building,
   Check,
   Send,
-  CalendarCheck
+  CalendarCheck,
+  Users,
+  FileText,
+  RotateCcw,
+  ArrowRight,
+  Sparkles
 } from 'lucide-react';
-import { Booking, BookingStatus, SystemConfig, BlockedDate, DailyCapacity } from '../../types/booking';
+import { Booking, BookingStatus, SystemConfig, BlockedDate, DailyCapacity, EmailTemplates } from '../../types/booking';
 import { generateAppsScriptCode } from '../../utils/appsScriptTemplate';
-import { getDailyCapacity } from '../../data/mockDatabase';
+import { getDailyCapacity, DEFAULT_CONFIG } from '../../data/mockDatabase';
 
 interface AdminDashboardProps {
   config: SystemConfig;
@@ -56,8 +61,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string>('');
 
-  // Active admin tab
-  const [activeTab, setActiveTab] = useState<'bookings' | 'calendar' | 'config' | 'sheets'>('bookings');
+  // Active admin tab (bookings, calendar, emails, config, sheets)
+  const [activeTab, setActiveTab] = useState<'bookings' | 'calendar' | 'emails' | 'config' | 'sheets'>('bookings');
+  const [selectedEmailTab, setSelectedEmailTab] = useState<'pendingRegistration' | 'approvalNotification' | 'thankYouNote'>('pendingRegistration');
 
   // Booking filters & search
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -68,9 +74,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
   const [declineReason, setDeclineReason] = useState<string>('');
 
-  // Config local form state
-  const [localConfig, setLocalConfig] = useState<SystemConfig>({ ...config });
+  // Config local form state (ensuring emailTemplates exist)
+  const [localConfig, setLocalConfig] = useState<SystemConfig>(() => ({
+    ...config,
+    emailTemplates: config.emailTemplates || DEFAULT_CONFIG.emailTemplates
+  }));
   const [configSavedToast, setConfigSavedToast] = useState<boolean>(false);
+  const [savedSheetIdToast, setSavedSheetIdToast] = useState<boolean>(false);
+  const [emailSavedToast, setEmailSavedToast] = useState<boolean>(false);
+  const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
 
   // New blocked date input
   const [newBlockDate, setNewBlockDate] = useState<string>('');
@@ -132,6 +144,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     onUpdateConfig(localConfig);
     setConfigSavedToast(true);
     setTimeout(() => setConfigSavedToast(false), 3000);
+  };
+
+  // Dedicated Save for Spreadsheet ID
+  const handleSaveSheetId = () => {
+    onUpdateConfig(localConfig);
+    setSavedSheetIdToast(true);
+    setTimeout(() => setSavedSheetIdToast(false), 3000);
+  };
+
+  // Dedicated Save for Email Templates
+  const handleSaveEmailTemplates = () => {
+    onUpdateConfig(localConfig);
+    setEmailSavedToast(true);
+    setTimeout(() => setEmailSavedToast(false), 3000);
+  };
+
+  // Reset Email Template to Default
+  const handleResetEmailTemplate = (templateKey: 'pendingRegistration' | 'approvalNotification' | 'thankYouNote') => {
+    if (!DEFAULT_CONFIG.emailTemplates) return;
+    const defaultTpl = DEFAULT_CONFIG.emailTemplates[templateKey];
+    const currentTemplates = localConfig.emailTemplates || DEFAULT_CONFIG.emailTemplates;
+    const updated = {
+      ...localConfig,
+      emailTemplates: {
+        ...currentTemplates,
+        [templateKey]: defaultTpl
+      }
+    };
+    setLocalConfig(updated);
+    onUpdateConfig(updated);
+    setEmailSavedToast(true);
+    setTimeout(() => setEmailSavedToast(false), 3000);
   };
 
   // Add Blocked Date
@@ -385,64 +429,125 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* KPI Stats Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-6">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-xs text-slate-500 block mb-1">Perlu Persetujuan</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl font-bold text-[#D81B60] font-mono tabular-nums">
-              {pendingCount}
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-[#C2185B] font-semibold">
+      {/* KPI Stats Strip - Clickable Quick Navigation */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 my-6">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('bookings');
+            setStatusFilter('pending');
+            setSearchQuery('');
+          }}
+          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+            statusFilter === 'pending' && activeTab === 'bookings'
+              ? 'bg-rose-50/70 border-[#D81B60] ring-2 ring-[#D81B60]/20'
+              : 'bg-white border-slate-200 hover:border-slate-300'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-slate-500 font-medium">Perlu Persetujuan</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-[#C2185B] font-bold border border-rose-100">
               Pending
             </span>
           </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-xs text-slate-500 block mb-1">Kunjungan Terjadwal</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
-              {approvedCount}
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-bold text-[#D81B60] font-mono tabular-nums">
+              {pendingCount}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
+            <span className="text-[10px] text-slate-400 group-hover:text-[#C2185B] transition-colors flex items-center gap-0.5 font-medium">
+              Filter <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('bookings');
+            setStatusFilter('approved');
+            setSearchQuery('');
+          }}
+          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+            statusFilter === 'approved' && activeTab === 'bookings'
+              ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/20'
+              : 'bg-white border-slate-200 hover:border-slate-300'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-slate-500 font-medium">Kunjungan Terjadwal</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-100">
               Disetujui
             </span>
           </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-xs text-slate-500 block mb-1">Pengunjung Hari Ini</span>
-          <div className="flex items-center justify-between">
+          <div className="flex items-baseline justify-between">
             <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
-              {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
+              {approvedCount}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+            <span className="text-[10px] text-slate-400 group-hover:text-emerald-700 transition-colors flex items-center gap-0.5 font-medium">
+              Filter <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('bookings');
+            setStatusFilter('all');
+            setSearchQuery(todayStr);
+          }}
+          className={`p-4 rounded-2xl border text-left transition-all hover:scale-[1.01] cursor-pointer group shadow-2xs ${
+            searchQuery === todayStr && activeTab === 'bookings'
+              ? 'bg-blue-50/70 border-blue-500 ring-2 ring-blue-500/20'
+              : 'bg-white border-slate-200 hover:border-slate-300'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-slate-500 font-medium">Pengunjung Hari Ini</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-100">
               Hari Ini
             </span>
           </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <span className="text-xs text-slate-500 block mb-1">Mode Persetujuan</span>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-800">
-              {config.approvalMode === 'manual' ? 'Review Manual' : 'Otomatis'}
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+              {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
             </span>
-            <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-              {config.slotIntervalMinutes}m Slot
+            <span className="text-[10px] text-slate-400 group-hover:text-blue-700 transition-colors flex items-center gap-0.5 font-medium">
+              Lihat <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </div>
-        </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('config')}
+          className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 shadow-2xs text-left transition-all hover:scale-[1.01] cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-slate-500 font-medium">Mode Persetujuan</span>
+            <span className="text-[10px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded font-mono font-medium">
+              {config.slotIntervalMinutes}m Sesi
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-bold text-slate-800">
+              {config.approvalMode === 'manual' ? 'Review Manual' : 'Auto-Confirm'}
+            </span>
+            <span className="text-[10px] text-slate-400 group-hover:text-slate-800 transition-colors flex items-center gap-0.5 font-medium">
+              Ubah <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </div>
+        </button>
       </div>
 
-      {/* Tabs Navigation */}
-      <div className="flex items-center gap-1 border-b border-slate-200 mb-6 overflow-x-auto pb-1">
+      {/* Tabs Navigation Bar (Responsive & Smooth) */}
+      <div className="flex items-center gap-1 border-b border-slate-200 mb-6 overflow-x-auto pb-1 scrollbar-none">
         {[
-          { id: 'bookings', label: `Daftar Reservasi (${bookings.length})`, icon: CalendarIcon },
+          { id: 'bookings', label: 'Daftar Reservasi', count: bookings.length, badge: pendingCount, icon: CalendarIcon },
           { id: 'calendar', label: 'Kalender & Kepadatan', icon: CalendarCheck },
+          { id: 'emails', label: 'Template Email Notifikasi', icon: Mail },
           { id: 'config', label: 'Konfigurasi Sistem', icon: Settings },
-          { id: 'sheets', label: 'Google Sheets & Apps Script', icon: Database }
+          { id: 'sheets', label: 'Google Sheets & Script', icon: Database }
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -450,7 +555,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 text-xs font-semibold rounded-t-xl transition-all whitespace-nowrap flex items-center gap-2 border-b-2 ${
+              className={`px-3.5 py-2.5 text-xs font-semibold rounded-t-xl transition-all whitespace-nowrap flex items-center gap-2 border-b-2 shrink-0 ${
                 isActive
                   ? 'border-[#D81B60] text-[#D81B60] bg-rose-50/40'
                   : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -458,6 +563,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
+              {tab.badge !== undefined && tab.badge > 0 && (
+                <span className="px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-[10px] font-bold">
+                  {tab.badge}
+                </span>
+              )}
+              {tab.count !== undefined && tab.badge === 0 && (
+                <span className="px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded-full text-[10px]">
+                  {tab.count}
+                </span>
+              )}
             </button>
           );
         })}
@@ -502,8 +617,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          {/* Bookings Table Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          {/* Bookings View: Desktop Table & Mobile Cards */}
+          {/* 1. Desktop Table */}
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -631,6 +747,156 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* 2. Mobile Responsive Cards View */}
+          <div className="block md:hidden space-y-3">
+            {filteredBookings.length === 0 ? (
+              <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-400 text-xs">
+                Tidak ada data reservasi kunjungan yang sesuai dengan filter.
+              </div>
+            ) : (
+              filteredBookings.map(b => (
+                <div
+                  key={b.id}
+                  className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 space-y-3 transition-all hover:border-slate-300"
+                >
+                  {/* Card Header: ID & Status Badge */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <span className="font-mono text-xs font-bold text-[#C2185B] bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">
+                      {b.id}
+                    </span>
+                    <div>
+                      {b.status === 'pending' && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          Menunggu Review
+                        </span>
+                      )}
+                      {b.status === 'approved' && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          Disetujui
+                        </span>
+                      )}
+                      {b.status === 'completed' && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                          Selesai
+                        </span>
+                      )}
+                      {b.status === 'declined' && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                          Ditolak
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Visitor Info */}
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                      {b.visitorName}
+                    </h3>
+                    {b.organization && (
+                      <div className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+                        <Building className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span>{b.organization}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Schedule & Quantity Info Grid */}
+                  <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block font-medium uppercase tracking-wider">Jadwal</span>
+                      <div className="flex items-center gap-1 font-semibold text-slate-800 mt-0.5 font-mono">
+                        <CalendarIcon className="w-3.5 h-3.5 text-[#C2185B]" />
+                        <span>{b.visitDate}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-slate-600 font-mono text-[11px] mt-0.5">
+                        <Clock className="w-3 h-3 text-slate-400" />
+                        <span>{b.timeSlotStart} - {b.timeSlotEnd}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block font-medium uppercase tracking-wider">Rombongan</span>
+                      <div className="flex items-center gap-1 font-semibold text-slate-800 mt-0.5 font-mono">
+                        <Users className="w-3.5 h-3.5 text-slate-500" />
+                        <span>{b.visitorCount} Orang</span>
+                      </div>
+                      <span className="text-[11px] text-slate-600 capitalize block truncate mt-0.5">
+                        Tujuan: {b.purpose}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Donation notes preview */}
+                  {b.donationNotes && (
+                    <div className="text-xs text-slate-600 bg-rose-50/40 border border-rose-100 p-2.5 rounded-xl">
+                      <span className="text-[10px] text-[#C2185B] font-bold block mb-0.5">Catatan / Rencana Donasi:</span>
+                      <p className="italic text-[11px] leading-relaxed">"{b.donationNotes}"</p>
+                    </div>
+                  )}
+
+                  {/* Contact Quick Link Buttons */}
+                  <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
+                    <a
+                      href={`https://wa.me/${b.whatsapp.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                    >
+                      <Phone className="w-3 h-3 text-emerald-600" />
+                      <span>WA: {b.whatsapp}</span>
+                    </a>
+                    <a
+                      href={`mailto:${b.email}`}
+                      className="py-1.5 px-3 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                    >
+                      <Mail className="w-3 h-3 text-slate-500" />
+                      <span>Email</span>
+                    </a>
+                  </div>
+
+                  {/* Action Buttons Toolbar */}
+                  <div className="flex items-center gap-2 pt-1">
+                    {b.status === 'pending' && (
+                      <>
+                        <button
+                          onClick={() => onUpdateBookingStatus(b.id, 'approved')}
+                          className="flex-1 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Setujui</span>
+                        </button>
+                        <button
+                          onClick={() => setDeclineTarget(b)}
+                          className="px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 active:scale-95 rounded-xl border border-red-200 transition-all flex items-center justify-center gap-1"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>Tolak</span>
+                        </button>
+                      </>
+                    )}
+                    {b.status === 'approved' && (
+                      <button
+                        onClick={() => onUpdateBookingStatus(b.id, 'completed')}
+                        className="flex-1 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Tandai Selesai Hadir</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setSelectedBookingDetail(b)}
+                      className={`py-2 px-3 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all ${
+                        b.status !== 'pending' && b.status !== 'approved' ? 'w-full' : ''
+                      }`}
+                    >
+                      Detail
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
@@ -777,7 +1043,289 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* ================= TAB 3: KONFIGURASI SISTEM ================= */}
+      {/* ================= TAB 3: TEMPLATE EMAIL NOTIFIKASI ================= */}
+      {activeTab === 'emails' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-[#C2185B]" />
+                  <span>Kustomisasi Template Email Otomatis</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Sesuaikan teks email untuk 3 tahap: saat registrasi masuk (pending), saat disetujui (approval), dan ucapan terima kasih (post-visit).
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {emailSavedToast && (
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5 animate-in fade-in duration-200">
+                    <Check className="w-3.5 h-3.5" /> Template Disimpan!
+                  </span>
+                )}
+                {copiedEmailToast && (
+                  <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200 flex items-center gap-1.5 animate-in fade-in duration-200">
+                    <Check className="w-3.5 h-3.5" /> Teks Tersalin!
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSaveEmailTemplates}
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] active:scale-95 rounded-xl transition-all shadow-2xs flex items-center gap-1.5"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Simpan Perubahan Template</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Template Selector Pills */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {[
+                {
+                  id: 'pendingRegistration',
+                  title: '1. Registrasi Masuk (Pending)',
+                  desc: 'Notifikasi awal saat pendaftar selesai mengisi form'
+                },
+                {
+                  id: 'approvalNotification',
+                  title: '2. Jadwal Disetujui (Approval)',
+                  desc: 'Konfirmasi resmi saat admin menyetujui jadwal'
+                },
+                {
+                  id: 'thankYouNote',
+                  title: '3. Terima Kasih (Post-Visit)',
+                  desc: 'Apresiasi & doa setelah kunjungan selesai'
+                }
+              ].map(tpl => {
+                const isSelected = selectedEmailTab === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setSelectedEmailTab(tpl.id as any)}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-rose-50/60 border-[#D81B60] ring-2 ring-[#D81B60]/20'
+                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200'
+                    }`}
+                  >
+                    <span className={`text-xs font-bold block ${isSelected ? 'text-[#C2185B]' : 'text-slate-800'}`}>
+                      {tpl.title}
+                    </span>
+                    <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
+                      {tpl.desc}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Template Editor & Live Preview */}
+            {(() => {
+              const currentTemplates = localConfig.emailTemplates || DEFAULT_CONFIG.emailTemplates!;
+              const activeTemplate = currentTemplates[selectedEmailTab];
+
+              // Simulated live render with mock variables
+              const renderPreview = (text: string) => {
+                return text
+                  .replace(/\{\{visitorName\}\}/g, 'Budi Santoso & Keluarga')
+                  .replace(/\{\{bookingId\}\}/g, 'RANS-202611-001')
+                  .replace(/\{\{visitDate\}\}/g, '12 November 2026')
+                  .replace(/\{\{timeSlot\}\}/g, '10:00 - 11:00')
+                  .replace(/\{\{visitorCount\}\}/g, '4')
+                  .replace(/\{\{purpose\}\}/g, 'Donasi Popok & Susu Formula')
+                  .replace(/\{\{donationNotes\}\}/g, '5 kardus popok size M dan perlengkapan mandi balita')
+                  .replace(/\{\{orgAddress\}\}/g, localConfig.location)
+                  .replace(/\{\{orgPhone\}\}/g, localConfig.contactPhone);
+              };
+
+              const handleUpdateSubject = (newSubject: string) => {
+                setLocalConfig({
+                  ...localConfig,
+                  emailTemplates: {
+                    ...currentTemplates,
+                    [selectedEmailTab]: {
+                      ...activeTemplate,
+                      subject: newSubject
+                    }
+                  }
+                });
+              };
+
+              const handleUpdateBody = (newBody: string) => {
+                setLocalConfig({
+                  ...localConfig,
+                  emailTemplates: {
+                    ...currentTemplates,
+                    [selectedEmailTab]: {
+                      ...activeTemplate,
+                      body: newBody
+                    }
+                  }
+                });
+              };
+
+              const handleInsertVariable = (varTag: string) => {
+                handleUpdateBody(activeTemplate.body + ' ' + varTag);
+              };
+
+              const handleCopyRendered = () => {
+                const fullText = `Subject: ${renderPreview(activeTemplate.subject)}\n\n${renderPreview(activeTemplate.body)}`;
+                navigator.clipboard.writeText(fullText);
+                setCopiedEmailToast(true);
+                setTimeout(() => setCopiedEmailToast(false), 3000);
+              };
+
+              return (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                  {/* Left Column: Form Editor */}
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-bold text-slate-800">
+                          Subjek Email
+                        </label>
+                        <span className="text-[10px] text-slate-400">
+                          Dapat memuat variabel seperti {'{{bookingId}}'}
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={activeTemplate.subject}
+                        onChange={e => handleUpdateSubject(e.target.value)}
+                        className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+                      />
+                    </div>
+
+                    {/* Quick Variable Chips */}
+                    <div>
+                      <span className="text-[11px] font-semibold text-slate-700 block mb-1.5">
+                        Variabel Dinamis (Klik untuk sisipkan):
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { tag: '{{visitorName}}', desc: 'Nama' },
+                          { tag: '{{bookingId}}', desc: 'ID' },
+                          { tag: '{{visitDate}}', desc: 'Tgl' },
+                          { tag: '{{timeSlot}}', desc: 'Jam' },
+                          { tag: '{{visitorCount}}', desc: 'Jml' },
+                          { tag: '{{purpose}}', desc: 'Tujuan' },
+                          { tag: '{{donationNotes}}', desc: 'Donasi' },
+                          { tag: '{{orgPhone}}', desc: 'WA' },
+                          { tag: '{{orgAddress}}', desc: 'Alamat' }
+                        ].map(item => (
+                          <button
+                            key={item.tag}
+                            type="button"
+                            onClick={() => handleInsertVariable(item.tag)}
+                            className="px-2 py-1 text-[10px] font-mono font-medium rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-[#C2185B] text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                            title={`Sisipkan ${item.desc}`}
+                          >
+                            + {item.tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Email Body Textarea */}
+                    <div>
+                      <label className="text-xs font-bold text-slate-800 block mb-1">
+                        Isi Pesan Email (Plain Text / Template)
+                      </label>
+                      <textarea
+                        rows={11}
+                        value={activeTemplate.body}
+                        onChange={e => handleUpdateBody(e.target.value)}
+                        className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] leading-relaxed"
+                      />
+                    </div>
+
+                    {/* Editor Control Buttons */}
+                    <div className="flex items-center justify-between gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => handleResetEmailTemplate(selectedEmailTab)}
+                        className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset ke Default</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyRendered}
+                        className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Salin Teks Preview</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Authentic Live Inbox Simulation */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
+                        <span>Simulasi Tampilan Email Penerima (Live Preview)</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400">Contoh data pengunjung nyata</span>
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs space-y-3">
+                      {/* Email Header Simulation */}
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-slate-400 w-14 shrink-0 text-[11px]">Dari:</span>
+                          <span className="text-slate-800 font-medium truncate">
+                            Rumah Anak Surga Semarang &lt;{localConfig.contactEmail}&gt;
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-slate-400 w-14 shrink-0 text-[11px]">Kepada:</span>
+                          <span className="text-slate-800 truncate">
+                            Budi Santoso & Keluarga &lt;budi.santoso@gmail.com&gt;
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 border-t border-slate-100 pt-1.5">
+                          <span className="font-semibold text-slate-400 w-14 shrink-0 text-[11px]">Subjek:</span>
+                          <span className="text-[#C2185B] font-bold truncate">
+                            {renderPreview(activeTemplate.subject)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Email Body Simulation Box */}
+                      <div className="bg-white p-4 rounded-xl border border-slate-200 max-h-96 overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-wrap">
+                        {renderPreview(activeTemplate.body)}
+                      </div>
+
+                      {/* Quick Test Action */}
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                        <span>Otomatis terhubung dengan Google Apps Script.</span>
+                        <a
+                          href={`mailto:${localConfig.contactEmail}?subject=${encodeURIComponent(
+                            renderPreview(activeTemplate.subject)
+                          )}&body=${encodeURIComponent(renderPreview(activeTemplate.body))}`}
+                          className="font-semibold text-[#C2185B] hover:underline flex items-center gap-1"
+                        >
+                          <Send className="w-3 h-3" />
+                          <span>Kirim Uji Coba ke Mailbox Saya</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 4: KONFIGURASI SISTEM ================= */}
       {activeTab === 'config' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200">
@@ -1110,24 +1658,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Spreadsheet ID Configuration (for Standalone scripts) */}
-            <div className="space-y-2 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-800">
-                  Google Spreadsheet ID (Opsional jika Script Standalone)
-                </label>
-                <span className="text-[10px] text-slate-400">
-                  Ambil dari URL Spreadsheet antara /d/ dan /edit
-                </span>
+            <div className="space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div>
+                  <label className="text-xs font-semibold text-slate-800 block">
+                    Google Spreadsheet ID (Opsional jika Script Standalone)
+                  </label>
+                  <span className="text-[10px] text-slate-500">
+                    Wajib diisi jika Anda membuat script dari <code className="text-[#C2185B]">script.google.com</code>. Kosongkan jika dibuat via menu Extensions Sheet (Container-bound).
+                  </span>
+                </div>
+                {savedSheetIdToast && (
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1 self-start sm:self-auto animate-in fade-in duration-200">
+                    <Check className="w-3 h-3" /> ID Spreadsheet Tersimpan!
+                  </span>
+                )}
               </div>
-              <input
-                type="text"
-                value={localConfig.googleSheetId || ''}
-                onChange={e =>
-                  setLocalConfig({ ...localConfig, googleSheetId: e.target.value })
-                }
-                placeholder="Contoh: 1B720VxQYyT5f8aBcDeFgHiJkLmNoPqRsTuVwXyZ"
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
-              />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={localConfig.googleSheetId || ''}
+                  onChange={e =>
+                    setLocalConfig({ ...localConfig, googleSheetId: e.target.value.trim() })
+                  }
+                  placeholder="Contoh: 1B720VxQYyT5f8aBcDeFgHiJkLmNoPqRsTuVwXyZ"
+                  className="flex-1 px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveSheetId}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5 shrink-0 active:scale-95"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Simpan ID Spreadsheet</span>
+                </button>
+              </div>
             </div>
 
             {/* Ready to Deploy Code.gs */}

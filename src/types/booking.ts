@@ -38,6 +38,18 @@ export interface BlockedDate {
   reason: string;
 }
 
+export interface EmailTemplateItem {
+  subject: string;
+  body: string;
+  description: string;
+}
+
+export interface EmailTemplates {
+  pendingRegistration: EmailTemplateItem;
+  approvalNotification: EmailTemplateItem;
+  thankYouNote: EmailTemplateItem;
+}
+
 export interface SystemConfig {
   organizationName: string;
   location: string;
@@ -60,6 +72,7 @@ export interface SystemConfig {
   reminderLeadHours: number;
   thankYouDelayHours: number;
   blockedDates: BlockedDate[];
+  emailTemplates?: EmailTemplates;
 }
 
 export interface DailyCapacity {
