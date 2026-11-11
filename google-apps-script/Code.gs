@@ -2,7 +2,7 @@
  * =========================================================================
  * RUMAH ANAK SURGA (SEMARANG) - GOOGLE APPS SCRIPT DATABASE & WORKSPACE HUB
  * =========================================================================
- * 
+ *
  * Target: Google Apps Script Web App (Container-bound ATAU Standalone)
  * Timezone: Asia/Jakarta (WIB)
  */
@@ -34,12 +34,12 @@ function getSpreadsheet() {
       Logger.log("Gagal membuka spreadsheet via SPREADSHEET_ID: " + e.toString());
     }
   }
-  
+
   var active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) {
     return active;
   }
-  
+
   throw new Error(
     "Spreadsheet tidak ditemukan! Jika Anda membuat script standalone (di script.google.com), " +
     "harap isi variabel SPREADSHEET_ID di baris paling atas Code.gs dengan ID Google Spreadsheet Anda."
@@ -62,7 +62,7 @@ function testRun() {
  */
 function initialSetup() {
   var ss = getSpreadsheet();
-  
+
   // 1. Setup Bookings Sheet
   var bookingSheet = ss.getSheetByName("Bookings") || ss.insertSheet("Bookings");
   if (bookingSheet.getLastRow() === 0) {
@@ -88,7 +88,7 @@ function initialSetup() {
     bookingSheet.getRange(1, 1, 1, 17).setFontWeight("bold").setBackground("#FCE4EC");
     bookingSheet.setFrozenRows(1);
   }
-  
+
   // 2. Setup Settings Sheet
   var settingsSheet = ss.getSheetByName("Settings") || ss.insertSheet("Settings");
   if (settingsSheet.getLastRow() === 0) {
@@ -104,14 +104,14 @@ function initialSetup() {
     logsSheet.getRange(1, 1, 1, 6).setFontWeight("bold").setBackground("#FCE4EC");
     logsSheet.setFrozenRows(1);
   }
-  
+
   // Setup trigger harian
   try {
     setupDailyTrigger();
   } catch (err) {
     Logger.log("Trigger setup info: " + err.toString());
   }
-  
+
   Logger.log("Setup spreadsheet Rumah Anak Surga selesai.");
 }
 
@@ -121,7 +121,7 @@ function initialSetup() {
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.tryLock(15000);
-  
+
   try {
     if (!e || !e.postData || !e.postData.contents) {
       return createJsonResponse({ success: false, error: "Tidak ada payload data yang diterima" }, 400);
@@ -138,7 +138,7 @@ function doPost(e) {
     var action = payload.action;
     var ss = getSpreadsheet();
     var bookingSheet = ss.getSheetByName("Bookings") || ss.insertSheet("Bookings");
-    
+
     // 1. PING TEST
     if (action === "ping_test") {
       return createJsonResponse({
@@ -155,7 +155,7 @@ function doPost(e) {
       if (!b) {
         return createJsonResponse({ success: false, error: "Data booking tidak ditemukan" }, 400);
       }
-      
+
       bookingSheet.appendRow([
         b.id || ("RANS-" + Date.now()),
         new Date().toISOString(),
@@ -175,7 +175,7 @@ function doPost(e) {
         false,
         false
       ]);
-      
+
       // Kirim email notifikasi via GmailApp
       try {
         sendVisitorBookingNotification(b);
@@ -183,7 +183,7 @@ function doPost(e) {
       } catch (mailErr) {
         Logger.log("Email dispatch warning: " + mailErr.toString());
       }
-      
+
       // Buat event di Google Calendar jika approved
       if (b.status === "approved") {
         try {
@@ -192,24 +192,24 @@ function doPost(e) {
           Logger.log("Calendar warning: " + calErr.toString());
         }
       }
-      
+
       return createJsonResponse({
         success: true,
         message: "Data reservasi berhasil disimpan ke Google Sheets",
         id: b.id
       });
     }
-    
+
     // 3. UPDATE STATUS
     if (action === "update_status") {
       var targetId = payload.bookingId;
       var newStatus = payload.status;
       var adminNotes = payload.adminNotes || "";
-      
+
       var data = bookingSheet.getDataRange().getValues();
       var found = false;
       var updatedBooking = null;
-      
+
       for (var i = 1; i < data.length; i++) {
         if (data[i][0] == targetId) {
           bookingSheet.getRange(i + 1, 13).setValue(newStatus); // Column M (Status)
@@ -233,7 +233,7 @@ function doPost(e) {
           break;
         }
       }
-      
+
       if (found && updatedBooking) {
         if (newStatus === "approved") {
           try {
@@ -249,7 +249,7 @@ function doPost(e) {
       }
       return createJsonResponse({ success: false, error: "ID Booking tidak ditemukan di spreadsheet" }, 404);
     }
-    
+
     return createJsonResponse({ success: false, error: "Action tidak dikenal: " + action }, 400);
   } catch (err) {
     Logger.log("doPost error: " + err.toString());
@@ -269,10 +269,10 @@ function doGet(e) {
     if (!sheet) {
       return createJsonResponse({ success: true, bookings: [] });
     }
-    
+
     var data = sheet.getDataRange().getValues();
     var list = [];
-    
+
     for (var i = 1; i < data.length; i++) {
       var row = data[i];
       if (row[0]) {
@@ -286,7 +286,7 @@ function doGet(e) {
         });
       }
     }
-    
+
     return createJsonResponse({ success: true, spreadsheet: ss.getName(), bookings: list });
   } catch (err) {
     Logger.log("doGet error: " + err.toString());
@@ -321,11 +321,11 @@ function getSampleBooking() {
 function sendVisitorBookingNotification(b) {
   if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
-  
+
   var subject = "[Rumah Anak Surga] Registrasi Kunjungan Berhasil - " + b.id;
   var statusLabel = b.status === "approved" ? "TERKONFIRMASI (RESMI)" : "MENUNGGU PERSETUJUAN ADMIN";
-  
-  var htmlBody = 
+
+  var htmlBody =
     '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">' +
       '<div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #D81B60;">' +
         '<h2 style="color: #C2185B; margin: 0;">Rumah Anak Surga Semarang</h2>' +
@@ -354,7 +354,7 @@ function sendVisitorBookingNotification(b) {
         '</p>' +
       '</div>' +
     '</div>';
-    
+
   GmailApp.sendEmail(b.email, subject, "Terima kasih atas reservasi kunjungan Anda ke Rumah Anak Surga.", {
     htmlBody: htmlBody,
     name: "Rumah Anak Surga Semarang"
@@ -367,7 +367,7 @@ function sendVisitorBookingNotification(b) {
 function sendAdminBookingNotification(b) {
   if (!b) b = getSampleBooking();
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + b.visitorName + " (" + b.visitDate + ")";
-  var body = 
+  var body =
     "Ada reservasi kunjungan baru ke Rumah Anak Surga:\n\n" +
     "ID: " + b.id + "\n" +
     "Nama: " + b.visitorName + "\n" +
@@ -380,7 +380,7 @@ function sendAdminBookingNotification(b) {
     "Catatan Donasi: " + (b.donationNotes || "-") + "\n" +
     "Status: " + b.status + "\n\n" +
     "Buka Dashboard Admin untuk menyetujui reservasi ini.";
-    
+
   GmailApp.sendEmail(ADMIN_EMAIL, subject, body, {
     name: "RAnS Booking Bot"
   });
@@ -390,7 +390,7 @@ function sendApprovalEmail(b) {
   if (!b) b = getSampleBooking();
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI! - " + b.id;
-  var htmlBody = 
+  var htmlBody =
     '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">' +
       '<h2 style="color: #2E7D32;">Kunjungan Anda Telah Disetujui!</h2>' +
       '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
@@ -408,7 +408,7 @@ function sendDeclineEmail(b, reason) {
   }
   if (!b.email || b.email.indexOf("@") === -1) return;
   var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + b.id;
-  var htmlBody = 
+  var htmlBody =
     '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">' +
       '<h2 style="color: #C2185B;">Pemberitahuan Reservasi Kunjungan</h2>' +
       '<p>Halo <strong>' + escapeHtml(b.visitorName) + '</strong>,</p>' +
@@ -423,15 +423,15 @@ function createCalendarEvent(b) {
   var calendar = CalendarApp.getDefaultCalendar();
   var startDateTime = new Date(b.visitDate + "T" + b.timeSlotStart + ":00");
   var endDateTime = new Date(b.visitDate + "T" + b.timeSlotEnd + ":00");
-  
+
   var title = "Kunjungan RAnS: " + b.visitorName + " (" + b.visitorCount + " org)";
   var desc = "Tujuan: " + b.purpose + "\nWhatsApp: " + b.whatsapp + "\nDonasi/Catatan: " + (b.donationNotes || "-");
-  
+
   var event = calendar.createEvent(title, startDateTime, endDateTime, {
     description: desc,
     location: ORG_ADDRESS
   });
-  
+
   if (b.email && b.email.indexOf("@") !== -1) {
     event.addGuest(b.email);
   }
@@ -455,20 +455,20 @@ function runDailyAutomations() {
   var ss = getSpreadsheet();
   var sheet = ss.getSheetByName("Bookings");
   if (!sheet) return;
-  
+
   var data = sheet.getDataRange().getValues();
   var today = new Date();
   var tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   var tomorrowStr = Utilities.formatDate(tomorrow, "Asia/Jakarta", "yyyy-MM-dd");
-  
+
   for (var i = 1; i < data.length; i++) {
     var rowDate = formatDateString(data[i][6]);
     var status = data[i][12];
     var reminderSent = data[i][15];
     var email = data[i][3];
-    
+
     if (rowDate === tomorrowStr && status === "approved" && !reminderSent && email) {
-      GmailApp.sendEmail(email, "[Pengingat] Kunjungan Besok ke Rumah Anak Surga", 
+      GmailApp.sendEmail(email, "[Pengingat] Kunjungan Besok ke Rumah Anak Surga",
         "Halo " + data[i][2] + ", ini adalah pengingat ramah untuk jadwal kunjungan Anda besok pada pukul " + data[i][7] + " WIB. Lokasi: " + ORG_ADDRESS);
       sheet.getRange(i + 1, 16).setValue(true);
     }
@@ -511,3 +511,5 @@ function createJsonResponse(data, status) {
   output.setMimeType(ContentService.MimeType.JSON);
   return output;
 }
+
+// this is a comment
