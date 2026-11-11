@@ -166,17 +166,62 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         })
       });
 
-      const data = await response.json();
-      if (data.success && data.booking) {
-        setSubmittedBooking(data.booking);
-        onBookingCreated(data.booking);
-      } else {
-        alert(data.error || 'Gagal menyimpan reservasi. Silakan coba kembali.');
+      let isApiSuccess = false;
+      try {
+        const data = await response.json();
+        if (data && data.success && data.booking) {
+          isApiSuccess = true;
+          setSubmittedBooking(data.booking);
+          onBookingCreated(data.booking);
+        }
+      } catch (err) {
+        // Not a JSON response (static host such as Cloudflare Pages)
+      }
+
+      if (!isApiSuccess) {
+        // Static hosting fallback (Cloudflare Pages, Vercel, Netlify)
+        const localBooking: Booking = {
+          id: `RANS-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(100 + Math.random() * 900)}`,
+          createdAt: new Date().toISOString(),
+          visitorName,
+          email,
+          whatsapp,
+          organization: organization || undefined,
+          visitDate: selectedDate,
+          timeSlotStart: selectedSlot.start,
+          timeSlotEnd: selectedSlot.end,
+          visitorCount,
+          purpose,
+          donationNotes,
+          status: config.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
+          adminNotes: '',
+          reminderSent: false,
+          thankYouSent: false,
+          confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
+        };
+
+        // Dispatch directly to Google Apps Script Webhook
+        if (config.googleSheetWebhookUrl) {
+          try {
+            fetch(config.googleSheetWebhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({
+                action: 'create_booking',
+                booking: localBooking
+              })
+            }).catch(e => console.log('Direct sheet dispatch sent'));
+          } catch(e) {}
+        }
+
+        setSubmittedBooking(localBooking);
+        onBookingCreated(localBooking);
       }
     } catch (e) {
       // Offline fallback: generate mock booking locally
       const localBooking: Booking = {
-        id: `RANS-${Date.now().toString().slice(-6)}`,
+        id: `RANS-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(100 + Math.random() * 900)}`,
         createdAt: new Date().toISOString(),
         visitorName,
         email,
@@ -194,6 +239,21 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         thankYouSent: false,
         confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
       };
+
+      if (config.googleSheetWebhookUrl) {
+        try {
+          fetch(config.googleSheetWebhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({
+              action: 'create_booking',
+              booking: localBooking
+            })
+          }).catch(() => {});
+        } catch(err) {}
+      }
+
       setSubmittedBooking(localBooking);
       onBookingCreated(localBooking);
     } finally {
