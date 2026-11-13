@@ -1,0 +1,1163 @@
+/**
+ * =========================================================================
+ * RUMAH ANAK SURGA (SEMARANG) - GOOGLE APPS SCRIPT DATABASE & WORKSPACE HUB
+ * =========================================================================
+ *
+ * This file is the single source of truth for the Google Apps Script backend.
+ * It is rendered into google-apps-script/Code.gs by `npm run build:gas`
+ * and is also embedded in the admin dashboard preview.
+ *
+ * Deployment:
+ * 1. Open Google Sheets -> Extensions -> Apps Script (or script.google.com).
+ * 2. Run `initialSetup` once and grant permissions.
+ * 3. Read the generated admin key from the execution log (`showAdminKey`).
+ * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
+ */
+
+var ADMIN_EMAIL = %%ADMIN_EMAIL_JSON%%;
+var ORG_NAME = "Rumah Anak Surga Semarang";
+var ORG_PHONE = "0812-2605-7151";
+var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
+
+/**
+ * For standalone scripts, put your Spreadsheet ID below. When the script is
+ * container-bound (created from a Sheet) it may stay empty.
+ */
+var SPREADSHEET_ID = %%SPREADSHEET_ID_JSON%%;
+
+/**
+ * Default configuration. The dashboard overwrites this row in the Settings
+ * sheet whenever an admin saves configuration, so defaults only apply on a
+ * fresh installation.
+ */
+var DEFAULT_CONFIG = %%DEFAULT_CONFIG_JSON%%;
+
+var APP_VERSION = "2.0.0";
+var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
+var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
+var SESSION_CACHE_PREFIX = "rans_admin_session_";
+var SESSION_TTL_SECONDS = 6 * 60 * 60;
+var BOOKING_SHEET_NAME = "Bookings";
+var SETTINGS_SHEET_NAME = "Settings";
+var LOGS_SHEET_NAME = "ActivityLogs";
+var BOOKING_HEADERS = [
+  "Booking ID", "Timestamp", "Nama Pengunjung", "Email", "WhatsApp",
+  "Organisasi / Komunitas", "Tanggal Kunjungan", "Jam Mulai", "Jam Selesai",
+  "Jumlah Pengunjung", "Tujuan Kunjungan", "Catatan / Donasi", "Status",
+  "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent"
+];
+var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled"];
+var VALID_PURPOSES = ["silaturahmi", "donation", "celebration", "volunteering", "other"];
+var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+var PURPOSE_LABELS = {
+  silaturahmi: "Silaturahmi & Interaksi Kasih",
+  donation: "Penyerahan Donasi Fisik",
+  celebration: "Syukuran / Tasyakuran",
+  volunteering: "Layanan Medis / Edukasi",
+  other: "Lainnya"
+};
+
+/* ============================ SETUP & SHEETS ============================ */
+
+function getSpreadsheet() {
+  if (SPREADSHEET_ID && String(SPREADSHEET_ID).trim() !== "") {
+    try {
+      return SpreadsheetApp.openById(String(SPREADSHEET_ID).trim());
+    } catch (e) {
+      Logger.log("Gagal membuka spreadsheet via SPREADSHEET_ID: " + e.toString());
+    }
+  }
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  throw new Error(
+    "Spreadsheet tidak ditemukan. Jika script standalone (script.google.com), " +
+    "isi SPREADSHEET_ID di Code.gs dengan ID Google Spreadsheet Anda."
+  );
+}
+
+function getOrCreateSheet_(name, headers) {
+  var ss = getSpreadsheet();
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#FCE4EC");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getBookingSheet_() {
+  return getOrCreateSheet_(BOOKING_SHEET_NAME, BOOKING_HEADERS);
+}
+
+function getSettingsSheet_() {
+  return getOrCreateSheet_(SETTINGS_SHEET_NAME, ["Key", "Value", "Description", "Last Updated"]);
+}
+
+function getLogsSheet_() {
+  return getOrCreateSheet_(LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Details"]);
+}
+
+/**
+ * Run this once after pasting the script to create the sheets, permissions,
+ * daily trigger and admin access key.
+ */
+function initialSetup() {
+  var ss = getSpreadsheet();
+  getBookingSheet_();
+  getSettingsSheet_();
+  getLogsSheet_();
+  ensureAdminKey_();
+  try {
+    setupDailyTrigger();
+  } catch (e) {
+    Logger.log("Trigger setup info: " + e.toString());
+  }
+  appendLog_("INIT", "Admin", "Spreadsheet initialized: " + ss.getName(), "");
+  Logger.log("Setup Rumah Anak Surga selesai. Gunakan fungsi showAdminKey untuk melihat kunci admin.");
+}
+
+function testRun() {
+  Logger.log("Memulai test run Rumah Anak Surga...");
+  initialSetup();
+  Logger.log("Test run BERHASIL! Struktur sheet dan kunci admin siap digunakan.");
+}
+
+/** Logs the admin access key so the deployer can copy it into the dashboard. */
+function showAdminKey() {
+  Logger.log("ADMIN_KEY: " + getAdminKey_());
+  return getAdminKey_();
+}
+
+function ensureAdminKey_() {
+  var key = getAdminKey_();
+  Logger.log("ADMIN_KEY aktif: " + key);
+  return key;
+}
+
+function getAdminKey_() {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty(ADMIN_KEY_PROPERTY);
+  if (!key) {
+    key = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
+    props.setProperty(ADMIN_KEY_PROPERTY, key);
+    Logger.log("ADMIN_KEY baru dibuat: " + key);
+  }
+  return key;
+}
+
+/* ============================== HTTP ROUTES ============================= */
+
+function doGet(e) {
+  try {
+    var ss = getSpreadsheet();
+    return jsonResponse_({
+      success: true,
+      version: APP_VERSION,
+      spreadsheet: ss.getName(),
+      config: getPublicConfig_(),
+      bookings: getPublicBookings_()
+    });
+  } catch (err) {
+    Logger.log("doGet error: " + (err && err.stack ? err.stack : err));
+    return jsonResponse_({ success: false, error: String(err) });
+  }
+}
+
+/**
+ * Public config excludes deployment internals and email templates. The client
+ * already knows its own webhook URL; admin-only calls return the full config.
+ */
+function getPublicConfig_() {
+  var config = getSystemConfig_();
+  var safe = {};
+  for (var key in config) {
+    if (!Object.prototype.hasOwnProperty.call(config, key)) continue;
+    if (key === "googleSheetId" || key === "googleSheetWebhookUrl" || key === "emailTemplates") continue;
+    safe[key] = config[key];
+  }
+  return safe;
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(15000);
+  } catch (lockErr) {
+    locked = false;
+  }
+  if (!locked) {
+    return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
+  }
+
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse_({ success: false, error: "Tidak ada payload data yang diterima" });
+    }
+
+    var payload;
+    try {
+      payload = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonResponse_({ success: false, error: "Format JSON payload tidak valid" });
+    }
+
+    var action = String(payload.action || "");
+
+    if (action === "ping_test") return handlePing_();
+    if (action === "admin_login") return handleAdminLogin_(payload);
+    if (action === "admin_logout") return handleAdminLogout_(payload);
+    if (action === "get_admin_data") return handleGetAdminData_(payload);
+    if (action === "save_config") return handleSaveConfig_(payload);
+    if (action === "create_booking") return handleCreateBooking_(payload);
+    if (action === "update_status") return handleUpdateStatus_(payload);
+
+    return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
+  } catch (err) {
+    Logger.log("doPost error: " + (err && err.stack ? err.stack : err));
+    return jsonResponse_({ success: false, error: "Terjadi kesalahan server: " + String(err) });
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+function handlePing_() {
+  var ss = getSpreadsheet();
+  return jsonResponse_({
+    success: true,
+    message: "Pong! Google Apps Script webhook aktif dan merespons normal.",
+    spreadsheetName: ss.getName(),
+    version: APP_VERSION,
+    timestamp: new Date().toISOString()
+  });
+}
+
+function handleAdminLogin_(payload) {
+  var key = String(payload.key || "").trim();
+  var expected = getAdminKey_();
+  if (!key || key !== expected) {
+    return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Kunci akses admin salah." });
+  }
+  var token = createSession_();
+  appendLog_("ADMIN_LOGIN", "Admin", "Admin login successful", "");
+  return jsonResponse_({ success: true, token: token, expiresInSeconds: SESSION_TTL_SECONDS });
+}
+
+function handleAdminLogout_(payload) {
+  var token = getSessionToken_(payload);
+  if (token) {
+    CacheService.getScriptCache().remove(SESSION_CACHE_PREFIX + token);
+  }
+  return jsonResponse_({ success: true });
+}
+
+function handleGetAdminData_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  return jsonResponse_({
+    success: true,
+    version: APP_VERSION,
+    config: getSystemConfig_(),
+    bookings: getAllBookings_()
+  });
+}
+
+function handleSaveConfig_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var config = payload.config;
+  if (!config || typeof config !== "object") {
+    return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
+  }
+  var saved = saveSystemConfig_(config);
+  appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "");
+  return jsonResponse_({ success: true, config: saved });
+}
+
+function handleCreateBooking_(payload) {
+  var result = buildValidatedBooking_(payload.booking || {});
+  if (!result.ok) {
+    return jsonResponse_({ success: false, error: result.error });
+  }
+
+  var booking = result.booking;
+  var existing = findBookingById_(booking.id);
+  if (existing) {
+    // Idempotent retry: same visitor, same id -> return the saved state without
+    // appending a duplicate. A different email must never learn another
+    // visitor's confirmation code, so it gets a fresh id instead.
+    if (String(existing.email || "").toLowerCase() === String(booking.email || "").toLowerCase()) {
+      var retried = mergeBookingState_(booking, existing);
+      return jsonResponse_({
+        success: true,
+        duplicate: true,
+        booking: retried,
+        message: "Reservasi ini sudah tersimpan sebelumnya."
+      });
+    }
+    booking.id = generateBookingId_();
+  }
+
+  getBookingSheet_().appendRow(bookingToRow_(booking));
+  var config = getSystemConfig_();
+
+  try {
+    if (config.emailNotificationVisitor) {
+      if (booking.status === "approved") {
+        sendTemplateEmail_("approvalNotification", booking, config);
+      } else {
+        sendTemplateEmail_("pendingRegistration", booking, config);
+      }
+    }
+    if (config.emailNotificationAdmin) {
+      sendAdminBookingNotification_(booking, config);
+    }
+    if (booking.status === "approved") {
+      createCalendarEvent_(booking);
+    }
+    appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
+  } catch (notifyErr) {
+    Logger.log("Notification warning (booking saved): " + notifyErr.toString());
+  }
+
+  return jsonResponse_({
+    success: true,
+    booking: booking,
+    message: booking.status === "approved"
+      ? "Kunjungan Anda otomatis terkonfirmasi."
+      : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
+  });
+}
+
+function handleUpdateStatus_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var targetId = String(payload.bookingId || "").trim();
+  var newStatus = String(payload.status || "").trim();
+  var adminNotes = payload.adminNotes === undefined ? undefined : String(payload.adminNotes);
+
+  if (!targetId) {
+    return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+  }
+  if (VALID_STATUSES.indexOf(newStatus) === -1) {
+    return jsonResponse_({ success: false, error: "Status booking tidak valid." });
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+
+    sheet.getRange(i + 1, 13).setValue(newStatus);
+    if (adminNotes !== undefined) {
+      sheet.getRange(i + 1, 14).setValue(adminNotes);
+    }
+    data[i][12] = newStatus;
+    if (adminNotes !== undefined) data[i][13] = adminNotes;
+
+    var updated = rowToBooking_(data[i]);
+    var config = getSystemConfig_();
+
+    try {
+      if (newStatus === "approved") {
+        if (config.emailNotificationVisitor) sendTemplateEmail_("approvalNotification", updated, config);
+        createCalendarEvent_(updated);
+      } else if (newStatus === "completed") {
+        if (config.emailNotificationVisitor) sendTemplateEmail_("thankYouNote", updated, config);
+        if (config.emailNotificationVisitor) {
+          sheet.getRange(i + 1, 17).setValue(true);
+          updated.thankYouSent = true;
+        }
+      } else if (newStatus === "declined") {
+        if (config.emailNotificationVisitor) sendDeclineEmail_(updated, adminNotes, config);
+      }
+    } catch (notifyErr) {
+      Logger.log("Notification warning (status updated): " + notifyErr.toString());
+    }
+
+    appendLog_("STATUS_CHANGE", "Admin", "Booking " + targetId + " -> " + newStatus, targetId);
+    return jsonResponse_({ success: true, booking: updated });
+  }
+
+  return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
+}
+
+/* ================================ AUTH ================================= */
+
+function createSession_() {
+  var token = Utilities.getUuid().replace(/-/g, "");
+  CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + token, "1", SESSION_TTL_SECONDS);
+  return token;
+}
+
+function getSessionToken_(payload) {
+  if (!payload) return "";
+  return String(payload.token || payload.sessionToken || "");
+}
+
+function isValidSession_(token) {
+  if (!token) return false;
+  return CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token) === "1";
+}
+
+function authRequired_() {
+  return jsonResponse_({
+    success: false,
+    code: "AUTH_REQUIRED",
+    error: "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
+  });
+}
+
+/* ============================== CONFIG ================================= */
+
+function getSystemConfig_() {
+  var parsed = null;
+  try {
+    var sheet = getSettingsSheet_();
+    var data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === SETTINGS_CONFIG_KEY) {
+        try {
+          parsed = JSON.parse(String(data[i][1]));
+        } catch (e) {
+          Logger.log("Konfigurasi tersimpan tidak valid: " + e.toString());
+        }
+        break;
+      }
+    }
+  } catch (err) {
+    Logger.log("getSystemConfig_ warning: " + err.toString());
+  }
+  return mergeConfig_(DEFAULT_CONFIG, parsed || {});
+}
+
+function saveSystemConfig_(config) {
+  var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
+  merged.updatedAt = new Date().toISOString();
+  var serialized = JSON.stringify(merged);
+  var sheet = getSettingsSheet_();
+  var data = sheet.getDataRange().getValues();
+  var found = false;
+
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === SETTINGS_CONFIG_KEY) {
+      sheet.getRange(i + 1, 2).setValue(serialized);
+      sheet.getRange(i + 1, 4).setValue(new Date());
+      found = true;
+      break;
+    }
+  }
+
+  if (!found) {
+    sheet.appendRow([SETTINGS_CONFIG_KEY, serialized, "Full system configuration JSON", new Date()]);
+  }
+
+  return merged;
+}
+
+function mergeConfig_(base, override) {
+  var result = {};
+  var key;
+  base = base || {};
+  override = override || {};
+
+  for (key in base) {
+    if (Object.prototype.hasOwnProperty.call(base, key)) result[key] = base[key];
+  }
+  for (key in override) {
+    if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
+  }
+
+  var templateKeys = ["pendingRegistration", "approvalNotification", "thankYouNote"];
+  var baseTemplates = base.emailTemplates || {};
+  var overrideTemplates = override.emailTemplates || {};
+  result.emailTemplates = {};
+
+  for (var i = 0; i < templateKeys.length; i++) {
+    var templateKey = templateKeys[i];
+    var mergedTemplate = {};
+    var baseTemplate = baseTemplates[templateKey] || {};
+    var overrideTemplate = overrideTemplates[templateKey] || {};
+    for (key in baseTemplate) {
+      if (Object.prototype.hasOwnProperty.call(baseTemplate, key)) mergedTemplate[key] = baseTemplate[key];
+    }
+    for (key in overrideTemplate) {
+      if (Object.prototype.hasOwnProperty.call(overrideTemplate, key)) mergedTemplate[key] = overrideTemplate[key];
+    }
+    result.emailTemplates[templateKey] = mergedTemplate;
+  }
+
+  result.operatingDays = Array.isArray(override.operatingDays)
+    ? override.operatingDays.slice()
+    : (Array.isArray(base.operatingDays) ? base.operatingDays.slice() : []);
+  result.blockedDates = Array.isArray(override.blockedDates)
+    ? override.blockedDates.slice()
+    : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
+
+  return result;
+}
+
+/* ============================== BOOKINGS =============================== */
+
+function getAllBookings_() {
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0]) list.push(rowToBooking_(data[i]));
+  }
+  return list;
+}
+
+function getPublicBookings_() {
+  return getAllBookings_().map(function (b) {
+    return {
+      id: b.id,
+      visitDate: b.visitDate,
+      timeSlotStart: b.timeSlotStart,
+      timeSlotEnd: b.timeSlotEnd,
+      visitorCount: b.visitorCount,
+      status: b.status
+    };
+  });
+}
+
+function findBookingById_(id) {
+  if (!id) return null;
+  var bookings = getAllBookings_();
+  for (var i = 0; i < bookings.length; i++) {
+    if (bookings[i].id === id) return bookings[i];
+  }
+  return null;
+}
+
+function mergeBookingState_(submitted, existing) {
+  var merged = {};
+  var key;
+  for (key in submitted) {
+    if (Object.prototype.hasOwnProperty.call(submitted, key)) merged[key] = submitted[key];
+  }
+  merged.status = existing.status;
+  merged.confirmationCode = existing.confirmationCode;
+  merged.createdAt = existing.createdAt;
+  merged.reminderSent = existing.reminderSent;
+  merged.thankYouSent = existing.thankYouSent;
+  return merged;
+}
+
+function buildValidatedBooking_(input) {
+  var b = input || {};
+  var name = String(b.visitorName || "").trim();
+  var email = String(b.email || "").trim().toLowerCase();
+  var whatsapp = String(b.whatsapp || "").trim();
+  var phoneDigits = whatsapp.replace(/\D/g, "");
+  var visitDate = String(b.visitDate || "").trim();
+  var timeSlotStart = String(b.timeSlotStart || "").trim();
+  var timeSlotEnd = String(b.timeSlotEnd || "").trim();
+  var visitorCount = Number(b.visitorCount) || 1;
+  var purpose = String(b.purpose || "silaturahmi").trim();
+  var donationNotes = String(b.donationNotes || "").trim();
+  var organization = String(b.organization || "").trim();
+
+  if (name.length < 3 || name.length > 120) {
+    return { ok: false, error: "Nama lengkap wajib diisi (3-120 karakter)." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: "Alamat email tidak valid." };
+  }
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return { ok: false, error: "Nomor WhatsApp tidak valid (9-15 digit)." };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return { ok: false, error: "Tanggal kunjungan tidak valid." };
+  }
+  var visitParts = visitDate.split("-");
+  var parsedVisitDate = new Date(Number(visitParts[0]), Number(visitParts[1]) - 1, Number(visitParts[2]));
+  if (
+    isNaN(parsedVisitDate.getTime()) ||
+    parsedVisitDate.getFullYear() !== Number(visitParts[0]) ||
+    parsedVisitDate.getMonth() !== Number(visitParts[1]) - 1 ||
+    parsedVisitDate.getDate() !== Number(visitParts[2])
+  ) {
+    return { ok: false, error: "Tanggal kunjungan tidak valid." };
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeSlotStart) || !/^\d{2}:\d{2}$/.test(timeSlotEnd)) {
+    return { ok: false, error: "Slot waktu kunjungan tidak valid." };
+  }
+  if (organization.length > 150) {
+    return { ok: false, error: "Nama organisasi terlalu panjang (maksimal 150 karakter)." };
+  }
+  if (donationNotes.length > 1000) {
+    donationNotes = donationNotes.substring(0, 1000);
+  }
+  if (VALID_PURPOSES.indexOf(purpose) === -1) purpose = "other";
+
+  var config = getSystemConfig_();
+  var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  if (visitorCount < 1 || visitorCount > maxPerSlot) {
+    return { ok: false, error: "Jumlah pengunjung harus antara 1 dan " + maxPerSlot + " orang." };
+  }
+
+  var slots = generateSlotsForDate_(visitDate, config, getAllBookings_());
+  var selectedSlot = null;
+  for (var i = 0; i < slots.length; i++) {
+    if (slots[i].start === timeSlotStart) {
+      selectedSlot = slots[i];
+      break;
+    }
+  }
+  if (!selectedSlot) {
+    return { ok: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." };
+  }
+  if (!selectedSlot.isAvailable) {
+    return { ok: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." };
+  }
+  if (visitorCount > selectedSlot.remainingCapacity) {
+    return { ok: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." };
+  }
+
+  // Enforce the per-day quota as well: the per-slot check alone would allow a
+  // last slot to exceed the daily maximum.
+  var allBookings = getAllBookings_();
+  var activeVisitorsThatDay = 0;
+  for (var j = 0; j < allBookings.length; j++) {
+    var candidate = allBookings[j];
+    if (
+      candidate.visitDate === visitDate &&
+      (candidate.status === "approved" || candidate.status === "pending")
+    ) {
+      activeVisitorsThatDay += Number(candidate.visitorCount) || 0;
+    }
+  }
+  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  if (visitorCount > Math.max(0, maxPerDay - activeVisitorsThatDay)) {
+    return {
+      ok: false,
+      error: "Kapasitas harian tersisa hanya " + Math.max(0, maxPerDay - activeVisitorsThatDay) + " orang."
+    };
+  }
+
+  var requestedId = String(b.id || "").trim();
+  var bookingId = /^RANS-[A-Za-z0-9-]{4,48}$/.test(requestedId)
+    ? requestedId
+    : generateBookingId_();
+
+  return {
+    ok: true,
+    booking: {
+      id: bookingId,
+      createdAt: new Date().toISOString(),
+      visitorName: name,
+      email: email,
+      whatsapp: whatsapp,
+      organization: organization,
+      visitDate: visitDate,
+      timeSlotStart: selectedSlot.start,
+      timeSlotEnd: selectedSlot.end,
+      visitorCount: visitorCount,
+      purpose: purpose,
+      donationNotes: donationNotes,
+      status: config.approvalMode === "auto_confirm" ? "approved" : "pending",
+      adminNotes: "",
+      reminderSent: false,
+      thankYouSent: false,
+      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000))
+    }
+  };
+}
+
+function generateBookingId_() {
+  var prefix = "RANS-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
+  var existing = getAllBookings_();
+  var used = {};
+  for (var i = 0; i < existing.length; i++) used[existing[i].id] = true;
+  for (var attempt = 0; attempt < 30; attempt++) {
+    var candidate = prefix + String(Math.floor(100 + Math.random() * 900));
+    if (!used[candidate]) return candidate;
+  }
+  return prefix + String(Date.now()).slice(-6);
+}
+
+function bookingToRow_(b) {
+  return [
+    b.id,
+    new Date().toISOString(),
+    b.visitorName,
+    b.email,
+    b.whatsapp,
+    b.organization || "",
+    b.visitDate,
+    b.timeSlotStart,
+    b.timeSlotEnd,
+    b.visitorCount,
+    b.purpose,
+    b.donationNotes || "",
+    b.status,
+    b.adminNotes || "",
+    b.confirmationCode,
+    Boolean(b.reminderSent),
+    Boolean(b.thankYouSent)
+  ];
+}
+
+function rowToBooking_(row) {
+  return {
+    id: String(row[0] || ""),
+    createdAt: toIsoString_(row[1]),
+    visitorName: String(row[2] || ""),
+    email: String(row[3] || ""),
+    whatsapp: String(row[4] || ""),
+    organization: String(row[5] || ""),
+    visitDate: formatDateString(row[6]),
+    timeSlotStart: formatTimeString(row[7]),
+    timeSlotEnd: formatTimeString(row[8]),
+    visitorCount: Number(row[9]) || 1,
+    purpose: normalizePurpose_(row[10]),
+    donationNotes: String(row[11] || ""),
+    status: normalizeStatus_(row[12]),
+    adminNotes: String(row[13] || ""),
+    confirmationCode: String(row[14] || ""),
+    reminderSent: isTruthy_(row[15]),
+    thankYouSent: isTruthy_(row[16])
+  };
+}
+
+function normalizePurpose_(value) {
+  var purpose = String(value || "silaturahmi").trim();
+  return VALID_PURPOSES.indexOf(purpose) === -1 ? "other" : purpose;
+}
+
+function normalizeStatus_(value) {
+  var status = String(value || "pending").trim();
+  return VALID_STATUSES.indexOf(status) === -1 ? "pending" : status;
+}
+
+/* ========================= AVAILABILITY RULES ========================== */
+
+function generateSlotsForDate_(dateStr, config, bookings) {
+  var slots = [];
+  var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
+  var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
+  var breakStart = timeToMinutes_(config.breakStartTime || "11:30");
+  var breakEnd = timeToMinutes_(config.breakEndTime || "13:00");
+  var interval = Number(config.slotIntervalMinutes) || 60;
+  if (isNaN(startMinutes) || isNaN(endMinutes) || isNaN(breakStart) || isNaN(breakEnd) || interval <= 0 || startMinutes >= endMinutes) {
+    return slots;
+  }
+
+  var globalState = getGlobalAvailability_(dateStr, config);
+  var activeForDate = [];
+  for (var i = 0; i < bookings.length; i++) {
+    var booking = bookings[i];
+    if (booking.visitDate === dateStr && (booking.status === "approved" || booking.status === "pending")) {
+      activeForDate.push(booking);
+    }
+  }
+
+  var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  var totalVisitors = 0;
+  for (var j = 0; j < activeForDate.length; j++) {
+    totalVisitors += Number(activeForDate[j].visitorCount) || 0;
+  }
+
+  var leadHours = Math.max(0, Number(config.leadTimeHours) || 0);
+  var now = new Date();
+
+  var current = startMinutes;
+  while (current + interval <= endMinutes) {
+    var slotStart = current;
+    var slotEnd = current + interval;
+    var startStr = minutesToTime_(slotStart);
+    var endStr = minutesToTime_(slotEnd);
+    var isBreak = slotStart < breakEnd && slotEnd > breakStart;
+    var bookedVisitors = 0;
+
+    for (var k = 0; k < activeForDate.length; k++) {
+      if (formatTimeString(activeForDate[k].timeSlotStart) === startStr) {
+        bookedVisitors += Number(activeForDate[k].visitorCount) || 0;
+      }
+    }
+
+    var remaining = Math.max(0, maxPerSlot - bookedVisitors);
+    var slotStartDate = new Date(dateStr + "T" + startStr + ":00");
+    var tooSoon = !isNaN(slotStartDate.getTime()) &&
+      slotStartDate.getTime() - now.getTime() < leadHours * 60 * 60 * 1000;
+
+    var isAvailable = true;
+    var reason = "";
+
+    if (!globalState.available) {
+      isAvailable = false;
+      reason = globalState.reason;
+    } else if (isBreak) {
+      isAvailable = false;
+      reason = "Istirahat & Makan Siang Balita";
+    } else if (tooSoon) {
+      isAvailable = false;
+      reason = leadHours > 0 ? "Minimal " + leadHours + " jam sebelumnya" : "Waktu sudah lewat";
+    } else if (totalVisitors >= maxPerDay) {
+      isAvailable = false;
+      reason = "Kapasitas Harian Terpenuhi";
+    } else if (remaining <= 0) {
+      isAvailable = false;
+      reason = "Slot Penuh";
+    }
+
+    slots.push({
+      start: startStr,
+      end: endStr,
+      formatted: startStr + " - " + endStr + " WIB",
+      currentBookedVisitors: bookedVisitors,
+      remainingCapacity: remaining,
+      isAvailable: isAvailable,
+      reason: reason
+    });
+    current += interval;
+  }
+
+  return slots;
+}
+
+function getGlobalAvailability_(dateStr, config) {
+  var today = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
+  var parts = String(dateStr || "").split("-");
+  var dow = -1;
+  if (parts.length === 3) {
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!isNaN(date.getTime())) dow = date.getDay();
+  }
+
+  var operatingDays = Array.isArray(config.operatingDays) ? config.operatingDays : [];
+  var blockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  var isPast = dateStr < today;
+  var isClosedDay = dow < 0 || operatingDays.indexOf(dow) === -1;
+  var blocked = null;
+
+  for (var i = 0; i < blockedDates.length; i++) {
+    if (blockedDates[i] && blockedDates[i].date === dateStr) {
+      blocked = blockedDates[i];
+      break;
+    }
+  }
+
+  if (isPast) return { available: false, reason: "Tanggal sudah lewat" };
+  if (isClosedDay) return { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
+  if (blocked) {
+    return {
+      available: false,
+      reason: blocked.reason ? "Tanggal ditutup: " + blocked.reason : "Tanggal ditutup untuk agenda internal"
+    };
+  }
+  return { available: true, reason: "" };
+}
+
+/* ================================ EMAIL ================================ */
+
+function buildTemplateVars_(b, config) {
+  return {
+    visitorName: b.visitorName || "",
+    bookingId: b.id || "",
+    visitDate: formatDateHuman_(b.visitDate),
+    timeSlot: (b.timeSlotStart || "") + " - " + (b.timeSlotEnd || ""),
+    visitorCount: String(b.visitorCount || ""),
+    purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
+    donationNotes: b.donationNotes || "-",
+    orgName: config.organizationName || ORG_NAME,
+    orgAddress: config.location || ORG_ADDRESS,
+    orgPhone: config.contactPhone || ORG_PHONE,
+    confirmationCode: b.confirmationCode || ""
+  };
+}
+
+function renderTemplate_(template, vars) {
+  return String(template || "").replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, function (match, key) {
+    return Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : "";
+  });
+}
+
+function sendTemplateEmail_(templateKey, booking, config) {
+  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
+  var templates = config.emailTemplates || {};
+  var template = templates[templateKey] || {};
+  var vars = buildTemplateVars_(booking, config);
+  var subject = renderTemplate_(template.subject || "", vars);
+  var body = renderTemplate_(template.body || "", vars);
+
+  if (!subject) subject = "Informasi Kunjungan " + (config.organizationName || ORG_NAME) + " - " + booking.id;
+  if (!body) body = "Halo " + booking.visitorName + ",\n\nTerima kasih atas kunjungan Anda ke " + (config.organizationName || ORG_NAME) + ".";
+
+  GmailApp.sendEmail(booking.email, subject, body, {
+    htmlBody: bodyToHtml_(body),
+    name: config.organizationName || ORG_NAME
+  });
+}
+
+function sendAdminBookingNotification_(booking, config) {
+  var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + booking.visitDate + ")";
+  var body =
+    "Ada reservasi kunjungan baru:\n\n" +
+    "ID: " + booking.id + "\n" +
+    "Nama: " + booking.visitorName + "\n" +
+    "Email: " + booking.email + "\n" +
+    "WhatsApp: " + booking.whatsapp + "\n" +
+    "Organisasi: " + (booking.organization || "-") + "\n" +
+    "Tanggal: " + booking.visitDate + "\n" +
+    "Waktu: " + booking.timeSlotStart + " - " + booking.timeSlotEnd + " WIB\n" +
+    "Jumlah: " + booking.visitorCount + " orang\n" +
+    "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
+    "Catatan Donasi: " + (booking.donationNotes || "-") + "\n" +
+    "Status: " + booking.status + "\n\n" +
+    "Buka Dashboard Admin untuk memverifikasi reservasi ini.";
+
+  GmailApp.sendEmail(config.contactEmail || ADMIN_EMAIL, subject, body, {
+    name: "RAnS Booking Bot"
+  });
+}
+
+function sendDeclineEmail_(booking, reason, config) {
+  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
+  var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + booking.id;
+  var body =
+    "Halo " + booking.visitorName + ",\n\n" +
+    "Mohon maaf, jadwal kunjungan yang diajukan untuk tanggal " + formatDateHuman_(booking.visitDate) + " belum dapat kami terima karena: " +
+    (reason || "Kapasitas penuh / jadwal internal anak-anak") + ".\n\n" +
+    "Silakan memilih jadwal alternatif atau hubungi kami via WhatsApp: " + (config.contactPhone || ORG_PHONE) + ".\n\n" +
+    "Terima kasih atas pengertiannya.";
+
+  GmailApp.sendEmail(booking.email, subject, body, {
+    htmlBody: bodyToHtml_(body),
+    name: config.organizationName || ORG_NAME
+  });
+}
+
+function textToHtml_(text) {
+  return escapeHtml(text).replace(/\n/g, "<br>");
+}
+
+/** Renders admin-authored HTML as HTML; plain text keeps escaped line breaks. */
+function bodyToHtml_(body) {
+  var text = String(body || "");
+  if (/<[a-z][\s\S]*>/i.test(text)) return text;
+  return textToHtml_(text);
+}
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return "";
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/* ============================== CALENDAR =============================== */
+
+function createCalendarEvent_(booking) {
+  if (!booking || !booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return;
+  var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00");
+  var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00");
+  if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime()) || endDateTime <= startDateTime) return;
+
+  var calendar = CalendarApp.getDefaultCalendar();
+  var marker = "RAnS Booking ID: " + booking.id;
+  var existingEvents = calendar.getEventsForDay(startDateTime);
+  for (var i = 0; i < existingEvents.length; i++) {
+    if (String(existingEvents[i].getDescription() || "").indexOf(marker) !== -1) return;
+  }
+
+  var title = "Kunjungan RAnS: " + booking.visitorName + " (" + booking.visitorCount + " org)";
+  var description =
+    marker + "\n" +
+    "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
+    "WhatsApp: " + (booking.whatsapp || "-") + "\n" +
+    "Donasi/Catatan: " + (booking.donationNotes || "-");
+
+  var event = calendar.createEvent(title, startDateTime, endDateTime, {
+    description: description,
+    location: ORG_ADDRESS
+  });
+
+  if (booking.email && booking.email.indexOf("@") !== -1) {
+    event.addGuest(booking.email);
+  }
+}
+
+/* ============================ AUTOMATIONS ============================== */
+
+function setupDailyTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "runDailyAutomations") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger("runDailyAutomations")
+    .timeBased()
+    .everyDays(1)
+    .atHour(8)
+    .create();
+}
+
+function runDailyAutomations() {
+  var config = getSystemConfig_();
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  var now = new Date();
+  var reminderHours = Math.max(0, Number(config.reminderLeadHours) || 0);
+  var thankYouDelayHours = Math.max(0, Number(config.thankYouDelayHours) || 0);
+
+  for (var i = 1; i < data.length; i++) {
+    if (!data[i][0]) continue;
+    var booking = rowToBooking_(data[i]);
+    var start = parseDateTime_(booking.visitDate, booking.timeSlotStart);
+    var end = parseDateTime_(booking.visitDate, booking.timeSlotEnd);
+
+    if (
+      config.emailNotificationVisitor &&
+      booking.status === "approved" &&
+      !booking.reminderSent &&
+      !isNaN(start.getTime())
+    ) {
+      var untilStart = start.getTime() - now.getTime();
+      if (untilStart > 0 && untilStart <= reminderHours * 60 * 60 * 1000) {
+        try {
+          sendReminderEmail_(booking, config);
+          sheet.getRange(i + 1, 16).setValue(true);
+        } catch (reminderErr) {
+          Logger.log("Reminder warning: " + reminderErr.toString());
+        }
+      }
+    }
+
+    if (
+      config.emailNotificationVisitor &&
+      (booking.status === "approved" || booking.status === "completed") &&
+      !booking.thankYouSent &&
+      !isNaN(end.getTime())
+    ) {
+      if (end.getTime() + thankYouDelayHours * 60 * 60 * 1000 <= now.getTime()) {
+        try {
+          sendTemplateEmail_("thankYouNote", booking, config);
+          sheet.getRange(i + 1, 17).setValue(true);
+        } catch (thankYouErr) {
+          Logger.log("Thank-you warning: " + thankYouErr.toString());
+        }
+      }
+    }
+  }
+}
+
+function sendReminderEmail_(booking, config) {
+  var subject = "[Pengingat] Kunjungan Besok ke " + (config.organizationName || ORG_NAME);
+  var body =
+    "Halo " + booking.visitorName + ",\n\n" +
+    "Ini adalah pengingat ramah untuk jadwal kunjungan Anda pada " +
+    formatDateHuman_(booking.visitDate) + " pukul " + booking.timeSlotStart + " - " +
+    booking.timeSlotEnd + " WIB.\n\n" +
+    "Lokasi: " + (config.location || ORG_ADDRESS) + "\n" +
+    "Kode Booking: " + booking.id + "\n\n" +
+    "Mohon hadir 10 menit lebih awal dan dalam kondisi sehat. Terima kasih.";
+
+  GmailApp.sendEmail(booking.email, subject, body, {
+    htmlBody: bodyToHtml_(body),
+    name: config.organizationName || ORG_NAME
+  });
+}
+
+/* =============================== HELPERS =============================== */
+
+function jsonResponse_(data) {
+  var output = ContentService.createTextOutput(JSON.stringify(data));
+  output.setMimeType(ContentService.MimeType.JSON);
+  return output;
+}
+
+function appendLog_(action, actor, details, bookingId) {
+  try {
+    getLogsSheet_().appendRow([
+      "log-" + Date.now(),
+      new Date().toISOString(),
+      action,
+      bookingId || "",
+      actor,
+      details
+    ]);
+  } catch (e) {
+    Logger.log("appendLog_ warning: " + e.toString());
+  }
+}
+
+function formatDateString(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, "Asia/Jakarta", "yyyy-MM-dd");
+  }
+  var str = String(val);
+  var iso = str.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[1] + "-" + iso[2] + "-" + iso[3];
+  var parsed = new Date(str);
+  if (!isNaN(parsed.getTime()) && str.length > 10) {
+    return Utilities.formatDate(parsed, "Asia/Jakarta", "yyyy-MM-dd");
+  }
+  return str.substring(0, 10);
+}
+
+function formatTimeString(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, "Asia/Jakarta", "HH:mm");
+  }
+  var str = String(val).trim();
+  var match = str.match(/(\d{1,2}):(\d{2})/);
+  if (match) return pad2_(match[1]) + ":" + match[2];
+  return str.substring(0, 5);
+}
+
+function formatDateHuman_(dateStr) {
+  var parts = String(dateStr || "").split("-");
+  if (parts.length !== 3) return dateStr || "";
+  var day = Number(parts[2]);
+  var month = Number(parts[1]) - 1;
+  if (isNaN(day) || month < 0 || month > 11) return dateStr || "";
+  return day + " " + MONTH_NAMES_ID[month] + " " + parts[0];
+}
+
+function toIsoString_(val) {
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return val.toISOString();
+  }
+  var parsed = new Date(val);
+  if (!isNaN(parsed.getTime())) return parsed.toISOString();
+  return new Date().toISOString();
+}
+
+function parseDateTime_(dateStr, timeStr) {
+  return new Date(String(dateStr || "") + "T" + String(timeStr || "") + ":00");
+}
+
+function timeToMinutes_(time) {
+  var parts = String(time || "").split(":");
+  if (parts.length !== 2) return NaN;
+  var hours = Number(parts[0]);
+  var minutes = Number(parts[1]);
+  if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return NaN;
+  return hours * 60 + minutes;
+}
+
+function minutesToTime_(totalMinutes) {
+  var hours = Math.floor(totalMinutes / 60);
+  var minutes = totalMinutes % 60;
+  return pad2_(hours) + ":" + pad2_(minutes);
+}
+
+function pad2_(value) {
+  return String(value).padStart(2, "0");
+}
+
+function isTruthy_(value) {
+  if (value === true) return true;
+  return String(value || "").toLowerCase() === "true";
+}

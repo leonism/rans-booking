@@ -51,6 +51,8 @@ export interface EmailTemplates {
 }
 
 export interface SystemConfig {
+  /** ISO timestamp of the last successful save; used to resolve local/remote conflicts. */
+  updatedAt?: string;
   organizationName: string;
   location: string;
   contactPhone: string;
@@ -93,4 +95,37 @@ export interface TimeSlotOption {
   remainingCapacity: number;
   isAvailable: boolean;
   reason?: string;
+}
+
+/** Where the app is currently reading and writing data from. */
+export type DataMode = 'api' | 'webhook' | 'local';
+
+export interface AdminSession {
+  token: string;
+  mode: DataMode;
+}
+
+/** Payload accepted by the public booking endpoint. */
+export interface NewBookingInput {
+  visitorName: string;
+  email: string;
+  whatsapp: string;
+  organization?: string;
+  visitDate: string;
+  timeSlotStart: string;
+  timeSlotEnd: string;
+  visitorCount: number;
+  purpose: BookingPurpose;
+  donationNotes: string;
+}
+
+export interface SubmitBookingResult {
+  ok: boolean;
+  booking?: Booking;
+  error?: string;
+}
+
+export interface AdminLoginResult {
+  ok: boolean;
+  message?: string;
 }

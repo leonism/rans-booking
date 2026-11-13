@@ -20,25 +20,27 @@ import {
   Heart,
   Copy
 } from 'lucide-react';
-import { Booking, BookingPurpose, SystemConfig, TimeSlotOption, DailyCapacity } from '../../types/booking';
+import { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption, DailyCapacity } from '../../types/booking';
 import { generateTimeSlots, getDailyCapacity } from '../../data/mockDatabase';
+import { addDays, toLocalDateString, todayString, toWhatsAppNumber } from '../../utils/date';
 
 interface BookingWizardProps {
   config: SystemConfig;
   existingBookings: Booking[];
-  onBookingCreated: (booking: Booking) => void;
+  onSubmitBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onOpenGuidelines: () => void;
 }
 
 export const BookingWizard: React.FC<BookingWizardProps> = ({
   config,
   existingBookings,
-  onBookingCreated,
+  onSubmitBooking,
   onOpenGuidelines
 }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
+  const [submitError, setSubmitError] = useState<string>('');
   const [copiedBookingId, setCopiedBookingId] = useState<boolean>(false);
 
   const handleCopyBookingId = (id: string) => {
@@ -57,12 +59,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [visitorCount, setVisitorCount] = useState<number>(2);
   const [donationNotes, setDonationNotes] = useState<string>('');
   
-  // Tomorrow's date as default
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const defaultDateStr = tomorrow.toISOString().split('T')[0];
-  
-  const [selectedDate, setSelectedDate] = useState<string>(defaultDateStr);
+  // Tomorrow's date as default (local time, never UTC-shifted)
+  const [selectedDate, setSelectedDate] = useState<string>(() => addDays(todayString(), 1));
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
   const [consentChecked, setConsentChecked] = useState<boolean>(false);
   
@@ -153,117 +151,32 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
   const handleSubmit = async () => {
     if (!selectedSlot) return;
+    setSubmitError('');
     setIsSubmitting(true);
 
     try {
-      // Call backend API
-      const response = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          visitorName,
-          email,
-          whatsapp,
-          organization: organization || undefined,
-          visitDate: selectedDate,
-          timeSlotStart: selectedSlot.start,
-          timeSlotEnd: selectedSlot.end,
-          visitorCount,
-          purpose,
-          donationNotes
-        })
-      });
-
-      let isApiSuccess = false;
-      try {
-        const data = await response.json();
-        if (data && data.success && data.booking) {
-          isApiSuccess = true;
-          setSubmittedBooking(data.booking);
-          onBookingCreated(data.booking);
-        }
-      } catch (err) {
-        // Not a JSON response (static host such as Cloudflare Pages)
-      }
-
-      if (!isApiSuccess) {
-        // Static hosting fallback (Cloudflare Pages, Vercel, Netlify)
-        const localBooking: Booking = {
-          id: `RANS-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(100 + Math.random() * 900)}`,
-          createdAt: new Date().toISOString(),
-          visitorName,
-          email,
-          whatsapp,
-          organization: organization || undefined,
-          visitDate: selectedDate,
-          timeSlotStart: selectedSlot.start,
-          timeSlotEnd: selectedSlot.end,
-          visitorCount,
-          purpose,
-          donationNotes,
-          status: config.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
-          adminNotes: '',
-          reminderSent: false,
-          thankYouSent: false,
-          confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
-        };
-
-        // Dispatch directly to Google Apps Script Webhook
-        if (config.googleSheetWebhookUrl) {
-          try {
-            fetch(config.googleSheetWebhookUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify({
-                action: 'create_booking',
-                booking: localBooking
-              })
-            }).catch(e => console.log('Direct sheet dispatch sent'));
-          } catch(e) {}
-        }
-
-        setSubmittedBooking(localBooking);
-        onBookingCreated(localBooking);
-      }
-    } catch (e) {
-      // Offline fallback: generate mock booking locally
-      const localBooking: Booking = {
-        id: `RANS-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(100 + Math.random() * 900)}`,
-        createdAt: new Date().toISOString(),
-        visitorName,
-        email,
-        whatsapp,
-        organization: organization || undefined,
+      const result = await onSubmitBooking({
+        visitorName: visitorName.trim(),
+        email: email.trim(),
+        whatsapp: whatsapp.trim(),
+        organization: organization.trim() || undefined,
         visitDate: selectedDate,
         timeSlotStart: selectedSlot.start,
         timeSlotEnd: selectedSlot.end,
         visitorCount,
         purpose,
-        donationNotes,
-        status: config.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
-        adminNotes: '',
-        reminderSent: false,
-        thankYouSent: false,
-        confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
-      };
+        donationNotes: donationNotes.trim()
+      });
 
-      if (config.googleSheetWebhookUrl) {
-        try {
-          fetch(config.googleSheetWebhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({
-              action: 'create_booking',
-              booking: localBooking
-            })
-          }).catch(() => {});
-        } catch(err) {}
+      if (result.ok && result.booking) {
+        setSubmittedBooking(result.booking);
+      } else {
+        setSubmitError(
+          result.error || 'Reservasi gagal dikirim. Silakan periksa data Anda dan coba lagi.'
+        );
       }
-
-      setSubmittedBooking(localBooking);
-      onBookingCreated(localBooking);
+    } catch {
+      setSubmitError('Reservasi gagal dikirim. Periksa koneksi internet Anda lalu coba lagi.');
     } finally {
       setIsSubmitting(false);
     }
@@ -286,7 +199,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     const text = encodeURIComponent(
       `Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* ${b.id}\n*Nama:* ${b.visitorName}\n*Tanggal:* ${b.visitDate}\n*Waktu:* ${b.timeSlotStart} - ${b.timeSlotEnd} WIB\n*Jumlah Pengunjung:* ${b.visitorCount} orang\n*Tujuan:* ${b.purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!`
     );
-    return `https://wa.me/6281226057151?text=${text}`;
+    return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
   };
 
   // ICS file generator for offline calendar download
@@ -435,6 +348,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <button
               onClick={() => {
                 setSubmittedBooking(null);
+                setSubmitError('');
                 setCurrentStep(1);
                 setVisitorName('');
                 setEmail('');
@@ -461,7 +375,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     for (let i = 1; i <= 21; i++) {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = toLocalDateString(d);
       const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       days.push({
@@ -1059,6 +973,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 Setelah menekan tombol kirim, tiket reservasi akan diterbitkan dan email notifikasi otomatis terkirim. Admin Rumah Anak Surga juga akan menerima pembaruan jadwal ini secara langsung.
               </p>
             </div>
+          </div>
+        )}
+
+        {submitError && (
+          <div className="mt-5 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
           </div>
         )}
 
