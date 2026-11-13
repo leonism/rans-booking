@@ -36,6 +36,7 @@ var DEFAULT_CONFIG = {
   "contactPhone": "0812-2605-7151",
   "contactEmail": "rans@rumahanaksurga.com",
   "slotIntervalMinutes": 60,
+  "dateFormat": "D MMMM YYYY",
   "operatingHoursStart": "09:00",
   "operatingHoursEnd": "16:30",
   "breakStartTime": "11:30",
@@ -95,6 +96,12 @@ var BOOKING_HEADERS = [
 var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled"];
 var VALID_PURPOSES = ["silaturahmi", "donation", "celebration", "volunteering", "other"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+var SHORT_MONTH_NAMES_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+var DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+var SUPPORTED_DATE_FORMATS = [
+  "DD/MM/YYYY", "DD-MM-YYYY", "DD.MM.YYYY", "D MMM YYYY",
+  "D MMMM YYYY", "YYYY-MM-DD", "MMMM D, YYYY", "dddd, D MMMM YYYY"
+];
 var PURPOSE_LABELS = {
   silaturahmi: "Silaturahmi & Interaksi Kasih",
   donation: "Penyerahan Donasi Fisik",
@@ -316,8 +323,11 @@ function handleSaveConfig_(payload) {
     return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
   }
   var saved = saveSystemConfig_(config);
+  // Return the value read back from the Settings sheet, not just the payload
+  // we attempted to write. The dashboard then reflects exactly what persisted.
+  var persisted = getSystemConfig_();
   appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "");
-  return jsonResponse_({ success: true, config: saved });
+  return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt });
 }
 
 function handleCreateBooking_(payload) {
@@ -459,6 +469,7 @@ function authRequired_() {
 
 function getSystemConfig_() {
   var parsed = null;
+  var lastUpdated = null;
   try {
     var sheet = getSettingsSheet_();
     var data = sheet.getDataRange().getValues();
@@ -469,17 +480,29 @@ function getSystemConfig_() {
         } catch (e) {
           Logger.log("Konfigurasi tersimpan tidak valid: " + e.toString());
         }
+        lastUpdated = data[i][3] || null;
         break;
       }
     }
   } catch (err) {
     Logger.log("getSystemConfig_ warning: " + err.toString());
   }
-  return mergeConfig_(DEFAULT_CONFIG, parsed || {});
+
+  var merged = mergeConfig_(DEFAULT_CONFIG, parsed || {});
+  // Older Settings rows may not have updatedAt inside the JSON. Fall back to
+  // the row's "Last Updated" cell so the public client can still tell that the
+  // sheet config is newer than its local cache.
+  var hasValidTimestamp = merged.updatedAt && !isNaN(new Date(merged.updatedAt).getTime());
+  if (!hasValidTimestamp && lastUpdated) {
+    var fallbackDate = new Date(lastUpdated);
+    if (!isNaN(fallbackDate.getTime())) merged.updatedAt = fallbackDate.toISOString();
+  }
+  return merged;
 }
 
 function saveSystemConfig_(config) {
   var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
+  merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
   merged.updatedAt = new Date().toISOString();
   var serialized = JSON.stringify(merged);
   var sheet = getSettingsSheet_();
@@ -500,6 +523,32 @@ function saveSystemConfig_(config) {
   }
 
   return merged;
+}
+
+/**
+ * Google Sheets cells and older localStorage payloads can store day numbers as
+ * strings ("0", "2"). `indexOf(2)` never matches "2", which makes every day
+ * look closed. Normalize to unique integers between 0 (Sunday) and 6 (Saturday).
+ */
+function normalizeOperatingDays_(value) {
+  var days = [];
+  if (!Array.isArray(value)) return days;
+
+  for (var i = 0; i < value.length; i++) {
+    var day = Number(value[i]);
+    if (isFinite(day) && day >= 0 && day <= 6 && Math.floor(day) === day) {
+      if (days.indexOf(day) === -1) days.push(day);
+    }
+  }
+
+  days.sort(function (a, b) { return a - b; });
+  return days;
+}
+
+/** Rejects unknown display formats so a bad value never breaks emails. */
+function normalizeDateFormat_(value) {
+  var format = String(value || "").trim();
+  return SUPPORTED_DATE_FORMATS.indexOf(format) === -1 ? "D MMMM YYYY" : format;
 }
 
 function mergeConfig_(base, override) {
@@ -534,9 +583,11 @@ function mergeConfig_(base, override) {
     result.emailTemplates[templateKey] = mergedTemplate;
   }
 
-  result.operatingDays = Array.isArray(override.operatingDays)
-    ? override.operatingDays.slice()
-    : (Array.isArray(base.operatingDays) ? base.operatingDays.slice() : []);
+  var rawOperatingDays = Array.isArray(override.operatingDays)
+    ? override.operatingDays
+    : (Array.isArray(base.operatingDays) ? base.operatingDays : []);
+  result.operatingDays = normalizeOperatingDays_(rawOperatingDays);
+  result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -875,7 +926,7 @@ function getGlobalAvailability_(dateStr, config) {
     if (!isNaN(date.getTime())) dow = date.getDay();
   }
 
-  var operatingDays = Array.isArray(config.operatingDays) ? config.operatingDays : [];
+  var operatingDays = normalizeOperatingDays_(config.operatingDays);
   var blockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
   var isPast = dateStr < today;
   var isClosedDay = dow < 0 || operatingDays.indexOf(dow) === -1;
@@ -905,7 +956,7 @@ function buildTemplateVars_(b, config) {
   return {
     visitorName: b.visitorName || "",
     bookingId: b.id || "",
-    visitDate: formatDateHuman_(b.visitDate),
+    visitDate: formatDisplayDate_(b.visitDate, config.dateFormat),
     timeSlot: (b.timeSlotStart || "") + " - " + (b.timeSlotEnd || ""),
     visitorCount: String(b.visitorCount || ""),
     purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
@@ -941,7 +992,7 @@ function sendTemplateEmail_(templateKey, booking, config) {
 }
 
 function sendAdminBookingNotification_(booking, config) {
-  var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + booking.visitDate + ")";
+  var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + formatDisplayDate_(booking.visitDate, config.dateFormat) + ")";
   var body =
     "Ada reservasi kunjungan baru:\n\n" +
     "ID: " + booking.id + "\n" +
@@ -949,7 +1000,7 @@ function sendAdminBookingNotification_(booking, config) {
     "Email: " + booking.email + "\n" +
     "WhatsApp: " + booking.whatsapp + "\n" +
     "Organisasi: " + (booking.organization || "-") + "\n" +
-    "Tanggal: " + booking.visitDate + "\n" +
+    "Tanggal: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
     "Waktu: " + booking.timeSlotStart + " - " + booking.timeSlotEnd + " WIB\n" +
     "Jumlah: " + booking.visitorCount + " orang\n" +
     "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
@@ -967,7 +1018,7 @@ function sendDeclineEmail_(booking, reason, config) {
   var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + booking.id;
   var body =
     "Halo " + booking.visitorName + ",\n\n" +
-    "Mohon maaf, jadwal kunjungan yang diajukan untuk tanggal " + formatDateHuman_(booking.visitDate) + " belum dapat kami terima karena: " +
+    "Mohon maaf, jadwal kunjungan yang diajukan untuk tanggal " + formatDisplayDate_(booking.visitDate, config.dateFormat) + " belum dapat kami terima karena: " +
     (reason || "Kapasitas penuh / jadwal internal anak-anak") + ".\n\n" +
     "Silakan memilih jadwal alternatif atau hubungi kami via WhatsApp: " + (config.contactPhone || ORG_PHONE) + ".\n\n" +
     "Terima kasih atas pengertiannya.";
@@ -1101,7 +1152,7 @@ function sendReminderEmail_(booking, config) {
   var body =
     "Halo " + booking.visitorName + ",\n\n" +
     "Ini adalah pengingat ramah untuk jadwal kunjungan Anda pada " +
-    formatDateHuman_(booking.visitDate) + " pukul " + booking.timeSlotStart + " - " +
+    formatDisplayDate_(booking.visitDate, config.dateFormat) + " pukul " + booking.timeSlotStart + " - " +
     booking.timeSlotEnd + " WIB.\n\n" +
     "Lokasi: " + (config.location || ORG_ADDRESS) + "\n" +
     "Kode Booking: " + booking.id + "\n\n" +
@@ -1162,13 +1213,36 @@ function formatTimeString(val) {
   return str.substring(0, 5);
 }
 
-function formatDateHuman_(dateStr) {
+/**
+ * Formats an ISO date for display using the admin-selected pattern.
+ * Storage stays ISO; only the rendered text changes.
+ */
+function formatDisplayDate_(dateStr, format) {
   var parts = String(dateStr || "").split("-");
   if (parts.length !== 3) return dateStr || "";
-  var day = Number(parts[2]);
+
+  var year = Number(parts[0]);
   var month = Number(parts[1]) - 1;
-  if (isNaN(day) || month < 0 || month > 11) return dateStr || "";
-  return day + " " + MONTH_NAMES_ID[month] + " " + parts[0];
+  var day = Number(parts[2]);
+  var date = new Date(year, month, day);
+  if (isNaN(date.getTime()) || date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) {
+    return dateStr || "";
+  }
+
+  var pattern = normalizeDateFormat_(format);
+  return pattern.replace(/dddd|YYYY|MMMM|MMM|MM|DD|D/g, function (token) {
+    if (token === "dddd") return DAY_NAMES_ID[date.getDay()];
+    if (token === "YYYY") return String(year);
+    if (token === "MMMM") return MONTH_NAMES_ID[month];
+    if (token === "MMM") return SHORT_MONTH_NAMES_ID[month];
+    if (token === "MM") return pad2_(month + 1);
+    if (token === "DD") return pad2_(day);
+    return String(day);
+  });
+}
+
+function formatDateHuman_(dateStr) {
+  return formatDisplayDate_(dateStr, "D MMMM YYYY");
 }
 
 function toIsoString_(val) {

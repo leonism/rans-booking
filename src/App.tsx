@@ -14,8 +14,8 @@ import {
   SubmitBookingResult,
   SystemConfig
 } from './types/booking';
-import { DEFAULT_CONFIG } from './data/mockDatabase';
-import { toWhatsAppNumber } from './utils/date';
+import { DEFAULT_CONFIG, normalizeOperatingDays } from './data/mockDatabase';
+import { normalizeDateFormat, toWhatsAppNumber } from './utils/date';
 import { Heart, MapPin, Phone, HelpCircle } from 'lucide-react';
 
 const STORAGE_KEYS = {
@@ -175,9 +175,12 @@ const normalizeConfig = (raw: any): SystemConfig => {
     ...safe,
     operatingHoursStart: safe.operatingHoursStart || DEFAULT_CONFIG.operatingHoursStart,
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
+    dateFormat: normalizeDateFormat(safe.dateFormat),
     breakStartTime: safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
-    operatingDays: Array.isArray(safe.operatingDays) ? safe.operatingDays : DEFAULT_CONFIG.operatingDays,
+    operatingDays: Array.isArray(safe.operatingDays)
+      ? normalizeOperatingDays(safe.operatingDays)
+      : DEFAULT_CONFIG.operatingDays,
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
@@ -656,7 +659,12 @@ export default function App() {
       if (isAuthError(error)) {
         handleAuthFailure();
       } else {
-        setSyncError(error instanceof Error ? error.message : 'Gagal menyimpan konfigurasi.');
+        const message = error instanceof Error ? error.message : 'Gagal menyimpan konfigurasi.';
+        setSyncError(
+          /unknown action|action tidak dikenal/i.test(message)
+            ? 'Konfigurasi tidak tersimpan karena deployment Apps Script masih versi lama (belum punya aksi save_config). Buka Apps Script > Deploy > Kelola deployment > edit > Versi: Versi baru > Deploy, lalu simpan lagi.'
+            : message
+        );
       }
       return false;
     }
