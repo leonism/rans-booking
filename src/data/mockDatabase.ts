@@ -1,4 +1,5 @@
 import { Booking, SystemConfig, TimeSlotOption, DailyCapacity } from '../types/booking';
+import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga Semarang',
@@ -21,13 +22,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   emailNotificationVisitor: true,
   reminderLeadHours: 24,
   thankYouDelayHours: 4,
-  blockedDates: [
-    {
-      id: 'block-1',
-      date: '2026-11-20',
-      reason: 'Pemeriksaan Kesehatan Rutin Balita oleh Tim Medis Puskesmas Genuk'
-    }
-  ],
+  blockedDates: [],
   emailTemplates: {
     pendingRegistration: {
       subject: '[Rumah Anak Surga] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)',
@@ -84,7 +79,7 @@ Pengurus Yayasan Rumah Anak Surga Semarang`
 
 Alhamdulillah, terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda ke Rumah Anak Surga Semarang pada {{visitDate}}.
 
-Kehadiran, senyuman, serta kehangatan kasih yang Anda berikan sangat berarti bagi kebahagiaan dan tumbuh kembang adik-adik bayi & balita di sini. 
+Kehadiran, senyuman, serta kehangatan kasih yang Anda berikan sangat berarti bagi kebahagiaan dan tumbuh kembang adik-adik bayi & balita di sini.
 
 Kebaikan dan kepedulian Anda adalah pelita harapan bagi mereka. Semoga Allah SWT membalas segala ketulusan, waktu, serta donasi yang telah Anda salurkan dengan kesehatan, keberkahan rizki, dan kebahagiaan berlimpah untuk Anda dan sekeluarga.
 
@@ -96,152 +91,145 @@ Keluarga Besar & Adik-Adik Rumah Anak Surga Semarang`
   }
 };
 
-// Initial realistic bookings for Rumah Anak Surga
-export const INITIAL_BOOKINGS: Booking[] = [
-  {
-    id: 'RANS-202611-001',
-    createdAt: '2026-11-08T09:15:00Z',
-    visitorName: 'Budi Santoso & Keluarga',
-    email: 'budi.santoso@gmail.com',
-    whatsapp: '081234567890',
-    organization: 'Keluarga Besar Alm. H. Harun',
-    visitDate: '2026-11-12',
-    timeSlotStart: '10:00',
-    timeSlotEnd: '11:00',
-    visitorCount: 4,
-    purpose: 'donation',
-    donationNotes: 'Penyerahan 5 kardus pampers ukuran S & M dan 10 kaleng susu formula 0-6 bulan.',
-    status: 'approved',
-    adminNotes: 'Sudah dikonfirmasi via WhatsApp. Diarahkan ke ruang temu utama.',
-    reminderSent: true,
-    thankYouSent: false,
-    confirmationCode: 'KNF-88219'
-  },
-  {
-    id: 'RANS-202611-002',
-    createdAt: '2026-11-09T14:30:00Z',
-    visitorName: 'Dra. Siti Rahayu, M.Si',
-    email: 'siti.rahayu@undip.ac.id',
-    whatsapp: '081398765432',
-    organization: 'BEM Fakultas Psikologi Universitas Diponegoro',
-    visitDate: '2026-11-14',
-    timeSlotStart: '14:00',
-    timeSlotEnd: '15:00',
-    visitorCount: 6,
-    purpose: 'silaturahmi',
-    donationNotes: 'Membawa mainan sensorik kayu untuk stimulasi motorik balita dan buku bergambar.',
-    status: 'pending',
-    adminNotes: '',
-    reminderSent: false,
-    thankYouSent: false,
-    confirmationCode: 'KNF-33902'
-  },
-  {
-    id: 'RANS-202611-003',
-    createdAt: '2026-11-10T11:20:00Z',
-    visitorName: 'Rian Pratama',
-    email: 'rian.pratama@techcompany.id',
-    whatsapp: '085712340987',
-    organization: 'Komunitas Semarang Berbagi',
-    visitDate: '2026-11-15',
-    timeSlotStart: '15:30',
-    timeSlotEnd: '16:30',
-    visitorCount: 8,
-    purpose: 'celebration',
-    donationNotes: 'Syukuran ulang tahun, santunan sembako dan pakaian bayi bersih layak pakai.',
-    status: 'pending',
-    adminNotes: '',
-    reminderSent: false,
-    thankYouSent: false,
-    confirmationCode: 'KNF-77401'
-  },
-  {
-    id: 'RANS-202611-004',
-    createdAt: '2026-11-05T10:00:00Z',
-    visitorName: 'dr. Anita Wulandari',
-    email: 'anita.w@kliniksemarang.com',
-    whatsapp: '081122334455',
-    organization: 'Ikatan Dokter Anak Indonesia (IDAI) Cabang Semarang',
-    visitDate: '2026-11-07',
-    timeSlotStart: '09:30',
-    timeSlotEnd: '10:30',
-    visitorCount: 3,
-    purpose: 'volunteering',
-    donationNotes: 'Konsultasi tumbuh kembang balita dan sumbangan vitamin D & zat besi.',
-    status: 'completed',
-    adminNotes: 'Kunjungan berjalan lancar, anak-anak sangat ceria.',
-    reminderSent: true,
-    thankYouSent: true,
-    confirmationCode: 'KNF-11204'
-  }
+export type BookingPurposeValue = Booking['purpose'];
+export type BookingStatusValue = Booking['status'];
+
+export const BOOKING_PURPOSES: BookingPurposeValue[] = [
+  'silaturahmi',
+  'donation',
+  'celebration',
+  'volunteering',
+  'other'
 ];
 
+export const BOOKING_STATUSES: BookingStatusValue[] = [
+  'pending',
+  'approved',
+  'declined',
+  'completed',
+  'cancelled'
+];
+
+export function isActiveBookingStatus(status: BookingStatusValue | string): boolean {
+  return status === 'approved' || status === 'pending';
+}
+
+interface GlobalAvailability {
+  available: boolean;
+  reason: string;
+  isPast: boolean;
+  isClosedDay: boolean;
+  isBlocked: boolean;
+  blockedReason?: string;
+}
+
 /**
- * Calculates time slots dynamically based on system configuration
+ * Evaluates rules that affect every slot on a given date.
+ */
+export function getGlobalAvailability(dateStr: string, config: SystemConfig): GlobalAvailability {
+  const today = todayString();
+  const safeOperatingDays = Array.isArray(config.operatingDays)
+    ? config.operatingDays
+    : DEFAULT_CONFIG.operatingDays;
+  const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+
+  const dow = dayOfWeek(dateStr);
+  const isClosedDay = dow < 0 || !safeOperatingDays.includes(dow);
+  const blocked = safeBlockedDates.find(b => b.date === dateStr);
+  const isPast = dateStr < today;
+
+  if (isPast) {
+    return { available: false, reason: 'Tanggal sudah lewat', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+  }
+  if (isClosedDay) {
+    return { available: false, reason: 'Hari ini panti tutup untuk kunjungan publik', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+  }
+  if (blocked) {
+    return { available: false, reason: blocked.reason ? `Tanggal ditutup: ${blocked.reason}` : 'Tanggal ditutup untuk agenda internal', isPast, isClosedDay, isBlocked: true, blockedReason: blocked.reason };
+  }
+  return { available: true, reason: '', isPast, isClosedDay, isBlocked: false };
+}
+
+/**
+ * Calculates time slots dynamically based on system configuration.
+ *
+ * Availability is enforced both here (UI + Express API) and inside the
+ * Google Apps Script webhook, which is the authoritative store.
  */
 export function generateTimeSlots(
   dateStr: string,
   config: SystemConfig,
-  existingBookings: Booking[]
+  existingBookings: Booking[],
+  now: Date = new Date()
 ): TimeSlotOption[] {
   const slots: TimeSlotOption[] = [];
-  
-  const [startHour, startMin] = (config.operatingHoursStart || '09:00').split(':').map(Number);
-  const [endHour, endMin] = (config.operatingHoursEnd || '16:30').split(':').map(Number);
-  const [breakStartH, breakStartM] = (config.breakStartTime || '11:30').split(':').map(Number);
-  const [breakEndH, breakEndM] = (config.breakEndTime || '13:00').split(':').map(Number);
-  
-  const startTotalMinutes = startHour * 60 + startMin;
-  const endTotalMinutes = endHour * 60 + endMin;
-  const breakStartMinutes = breakStartH * 60 + breakStartM;
-  const breakEndMinutes = breakEndH * 60 + breakEndM;
-  
-  const interval = config.slotIntervalMinutes || 60;
-  
-  const activeBookingsForDate = existingBookings.filter(
-    b => b.visitDate === dateStr && (b.status === 'approved' || b.status === 'pending')
-  );
 
-  const totalVisitorsToday = activeBookingsForDate.reduce((sum, b) => sum + b.visitorCount, 0);
+  const startTotalMinutes = timeToMinutes(config.operatingHoursStart || '09:00');
+  const endTotalMinutes = timeToMinutes(config.operatingHoursEnd || '16:30');
+  const breakStartMinutes = timeToMinutes(config.breakStartTime || '11:30');
+  const breakEndMinutes = timeToMinutes(config.breakEndTime || '13:00');
+  const interval = Number(config.slotIntervalMinutes) || 60;
+
+  if (
+    Number.isNaN(startTotalMinutes) ||
+    Number.isNaN(endTotalMinutes) ||
+    Number.isNaN(breakStartMinutes) ||
+    Number.isNaN(breakEndMinutes) ||
+    interval <= 0 ||
+    startTotalMinutes >= endTotalMinutes
+  ) {
+    return slots;
+  }
+
+  const globalState = getGlobalAvailability(dateStr, config);
+  const activeBookingsForDate = existingBookings.filter(
+    b => b.visitDate === dateStr && isActiveBookingStatus(b.status)
+  );
+  const totalVisitorsToday = activeBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const leadTimeMs = Math.max(0, Number(config.leadTimeHours) || 0) * 60 * 60 * 1000;
+  const isDayFull = totalVisitorsToday >= maxPerDay;
 
   let currentMin = startTotalMinutes;
-  
   while (currentMin + interval <= endTotalMinutes) {
     const slotStartMin = currentMin;
     const slotEndMin = currentMin + interval;
-    
-    // Check if slot overlaps with break time (e.g. 11:30 - 13:00)
-    const isOverlappingBreak =
-      (slotStartMin >= breakStartMinutes && slotStartMin < breakEndMinutes) ||
-      (slotEndMin > breakStartMinutes && slotEndMin <= breakEndMinutes) ||
-      (slotStartMin <= breakStartMinutes && slotEndMin >= breakEndMinutes);
-      
-    const formatTime = (min: number) => {
-      const h = Math.floor(min / 60).toString().padStart(2, '0');
-      const m = (min % 60).toString().padStart(2, '0');
-      return `${h}:${m}`;
-    };
 
-    const startStr = formatTime(slotStartMin);
-    const endStr = formatTime(slotEndMin);
-    
-    // Calculate current booked visitors in this slot
-    const slotBookings = activeBookingsForDate.filter(b => b.timeSlotStart === startStr);
-    const bookedVisitors = slotBookings.reduce((sum, b) => sum + b.visitorCount, 0);
-    const remaining = Math.max(0, (config.maxVisitorsPerSlot || 10) - bookedVisitors);
-    
-    let isAvailable = !isOverlappingBreak && remaining > 0 && totalVisitorsToday < (config.maxVisitorsPerDay || 25);
+    // A slot is unavailable when it overlaps the toddlers' nap/lunch window.
+    const isOverlappingBreak =
+      slotStartMin < breakEndMinutes && slotEndMin > breakStartMinutes;
+
+    const startStr = minutesToTime(slotStartMin);
+    const endStr = minutesToTime(slotEndMin);
+
+    const bookedVisitors = activeBookingsForDate
+      .filter(b => b.timeSlotStart === startStr)
+      .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+    const remaining = Math.max(0, maxPerSlot - bookedVisitors);
+
+    const slotStartDate = combineDateTime(dateStr, startStr);
+    const tooSoon = !Number.isNaN(slotStartDate.getTime()) && slotStartDate.getTime() - now.getTime() < leadTimeMs;
+    const leadHours = Math.max(0, Number(config.leadTimeHours) || 0);
+
+    let isAvailable = true;
     let reason = '';
-    
-    if (isOverlappingBreak) {
+
+    if (!globalState.available) {
+      isAvailable = false;
+      reason = globalState.reason;
+    } else if (isOverlappingBreak) {
       isAvailable = false;
       reason = 'Istirahat & Makan Siang Balita';
+    } else if (tooSoon) {
+      isAvailable = false;
+      reason = leadHours > 0 ? `Minimal ${leadHours} jam sebelumnya` : 'Waktu sudah lewat';
+    } else if (isDayFull) {
+      isAvailable = false;
+      reason = 'Kapasitas Harian Terpenuhi';
     } else if (remaining <= 0) {
       isAvailable = false;
       reason = 'Slot Penuh';
-    } else if (totalVisitorsToday >= (config.maxVisitorsPerDay || 25)) {
-      isAvailable = false;
-      reason = 'Kapasitas Harian Terpenuhi';
     }
 
     slots.push({
@@ -261,42 +249,31 @@ export function generateTimeSlots(
 }
 
 /**
- * Calculates daily capacity for calendar view
+ * Calculates daily capacity for calendar view.
  */
 export function getDailyCapacity(
   dateStr: string,
   config: SystemConfig,
   existingBookings: Booking[]
 ): DailyCapacity {
-  const targetDate = new Date(dateStr + 'T00:00:00');
-  const dayOfWeek = targetDate.getDay();
-  
-  const safeOperatingDays = Array.isArray(config.operatingDays) ? config.operatingDays : DEFAULT_CONFIG.operatingDays;
-  const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
-  const isClosedDay = !safeOperatingDays.includes(dayOfWeek);
-  const isBlocked = safeBlockedDates.some(b => b.date === dateStr);
-  
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const isPast = targetDate < today;
+  const globalState = getGlobalAvailability(dateStr, config);
 
   const dayBookings = existingBookings.filter(
-    b => b.visitDate === dateStr && (b.status === 'approved' || b.status === 'pending')
+    b => b.visitDate === dateStr && isActiveBookingStatus(b.status)
   );
-  
-  const totalVisitors = dayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
+
+  const totalVisitors = dayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const totalBookings = dayBookings.length;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
 
   let status: DailyCapacity['status'] = 'available';
-  if (isPast) {
+  if (globalState.isPast) {
     status = 'past';
-  } else if (isClosedDay) {
+  } else if (globalState.isClosedDay || globalState.isBlocked) {
     status = 'closed';
-  } else if (isBlocked) {
-    status = 'closed';
-  } else if (totalVisitors >= config.maxVisitorsPerDay) {
+  } else if (totalVisitors >= maxPerDay) {
     status = 'full';
-  } else if (totalVisitors >= config.maxVisitorsPerDay * 0.7) {
+  } else if (totalVisitors >= maxPerDay * 0.7) {
     status = 'moderate';
   }
 
@@ -304,9 +281,9 @@ export function getDailyCapacity(
     date: dateStr,
     totalVisitors,
     totalBookings,
-    isBlocked,
-    isPast,
-    isClosedDay,
+    isBlocked: globalState.isBlocked,
+    isPast: globalState.isPast,
+    isClosedDay: globalState.isClosedDay,
     status
   };
 }

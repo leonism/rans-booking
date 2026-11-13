@@ -41,31 +41,140 @@ import {
   Heading,
   Link as LinkIcon
 } from 'lucide-react';
-import { Booking, BookingStatus, SystemConfig, BlockedDate, DailyCapacity, EmailTemplates } from '../../types/booking';
+import {
+  AdminLoginResult,
+  BlockedDate,
+  Booking,
+  BookingStatus,
+  DataMode,
+  SystemConfig
+} from '../../types/booking';
 import { generateAppsScriptCode } from '../../utils/appsScriptTemplate';
 import { getDailyCapacity, DEFAULT_CONFIG } from '../../data/mockDatabase';
+import { todayString } from '../../utils/date';
 
 interface AdminDashboardProps {
   config: SystemConfig;
-  onUpdateConfig: (newConfig: SystemConfig) => void;
   bookings: Booking[];
-  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => void;
+  dataMode: DataMode | null;
+  isAuthenticated: boolean;
+  onLogin: (key: string) => Promise<AdminLoginResult>;
+  onLogout: () => void;
+  onSetWebhookUrl: (url: string) => void;
+  onRefresh: () => Promise<void> | void;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  syncError: string;
+  onClearSyncError: () => void;
+}
+
+const DATA_MODE_LABELS: Record<DataMode, string> = {
+  webhook: 'Google Sheets',
+  api: 'Server Lokal',
+  local: 'Mode Lokal (Browser)'
+};
+
+interface PingResult {
+  success: boolean;
+  message: string;
+  version?: string;
+}
+
+/** Pings a deployed Apps Script web app directly from the browser. */
+async function pingAppsScript(url: string): Promise<PingResult> {
+  if (!url) {
+    return { success: false, message: 'URL webhook Google Apps Script belum diisi.' };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      signal: controller.signal,
+      body: JSON.stringify({ action: 'ping_test', timestamp: new Date().toISOString() })
+    });
+    const text = await res.text();
+
+    if (!res.ok) {
+      return { success: false, message: `Webhook merespons HTTP ${res.status}.` };
+    }
+
+    let data: { success?: boolean; error?: string; message?: string; version?: string } = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return {
+        success: false,
+        message:
+          'URL ini tidak mengembalikan JSON Apps Script. Pastikan memakai URL deployment yang berakhiran /exec dan versi deployment terbaru.'
+      };
+    }
+
+    if (data.success) {
+      // Older deployments answer ping_test but do not expose the script
+      // version and lack admin_login. Detect that up front so the admin does
+      // not get stuck on a misleading "wrong key" error.
+      if (!data.version) {
+        return {
+          success: false,
+          message:
+            'Webhook aktif, tetapi versi deployment masih lama (tidak melaporkan versi). Buka Apps Script > Deploy > Kelola deployment > edit > Versi: Versi baru > Deploy, lalu uji lagi.'
+        };
+      }
+      return {
+        success: true,
+        message: data.message || 'Webhook Apps Script aktif dan merespons normal.',
+        version: data.version
+      };
+    }
+    return { success: false, message: data.error || 'Webhook merespons, tetapi menolak ping test.' };
+  } catch (error) {
+    return {
+      success: false,
+      message:
+        error instanceof Error && error.name === 'AbortError'
+          ? 'Koneksi ke webhook melebihi batas waktu.'
+          : 'Gagal terhubung. Pastikan Web App dideploy dengan akses "Siapa saja (Anyone)".'
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   config,
-  onUpdateConfig,
   bookings,
-  onUpdateBookingStatus
+  dataMode,
+  isAuthenticated,
+  onLogin,
+  onLogout,
+  onSetWebhookUrl,
+  onRefresh,
+  onUpdateConfig,
+  onUpdateBookingStatus,
+  syncError,
+  onClearSyncError
 }) => {
   // Authentication state
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem('rans_admin_auth') === 'true';
-  });
-  const [usernameInput, setUsernameInput] = useState<string>('admin');
-  const [passwordInput, setPasswordInput] = useState<string>('');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [keyInput, setKeyInput] = useState<string>('');
+  const [showKey, setShowKey] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string>('');
+  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [webhookInput, setWebhookInput] = useState<string>(config.googleSheetWebhookUrl || '');
+  const [connectionStatus, setConnectionStatus] = useState<{
+    testing: boolean;
+    success?: boolean;
+    message?: string;
+  }>({ testing: false });
+
+  useEffect(() => {
+    setWebhookInput(config.googleSheetWebhookUrl || '');
+  }, [config.googleSheetWebhookUrl]);
 
   // Active admin tab (bookings, calendar, emails, config, sheets)
   const [activeTab, setActiveTab] = useState<'bookings' | 'calendar' | 'emails' | 'config' | 'sheets'>('bookings');
@@ -128,29 +237,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
 
   // Handle Login
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      (usernameInput === 'admin' || usernameInput === 'pengurus') &&
-      (passwordInput === 'rans2026' || passwordInput === 'admin123')
-    ) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('rans_admin_auth', 'true');
-      setAuthError('');
-    } else {
-      setAuthError('Username atau kata sandi pengurus salah. (Petunjuk: admin / rans2026)');
+    if (!keyInput.trim()) {
+      setAuthError('Masukkan kunci akses admin terlebih dahulu.');
+      return;
+    }
+    setIsLoggingIn(true);
+    setAuthError('');
+    try {
+      const result = await onLogin(keyInput.trim());
+      if (!result.ok) {
+        setAuthError(result.message || 'Kunci akses admin salah.');
+      } else {
+        setKeyInput('');
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Gagal masuk ke dashboard.';
+      setAuthError(
+        /unknown action|action tidak dikenal/i.test(message)
+          ? 'Deployment Apps Script masih versi lama sehingga belum punya fitur login admin. Buka Apps Script > Deploy > Kelola deployment > edit > Versi: Versi baru > Deploy, lalu coba lagi dengan kunci yang sama.'
+          : message
+      );
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem('rans_admin_auth');
+    onLogout();
+    setAuthError('');
+    setKeyInput('');
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   // KPI Calculations
   const pendingCount = bookings.filter(b => b.status === 'pending').length;
   const approvedCount = bookings.filter(b => b.status === 'approved').length;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = todayString();
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
   const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
 
@@ -173,28 +305,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   // Handle Save Configuration
-  const handleSaveConfig = () => {
-    onUpdateConfig(localConfig);
+  const handleSaveConfig = async () => {
+    const ok = await onUpdateConfig(localConfig);
+    if (!ok) return;
     setConfigSavedToast(true);
     setTimeout(() => setConfigSavedToast(false), 3000);
   };
 
   // Dedicated Save for Spreadsheet ID
-  const handleSaveSheetId = () => {
-    onUpdateConfig(localConfig);
+  const handleSaveSheetId = async () => {
+    const ok = await onUpdateConfig(localConfig);
+    if (!ok) return;
     setSavedSheetIdToast(true);
     setTimeout(() => setSavedSheetIdToast(false), 3000);
   };
 
   // Dedicated Save for Email Templates
-  const handleSaveEmailTemplates = () => {
-    onUpdateConfig(localConfig);
+  const handleSaveEmailTemplates = async () => {
+    const ok = await onUpdateConfig(localConfig);
+    if (!ok) return;
     setEmailSavedToast(true);
     setTimeout(() => setEmailSavedToast(false), 3000);
   };
 
   // Reset Email Template to Default
-  const handleResetEmailTemplate = (templateKey: 'pendingRegistration' | 'approvalNotification' | 'thankYouNote') => {
+  const handleResetEmailTemplate = async (templateKey: 'pendingRegistration' | 'approvalNotification' | 'thankYouNote') => {
     if (!DEFAULT_CONFIG.emailTemplates) return;
     const defaultTpl = DEFAULT_CONFIG.emailTemplates[templateKey];
     const currentTemplates = localConfig.emailTemplates || DEFAULT_CONFIG.emailTemplates;
@@ -206,13 +341,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     };
     setLocalConfig(updated);
-    onUpdateConfig(updated);
+    const ok = await onUpdateConfig(updated);
+    if (!ok) return;
     setEmailSavedToast(true);
     setTimeout(() => setEmailSavedToast(false), 3000);
   };
 
   // Add Blocked Date
-  const handleAddBlockedDate = () => {
+  const handleAddBlockedDate = async () => {
     if (!newBlockDate) return;
     const newBlocked: BlockedDate = {
       id: 'block-' + Date.now(),
@@ -221,57 +357,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
     const updated = {
       ...localConfig,
-      blockedDates: [...localConfig.blockedDates, newBlocked]
+      blockedDates: [...(localConfig.blockedDates || []), newBlocked]
     };
     setLocalConfig(updated);
-    onUpdateConfig(updated);
     setNewBlockDate('');
     setNewBlockReason('');
+    await onUpdateConfig(updated);
   };
 
-  const handleRemoveBlockedDate = (id: string) => {
+  const handleRemoveBlockedDate = async (id: string) => {
     const updated = {
       ...localConfig,
-      blockedDates: localConfig.blockedDates.filter(b => b.id !== id)
+      blockedDates: (localConfig.blockedDates || []).filter(b => b.id !== id)
     };
     setLocalConfig(updated);
-    onUpdateConfig(updated);
+    await onUpdateConfig(updated);
   };
 
-  // Test Webhook
+  // Test the URL currently typed in the Sheets tab.
   const handleTestWebhook = async () => {
-    if (!localConfig.googleSheetWebhookUrl) {
-      alert('Mohon masukkan URL Webhook Google Apps Script terlebih dahulu.');
-      return;
-    }
+    const url = (localConfig.googleSheetWebhookUrl || '').trim();
     setWebhookTestStatus({ testing: true });
-    try {
-      const res = await fetch('/api/sheets/test-webhook', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ webhookUrl: localConfig.googleSheetWebhookUrl })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setWebhookTestStatus({
-          testing: false,
-          success: true,
-          message: 'Berhasil terhubung ke Google Apps Script!'
-        });
-      } else {
-        setWebhookTestStatus({
-          testing: false,
-          success: false,
-          message: data.error || 'Gagal tersambung.'
-        });
-      }
-    } catch (e: any) {
-      setWebhookTestStatus({
+    const result = await pingAppsScript(url);
+    setWebhookTestStatus({
+      testing: false,
+      success: result.success,
+      message: result.message
+    });
+  };
+
+  // Save the webhook URL from the login screen, then ping it so the admin can
+  // immediately see whether the deployment is usable.
+  const handleSaveConnection = async () => {
+    const url = webhookInput.trim();
+    onSetWebhookUrl(url);
+    if (!url) {
+      setConnectionStatus({
         testing: false,
         success: false,
-        message: 'Koneksi gagal atau URL belum dideploy sebagai Web App publik.'
+        message: 'URL webhook dikosongkan. Aplikasi akan memakai mode lokal/API.'
       });
+      return;
     }
+    setConnectionStatus({ testing: true });
+    const result = await pingAppsScript(url);
+    setConnectionStatus({
+      testing: false,
+      success: result.success,
+      message: result.success
+        ? `${result.message}${result.version ? ` (versi ${result.version})` : ''} Silakan masukkan kunci akses admin.`
+        : result.message
+    });
   };
 
   // Copy Apps Script Code
@@ -305,37 +441,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-1">
-                Username Pengurus
-              </label>
-              <input
-                type="text"
-                value={usernameInput}
-                onChange={e => setUsernameInput(e.target.value)}
-                placeholder="admin"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
-                Kata Sandi
+                Kunci Akses Admin
               </label>
               <div className="relative">
                 <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={passwordInput}
-                  onChange={e => setPasswordInput(e.target.value)}
-                  placeholder="rans2026"
+                  type={showKey ? 'text' : 'password'}
+                  value={keyInput}
+                  onChange={e => setKeyInput(e.target.value)}
+                  placeholder="Masukkan kunci akses pengurus"
+                  autoComplete="current-password"
                   className="w-full px-3 py-2 pr-9 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() => setShowKey(!showKey)}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  aria-label={showKey ? 'Sembunyikan kunci' : 'Tampilkan kunci'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                Kunci akses dibuat otomatis oleh Google Apps Script. Jalankan fungsi{' '}
+                <code className="text-[#C2185B]">showAdminKey</code> di editor Apps Script untuk melihatnya.
+              </p>
             </div>
 
             {authError && (
@@ -344,24 +473,65 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </p>
             )}
 
+            {syncError && (
+              <p className="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                {syncError}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full py-2.5 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors shadow-sm"
+              disabled={isLoggingIn}
+              className="w-full py-2.5 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Masuk Dashboard Pengurus
+              {isLoggingIn ? 'Memverifikasi kunci...' : 'Masuk Dashboard Pengurus'}
             </button>
           </form>
 
+          <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <summary className="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              Pengaturan Koneksi Google Apps Script
+            </summary>
+            <div className="mt-3 space-y-2">
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Tempel URL Web App yang berakhiran <code>/exec</code>. Setelah mengubah kode,
+                buat <strong>versi deployment baru</strong> agar URL ini menjalankan kode terbaru.
+              </p>
+              <input
+                type="url"
+                value={webhookInput}
+                onChange={e => setWebhookInput(e.target.value)}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="w-full px-3 py-2 text-[11px] font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+              />
+              <button
+                type="button"
+                onClick={handleSaveConnection}
+                disabled={connectionStatus.testing}
+                className="w-full py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-colors disabled:opacity-60"
+              >
+                {connectionStatus.testing ? 'Menguji koneksi...' : 'Simpan & Uji Koneksi'}
+              </button>
+              {connectionStatus.message && (
+                <p
+                  className={`text-[11px] p-2.5 rounded-lg border leading-relaxed ${
+                    connectionStatus.success
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-red-50 text-red-800 border-red-200'
+                  }`}
+                >
+                  {connectionStatus.message}
+                </p>
+              )}
+            </div>
+          </details>
+
           <div className="mt-6 pt-4 border-t border-slate-200 text-center">
-            <button
-              onClick={() => {
-                setUsernameInput('admin');
-                setPasswordInput('rans2026');
-              }}
-              className="text-[11px] text-[#C2185B] hover:underline"
-            >
-              Gunakan Akun Default (admin / rans2026)
-            </button>
+            <p className="text-[11px] text-slate-500">
+              {dataMode === 'local'
+                ? 'Mode lokal aktif: kunci default hanya berlaku di browser ini.'
+                : 'Akses diverifikasi langsung oleh server, bukan di dalam browser.'}
+            </p>
           </div>
         </div>
       </div>
@@ -447,11 +617,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="px-2.5 py-1 text-[11px] font-semibold rounded-full border bg-slate-50 text-slate-600 border-slate-200">
+            {dataMode ? DATA_MODE_LABELS[dataMode] : 'Menghubungkan...'}
+          </span>
           <div className="text-right hidden sm:block">
-            <span className="text-xs font-semibold text-slate-800 block">Admin Bertugas</span>
-            <span className="text-[11px] text-slate-400">admin@rumahanaksurga.com</span>
+            <span className="text-xs font-semibold text-slate-800 block">Pengurus Bertugas</span>
+            <span className="text-[11px] text-slate-400">{config.contactEmail}</span>
           </div>
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            title="Muat ulang data dari server"
+            className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>Segarkan</span>
+          </button>
           <button
             onClick={handleLogout}
             className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
@@ -461,6 +643,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         </div>
       </div>
+
+      {syncError && (
+        <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{syncError}</span>
+          </div>
+          <button
+            onClick={onClearSyncError}
+            className="text-amber-700 hover:text-amber-900 font-semibold shrink-0"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
       {/* shadcn Dashboard-01 KPI Cards Row */}
       <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4 my-6">
@@ -1300,7 +1497,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   .replace(/\{\{purpose\}\}/g, 'Donasi Popok & Susu Formula')
                   .replace(/\{\{donationNotes\}\}/g, '5 kardus popok size M dan perlengkapan mandi balita')
                   .replace(/\{\{orgAddress\}\}/g, localConfig.location || DEFAULT_CONFIG.location)
-                  .replace(/\{\{orgPhone\}\}/g, localConfig.contactPhone || DEFAULT_CONFIG.contactPhone);
+                  .replace(/\{\{orgPhone\}\}/g, localConfig.contactPhone || DEFAULT_CONFIG.contactPhone)
+                  .replace(/\{\{orgName\}\}/g, localConfig.organizationName || DEFAULT_CONFIG.organizationName)
+                  .replace(/\{\{confirmationCode\}\}/g, 'KNF-48213');
               };
 
               const handleUpdateSubject = (newSubject: string) => {
@@ -1766,6 +1965,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Minimal Waktu Pemesanan (Jam Sebelum Kunjungan)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={168}
+                  value={localConfig.leadTimeHours}
+                  onChange={e =>
+                    setLocalConfig({ ...localConfig, leadTimeHours: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Slot yang lebih dekat dari batas ini tidak akan muncul di formulir publik.
+                </p>
+              </div>
             </div>
 
             {/* Operating Hours & Nap time Break */}
@@ -1868,6 +2086,143 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-[10px] text-slate-500 mt-1">
                   Hari yang tidak aktif (misal Senin) akan tertutup di formulir publik.
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Identity, Contact & Notification Automation */}
+          <div className="pt-4 border-t border-slate-200">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+              Identitas Panti, Kontak & Notifikasi Otomatis
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Nama Yayasan / Panti
+                  </label>
+                  <input
+                    type="text"
+                    value={localConfig.organizationName}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, organizationName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Alamat Lengkap
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={localConfig.location}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, location: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      WhatsApp Pengurus
+                    </label>
+                    <input
+                      type="tel"
+                      value={localConfig.contactPhone}
+                      onChange={e =>
+                        setLocalConfig({ ...localConfig, contactPhone: e.target.value })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Email Pengurus
+                    </label>
+                    <input
+                      type="email"
+                      value={localConfig.contactEmail}
+                      onChange={e =>
+                        setLocalConfig({ ...localConfig, contactEmail: e.target.value })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Pengingat Sebelum Kunjungan (Jam)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={168}
+                      value={localConfig.reminderLeadHours}
+                      onChange={e =>
+                        setLocalConfig({ ...localConfig, reminderLeadHours: Number(e.target.value) })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Ucapan Terima Kasih Setelah (Jam)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={168}
+                      value={localConfig.thankYouDelayHours}
+                      onChange={e =>
+                        setLocalConfig({ ...localConfig, thankYouDelayHours: Number(e.target.value) })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Pengingat dan ucapan terima kasih dikirim oleh otomasi harian Google Apps Script.
+                </p>
+
+                <label className="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={localConfig.emailNotificationVisitor}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, emailNotificationVisitor: e.target.checked })
+                    }
+                    className="mt-0.5"
+                  />
+                  <span className="text-xs">
+                    <span className="font-semibold text-slate-800 block">Email ke Pengunjung</span>
+                    <span className="text-[11px] text-slate-500">
+                      Registrasi, persetujuan, pengingat, dan ucapan terima kasih.
+                    </span>
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={localConfig.emailNotificationAdmin}
+                    onChange={e =>
+                      setLocalConfig({ ...localConfig, emailNotificationAdmin: e.target.checked })
+                    }
+                    className="mt-0.5"
+                  />
+                  <span className="text-xs">
+                    <span className="font-semibold text-slate-800 block">Notifikasi Admin</span>
+                    <span className="text-[11px] text-slate-500">
+                      Email ke alamat pengurus setiap ada reservasi baru.
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
           </div>
@@ -2197,9 +2552,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
               <button
                 onClick={() => {
-                  onUpdateBookingStatus(declineTarget.id, 'declined', declineReason);
+                  const target = declineTarget;
+                  const reason = declineReason;
                   setDeclineTarget(null);
                   setDeclineReason('');
+                  if (target) {
+                    void onUpdateBookingStatus(target.id, 'declined', reason);
+                  }
                 }}
                 className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
               >

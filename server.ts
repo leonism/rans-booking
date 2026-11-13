@@ -1,9 +1,17 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { DEFAULT_CONFIG, INITIAL_BOOKINGS, generateTimeSlots, getDailyCapacity } from './src/data/mockDatabase.js';
-import { Booking, SystemConfig, DailyCapacity } from './src/types/booking.js';
-import { generateAppsScriptCode } from './src/utils/appsScriptTemplate.js';
+import { randomUUID } from 'node:crypto';
+import {
+  DEFAULT_CONFIG,
+  generateTimeSlots,
+  getDailyCapacity,
+  BOOKING_PURPOSES,
+  BOOKING_STATUSES
+} from './src/data/mockDatabase.js';
+import { Booking, BookingStatus, NewBookingInput, SystemConfig, DailyCapacity } from './src/types/booking.js';
+import { generateAppsScriptCode } from './src/utils/appsScriptTemplate.server.js';
+import { isValidDateString } from './src/utils/date.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,13 +20,30 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-app.use(express.json());
+/**
+ * This Express server is the "self-hosted / local" data mode. The production
+ * deployment uses the static frontend + Google Apps Script webhook instead.
+ *
+ * Set ADMIN_KEY in the environment when self-hosting. The default only exists
+ * so `npm run dev` works out of the box on a developer machine.
+ */
+const ADMIN_KEY = process.env.ADMIN_KEY || 'rans2026';
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
-// In-memory persistent database state for the server session
-let systemConfig: SystemConfig = { ...DEFAULT_CONFIG };
-let bookings: Booking[] = [...INITIAL_BOOKINGS];
+app.disable('x-powered-by');
+app.use(express.json({ limit: '256kb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
 
-// Activity log for auditing
+// In-memory state for local/self-hosted mode. Google Sheets is the durable store.
+let systemConfig: SystemConfig = { ...DEFAULT_CONFIG, blockedDates: [] };
+let bookings: Booking[] = [];
+const sessions = new Map<string, number>();
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
 interface AuditLog {
   id: string;
   timestamp: string;
@@ -28,48 +53,273 @@ interface AuditLog {
   details: string;
 }
 
-const activityLogs: AuditLog[] = [
-  {
-    id: 'log-1',
-    timestamp: new Date().toISOString(),
-    action: 'INIT',
-    actor: 'System',
-    details: 'Rumah Anak Surga booking system initialized.'
-  }
-];
+const activityLogs: AuditLog[] = [];
 
-// Helper to log actions
 function addLog(action: string, actor: string, details: string, bookingId?: string) {
   activityLogs.unshift({
-    id: 'log-' + Date.now(),
+    id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     timestamp: new Date().toISOString(),
     action,
     actor,
     details,
     bookingId
   });
+  if (activityLogs.length > 500) activityLogs.length = 500;
 }
 
-// ================= API ENDPOINTS ================= //
+function sanitizeBooking(b: Booking) {
+  return {
+    id: b.id,
+    visitDate: b.visitDate,
+    timeSlotStart: b.timeSlotStart,
+    timeSlotEnd: b.timeSlotEnd,
+    visitorCount: b.visitorCount,
+    status: b.status
+  };
+}
 
-// 1. Get system configuration
+function getBearerToken(req: express.Request): string {
+  const header = req.headers.authorization || '';
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : '';
+}
+
+function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const token = getBearerToken(req);
+  const expiresAt = token ? sessions.get(token) : undefined;
+  const now = Date.now();
+
+  for (const [key, expiry] of sessions) {
+    if (expiry <= now) sessions.delete(key);
+  }
+
+  if (!token || !expiresAt || expiresAt <= now) {
+    return res.status(401).json({
+      success: false,
+      code: 'AUTH_REQUIRED',
+      error: 'Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali.'
+    });
+  }
+
+  next();
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface ValidationResult {
+  ok: boolean;
+  error?: string;
+  booking?: Booking;
+}
+
+function validateNewBooking(data: NewBookingInput): ValidationResult {
+  if (!data || typeof data !== 'object') {
+    return { ok: false, error: 'Data reservasi tidak valid.' };
+  }
+
+  const visitorName = String(data.visitorName || '').trim();
+  const email = String(data.email || '').trim().toLowerCase();
+  const whatsapp = String(data.whatsapp || '').trim();
+  const phoneDigits = whatsapp.replace(/\D/g, '');
+  const visitDate = String(data.visitDate || '').trim();
+  const timeSlotStart = String(data.timeSlotStart || '').trim();
+  const purpose = BOOKING_PURPOSES.includes(data.purpose) ? data.purpose : 'other';
+  const organization = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
+  const donationNotes = String(data.donationNotes || '').trim().slice(0, 1000);
+  const visitorCount = Math.floor(Number(data.visitorCount) || 0);
+
+  if (visitorName.length < 3 || visitorName.length > 120) {
+    return { ok: false, error: 'Nama lengkap wajib diisi (3-120 karakter).' };
+  }
+  if (!EMAIL_REGEX.test(email)) {
+    return { ok: false, error: 'Alamat email tidak valid.' };
+  }
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return { ok: false, error: 'Nomor WhatsApp tidak valid (9-15 digit).' };
+  }
+  if (!isValidDateString(visitDate)) {
+    return { ok: false, error: 'Tanggal kunjungan tidak valid.' };
+  }
+  if (organization.length > 150) {
+    return { ok: false, error: 'Nama organisasi terlalu panjang (maksimal 150 karakter).' };
+  }
+  if (visitorCount < 1 || visitorCount > systemConfig.maxVisitorsPerSlot) {
+    return {
+      ok: false,
+      error: `Jumlah pengunjung harus antara 1 dan ${systemConfig.maxVisitorsPerSlot} orang.`
+    };
+  }
+
+  const slots = generateTimeSlots(visitDate, systemConfig, bookings);
+  const slot = slots.find(s => s.start === timeSlotStart);
+
+  if (!slot) {
+    return { ok: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' };
+  }
+  if (!slot.isAvailable) {
+    return { ok: false, error: slot.reason || 'Slot waktu yang dipilih tidak tersedia.' };
+  }
+  if (visitorCount > slot.remainingCapacity) {
+    return { ok: false, error: `Sisa kapasitas slot ini hanya ${slot.remainingCapacity} orang.` };
+  }
+
+  // Enforce the per-day quota too: a single slot can have room while the day
+  // as a whole is already (or nearly) full.
+  const activeVisitorsThatDay = bookings
+    .filter(b => b.visitDate === visitDate && (b.status === 'approved' || b.status === 'pending'))
+    .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const remainingDayCapacity = Math.max(0, systemConfig.maxVisitorsPerDay - activeVisitorsThatDay);
+  if (visitorCount > remainingDayCapacity) {
+    return { ok: false, error: `Kapasitas harian tersisa hanya ${remainingDayCapacity} orang.` };
+  }
+
+  const now = new Date();
+  const monthPrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let bookingId = '';
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const candidate = `RANS-${monthPrefix}-${Math.floor(100 + Math.random() * 900)}`;
+    if (!bookings.some(b => b.id === candidate)) {
+      bookingId = candidate;
+      break;
+    }
+  }
+  if (!bookingId) {
+    bookingId = `RANS-${monthPrefix}-${String(Date.now()).slice(-6)}`;
+  }
+
+  return {
+    ok: true,
+    booking: {
+      id: bookingId,
+      createdAt: new Date().toISOString(),
+      visitorName,
+      email,
+      whatsapp,
+      organization: organization || undefined,
+      visitDate,
+      timeSlotStart: slot.start,
+      timeSlotEnd: slot.end,
+      visitorCount,
+      purpose,
+      donationNotes,
+      status: systemConfig.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
+      adminNotes: '',
+      reminderSent: false,
+      thankYouSent: false,
+      confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
+    }
+  };
+}
+
+// ================= PUBLIC API ================= //
+
+app.get('/api/health', (_req, res) => {
+  res.json({ success: true, mode: 'api', uptime: process.uptime() });
+});
+
 app.get('/api/config', (_req, res) => {
   res.json({ success: true, config: systemConfig });
 });
 
-// 2. Update system configuration (Admin only)
-app.put('/api/config', (req, res) => {
-  const newConfig = req.body;
-  if (!newConfig) {
-    return res.status(400).json({ success: false, error: 'Config payload required' });
-  }
-  systemConfig = { ...systemConfig, ...newConfig };
-  addLog('CONFIG_UPDATE', 'Admin', `Updated slot interval to ${systemConfig.slotIntervalMinutes}m, mode: ${systemConfig.approvalMode}`);
-  res.json({ success: true, config: systemConfig });
+app.get('/api/public/bookings', (_req, res) => {
+  res.json({ success: true, bookings: bookings.map(sanitizeBooking) });
 });
 
-// 3. Get bookings with optional status or date filters
-app.get('/api/bookings', (req, res) => {
+app.get('/api/slots', (req, res) => {
+  const { date } = req.query;
+  if (!date || typeof date !== 'string') {
+    return res.status(400).json({ success: false, error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
+  }
+  res.json({
+    success: true,
+    date,
+    capacity: getDailyCapacity(date, systemConfig, bookings),
+    slots: generateTimeSlots(date, systemConfig, bookings)
+  });
+});
+
+app.get('/api/calendar-summary', (req, res) => {
+  const year = Number(req.query.year) || new Date().getFullYear();
+  const month = Number(req.query.month) || new Date().getMonth() + 1;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const summary: Record<string, DailyCapacity> = {};
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    summary[dateStr] = getDailyCapacity(dateStr, systemConfig, bookings);
+  }
+
+  res.json({ success: true, year, month, days: summary });
+});
+
+app.post('/api/bookings', (req, res) => {
+  const result = validateNewBooking(req.body);
+  if (!result.ok || !result.booking) {
+    return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
+  }
+
+  const newBooking = result.booking;
+  bookings.unshift(newBooking);
+  addLog(
+    'BOOKING_CREATE',
+    'Public',
+    `New booking from ${newBooking.visitorName} for ${newBooking.visitDate} (${newBooking.status})`,
+    newBooking.id
+  );
+
+  res.status(201).json({
+    success: true,
+    booking: newBooking,
+    message: newBooking.status === 'approved'
+      ? 'Kunjungan Anda otomatis terkonfirmasi!'
+      : 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
+  });
+});
+
+// ================= ADMIN AUTH ================= //
+
+app.post('/api/admin/login', (req, res) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip);
+
+  if (attempt && attempt.resetAt > now && attempt.count >= 8) {
+    return res.status(429).json({
+      success: false,
+      code: 'RATE_LIMITED',
+      error: 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.'
+    });
+  }
+
+  const key = String(req.body?.key || '').trim();
+  if (!key || key !== ADMIN_KEY) {
+    const next = attempt && attempt.resetAt > now
+      ? { count: attempt.count + 1, resetAt: attempt.resetAt }
+      : { count: 1, resetAt: now + 10 * 60 * 1000 };
+    loginAttempts.set(ip, next);
+    return res.status(401).json({
+      success: false,
+      code: 'AUTH_FAILED',
+      error: 'Kunci akses admin salah.'
+    });
+  }
+
+  loginAttempts.delete(ip);
+  const token = randomUUID().replace(/-/g, '');
+  sessions.set(token, now + SESSION_TTL_MS);
+  addLog('ADMIN_LOGIN', 'Admin', 'Admin logged in to the local API', '');
+
+  res.json({ success: true, token, expiresInSeconds: Math.floor(SESSION_TTL_MS / 1000) });
+});
+
+app.post('/api/admin/logout', requireAuth, (req, res) => {
+  sessions.delete(getBearerToken(req));
+  res.json({ success: true });
+});
+
+// ================= ADMIN API ================= //
+
+app.get('/api/bookings', requireAuth, (req, res) => {
   const { status, date } = req.query;
   let filtered = [...bookings];
 
@@ -80,199 +330,98 @@ app.get('/api/bookings', (req, res) => {
     filtered = filtered.filter(b => b.visitDate === date);
   }
 
-  // Sort by date and time
-  filtered.sort((a, b) => (a.visitDate + a.timeSlotStart).localeCompare(b.visitDate + b.timeSlotStart));
+  filtered.sort((a, b) =>
+    (a.visitDate + a.timeSlotStart).localeCompare(b.visitDate + b.timeSlotStart)
+  );
 
   res.json({ success: true, bookings: filtered });
 });
 
-// 4. Get available time slots for a specific date
-app.get('/api/slots', (req, res) => {
-  const { date } = req.query;
-  if (!date || typeof date !== 'string') {
-    return res.status(400).json({ success: false, error: 'Valid date query parameter required (YYYY-MM-DD)' });
+app.put('/api/config', requireAuth, (req, res) => {
+  if (!req.body || typeof req.body !== 'object') {
+    return res.status(400).json({ success: false, error: 'Payload konfigurasi tidak valid.' });
   }
-
-  const slots = generateTimeSlots(date, systemConfig, bookings);
-  const capacity = getDailyCapacity(date, systemConfig, bookings);
-
-  res.json({
-    success: true,
-    date,
-    capacity,
-    slots
-  });
-});
-
-// 5. Create a new booking (Public Wizard)
-app.post('/api/bookings', async (req, res) => {
-  const data = req.body;
-  
-  if (!data.visitorName || !data.email || !data.whatsapp || !data.visitDate || !data.timeSlotStart) {
-    return res.status(400).json({ success: false, error: 'Semua informasi wajib (nama, email, WhatsApp, tanggal, slot) harus diisi.' });
-  }
-
-  // Check if date is blocked or closed
-  const targetDate = new Date(data.visitDate + 'T00:00:00');
-  const dayOfWeek = targetDate.getDay();
-  if (!systemConfig.operatingDays.includes(dayOfWeek)) {
-    return res.status(400).json({ success: false, error: 'Panti asuhan tutup untuk kunjungan publik pada hari tersebut.' });
-  }
-
-  const isBlocked = systemConfig.blockedDates.some(b => b.date === data.visitDate);
-  if (isBlocked) {
-    return res.status(400).json({ success: false, error: 'Tanggal tersebut sedang ditutup untuk agenda internal anak-anak.' });
-  }
-
-  // Automatic confirmation code
-  const codeSuffix = Math.floor(10000 + Math.random() * 90000);
-  const confirmationCode = `KNF-${codeSuffix}`;
-  const bookingId = `RANS-${new Date().toISOString().slice(0, 7).replace('-', '')}-${(bookings.length + 1).toString().padStart(3, '0')}`;
-
-  const newBooking: Booking = {
-    id: bookingId,
-    createdAt: new Date().toISOString(),
-    visitorName: data.visitorName.trim(),
-    email: data.email.trim().toLowerCase(),
-    whatsapp: data.whatsapp.trim(),
-    organization: data.organization ? data.organization.trim() : undefined,
-    visitDate: data.visitDate,
-    timeSlotStart: data.timeSlotStart,
-    timeSlotEnd: data.timeSlotEnd || '',
-    visitorCount: Number(data.visitorCount) || 1,
-    purpose: data.purpose || 'silaturahmi',
-    donationNotes: data.donationNotes ? data.donationNotes.trim() : '',
-    status: systemConfig.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
-    adminNotes: '',
-    reminderSent: false,
-    thankYouSent: false,
-    confirmationCode
+  systemConfig = {
+    ...systemConfig,
+    ...req.body,
+    updatedAt: new Date().toISOString()
   };
-
-  bookings.unshift(newBooking);
-  addLog('BOOKING_CREATE', 'Public', `New booking registered by ${newBooking.visitorName} for ${newBooking.visitDate} (${newBooking.status})`, newBooking.id);
-
-  // If webhook URL is configured, push async to Google Sheet
-  if (systemConfig.googleSheetWebhookUrl) {
-    try {
-      fetch(systemConfig.googleSheetWebhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        redirect: 'follow',
-        body: JSON.stringify({
-          action: 'create_booking',
-          booking: newBooking
-        })
-      }).catch(err => console.error('Sheet webhook dispatch failed:', err));
-    } catch (e) {
-      console.error('Webhook error:', e);
-    }
-  }
-
-  res.status(201).json({
-    success: true,
-    booking: newBooking,
-    message: newBooking.status === 'approved' 
-      ? 'Kunjungan Anda otomatis terkonfirmasi!' 
-      : 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
-  });
+  addLog('CONFIG_UPDATE', 'Admin', 'Configuration updated via local API', '');
+  res.json({ success: true, config: systemConfig });
 });
 
-// 6. Update booking status (Admin: approve, decline, complete)
-app.patch('/api/bookings/:id/status', async (req, res) => {
+app.patch('/api/bookings/:id/status', requireAuth, (req, res) => {
   const { id } = req.params;
-  const { status, adminNotes } = req.body;
+  const { status, adminNotes } = req.body || {};
+
+  if (!BOOKING_STATUSES.includes(status as BookingStatus)) {
+    return res.status(400).json({ success: false, error: 'Status booking tidak valid.' });
+  }
 
   const booking = bookings.find(b => b.id === id);
   if (!booking) {
     return res.status(404).json({ success: false, error: 'Booking tidak ditemukan' });
   }
 
-  booking.status = status;
+  booking.status = status as BookingStatus;
   if (adminNotes !== undefined) {
-    booking.adminNotes = adminNotes;
+    booking.adminNotes = String(adminNotes);
   }
 
-  addLog('STATUS_CHANGE', 'Admin', `Booking ${id} status changed to ${status}${adminNotes ? ` (${adminNotes})` : ''}`, id);
-
-  // Sync to Google Sheet Webhook if present
-  if (systemConfig.googleSheetWebhookUrl) {
-    try {
-      fetch(systemConfig.googleSheetWebhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        redirect: 'follow',
-        body: JSON.stringify({
-          action: 'update_status',
-          bookingId: id,
-          status,
-          adminNotes
-        })
-      }).catch(err => console.error('Sheet webhook status update failed:', err));
-    } catch (e) {
-      console.error('Webhook error:', e);
-    }
-  }
+  addLog(
+    'STATUS_CHANGE',
+    'Admin',
+    `Booking ${id} status changed to ${status}${adminNotes ? ` (${adminNotes})` : ''}`,
+    id
+  );
 
   res.json({ success: true, booking });
 });
 
-// 7. Month calendar density summary
-app.get('/api/calendar-summary', (req, res) => {
-  const { year, month } = req.query; // year: e.g. 2026, month: 1-12
-  const y = Number(year) || new Date().getFullYear();
-  const m = Number(month) || (new Date().getMonth() + 1);
-
-  const daysInMonth = new Date(y, m, 0).getDate();
-  const summary: Record<string, DailyCapacity> = {};
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${y}-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`;
-    summary[dateStr] = getDailyCapacity(dateStr, systemConfig, bookings);
-  }
-
-  res.json({ success: true, year: y, month: m, days: summary });
+app.get('/api/logs', requireAuth, (_req, res) => {
+  res.json({ success: true, logs: activityLogs.slice(0, 50) });
 });
 
-// 8. Generate Apps Script source code on demand
-app.get('/api/apps-script/code', (_req, res) => {
-  const scriptCode = generateAppsScriptCode(systemConfig.googleSheetId, systemConfig.contactEmail);
-  res.json({ success: true, code: scriptCode });
+app.get('/api/apps-script/code', requireAuth, (_req, res) => {
+  res.json({
+    success: true,
+    code: generateAppsScriptCode(systemConfig.googleSheetId, systemConfig.contactEmail)
+  });
 });
 
-// 9. Test Google Sheet Webhook connectivity
-app.post('/api/sheets/test-webhook', async (req, res) => {
-  const { webhookUrl } = req.body;
-  const targetUrl = webhookUrl || systemConfig.googleSheetWebhookUrl;
-
+app.post('/api/sheets/test-webhook', requireAuth, async (req, res) => {
+  const targetUrl = String(req.body?.webhookUrl || systemConfig.googleSheetWebhookUrl || '').trim();
   if (!targetUrl) {
-    return res.status(400).json({
-      success: false,
-      error: 'URL Webhook Google Apps Script belum dimasukkan.'
-    });
+    return res.status(400).json({ success: false, error: 'URL Webhook Google Apps Script belum dimasukkan.' });
   }
 
   try {
     const response = await fetch(targetUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       redirect: 'follow',
       body: JSON.stringify({
         action: 'ping_test',
-        timestamp: new Date().toISOString(),
-        message: 'Ping test from Rumah Anak Surga Applet'
+        timestamp: new Date().toISOString()
       })
     });
-
     const text = await response.text();
-    let data;
+    let data: unknown;
     try {
       data = JSON.parse(text);
     } catch {
-      data = { raw: text };
+      data = { raw: text.slice(0, 300) };
     }
 
-    addLog('WEBHOOK_TEST', 'Admin', `Tested webhook: ${targetUrl.slice(0, 30)}... status: ${response.status}`);
+    const payload = data as { success?: boolean; error?: string };
+    if (payload && payload.success === false) {
+      return res.status(502).json({
+        success: false,
+        error: payload.error || 'Webhook merespons, tetapi menolak ping test.'
+      });
+    }
+
+    addLog('WEBHOOK_TEST', 'Admin', `Tested webhook: ${targetUrl.slice(0, 40)}...`, '');
     res.json({
       success: true,
       statusCode: response.status,
@@ -280,16 +429,11 @@ app.post('/api/sheets/test-webhook', async (req, res) => {
       message: 'Koneksi ke Google Apps Script berhasil diuji!'
     });
   } catch (err: any) {
-    res.status(500).json({
+    res.status(502).json({
       success: false,
-      error: 'Gagal terhubung ke Google Apps Script: ' + err.message
+      error: 'Gagal terhubung ke Google Apps Script: ' + (err?.message || String(err))
     });
   }
-});
-
-// 10. Audit activity logs
-app.get('/api/logs', (_req, res) => {
-  res.json({ success: true, logs: activityLogs.slice(0, 50) });
 });
 
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //
@@ -310,8 +454,16 @@ async function startServer() {
   }
 
   app.listen(PORT, () => {
-    console.log(`Rumah Anak Surga server running on http://localhost:${PORT} (${isProduction ? 'production' : 'development'})`);
+    if (isProduction && !process.env.ADMIN_KEY) {
+      console.warn('[security] ADMIN_KEY is not set; the default local key is in use.');
+    }
+    console.log(
+      `Rumah Anak Surga server running on http://localhost:${PORT} (${isProduction ? 'production' : 'development'}, api mode)`
+    );
   });
 }
 
-startServer();
+startServer().catch(err => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
