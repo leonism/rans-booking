@@ -1,5 +1,5 @@
 import { Booking, SystemConfig, TimeSlotOption, DailyCapacity } from '../types/booking';
-import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '../utils/date';
+import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString, DEFAULT_DATE_FORMAT } from '../utils/date';
 
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga Semarang',
@@ -7,6 +7,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   contactPhone: '0812-2605-7151',
   contactEmail: 'rans@rumahanaksurga.com',
   slotIntervalMinutes: 60, // 60 minutes
+  dateFormat: DEFAULT_DATE_FORMAT,
   operatingHoursStart: '09:00',
   operatingHoursEnd: '16:30',
   breakStartTime: '11:30',
@@ -114,6 +115,19 @@ export function isActiveBookingStatus(status: BookingStatusValue | string): bool
   return status === 'approved' || status === 'pending';
 }
 
+/**
+ * Day values can arrive as numbers or numeric strings from old localStorage
+ * snapshots or Google Sheets. `includes(2)` never matches "2", which would make
+ * every date look closed. Normalize to unique integers 0 (Sun) - 6 (Sat).
+ */
+export function normalizeOperatingDays(value: unknown): number[] {
+  if (!Array.isArray(value)) return DEFAULT_CONFIG.operatingDays.slice();
+  const days = value
+    .map(day => Number(day))
+    .filter(day => Number.isInteger(day) && day >= 0 && day <= 6);
+  return Array.from(new Set(days)).sort((a, b) => a - b);
+}
+
 interface GlobalAvailability {
   available: boolean;
   reason: string;
@@ -128,9 +142,7 @@ interface GlobalAvailability {
  */
 export function getGlobalAvailability(dateStr: string, config: SystemConfig): GlobalAvailability {
   const today = todayString();
-  const safeOperatingDays = Array.isArray(config.operatingDays)
-    ? config.operatingDays
-    : DEFAULT_CONFIG.operatingDays;
+  const safeOperatingDays = normalizeOperatingDays(config.operatingDays);
   const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
 
   const dow = dayOfWeek(dateStr);

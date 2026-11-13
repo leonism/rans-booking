@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption, DailyCapacity } from '../../types/booking';
 import { generateTimeSlots, getDailyCapacity } from '../../data/mockDatabase';
-import { addDays, toLocalDateString, todayString, toWhatsAppNumber } from '../../utils/date';
+import { addDays, formatDisplayDate, toLocalDateString, todayString, toWhatsAppNumber } from '../../utils/date';
 
 interface BookingWizardProps {
   config: SystemConfig;
@@ -73,6 +73,30 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
   useEffect(() => {
     if (selectedDate) {
+      // When the admin closes the currently selected day (or it fills up), move
+      // the visitor to the next bookable date instead of leaving the wizard on
+      // a dead, disabled date after saving configuration.
+      const selectedCapacity = getDailyCapacity(selectedDate, config, existingBookings);
+      if (
+        selectedCapacity.status === 'closed' ||
+        selectedCapacity.status === 'past' ||
+        selectedCapacity.status === 'full'
+      ) {
+        for (let offset = 1; offset <= 21; offset += 1) {
+          const candidate = addDays(todayString(), offset);
+          const candidateCapacity = getDailyCapacity(candidate, config, existingBookings);
+          if (
+            candidateCapacity.status !== 'closed' &&
+            candidateCapacity.status !== 'past' &&
+            candidateCapacity.status !== 'full'
+          ) {
+            setSelectedDate(candidate);
+            setSelectedSlot(null);
+            return;
+          }
+        }
+      }
+
       const slots = generateTimeSlots(selectedDate, config, existingBookings);
       setAvailableSlots(slots);
       const cap = getDailyCapacity(selectedDate, config, existingBookings);
@@ -197,7 +221,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   // WhatsApp Pre-filled text
   const getWhatsAppShareUrl = (b: Booking) => {
     const text = encodeURIComponent(
-      `Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* ${b.id}\n*Nama:* ${b.visitorName}\n*Tanggal:* ${b.visitDate}\n*Waktu:* ${b.timeSlotStart} - ${b.timeSlotEnd} WIB\n*Jumlah Pengunjung:* ${b.visitorCount} orang\n*Tujuan:* ${b.purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!`
+      `Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* ${b.id}\n*Nama:* ${b.visitorName}\n*Tanggal:* ${formatDisplayDate(b.visitDate, config.dateFormat)}\n*Waktu:* ${b.timeSlotStart} - ${b.timeSlotEnd} WIB\n*Jumlah Pengunjung:* ${b.visitorCount} orang\n*Tujuan:* ${b.purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!`
     );
     return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
   };
@@ -285,7 +309,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-slate-500 block">Tanggal Kunjungan:</span>
-                <span className="font-semibold text-slate-900">{submittedBooking.visitDate}</span>
+                <span className="font-semibold text-slate-900">{formatDisplayDate(submittedBooking.visitDate, config.dateFormat)}</span>
               </div>
               <div>
                 <span className="text-slate-500 block">Waktu Sesi:</span>
@@ -789,7 +813,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
                   <span className="font-semibold text-slate-900">
-                    Tanggal Terpilih: {selectedDate}
+                    Tanggal Terpilih: {formatDisplayDate(selectedDate, config.dateFormat)}
                   </span>
                 </div>
                 <div className="text-slate-500">
@@ -937,7 +961,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <span className="text-slate-500 block">Tanggal Kunjungan:</span>
-                  <span className="font-semibold text-slate-900">{selectedDate}</span>
+                  <span className="font-semibold text-slate-900">{formatDisplayDate(selectedDate, config.dateFormat)}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block">Slot Jam Kunjungan:</span>

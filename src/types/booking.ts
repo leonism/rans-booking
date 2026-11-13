@@ -12,6 +12,20 @@ export type BookingStatus =
   | 'completed'
   | 'cancelled';
 
+/**
+ * Display-only date patterns. Stored booking dates stay ISO `YYYY-MM-DD`.
+ * Tokens: YYYY, MMMM, MMM, MM, DD, D, dddd.
+ */
+export type DateFormat =
+  | 'DD/MM/YYYY'
+  | 'DD-MM-YYYY'
+  | 'DD.MM.YYYY'
+  | 'D MMM YYYY'
+  | 'D MMMM YYYY'
+  | 'YYYY-MM-DD'
+  | 'MMMM D, YYYY'
+  | 'dddd, D MMMM YYYY';
+
 export interface Booking {
   id: string;
   createdAt: string;
@@ -58,6 +72,8 @@ export interface SystemConfig {
   contactPhone: string;
   contactEmail: string;
   slotIntervalMinutes: number; // e.g. 30, 45, 60, 90
+  /** Display-only format; never used to store ISO dates. */
+  dateFormat: DateFormat;
   operatingHoursStart: string; // "09:00"
   operatingHoursEnd: string; // "16:30"
   breakStartTime: string; // "11:30"
