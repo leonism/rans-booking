@@ -271,8 +271,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
   // Google Calendar Link Generator
   const generateGoogleCalendarUrl = (b: Booking) => {
-    const startIso = `${b.visitDate.replace(/-/g, '')}T${b.timeSlotStart.replace(':', '')}00`;
-    const endIso = `${b.visitDate.replace(/-/g, '')}T${b.timeSlotEnd.replace(':', '')}00`;
+    const startIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
+    const endIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
     const title = encodeURIComponent(`Kunjungan ke Rumah Anak Surga Semarang (${b.visitorName})`);
     const details = encodeURIComponent(
       `Reservasi Kunjungan Resmi RAnS\nKode Booking: ${b.id}\nJumlah: ${b.visitorCount} orang\nTujuan: ${b.purpose}\nCatatan Donasi: ${b.donationNotes || '-'}\nKontak WA: 0812-2605-7151`
@@ -291,8 +291,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
   // ICS file generator for offline calendar download
   const downloadIcsFile = (b: Booking) => {
-    const startStr = `${b.visitDate.replace(/-/g, '')}T${b.timeSlotStart.replace(':', '')}00`;
-    const endStr = `${b.visitDate.replace(/-/g, '')}T${b.timeSlotEnd.replace(':', '')}00`;
+    const startStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
+    const endStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',

@@ -47,12 +47,58 @@ export default function App() {
     }
   };
 
+// Helpers to safely normalize config & bookings from localStorage / API / Google Sheets
+const normalizeConfig = (raw: any): SystemConfig => {
+  const safe = raw && typeof raw === 'object' ? raw : {};
+  const rawTpl = safe.emailTemplates && typeof safe.emailTemplates === 'object' ? safe.emailTemplates : {};
+  const defTpl = DEFAULT_CONFIG.emailTemplates!;
+  return {
+    ...DEFAULT_CONFIG,
+    ...safe,
+    operatingHoursStart: safe.operatingHoursStart || DEFAULT_CONFIG.operatingHoursStart,
+    operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
+    breakStartTime: safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+    breakEndTime: safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    operatingDays: Array.isArray(safe.operatingDays) ? safe.operatingDays : DEFAULT_CONFIG.operatingDays,
+    blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
+    googleSheetWebhookUrl: safe.googleSheetWebhookUrl ?? DEFAULT_CONFIG.googleSheetWebhookUrl,
+    emailTemplates: {
+      pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
+      approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
+      thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }
+    }
+  };
+};
+
+const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking => {
+  const b = raw && typeof raw === 'object' ? raw : {};
+  return {
+    id: String(b.id || existing?.id || `RANS-${Date.now()}`),
+    createdAt: String(b.createdAt || existing?.createdAt || new Date().toISOString()),
+    visitorName: String(b.visitorName || existing?.visitorName || 'Pengunjung'),
+    email: String(b.email ?? existing?.email ?? ''),
+    whatsapp: String(b.whatsapp ?? existing?.whatsapp ?? ''),
+    organization: b.organization ?? existing?.organization ?? '',
+    visitDate: String(b.visitDate || existing?.visitDate || ''),
+    timeSlotStart: String(b.timeSlotStart || existing?.timeSlotStart || ''),
+    timeSlotEnd: String(b.timeSlotEnd || existing?.timeSlotEnd || ''),
+    visitorCount: Number(b.visitorCount) || existing?.visitorCount || 1,
+    purpose: (b.purpose || existing?.purpose || 'silaturahmi') as Booking['purpose'],
+    donationNotes: String(b.donationNotes ?? existing?.donationNotes ?? ''),
+    status: (b.status || existing?.status || 'pending') as BookingStatus,
+    adminNotes: String(b.adminNotes ?? existing?.adminNotes ?? ''),
+    reminderSent: Boolean(b.reminderSent ?? existing?.reminderSent),
+    thankYouSent: Boolean(b.thankYouSent ?? existing?.thankYouSent),
+    confirmationCode: String(b.confirmationCode ?? existing?.confirmationCode ?? '')
+  };
+};
+
   // System config state
   const [config, setConfig] = useState<SystemConfig>(() => {
     const saved = localStorage.getItem('rans_system_config');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        return normalizeConfig(JSON.parse(saved));
       } catch (e) {}
     }
     return DEFAULT_CONFIG;
@@ -63,20 +109,25 @@ export default function App() {
     const saved = localStorage.getItem('rans_bookings_db');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.map(item => normalizeBooking(item));
+        }
       } catch (e) {}
     }
     return INITIAL_BOOKINGS;
   });
 
-  // Fetch initial data from server API
+  // Fetch initial data from server API & Google Sheets
   useEffect(() => {
+    // 1. Fetch from local Node API if available
     fetch('/api/config')
       .then(res => res.json())
       .then(data => {
         if (data.success && data.config) {
-          setConfig(data.config);
-          localStorage.setItem('rans_system_config', JSON.stringify(data.config));
+          const normalized = normalizeConfig(data.config);
+          setConfig(normalized);
+          localStorage.setItem('rans_system_config', JSON.stringify(normalized));
         }
       })
       .catch(() => {});
@@ -84,12 +135,55 @@ export default function App() {
     fetch('/api/bookings')
       .then(res => res.json())
       .then(data => {
-        if (data.success && data.bookings) {
-          setBookings(data.bookings);
-          localStorage.setItem('rans_bookings_db', JSON.stringify(data.bookings));
+        if (data.success && Array.isArray(data.bookings)) {
+          const normalized = data.bookings.map((b: any) => normalizeBooking(b));
+          setBookings(normalized);
+          localStorage.setItem('rans_bookings_db', JSON.stringify(normalized));
         }
       })
       .catch(() => {});
+
+    // 2. Fetch directly from Google Sheets Webhook to sync latest config and bookings across devices
+    let webhookUrl = DEFAULT_CONFIG.googleSheetWebhookUrl || '';
+    const savedConfigStr = localStorage.getItem('rans_system_config');
+    if (savedConfigStr) {
+      try {
+        const parsed = JSON.parse(savedConfigStr);
+        if (parsed.googleSheetWebhookUrl) {
+          webhookUrl = parsed.googleSheetWebhookUrl;
+        }
+      } catch (e) {}
+    }
+
+    if (webhookUrl) {
+      fetch(webhookUrl)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.success) {
+            if (data.config) {
+              setConfig(prev => {
+                const merged = normalizeConfig({ ...prev, ...data.config });
+                localStorage.setItem('rans_system_config', JSON.stringify(merged));
+                return merged;
+              });
+            }
+            if (data.bookings && Array.isArray(data.bookings) && data.bookings.length > 0) {
+              setBookings(prev => {
+                const map = new Map<string, Booking>();
+                prev.forEach(b => map.set(b.id, normalizeBooking(b)));
+                data.bookings.forEach((b: any) => {
+                  const existing = map.get(b.id);
+                  map.set(b.id, normalizeBooking(b, existing));
+                });
+                const combined = Array.from(map.values());
+                localStorage.setItem('rans_bookings_db', JSON.stringify(combined));
+                return combined;
+              });
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // Save to local storage on changes
@@ -101,9 +195,12 @@ export default function App() {
     localStorage.setItem('rans_bookings_db', JSON.stringify(bookings));
   }, [bookings]);
 
-  // Handler: Update Config
+  // Handler: Update Config (Saves to state, localStorage, server, and Google Sheets)
   const handleUpdateConfig = async (newConfig: SystemConfig) => {
     setConfig(newConfig);
+    localStorage.setItem('rans_system_config', JSON.stringify(newConfig));
+
+    // 1. Save to Node.js backend if available
     try {
       await fetch('/api/config', {
         method: 'PUT',
@@ -111,6 +208,23 @@ export default function App() {
         body: JSON.stringify(newConfig)
       });
     } catch (e) {}
+
+    // 2. Direct client-side push to Google Sheets Webhook (essential for Cloudflare Pages)
+    if (newConfig.googleSheetWebhookUrl) {
+      try {
+        await fetch(newConfig.googleSheetWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'save_config',
+            config: newConfig
+          })
+        });
+      } catch (err) {
+        console.warn('Direct Google Sheet config sync notice:', err);
+      }
+    }
   };
 
   // Handler: Create Booking

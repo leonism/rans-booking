@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Calendar as CalendarIcon,
@@ -80,11 +80,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
   const [declineReason, setDeclineReason] = useState<string>('');
 
-  // Config local form state (ensuring emailTemplates exist)
+  // Config local form state (ensuring emailTemplates and arrays exist)
   const [localConfig, setLocalConfig] = useState<SystemConfig>(() => ({
+    ...DEFAULT_CONFIG,
     ...config,
-    emailTemplates: config.emailTemplates || DEFAULT_CONFIG.emailTemplates
+    operatingDays: Array.isArray(config.operatingDays) ? config.operatingDays : DEFAULT_CONFIG.operatingDays,
+    blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
+    emailTemplates: {
+      ...DEFAULT_CONFIG.emailTemplates!,
+      ...(config.emailTemplates || {})
+    }
   }));
+
+  useEffect(() => {
+    setLocalConfig({
+      ...DEFAULT_CONFIG,
+      ...config,
+      operatingDays: Array.isArray(config.operatingDays) ? config.operatingDays : DEFAULT_CONFIG.operatingDays,
+      blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
+      emailTemplates: {
+        ...DEFAULT_CONFIG.emailTemplates!,
+        ...(config.emailTemplates || {})
+      }
+    });
+  }, [config]);
   const [configSavedToast, setConfigSavedToast] = useState<boolean>(false);
   const [savedSheetIdToast, setSavedSheetIdToast] = useState<boolean>(false);
   const [emailSavedToast, setEmailSavedToast] = useState<boolean>(false);
@@ -137,17 +156,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Upcoming confirmed visits for dashboard-01 activity column
   const upcomingApprovedBookings = bookings
-    .filter(b => b.status === 'approved' && b.visitDate >= todayStr)
-    .sort((a, b) => a.visitDate.localeCompare(b.visitDate) || a.timeSlotStart.localeCompare(b.timeSlotStart))
+    .filter(b => b.status === 'approved' && (b.visitDate || '') >= todayStr)
+    .sort((a, b) => (a.visitDate || '').localeCompare(b.visitDate || '') || (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))
     .slice(0, 5);
 
   // Filtered bookings
+  const q = searchQuery.toLowerCase();
   const filteredBookings = bookings.filter(b => {
     const matchesSearch =
-      b.visitorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      b.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      b.whatsapp.includes(searchQuery) ||
-      b.id.toLowerCase().includes(searchQuery.toLowerCase());
+      (b.visitorName || '').toLowerCase().includes(q) ||
+      (b.email || '').toLowerCase().includes(q) ||
+      (b.whatsapp || '').includes(searchQuery) ||
+      (b.id || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -863,22 +883,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   {/* Contact Quick Link Buttons */}
                   <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
-                    <a
-                      href={`https://wa.me/${b.whatsapp.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <Phone className="w-3 h-3 text-emerald-600" />
-                      <span>WA: {b.whatsapp}</span>
-                    </a>
-                    <a
-                      href={`mailto:${b.email}`}
-                      className="py-1.5 px-3 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <Mail className="w-3 h-3 text-slate-500" />
-                      <span>Email</span>
-                    </a>
+                    {b.whatsapp ? (
+                      <a
+                        href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200/80 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <Phone className="w-3 h-3 text-emerald-600" />
+                        <span>WA: {b.whatsapp}</span>
+                      </a>
+                    ) : (
+                      <span className="flex-1 py-1.5 px-2 rounded-lg bg-slate-50 text-slate-400 border border-slate-200/80 text-[11px] flex items-center justify-center gap-1">
+                        <Phone className="w-3 h-3" />
+                        <span>WA belum tersedia</span>
+                      </span>
+                    )}
+                    {b.email && (
+                      <a
+                        href={`mailto:${b.email}`}
+                        className="py-1.5 px-3 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <Mail className="w-3 h-3 text-slate-500" />
+                        <span>Email</span>
+                      </a>
+                    )}
                   </div>
 
                   {/* Action Buttons Toolbar */}
@@ -961,15 +990,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="p-3 rounded-xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/80 transition-all flex items-start gap-3 group"
                       >
                         <div className="w-9 h-9 rounded-xl bg-rose-100 text-[#C2185B] font-bold text-xs flex items-center justify-center shrink-0 border border-rose-200 shadow-2xs">
-                          {b.visitorName.charAt(0).toUpperCase()}
+                          {(b.visitorName || 'P').charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-xs font-bold text-slate-900 truncate">
-                              {b.visitorName}
+                              {b.visitorName || 'Pengunjung'}
                             </span>
                             <span className="text-[10px] font-mono font-bold text-[#C2185B] bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
-                              +{b.visitorCount} org
+                              +{b.visitorCount || 1} org
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
@@ -983,15 +1012,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </p>
                           )}
                           <div className="flex items-center gap-2 mt-2 pt-1.5 border-t border-slate-200/60">
-                            <a
-                              href={`https://wa.me/${b.whatsapp.replace(/\D/g, '')}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
-                            >
-                              <Phone className="w-2.5 h-2.5" />
-                              <span>WhatsApp</span>
-                            </a>
+                            {b.whatsapp ? (
+                              <a
+                                href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+                              >
+                                <Phone className="w-2.5 h-2.5" />
+                                <span>WhatsApp</span>
+                              </a>
+                            ) : (
+                              <span className="text-[10px] text-slate-400">Terjadwal</span>
+                            )}
                             <button
                               onClick={() => setSelectedBookingDetail(b)}
                               className="text-[10px] font-semibold text-slate-600 hover:text-slate-900 ml-auto"
@@ -1247,12 +1280,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {/* Active Template Editor & Live Preview */}
             {(() => {
-              const currentTemplates = localConfig.emailTemplates || DEFAULT_CONFIG.emailTemplates!;
-              const activeTemplate = currentTemplates[selectedEmailTab];
+              const defTemplates = DEFAULT_CONFIG.emailTemplates!;
+              const rawTemplates = localConfig.emailTemplates || defTemplates;
+              const activeTemplate = {
+                ...defTemplates[selectedEmailTab],
+                ...(rawTemplates[selectedEmailTab] || {})
+              };
+              const safeBody = String(activeTemplate.body || '');
+              const safeSubject = String(activeTemplate.subject || '');
 
               // Simulated live render with mock variables
               const renderPreview = (text: string) => {
-                return text
+                return String(text || '')
                   .replace(/\{\{visitorName\}\}/g, 'Budi Santoso & Keluarga')
                   .replace(/\{\{bookingId\}\}/g, 'RANS-202611-001')
                   .replace(/\{\{visitDate\}\}/g, '12 November 2026')
@@ -1260,15 +1299,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   .replace(/\{\{visitorCount\}\}/g, '4')
                   .replace(/\{\{purpose\}\}/g, 'Donasi Popok & Susu Formula')
                   .replace(/\{\{donationNotes\}\}/g, '5 kardus popok size M dan perlengkapan mandi balita')
-                  .replace(/\{\{orgAddress\}\}/g, localConfig.location)
-                  .replace(/\{\{orgPhone\}\}/g, localConfig.contactPhone);
+                  .replace(/\{\{orgAddress\}\}/g, localConfig.location || DEFAULT_CONFIG.location)
+                  .replace(/\{\{orgPhone\}\}/g, localConfig.contactPhone || DEFAULT_CONFIG.contactPhone);
               };
 
               const handleUpdateSubject = (newSubject: string) => {
                 setLocalConfig({
                   ...localConfig,
                   emailTemplates: {
-                    ...currentTemplates,
+                    ...defTemplates,
+                    ...rawTemplates,
                     [selectedEmailTab]: {
                       ...activeTemplate,
                       subject: newSubject
@@ -1281,7 +1321,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 setLocalConfig({
                   ...localConfig,
                   emailTemplates: {
-                    ...currentTemplates,
+                    ...defTemplates,
+                    ...rawTemplates,
                     [selectedEmailTab]: {
                       ...activeTemplate,
                       body: newBody
@@ -1291,27 +1332,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               };
 
               const handleInsertSnippet = (snippet: string) => {
-                handleUpdateBody(activeTemplate.body + '\n' + snippet);
+                handleUpdateBody(safeBody + '\n' + snippet);
               };
 
               const handleInsertVariable = (varTag: string) => {
-                handleUpdateBody(activeTemplate.body + ' ' + varTag);
+                handleUpdateBody(safeBody + ' ' + varTag);
               };
 
               // Check if body contains HTML tags, format accordingly for preview
-              const hasHtmlTags = /<[a-z][\s\S]*>/i.test(activeTemplate.body);
+              const hasHtmlTags = /<[a-z][\s\S]*>/i.test(safeBody);
               const previewHtml = hasHtmlTags
-                ? renderPreview(activeTemplate.body)
-                : renderPreview(activeTemplate.body).replace(/\n/g, '<br/>');
+                ? renderPreview(safeBody)
+                : renderPreview(safeBody).replace(/\n/g, '<br/>');
 
               const handleCopyHtml = () => {
-                navigator.clipboard.writeText(activeTemplate.body);
+                navigator.clipboard.writeText(safeBody);
                 setCopiedEmailToast(true);
                 setTimeout(() => setCopiedEmailToast(false), 3000);
               };
 
               const handleCopyRendered = () => {
-                const fullText = `Subject: ${renderPreview(activeTemplate.subject)}\n\n${renderPreview(activeTemplate.body)}`;
+                const fullText = `Subject: ${renderPreview(safeSubject)}\n\n${renderPreview(safeBody)}`;
                 navigator.clipboard.writeText(fullText);
                 setCopiedEmailToast(true);
                 setTimeout(() => setCopiedEmailToast(false), 3000);
@@ -1801,15 +1842,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     { id: 5, label: 'Jum' },
                     { id: 6, label: 'Sab' }
                   ].map(day => {
-                    const isChecked = localConfig.operatingDays.includes(day.id);
+                    const safeDays = Array.isArray(localConfig.operatingDays) ? localConfig.operatingDays : DEFAULT_CONFIG.operatingDays;
+                    const isChecked = safeDays.includes(day.id);
                     return (
                       <button
                         key={day.id}
                         type="button"
                         onClick={() => {
                           const updated = isChecked
-                            ? localConfig.operatingDays.filter(d => d !== day.id)
-                            : [...localConfig.operatingDays, day.id];
+                            ? safeDays.filter(d => d !== day.id)
+                            : [...safeDays, day.id];
                           setLocalConfig({ ...localConfig, operatingDays: updated });
                         }}
                         className={`py-2 text-xs font-bold rounded-lg border transition-colors ${
@@ -1860,7 +1902,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              {localConfig.blockedDates.map(b => (
+              {(Array.isArray(localConfig.blockedDates) ? localConfig.blockedDates : []).map(b => (
                 <div
                   key={b.id}
                   className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
@@ -2079,14 +2121,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div>
                   <span className="text-slate-500 block">WhatsApp:</span>
-                  <a
-                    href={`https://wa.me/${selectedBookingDetail.whatsapp.replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-mono text-emerald-700 hover:underline"
-                  >
-                    {selectedBookingDetail.whatsapp}
-                  </a>
+                  {selectedBookingDetail.whatsapp ? (
+                    <a
+                      href={`https://wa.me/${String(selectedBookingDetail.whatsapp).replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-emerald-700 hover:underline"
+                    >
+                      {selectedBookingDetail.whatsapp}
+                    </a>
+                  ) : (
+                    <span className="text-slate-400">-</span>
+                  )}
                 </div>
                 <div>
                   <span className="text-slate-500 block">Tanggal Kunjungan:</span>
