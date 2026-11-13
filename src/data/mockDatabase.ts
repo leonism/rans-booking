@@ -186,10 +186,10 @@ export function generateTimeSlots(
 ): TimeSlotOption[] {
   const slots: TimeSlotOption[] = [];
   
-  const [startHour, startMin] = config.operatingHoursStart.split(':').map(Number);
-  const [endHour, endMin] = config.operatingHoursEnd.split(':').map(Number);
-  const [breakStartH, breakStartM] = config.breakStartTime.split(':').map(Number);
-  const [breakEndH, breakEndM] = config.breakEndTime.split(':').map(Number);
+  const [startHour, startMin] = (config.operatingHoursStart || '09:00').split(':').map(Number);
+  const [endHour, endMin] = (config.operatingHoursEnd || '16:30').split(':').map(Number);
+  const [breakStartH, breakStartM] = (config.breakStartTime || '11:30').split(':').map(Number);
+  const [breakEndH, breakEndM] = (config.breakEndTime || '13:00').split(':').map(Number);
   
   const startTotalMinutes = startHour * 60 + startMin;
   const endTotalMinutes = endHour * 60 + endMin;
@@ -228,9 +228,9 @@ export function generateTimeSlots(
     // Calculate current booked visitors in this slot
     const slotBookings = activeBookingsForDate.filter(b => b.timeSlotStart === startStr);
     const bookedVisitors = slotBookings.reduce((sum, b) => sum + b.visitorCount, 0);
-    const remaining = Math.max(0, config.maxVisitorsPerSlot - bookedVisitors);
+    const remaining = Math.max(0, (config.maxVisitorsPerSlot || 10) - bookedVisitors);
     
-    let isAvailable = !isOverlappingBreak && remaining > 0 && totalVisitorsToday < config.maxVisitorsPerDay;
+    let isAvailable = !isOverlappingBreak && remaining > 0 && totalVisitorsToday < (config.maxVisitorsPerDay || 25);
     let reason = '';
     
     if (isOverlappingBreak) {
@@ -239,7 +239,7 @@ export function generateTimeSlots(
     } else if (remaining <= 0) {
       isAvailable = false;
       reason = 'Slot Penuh';
-    } else if (totalVisitorsToday >= config.maxVisitorsPerDay) {
+    } else if (totalVisitorsToday >= (config.maxVisitorsPerDay || 25)) {
       isAvailable = false;
       reason = 'Kapasitas Harian Terpenuhi';
     }
@@ -271,8 +271,10 @@ export function getDailyCapacity(
   const targetDate = new Date(dateStr + 'T00:00:00');
   const dayOfWeek = targetDate.getDay();
   
-  const isClosedDay = !config.operatingDays.includes(dayOfWeek);
-  const isBlocked = config.blockedDates.some(b => b.date === dateStr);
+  const safeOperatingDays = Array.isArray(config.operatingDays) ? config.operatingDays : DEFAULT_CONFIG.operatingDays;
+  const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  const isClosedDay = !safeOperatingDays.includes(dayOfWeek);
+  const isBlocked = safeBlockedDates.some(b => b.date === dateStr);
   
   const today = new Date();
   today.setHours(0, 0, 0, 0);

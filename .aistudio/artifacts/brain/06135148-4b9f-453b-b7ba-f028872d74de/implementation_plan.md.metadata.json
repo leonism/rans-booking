@@ -1,6 +1,0 @@
-{
-  "summary":  "Implementation plan containing comprehensive PRD, ERD, and architectural blueprint for the Rumah Anak Surga Semarang visitor booking management system. Includes multi-step booking wizard, configurable admin dashboard, Google Sheets schema, Apps Script bridge, and notification workflows.",
-  "updatedAt":  "2026-11-11T06:12:59.668627126Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}
