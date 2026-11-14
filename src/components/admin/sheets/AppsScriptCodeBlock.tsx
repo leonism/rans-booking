@@ -28,21 +28,22 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
           <span className="text-xs font-semibold text-slate-900 block">
             Kode Sumber Google Apps Script (<code className="text-[#C2185B]">Code.gs</code>)
           </span>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-500">
             Mendukung script di dalam Sheet (Container-bound) maupun script mandiri (Standalone)
           </span>
         </div>
         <button
           onClick={handleCopyAppsScript}
-          className="px-3 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
+          aria-live="polite"
+          className="px-3 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 flex items-center gap-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] active:scale-[0.98]"
         >
-          {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
           <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>
         </button>
       </div>
 
       <div className="relative">
-        <pre className="p-4 bg-slate-950 text-slate-200 rounded-xl text-[11px] font-mono overflow-x-auto max-h-64 scrollbar-thin">
+        <pre className="p-4 bg-slate-950 text-slate-200 rounded-xl text-xs font-mono overflow-x-auto max-h-64 scrollbar-thin">
           {generateAppsScriptCode(googleSheetId, contactEmail)}
         </pre>
       </div>

@@ -26,7 +26,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             <h3 className="font-bold text-sm leading-none tracking-tight text-slate-900">
               Jadwal Terdekat
             </h3>
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Kunjungan terkonfirmasi mendatang.
             </p>
           </div>
@@ -42,7 +42,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 
         <div className="p-5">
           {bookings.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 text-xs">
+            <div className="py-8 text-center text-slate-500 text-xs">
               <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
               Belum ada jadwal kunjungan mendatang yang disetujui.
             </div>
@@ -61,17 +61,17 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                       <span className="text-xs font-bold text-slate-900 truncate">
                         {b.visitorName || 'Pengunjung'}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-[#C2185B] bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
+                      <span className="text-xs font-mono font-bold text-[#C2185B] bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
                         +{b.visitorCount || 1} org
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 font-mono">
                       <span>{formatDisplayDate(b.visitDate, config.dateFormat)}</span>
                       <span>·</span>
                       <span>{b.timeSlotStart} - {b.timeSlotEnd}</span>
                     </div>
                     {b.organization && (
-                      <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
                         {b.organization}
                       </p>
                     )}
@@ -81,17 +81,17 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                           href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
                         >
                           <Phone className="w-2.5 h-2.5" />
                           <span>WhatsApp</span>
                         </a>
                       ) : (
-                        <span className="text-[10px] text-slate-400">Terjadwal</span>
+                        <span className="text-xs text-slate-500">Terjadwal</span>
                       )}
                       <button
                         onClick={() => onDetail(b)}
-                        className="text-[10px] font-semibold text-slate-600 hover:text-slate-900 ml-auto"
+                        className="text-xs font-semibold text-slate-600 hover:text-slate-900 ml-auto"
                       >
                         Detail
                       </button>
@@ -106,12 +106,12 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 
       {/* Quick helper tip card at bottom of right column */}
       <div className="p-5 pt-0">
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-rose-50/60 to-pink-50/40 border border-rose-100 text-[11px] text-slate-600">
+        <div className="p-3.5 rounded-xl bg-gradient-to-br from-rose-50/60 to-pink-50/40 border border-rose-100 text-xs text-slate-600">
           <div className="flex items-center gap-1.5 font-bold text-[#C2185B] mb-1">
             <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
             <span>Kapasitas Hari Ini</span>
           </div>
-          <p className="text-slate-600 leading-relaxed text-[11px]">
+          <p className="text-slate-600 leading-relaxed text-xs">
             {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung ({Math.round((todayVisitors / config.maxVisitorsPerDay) * 100)}% kuota). Pastikan jam istirahat balita ({config.breakStartTime} - {config.breakEndTime} WIB) tetap kondusif.
           </p>
         </div>

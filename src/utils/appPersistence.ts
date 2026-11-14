@@ -1,0 +1,75 @@
+import { DEFAULT_CONFIG } from '../data/mockDatabase';
+import type { AdminSession, Booking, DataMode, SystemConfig } from '../types/booking';
+import { STORAGE_KEYS } from './appConstants';
+import { normalizeBooking, normalizeConfig } from './bookingTransforms';
+
+export function readStoredConfig(): SystemConfig {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.config);
+    if (saved) return normalizeConfig(JSON.parse(saved));
+  } catch {
+    // ignore malformed local data
+  }
+  return DEFAULT_CONFIG;
+}
+
+export function readStoredSession(): AdminSession | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.session);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.token === 'string' && parsed.mode) {
+      return { token: parsed.token, mode: parsed.mode as DataMode };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function readStoredBookings(): Booking[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.bookings);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (Array.isArray(parsed)) return parsed.map(item => normalizeBooking(item));
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function persistSession(session: AdminSession | null) {
+  try {
+    if (session) sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    else sessionStorage.removeItem(STORAGE_KEYS.session);
+  } catch {
+    // ignore
+  }
+}
+
+export function persistConfig(config: SystemConfig) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+  } catch {
+    // ignore
+  }
+}
+
+export function persistBookings(bookings: Booking[]) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(bookings));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadInitialState() {
+  const config = readStoredConfig();
+  const session = readStoredSession();
+  const canKeepLocalBookings = !!session || !config.googleSheetWebhookUrl;
+  return {
+    config,
+    session,
+    bookings: canKeepLocalBookings ? readStoredBookings() : []
+  };
+}

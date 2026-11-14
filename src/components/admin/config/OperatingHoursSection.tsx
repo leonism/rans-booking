@@ -93,7 +93,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                 className={`py-2 text-xs font-bold rounded-lg border transition-colors ${
                   isChecked
                     ? 'bg-[#D81B60] text-white border-[#D81B60]'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
                 {day.label}
@@ -101,7 +101,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
             );
           })}
         </div>
-        <p className="text-[10px] text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Hari yang tidak aktif (misal Senin) akan tertutup di formulir publik.
         </p>
       </div>

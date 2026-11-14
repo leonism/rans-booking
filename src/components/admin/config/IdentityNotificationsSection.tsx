@@ -106,7 +106,7 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
               />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             Pengingat dan ucapan terima kasih dikirim oleh otomasi harian Google Apps Script.
           </p>
 
@@ -121,7 +121,7 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
             />
             <span className="text-xs">
               <span className="font-semibold text-slate-800 block">Email ke Pengunjung</span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 Registrasi, persetujuan, pengingat, dan ucapan terima kasih.
               </span>
             </span>
@@ -138,7 +138,7 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
             />
             <span className="text-xs">
               <span className="font-semibold text-slate-800 block">Notifikasi Admin</span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 Email ke alamat pengurus setiap ada reservasi baru.
               </span>
             </span>

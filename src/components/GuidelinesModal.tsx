@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Sparkles, AlertCircle, HeartHandshake, PackageCheck } from 'lucide-react';
+import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
 
 interface GuidelinesModalProps {
   isOpen: boolean;
@@ -7,14 +8,24 @@ interface GuidelinesModalProps {
 }
 
 export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
+  const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(isOpen, onClose);
+
+  if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-150">
+    <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guidelines-modal-title"
+        tabIndex={-1}
+        className={`bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+      >
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-lg transition-colors"
+          onClick={requestClose}
+          aria-label="Tutup panduan kunjungan"
+          className="absolute top-4 right-4 p-2 text-slate-500 hover:text-slate-700 rounded-lg transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -24,7 +35,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
             <HeartHandshake className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Panduan Kunjungan & Donasi Balita</h3>
+            <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">Panduan Kunjungan & Donasi Balita</h3>
             <p className="text-xs text-slate-500">Rumah Anak Surga Semarang</p>
           </div>
         </div>
@@ -78,8 +89,8 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
 
         <div className="mt-6 flex justify-end">
           <button
-            onClick={onClose}
-            className="px-5 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors"
+            onClick={requestClose}
+            className="px-5 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
           >
             Mengerti & Tutup
           </button>

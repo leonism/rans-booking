@@ -85,7 +85,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
             </div>
             <button
               onClick={() => handleRemoveBlockedDate(b.id)}
-              className="p-1 text-slate-400 hover:text-red-600 transition-colors"
+              className="p-1 text-slate-500 hover:text-red-600 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

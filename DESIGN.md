@@ -102,8 +102,13 @@ mixing styles in one component.
 | Disabled / decorative meta | `text-slate-400` |
 | Subtle fill | `bg-slate-50`, `bg-slate-100` |
 
-`slate-400` is ≈2.6:1 on white and fails AA for text. Use it for icons and non-essential
-decoration; for timestamps and helper text that users must read, use `slate-500` (≈4.8:1).
+`slate-400` is ≈2.6:1 on white and fails AA for text. Use it only for icons and genuinely
+inactive states; anything a user has to read (timestamps, helper text, empty states, labels)
+uses `slate-500` (≈4.8:1).
+
+Placeholders are themed once, globally, in `src/index.css`: `::placeholder` uses
+`--color-slate-500` with `opacity: 1`. Tailwind's default is `currentColor` at 50%, which
+lands at ≈3.1:1 and fails AA.
 
 ### 4.3 Semantic status colors
 
@@ -129,28 +134,53 @@ Status is never communicated by colour alone — every badge carries a text labe
 
 ## 5. Typography
 
-**Family:** Plus Jakarta Sans, weights 400/500/600/700, loaded from Google Fonts in `index.html`
-and applied as `font-['Plus_Jakarta_Sans',sans-serif]` on `<body>`. No secondary display face.
+**Families** — three, each with one job. Loaded from Google Fonts in `index.html` and exposed as
+theme tokens in `src/index.css`:
+
+| Token | Family | Job |
+| --- | --- | --- |
+| `--font-sans` | Instrument Sans 400–700 | All UI: body, labels, buttons, tables, admin |
+| `--font-display` | Instrument Serif 400 | Public display headings only (wizard hero, success title, wordmark) |
+| `--font-mono` | JetBrains Mono 400–700 | Booking codes, phone numbers, counters, tabular data |
+
+`body` resolves to `--font-sans`. Never write a font stack inline — `font-['Plus_Jakarta_Sans']`
+and similar arbitrary families are gone.
+
+**Display rules**
+
+- The serif is a public-face voice. It appears on exactly three surfaces: the wizard `h1`, the
+  success `h2`, and the shared header wordmark (which is brand chrome, present on both views).
+  It never enters admin content — no dashboard title, KPI, table, or form label uses it.
+- Instrument Serif ships weight 400 only. Never put `font-bold` on `.font-display` — the base
+  layer sets `font-synthesis-weight: none` so the browser cannot fake it.
+- No italic accent. Emphasis comes from size and colour, not from a slanted serif.
+- Display tracking never goes below `-0.04em`; the public headings use `tracking-tight`.
+- Display sizes: `text-4xl sm:text-5xl` (wizard hero), `text-3xl sm:text-4xl` (success),
+  `text-xl` (wordmark).
 
 | Role | Classes | Notes |
 | --- | --- | --- |
-| Public hero | `text-2xl sm:text-3xl font-bold tracking-tight text-slate-900` | one per page |
-| Admin page title | `text-xl font-bold tracking-tight text-slate-900` | with a 2 px emerald status dot |
+| Public hero | `font-display text-4xl sm:text-5xl tracking-tight text-slate-900` | one per page |
+| Public success title | `font-display text-3xl sm:text-4xl tracking-tight text-slate-900` | |
+| Admin page title | `text-xl font-bold tracking-tight text-slate-900` | sans; with a status dot |
 | Section / step title | `text-lg font-bold text-slate-900` | public; `text-base` in admin |
-| Card title | `text-sm font-bold` / `text-base font-bold` | |
+| Card title | `text-sm font-semibold` / `text-base font-bold` | |
 | Body | `text-sm text-slate-600 leading-relaxed` | public |
 | Compact body | `text-xs text-slate-600 leading-relaxed` | admin |
-| Metadata | `text-[11px] text-slate-500` | |
-| Micro label | `text-[10px] uppercase tracking-wider font-semibold text-slate-400/500` | section eyebrows only |
+| Metadata | `text-xs text-slate-500` | 12 px; 11 px only for uppercase micro labels |
+| Micro label | `text-[11px] uppercase tracking-wider font-semibold text-slate-500` | legend labels, never above a heading |
 | Label | `text-xs font-semibold text-slate-800` | form labels, always above the field |
 | Button | `text-xs font-semibold` / `font-bold` | |
-| Code / identifiers | `font-mono` + `text-[#C2185B]` or `text-slate-800` | booking IDs, slots, dates |
+| Code / identifiers | `font-mono text-[#C2185B]` or `text-slate-800` | booking IDs, slots, dates |
 | KPI number | `text-2xl font-bold font-mono tabular-nums` | prevents width jitter |
 
 Guidelines:
 
-- Headings use `tracking-tight`; body text uses default tracking.
-- Uppercase is reserved for 10 px eyebrows and legend labels. Never uppercase a sentence.
+- Headings use `tracking-tight`; body text uses default tracking. `h1–h3` get `text-wrap: balance`
+  and `p` gets `text-wrap: pretty` from the base layer.
+- No kicker or eyebrow above a heading. The heading carries its own weight.
+- Uppercase is reserved for 11 px legend labels. Never uppercase a sentence.
+- `text-[10px]` is retired. 11 px is the floor, and only for uppercase micro labels.
 - Use `tabular-nums` for any number that updates (counters, capacity).
 - Keep line length comfortable: public copy is constrained to `max-w-xl` / `max-w-lg`.
 - Monetary values do not appear in the UI.
@@ -284,16 +314,17 @@ Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
 | `approved` | Disetujui | `bg-emerald-50 text-emerald-700 border border-emerald-200` |
 | `completed` | Selesai | `bg-blue-50 text-blue-700 border border-blue-200` |
 | `declined` | Ditolak | `bg-slate-100 text-slate-600 border border-slate-200` |
+| `cancelled` | Dibatalkan | `bg-slate-200 text-slate-700 border border-slate-300` |
 
-Base: `rounded-full px-2 py-0.5 text-[10px] font-semibold` (sm) or
-`px-2.5 py-0.5 text-[10px] font-bold` (md). Add a new status here — never inline badge styles.
+Base: `rounded-full px-2 py-0.5 text-[11px] font-semibold` (sm) or
+`px-2.5 py-0.5 text-[11px] font-bold` (md). Add a new status here — never inline badge styles.
 
 ### 8.5 Tabs and stepper
 
-**Admin tabs** — `px-3.5 py-2.5 text-xs font-semibold rounded-t-xl border-b-2`:
+**Admin tabs** — `role="tablist"`/`tab`, `px-3 py-2 text-xs font-semibold rounded-lg`:
 
-- active: `border-[#D81B60] text-[#D81B60] bg-rose-50/40`
-- inactive: `border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50`
+- active: `text-[#C2185B] bg-[#FCE4EC]`
+- inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
 - counts: rose pill for pending, `bg-slate-100 text-slate-600` for totals.
 
 **Public stepper** — 36 px circles on a 2 px track:
@@ -320,9 +351,18 @@ fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs
 flex items-center justify-center p-4
 ```
 
-Panel: `bg-white rounded-2xl max-w-md|lg|2xl w-full p-6 shadow-xl border border-slate-200`.
-Close button top-right (`p-2 text-slate-400 hover:text-slate-600`). Footer actions are
+Panel: `bg-white rounded-2xl max-w-md|lg|2xl w-full p-6 shadow-xl border border-slate-200
+relative outline-none`. Overlay fades (`animate-fade` / `animate-fade-out`) and panel pops
+(`animate-pop` / `animate-pop-out`, 150 ms exit). Close button top-right
+(`p-2 text-slate-500 hover:text-slate-700`, `aria-label` required). Footer actions are
 right-aligned with the primary action last.
+
+Every modal is a real dialog, not a styled overlay: `role="dialog"`, `aria-modal="true"`,
+`aria-labelledby` pointing at the panel title, and `tabIndex={-1}` on the panel.
+`useAnimatedDialog` (`src/hooks/useAnimatedDialog.ts`) wraps `useDialogA11y` to supply initial
+focus, Escape to close, the Tab trap, body scroll lock, focus restoration, and exit animation
+before unmount/callback. Add `data-autofocus` to the field that should receive focus first
+(e.g. the decline reason textarea).
 
 ### 8.8 Feedback
 
@@ -370,33 +410,39 @@ Centred icon (`w-8 h-8 text-slate-300 mb-2`) plus one sentence in
 
 ## 10. Motion
 
-Motion is quiet and functional. Current values:
+One authored moment per surface, not an effect on every element. The tokens live in
+`src/index.css` under `@theme`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `animate-enter` | `enter 180ms cubic-bezier(0.23, 1, 0.32, 1)` — opacity + `translateY(4px)` | Wizard step change |
+| `animate-pop` | `pop 200ms cubic-bezier(0.23, 1, 0.32, 1)` — opacity + `scale(0.96)` | Modal panels, success screen |
+| `animate-fade` | `fade 150ms ease-out` — opacity only | Inline confirmations |
 
 | Interaction | Treatment |
 | --- | --- |
 | Hover on interactive surfaces | `transition-colors`, 150 ms |
 | Press | `active:scale-95` |
 | Icon tile hover | `group-hover:scale-105` |
-| Step transition | fade, 150 ms |
-| Modal entry | fade + zoom-in-95, 150 ms |
-| Success screen | fade + zoom-in-95, 200 ms |
+| Step transition | `animate-enter`, 180 ms |
+| Modal entry | `animate-pop` (panel) + `animate-fade` (overlay), 200 ms |
+| Modal exit | `animate-pop-out` + `animate-fade-out`, 150 ms |
+| Success screen | `animate-pop`, 200 ms |
 | Progress track | width transition, 300 ms |
 | Loading | `animate-spin` |
-| Success celebration | two `animate-bounce` emoji, one delayed |
 
 Rules:
 
+- Entrances use exponential ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`), never `ease-in`.
+- Never `scale(0)`; the smallest entrance scale is `0.96`.
 - Never animate layout properties (`width`, `height`, `top`) except the stepper progress bar.
-- No parallax, scroll-jacking, or looping background motion.
+- No parallax, scroll-jacking, or looping background motion. Nothing bounces indefinitely.
 - Do not animate data tables or list reordering.
-- `prefers-reduced-motion` is not handled today — if you add motion, gate it behind
-  `motion-safe:` or a media query.
-
-> **Implementation note:** `animate-in fade-in zoom-in-95 duration-150` appears across modals and
-> step transitions, but `tailwindcss-animate` is not installed, so those classes currently have
-> no effect. Either install `tw-animate-css` (the Tailwind v4 successor) or use the `motion`
-> package already listed in `package.json` (currently unused). Until then, treat entry
-> animation as a no-op rather than a working pattern.
+- `prefers-reduced-motion: reduce` removes `animate-enter`, `animate-pop`, `animate-exit`,
+  and `animate-pop-out` movement while keeping `animate-spin` and colour transitions, so the
+  state change still reads.
+- Do not reintroduce `animate-in` / `fade-in` / `zoom-in-95` — those utilities need a plugin
+  that is not installed and compile to nothing.
 
 ---
 
@@ -406,24 +452,24 @@ Rules:
 
 - `lang="id"` on `<html>`; meaningful `alt` text on the logo.
 - Every input has a visible, associated label.
+- All four modals are dialogs: `role="dialog"`, `aria-modal`, a labelled title, Escape to
+  close, a Tab trap, scroll lock, and focus restored to the trigger.
 - Password visibility toggle has an `aria-label`; icon buttons carry `title` tooltips.
 - Focus is visible on inputs: `focus:ring-2` plus a border colour change.
+- Placeholders and metadata pass AA (`slate-500` on white, ~4.8:1).
 - Status uses text + colour, never colour alone.
 - Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
 - Colour contrast for brand text on white passes AA.
+- Reduced motion is honoured for entrance animations.
 
 **Gaps to close when touching a screen**
 
-- Modals lack `role="dialog"`, `aria-modal`, Escape handling, and a focus trap; background
-  content remains reachable.
 - No `aria-live` region for save confirmations, copy confirmations, or submission errors.
 - Icon-only table buttons rely on `title`/`aria-label` inconsistently — standardise on
   `aria-label`.
 - No skip link, and the sticky header does not expose the current page (`aria-current`).
-- 10 px text is used widely for labels and metadata; raise to 11–12 px when it carries meaning.
-- `slate-400` metadata fails contrast; use `slate-500`.
 - Disabled dates/slots are only visually distinct; announce the reason text.
-- No reduced-motion support.
+- The navbar wordmark button removes its focus outline with no replacement.
 
 Target: WCAG 2.1 AA. Prefer fixing these while editing a component rather than in a separate
 sweep.
@@ -448,7 +494,7 @@ sweep.
 | `approved` | Disetujui |
 | `completed` | Selesai |
 | `declined` | Ditolak |
-| `cancelled` | not currently rendered |
+| `cancelled` | Dibatalkan / filter "Dibatalkan" |
 
 - **Dates:** display via `formatDisplayDate()` with the configured format (default
   `13 November 2026`). Never show raw ISO dates to visitors.
@@ -456,7 +502,7 @@ sweep.
 - **Phone:** display `0812-2605-7151`; link `https://wa.me/6281226057151`.
 - **Email subjects:** prefix `[Rumah Anak Surga]`, include the booking code, and state the
   status in words.
-- **Emojis:** only in the success celebration (✨ 🎉). Nowhere else.
+- **Emojis:** only as static decoration in the success celebration (✨ 🎉). Nowhere else, and never animated.
 
 ---
 
@@ -513,6 +559,8 @@ tables.
 | Config forms | `src/components/admin/config/*` |
 | Sheets integration UI | `src/components/admin/sheets/*` |
 | Status badge | `src/components/admin/shared/BookingStatusBadge.tsx` |
+| Dialog a11y (focus, Escape, trap) | `src/hooks/useDialogA11y.ts` |
+| Dialog presence + exit motion | `src/hooks/useAnimatedDialog.ts` |
 | Date formatting | `src/utils/date.ts` |
 | Email preview variables | `src/components/admin/utils/emailPreview.ts` |
 
@@ -520,13 +568,16 @@ tables.
 
 ## 16. Known gaps and next steps
 
-1. **Entry animations are inert** — `animate-in` classes have no plugin behind them (see §10).
-2. **`cancelled` status is unstyled** — the badge returns `null` and has no filter option,
-   although the type and backend accept it.
-3. **Modal accessibility** — no dialog semantics, Escape close, or focus trap.
-4. **Small-text accessibility** — 10 px labels and `slate-400` metadata need a pass.
-5. **No reduced-motion handling.**
-6. **Scrollbar utilities** (`scrollbar-none`, `scrollbar-thin`) are referenced but not defined,
-   so tab/date strips keep the native scrollbar.
-7. **Token adoption** — brand colours are still written as arbitrary hex values in components
+1. **`aria-live` coverage** — key toasts/errors now announce (`role="status"` / `role="alert"`
+   on copy, save, and submit feedback in wizard and admin), but not every confirmation surface
+   in the dashboard has been audited.
+2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, and header/modals
+   have press feedback and focus-visible treatment; extend the same treatment to remaining form
+   and utility controls for full consistency.
+3. **Token adoption** — brand colours are still written as arbitrary hex values in components
    instead of the `brand-*` theme utilities.
+4. **Table density at 1280px** — the desktop booking table is usable but can still require a
+   small horizontal scroll inside its container when content is long; consider a tighter column
+   strategy or responsive column hiding.
+5. **Motion polish** — modal exit and entrances are in place; consider subtle, purposeful
+   micro-interactions only where they aid feedback (no decorative motion).

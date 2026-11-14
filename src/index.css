@@ -12,4 +12,102 @@
   --color-brand-light: #FCE4EC;
   --color-brand-soft: #FFF0F5;
   --color-brand-accent: #E91E63;
+
+  /* Type: Instrument Serif is a display face (400 only — never bold it), Instrument Sans is
+     the UI face, JetBrains Mono carries identifiers, dates, and counts. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Motion: exponential ease-out, short durations. One authored entrance per surface. */
+  --animate-enter: enter 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-pop: pop 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-fade: fade 150ms ease-out both;
+  --animate-exit: exit 150ms ease-in both;
+  --animate-pop-out: pop-out 150ms ease-in both;
+  --animate-fade-out: fade-out 150ms ease-in both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes exit {
+    to {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  /* Tailwind's default is currentColor at 50%, which fails AA on white (~3.1:1). */
+  ::placeholder {
+    color: var(--color-slate-500);
+    opacity: 1;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  /* Selection is a browser surface too: tint it from the brand, not the default OS blue. */
+  ::selection {
+    background-color: var(--color-brand-light);
+    color: var(--color-brand-dark);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Instrument Serif ships 400 only; never let the browser fake a bolder cut. */
+  .font-display {
+    font-synthesis-weight: none;
+  }
+}
+
+/* Reduced motion keeps the state change, drops the movement. Spinners stay. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .animate-pop,
+  .animate-exit,
+  .animate-pop-out {
+    animation: none;
+  }
 }

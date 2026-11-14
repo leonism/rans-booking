@@ -12,7 +12,8 @@ export const STATUS_FILTER_OPTIONS = [
   { id: 'pending', label: 'Menunggu' },
   { id: 'approved', label: 'Disetujui' },
   { id: 'completed', label: 'Selesai' },
-  { id: 'declined', label: 'Ditolak' }
+  { id: 'declined', label: 'Ditolak' },
+  { id: 'cancelled', label: 'Dibatalkan' }
 ];
 
 export const MONTH_NAMES = [
