@@ -15,7 +15,7 @@ export const TroubleshootingGuide: React.FC = () => {
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             1. Kenapa GitHub Actions Tidak Update?
           </span>
-          <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-800 leading-relaxed">
+          <ul className="list-disc list-inside space-y-1 text-xs text-amber-800 leading-relaxed">
             <li>
               <strong>Google Apps Script API belum ON:</strong> Kunjungi <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" className="underline font-bold">script.google.com/home/usersettings</a> dan nyalakan Google Apps Script API.
             </li>
@@ -34,7 +34,7 @@ export const TroubleshootingGuide: React.FC = () => {
             <AlertCircle className="w-4 h-4 text-[#C2185B] shrink-0" />
             2. Error di Google Script Console?
           </span>
-          <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-700 leading-relaxed">
+          <ul className="list-disc list-inside space-y-1 text-xs text-slate-700 leading-relaxed">
             <li>
               <strong>Wajib Tekan Simpan (Ctrl+S / Cmd+S):</strong> Setelah paste <code>Code.gs</code>, Anda <em>harus</em> menekan tombol Simpan sebelum klik Deploy. Jika tidak, Google mendeploy file kosong!
             </li>

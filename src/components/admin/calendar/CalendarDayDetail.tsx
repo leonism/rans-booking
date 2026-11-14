@@ -46,7 +46,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
 
                 <div className="space-y-2 mt-3">
                   {dayBookings.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">
+                    <p className="text-xs text-slate-500 italic">
                       Belum ada jadwal kunjungan terdaftar pada tanggal ini.
                     </p>
                   ) : (
@@ -72,7 +72,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
           })()}
         </div>
       ) : (
-        <p className="text-xs text-slate-400 py-8 text-center">
+        <p className="text-xs text-slate-500 py-8 text-center">
           Klik salah satu tanggal pada kalender untuk melihat rincian pengunjung hari tersebut.
         </p>
       )}

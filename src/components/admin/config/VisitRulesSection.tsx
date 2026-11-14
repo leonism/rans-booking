@@ -36,7 +36,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           <option value={60}>60 Menit (1 Jam) per Sesi Kunjungan</option>
           <option value={90}>90 Menit (1.5 Jam) per Sesi Kunjungan</option>
         </select>
-        <p className="text-[11px] text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Perubahan interval slot otomatis mengubah opsi waktu di formulir booking publik.
         </p>
       </div>
@@ -56,7 +56,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             }`}
           >
             <span className="font-bold block">Persetujuan Manual</span>
-            <span className="text-[10px] text-slate-500">Admin harus klik Setujui</span>
+            <span className="text-xs text-slate-500">Admin harus klik Setujui</span>
           </button>
           <button
             type="button"
@@ -68,7 +68,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             }`}
           >
             <span className="font-bold block">Konfirmasi Otomatis</span>
-            <span className="text-[10px] text-slate-500">Langsung approved jika kuota ada</span>
+            <span className="text-xs text-slate-500">Langsung approved jika kuota ada</span>
           </button>
         </div>
       </div>
@@ -120,7 +120,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           }
           className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
         />
-        <p className="text-[11px] text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Slot yang lebih dekat dari batas ini tidak akan muncul di formulir publik.
         </p>
       </div>
@@ -142,7 +142,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             </option>
           ))}
         </select>
-        <p className="text-[11px] text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Contoh hari ini:{' '}
           <span className="font-semibold text-slate-800">
             {formatDisplayDate(todayStr, normalizeDateFormat(localConfig.dateFormat))}

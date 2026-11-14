@@ -259,21 +259,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   // SUCCESS VIEW
   if (submittedBooking) {
     return (
-      <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6 animate-in fade-in zoom-in-95 duration-200">
+      <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6 animate-pop">
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
           {/* Subtle Celebration Badge */}
           <div className="flex items-center justify-center gap-2 mb-3">
-            <span className="text-xl animate-bounce">✨</span>
+            <span className="text-xl">✨</span>
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#D81B60] to-[#E91E63] text-white flex items-center justify-center shadow-md shadow-rose-200">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <span className="text-xl animate-bounce delay-100">🎉</span>
+            <span className="text-xl">🎉</span>
           </div>
 
-          <span className="text-xs font-bold text-[#D81B60] uppercase tracking-wider block mb-1">
-            Reservasi Berhasil Terdaftar
-          </span>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
+          <h2 className="font-display text-3xl sm:text-4xl text-slate-900 tracking-tight mb-2">
             Terima Kasih, {submittedBooking.visitorName}
           </h2>
           <p className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed">
@@ -285,8 +282,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 mb-6 text-left max-w-lg mx-auto shadow-2xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
               <div>
-                <span className="text-[11px] text-slate-400 block font-medium">KODE REGISTRASI KUNJUNGAN:</span>
-                <span className="text-base font-bold text-[#C2185B] font-mono tracking-wider">{submittedBooking.id}</span>
+                <span className="text-xs text-slate-500 block font-medium">KODE REGISTRASI KUNJUNGAN:</span>
+                <span className="text-base font-semibold text-[#C2185B] font-mono">{submittedBooking.id}</span>
               </div>
               <button
                 type="button"
@@ -294,10 +291,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
               >
                 {copiedBookingId ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                     <span className="text-emerald-700">Tersalin!</span>
-                  </>
+                  </span>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-slate-500" />
@@ -418,15 +415,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
       {/* Hero Welcome Banner */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-100 text-[#C2185B] text-xs font-semibold mb-3">
-          <img
-            src="/assets/aistudio/rumahanaksurga_09862866.jpg"
-            alt="Logo"
-            className="w-4 h-4 object-contain rounded"
-          />
-          <span>Yayasan Rumah Anak Surga Semarang</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+        <h1 className="font-[family-name:var(--font-jakarta)] font-bold text-4xl sm:text-5xl text-slate-900 tracking-tight mb-3">
           Reservasi Jadwal Kunjungan & Donasi
         </h1>
         <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
@@ -437,9 +426,9 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       {/* Modern Wizard Stepper */}
       <div className="mb-8">
         <div className="flex items-center justify-between relative">
-          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
+          <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
           <div
-            className="absolute top-1/2 left-0 h-0.5 bg-[#D81B60] -translate-y-1/2 z-0 transition-all duration-300"
+            className="absolute top-[18px] left-0 h-0.5 bg-[#D81B60] -translate-y-1/2 z-0 transition-all duration-300"
             style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
           />
 
@@ -471,8 +460,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   {isCompleted ? <Check className="w-4 h-4" /> : s.step}
                 </button>
                 <span
-                  className={`text-[11px] font-medium mt-1.5 whitespace-nowrap hidden sm:block ${
-                    isCurrent ? 'text-[#C2185B] font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-400'
+                  className={`text-xs font-medium mt-1.5 whitespace-nowrap hidden sm:block ${
+                    isCurrent ? 'text-[#C2185B] font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-500'
                   }`}
                 >
                   {s.label}
@@ -487,7 +476,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         {/* STEP 1: Identitas & Kontak */}
         {currentStep === 1 && (
-          <div className="space-y-5 animate-in fade-in duration-150">
+          <div className="space-y-5 animate-enter">
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Data Diri & Kontak Pengunjung</h2>
               <p className="text-xs text-slate-500">
@@ -515,7 +504,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   />
                 </div>
                 {errors.visitorName && (
-                  <p className="text-[11px] text-red-500 mt-1">{errors.visitorName}</p>
+                  <p className="text-xs text-red-500 mt-1">{errors.visitorName}</p>
                 )}
               </div>
 
@@ -539,7 +528,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     />
                   </div>
                   {errors.email && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.email}</p>
+                    <p className="text-xs text-red-500 mt-1">{errors.email}</p>
                   )}
                 </div>
 
@@ -562,14 +551,14 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     />
                   </div>
                   {errors.whatsapp && (
-                    <p className="text-[11px] text-red-500 mt-1">{errors.whatsapp}</p>
+                    <p className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>
                   )}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-800 mb-1">
-                  Nama Komunitas / Instansi / Keluarga <span className="text-slate-400 font-normal">(Opsional)</span>
+                  Nama Komunitas / Instansi / Keluarga <span className="text-slate-500 font-normal">(Opsional)</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -590,7 +579,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
         {/* STEP 2: Rencana Kunjungan & Tamu */}
         {currentStep === 2 && (
-          <div className="space-y-5 animate-in fade-in duration-150">
+          <div className="space-y-5 animate-enter">
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Tujuan & Rincian Kunjungan</h2>
               <p className="text-xs text-slate-500">
@@ -658,7 +647,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] text-slate-500 block leading-normal pl-9">
+                      <span className="text-xs text-slate-500 block leading-normal pl-9">
                         {item.desc}
                       </span>
                     </button>
@@ -715,10 +704,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 </span>
               </div>
               {errors.visitorCount && (
-                <p className="text-[11px] text-red-500 mt-1">{errors.visitorCount}</p>
+                <p className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>
               )}
               {visitorCount >= 6 && (
-                <p className="text-[11px] text-amber-700 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-200">
+                <p className="text-xs text-amber-700 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-200">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   Untuk rombongan ≥ 6 orang, pengurus akan mengatur ruangan khusus agar anak-anak tidak kaget/overstimulated.
                 </p>
@@ -734,7 +723,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 <button
                   type="button"
                   onClick={onOpenGuidelines}
-                  className="text-[11px] text-[#C2185B] hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-[#C2185B] hover:underline inline-flex items-center gap-1"
                 >
                   <Gift className="w-3 h-3" />
                   Lihat Daftar Kebutuhan Bayi
@@ -753,7 +742,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
         {/* STEP 3: Jadwal & Slot Waktu Interaktif */}
         {currentStep === 3 && (
-          <div className="space-y-5 animate-in fade-in duration-150">
+          <div className="space-y-5 animate-enter">
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Pilih Jadwal & Slot Waktu</h2>
               <p className="text-xs text-slate-500">
@@ -792,13 +781,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
                       }`}
                     >
-                      <span className="text-[10px] uppercase font-semibold block leading-tight">
+                      <span className="text-[11px] uppercase font-semibold block leading-tight">
                         {d.dayName}
                       </span>
                       <span className="text-base font-bold my-0.5 block leading-tight font-mono">
                         {d.dayNum}
                       </span>
-                      <span className="text-[10px] block leading-tight">
+                      <span className="text-xs block leading-tight">
                         {isClosed ? 'Tutup' : isFull ? 'Penuh' : d.monthName}
                       </span>
                     </button>
@@ -855,16 +844,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                             {slot.formatted}
                           </span>
                           {slot.isAvailable ? (
-                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
+                            <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
                               Sisa {slot.remainingCapacity} orang
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-500 italic">
+                            <span className="text-xs text-slate-500 italic">
                               {slot.reason || 'Tidak Tersedia'}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-500 block">
+                        <span className="text-xs text-slate-500 block">
                           {slot.isAvailable ? 'Sesi interaksi & penyerahan donasi' : 'Jadwal ditutup'}
                         </span>
                       </button>
@@ -873,7 +862,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 </div>
               )}
               {errors.selectedSlot && (
-                <p className="text-[11px] text-red-500 mt-1">{errors.selectedSlot}</p>
+                <p className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>
               )}
             </div>
 
@@ -894,7 +883,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 </div>
               </label>
               {errors.consentChecked && (
-                <p className="text-[11px] text-red-500 mt-1">{errors.consentChecked}</p>
+                <p className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>
               )}
             </div>
           </div>
@@ -902,7 +891,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
         {/* STEP 4: Review & Final Confirmation */}
         {currentStep === 4 && (
-          <div className="space-y-5 animate-in fade-in duration-150">
+          <div className="space-y-5 animate-enter">
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Konfirmasi Rangkuman Reservasi</h2>
               <p className="text-xs text-slate-500">
@@ -1001,8 +990,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         )}
 
         {submitError && (
-          <div className="mt-5 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div role="alert" className="mt-5 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
@@ -1027,7 +1016,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm"
+              className="px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] inline-flex items-center gap-1.5 shadow-sm"
             >
               Lanjutkan
               <ChevronRight className="w-4 h-4" />
@@ -1037,7 +1026,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-[#C2185B] to-[#E91E63] hover:opacity-95 rounded-xl transition-all inline-flex items-center gap-2 shadow-md disabled:opacity-50"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-[#C2185B] to-[#E91E63] hover:opacity-95 rounded-xl transition-[opacity,transform] duration-150 active:scale-[0.98] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
             >
               {isSubmitting ? (
                 <>

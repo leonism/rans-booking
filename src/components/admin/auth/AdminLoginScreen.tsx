@@ -116,13 +116,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-700"
                 aria-label={showKey ? 'Sembunyikan kunci' : 'Tampilkan kunci'}
               >
                 {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
               Kunci akses dibuat otomatis oleh Google Apps Script. Jalankan fungsi{' '}
               <code className="text-[#C2185B]">showAdminKey</code> di editor Apps Script untuk melihatnya.
             </p>
@@ -154,7 +154,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             Pengaturan Koneksi Google Apps Script
           </summary>
           <div className="mt-3 space-y-2">
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               Tempel URL Web App yang berakhiran <code>/exec</code>. Setelah mengubah kode,
               buat <strong>versi deployment baru</strong> agar URL ini menjalankan kode terbaru.
             </p>
@@ -163,7 +163,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               value={webhookInput}
               onChange={e => setWebhookInput(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="w-full px-3 py-2 text-[11px] font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+              className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
             />
             <button
               type="button"
@@ -175,7 +175,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             </button>
             {connectionStatus.message && (
               <p
-                className={`text-[11px] p-2.5 rounded-lg border leading-relaxed ${
+                className={`text-xs p-2.5 rounded-lg border leading-relaxed ${
                   connectionStatus.success
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-red-50 text-red-800 border-red-200'
@@ -188,7 +188,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         </details>
 
         <div className="mt-6 pt-4 border-t border-slate-200 text-center">
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {dataMode === 'local'
               ? 'Mode lokal aktif: kunci default hanya berlaku di browser ini.'
               : 'Akses diverifikasi langsung oleh server, bukan di dalam browser.'}

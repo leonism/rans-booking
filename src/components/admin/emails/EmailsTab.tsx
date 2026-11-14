@@ -125,15 +125,15 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" aria-live="polite">
             {emailSavedToast && (
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5 animate-in fade-in duration-200">
-                <Check className="w-3.5 h-3.5" /> Template Disimpan!
+              <span role="status" className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5 animate-fade">
+                <Check className="w-3.5 h-3.5" aria-hidden="true" /> Template Disimpan!
               </span>
             )}
             {copiedEmailToast && (
-              <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200 flex items-center gap-1.5 animate-in fade-in duration-200">
-                <Check className="w-3.5 h-3.5" /> Teks Tersalin!
+              <span role="status" className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200 flex items-center gap-1.5 animate-fade">
+                <Check className="w-3.5 h-3.5" aria-hidden="true" /> Teks Tersalin!
               </span>
             )}
             <button

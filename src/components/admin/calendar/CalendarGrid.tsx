@@ -61,16 +61,16 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-800 font-mono">{day}</span>
             {dayCapacity.isBlocked && (
-              <span className="text-[10px] text-red-500" title="Tanggal Diblokir / Libur">
+              <span className="text-xs text-red-500" title="Tanggal Diblokir / Libur">
                 ●
               </span>
             )}
           </div>
           <div className="mt-auto">
             {dayCapacity.isClosedDay ? (
-              <span className="text-[10px] text-slate-400 block truncate">Tutup</span>
+              <span className="text-xs text-slate-500 block truncate">Tutup</span>
             ) : (
-              <span className={`text-[10px] px-1.5 py-0.5 rounded block truncate font-mono ${badgeBg}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded block truncate font-mono ${badgeBg}`}>
                 {dayCapacity.totalVisitors} / {config.maxVisitorsPerDay} org
               </span>
             )}
@@ -106,7 +106,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* Weekday Names */}
-      <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-500 mb-2">
+      <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500 mb-2">
         {CALENDAR_WEEKDAYS.map(day => (
           <span key={day}>{day}</span>
         ))}
@@ -117,7 +117,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         {renderCalendarDays()}
       </div>
 
-      <div className="flex items-center gap-4 text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-200">
+      <div className="flex items-center gap-4 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300" />
           Tersedia

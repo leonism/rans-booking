@@ -54,7 +54,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Menunggu verifikasi admin</span>
-            <span className="text-[10px] text-[#C2185B] font-semibold flex items-center gap-0.5">
+            <span className="text-xs text-[#C2185B] font-semibold flex items-center gap-0.5">
               Filter <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -79,7 +79,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Telah diverifikasi & disetujui</span>
-            <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-0.5">
+            <span className="text-xs text-emerald-700 font-semibold flex items-center gap-0.5">
               Filter <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -100,11 +100,11 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         </div>
         <div>
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
+            {todayVisitors} <span className="text-xs font-normal text-slate-500">/ {config.maxVisitorsPerDay}</span>
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>{todayBookingsCount} rombongan hari ini</span>
-            <span className="text-[10px] text-blue-700 font-semibold flex items-center gap-0.5">
+            <span className="text-xs text-blue-700 font-semibold flex items-center gap-0.5">
               Lihat <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -125,7 +125,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Sesi {config.slotIntervalMinutes}m · Max {config.maxVisitorsPerSlot}/slot</span>
-            <span className="text-[10px] text-slate-700 font-semibold flex items-center gap-0.5">
+            <span className="text-xs text-slate-700 font-semibold flex items-center gap-0.5">
               Ubah <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>

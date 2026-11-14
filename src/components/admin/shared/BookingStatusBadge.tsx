@@ -32,6 +32,11 @@ const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
     label: 'Ditolak',
     sm: 'bg-slate-100 text-slate-600 border border-slate-200',
     md: 'bg-slate-100 text-slate-600 border border-slate-200'
+  },
+  cancelled: {
+    label: 'Dibatalkan',
+    sm: 'bg-slate-200 text-slate-700 border border-slate-300',
+    md: 'bg-slate-200 text-slate-800 border border-slate-300'
   }
 };
 
@@ -39,7 +44,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({ status, 
   const style = STATUS_STYLES[status];
   if (!style) return null;
 
-  const sizing = size === 'md' ? 'px-2.5 py-0.5 text-[10px] font-bold' : 'px-2 py-0.5 text-[10px] font-semibold';
+  const sizing = size === 'md' ? 'px-2.5 py-0.5 text-xs font-bold' : 'px-2 py-0.5 text-xs font-semibold';
 
   return (
     <span className={`rounded-full ${sizing} ${style[size]}`}>

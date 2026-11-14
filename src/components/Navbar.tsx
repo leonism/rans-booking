@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
           <button
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-3 text-left group focus:outline-none shrink-0"
+            className="flex items-center gap-3 text-left group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] shrink-0"
             title="Beranda Rumah Anak Surga"
           >
             <img
@@ -32,10 +32,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-10 h-10 object-contain rounded-xl border border-slate-100 bg-white shadow-2xs group-hover:scale-105 transition-transform p-0.5"
             />
             <div>
-              <span className="text-base font-bold text-slate-900 tracking-tight block leading-tight">
+              <span className="font-[family-name:var(--font-jakarta)] font-bold text-base text-slate-900 tracking-tight block leading-none">
                 Rumah Anak Surga
               </span>
-              <span className="text-xs text-[#C2185B] font-semibold block leading-tight">
+              <span className="text-xs text-[#C2185B] font-semibold block leading-tight mt-1">
                 Panti Bayi & Balita
               </span>
             </div>
@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <ShieldCheck className="w-3.5 h-3.5 text-[#C2185B]" />
                   <span>Portal Pengurus (/buna)</span>
                   {pendingCount > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-[10px] font-bold">
+                    <span className="ml-1 px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-xs font-bold">
                       {pendingCount}
                     </span>
                   )}

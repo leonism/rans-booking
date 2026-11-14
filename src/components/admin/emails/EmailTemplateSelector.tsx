@@ -29,7 +29,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
             <span className={`text-xs font-bold block ${isSelected ? 'text-[#C2185B]' : 'text-slate-800'}`}>
               {tpl.title}
             </span>
-            <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
+            <span className="text-xs text-slate-500 block mt-0.5 leading-snug">
               {tpl.desc}
             </span>
           </button>

@@ -39,7 +39,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           <label className="text-xs font-bold text-slate-800">
             Subjek Email
           </label>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-xs text-slate-500">
             Variabel didukung: {'{{bookingId}}'}, {'{{visitorName}}'}
           </span>
         </div>
@@ -65,7 +65,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             <label className="text-xs font-bold text-slate-800">
               Isi Pesan (Kode HTML & Variabel)
             </label>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-xs text-slate-500">
               Mendukung tag HTML & variabel {'{{...}}'}
             </span>
           </div>
@@ -81,7 +81,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
         <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-2">
           <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
             <span className="font-semibold text-slate-700">Editor Visual (Pratinjau Nyata)</span>
-            <span className="text-[10px] text-slate-400">Gunakan toolbar di atas untuk menambah elemen</span>
+            <span className="text-xs text-slate-500">Gunakan toolbar di atas untuk menambah elemen</span>
           </div>
           <div
             className="min-h-[260px] max-h-[340px] overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans"
