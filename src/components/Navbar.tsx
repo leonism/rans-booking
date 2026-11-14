@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Rumah Anak Surga
               </span>
               <span className="text-xs text-[#C2185B] font-semibold block leading-tight">
-                Semarang · Panti Bayi & Balita
+                Panti Bayi & Balita
               </span>
             </div>
           </button>
@@ -56,14 +56,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
               >
                 <HelpCircle className="w-4 h-4" />
-                <span>Etika & Kebutuhan Donasi</span>
+                <span>Aturan & Donasi</span>
               </button>
               <button
                 onClick={onOpenLocation}
                 className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
               >
                 <MapPin className="w-4 h-4" />
-                <span>Lokasi Genuk</span>
+                <span>Lokasi RAnS</span>
               </button>
             </nav>
           )}
