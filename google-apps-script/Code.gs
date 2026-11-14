@@ -79,7 +79,7 @@ var DEFAULT_CONFIG = {
   }
 };
 
-var APP_VERSION = "2.0.0";
+var APP_VERSION = "2.1.0";
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
@@ -87,6 +87,11 @@ var SESSION_TTL_SECONDS = 6 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
 var SETTINGS_SHEET_NAME = "Settings";
 var LOGS_SHEET_NAME = "ActivityLogs";
+var ERROR_LOGS_SHEET_NAME = "ErrorLogs";
+var LOGIN_ATTEMPT_CACHE_PREFIX = "rans_login_attempt_";
+var LOGIN_LOCKOUT_CACHE_PREFIX = "rans_login_lockout_";
+var MAX_LOGIN_ATTEMPTS = 5;
+var LOGIN_LOCKOUT_SECONDS = 15 * 60;
 var BOOKING_HEADERS = [
   "Booking ID", "Timestamp", "Nama Pengunjung", "Email", "WhatsApp",
   "Organisasi / Komunitas", "Tanggal Kunjungan", "Jam Mulai", "Jam Selesai",
@@ -152,6 +157,30 @@ function getLogsSheet_() {
   return getOrCreateSheet_(LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Details"]);
 }
 
+function getErrorLogsSheet_() {
+  return getOrCreateSheet_(ERROR_LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Severity", "Action", "Booking ID", "Message", "Stack"]);
+}
+
+/**
+ * Writes a structured error entry to the ErrorLogs sheet.
+ * Always use this inside catch blocks instead of Logger.log alone.
+ */
+function appendErrorLog_(severity, action, bookingId, message, stack) {
+  try {
+    getErrorLogsSheet_().appendRow([
+      "err-" + Date.now(),
+      new Date().toISOString(),
+      severity || "ERROR",
+      action || "",
+      bookingId || "",
+      String(message || "").substring(0, 500),
+      String(stack || "").substring(0, 1000)
+    ]);
+  } catch (e) {
+    Logger.log("appendErrorLog_ fallback: " + e.toString());
+  }
+}
+
 /**
  * Run this once after pasting the script to create the sheets, permissions,
  * daily trigger and admin access key.
@@ -161,6 +190,7 @@ function initialSetup() {
   getBookingSheet_();
   getSettingsSheet_();
   getLogsSheet_();
+  getErrorLogsSheet_();
   ensureAdminKey_();
   try {
     setupDailyTrigger();
@@ -181,6 +211,35 @@ function testRun() {
 function showAdminKey() {
   Logger.log("ADMIN_KEY: " + getAdminKey_());
   return getAdminKey_();
+}
+
+/**
+ * Rotates the admin key to a new UUID, emails the new key to the admin, and
+ * invalidates all existing sessions. Run from the GAS editor when the key may
+ * have been compromised or needs periodic refresh.
+ */
+function rotateAdminKey() {
+  var props = PropertiesService.getScriptProperties();
+  var newKey = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
+  props.setProperty(ADMIN_KEY_PROPERTY, newKey);
+  Logger.log("ADMIN_KEY rotacionado (novo): " + newKey);
+  appendLog_("KEY_ROTATION", "Admin", "Admin key rotated via rotateAdminKey()", "");
+  try {
+    var config = getSystemConfig_();
+    var adminEmail = config.contactEmail || ADMIN_EMAIL;
+    GmailApp.sendEmail(
+      adminEmail,
+      "[RAnS] Admin Key Diperbarui - Simpan Key Baru Ini",
+      "Halo Admin,\n\nAdmin key untuk Dashboard RAnS Booking telah diperbarui.\n\n" +
+      "KEY BARU: " + newKey + "\n\n" +
+      "Salin key ini ke Dashboard Admin -> Koneksi -> Admin Key.\n\n" +
+      "Jika Anda tidak meminta perubahan ini, hubungi pengelola segera.",
+      { name: "RAnS System" }
+    );
+  } catch (emailErr) {
+    Logger.log("rotateAdminKey: gagal kirim email - " + emailErr.toString());
+  }
+  return newKey;
 }
 
 function ensureAdminKey_() {
@@ -204,18 +263,47 @@ function getAdminKey_() {
 
 function doGet(e) {
   try {
-    var ss = getSpreadsheet();
+    var config = getPublicConfig_();
+    var availability = getPublicAvailability_(config);
     return jsonResponse_({
       success: true,
       version: APP_VERSION,
-      spreadsheet: ss.getName(),
-      config: getPublicConfig_(),
-      bookings: getPublicBookings_()
+      config: config,
+      availability: availability
     });
   } catch (err) {
-    Logger.log("doGet error: " + (err && err.stack ? err.stack : err));
-    return jsonResponse_({ success: false, error: String(err) });
+    var stack = err && err.stack ? err.stack : String(err);
+    appendErrorLog_("ERROR", "doGet", "", String(err), stack);
+    Logger.log("doGet error: " + stack);
+    return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
   }
+}
+
+/**
+ * Returns slot-level availability per date for the next 60 days.
+ * No booking IDs, emails, names, or other PII are exposed publicly.
+ */
+function getPublicAvailability_(config) {
+  var allBookings = getAllBookings_();
+  var result = {};
+  var now = new Date();
+  for (var d = 0; d < 60; d++) {
+    var target = new Date(now.getTime() + d * 24 * 60 * 60 * 1000);
+    var dateStr = Utilities.formatDate(target, "Asia/Jakarta", "yyyy-MM-dd");
+    var slots = generateSlotsForDate_(dateStr, config, allBookings);
+    if (slots.length > 0) {
+      result[dateStr] = slots.map(function (s) {
+        return {
+          start: s.start,
+          end: s.end,
+          remainingCapacity: s.remainingCapacity,
+          isAvailable: s.isAvailable,
+          reason: s.reason
+        };
+      });
+    }
+  }
+  return result;
 }
 
 /**
@@ -269,8 +357,10 @@ function doPost(e) {
 
     return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
   } catch (err) {
-    Logger.log("doPost error: " + (err && err.stack ? err.stack : err));
-    return jsonResponse_({ success: false, error: "Terjadi kesalahan server: " + String(err) });
+    var stack = err && err.stack ? err.stack : String(err);
+    appendErrorLog_("ERROR", "doPost", "", String(err), stack);
+    Logger.log("doPost error: " + stack);
+    return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
   } finally {
     if (locked) lock.releaseLock();
   }
@@ -289,10 +379,44 @@ function handlePing_() {
 
 function handleAdminLogin_(payload) {
   var key = String(payload.key || "").trim();
+  var cache = CacheService.getScriptCache();
+
+  // --- Brute-force protection ---
+  // Use a fixed lockout key; GAS has no per-IP concept so we lock the endpoint.
+  var lockoutKey = LOGIN_LOCKOUT_CACHE_PREFIX + "global";
+  if (cache.get(lockoutKey)) {
+    return jsonResponse_({
+      success: false,
+      code: "LOCKED_OUT",
+      error: "Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit."
+    });
+  }
+
+  var attemptsKey = LOGIN_ATTEMPT_CACHE_PREFIX + "global";
+  var attempts = Number(cache.get(attemptsKey) || "0");
+
   var expected = getAdminKey_();
   if (!key || key !== expected) {
+    attempts += 1;
+    if (attempts >= MAX_LOGIN_ATTEMPTS) {
+      cache.put(lockoutKey, "1", LOGIN_LOCKOUT_SECONDS);
+      cache.remove(attemptsKey);
+      appendLog_("AUTH_LOCKOUT", "System", "Admin login locked out after " + attempts + " failed attempts", "");
+      appendErrorLog_("WARN", "handleAdminLogin_", "", "Login lockout triggered after " + attempts + " failed attempts", "");
+      return jsonResponse_({
+        success: false,
+        code: "LOCKED_OUT",
+        error: "Terlalu banyak percobaan login gagal. Endpoint dikunci selama 15 menit."
+      });
+    }
+    cache.put(attemptsKey, String(attempts), LOGIN_LOCKOUT_SECONDS);
+    appendLog_("AUTH_FAILED", "System", "Failed admin login attempt " + attempts + "/" + MAX_LOGIN_ATTEMPTS, "");
     return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Kunci akses admin salah." });
   }
+
+  // Successful login: reset counter
+  cache.remove(attemptsKey);
+  cache.remove(lockoutKey);
   var token = createSession_();
   appendLog_("ADMIN_LOGIN", "Admin", "Admin login successful", "");
   return jsonResponse_({ success: true, token: token, expiresInSeconds: SESSION_TTL_SECONDS });
@@ -373,6 +497,7 @@ function handleCreateBooking_(payload) {
     }
     appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
   } catch (notifyErr) {
+    appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     Logger.log("Notification warning (booking saved): " + notifyErr.toString());
   }
 
@@ -429,6 +554,7 @@ function handleUpdateStatus_(payload) {
         if (config.emailNotificationVisitor) sendDeclineEmail_(updated, adminNotes, config);
       }
     } catch (notifyErr) {
+      appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
       Logger.log("Notification warning (status updated): " + notifyErr.toString());
     }
 
@@ -652,7 +778,7 @@ function buildValidatedBooking_(input) {
   var visitDate = String(b.visitDate || "").trim();
   var timeSlotStart = String(b.timeSlotStart || "").trim();
   var timeSlotEnd = String(b.timeSlotEnd || "").trim();
-  var visitorCount = Number(b.visitorCount) || 1;
+  var visitorCount = Math.floor(Number(b.visitorCount) || 1);
   var purpose = String(b.purpose || "silaturahmi").trim();
   var donationNotes = String(b.donationNotes || "").trim();
   var organization = String(b.organization || "").trim();

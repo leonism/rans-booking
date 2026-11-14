@@ -1,0 +1,136 @@
+import React from 'react';
+import { AlertCircle, ArrowRight, CalendarCheck, Settings, Users } from 'lucide-react';
+import type { SystemConfig } from '../../../types/booking';
+import type { AdminTabId } from '../types';
+
+interface KpiCardsProps {
+  config: SystemConfig;
+  pendingCount: number;
+  approvedCount: number;
+  todayVisitors: number;
+  todayBookingsCount: number;
+  todayStr: string;
+  activeTab: AdminTabId;
+  searchQuery: string;
+  statusFilter: string;
+  onShowPending: () => void;
+  onShowApproved: () => void;
+  onShowToday: () => void;
+  onOpenConfig: () => void;
+}
+
+export const KpiCards: React.FC<KpiCardsProps> = ({
+  config,
+  pendingCount,
+  approvedCount,
+  todayVisitors,
+  todayBookingsCount,
+  todayStr,
+  activeTab,
+  searchQuery,
+  statusFilter,
+  onShowPending,
+  onShowApproved,
+  onShowToday,
+  onOpenConfig
+}) => {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4 my-6">
+      <div
+        onClick={onShowPending}
+        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+          statusFilter === 'pending' && activeTab === 'bookings'
+            ? 'ring-2 ring-[#D81B60]/30 border-[#D81B60]'
+            : 'border-slate-200'
+        }`}
+      >
+        <div className="flex flex-row items-center justify-between pb-2">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Perlu Persetujuan</h3>
+          <AlertCircle className="h-4 w-4 text-[#D81B60]" />
+        </div>
+        <div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-[#D81B60]">
+            {pendingCount}
+          </div>
+          <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+            <span>Menunggu verifikasi admin</span>
+            <span className="text-[10px] text-[#C2185B] font-semibold flex items-center gap-0.5">
+              Filter <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div
+        onClick={onShowApproved}
+        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+          statusFilter === 'approved' && activeTab === 'bookings'
+            ? 'ring-2 ring-emerald-500/30 border-emerald-500'
+            : 'border-slate-200'
+        }`}
+      >
+        <div className="flex flex-row items-center justify-between pb-2">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kunjungan Terjadwal</h3>
+          <CalendarCheck className="h-4 w-4 text-emerald-600" />
+        </div>
+        <div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {approvedCount}
+          </div>
+          <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+            <span>Telah diverifikasi & disetujui</span>
+            <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-0.5">
+              Filter <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div
+        onClick={onShowToday}
+        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+          searchQuery === todayStr && activeTab === 'bookings'
+            ? 'ring-2 ring-blue-500/30 border-blue-500'
+            : 'border-slate-200'
+        }`}
+      >
+        <div className="flex flex-row items-center justify-between pb-2">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengunjung Hari Ini</h3>
+          <Users className="h-4 w-4 text-blue-600" />
+        </div>
+        <div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {todayVisitors} <span className="text-xs font-normal text-slate-400">/ {config.maxVisitorsPerDay}</span>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+            <span>{todayBookingsCount} rombongan hari ini</span>
+            <span className="text-[10px] text-blue-700 font-semibold flex items-center gap-0.5">
+              Lihat <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div
+        onClick={onOpenConfig}
+        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer"
+      >
+        <div className="flex flex-row items-center justify-between pb-2">
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mode Persetujuan</h3>
+          <Settings className="h-4 w-4 text-slate-400" />
+        </div>
+        <div>
+          <div className="text-sm font-bold text-slate-900 truncate">
+            {config.approvalMode === 'manual' ? 'Persetujuan Manual' : 'Konfirmasi Otomatis'}
+          </div>
+          <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
+            <span>Sesi {config.slotIntervalMinutes}m · Max {config.maxVisitorsPerSlot}/slot</span>
+            <span className="text-[10px] text-slate-700 font-semibold flex items-center gap-0.5">
+              Ubah <ArrowRight className="w-2.5 h-2.5" />
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
