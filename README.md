@@ -1,53 +1,268 @@
 # Rans Booking — Deployment & Operations Guide
 
-Rumah Anak Surga (Semarang) visitor booking system.
+Visitor booking system for **Rumah Anak Surga (RAnS) Semarang**, a home for abandoned
+infants and toddlers.
 
-- Public booking wizard: `/`
-- Admin portal: `/buna/`
-- Durable backend: **Google Sheets + Google Apps Script**
-- Optional local/self-hosted backend: Express (`server.ts`)
+| Entry point | URL |
+| --- | --- |
+| Public booking wizard | `/` |
+| Admin portal ("Portal Pengurus / Buna") | `/buna/` |
+| Durable backend | Google Sheets + Google Apps Script |
+| Optional self-hosted backend | Express (`server.ts`) |
+
+Design and UI conventions are documented separately in [`DESIGN.md`](./DESIGN.md).
+
+---
+
+## Features
+
+**Public (`/`)**
+
+- Four-step wizard: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
+- Live availability driven by operating days, blocked dates, lead time, slot capacity,
+  daily capacity, and the toddlers' 11:30–13:00 rest window.
+- Success screen with copyable booking code, Google Calendar link, `.ics` download, and a
+  pre-filled WhatsApp confirmation message.
+- Visit guidelines and donation wish-list modal, plus a location/contact modal.
+
+**Admin (`/buna/`)**
+
+- Key-only login; the key never reaches the browser.
+- Five tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
+  **Konfigurasi Sistem**, **Google Sheets & Script**.
+- KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
+- Desktop table and mobile card layout for bookings, with approve / decline / complete actions.
+- Editable email templates with live preview and variable insertion.
+- Runtime configuration of hours, break, capacity, lead time, date format, notifications,
+  and blocked dates — no code changes required.
+
+**Backend automations (Apps Script)**
+
+- Confirmation, approval, decline, reminder, and thank-you emails.
+- Google Calendar event created when a booking is approved.
+- Daily trigger at 08:00 for reminders and post-visit thank-you notes.
+- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets.
 
 ---
 
 ## Architecture
 
-| Part | Role |
+```
+Browser (React 19 + Vite)
+│
+├── googleSheetWebhookUrl set ──► Apps Script Web App ──► Google Sheets
+│                                  │                     Gmail
+│                                  └────────────────────► Google Calendar
+│
+├── no webhook + /api/health ok ─► Express (server.ts, in-memory)
+│
+└── neither ─────────────────────► localStorage (browser-only)
+```
+
+| Path | Responsibility |
 | --- | --- |
-| `src/App.tsx` | Detects the data source, restores admin sessions, and owns all reads/writes. |
+| `src/App.tsx` | Detects the data mode, restores admin sessions, owns every read/write, and merges remote config by `updatedAt`. |
+| `src/components/wizard/BookingWizard.tsx` | Public four-step booking flow and success state. |
+| `src/components/admin/AdminDashboard.tsx` | 168-line orchestrator: auth gate, KPI calculation, tab routing. |
+| `src/components/admin/*` | Focused admin UI modules (see the tree below). |
+| `src/data/mockDatabase.ts` | Defaults, slot generation, daily capacity, operating-day normalization. |
+| `src/utils/date.ts` | Local-timezone date helpers and the display date-format tokens. |
 | `src/utils/appsScriptTemplate.gs` | **Canonical** Apps Script source. Edit this file, never `google-apps-script/Code.gs`. |
-| `google-apps-script/Code.gs` | Generated output committed for Clasp/CI and manual copy/paste. |
+| `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults into the template. |
+| `google-apps-script/Code.gs` | Generated output, committed for Clasp/CI and manual copy-paste. |
 | `scripts/build-apps-script.ts` | Renders the template into `Code.gs` (`npm run build:gas`). |
-| `server.ts` | Local/self-hosted Express API. In-memory data only — Google Sheets remains the durable store. |
-| `src/data/mockDatabase.ts` | Defaults, slot generation, daily capacity, and availability rules. |
+| `server.ts` | Local/self-hosted Express API with in-memory state. |
+| `.github/workflows/deploy-apps-script.yml` | Regenerates, syntax-checks, and deploys `Code.gs` through Clasp. |
 
-### Data modes
+### Repository layout
 
-1. **Google Sheets (webhook)** — used whenever `googleSheetWebhookUrl` is configured. This is the production mode.
-2. **Local API** — used only when no webhook is configured and `/api/health` responds.
-3. **Browser-local** — last-resort offline mode. Data stays in `localStorage`.
+```
+src/
+├── App.tsx
+├── main.tsx
+├── index.css                      # Tailwind v4 @theme brand tokens
+├── components/
+│   ├── Navbar.tsx
+│   ├── GuidelinesModal.tsx
+│   ├── LocationModal.tsx
+│   ├── wizard/
+│   │   └── BookingWizard.tsx
+│   └── admin/
+│       ├── AdminDashboard.tsx      # orchestrator
+│       ├── types.ts
+│       ├── constants.ts
+│       ├── auth/AdminLoginScreen.tsx
+│       ├── bookings/
+│       │   ├── BookingsTab.tsx
+│       │   ├── BookingToolbar.tsx
+│       │   ├── BookingTable.tsx
+│       │   ├── BookingMobileCards.tsx
+│       │   ├── UpcomingVisitsPanel.tsx
+│       │   └── modals/{BookingDetailModal,DeclineBookingModal}.tsx
+│       ├── calendar/{CalendarTab,CalendarGrid,CalendarDayDetail}.tsx
+│       ├── config/
+│       │   ├── ConfigTab.tsx
+│       │   ├── VisitRulesSection.tsx
+│       │   ├── OperatingHoursSection.tsx
+│       │   ├── IdentityNotificationsSection.tsx
+│       │   └── BlockedDatesSection.tsx
+│       ├── dashboard/KpiCards.tsx
+│       ├── emails/
+│       │   ├── EmailsTab.tsx
+│       │   ├── EmailTemplateSelector.tsx
+│       │   ├── EmailFormattingToolbar.tsx
+│       │   ├── EmailEditor.tsx
+│       │   └── EmailPreview.tsx
+│       ├── hooks/useConfigDraft.ts
+│       ├── layout/{AdminHeader,AdminTabs,SyncErrorBanner}.tsx
+│       ├── shared/BookingStatusBadge.tsx
+│       ├── sheets/
+│       │   ├── SheetsTab.tsx
+│       │   ├── WebhookSettings.tsx
+│       │   ├── SpreadsheetIdSection.tsx
+│       │   ├── AppsScriptCodeBlock.tsx
+│       │   └── TroubleshootingGuide.tsx
+│       └── utils/{pingAppsScript,emailPreview}.ts
+├── data/mockDatabase.ts
+├── types/booking.ts
+└── utils/
+    ├── date.ts
+    ├── appsScriptRenderer.ts
+    ├── appsScriptTemplate.gs
+    ├── appsScriptTemplate.ts
+    └── appsScriptTemplate.server.ts
 
-The public feed contains only `id`, `visitDate`, time slot, `visitorCount`, and `status`.
-Names, emails, WhatsApp numbers, and donation notes are only returned by authenticated admin calls.
+scripts/build-apps-script.ts
+google-apps-script/Code.gs
+server.ts
+index.html
+vite.config.ts
+```
+
+The Config, Emails, and Sheets tabs deliberately share one draft (`useConfigDraft`), so unsaved
+edits stay in sync and saving from any of them persists the whole configuration.
 
 ---
 
-## Security Model
+## Data modes
 
-- The Apps Script backend generates a random `ADMIN_KEY` in Script Properties on `initialSetup`.
-  Run `showAdminKey` in the Apps Script editor to read it.
-- The key is verified **server-side**. Successful logins receive a temporary session token
-  (`CacheService`, 6 hours) and the browser never receives the key back.
-- There is no username field and no hardcoded credential hint. Enter only the admin key in `/buna/`.
-- The Express mode uses `ADMIN_KEY` from the environment and in-memory bearer sessions (8 hours).
-  If `ADMIN_KEY` is unset it falls back to the development key `rans2026`.
-- Public booking writes are validated server-side for required fields, opening days,
-  blocked dates, lead time, slot capacity, and daily capacity.
+| Order | Mode | Selected when | Storage |
+| --- | --- | --- | --- |
+| 1 | **Google Sheets** (`webhook`) | `googleSheetWebhookUrl` is non-empty | Google Sheets, Gmail, Calendar |
+| 2 | **Local API** (`api`) | No webhook URL and `GET /api/health` responds | Express memory (lost on restart) |
+| 3 | **Browser-local** (`local`) | Neither of the above | `localStorage` / `sessionStorage` |
+
+`DEFAULT_CONFIG` ships with a live webhook URL, so a fresh clone runs in webhook mode. Replace
+the URL from the login screen's **Pengaturan Koneksi Google Apps Script** panel or from
+**Google Sheets & Script → URL Webhook**.
+
+The Express fallback is only probed when no webhook URL is configured. If a webhook is
+configured but unreachable, the app stays in webhook mode and surfaces a sync error instead of
+silently switching stores.
+
+**Public data is sanitized.** The public feed returns only `id`, `visitDate`,
+`timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status`. Names, emails, WhatsApp numbers,
+and donation notes are only available through authenticated admin calls.
+
+Full booking rows are cached in `localStorage` only while an admin session is active, or in
+browser-local mode; otherwise the cache is cleared on logout.
+
+---
+
+## Configuration reference
+
+`SystemConfig` is defined in `src/types/booking.ts`; defaults live in `src/data/mockDatabase.ts`.
+
+| Group | Fields | Defaults |
+| --- | --- | --- |
+| Identity | `organizationName`, `location`, `contactPhone`, `contactEmail` | Rumah Anak Surga Semarang; Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Genuk; `0812-2605-7151`; `rans@rumahanaksurga.com` |
+| Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode` | 60 min; 12 h; 10; 25; `manual` |
+| Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed) |
+| Display | `dateFormat` | `D MMMM YYYY` (8 formats supported) |
+| Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
+| Integration | `googleSheetWebhookUrl`, `googleSheetId` | preconfigured URL; empty |
+| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
+| Email templates | `pendingRegistration`, `approvalNotification`, `thankYouNote` (`subject`, `body`, `description`) | Indonesian defaults |
+
+Dates are always **stored** as ISO `YYYY-MM-DD`; `dateFormat` only changes display. Date
+arithmetic uses local time (`src/utils/date.ts`) so UTC+7 never shifts a booking to the
+previous day.
+
+Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`,
+`{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
+`{{orgAddress}}`, `{{confirmationCode}}`.
+
+---
+
+## Security model
+
+**Apps Script (production)**
+
+- `initialSetup` generates a random 24-character `ADMIN_KEY` stored in Script Properties.
+  Run `showAdminKey` in the editor to read it.
+- The key is verified **server-side**; the browser receives only a session token
+  (`CacheService`, 6-hour TTL) and never the key itself.
+- Brute-force protection is global because Apps Script has no client IP: 5 failed attempts
+  lock the endpoint for 15 minutes (`code: "LOCKED_OUT"`).
+- `rotateAdminKey()` writes a new key, logs a `KEY_ROTATION` entry, and emails the new key to
+  the configured admin address. Existing tokens stay valid until their 6-hour TTL expires.
+- Failed logins, lockouts, config saves, status changes, and booking creation are written to
+  `ActivityLogs`; caught exceptions go to `ErrorLogs` (message + stack).
+- Public writes are validated server-side for required fields, ISO date validity, operating
+  days, blocked dates, lead time, slot capacity, and daily capacity.
+- Booking creation is idempotent per ID + email: a retry returns the saved row, while a
+  different email always receives a fresh booking ID.
+
+**Express (self-hosted)**
+
+- `ADMIN_KEY` comes from the environment (`rans2026` when unset) and is verified server-side.
+- Bearer sessions are held in memory for 8 hours.
+- Per-IP lockout: 8 failed attempts → 10-minute `429 RATE_LIMITED`.
+- JSON bodies are capped at 256 KB; `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: same-origin` are set on every response.
+
+**Browser-local mode** is not a security boundary. The local key is a fixed development
+constant and the data never leaves the browser.
+
+---
+
+## Sheets created by `initialSetup`
+
+| Sheet | Columns |
+| --- | --- |
+| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent |
+| `Settings` | Key, Value, Description, Last Updated |
+| `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Details |
+| `ErrorLogs` | Log ID, Timestamp, Severity, Action, Booking ID, Message, Stack |
+
+Payments are not handled anywhere in this system; donations are recorded as free-text notes
+only.
+
+---
+
+## Webhook API
+
+`doPost` accepts a JSON body with an `action` field:
+
+| Action | Auth | Purpose |
+| --- | --- | --- |
+| `ping_test` | none | Health check; returns spreadsheet name and `version` |
+| `admin_login` | key | Returns a session token |
+| `admin_logout` | token | Removes the session |
+| `get_admin_data` | token | Full config + all bookings |
+| `save_config` | token | Persists config and returns the value read back from `Settings` |
+| `create_booking` | none | Validates and appends a booking, then sends notifications |
+| `update_status` | token | Updates status; sends approval/thank-you/decline email and creates a Calendar event |
+
+`doGet` returns the public config plus sanitized availability and `version`. The app version is
+`2.1.0`.
+
+Any deployment that answers `ping_test` without a `version` field is treated as stale, and the
+dashboard tells you to redeploy a new version.
 
 ---
 
 ## Generating `Code.gs`
-
-`google-apps-script/Code.gs` is generated from `src/utils/appsScriptTemplate.gs`:
 
 ```bash
 npm install
@@ -61,58 +276,75 @@ Optional overrides:
 SPREADSHEET_ID="your-spreadsheet-id" ADMIN_EMAIL="admin@example.com" npm run build:gas
 ```
 
-`npm run build` runs `build:gas` automatically, and the GitHub Actions workflow regenerates and
-syntax-checks `Code.gs` before Clasp pushes it.
+`npm run build` runs `build:gas` automatically.
 
 ---
 
-## Fastest Deployment (Google Apps Script)
+## Deployment (Google Apps Script)
 
-### 1. Open Google Spreadsheet
+### 1. Open the spreadsheet
 
-Open [Google Sheets](https://sheets.new) with the Rumah Anak Surga administrator account.
-Click **Extensions → Apps Script**.
+Open [Google Sheets](https://sheets.new) with the RAnS administrator account, then
+**Extensions → Apps Script**.
 
-### 2. Paste the Latest Code
+### 2. Paste the latest code
 
-- Open **Portal Pengurus → Google Sheets & Apps Script** in this application, or open
+- In this app open **Portal Pengurus (Buna) → Google Sheets & Script**, or open
   `google-apps-script/Code.gs`.
-- Click **Copy All Code**.
-- Delete the default contents in the Apps Script editor and **paste**.
-- Press **Ctrl+S** (or **Cmd+S** on macOS) to save.
+- Click **Salin Seluruh Kode** (or copy the file contents).
+- Replace everything in the Apps Script editor, then press **Ctrl+S** / **Cmd+S**.
+- For a standalone script created at `script.google.com`, fill in `SPREADSHEET_ID` at the top
+  of the file before saving (or regenerate with the env var above).
 
-For a standalone script created at `script.google.com`, fill in `SPREADSHEET_ID` at the top of the
-file before saving.
-
-### 3. Grant Authorization & Read the Admin Key
+### 3. Authorize and read the admin key
 
 - Select `testRun` (or `initialSetup`) in the function dropdown and click **Run**.
-- Click **Review Permissions → Select account → Advanced → Go to … (unsafe) → Allow**.
-- The **Bookings**, **Settings**, and **ActivityLogs** sheets are created automatically.
-- Select `showAdminKey` and click **Run**. Copy the `ADMIN_KEY` printed in the execution log.
-  You will use it to log in to `/buna/`.
+- **Review Permissions → Select account → Advanced → Go to … (unsafe) → Allow**.
+- `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs`, and installs
+  the daily 08:00 trigger.
+- Select `showAdminKey` and click **Run**. Copy the `ADMIN_KEY` from the execution log.
 
-### 4. Deploy as Web App
+### 4. Deploy as a web app
 
-- Click **Deploy → New deployment**.
+- **Deploy → New deployment**.
 - Select **Web app**.
 - **Description**: `RAnS Booking API`.
-- **Execute as**: `Me` (the administrator account).
+- **Execute as**: `Me`.
 - **Who has access**: `Anyone`.
-- Click **Deploy**.
+- Click **Deploy** and copy the URL ending in `/exec`.
 
-### 5. Connect the Application
+After editing the script, always edit the existing deployment and choose **Version: New
+version** — otherwise the old code keeps serving the same `/exec` URL.
 
-- Copy the **Web App URL** ending in `/exec`.
-- Open the application → **Portal Pengurus** → **Google Sheets & Apps Script**.
-- Paste the URL into **Webhook URL**, click **Test Connection (Test Ping)**, then **Save URL**.
-- Open `/buna/`, enter the `ADMIN_KEY` from step 3, and log in.
+### 5. Connect the application
 
-Done! The public form, confirmation emails, and Google Calendar are now connected.
+- Open `/buna/`.
+- Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec`
+  URL, or paste it in **Google Sheets & Script → URL Webhook**.
+- Click **Simpan & Uji Koneksi** (login screen) or **Uji Koneksi (Test Ping)** followed by
+  **Simpan URL**.
+- Enter the `ADMIN_KEY` and log in.
+
+The public form, confirmation emails, and Google Calendar are now connected.
 
 ---
 
-## Local Development
+## GitHub Actions deployment
+
+`.github/workflows/deploy-apps-script.yml` runs on pushes to `main` or `master` (and on manual
+dispatch). It requires:
+
+1. The **Google Apps Script API** enabled at <https://script.google.com/home/usersettings>.
+2. Repository secrets **`SCRIPT_ID`** and **`CLASPRC_JSON_SECRET`**
+   (contents of `~/.clasprc.json` after `npx @google/clasp login`).
+
+Pipeline: validate secrets → install Clasp → `npm ci` → `npm run build:gas` →
+`node --check` → write credentials and `.clasp.json` → `clasp push --force` →
+`clasp deploy`.
+
+---
+
+## Local development
 
 ```bash
 npm install
@@ -121,8 +353,8 @@ npm run dev
 
 - App: <http://localhost:3000>
 - Admin: <http://localhost:3000/buna/>
-- Default local admin key: `rans2026` (set `ADMIN_KEY` to override)
-- The Vite dev server runs in middleware mode through Express, so the local API is available.
+- Default local admin key: `rans2026` (override with `ADMIN_KEY`)
+- Vite runs in middleware mode inside Express, so the local API is available.
 
 Production build for the self-hosted mode:
 
@@ -131,44 +363,114 @@ npm run build
 ADMIN_KEY="choose-a-strong-key" NODE_ENV=production npm start
 ```
 
-The Express server stores data in memory. Use the Google Apps Script webhook for durable bookings,
-emails, and calendar events.
+`NODE_ENV=production` serves `dist/` and SPA-falls back to `index.html`. Express keeps data in
+memory — use the Apps Script webhook for durable bookings, emails, and calendar events.
+
+### Local API routes
+
+| Method | Route | Auth |
+| --- | --- | --- |
+| GET | `/api/health` | — |
+| GET | `/api/config` | — |
+| GET | `/api/public/bookings` | — |
+| GET | `/api/slots?date=YYYY-MM-DD` | — |
+| GET | `/api/calendar-summary?year=&month=` | — |
+| POST | `/api/bookings` | — |
+| POST | `/api/admin/login` | key |
+| POST | `/api/admin/logout` | bearer |
+| GET | `/api/bookings` | bearer |
+| PUT | `/api/config` | bearer |
+| PATCH | `/api/bookings/:id/status` | bearer |
+| GET | `/api/logs` | bearer |
+| GET | `/api/apps-script/code` | bearer |
+| POST | `/api/sheets/test-webhook` | bearer |
+
+---
+
+## Scripts
+
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `dev` | `tsx server.ts` | Express + Vite middleware with HMR |
+| `build` | `npm run build:gas && vite build` | Regenerate `Code.gs`, build `dist/` |
+| `build:gas` | `tsx scripts/build-apps-script.ts` | Render the Apps Script template |
+| `start` | `tsx server.ts` | Run the server |
+| `preview` | `vite preview` | Preview the Vite build |
+| `clean` | `rm -rf dist server.js` | Remove build output |
+| `lint` | `tsc --noEmit` | Type-check only |
+
+### Environment variables
+
+| Variable | Used by | Effect |
+| --- | --- | --- |
+| `ADMIN_KEY` | `server.ts` | Express admin key; falls back to `rans2026` |
+| `PORT` | `server.ts` | HTTP port (default `3000`) |
+| `NODE_ENV` | `server.ts` | `production` serves `dist/` |
+| `SPREADSHEET_ID` | `scripts/build-apps-script.ts` | Bakes the spreadsheet ID into `Code.gs` |
+| `ADMIN_EMAIL` | `scripts/build-apps-script.ts` | Bakes the admin notification address |
+| `DISABLE_HMR` | `vite.config.ts` | Set `true` to disable HMR and file watching |
 
 ---
 
 ## Troubleshooting
 
-### Problem 1: `Code.gs` in Google Script Console Is Not Updated via GitHub
+### 1. `Code.gs` in the Apps Script console is not updated by GitHub
 
-GitHub Actions uses Google's official tool **Clasp** (`@google/clasp`). Common causes:
+1. **Google Apps Script API is off** — enable it at
+   <https://script.google.com/home/usersettings>.
+2. **Secrets missing** — add `SCRIPT_ID` and `CLASPRC_JSON_SECRET` under
+   **Settings → Secrets and variables → Actions**.
+3. **Branch mismatch** — the workflow supports `main` and `master`.
+4. **Stale deployment** — a completed push still needs **Deploy → Manage deployments → edit →
+   Version: New version**.
 
-1. **The Google Apps Script API is not enabled**
-   - Open <https://script.google.com/home/usersettings>.
-   - Make sure **Google Apps Script API** is **ON** (it is off by default).
-2. **GitHub Repository Secrets are missing**
-   - Repository → **Settings → Secrets and variables → Actions**.
-   - Add `SCRIPT_ID` (Apps Script project ID) and `CLASPRC_JSON_SECRET`
-     (contents of the token file created by `npx @google/clasp login`).
-3. **The branch name does not match**
-   - The workflow supports both `main` and `master`.
+### 2. Manual deployment fails
 
-### Problem 2: Error While Deploying Manually
+- **Not saved** — deploying without saving pushes the old/empty file and yields
+  *"You need to implement doGet() or doPost() before deploying as a web app."*
+- **No authorization** — run `testRun` or `initialSetup` and approve the prompt (Sheets, Gmail,
+  Calendar).
+- **Standalone script** — `getActiveSpreadsheet()` does not exist there; set `SPREADSHEET_ID`.
 
-1. **Forgot to press Save (Ctrl+S / Cmd+S)**
-   - Deploying without saving pushes the old/empty file and produces:
-     *"You need to implement doGet() or doPost() before deploying as a web app."*
-2. **Authorization has not been granted**
-   - Apps Script needs permission to write to Sheets, send Gmail, and create Calendar events.
-   - Run `testRun` or `initialSetup`, then approve the permission prompt.
-3. **Standalone vs container-bound script**
-   - A script created at `script.google.com` cannot use `getActiveSpreadsheet()`.
-   - Fill in `SPREADSHEET_ID` at the top of `Code.gs` (or regenerate with
-     `SPREADSHEET_ID=… npm run build:gas`).
+### 3. Admin login fails
 
-### Problem 3: Admin Login Fails
+- Confirm the URL ends in `/exec` and is deployed with access **Anyone**.
+- If ping says *"versi deployment masih lama (tidak melaporkan versi)"*, redeploy a new version.
+- `Action tidak dikenal` / `unknown action` means the deployment predates `admin_login` or
+  `save_config`; redeploy.
+- Re-run `showAdminKey` and confirm there are no spaces in the pasted key.
+- Sessions expire after 6 hours (Apps Script) or 8 hours (Express).
+- In browser-local mode the key is `rans2026`, not the Apps Script key.
 
-- Verify the webhook URL ends in `/exec` and is deployed with access **Anyone**.
-- Run `showAdminKey` again and ensure no spaces were copied.
-- Sessions expire after 6 hours (Apps Script) or 8 hours (Express). Log in again.
-- If the app is in browser-local mode, the key is the local key (`rans2026` by default), not the
-  Apps Script key.
+### 4. `LOCKED_OUT` / too many attempts
+
+- Apps Script locks the endpoint globally for 15 minutes after 5 failures.
+- Express locks a single IP for 10 minutes after 8 failures.
+- Wait for the lockout, or run `rotateAdminKey()` and log in with the new key.
+
+### 5. Ping returns HTML or "bukan JSON"
+
+- The URL is probably a Drive/Sheets link or a deployment that is not a web app.
+- Use the `/exec` URL, keep **Who has access: Anyone**, and avoid the `/dev` URL for
+  production.
+
+### 6. Booking submission rejected
+
+- The slot may overlap the 11:30–13:00 break, be inside the lead-time window, exceed the slot
+  or daily capacity, fall on a closed weekday, or fall on a blocked date.
+- The API returns the specific reason and the wizard shows it above the submit button.
+
+### 7. Dates appear one day early/late
+
+- Stored dates must stay `YYYY-MM-DD`; never derive a calendar date with
+  `toISOString().split('T')[0]`.
+- Use `todayString()`, `toLocalDateString()`, `addDays()` from `src/utils/date.ts`.
+
+---
+
+## Related documentation
+
+- [`DESIGN.md`](./DESIGN.md) — brand tokens, typography, component patterns, motion,
+  accessibility, and content voice.
+- `google-apps-script/Code.gs` — generated, ready-to-paste backend.
+- `src/utils/appsScriptTemplate.gs` — canonical backend source.
