@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, Sparkles, AlertCircle, HeartHandshake, PackageCheck } from 'lucide-react';
+import { AlertCircle, HeartHandshake, PackageCheck, Sparkles, X } from 'lucide-react';
 import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
+import { useI18n } from '../i18n/LanguageContext';
 
 interface GuidelinesModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface GuidelinesModalProps {
 }
 
 export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useI18n();
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(isOpen, onClose);
 
   if (!mounted) return null;
@@ -24,7 +26,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
       >
         <button
           onClick={requestClose}
-          aria-label="Tutup panduan kunjungan"
+          aria-label={t('guidelines.closeAria')}
           className="absolute top-4 right-4 p-2 text-slate-500 hover:text-slate-700 rounded-lg transition-colors"
         >
           <X className="w-5 h-5" />
@@ -35,8 +37,8 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
             <HeartHandshake className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">Panduan Kunjungan & Donasi Balita</h3>
-            <p className="text-xs text-slate-500">Rumah Anak Surga Semarang</p>
+            <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">{t('guidelines.title')}</h3>
+            <p className="text-xs text-slate-500">{t('guidelines.subtitle')}</p>
           </div>
         </div>
 
@@ -44,46 +46,44 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
           <div className="p-3.5 bg-rose-50/60 rounded-xl border border-rose-100">
             <h4 className="font-semibold text-[#C2185B] flex items-center gap-2 mb-1.5 text-xs tracking-wider uppercase">
               <AlertCircle className="w-4 h-4" />
-              Protokol Kesehatan untuk Bayi & Balita
+              {t('guidelines.protocolTitle')}
             </h4>
             <ul className="space-y-1 text-xs text-slate-700 list-disc list-inside">
-              <li>Pengunjung dimohon dalam kondisi prima (tidak sedang demam, flu, batuk, atau sakit kulit).</li>
-              <li>Wajib mencuci tangan dengan sabun/sanitizer sebelum berinteraksi dengan anak-anak.</li>
-              <li>Anak balita memiliki jadwal tidur siang dan makan rutin pada pukul 11:30 - 13:00 WIB.</li>
-              <li>Demi perlindungan privasi anak, dokumentasi foto/video wajib berkoordinasi dengan pengasuh bertugas.</li>
+              <li>{t('guidelines.protocol1')}</li>
+              <li>{t('guidelines.protocol2')}</li>
+              <li>{t('guidelines.protocol3')}</li>
+              <li>{t('guidelines.protocol4')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-slate-900 flex items-center gap-2 mb-2 text-xs tracking-wider uppercase text-slate-800">
+            <h4 className="font-semibold flex items-center gap-2 mb-2 text-xs tracking-wider uppercase text-slate-800">
               <PackageCheck className="w-4 h-4 text-emerald-600" />
-              Kebutuhan Donasi Fisik Paling Dibutuhkan
+              {t('guidelines.needsTitle')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">Kebutuhan Harian Bayi</span>
-                <p className="text-slate-600">Popok sekali pakai (Pampers ukuran Newborn, S, M, L), minyak telon, tisu basah non-alkohol, sabun & sampo bayi.</p>
+                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need1Title')}</span>
+                <p className="text-slate-600">{t('guidelines.need1Desc')}</p>
               </div>
               <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">Nutrisi & Susu Formula</span>
-                <p className="text-slate-600">Susu formula standar (0-6 bulan, 6-12 bulan, 1+ tahun), biskuit bayi/balita, sereal MPASI, vitamin anak.</p>
+                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need2Title')}</span>
+                <p className="text-slate-600">{t('guidelines.need2Desc')}</p>
               </div>
               <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">Perlengkapan & Pakaian</span>
-                <p className="text-slate-600">Pakaian bayi/balita bersih, kain bedong, handuk lembut, botol susu BPA-free, detergen khusus baju bayi.</p>
+                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need3Title')}</span>
+                <p className="text-slate-600">{t('guidelines.need3Desc')}</p>
               </div>
               <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">Edukasi & Stimulasi</span>
-                <p className="text-slate-600">Mainan kayu edukasi aman balita, buku cerita bergambar, alas bermain (playmat) busa tebal.</p>
+                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need4Title')}</span>
+                <p className="text-slate-600">{t('guidelines.need4Desc')}</p>
               </div>
             </div>
           </div>
 
           <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <p>
-              Setiap kehadiran dan uluran kasih sayang Anda sangat berharga bagi kebahagiaan serta masa depan anak-anak di Rumah Anak Surga. Terima kasih atas ketulusan hati Anda.
-            </p>
+            <p>{t('guidelines.thanksNote')}</p>
           </div>
         </div>
 
@@ -92,7 +92,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
             onClick={requestClose}
             className="px-5 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
           >
-            Mengerti & Tutup
+            {t('guidelines.understand')}
           </button>
         </div>
       </div>

@@ -27,6 +27,7 @@
   --animate-exit: exit 150ms ease-in both;
   --animate-pop-out: pop-out 150ms ease-in both;
   --animate-fade-out: fade-out 150ms ease-in both;
+  --animate-whatsapp-ripple: whatsapp-ripple 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes enter {
     from {
@@ -64,6 +65,17 @@
 
   @keyframes fade-out {
     to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes whatsapp-ripple {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.9);
       opacity: 0;
     }
   }
@@ -107,7 +119,8 @@
   .animate-enter,
   .animate-pop,
   .animate-exit,
-  .animate-pop-out {
+  .animate-pop-out,
+  .animate-whatsapp-ripple {
     animation: none;
   }
 }
