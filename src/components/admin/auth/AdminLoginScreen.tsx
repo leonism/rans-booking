@@ -84,7 +84,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   return (
     <div className="max-w-md mx-auto py-12 px-4 sm:px-6">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center mx-auto mb-4 border border-slate-200 shadow-2xs p-1.5">
+        <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center mx-auto mb-4 shadow-2xs p-1.5">
           <img
             src="/assets/aistudio/rumahanaksurga_09862866.jpg"
             alt="Rumah Anak Surga Logo"

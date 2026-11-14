@@ -4,14 +4,21 @@ import type { SystemConfig } from '../../../types/booking';
 
 /** Ensures email templates and arrays exist before the config reaches the form. */
 export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
+  const defTpl = DEFAULT_CONFIG.emailTemplates!;
+  const rawTpl = (config as any)?.emailTemplates && typeof (config as any).emailTemplates === 'object'
+    ? (config as any).emailTemplates
+    : {};
+
   return {
     ...DEFAULT_CONFIG,
     ...config,
     operatingDays: normalizeOperatingDays(config.operatingDays),
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
     emailTemplates: {
-      ...DEFAULT_CONFIG.emailTemplates!,
-      ...(config.emailTemplates || {})
+      pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
+      approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
+      rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl.rejectionNotification || {}) },
+      thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }
     }
   };
 }

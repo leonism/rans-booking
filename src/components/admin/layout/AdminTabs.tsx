@@ -2,11 +2,12 @@ import React from 'react';
 import {
   Calendar as CalendarIcon,
   CalendarCheck,
-  Settings,
   Database,
-  Mail
+  Mail,
+  Settings
 } from 'lucide-react';
 import type { AdminTabId } from '../types';
+import { Tabs } from '../../ui/Tabs';
 
 interface AdminTabsProps {
   activeTab: AdminTabId;
@@ -30,42 +31,47 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   ];
 
   return (
-    <div
-      className="flex items-center gap-1 border-b border-slate-200 mb-6 overflow-x-auto pb-1 scrollbar-none"
-      role="tablist"
-      aria-label="Navigasi admin"
+    <Tabs
+      selectedKey={activeTab}
+      onSelectionChange={(key) => onSelect(key as AdminTabId)}
+      className="mb-6"
     >
-      {tabs.map(tab => {
-        const Icon = tab.icon;
-        const isActive = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(tab.id)}
-            className={`px-3 py-2 text-xs font-semibold rounded-lg transition-[color,background-color] duration-150 whitespace-nowrap flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D81B60] ${
-              isActive
-                ? 'text-[#C2185B] bg-[#FCE4EC]'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <Icon className="w-4 h-4" />
-            <span>{tab.label}</span>
-            {tab.badge !== undefined && tab.badge > 0 && (
-              <span className="px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-xs font-bold">
-                {tab.badge}
-              </span>
-            )}
-            {tab.count !== undefined && tab.badge === 0 && (
-              <span className="px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded-full text-xs">
-                {tab.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+      <Tabs.ListContainer className="border-b border-slate-200 pb-1 overflow-x-auto scrollbar-none">
+        <Tabs.List
+          aria-label="Navigasi admin"
+          className="flex items-center gap-1 min-w-max"
+          indicatorClassName="rounded-lg bg-[#FCE4EC]"
+        >
+          {tabs.map(tab => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <Tabs.Tab
+                key={tab.id}
+                id={tab.id}
+                className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D81B60] ${
+                  isActive
+                    ? 'text-[#C2185B]'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {tab.badge !== undefined && tab.badge > 0 && (
+                  <span className="px-1.5 py-0.5 bg-[#D81B60] text-white rounded-full text-xs font-bold">
+                    {tab.badge}
+                  </span>
+                )}
+                {tab.count !== undefined && tab.badge === 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/70 text-[#C2185B]' : 'bg-slate-100 text-slate-600'}`}>
+                    {tab.count}
+                  </span>
+                )}
+              </Tabs.Tab>
+            );
+          })}
+        </Tabs.List>
+      </Tabs.ListContainer>
+    </Tabs>
   );
 };

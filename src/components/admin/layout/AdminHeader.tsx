@@ -35,7 +35,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       <div className="flex flex-wrap items-center gap-3">
         <div className="text-right hidden sm:block">
           <span className="text-xs font-semibold text-slate-800 block">Pengurus Bertugas</span>
-          <span className="text-xs text-slate-500">{contactEmail}</span>
+          <span className="text-xs text-slate-500 mt-0.1">{contactEmail}</span>
         </div>
         <button
           onClick={onRefresh}

@@ -1,0 +1,104 @@
+import type { Booking, SystemConfig } from '../../types/booking';
+import { formatDisplayDate, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
+
+export function purposeLabel(t: (path: string, vars?: Record<string, string | number>) => any, p: string): string {
+  return t(`wizard.purpose_${p}`) as string;
+}
+
+export function generateGoogleCalendarUrl(
+  b: Booking,
+  config: SystemConfig,
+  t: (path: string, vars?: Record<string, string | number>) => any
+): string {
+  const startIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
+  const endIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
+  const title = encodeURIComponent(t('wizard.calendarTitle', { name: b.visitorName || '' }));
+  const details = encodeURIComponent(
+    t('wizard.calendarDetails', {
+      id: b.id,
+      count: b.visitorCount,
+      purpose: purposeLabel(t, b.purpose),
+      notes: b.donationNotes || '-'
+    })
+  );
+  const location = encodeURIComponent(config.location);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
+}
+
+export function getWhatsAppShareUrl(
+  b: Booking,
+  config: SystemConfig,
+  t: (path: string, vars?: Record<string, string | number>) => any
+): string {
+  const text = encodeURIComponent(
+    t('wizard.waShareText', {
+      id: b.id,
+      name: b.visitorName || '',
+      date: formatDisplayDate(b.visitDate, config.dateFormat),
+      start: b.timeSlotStart,
+      end: b.timeSlotEnd,
+      count: b.visitorCount,
+      purpose: purposeLabel(t, b.purpose)
+    })
+  );
+  return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
+}
+
+export function downloadIcsFile(
+  b: Booking,
+  config: SystemConfig,
+  t: (path: string, vars?: Record<string, string | number>) => any
+): void {
+  const startStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
+  const endStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Rumah Anak Surga//Sistem Booking Kunjungan//ID',
+    'BEGIN:VEVENT',
+    `UID:${b.id}@rumahanaksurga.com`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+    `DTSTART:${startStr}`,
+    `DTEND:${endStr}`,
+    `SUMMARY:${t('wizard.icsSummary')}`,
+    `DESCRIPTION:${String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone })).replace(/\n/g, '\\n')}`,
+    `LOCATION:${config.location}`,
+    'STATUS:CONFIRMED',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `kunjungan-rans-${b.id}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export interface NextDayOption {
+  dateStr: string;
+  dayName: string;
+  dayNum: number;
+  monthName: string;
+}
+
+export function getNextDays(t: (path: string, vars?: Record<string, string | number>) => any): NextDayOption[] {
+  const days: NextDayOption[] = [];
+  const base = new Date();
+  const dayNames = t('wizard.dayShort') as string[];
+  const monthNames = t('wizard.monthShort') as string[];
+  for (let i = 1; i <= 21; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    const dateStr = toLocalDateString(d);
+    days.push({
+      dateStr,
+      dayName: dayNames[d.getDay()],
+      dayNum: d.getDate(),
+      monthName: monthNames[d.getMonth()]
+    });
+  }
+  return days;
+}
