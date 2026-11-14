@@ -720,7 +720,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               {visitorCount >= 6 && (
                 <p className="text-[11px] text-amber-700 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-200">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Untuk rombongan $\ge 6$ orang, pengurus akan mengatur ruangan khusus agar anak-anak tidak kaget/overstimulated.
+                  Untuk rombongan ≥ 6 orang, pengurus akan mengatur ruangan khusus agar anak-anak tidak kaget/overstimulated.
                 </p>
               )}
             </div>

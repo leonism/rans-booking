@@ -1,4 +1,9 @@
 @import "tailwindcss";
+
+/* Documentation is not source: keep its code samples out of the CSS bundle. */
+@source not "../README.md";
+@source not "../DESIGN.md";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
