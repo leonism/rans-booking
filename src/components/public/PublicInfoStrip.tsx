@@ -1,5 +1,6 @@
 import React from 'react';
 import { HeartHandshake, MapPin, Phone } from 'lucide-react';
+import { useI18n } from '../../i18n/LanguageContext';
 
 interface PublicInfoStripProps {
   location: string;
@@ -16,6 +17,8 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
   onOpenLocation,
   onOpenGuidelines
 }) => {
+  const { t } = useI18n();
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 mt-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
@@ -27,7 +30,7 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
           <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Lokasi
+              {t('publicInfo.locationLabel')}
             </span>
             <span className="block text-xs text-slate-600 leading-relaxed mt-1">
               {location}
@@ -43,10 +46,10 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
           <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Donasi
+              {t('publicInfo.donationLabel')}
             </span>
             <span className="block text-xs text-slate-600 leading-relaxed mt-1">
-              Popok size S/M, susu formula 0–6 bln, perlengkapan mandi balita.
+              {t('publicInfo.donationText')}
             </span>
           </span>
         </button>
@@ -55,7 +58,7 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
           <Phone className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
           <div className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              WhatsApp Pengurus
+              {t('publicInfo.whatsappLabel')}
             </span>
             {whatsappNumber ? (
               <a
@@ -67,10 +70,10 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
                 {contactPhone}
               </a>
             ) : (
-              <span className="block text-xs text-slate-500 mt-1">Belum diatur</span>
+              <span className="block text-xs text-slate-500 mt-1">{t('common.notSet')}</span>
             )}
             <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
-              Konfirmasi cepat jadwal mendesak
+              {t('publicInfo.whatsappHint')}
             </span>
           </div>
         </div>

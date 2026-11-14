@@ -1,28 +1,28 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Check, 
-  ChevronRight, 
-  ChevronLeft, 
-  Calendar as CalendarIcon, 
-  Clock, 
-  User, 
-  Mail, 
-  Phone, 
-  Building, 
-  Users, 
-  Gift, 
-  Sparkles, 
-  CheckCircle2, 
+import React, { useEffect, useState } from 'react';
+import {
   AlertCircle,
-  ExternalLink,
+  Building,
+  Calendar as CalendarIcon,
   CalendarPlus,
-  Share2,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  Gift,
   Heart,
-  Copy
+  Mail,
+  Phone,
+  Share2,
+  Sparkles,
+  User,
+  Users
 } from 'lucide-react';
-import { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption, DailyCapacity } from '../../types/booking';
+import { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../types/booking';
 import { generateTimeSlots, getDailyCapacity } from '../../data/mockDatabase';
 import { addDays, formatDisplayDate, toLocalDateString, todayString, toWhatsAppNumber } from '../../utils/date';
+import { useI18n } from '../../i18n/LanguageContext';
 
 interface BookingWizardProps {
   config: SystemConfig;
@@ -37,6 +37,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   onSubmitBooking,
   onOpenGuidelines
 }) => {
+  const { t } = useI18n();
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
@@ -48,6 +49,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     setCopiedBookingId(true);
     setTimeout(() => setCopiedBookingId(false), 3000);
   };
+
+  const purposeLabel = (p: string) => t(`wizard.purpose_${p}`) as string;
 
   // Form states
   const [visitorName, setVisitorName] = useState<string>('');
@@ -116,15 +119,15 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const validateStep1 = () => {
     const errs: Record<string, string> = {};
     if (!visitorName.trim() || visitorName.trim().length < 3) {
-      errs.visitorName = 'Mohon masukkan nama lengkap Anda (minimal 3 karakter).';
+      errs.visitorName = t('wizard.errName');
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim() || !emailRegex.test(email.trim())) {
-      errs.email = 'Mohon masukkan alamat email yang valid.';
+      errs.email = t('wizard.errEmail');
     }
     const phoneClean = whatsapp.replace(/\D/g, '');
     if (!phoneClean || phoneClean.length < 9 || phoneClean.length > 15) {
-      errs.whatsapp = 'Mohon masukkan nomor WhatsApp yang valid (contoh: 081234567890).';
+      errs.whatsapp = t('wizard.errWhatsapp');
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -133,10 +136,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const validateStep2 = () => {
     const errs: Record<string, string> = {};
     if (visitorCount < 1) {
-      errs.visitorCount = 'Jumlah pengunjung minimal 1 orang.';
+      errs.visitorCount = t('wizard.errVisitorMin');
     }
     if (visitorCount > config.maxVisitorsPerSlot) {
-      errs.visitorCount = `Kapasitas maksimal per slot kunjungan adalah ${config.maxVisitorsPerSlot} orang.`;
+      errs.visitorCount = t('wizard.errVisitorMax', { count: config.maxVisitorsPerSlot });
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -145,13 +148,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const validateStep3 = () => {
     const errs: Record<string, string> = {};
     if (!selectedDate) {
-      errs.selectedDate = 'Silakan pilih tanggal kunjungan.';
+      errs.selectedDate = t('wizard.errDate');
     }
     if (!selectedSlot) {
-      errs.selectedSlot = 'Silakan pilih jam slot kunjungan yang tersedia.';
+      errs.selectedSlot = t('wizard.errSlot');
     }
     if (!consentChecked) {
-      errs.consentChecked = 'Wajib menyetujui etika dan panduan kunjungan balita.';
+      errs.consentChecked = t('wizard.errConsent');
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -195,12 +198,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       if (result.ok && result.booking) {
         setSubmittedBooking(result.booking);
       } else {
-        setSubmitError(
-          result.error || 'Reservasi gagal dikirim. Silakan periksa data Anda dan coba lagi.'
-        );
+        setSubmitError(result.error || t('wizard.errSubmit'));
       }
     } catch {
-      setSubmitError('Reservasi gagal dikirim. Periksa koneksi internet Anda lalu coba lagi.');
+      setSubmitError(t('wizard.errNetwork'));
     } finally {
       setIsSubmitting(false);
     }
@@ -210,9 +211,14 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const generateGoogleCalendarUrl = (b: Booking) => {
     const startIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
     const endIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
-    const title = encodeURIComponent(`Kunjungan ke Rumah Anak Surga Semarang (${b.visitorName})`);
+    const title = encodeURIComponent(t('wizard.calendarTitle', { name: b.visitorName || '' }));
     const details = encodeURIComponent(
-      `Reservasi Kunjungan Resmi RAnS\nKode Booking: ${b.id}\nJumlah: ${b.visitorCount} orang\nTujuan: ${b.purpose}\nCatatan Donasi: ${b.donationNotes || '-'}\nKontak WA: 0812-2605-7151`
+      t('wizard.calendarDetails', {
+        id: b.id,
+        count: b.visitorCount,
+        purpose: purposeLabel(b.purpose),
+        notes: b.donationNotes || '-'
+      })
     );
     const location = encodeURIComponent(config.location);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
@@ -221,7 +227,15 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   // WhatsApp Pre-filled text
   const getWhatsAppShareUrl = (b: Booking) => {
     const text = encodeURIComponent(
-      `Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* ${b.id}\n*Nama:* ${b.visitorName}\n*Tanggal:* ${formatDisplayDate(b.visitDate, config.dateFormat)}\n*Waktu:* ${b.timeSlotStart} - ${b.timeSlotEnd} WIB\n*Jumlah Pengunjung:* ${b.visitorCount} orang\n*Tujuan:* ${b.purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!`
+      t('wizard.waShareText', {
+        id: b.id,
+        name: b.visitorName || '',
+        date: formatDisplayDate(b.visitDate, config.dateFormat),
+        start: b.timeSlotStart,
+        end: b.timeSlotEnd,
+        count: b.visitorCount,
+        purpose: purposeLabel(b.purpose)
+      })
     );
     return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
   };
@@ -239,8 +253,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
       `DTSTART:${startStr}`,
       `DTEND:${endStr}`,
-      `SUMMARY:Kunjungan Rumah Anak Surga Semarang`,
-      `DESCRIPTION:Kode Booking: ${b.id}\\nJumlah: ${b.visitorCount} orang\\nKontak: ${config.contactPhone}`,
+      `SUMMARY:${t('wizard.icsSummary')}`,
+      `DESCRIPTION:${String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone })).replace(/\n/g, '\\n')}`,
       `LOCATION:${config.location}`,
       'STATUS:CONFIRMED',
       'END:VEVENT',
@@ -256,12 +270,33 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  // Helper date list for the mini visual date selector (next 21 days)
+  const getNextDays = () => {
+    const days: { dateStr: string; dayName: string; dayNum: number; monthName: string }[] = [];
+    const base = new Date();
+    const dayNames = t('wizard.dayShort') as string[];
+    const monthNames = t('wizard.monthShort') as string[];
+    for (let i = 1; i <= 21; i++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const dateStr = toLocalDateString(d);
+      days.push({
+        dateStr,
+        dayName: dayNames[d.getDay()],
+        dayNum: d.getDate(),
+        monthName: monthNames[d.getMonth()]
+      });
+    }
+    return days;
+  };
+
+  const nextDays = getNextDays();
+
   // SUCCESS VIEW
   if (submittedBooking) {
     return (
       <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6 animate-pop">
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
-          {/* Subtle Celebration Badge */}
           <div className="flex items-center justify-center gap-2 mb-3">
             <span className="text-xl">✨</span>
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#D81B60] to-[#E91E63] text-white flex items-center justify-center shadow-md shadow-rose-200">
@@ -271,18 +306,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           </div>
 
           <h2 className="font-display text-3xl sm:text-4xl text-slate-900 tracking-tight mb-2">
-            Terima Kasih, {submittedBooking.visitorName}
+            {t('wizard.successThanks', { name: submittedBooking.visitorName || '' })}
           </h2>
           <p className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed">
-            Data reservasi Anda telah tercatat dalam sistem dan notifikasi telah dikirimkan ke email{' '}
-            <strong className="text-slate-900">{submittedBooking.email}</strong> serta pengurus Rumah Anak Surga Semarang.
+            {String(t('wizard.successDesc', { email: '' })).split('{email}')[0]}
+            <strong className="text-slate-900">{submittedBooking.email}</strong>
+            {String(t('wizard.successDesc', { email: '' })).split('{email}')[1] || ''}
           </p>
 
-          {/* Booking Summary Box with Copy Button */}
           <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 mb-6 text-left max-w-lg mx-auto shadow-2xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
               <div>
-                <span className="text-xs text-slate-500 block font-medium">KODE REGISTRASI KUNJUNGAN:</span>
+                <span className="text-xs text-slate-500 block font-medium">{t('wizard.bookingCode')}</span>
                 <span className="text-base font-semibold text-[#C2185B] font-mono">{submittedBooking.id}</span>
               </div>
               <button
@@ -293,47 +328,46 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 {copiedBookingId ? (
                   <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                    <span className="text-emerald-700">Tersalin!</span>
+                    <span className="text-emerald-700">{t('wizard.copied')}</span>
                   </span>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Salin Kode</span>
+                    <span>{t('wizard.copyCode')}</span>
                   </>
                 )}
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-slate-500 block">Tanggal Kunjungan:</span>
+                <span className="text-slate-500 block">{t('wizard.visitDateLabel')}</span>
                 <span className="font-semibold text-slate-900">{formatDisplayDate(submittedBooking.visitDate, config.dateFormat)}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Waktu Sesi:</span>
+                <span className="text-slate-500 block">{t('wizard.sessionTime')}</span>
                 <span className="font-semibold text-slate-900">
                   {submittedBooking.timeSlotStart} - {submittedBooking.timeSlotEnd} WIB
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Jumlah Hadir:</span>
-                <span className="font-semibold text-slate-900">{submittedBooking.visitorCount} Orang</span>
+                <span className="text-slate-500 block">{t('wizard.attendeeCount')}</span>
+                <span className="font-semibold text-slate-900">{submittedBooking.visitorCount} {t('wizard.people')}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Status Konfirmasi:</span>
+                <span className="text-slate-500 block">{t('wizard.statusLabel')}</span>
                 <span className="font-semibold text-emerald-700">
-                  {submittedBooking.status === 'approved' ? 'Terkonfirmasi (Resmi)' : 'Menunggu Review Admin'}
+                  {submittedBooking.status === 'approved' ? t('wizard.statusApproved') : t('wizard.statusPending')}
                 </span>
               </div>
             </div>
             {submittedBooking.donationNotes && (
               <div className="mt-3 pt-3 border-t border-slate-200/80 text-xs">
-                <span className="text-slate-500 block mb-0.5">Catatan / Rencana Donasi:</span>
+                <span className="text-slate-500 block mb-0.5">{t('wizard.donationNoteLabel')}</span>
                 <p className="text-slate-700 italic">"{submittedBooking.donationNotes}"</p>
               </div>
             )}
           </div>
 
-          {/* Action Buttons */}
           <div className="space-y-3 max-w-lg mx-auto">
             <a
               href={generateGoogleCalendarUrl(submittedBooking)}
@@ -342,7 +376,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               className="w-full py-2.5 px-4 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs flex items-center justify-center gap-2 transition-colors"
             >
               <CalendarPlus className="w-4 h-4 text-blue-600" />
-              <span>Simpan ke Google Calendar</span>
+              <span>{t('wizard.saveGoogleCalendar')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
             </a>
 
@@ -352,7 +386,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 className="w-full py-2.5 px-3 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
               >
                 <CalendarIcon className="w-4 h-4 text-slate-600" />
-                <span>Unduh File Kalender (.ics)</span>
+                <span>{t('wizard.downloadIcs')}</span>
               </button>
 
               <a
@@ -362,7 +396,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                 className="w-full py-2.5 px-3 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Share2 className="w-4 h-4 text-emerald-600" />
-                <span>Kirim Bukti ke WhatsApp</span>
+                <span>{t('wizard.sendProofWhatsapp')}</span>
               </a>
             </div>
 
@@ -381,7 +415,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               }}
               className="mt-4 text-xs text-slate-500 hover:text-slate-800 underline font-medium transition-colors"
             >
-              Buat Reservasi Jadwal Kunjungan Baru
+              {t('wizard.createNew')}
             </button>
           </div>
         </div>
@@ -389,64 +423,38 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     );
   }
 
-  // Helper date list for the mini visual date selector (next 14 days)
-  const getNextDays = () => {
-    const days: { dateStr: string; dayName: string; dayNum: number; monthName: string }[] = [];
-    const base = new Date();
-    for (let i = 1; i <= 21; i++) {
-      const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      const dateStr = toLocalDateString(d);
-      const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      days.push({
-        dateStr,
-        dayName: dayNames[d.getDay()],
-        dayNum: d.getDate(),
-        monthName: monthNames[d.getMonth()]
-      });
-    }
-    return days;
-  };
-
-  const nextDays = getNextDays();
+  const stepLabels = [t('wizard.step1'), t('wizard.step2'), t('wizard.step3'), t('wizard.step4')];
 
   return (
     <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
-      {/* Hero Welcome Banner */}
       <div className="text-center mb-8">
         <h1 className="font-[family-name:var(--font-jakarta)] font-bold text-4xl sm:text-5xl text-slate-900 tracking-tight mb-3">
-          Reservasi Jadwal Kunjungan & Donasi
+          {t('wizard.heroTitle')}
         </h1>
         <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-          Mohon jadwalkan kunjungan Anda terlebih dahulu agar tim pengasuh dapat mempersiapkan ruangan dan menjaga rutinitas istirahat bayi & balita.
+          {t('wizard.heroSubtitle')}
         </p>
       </div>
 
-      {/* Modern Wizard Stepper */}
       <div className="mb-8">
         <div className="flex items-center justify-between relative">
-          <div className="absolute top-[18px] left-0 right-0 h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
+          <div className="absolute top-[18px] left-[18px] right-[18px] h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
           <div
-            className="absolute top-[18px] left-0 h-0.5 bg-[#D81B60] -translate-y-1/2 z-0 transition-all duration-300"
-            style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
+            className="absolute top-[18px] left-[18px] h-0.5 bg-[#D81B60] -translate-y-1/2 z-0 transition-all duration-300"
+            style={{ width: `calc((100% - 36px) * ${(currentStep - 1) / 3})` }}
           />
 
-          {[
-            { step: 1, label: 'Identitas Diri' },
-            { step: 2, label: 'Rencana Kunjungan' },
-            { step: 3, label: 'Jadwal & Slot' },
-            { step: 4, label: 'Konfirmasi' }
-          ].map(s => {
-            const isCompleted = currentStep > s.step;
-            const isCurrent = currentStep === s.step;
+          {[1, 2, 3, 4].map(step => {
+            const isCompleted = currentStep > step;
+            const isCurrent = currentStep === step;
+            const label = stepLabels[step - 1];
             return (
-              <div key={s.step} className="relative z-10 flex flex-col items-center">
+              <div key={step} className="relative z-10 flex flex-col items-center">
                 <button
                   type="button"
                   disabled={!isCompleted}
                   onClick={() => {
-                    if (isCompleted) setCurrentStep(s.step);
+                    if (isCompleted) setCurrentStep(step);
                   }}
                   className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-2xs ${
                     isCompleted
@@ -455,16 +463,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                       ? 'bg-[#D81B60] text-white ring-4 ring-rose-200 scale-105'
                       : 'bg-white border border-slate-300 text-slate-400 cursor-not-allowed'
                   }`}
-                  title={isCompleted ? `Kembali ke langkah ${s.step}: ${s.label}` : s.label}
+                  title={isCompleted ? t('wizard.backToStep', { step, label }) : label}
                 >
-                  {isCompleted ? <Check className="w-4 h-4" /> : s.step}
+                  {isCompleted ? <Check className="w-4 h-4" /> : step}
                 </button>
                 <span
                   className={`text-xs font-medium mt-1.5 whitespace-nowrap hidden sm:block ${
                     isCurrent ? 'text-[#C2185B] font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-500'
                   }`}
                 >
-                  {s.label}
+                  {label}
                 </span>
               </div>
             );
@@ -472,22 +480,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         </div>
       </div>
 
-      {/* Wizard Form Card */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        {/* STEP 1: Identitas & Kontak */}
         {currentStep === 1 && (
           <div className="space-y-5 animate-enter">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Data Diri & Kontak Pengunjung</h2>
-              <p className="text-xs text-slate-500">
-                Informasi ini digunakan untuk mengirimkan tiket konfirmasi dan koordinasi pengurus.
-              </p>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step1Title')}</h2>
+              <p className="text-xs text-slate-500">{t('wizard.step1Desc')}</p>
             </div>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-800 mb-1">
-                  Nama Lengkap <span className="text-[#D81B60]">*</span>
+                  {t('wizard.fullName')} <span className="text-[#D81B60]">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -497,21 +501,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     type="text"
                     value={visitorName}
                     onChange={e => setVisitorName(e.target.value)}
-                    placeholder="Contoh: Budi Santoso"
+                    placeholder={t('wizard.fullNamePlaceholder')}
                     className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
                       errors.visitorName ? 'border-red-500' : 'border-slate-200'
                     }`}
                   />
                 </div>
-                {errors.visitorName && (
-                  <p className="text-xs text-red-500 mt-1">{errors.visitorName}</p>
-                )}
+                {errors.visitorName && <p className="text-xs text-red-500 mt-1">{errors.visitorName}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Alamat Email Aktif <span className="text-[#D81B60]">*</span>
+                    {t('wizard.email')} <span className="text-[#D81B60]">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -521,20 +523,18 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                       type="email"
                       value={email}
                       onChange={e => setEmail(e.target.value)}
-                      placeholder="nama@email.com"
+                      placeholder={t('wizard.emailPlaceholder')}
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
                         errors.email ? 'border-red-500' : 'border-slate-200'
                       }`}
                     />
                   </div>
-                  {errors.email && (
-                    <p className="text-xs text-red-500 mt-1">{errors.email}</p>
-                  )}
+                  {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Nomor WhatsApp <span className="text-[#D81B60]">*</span>
+                    {t('wizard.whatsappNumber')} <span className="text-[#D81B60]">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -544,21 +544,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                       type="tel"
                       value={whatsapp}
                       onChange={e => setWhatsapp(e.target.value)}
-                      placeholder="081234567890"
+                      placeholder={t('wizard.whatsappPlaceholder')}
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
                         errors.whatsapp ? 'border-red-500' : 'border-slate-200'
                       }`}
                     />
                   </div>
-                  {errors.whatsapp && (
-                    <p className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>
-                  )}
+                  {errors.whatsapp && <p className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-800 mb-1">
-                  Nama Komunitas / Instansi / Keluarga <span className="text-slate-500 font-normal">(Opsional)</span>
+                  {t('wizard.organization')} <span className="text-slate-500 font-normal">{t('wizard.optional')}</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -568,7 +566,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                     type="text"
                     value={organization}
                     onChange={e => setOrganization(e.target.value)}
-                    placeholder="Contoh: Keluarga Alumni SMAN 1 / Komunitas Berbagi"
+                    placeholder={t('wizard.organizationPlaceholder')}
                     className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors"
                   />
                 </div>
@@ -577,47 +575,23 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           </div>
         )}
 
-        {/* STEP 2: Rencana Kunjungan & Tamu */}
         {currentStep === 2 && (
           <div className="space-y-5 animate-enter">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Tujuan & Rincian Kunjungan</h2>
-              <p className="text-xs text-slate-500">
-                Bantu pengasuh menyiapkan kegiatan terbaik untuk anak-anak selama kehadiran Anda.
-              </p>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step2Title')}</h2>
+              <p className="text-xs text-slate-500">{t('wizard.step2Desc')}</p>
             </div>
 
-            {/* Purpose Selector */}
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-2">
-                Tujuan Utama Kunjungan <span className="text-[#D81B60]">*</span>
+                {t('wizard.purposeLabel')} <span className="text-[#D81B60]">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {[
-                  {
-                    id: 'silaturahmi',
-                    title: 'Silaturahmi & Interaksi Kasih',
-                    desc: 'Bermain dan menyapa langsung bayi & balita di area panti.',
-                    icon: Heart
-                  },
-                  {
-                    id: 'donation',
-                    title: 'Penyerahan Donasi Fisik',
-                    desc: 'Menyerahkan susu formula, popok bayi, sembako, atau pakaian.',
-                    icon: Gift
-                  },
-                  {
-                    id: 'celebration',
-                    title: 'Syukuran / Tasyakuran',
-                    desc: 'Berbagi kebahagiaan syukuran ulang tahun / nazar keluarga.',
-                    icon: Sparkles
-                  },
-                  {
-                    id: 'volunteering',
-                    title: 'Layanan Medis / Edukasi',
-                    desc: 'Pemeriksaan kesehatan, stimulasi tumbuh kembang anak.',
-                    icon: Users
-                  }
+                  { id: 'silaturahmi', title: t('wizard.purposeSilaturahmiTitle'), desc: t('wizard.purposeSilaturahmiDesc'), icon: Heart },
+                  { id: 'donation', title: t('wizard.purposeDonationTitle'), desc: t('wizard.purposeDonationDesc'), icon: Gift },
+                  { id: 'celebration', title: t('wizard.purposeCelebrationTitle'), desc: t('wizard.purposeCelebrationDesc'), icon: Sparkles },
+                  { id: 'volunteering', title: t('wizard.purposeVolunteeringTitle'), desc: t('wizard.purposeVolunteeringDesc'), icon: Users }
                 ].map(item => {
                   const Icon = item.icon;
                   const isSelected = purpose === item.id;
@@ -637,9 +611,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? 'bg-[#D81B60] text-white' : 'bg-slate-100 text-slate-600'}`}>
                             <Icon className="w-3.5 h-3.5" />
                           </div>
-                          <span className="font-bold text-xs text-slate-900 block leading-tight">
-                            {item.title}
-                          </span>
+                          <span className="font-bold text-xs text-slate-900 block leading-tight">{item.title}</span>
                         </div>
                         {isSelected && (
                           <div className="w-4 h-4 rounded-full bg-[#D81B60] text-white flex items-center justify-center shrink-0 mt-0.5">
@@ -647,19 +619,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-xs text-slate-500 block leading-normal pl-9">
-                        {item.desc}
-                      </span>
+                      <span className="text-xs text-slate-500 block leading-normal pl-9">{item.desc}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Visitor Counter with Quick Presets */}
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-                Perkiraan Jumlah Rombongan Pengunjung <span className="text-[#D81B60]">*</span>
+                {t('wizard.visitorCountLabel')} <span className="text-[#D81B60]">*</span>
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
@@ -670,9 +639,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   >
                     -
                   </button>
-                  <span className="w-12 text-center text-sm font-bold text-slate-900 font-mono">
-                    {visitorCount}
-                  </span>
+                  <span className="w-12 text-center text-sm font-bold text-slate-900 font-mono">{visitorCount}</span>
                   <button
                     type="button"
                     onClick={() => setVisitorCount(Math.min(config.maxVisitorsPerSlot, visitorCount + 1))}
@@ -682,7 +649,6 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   </button>
                 </div>
 
-                {/* Quick Presets */}
                 <div className="flex items-center gap-1.5">
                   {[2, 4, 6, 8, 10].map(cnt => (
                     <button
@@ -695,65 +661,54 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      {cnt} org
+                      {cnt} {t('wizard.peopleShort')}
                     </button>
                   ))}
                 </div>
-                <span className="text-xs text-slate-500">
-                  Orang (Maksimal {config.maxVisitorsPerSlot} orang per sesi kunjungan)
-                </span>
+                <span className="text-xs text-slate-500">{t('wizard.maxPerSlot', { count: config.maxVisitorsPerSlot })}</span>
               </div>
-              {errors.visitorCount && (
-                <p className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>
-              )}
+              {errors.visitorCount && <p className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>}
               {visitorCount >= 6 && (
                 <p className="text-xs text-amber-700 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-200">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Untuk rombongan ≥ 6 orang, pengurus akan mengatur ruangan khusus agar anak-anak tidak kaget/overstimulated.
+                  {t('wizard.largeGroupNote')}
                 </p>
               )}
             </div>
 
-            {/* Donation / Agenda Notes */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-800">
-                  Rencana Barang Donasi / Catatan Khusus
-                </label>
+                <label className="text-xs font-semibold text-slate-800">{t('wizard.donationNotesLabel')}</label>
                 <button
                   type="button"
                   onClick={onOpenGuidelines}
                   className="text-xs text-[#C2185B] hover:underline inline-flex items-center gap-1"
                 >
                   <Gift className="w-3 h-3" />
-                  Lihat Daftar Kebutuhan Bayi
+                  {t('wizard.viewNeeds')}
                 </button>
               </div>
               <textarea
                 value={donationNotes}
                 onChange={e => setDonationNotes(e.target.value)}
                 rows={3}
-                placeholder="Contoh: Rencana membawa susu formula 0-6 bln, 3 bungkus popok size M, dan biskuit balita..."
+                placeholder={t('wizard.donationNotesPlaceholder')}
                 className="w-full p-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors"
               />
             </div>
           </div>
         )}
 
-        {/* STEP 3: Jadwal & Slot Waktu Interaktif */}
         {currentStep === 3 && (
           <div className="space-y-5 animate-enter">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Pilih Jadwal & Slot Waktu</h2>
-              <p className="text-xs text-slate-500">
-                Pilih tanggal dan jam kunjungan. Slot yang abu-abu menandakan waktu istirahat balita atau kapasitas penuh.
-              </p>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step3Title')}</h2>
+              <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
             </div>
 
-            {/* Horizontal Mini Date Picker */}
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-2">
-                Pilih Tanggal Kunjungan <span className="text-[#D81B60]">*</span>
+                {t('wizard.selectDate')} <span className="text-[#D81B60]">*</span>
               </label>
               <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
                 {nextDays.map(d => {
@@ -781,14 +736,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                           : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
                       }`}
                     >
-                      <span className="text-[11px] uppercase font-semibold block leading-tight">
-                        {d.dayName}
-                      </span>
-                      <span className="text-base font-bold my-0.5 block leading-tight font-mono">
-                        {d.dayNum}
-                      </span>
+                      <span className="text-[11px] uppercase font-semibold block leading-tight">{d.dayName}</span>
+                      <span className="text-base font-bold my-0.5 block leading-tight font-mono">{d.dayNum}</span>
                       <span className="text-xs block leading-tight">
-                        {isClosed ? 'Tutup' : isFull ? 'Penuh' : d.monthName}
+                        {isClosed ? t('wizard.closed') : isFull ? t('wizard.full') : d.monthName}
                       </span>
                     </button>
                   );
@@ -796,30 +747,28 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               </div>
             </div>
 
-            {/* Date Capacity Status Banner */}
             {dateCapacity && (
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
                   <span className="font-semibold text-slate-900">
-                    Tanggal Terpilih: {formatDisplayDate(selectedDate, config.dateFormat)}
+                    {t('wizard.selectedDate')} {formatDisplayDate(selectedDate, config.dateFormat)}
                   </span>
                 </div>
                 <div className="text-slate-500">
-                  Total Terdaftar: <strong className="text-slate-900 font-mono">{dateCapacity.totalVisitors}</strong> / {config.maxVisitorsPerDay} orang
+                  {t('wizard.totalRegistered')} <strong className="text-slate-900 font-mono">{dateCapacity.totalVisitors}</strong> / {config.maxVisitorsPerDay} {t('wizard.peopleShort')}
                 </div>
               </div>
             )}
 
-            {/* Dynamic Time Slot Selector */}
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-2">
-                Pilih Jam Kunjungan Tersedia (Interval {config.slotIntervalMinutes} Menit) <span className="text-[#D81B60]">*</span>
+                {t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-[#D81B60]">*</span>
               </label>
-              
+
               {availableSlots.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
-                  Tidak ada slot kunjungan yang dibuka pada tanggal ini.
+                  {t('wizard.noSlots')}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -840,33 +789,26 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-bold text-xs font-mono">
-                            {slot.formatted}
-                          </span>
+                          <span className="font-bold text-xs font-mono">{slot.formatted}</span>
                           {slot.isAvailable ? (
                             <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
-                              Sisa {slot.remainingCapacity} orang
+                              {t('wizard.remaining', { count: slot.remainingCapacity })}
                             </span>
                           ) : (
-                            <span className="text-xs text-slate-500 italic">
-                              {slot.reason || 'Tidak Tersedia'}
-                            </span>
+                            <span className="text-xs text-slate-500 italic">{slot.reason || t('wizard.unavailable')}</span>
                           )}
                         </div>
                         <span className="text-xs text-slate-500 block">
-                          {slot.isAvailable ? 'Sesi interaksi & penyerahan donasi' : 'Jadwal ditutup'}
+                          {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
                         </span>
                       </button>
                     );
                   })}
                 </div>
               )}
-              {errors.selectedSlot && (
-                <p className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>
-              )}
+              {errors.selectedSlot && <p className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>}
             </div>
 
-            {/* Visit Guidelines Consent Checkbox */}
             <div className="pt-2">
               <label className="flex items-start gap-3 p-3 bg-rose-50/50 border border-rose-100 rounded-xl cursor-pointer">
                 <input
@@ -876,59 +818,48 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   className="mt-0.5 w-4 h-4 rounded text-[#D81B60] focus:ring-[#D81B60] border-slate-300"
                 />
                 <div className="text-xs text-slate-700 leading-relaxed">
-                  <span className="font-semibold block text-slate-900 mb-0.5">
-                    Persetujuan Etika & Protokol Kunjungan
-                  </span>
-                  Saya menyetujui bahwa seluruh anggota rombongan berkunjung dalam kondisi sehat (tidak demam/flu), siap mencuci tangan/menggunakan sanitizer, serta menghormati privasi dan ketenangan bayi & balita di Rumah Anak Surga Semarang.
+                  <span className="font-semibold block text-slate-900 mb-0.5">{t('wizard.consentTitle')}</span>
+                  {t('wizard.consentText')}
                 </div>
               </label>
-              {errors.consentChecked && (
-                <p className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>
-              )}
+              {errors.consentChecked && <p className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>}
             </div>
           </div>
         )}
 
-        {/* STEP 4: Review & Final Confirmation */}
         {currentStep === 4 && (
           <div className="space-y-5 animate-enter">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 mb-1">Konfirmasi Rangkuman Reservasi</h2>
-              <p className="text-xs text-slate-500">
-                Periksa kembali data Anda sebelum mengirimkan permohonan kunjungan.
-              </p>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step4Title')}</h2>
+              <p className="text-xs text-slate-500">{t('wizard.step4Desc')}</p>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-[#D81B60]" />
-                  <span className="font-semibold text-xs text-slate-900">Data Pengunjung</span>
+                  <span className="font-semibold text-xs text-slate-900">{t('wizard.visitorData')}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCurrentStep(1)}
-                  className="text-xs text-[#C2185B] hover:underline font-medium"
-                >
-                  Ubah
+                <button type="button" onClick={() => setCurrentStep(1)} className="text-xs text-[#C2185B] hover:underline font-medium">
+                  {t('wizard.edit')}
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block">Nama Lengkap:</span>
+                  <span className="text-slate-500 block">{t('wizard.fullName')}:</span>
                   <span className="font-semibold text-slate-900">{visitorName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Instansi / Komunitas:</span>
+                  <span className="text-slate-500 block">{t('wizard.organizationLabel')}</span>
                   <span className="font-semibold text-slate-900">{organization || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Email Konfirmasi:</span>
+                  <span className="text-slate-500 block">{t('wizard.confirmEmailLabel')}</span>
                   <span className="font-semibold text-slate-900">{email}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Nomor WhatsApp:</span>
+                  <span className="text-slate-500 block">{t('wizard.whatsappNumber')}:</span>
                   <span className="font-semibold text-slate-900">{whatsapp}</span>
                 </div>
               </div>
@@ -936,55 +867,43 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               <div className="flex items-center justify-between pt-3 pb-3 border-t border-b border-slate-200">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
-                  <span className="font-semibold text-xs text-slate-900">Jadwal & Agenda</span>
+                  <span className="font-semibold text-xs text-slate-900">{t('wizard.scheduleAgenda')}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCurrentStep(3)}
-                  className="text-xs text-[#C2185B] hover:underline font-medium"
-                >
-                  Ubah
+                <button type="button" onClick={() => setCurrentStep(3)} className="text-xs text-[#C2185B] hover:underline font-medium">
+                  {t('wizard.edit')}
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block">Tanggal Kunjungan:</span>
+                  <span className="text-slate-500 block">{t('wizard.visitDateLabel')}</span>
                   <span className="font-semibold text-slate-900">{formatDisplayDate(selectedDate, config.dateFormat)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Slot Jam Kunjungan:</span>
-                  <span className="font-semibold text-[#C2185B] font-mono">
-                    {selectedSlot?.formatted}
-                  </span>
+                  <span className="text-slate-500 block">{t('wizard.visitTimeLabel')}</span>
+                  <span className="font-semibold text-[#C2185B] font-mono">{selectedSlot?.formatted}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Jumlah Orang:</span>
-                  <span className="font-semibold text-slate-900">{visitorCount} Orang</span>
+                  <span className="text-slate-500 block">{t('wizard.visitorCountLabelShort')}</span>
+                  <span className="font-semibold text-slate-900">{visitorCount} {t('wizard.people')}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Tujuan Kunjungan:</span>
-                  <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wide">
-                    {purpose}
-                  </span>
+                  <span className="text-slate-500 block">{t('wizard.purposeLabelShort')}</span>
+                  <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wide">{purposeLabel(purpose)}</span>
                 </div>
               </div>
 
               {donationNotes && (
                 <div className="pt-2 text-xs">
-                  <span className="text-slate-500 block mb-0.5">Catatan / Rencana Donasi:</span>
-                  <p className="text-slate-700 italic bg-white p-2.5 rounded-lg border border-slate-200">
-                    "{donationNotes}"
-                  </p>
+                  <span className="text-slate-500 block mb-0.5">{t('wizard.donationNotesSummary')}</span>
+                  <p className="text-slate-700 italic bg-white p-2.5 rounded-lg border border-slate-200">"{donationNotes}"</p>
                 </div>
               )}
             </div>
 
             <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <p>
-                Setelah menekan tombol kirim, tiket reservasi akan diterbitkan dan email notifikasi otomatis terkirim. Admin Rumah Anak Surga juga akan menerima pembaruan jadwal ini secara langsung.
-              </p>
+              <p>{t('wizard.submitNote')}</p>
             </div>
           </div>
         )}
@@ -996,8 +915,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           </div>
         )}
 
-        {/* Wizard Controls */}
-        <div className="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
+        <div className="mt-8 pt-5 flex items-center justify-between gap-3">
           {currentStep > 1 ? (
             <button
               type="button"
@@ -1006,7 +924,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5"
             >
               <ChevronLeft className="w-4 h-4" />
-              Kembali
+              {t('wizard.back')}
             </button>
           ) : (
             <div />
@@ -1018,7 +936,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               onClick={handleNext}
               className="px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] inline-flex items-center gap-1.5 shadow-sm"
             >
-              Lanjutkan
+              {t('wizard.continue')}
               <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
@@ -1031,12 +949,12 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               {isSubmitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Memproses Reservasi...</span>
+                  <span>{t('wizard.submitting')}</span>
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Kirim Reservasi Kunjungan Resmi</span>
+                  <span>{t('wizard.submit')}</span>
                 </>
               )}
             </button>

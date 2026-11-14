@@ -14,7 +14,7 @@
  * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
  */
 
-var ADMIN_EMAIL = "optikalbahari@gmail.com";
+var ADMIN_EMAIL = "rans@rumahanaksurga.com";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
@@ -31,11 +31,11 @@ var SPREADSHEET_ID = "";
  * fresh installation.
  */
 var DEFAULT_CONFIG = {
-  "organizationName": "Rumah Anak Surga",
+  "organizationName": "Rumah Anak Surga Semarang",
   "bookingCodePrefix": "RANS",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah 50115",
   "contactPhone": "0812-2605-7151",
-  "contactEmail": "optikalbahari@gmail.com",
+  "contactEmail": "rans@rumahanaksurga.com",
   "slotIntervalMinutes": 60,
   "dateFormat": "D MMMM YYYY",
   "operatingHoursStart": "09:00",
