@@ -94,7 +94,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
             {/* Donation notes preview */}
             {b.donationNotes && (
               <div className="text-xs text-slate-600 bg-rose-50/40 border border-rose-100 p-2.5 rounded-xl">
-                <span className="text-xs text-[#C2185B] font-bold block mb-0.5">Catatan / Rencana Donasi:</span>
+                <span className="text-xs text-[#C2185B] font-bold block mb-0.5">Catatan Khusus / Rencana Donasi:</span>
                 <p className="italic text-xs leading-relaxed">"{b.donationNotes}"</p>
               </div>
             )}

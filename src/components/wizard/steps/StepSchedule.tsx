@@ -1,0 +1,165 @@
+import React from 'react';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../../../types/booking';
+import { getDailyCapacity } from '../../../data/mockDatabase';
+import { formatDisplayDate } from '../../../utils/date';
+import { useI18n } from '../../../i18n/LanguageContext';
+import type { NextDayOption } from '../wizardUtils';
+
+interface StepScheduleProps {
+  config: SystemConfig;
+  existingBookings: Booking[];
+  selectedDate: string;
+  selectedSlot: TimeSlotOption | null;
+  consentChecked: boolean;
+  errors: Record<string, string>;
+  availableSlots: TimeSlotOption[];
+  dateCapacity: DailyCapacity | null;
+  nextDays: NextDayOption[];
+  onSelectDate: (dateStr: string) => void;
+  onSelectSlot: (slot: TimeSlotOption) => void;
+  onConsentChange: (checked: boolean) => void;
+}
+
+export const StepSchedule: React.FC<StepScheduleProps> = ({
+  config,
+  existingBookings,
+  selectedDate,
+  selectedSlot,
+  consentChecked,
+  errors,
+  availableSlots,
+  dateCapacity,
+  nextDays,
+  onSelectDate,
+  onSelectSlot,
+  onConsentChange
+}) => {
+  const { t } = useI18n();
+
+  return (
+    <div className="space-y-5 animate-enter">
+      <div>
+        <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step3Title')}</h2>
+        <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-2">
+          {t('wizard.selectDate')} <span className="text-[#D81B60]">*</span>
+        </label>
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
+          {nextDays.map((d) => {
+            const isSelected = selectedDate === d.dateStr;
+            const dayCap = getDailyCapacity(d.dateStr, config, existingBookings);
+            const isClosed = dayCap.status === 'closed';
+            const isFull = dayCap.status === 'full';
+
+            return (
+              <button
+                key={d.dateStr}
+                type="button"
+                disabled={isClosed || isFull}
+                onClick={() => onSelectDate(d.dateStr)}
+                className={`flex flex-col items-center justify-center min-w-[70px] py-2.5 px-2 rounded-xl border transition-all shrink-0 ${
+                  isSelected
+                    ? 'border-[#D81B60] bg-[#D81B60] text-white shadow-sm'
+                    : isClosed
+                    ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
+                    : isFull
+                    ? 'bg-red-50 border-red-200 text-red-400 cursor-not-allowed'
+                    : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
+                }`}
+              >
+                <span className="text-[11px] uppercase font-semibold block leading-tight">{d.dayName}</span>
+                <span className="text-base font-bold my-0.5 block leading-tight font-mono">{d.dayNum}</span>
+                <span className="text-xs block leading-tight">
+                  {isClosed ? t('wizard.closed') : isFull ? t('wizard.full') : d.monthName}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {dateCapacity && (
+        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
+            <span className="font-semibold text-slate-900">
+              {t('wizard.selectedDate')} {formatDisplayDate(selectedDate, config.dateFormat)}
+            </span>
+          </div>
+          <div className="text-slate-500">
+            {t('wizard.totalRegistered')} <strong className="text-slate-900 font-mono">{dateCapacity.totalVisitors}</strong> /{' '}
+            {config.maxVisitorsPerDay} {t('wizard.peopleShort')}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-2">
+          {t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-[#D81B60]">*</span>
+        </label>
+
+        {availableSlots.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
+            {t('wizard.noSlots')}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {availableSlots.map((slot) => {
+              const isSelected = selectedSlot?.start === slot.start;
+              return (
+                <button
+                  key={slot.start}
+                  type="button"
+                  disabled={!slot.isAvailable}
+                  onClick={() => onSelectSlot(slot)}
+                  className={`p-3 text-left rounded-xl border transition-all ${
+                    isSelected
+                      ? 'border-[#D81B60] bg-rose-50/50 ring-1 ring-[#D81B60]'
+                      : !slot.isAvailable
+                      ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                      : 'bg-white border-slate-200 hover:border-slate-300 text-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-bold text-xs font-mono">{slot.formatted}</span>
+                    {slot.isAvailable ? (
+                      <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
+                        {t('wizard.remaining', { count: slot.remainingCapacity })}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-500 italic">{slot.reason || t('wizard.unavailable')}</span>
+                    )}
+                  </div>
+                  <span className="text-xs text-slate-500 block">
+                    {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {errors.selectedSlot && <p className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>}
+      </div>
+
+      <div className="pt-2">
+        <label className="flex items-start gap-3 p-3 bg-rose-50/50 border border-rose-100 rounded-xl cursor-pointer">
+          <input
+            type="checkbox"
+            checked={consentChecked}
+            onChange={(e) => onConsentChange(e.target.checked)}
+            className="mt-0.5 w-4 h-4 rounded text-[#D81B60] focus:ring-[#D81B60] border-slate-300"
+          />
+          <div className="text-xs text-slate-700 leading-relaxed">
+            <span className="font-semibold block text-slate-900 mb-0.5">{t('wizard.consentTitle')}</span>
+            {t('wizard.consentText')}
+          </div>
+        </label>
+        {errors.consentChecked && <p className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>}
+      </div>
+    </div>
+  );
+};

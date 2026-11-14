@@ -1,6 +1,7 @@
-import React from 'react';
-import { Code, RotateCcw, Copy } from 'lucide-react';
+import React, { useRef } from 'react';
+import { Code, Copy, RotateCcw } from 'lucide-react';
 import { EmailFormattingToolbar } from './EmailFormattingToolbar';
+import { HtmlPreviewFrame } from './HtmlPreviewFrame';
 import type { EmailEditorMode } from '../types';
 
 interface EmailEditorProps {
@@ -18,6 +19,25 @@ interface EmailEditorProps {
   onCopyRendered: () => void;
 }
 
+function getSmartInsertIndex(body: string): number {
+  // Prefer inserting before the rich footer/signature block or before trailing wrapper closings
+  const footerHrIdx = body.lastIndexOf('<hr style="border:none;border-top:1px solid #f1c4d6;');
+  if (footerHrIdx !== -1) return footerHrIdx;
+
+  const trimmed = body.trimEnd();
+  if (!trimmed) return body.length;
+
+  // For our wrapped rich templates, try to insert before the final 3 closing divs
+  const tailMatch = trimmed.match(/(\s*<\/div>\s*<\/div>\s*<\/div>\s*)$/i);
+  if (tailMatch && tailMatch.index !== undefined) return tailMatch.index;
+
+  // Fallback: before the last closing div if present
+  const lastDivClose = trimmed.lastIndexOf('</div>');
+  if (lastDivClose !== -1) return lastDivClose;
+
+  return trimmed.length;
+}
+
 export const EmailEditor: React.FC<EmailEditorProps> = ({
   subject,
   body,
@@ -26,19 +46,64 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   onEditorModeChange,
   onSubjectChange,
   onBodyChange,
-  onInsertSnippet,
-  onInsertVariable,
+  onInsertSnippet: _onInsertSnippet,
+  onInsertVariable: _onInsertVariable,
   onReset,
   onCopyHtml,
   onCopyRendered
 }) => {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+
+  const updateSelection = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    selectionRef.current = {
+      start: el.selectionStart ?? 0,
+      end: el.selectionEnd ?? el.selectionStart ?? 0
+    };
+  };
+
+  const insertText = (text: string) => {
+    const el = textareaRef.current;
+    if (el && editorMode === 'code') {
+      const start = selectionRef.current.start ?? el.selectionStart ?? body.length;
+      const end = selectionRef.current.end ?? el.selectionEnd ?? start;
+      const safeStart = Math.max(0, Math.min(start, body.length));
+      const safeEnd = Math.max(safeStart, Math.min(end, body.length));
+      const before = body.slice(0, safeStart);
+      const after = body.slice(safeEnd);
+      const needsLeadingNewline = before.length > 0 && !before.endsWith('\n') && text.startsWith('<') && !before.endsWith('> ');
+      const insertValue = (needsLeadingNewline ? '\n' : '') + text;
+      const next = before + insertValue + after;
+      const caret = before.length + insertValue.length;
+      onBodyChange(next);
+      selectionRef.current = { start: caret, end: caret };
+      requestAnimationFrame(() => {
+        el.focus();
+        try {
+          el.setSelectionRange(caret, caret);
+        } catch {
+          // ignore
+        }
+      });
+      return;
+    }
+
+    // Visual mode or no textarea: insert at a sensible position (before footer/wrapper end)
+    const idx = getSmartInsertIndex(body);
+    const before = body.slice(0, idx);
+    const after = body.slice(idx);
+    const prefix = before && !before.endsWith('\n') ? '\n' : '';
+    const suffix = after && !after.startsWith('\n') ? '\n' : '';
+    onBodyChange(before + prefix + text + suffix + after);
+  };
+
   return (
     <div className="space-y-3">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-xs font-bold text-slate-800">
-            Subjek Email
-          </label>
+          <label className="text-xs font-bold text-slate-800">Subjek Email</label>
           <span className="text-xs text-slate-500">
             Variabel didukung: {'{{bookingId}}'}, {'{{visitorName}}'}
           </span>
@@ -46,7 +111,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
         <input
           type="text"
           value={subject}
-          onChange={e => onSubjectChange(e.target.value)}
+          onChange={(e) => onSubjectChange(e.target.value)}
           className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
         />
       </div>
@@ -54,25 +119,31 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       <EmailFormattingToolbar
         editorMode={editorMode}
         onEditorModeChange={onEditorModeChange}
-        onInsertSnippet={onInsertSnippet}
-        onInsertVariable={onInsertVariable}
+        onInsertSnippet={insertText}
+        onInsertVariable={insertText}
       />
 
       {/* Email Body: Code Editor or In-place Visual Mode */}
       {editorMode === 'code' ? (
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-bold text-slate-800">
-              Isi Pesan (Kode HTML & Variabel)
-            </label>
-            <span className="text-xs text-slate-500">
-              Mendukung tag HTML & variabel {'{{...}}'}
-            </span>
+            <label className="text-xs font-bold text-slate-800">Isi Pesan (Kode HTML & Variabel)</label>
+            <span className="text-xs text-slate-500">Mendukung tag HTML & variabel {'{{...}}'}</span>
           </div>
           <textarea
+            ref={textareaRef}
             rows={13}
             value={body}
-            onChange={e => onBodyChange(e.target.value)}
+            onChange={(e) => {
+              onBodyChange(e.target.value);
+              selectionRef.current = {
+                start: e.target.selectionStart ?? e.target.value.length,
+                end: e.target.selectionEnd ?? e.target.selectionStart ?? e.target.value.length
+              };
+            }}
+            onSelect={updateSelection}
+            onKeyUp={updateSelection}
+            onClick={updateSelection}
             className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] leading-relaxed text-slate-800"
             placeholder="Ketik konten email atau gunakan tombol toolbar di atas..."
           />
@@ -83,10 +154,15 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             <span className="font-semibold text-slate-700">Editor Visual (Pratinjau Nyata)</span>
             <span className="text-xs text-slate-500">Gunakan toolbar di atas untuk menambah elemen</span>
           </div>
-          <div
-            className="min-h-[260px] max-h-[340px] overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans"
-            dangerouslySetInnerHTML={{ __html: previewHtml }}
+          <HtmlPreviewFrame
+            title="Visual email preview"
+            srcDoc={previewHtml}
+            className="w-full min-h-[260px] h-[340px] rounded-lg border border-slate-100 bg-white"
           />
+          <p className="text-xs text-slate-500">
+            Mode visual menampilkan pratinjau. Untuk menyisipkan/format di posisi kursor, gunakan mode{' '}
+            <strong>Kode HTML</strong> (di mode visual, elemen disisipkan sebelum footer).
+          </p>
         </div>
       )}
 

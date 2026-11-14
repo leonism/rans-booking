@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '../constants';
+import { Tabs } from '../../ui/Tabs';
 
 interface BookingToolbarProps {
   searchQuery: string;
@@ -53,23 +54,33 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {STATUS_FILTER_OPTIONS.map(st => (
-          <button
-            key={st.id}
-            type="button"
-            onClick={() => onStatusFilterChange(st.id)}
-            aria-pressed={statusFilter === st.id}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-[color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] active:scale-[0.98] ${
-              statusFilter === st.id
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
+      <Tabs
+        selectedKey={statusFilter}
+        onSelectionChange={onStatusFilterChange}
+      >
+        <Tabs.ListContainer>
+          <Tabs.List
+            aria-label="Filter status reservasi"
+            className="flex flex-wrap items-center gap-1.5"
+            indicatorClassName="rounded-lg bg-slate-900"
           >
-            {st.label}
-          </button>
-        ))}
-      </div>
+            {STATUS_FILTER_OPTIONS.map(st => {
+              const isActive = statusFilter === st.id;
+              return (
+                <Tabs.Tab
+                  key={st.id}
+                  id={st.id}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] ${
+                    isActive ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {st.label}
+                </Tabs.Tab>
+              );
+            })}
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
     </div>
   );
 };

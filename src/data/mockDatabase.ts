@@ -3,9 +3,9 @@ import { EMAIL_SIGNATURE, EMAIL_SIGNATURE_APPROVAL, EMAIL_SIGNATURE_REJECTION, E
 import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
 export const DEFAULT_CONFIG: SystemConfig = {
-  organizationName: 'Rumah Anak Surga Semarang',
+  organizationName: 'Rumah Anak Surga',
   bookingCodePrefix: 'RANS',
-  location: 'Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah 50115',
+  location: 'Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115',
   contactPhone: '0812-2605-7151',
   contactEmail: 'rans@rumahanaksurga.com',
   slotIntervalMinutes: 60, // 60 minutes
@@ -30,85 +30,125 @@ export const DEFAULT_CONFIG: SystemConfig = {
     pendingRegistration: {
       subject: '[Rumah Anak Surga] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)',
       description: 'Dikirim otomatis sesaat setelah pengunjung mengisi dan mengirim formulir reservasi kunjungan.',
-      body: `Halo {{visitorName}},
-
-Terima kasih atas niat mulia dan kepedulian Anda untuk berkunjung ke Yayasan Rumah Anak Surga Semarang.
-
-Data registrasi kunjungan Anda telah kami terima dengan rincian berikut:
-• Kode Booking: {{bookingId}}
-• Tanggal Kunjungan: {{visitDate}}
-• Waktu: {{timeSlot}} WIB
-• Jumlah Pengunjung: {{visitorCount}} orang
-• Tujuan: {{purpose}}
-• Catatan / Donasi: {{donationNotes}}
-
-Status Saat Ini: MENUNGGU KONFIRMASI PENGURUS
-Tim pengurus sedang memverifikasi jadwal dan ketersediaan ruangan agar tidak berbenturan dengan waktu istirahat balita dan bayi di panti. Kami akan segera mengirimkan konfirmasi resmi setelah jadwal disetujui.
-
-Alamat Panti: {{orgAddress}}
-Kontak WhatsApp Pengurus: {{orgPhone}}
-
-${EMAIL_SIGNATURE}`
+      body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:20px 24px;color:#ffffff;">
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
+      <h2 style="margin:0;font-size:20px;line-height:1.3;">Registrasi Kunjungan Diterima</h2>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.7;">
+      <p style="margin:0 0 12px;">Halo <strong>{{visitorName}}</strong>,</p>
+      <p style="margin:0 0 16px;">Terima kasih atas niat mulia dan kepedulian Anda untuk berkunjung ke Yayasan Rumah Anak Surga Semarang. Data registrasi kunjungan Anda telah kami terima.</p>
+      <div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">
+        <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Rincian Reservasi</p>
+        <ul style="margin:0;padding-left:18px;">
+          <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+          <li><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
+          <li><strong>Waktu:</strong> {{timeSlot}} WIB</li>
+          <li><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
+          <li><strong>Tujuan:</strong> {{purpose}}</li>
+          <li><strong>Catatan / Donasi:</strong> {{donationNotes}}</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc;border-left:4px solid #D81B60;border-radius:8px;padding:12px 14px;margin:0 0 16px;">
+        <p style="margin:0;font-weight:700;color:#9d174d;">Status Saat Ini: MENUNGGU KONFIRMASI PENGURUS</p>
+        <p style="margin:6px 0 0;color:#475569;">Tim pengurus sedang memverifikasi jadwal dan ketersediaan agar selaras dengan waktu istirahat adik-adik. Kami akan mengirimkan konfirmasi resmi setelah jadwal disetujui.</p>
+      </div>
+      <p style="margin:0;">Alamat Panti: {{orgAddress}}<br/>Kontak WhatsApp Pengurus: {{orgPhone}}</p>
+      ${EMAIL_SIGNATURE}
+    </div>
+  </div>
+</div>`
     },
     approvalNotification: {
       subject: '[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - {{bookingId}}',
       description: 'Dikirim saat pengurus menyetujui jadwal permohonan kunjungan.',
-      body: `Halo {{visitorName}},
-
-Kabar gembira! Permohonan jadwal kunjungan Anda ke Rumah Anak Surga Semarang telah RESMI DISETUJUI.
-
-Jadwal Kunjungan Anda:
-• Kode Booking: {{bookingId}}
-• Tanggal: {{visitDate}}
-• Waktu Sesi: {{timeSlot}} WIB
-• Jumlah Rombongan: {{visitorCount}} orang
-• Lokasi: {{orgAddress}}
-
-Panduan & Etika Kunjungan:
-1. Mohon hadir 10 menit lebih awal sebelum sesi dimulai.
-2. Demi kesehatan adik-adik bayi & balita, seluruh pengunjung wajib mencuci tangan / hand sanitizer dan dalam kondisi tubuh fit (tidak sedang flu/demam).
-3. Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.
-
-Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!
-
-${EMAIL_SIGNATURE_APPROVAL}`
+      body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:20px 24px;color:#ffffff;">
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
+      <h2 style="margin:0;font-size:20px;line-height:1.3;">Kunjungan Anda Telah Disetujui</h2>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.7;">
+      <p style="margin:0 0 12px;">Halo <strong>{{visitorName}}</strong>,</p>
+      <p style="margin:0 0 16px;">Kabar gembira! Permohonan jadwal kunjungan Anda ke Rumah Anak Surga Semarang telah <strong>RESMI DISETUJUI</strong>.</p>
+      <div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">
+        <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Jadwal Kunjungan</p>
+        <ul style="margin:0;padding-left:18px;">
+          <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+          <li><strong>Tanggal:</strong> {{visitDate}}</li>
+          <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+          <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
+          <li><strong>Lokasi:</strong> {{orgAddress}}</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:0 0 16px;">
+        <p style="margin:0 0 8px;font-weight:700;color:#0f172a;">Panduan &amp; Etika Kunjungan</p>
+        <ol style="margin:0;padding-left:18px;color:#475569;">
+          <li>Mohon hadir 10 menit lebih awal sebelum sesi dimulai.</li>
+          <li>Demi kesehatan adik-adik bayi &amp; balita, seluruh pengunjung wajib mencuci tangan / hand sanitizer dan dalam kondisi tubuh fit.</li>
+          <li>Pengambilan foto/video diperbolehkan dengan menjaga etika dan izin pengasuh bertugas.</li>
+        </ol>
+      </div>
+      <p style="margin:0;">Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik. Sampai jumpa di Rumah Anak Surga!</p>
+      ${EMAIL_SIGNATURE_APPROVAL}
+    </div>
+  </div>
+</div>`
     },
     rejectionNotification: {
       subject: '[Rumah Anak Surga] Informasi Permohonan Kunjungan - {{bookingId}}',
       description: 'Dikirim saat pengurus belum dapat menyetujui jadwal permohonan kunjungan.',
-      body: `Halo {{visitorName}},
-
-Terima kasih atas niat baik dan kepedulian Anda untuk berkunjung ke Rumah Anak Surga Semarang.
-
-Mohon maaf, saat ini kami belum dapat menyetujui permohonan kunjungan Anda dengan rincian berikut:
-• Kode Booking: {{bookingId}}
-• Tanggal Kunjungan: {{visitDate}}
-• Waktu: {{timeSlot}} WIB
-• Jumlah Pengunjung: {{visitorCount}} orang
-
-Alasan/Catatan Pengurus: {{adminNotes}}
-
-Silakan mengajukan jadwal alternatif melalui formulir reservasi, atau hubungi kami untuk informasi lebih lanjut.
-
-Kontak WhatsApp Pengurus: {{orgPhone}}
-Alamat Panti: {{orgAddress}}
-
-${EMAIL_SIGNATURE_REJECTION}`
+      body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:20px 24px;color:#ffffff;">
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
+      <h2 style="margin:0;font-size:20px;line-height:1.3;">Informasi Permohonan Kunjungan</h2>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.7;">
+      <p style="margin:0 0 12px;">Halo <strong>{{visitorName}}</strong>,</p>
+      <p style="margin:0 0 16px;">Terima kasih atas niat baik dan kepedulian Anda untuk berkunjung ke Rumah Anak Surga Semarang. Mohon maaf, saat ini kami belum dapat menyetujui permohonan kunjungan Anda.</p>
+      <div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">
+        <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Rincian Permohonan</p>
+        <ul style="margin:0;padding-left:18px;">
+          <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+          <li><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
+          <li><strong>Waktu:</strong> {{timeSlot}} WIB</li>
+          <li><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
+        </ul>
+      </div>
+      <div style="background:#f8fafc;border-left:4px solid #D81B60;border-radius:8px;padding:12px 14px;margin:0 0 16px;">
+        <p style="margin:0;font-weight:700;color:#0f172a;">Alasan/Catatan Pengurus</p>
+        <p style="margin:6px 0 0;color:#475569;">{{adminNotes}}</p>
+      </div>
+      <p style="margin:0 0 12px;">Anda dapat mengajukan jadwal alternatif melalui formulir reservasi atau menghubungi kami untuk informasi lebih lanjut.</p>
+      <p style="margin:0;">Kontak WhatsApp Pengurus: {{orgPhone}}<br/>Alamat Panti: {{orgAddress}}</p>
+      ${EMAIL_SIGNATURE_REJECTION}
+    </div>
+  </div>
+</div>`
     },
     thankYouNote: {
       subject: '[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - {{bookingId}}',
       description: 'Dikirim setelah kunjungan selesai dilaksanakan sebagai apresiasi dan doa.',
-      body: `Halo {{visitorName}},
-
-Alhamdulillah, terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda ke Rumah Anak Surga Semarang pada {{visitDate}}.
-
-Kehadiran, senyuman, serta kehangatan kasih yang Anda berikan sangat berarti bagi kebahagiaan dan tumbuh kembang adik-adik bayi & balita di sini.
-
-Kebaikan dan kepedulian Anda adalah pelita harapan bagi mereka. Semoga Allah SWT membalas segala ketulusan, waktu, serta donasi yang telah Anda salurkan dengan kesehatan, keberkahan rizki, dan kebahagiaan berlimpah untuk Anda dan sekeluarga.
-
-Pintu silaturahmi Rumah Anak Surga selalu terbuka untuk Anda.
-
-${EMAIL_SIGNATURE_THANK_YOU}`
+      body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:20px 24px;color:#ffffff;">
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
+      <h2 style="margin:0;font-size:20px;line-height:1.3;">Terima Kasih Atas Kunjungan Anda</h2>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.7;">
+      <p style="margin:0 0 12px;">Halo <strong>{{visitorName}}</strong>,</p>
+      <p style="margin:0 0 16px;">Alhamdulillah, terima kasih yang sebesar-besarnya atas kunjungan dan silaturahmi Anda ke Rumah Anak Surga Semarang pada <strong>{{visitDate}}</strong>.</p>
+      <p style="margin:0 0 16px;">Kehadiran, senyuman, serta kehangatan kasih yang Anda berikan sangat berarti bagi kebahagiaan dan tumbuh kembang adik-adik bayi &amp; balita di sini. Kebaikan dan kepedulian Anda adalah pelita harapan bagi mereka.</p>
+      <div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;color:#475569;">
+        Semoga Allah SWT membalas segala ketulusan, waktu, serta donasi yang telah Anda salurkan dengan kesehatan, keberkahan rezeki, dan kebahagiaan berlimpah untuk Anda dan sekeluarga.
+      </div>
+      <p style="margin:0;">Pintu silaturahmi Rumah Anak Surga selalu terbuka untuk Anda.</p>
+      ${EMAIL_SIGNATURE_THANK_YOU}
+    </div>
+  </div>
+</div>`
     }
   }
 };

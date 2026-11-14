@@ -5,6 +5,7 @@ import { BlockedDatesSection } from './BlockedDatesSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
 import { OperatingHoursSection } from './OperatingHoursSection';
 import { VisitRulesSection } from './VisitRulesSection';
+import { Tabs } from '../../ui/Tabs';
 
 interface ConfigTabProps {
   localConfig: SystemConfig;
@@ -68,31 +69,35 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         )}
       </div>
 
-      <div
-        className="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl"
-        role="tablist"
-        aria-label="Kategori konfigurasi"
+      <Tabs
+        selectedKey={activeSubTab}
+        onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}
       >
-        {SUBTABS.map(tab => {
-          const isActive = activeSubTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveSubTab(tab.id)}
-              className={`px-3 py-2 text-xs font-semibold rounded-lg transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] ${
-                isActive
-                  ? 'bg-white text-[#C2185B] shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+        <Tabs.ListContainer className="p-1 bg-slate-100 rounded-xl">
+          <Tabs.List
+            aria-label="Kategori konfigurasi"
+            className="flex flex-wrap gap-1.5"
+            indicatorClassName="rounded-lg bg-white shadow-2xs"
+          >
+            {SUBTABS.map(tab => {
+              const isActive = activeSubTab === tab.id;
+              return (
+                <Tabs.Tab
+                  key={tab.id}
+                  id={tab.id}
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] ${
+                    isActive
+                      ? 'text-[#C2185B]'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </Tabs.Tab>
+              );
+            })}
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
 
       {activeMeta && (
         <p className="text-xs text-slate-500 -mt-1">{activeMeta.description}</p>

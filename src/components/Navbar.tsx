@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Calendar, HelpCircle, MapPin } from 'lucide-react';
 import { useI18n } from '../i18n/LanguageContext';
+import { Tabs } from './ui/Tabs';
 
 interface NavbarProps {
   activeView: 'public' | 'admin';
@@ -19,25 +20,25 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { language, setLanguage, t } = useI18n();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 h-16">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 h-14 sm:h-16">
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
           <button
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-1 text-left group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2 text-left group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] shrink-0 min-w-0"
             title={t('navbar.homeTitle')}
           >
             <img
               src="/assets/aistudio/rumahanaksurga_09862866.jpg"
               alt={t('navbar.brandName')}
-              className="w-15 h-15 object-contain rounded-xl bg-white group-hover:scale-105 transition-transform p-0.1"
+              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 object-contain rounded-lg sm:rounded-xl bg-white group-hover:scale-105 transition-transform p-0.5"
             />
-            <div>
-              <span className="font-[family-name:var(--font-jakarta)] font-bold text-base text-slate-900 tracking-tight block leading-none">
+            <div className="min-w-0">
+              <span className="font-[family-name:var(--font-jakarta)] font-bold text-sm sm:text-base text-slate-900 tracking-tight block leading-none truncate">
                 {t('navbar.brandName')}
               </span>
-              <span className="text-xs text-[#C2185B] font-semibold block leading-tight mt-[.5]">
+              <span className="text-[11px] sm:text-xs text-[#C2185B] font-semibold block leading-tight mt-0.5 truncate">
                 {t('navbar.brandTagline')}
               </span>
             </div>
@@ -81,38 +82,36 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>{t('common.backHome')}</span>
               </button>
             ) : (
-              <div
-                className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-1 shadow-2xs"
-                role="tablist"
-                aria-label={t('common.language')}
+              <Tabs
+                selectedKey={language}
+                onSelectionChange={(key) => setLanguage(key as 'id' | 'en')}
+                className="inline-flex"
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={language === 'id'}
-                  onClick={() => setLanguage('id')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full transition-all duration-150 ${
-                    language === 'id'
-                      ? 'bg-white text-[#C2185B] shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  ID
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={language === 'en'}
-                  onClick={() => setLanguage('en')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full transition-all duration-150 ${
-                    language === 'en'
-                      ? 'bg-white text-[#C2185B] shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  EN
-                </button>
-              </div>
+                <Tabs.ListContainer className="rounded-full bg-slate-100 border border-slate-200 p-1 shadow-2xs">
+                  <Tabs.List
+                    aria-label={t('common.language')}
+                    className="flex items-center gap-0 rounded-full"
+                    indicatorClassName="rounded-full bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]"
+                  >
+                    <Tabs.Tab
+                      id="id"
+                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
+                        language === 'id' ? 'text-[#C2185B]' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      ID
+                    </Tabs.Tab>
+                    <Tabs.Tab
+                      id="en"
+                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
+                        language === 'en' ? 'text-[#C2185B]' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      EN
+                    </Tabs.Tab>
+                  </Tabs.List>
+                </Tabs.ListContainer>
+              </Tabs>
             )}
           </div>
         </div>

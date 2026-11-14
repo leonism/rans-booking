@@ -5,7 +5,7 @@ import type { SystemConfig } from '../../../types/booking';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { EmailEditor } from './EmailEditor';
 import { EmailPreview } from './EmailPreview';
-import { renderEmailPreview, renderEmailPreviewHtml } from '../utils/emailPreview';
+import { renderEmailPreview, renderEmailPreviewDocument } from '../utils/emailPreview';
 import type { EmailEditorMode, EmailTemplateKey } from '../types';
 
 interface EmailsTabProps {
@@ -32,7 +32,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   };
   const safeBody = String(activeTemplate.body || '');
   const safeSubject = String(activeTemplate.subject || '');
-  const previewHtml = renderEmailPreviewHtml(safeBody, localConfig);
+  const previewHtml = renderEmailPreviewDocument(safeBody, localConfig);
 
   const handleUpdateSubject = (newSubject: string) => {
     setLocalConfig({
@@ -121,7 +121,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
               <span>Kustomisasi Template Email Otomatis</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Sesuaikan teks email untuk 3 tahap: saat registrasi masuk (pending), saat disetujui (approval), dan ucapan terima kasih (post-visit).
+              Sesuaikan teks email untuk 4 tahap: registrasi masuk (pending), persetujuan (approval), penolakan (rejected), dan ucapan terima kasih (post-visit).
             </p>
           </div>
 

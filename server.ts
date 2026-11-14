@@ -343,6 +343,20 @@ app.get('/api/bookings', requireAuth, (req, res) => {
   res.json({ success: true, bookings: filtered });
 });
 
+function mergeEmailTemplates(base: any, override: any) {
+  const keys = ['pendingRegistration', 'approvalNotification', 'rejectionNotification', 'thankYouNote'] as const;
+  const result: any = {};
+  const baseTpl = base && typeof base === 'object' ? base : {};
+  const overrideTpl = override && typeof override === 'object' ? override : {};
+  for (const key of keys) {
+    result[key] = {
+      ...(baseTpl[key] || {}),
+      ...(overrideTpl[key] || {})
+    };
+  }
+  return result;
+}
+
 app.put('/api/config', requireAuth, (req, res) => {
   if (!req.body || typeof req.body !== 'object') {
     return res.status(400).json({ success: false, error: 'Payload konfigurasi tidak valid.' });
@@ -351,6 +365,7 @@ app.put('/api/config', requireAuth, (req, res) => {
     ...systemConfig,
     ...req.body,
     bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
+    emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
     updatedAt: new Date().toISOString()
   };
   addLog('CONFIG_UPDATE', 'Admin', 'Configuration updated via local API', '');

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Sparkles, Send } from 'lucide-react';
+import { Send, Sparkles } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { renderEmailPreview } from '../utils/emailPreview';
+import { HtmlPreviewFrame } from './HtmlPreviewFrame';
 
 interface EmailPreviewProps {
   config: SystemConfig;
@@ -25,7 +26,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
           <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
           <span>Simulasi Tampilan Email Penerima (Live HTML Preview)</span>
         </span>
-        <span className="text-xs text-slate-500">Render HTML & CSS nyata</span>
+        <span className="text-xs text-slate-500">Render HTML &amp; CSS nyata</span>
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs space-y-3">
@@ -40,7 +41,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-500 w-14 shrink-0 text-xs">Kepada:</span>
             <span className="text-slate-800 truncate">
-              Budi Santoso & Keluarga &lt;budi.santoso@gmail.com&gt;
+              Budi Santoso &amp; Keluarga &lt;budi.santoso@gmail.com&gt;
             </span>
           </div>
           <div className="flex items-center gap-2 border-t border-slate-100 pt-1.5">
@@ -52,9 +53,10 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
         </div>
 
         {/* Email Body Simulation Box (Full HTML Render) */}
-        <div
-          className="bg-white p-4 rounded-xl border border-slate-200 max-h-[380px] overflow-y-auto text-xs text-slate-700 leading-relaxed font-sans"
-          dangerouslySetInnerHTML={{ __html: previewHtml }}
+        <HtmlPreviewFrame
+          title="Email preview"
+          srcDoc={previewHtml}
+          className="w-full bg-white rounded-xl border border-slate-200 h-[380px]"
         />
 
         {/* Quick Test Action */}
