@@ -19,9 +19,9 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   onDetail
 }) => {
   return (
-    <div className="xl:col-span-1 rounded-xl border border-slate-200 bg-white shadow-2xs flex flex-col justify-between">
+    <div className="xl:col-span-1 rounded-xl border border-slate-200 bg-slate-50/30 flex flex-col justify-between">
       <div>
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h3 className="font-bold text-sm leading-none tracking-tight text-slate-900">
               Jadwal Terdekat

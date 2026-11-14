@@ -14,7 +14,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
   bookings
 }) => {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5">
+    <div className="rounded-xl border border-slate-200 bg-slate-50/30 p-4 sm:p-5">
       <h3 className="text-sm font-bold text-slate-900 mb-1">
         Rincian Kunjungan Harian
       </h3>

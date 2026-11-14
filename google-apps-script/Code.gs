@@ -14,7 +14,7 @@
  * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
  */
 
-var ADMIN_EMAIL = "rans@rumahanaksurga.com";
+var ADMIN_EMAIL = "optikalbahari@gmail.com";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
@@ -31,10 +31,11 @@ var SPREADSHEET_ID = "";
  * fresh installation.
  */
 var DEFAULT_CONFIG = {
-  "organizationName": "Rumah Anak Surga Semarang",
+  "organizationName": "Rumah Anak Surga",
+  "bookingCodePrefix": "RANS",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah 50115",
   "contactPhone": "0812-2605-7151",
-  "contactEmail": "rans@rumahanaksurga.com",
+  "contactEmail": "optikalbahari@gmail.com",
   "slotIntervalMinutes": 60,
   "dateFormat": "D MMMM YYYY",
   "operatingHoursStart": "09:00",
@@ -70,6 +71,11 @@ var DEFAULT_CONFIG = {
       "subject": "[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - {{bookingId}}",
       "description": "Dikirim saat pengurus menyetujui jadwal permohonan kunjungan.",
       "body": "Halo {{visitorName}},\n\nKabar gembira! Permohonan jadwal kunjungan Anda ke Rumah Anak Surga Semarang telah RESMI DISETUJUI.\n\nJadwal Kunjungan Anda:\n• Kode Booking: {{bookingId}}\n• Tanggal: {{visitDate}}\n• Waktu Sesi: {{timeSlot}} WIB\n• Jumlah Rombongan: {{visitorCount}} orang\n• Lokasi: {{orgAddress}}\n\nPanduan & Etika Kunjungan:\n1. Mohon hadir 10 menit lebih awal sebelum sesi dimulai.\n2. Demi kesehatan adik-adik bayi & balita, seluruh pengunjung wajib mencuci tangan / hand sanitizer dan dalam kondisi tubuh fit (tidak sedang flu/demam).\n3. Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.\n\nKami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!\n\nSalam hormat,\nPengurus Yayasan Rumah Anak Surga Semarang"
+    },
+    "rejectionNotification": {
+      "subject": "[Rumah Anak Surga] Informasi Permohonan Kunjungan - {{bookingId}}",
+      "description": "Dikirim saat pengurus belum dapat menyetujui jadwal permohonan kunjungan.",
+      "body": "Halo {{visitorName}},\n\nTerima kasih atas niat baik dan kepedulian Anda untuk berkunjung ke Rumah Anak Surga Semarang.\n\nMohon maaf, saat ini kami belum dapat menyetujui permohonan kunjungan Anda dengan rincian berikut:\n• Kode Booking: {{bookingId}}\n• Tanggal Kunjungan: {{visitDate}}\n• Waktu: {{timeSlot}} WIB\n• Jumlah Pengunjung: {{visitorCount}} orang\n\nAlasan/Catatan Pengurus: {{adminNotes}}\n\nSilakan mengajukan jadwal alternatif melalui formulir reservasi, atau hubungi kami untuk informasi lebih lanjut.\n\nKontak WhatsApp Pengurus: {{orgPhone}}\nAlamat Panti: {{orgAddress}}\n\nSalam hormat,\nPengurus Yayasan Rumah Anak Surga Semarang"
     },
     "thankYouNote": {
       "subject": "[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - {{bookingId}}",
@@ -475,7 +481,7 @@ function handleCreateBooking_(payload) {
         message: "Reservasi ini sudah tersimpan sebelumnya."
       });
     }
-    booking.id = generateBookingId_();
+    booking.id = generateBookingId_(config);
   }
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
@@ -551,7 +557,10 @@ function handleUpdateStatus_(payload) {
           updated.thankYouSent = true;
         }
       } else if (newStatus === "declined") {
-        if (config.emailNotificationVisitor) sendDeclineEmail_(updated, adminNotes, config);
+        if (config.emailNotificationVisitor) {
+          if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
+          sendTemplateEmail_("rejectionNotification", updated, config);
+        }
       }
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -677,6 +686,11 @@ function normalizeDateFormat_(value) {
   return SUPPORTED_DATE_FORMATS.indexOf(format) === -1 ? "D MMMM YYYY" : format;
 }
 
+function normalizeBookingCodePrefix_(value) {
+  var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return prefix || "RANS";
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -690,7 +704,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};
@@ -714,6 +728,7 @@ function mergeConfig_(base, override) {
     : (Array.isArray(base.operatingDays) ? base.operatingDays : []);
   result.operatingDays = normalizeOperatingDays_(rawOperatingDays);
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
+  result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -862,9 +877,12 @@ function buildValidatedBooking_(input) {
   }
 
   var requestedId = String(b.id || "").trim();
-  var bookingId = /^RANS-[A-Za-z0-9-]{4,48}$/.test(requestedId)
+  var prefix = normalizeBookingCodePrefix_(config.bookingCodePrefix);
+  var prefixPattern = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-[A-Za-z0-9-]{4,48}$");
+  var legacyPattern = /^RANS-[A-Za-z0-9-]{4,48}$/;
+  var bookingId = (prefixPattern.test(requestedId) || legacyPattern.test(requestedId))
     ? requestedId
-    : generateBookingId_();
+    : generateBookingId_(config);
 
   return {
     ok: true,
@@ -890,8 +908,10 @@ function buildValidatedBooking_(input) {
   };
 }
 
-function generateBookingId_() {
-  var prefix = "RANS-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
+function generateBookingId_(config) {
+  var cfg = config || getSystemConfig_();
+  var codePrefix = normalizeBookingCodePrefix_(cfg.bookingCodePrefix);
+  var prefix = codePrefix + "-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
   var existing = getAllBookings_();
   var used = {};
   for (var i = 0; i < existing.length; i++) used[existing[i].id] = true;
@@ -1087,6 +1107,7 @@ function buildTemplateVars_(b, config) {
     visitorCount: String(b.visitorCount || ""),
     purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
     donationNotes: b.donationNotes || "-",
+    adminNotes: b.adminNotes || "-",
     orgName: config.organizationName || ORG_NAME,
     orgAddress: config.location || ORG_ADDRESS,
     orgPhone: config.contactPhone || ORG_PHONE,
@@ -1140,19 +1161,9 @@ function sendAdminBookingNotification_(booking, config) {
 }
 
 function sendDeclineEmail_(booking, reason, config) {
-  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
-  var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + booking.id;
-  var body =
-    "Halo " + booking.visitorName + ",\n\n" +
-    "Mohon maaf, jadwal kunjungan yang diajukan untuk tanggal " + formatDisplayDate_(booking.visitDate, config.dateFormat) + " belum dapat kami terima karena: " +
-    (reason || "Kapasitas penuh / jadwal internal anak-anak") + ".\n\n" +
-    "Silakan memilih jadwal alternatif atau hubungi kami via WhatsApp: " + (config.contactPhone || ORG_PHONE) + ".\n\n" +
-    "Terima kasih atas pengertiannya.";
-
-  GmailApp.sendEmail(booking.email, subject, body, {
-    htmlBody: bodyToHtml_(body),
-    name: config.organizationName || ORG_NAME
-  });
+  if (!booking) return;
+  if (reason && !booking.adminNotes) booking.adminNotes = reason;
+  sendTemplateEmail_("rejectionNotification", booking, config);
 }
 
 function textToHtml_(text) {

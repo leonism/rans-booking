@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CalendarDays } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarDayDetail } from './CalendarDayDetail';
@@ -32,23 +33,39 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings }) =>
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <CalendarGrid
-        config={config}
-        bookings={bookings}
-        calYear={calYear}
-        calMonth={calMonth}
-        selectedDate={selectedCalendarDate}
-        onSelectDate={setSelectedCalendarDate}
-        onPrevMonth={handlePrevMonth}
-        onNextMonth={handleNextMonth}
-      />
+    <div className="space-y-6">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+              <span>Kalender & Kepadatan</span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pantau kepadatan kunjungan harian, tanggal libur, dan rincian tamu terjadwal.
+            </p>
+          </div>
+        </div>
 
-      <CalendarDayDetail
-        selectedDate={selectedCalendarDate}
-        config={config}
-        bookings={bookings}
-      />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+          <CalendarGrid
+            config={config}
+            bookings={bookings}
+            calYear={calYear}
+            calMonth={calMonth}
+            selectedDate={selectedCalendarDate}
+            onSelectDate={setSelectedCalendarDate}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+          />
+
+          <CalendarDayDetail
+            selectedDate={selectedCalendarDate}
+            config={config}
+            bookings={bookings}
+          />
+        </div>
+      </div>
     </div>
   );
 };

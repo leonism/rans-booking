@@ -8,6 +8,11 @@ export function isBunaRoute(): boolean {
   return path === '/buna' || path.startsWith('/buna/');
 }
 
+export function normalizeBookingCodePrefix(value: unknown): string {
+  const raw = String(value ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw || DEFAULT_CONFIG.bookingCodePrefix;
+}
+
 export const normalizeConfig = (raw: any): SystemConfig => {
   const safe = raw && typeof raw === 'object' ? raw : {};
   const rawTpl = safe.emailTemplates && typeof safe.emailTemplates === 'object' ? safe.emailTemplates : {};
@@ -15,6 +20,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
   return {
     ...DEFAULT_CONFIG,
     ...safe,
+    bookingCodePrefix: normalizeBookingCodePrefix(safe.bookingCodePrefix),
     operatingHoursStart: safe.operatingHoursStart || DEFAULT_CONFIG.operatingHoursStart,
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
     dateFormat: normalizeDateFormat(safe.dateFormat),
@@ -30,6 +36,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
+      rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl.rejectionNotification || {}) },
       thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }
     }
   };
@@ -90,8 +97,9 @@ export function buildLocalBooking(data: NewBookingInput, config: SystemConfig): 
   const now = new Date();
   const monthPrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
   const randomSuffix = Math.floor(100 + Math.random() * 900);
+  const codePrefix = normalizeBookingCodePrefix(config.bookingCodePrefix);
   return {
-    id: `RANS-${monthPrefix}-${randomSuffix}-${String(Date.now()).slice(-3)}`,
+    id: `${codePrefix}-${monthPrefix}-${randomSuffix}-${String(Date.now()).slice(-3)}`,
     createdAt: now.toISOString(),
     visitorName: data.visitorName.trim(),
     email: data.email.trim().toLowerCase(),

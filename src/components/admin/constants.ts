@@ -45,8 +45,13 @@ export const EMAIL_TEMPLATE_OPTIONS: Array<{ id: EmailTemplateKey; title: string
     desc: 'Konfirmasi resmi saat admin menyetujui jadwal'
   },
   {
+    id: 'rejectionNotification',
+    title: '3. Jadwal Ditolak (Rejected)',
+    desc: 'Pemberitahuan saat jadwal kunjungan belum dapat disetujui'
+  },
+  {
     id: 'thankYouNote',
-    title: '3. Terima Kasih (Post-Visit)',
+    title: '4. Terima Kasih (Post-Visit)',
     desc: 'Apresiasi & doa setelah kunjungan selesai'
   }
 ];
@@ -59,6 +64,7 @@ export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{visitorCount}}', desc: 'Jml' },
   { tag: '{{purpose}}', desc: 'Tujuan' },
   { tag: '{{donationNotes}}', desc: 'Donasi' },
+  { tag: '{{adminNotes}}', desc: 'Catatan' },
   { tag: '{{orgPhone}}', desc: 'WA' },
   { tag: '{{orgAddress}}', desc: 'Alamat' }
 ];

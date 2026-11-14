@@ -26,6 +26,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRefresh,
   onUpdateConfig,
   onUpdateBookingStatus,
+  onCreateBooking,
   syncError,
   onClearSyncError
 }) => {
@@ -132,6 +133,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           onUpdateBookingStatus={onUpdateBookingStatus}
+          onCreateBooking={onCreateBooking}
           onOpenCalendar={() => setActiveTab('calendar')}
         />
       )}

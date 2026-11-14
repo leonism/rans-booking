@@ -45,8 +45,8 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   };
 
   return (
-    <div className="pt-4 border-t border-slate-200">
-      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
+    <div className="space-y-3">
+      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
         Daftar Tanggal Ditutup / Libur Agenda Internal
       </h3>
       <div className="flex flex-col sm:flex-row gap-2 mb-3">

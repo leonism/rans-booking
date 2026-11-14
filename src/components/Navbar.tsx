@@ -83,15 +83,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </a>
             ) : (
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C2185B]" />
-                  <span>Portal Pengurus (/buna)</span>
-                  {pendingCount > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 bg-[#D81B60] text-white rounded-full text-xs font-bold">
-                      {pendingCount}
-                    </span>
-                  )}
-                </div>
                 <button
                   onClick={() => setActiveView('public')}
                   className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-xs"

@@ -1,8 +1,10 @@
-import { Booking, SystemConfig, TimeSlotOption, DailyCapacity } from '../types/booking';
-import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString, DEFAULT_DATE_FORMAT } from '../utils/date';
+import { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../types/booking';
+import { EMAIL_SIGNATURE, EMAIL_SIGNATURE_APPROVAL, EMAIL_SIGNATURE_REJECTION, EMAIL_SIGNATURE_THANK_YOU } from '../utils/emailSignature';
+import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga Semarang',
+  bookingCodePrefix: 'RANS',
   location: 'Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah 50115',
   contactPhone: '0812-2605-7151',
   contactEmail: 'rans@rumahanaksurga.com',
@@ -46,8 +48,7 @@ Tim pengurus sedang memverifikasi jadwal dan ketersediaan ruangan agar tidak ber
 Alamat Panti: {{orgAddress}}
 Kontak WhatsApp Pengurus: {{orgPhone}}
 
-Salam hangat & penuh cinta,
-Pengasuh & Pengurus Rumah Anak Surga Semarang`
+${EMAIL_SIGNATURE}`
     },
     approvalNotification: {
       subject: '[Rumah Anak Surga] Kunjungan Anda Telah DISETUJUI & TERJADWAL - {{bookingId}}',
@@ -70,8 +71,29 @@ Panduan & Etika Kunjungan:
 
 Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!
 
-Salam hormat,
-Pengurus Yayasan Rumah Anak Surga Semarang`
+${EMAIL_SIGNATURE_APPROVAL}`
+    },
+    rejectionNotification: {
+      subject: '[Rumah Anak Surga] Informasi Permohonan Kunjungan - {{bookingId}}',
+      description: 'Dikirim saat pengurus belum dapat menyetujui jadwal permohonan kunjungan.',
+      body: `Halo {{visitorName}},
+
+Terima kasih atas niat baik dan kepedulian Anda untuk berkunjung ke Rumah Anak Surga Semarang.
+
+Mohon maaf, saat ini kami belum dapat menyetujui permohonan kunjungan Anda dengan rincian berikut:
+• Kode Booking: {{bookingId}}
+• Tanggal Kunjungan: {{visitDate}}
+• Waktu: {{timeSlot}} WIB
+• Jumlah Pengunjung: {{visitorCount}} orang
+
+Alasan/Catatan Pengurus: {{adminNotes}}
+
+Silakan mengajukan jadwal alternatif melalui formulir reservasi, atau hubungi kami untuk informasi lebih lanjut.
+
+Kontak WhatsApp Pengurus: {{orgPhone}}
+Alamat Panti: {{orgAddress}}
+
+${EMAIL_SIGNATURE_REJECTION}`
     },
     thankYouNote: {
       subject: '[Rumah Anak Surga] Terima Kasih Atas Kunjungan & Kehangatan Kasih Anda - {{bookingId}}',
@@ -86,8 +108,7 @@ Kebaikan dan kepedulian Anda adalah pelita harapan bagi mereka. Semoga Allah SWT
 
 Pintu silaturahmi Rumah Anak Surga selalu terbuka untuk Anda.
 
-Dengan penuh rasa syukur,
-Keluarga Besar & Adik-Adik Rumah Anak Surga Semarang`
+${EMAIL_SIGNATURE_THANK_YOU}`
     }
   }
 };
