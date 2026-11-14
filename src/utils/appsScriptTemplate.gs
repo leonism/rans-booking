@@ -428,7 +428,7 @@ function handleCreateBooking_(payload) {
         message: "Reservasi ini sudah tersimpan sebelumnya."
       });
     }
-    booking.id = generateBookingId_();
+    booking.id = generateBookingId_(config);
   }
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
@@ -504,7 +504,10 @@ function handleUpdateStatus_(payload) {
           updated.thankYouSent = true;
         }
       } else if (newStatus === "declined") {
-        if (config.emailNotificationVisitor) sendDeclineEmail_(updated, adminNotes, config);
+        if (config.emailNotificationVisitor) {
+          if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
+          sendTemplateEmail_("rejectionNotification", updated, config);
+        }
       }
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -630,6 +633,11 @@ function normalizeDateFormat_(value) {
   return SUPPORTED_DATE_FORMATS.indexOf(format) === -1 ? "D MMMM YYYY" : format;
 }
 
+function normalizeBookingCodePrefix_(value) {
+  var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return prefix || "RANS";
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -643,7 +651,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};
@@ -667,6 +675,7 @@ function mergeConfig_(base, override) {
     : (Array.isArray(base.operatingDays) ? base.operatingDays : []);
   result.operatingDays = normalizeOperatingDays_(rawOperatingDays);
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
+  result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -815,9 +824,12 @@ function buildValidatedBooking_(input) {
   }
 
   var requestedId = String(b.id || "").trim();
-  var bookingId = /^RANS-[A-Za-z0-9-]{4,48}$/.test(requestedId)
+  var prefix = normalizeBookingCodePrefix_(config.bookingCodePrefix);
+  var prefixPattern = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-[A-Za-z0-9-]{4,48}$");
+  var legacyPattern = /^RANS-[A-Za-z0-9-]{4,48}$/;
+  var bookingId = (prefixPattern.test(requestedId) || legacyPattern.test(requestedId))
     ? requestedId
-    : generateBookingId_();
+    : generateBookingId_(config);
 
   return {
     ok: true,
@@ -843,8 +855,10 @@ function buildValidatedBooking_(input) {
   };
 }
 
-function generateBookingId_() {
-  var prefix = "RANS-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
+function generateBookingId_(config) {
+  var cfg = config || getSystemConfig_();
+  var codePrefix = normalizeBookingCodePrefix_(cfg.bookingCodePrefix);
+  var prefix = codePrefix + "-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
   var existing = getAllBookings_();
   var used = {};
   for (var i = 0; i < existing.length; i++) used[existing[i].id] = true;
@@ -1040,6 +1054,7 @@ function buildTemplateVars_(b, config) {
     visitorCount: String(b.visitorCount || ""),
     purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
     donationNotes: b.donationNotes || "-",
+    adminNotes: b.adminNotes || "-",
     orgName: config.organizationName || ORG_NAME,
     orgAddress: config.location || ORG_ADDRESS,
     orgPhone: config.contactPhone || ORG_PHONE,
@@ -1093,19 +1108,9 @@ function sendAdminBookingNotification_(booking, config) {
 }
 
 function sendDeclineEmail_(booking, reason, config) {
-  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
-  var subject = "[Rumah Anak Surga] Informasi Reservasi Kunjungan - " + booking.id;
-  var body =
-    "Halo " + booking.visitorName + ",\n\n" +
-    "Mohon maaf, jadwal kunjungan yang diajukan untuk tanggal " + formatDisplayDate_(booking.visitDate, config.dateFormat) + " belum dapat kami terima karena: " +
-    (reason || "Kapasitas penuh / jadwal internal anak-anak") + ".\n\n" +
-    "Silakan memilih jadwal alternatif atau hubungi kami via WhatsApp: " + (config.contactPhone || ORG_PHONE) + ".\n\n" +
-    "Terima kasih atas pengertiannya.";
-
-  GmailApp.sendEmail(booking.email, subject, body, {
-    htmlBody: bodyToHtml_(body),
-    name: config.organizationName || ORG_NAME
-  });
+  if (!booking) return;
+  if (reason && !booking.adminNotes) booking.adminNotes = reason;
+  sendTemplateEmail_("rejectionNotification", booking, config);
 }
 
 function textToHtml_(text) {

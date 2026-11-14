@@ -11,8 +11,8 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
   setLocalConfig
 }) => {
   return (
-    <div className="pt-4 border-t border-slate-200">
-      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+    <div className="space-y-4">
+      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
         Identitas Panti, Kontak & Notifikasi Otomatis
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

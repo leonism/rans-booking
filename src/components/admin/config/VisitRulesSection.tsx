@@ -150,6 +150,27 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           . Hanya mengubah tampilan; data tanggal tetap disimpan sebagai YYYY-MM-DD.
         </p>
       </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-1">
+          Prefiks Kode Booking
+        </label>
+        <input
+          type="text"
+          value={localConfig.bookingCodePrefix}
+          onChange={e =>
+            setLocalConfig({
+              ...localConfig,
+              bookingCodePrefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+            })
+          }
+          placeholder="RANS"
+          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl font-mono"
+        />
+        <p className="text-xs text-slate-500 mt-1">
+          Digunakan sebagai awalan ID/kode booking (contoh: <span className="font-mono font-semibold">{(localConfig.bookingCodePrefix || 'RANS')}-202611-123</span>). Hanya huruf/angka; jika kosong akan kembali ke RANS.
+        </p>
+      </div>
     </div>
   );
 };

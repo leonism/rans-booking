@@ -46,6 +46,7 @@ export default function App() {
             dataMode={app.dataMode}
             onUpdateConfig={app.handleUpdateConfig}
             onUpdateBookingStatus={app.handleUpdateBookingStatus}
+            onCreateBooking={app.handleSubmitBooking}
             isAuthenticated={app.isAuthenticated}
             onLogin={app.handleAdminLogin}
             onLogout={app.handleAdminLogout}

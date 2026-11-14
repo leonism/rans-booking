@@ -3,6 +3,8 @@ import type {
   Booking,
   BookingStatus,
   DataMode,
+  NewBookingInput,
+  SubmitBookingResult,
   SystemConfig
 } from '../../types/booking';
 
@@ -10,7 +12,7 @@ export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'config' | 'sheets
 
 export type StatusFilter = string;
 
-export type EmailTemplateKey = 'pendingRegistration' | 'approvalNotification' | 'thankYouNote';
+export type EmailTemplateKey = 'pendingRegistration' | 'approvalNotification' | 'rejectionNotification' | 'thankYouNote';
 
 export type EmailEditorMode = 'code' | 'preview';
 
@@ -25,6 +27,7 @@ export interface AdminDashboardProps {
   onRefresh: () => Promise<void> | void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   syncError: string;
   onClearSyncError: () => void;
 }

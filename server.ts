@@ -44,6 +44,11 @@ let bookings: Booking[] = [];
 const sessions = new Map<string, number>();
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
+function normalizeBookingCodePrefix(value: unknown): string {
+  const raw = String(value ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw || DEFAULT_CONFIG.bookingCodePrefix || 'RANS';
+}
+
 interface AuditLog {
   id: string;
   timestamp: string;
@@ -175,16 +180,17 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
 
   const now = new Date();
   const monthPrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const codePrefix = normalizeBookingCodePrefix(systemConfig.bookingCodePrefix);
   let bookingId = '';
   for (let attempt = 0; attempt < 25; attempt++) {
-    const candidate = `RANS-${monthPrefix}-${Math.floor(100 + Math.random() * 900)}`;
+    const candidate = `${codePrefix}-${monthPrefix}-${Math.floor(100 + Math.random() * 900)}`;
     if (!bookings.some(b => b.id === candidate)) {
       bookingId = candidate;
       break;
     }
   }
   if (!bookingId) {
-    bookingId = `RANS-${monthPrefix}-${String(Date.now()).slice(-6)}`;
+    bookingId = `${codePrefix}-${monthPrefix}-${String(Date.now()).slice(-6)}`;
   }
 
   return {
@@ -344,6 +350,7 @@ app.put('/api/config', requireAuth, (req, res) => {
   systemConfig = {
     ...systemConfig,
     ...req.body,
+    bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
     updatedAt: new Date().toISOString()
   };
   addLog('CONFIG_UPDATE', 'Admin', 'Configuration updated via local API', '');

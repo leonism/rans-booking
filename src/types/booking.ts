@@ -61,6 +61,7 @@ export interface EmailTemplateItem {
 export interface EmailTemplates {
   pendingRegistration: EmailTemplateItem;
   approvalNotification: EmailTemplateItem;
+  rejectionNotification: EmailTemplateItem;
   thankYouNote: EmailTemplateItem;
 }
 
@@ -68,6 +69,8 @@ export interface SystemConfig {
   /** ISO timestamp of the last successful save; used to resolve local/remote conflicts. */
   updatedAt?: string;
   organizationName: string;
+  /** Prefix for generated booking IDs/codes, e.g. RANS -> RANS-202611-123. */
+  bookingCodePrefix: string;
   location: string;
   contactPhone: string;
   contactEmail: string;

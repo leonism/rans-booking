@@ -83,7 +83,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   };
 
   return (
-    <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5">
+    <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-slate-50/30 p-4 sm:p-5">
       {/* Calendar Month Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base font-bold text-slate-900">

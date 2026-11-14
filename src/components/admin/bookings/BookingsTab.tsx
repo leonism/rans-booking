@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
+import type { Booking, BookingStatus, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { BookingToolbar } from './BookingToolbar';
 import { BookingTable } from './BookingTable';
@@ -7,6 +7,7 @@ import { BookingMobileCards } from './BookingMobileCards';
 import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
 import { BookingDetailModal } from './modals/BookingDetailModal';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
+import { CreateBookingModal } from './modals/CreateBookingModal';
 
 interface BookingsTabProps {
   config: SystemConfig;
@@ -16,6 +17,7 @@ interface BookingsTabProps {
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onOpenCalendar: () => void;
 }
 
@@ -27,10 +29,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   statusFilter,
   onStatusFilterChange,
   onUpdateBookingStatus,
+  onCreateBooking,
   onOpenCalendar
 }) => {
   const [selectedBookingDetail, setSelectedBookingDetail] = useState<Booking | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+  const [createToast, setCreateToast] = useState<string>('');
 
   const todayStr = todayString();
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
@@ -70,45 +75,63 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     }
   };
 
+  const handleCreateBooking = async (data: NewBookingInput) => {
+    const result = await onCreateBooking(data);
+    if (result.ok) {
+      setCreateToast('Reservasi berhasil ditambahkan.');
+      setTimeout(() => setCreateToast(''), 3000);
+    }
+    return result;
+  };
+
   return (
     <>
-      <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        {/* Left Column: xl:col-span-2 - Main Bookings Card */}
-        <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col">
+      <div className="space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
+          {createToast && (
+            <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold animate-fade">
+              {createToast}
+            </div>
+          )}
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
             statusFilter={statusFilter}
             onStatusFilterChange={onStatusFilterChange}
+            onAddBooking={() => setIsCreateOpen(true)}
           />
 
-          {/* Bookings View: Desktop Table & Mobile Cards */}
-          <BookingTable
-            bookings={filteredBookings}
-            config={config}
-            onApprove={handleApprove}
-            onComplete={handleComplete}
-            onDecline={setDeclineTarget}
-            onDetail={setSelectedBookingDetail}
-          />
-          <BookingMobileCards
-            bookings={filteredBookings}
-            config={config}
-            onApprove={handleApprove}
-            onComplete={handleComplete}
-            onDecline={setDeclineTarget}
-            onDetail={setSelectedBookingDetail}
-          />
+          <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3 pt-2">
+            {/* Left Column: Main bookings list */}
+            <div className="xl:col-span-2 rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+              <BookingTable
+                bookings={filteredBookings}
+                config={config}
+                onApprove={handleApprove}
+                onComplete={handleComplete}
+                onDecline={setDeclineTarget}
+                onDetail={setSelectedBookingDetail}
+              />
+              <BookingMobileCards
+                bookings={filteredBookings}
+                config={config}
+                onApprove={handleApprove}
+                onComplete={handleComplete}
+                onDecline={setDeclineTarget}
+                onDetail={setSelectedBookingDetail}
+              />
+            </div>
+
+            {/* Right Column: Upcoming visits */}
+            <UpcomingVisitsPanel
+              bookings={upcomingApprovedBookings}
+              config={config}
+              todayVisitors={todayVisitors}
+              onOpenCalendar={onOpenCalendar}
+              onDetail={setSelectedBookingDetail}
+            />
+          </div>
         </div>
-
-        {/* Right Column: xl:col-span-1 - Recent Activity / Upcoming Visits Card */}
-        <UpcomingVisitsPanel
-          bookings={upcomingApprovedBookings}
-          config={config}
-          todayVisitors={todayVisitors}
-          onOpenCalendar={onOpenCalendar}
-          onDetail={setSelectedBookingDetail}
-        />
       </div>
 
       {selectedBookingDetail && (
@@ -124,6 +147,15 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           booking={declineTarget}
           onCancel={() => setDeclineTarget(null)}
           onConfirm={handleConfirmDecline}
+        />
+      )}
+
+      {isCreateOpen && (
+        <CreateBookingModal
+          config={config}
+          bookings={bookings}
+          onClose={() => setIsCreateOpen(false)}
+          onCreate={handleCreateBooking}
         />
       )}
     </>

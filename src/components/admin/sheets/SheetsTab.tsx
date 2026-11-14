@@ -1,4 +1,5 @@
 import React from 'react';
+import { Database } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { WebhookSettings } from './WebhookSettings';
 import { SpreadsheetIdSection } from './SpreadsheetIdSection';
@@ -20,10 +21,11 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
     <div className="space-y-6">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Integrasi Database Google Sheets & Apps Script
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Database className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+            <span>Integrasi Database Google Sheets & Apps Script</span>
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Gunakan Google Spreadsheet gratis sebagai basis data permanen dan Google Workspace (Gmail + Calendar) untuk notifikasi otomatis.
           </p>
         </div>
