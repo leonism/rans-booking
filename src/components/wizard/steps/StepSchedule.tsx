@@ -38,7 +38,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
   const { t } = useI18n();
 
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step3Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
@@ -46,7 +46,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
 
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-2">
-          {t('wizard.selectDate')} <span className="text-[#D81B60]">*</span>
+          {t('wizard.selectDate')} <span className="text-brand-primary">*</span>
         </label>
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
           {nextDays.map((d) => {
@@ -61,9 +61,9 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                 type="button"
                 disabled={isClosed || isFull}
                 onClick={() => onSelectDate(d.dateStr)}
-                className={`flex flex-col items-center justify-center min-w-[70px] py-2.5 px-2 rounded-xl border transition-all shrink-0 ${
+                className={`flex flex-col items-center justify-center min-w-[var(--size-date-chip-min)] py-2.5 px-2 rounded-xl border transition-all shrink-0 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 ${
                   isSelected
-                    ? 'border-[#D81B60] bg-[#D81B60] text-white shadow-sm'
+                    ? 'border-brand-primary bg-brand-primary text-white shadow-sm'
                     : isClosed
                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
                     : isFull
@@ -71,7 +71,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                     : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
                 }`}
               >
-                <span className="text-[11px] uppercase font-semibold block leading-tight">{d.dayName}</span>
+                <span className="text-2xs uppercase font-semibold block leading-tight">{d.dayName}</span>
                 <span className="text-base font-bold my-0.5 block leading-tight font-mono">{d.dayNum}</span>
                 <span className="text-xs block leading-tight">
                   {isClosed ? t('wizard.closed') : isFull ? t('wizard.full') : d.monthName}
@@ -85,7 +85,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       {dateCapacity && (
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
+            <CalendarIcon className="w-4 h-4 text-brand-primary" />
             <span className="font-semibold text-slate-900">
               {t('wizard.selectedDate')} {formatDisplayDate(selectedDate, config.dateFormat)}
             </span>
@@ -99,7 +99,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
 
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-2">
-          {t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-[#D81B60]">*</span>
+          {t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-brand-primary">*</span>
         </label>
 
         {availableSlots.length === 0 ? (
@@ -116,9 +116,9 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                   type="button"
                   disabled={!slot.isAvailable}
                   onClick={() => onSelectSlot(slot)}
-                  className={`p-3 text-left rounded-xl border transition-all ${
+                  className={`p-3 text-left rounded-xl border transition-all active:scale-[var(--scale-press-xs)] motion-reduce:active:scale-100 ${
                     isSelected
-                      ? 'border-[#D81B60] bg-rose-50/50 ring-1 ring-[#D81B60]'
+                      ? 'border-brand-primary bg-rose-50/50 ring-1 ring-brand-primary'
                       : !slot.isAvailable
                       ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
                       : 'bg-white border-slate-200 hover:border-slate-300 text-slate-800'
@@ -151,7 +151,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             type="checkbox"
             checked={consentChecked}
             onChange={(e) => onConsentChange(e.target.checked)}
-            className="mt-0.5 w-4 h-4 rounded text-[#D81B60] focus:ring-[#D81B60] border-slate-300"
+            className="mt-0.5 w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300"
           />
           <div className="text-xs text-slate-700 leading-relaxed">
             <span className="font-semibold block text-slate-900 mb-0.5">{t('wizard.consentTitle')}</span>

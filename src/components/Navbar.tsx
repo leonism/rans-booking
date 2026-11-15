@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   // Rose chips that match the floating action button: one shell for both admin actions.
   const adminActionClasses =
-    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#D81B60] px-2.5 sm:px-3 text-[11px] sm:text-xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-[#C2185B] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]';
+    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-primary px-2.5 sm:px-3 text-2xs sm:text-xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
@@ -47,19 +47,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
           <button
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-1.5 sm:gap-2 text-left group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] shrink-0 min-w-0"
+            className="flex items-center gap-1.5 sm:gap-2 text-left group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary shrink-0 min-w-0"
             title={t('navbar.homeTitle')}
           >
             <img
-              src="/assets/img/rumahanaksurga_09862866.jpg"
+              src="/assets/img/rumahanaksurga_09862866.png"
               alt={t('navbar.brandName')}
-              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 object-contain rounded-lg sm:rounded-xl bg-white group-hover:scale-105 transition-transform p-0.5"
+              className="w-12 h-11 sm:w-12 sm:h-12 md:w-12 md:h-12 object-contain rounded-lg sm:rounded-xl bg-transparent group-hover:scale-105 transition-transform p-0.5"
             />
             <div className="min-w-0">
-              <span className="font-[family-name:var(--font-jakarta)] font-bold text-sm sm:text-base text-slate-900 tracking-tight block leading-none truncate">
+              <span className="font-jakarta font-bold text-sm sm:text-base text-slate-900 tracking-tight block leading-none truncate">
                 {t('navbar.brandName')}
               </span>
-              <span className="text-[11px] sm:text-xs text-[#C2185B] font-semibold block leading-tight mt-0.5 truncate">
+              <span className="text-2xs sm:text-xs text-brand-dark font-semibold block leading-tight mt-0.5 truncate">
                 {t('navbar.brandTagline')}
               </span>
             </div>
@@ -70,21 +70,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
               <button
                 onClick={() => setActiveView('public')}
-                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-[#C2185B] font-semibold"
+                className="hover:text-brand-dark transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-brand-dark font-semibold"
               >
                 <Calendar className="w-4 h-4" />
                 <span>{t('navbar.visitSchedule')}</span>
               </button>
               <button
                 onClick={onOpenGuidelines}
-                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                className="hover:text-brand-dark transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
               >
                 <HelpCircle className="w-4 h-4" />
                 <span>{t('navbar.rulesDonation')}</span>
               </button>
               <button
                 onClick={onOpenLocation}
-                className="hover:text-[#C2185B] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                className="hover:text-brand-dark transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
               >
                 <MapPin className="w-4 h-4" />
                 <span>{t('navbar.location')}</span>
@@ -140,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Tabs.Tab
                       id="id"
                       className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
-                        language === 'id' ? 'text-[#C2185B]' : 'text-slate-500 hover:text-slate-700'
+                        language === 'id' ? 'text-brand-dark' : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
                       ID
@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Tabs.Tab
                       id="en"
                       className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
-                        language === 'en' ? 'text-[#C2185B]' : 'text-slate-500 hover:text-slate-700'
+                        language === 'en' ? 'text-brand-dark' : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
                       EN

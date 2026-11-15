@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { todayString } from '../../utils/date';
 import type { NewBookingInput } from '../../types/booking';
 import type { AdminDashboardProps, AdminTabId } from './types';
-import { useConfigDraft } from './hooks/useConfigDraft';
+import { normalizeConfigDraft, useConfigDraft } from './hooks/useConfigDraft';
 import { AdminLoginScreen } from './auth/AdminLoginScreen';
 import { AdminHeader } from './layout/AdminHeader';
 import { SyncErrorBanner } from './layout/SyncErrorBanner';
@@ -18,10 +18,26 @@ import { SheetsTab } from './sheets/SheetsTab';
 
 export type { AdminDashboardProps } from './types';
 
+const BOOKING_PREFS_KEY = 'rans_admin_booking_prefs_v1';
+
+type BookingPrefs = { searchQuery?: string; statusFilter?: string; sortBy?: string };
+
+function loadBookingPrefs(): BookingPrefs {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(BOOKING_PREFS_KEY);
+    return raw ? (JSON.parse(raw) as BookingPrefs) : {};
+  } catch {
+    return {};
+  }
+}
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   config,
   bookings,
   dataMode,
+  lastSyncedAt = null,
+  adminDataReady = false,
   isAuthenticated,
   onLogin,
   onSetWebhookUrl,
@@ -31,12 +47,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   syncError,
   onClearSyncError
 }) => {
+  const initialPrefs = loadBookingPrefs();
+
   // Active admin tab (bookings, calendar, emails, config, sheets)
   const [activeTab, setActiveTab] = useState<AdminTabId>('bookings');
 
-  // Booking filters & search
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // Booking filters & search (persisted for productivity across refreshes)
+  const [searchQuery, setSearchQuery] = useState<string>(initialPrefs.searchQuery ?? '');
+  const [statusFilter, setStatusFilter] = useState<string>(initialPrefs.statusFilter ?? 'all');
+  const [bookingSortBy, setBookingSortBy] = useState<'created_desc' | 'visit_asc' | 'visit_desc'>(
+    (initialPrefs.sortBy as 'created_desc' | 'visit_asc' | 'visit_desc') || 'created_desc'
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        BOOKING_PREFS_KEY,
+        JSON.stringify({ searchQuery, statusFilter, sortBy: bookingSortBy })
+      );
+    } catch {
+      // ignore
+    }
+  }, [searchQuery, statusFilter, bookingSortBy]);
 
   // Manual booking (FAB, available on every tab)
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -44,6 +76,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Shared, editable config draft across Config, Emails, and Sheets tabs.
   const { localConfig, setLocalConfig } = useConfigDraft(config);
+
+  const hasUnsavedConfigChanges = useMemo(
+    () =>
+      JSON.stringify(normalizeConfigDraft(localConfig)) !== JSON.stringify(normalizeConfigDraft(config)),
+    [localConfig, config]
+  );
 
   const handleCreateBooking = async (data: NewBookingInput) => {
     const result = await onCreateBooking(data);
@@ -77,21 +115,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto py-6 px-4 pb-24 sm:px-6 lg:px-8">
-      <AdminHeader contactEmail={config.contactEmail} />
+      <AdminHeader
+        contactEmail={config.contactEmail}
+        dataMode={dataMode}
+        lastSyncedAt={lastSyncedAt}
+      />
 
       {syncError && (
         <SyncErrorBanner message={syncError} onClose={onClearSyncError} />
       )}
 
-      {createToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 animate-fade"
-        >
-          {createToast}
+      {/* Collapsible toast row: height animates so content below never jumps. */}
+      <div
+        className="grid transition-[grid-template-rows,margin-top] duration-200 ease-out motion-reduce:transition-none"
+        style={{
+          gridTemplateRows: createToast ? '1fr' : '0fr',
+          marginTop: createToast ? '1rem' : '0'
+        }}
+        aria-hidden={!createToast}
+      >
+        <div className="overflow-hidden">
+          <div
+            role={createToast ? 'status' : undefined}
+            aria-live="polite"
+            className={`rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+              createToast ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
+            }`}
+          >
+            {createToast || '\u00A0'}
+          </div>
         </div>
-      )}
+      </div>
 
       <KpiCards
         config={config}
@@ -132,10 +186,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <BookingsTab
           config={config}
           bookings={bookings}
+          isLoading={!adminDataReady}
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
+          sortBy={bookingSortBy}
+          onSortByChange={setBookingSortBy}
           onUpdateBookingStatus={onUpdateBookingStatus}
           onOpenCalendar={() => setActiveTab('calendar')}
         />
@@ -150,6 +207,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           localConfig={localConfig}
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
+          hasUnsavedChanges={hasUnsavedConfigChanges}
         />
       )}
 
@@ -158,6 +216,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           localConfig={localConfig}
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
+          hasUnsavedChanges={hasUnsavedConfigChanges}
         />
       )}
 
@@ -166,6 +225,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           localConfig={localConfig}
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
+          hasUnsavedChanges={hasUnsavedConfigChanges}
         />
       )}
 
@@ -175,7 +235,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         onClick={() => setIsCreateOpen(true)}
         aria-label="Tambah reservasi manual"
         title="Tambah reservasi manual"
-        className="fixed bottom-[calc(1.25rem_+_env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#D81B60] text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-[#C2185B] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] sm:right-6"
+        className="fixed bottom-safe-fab right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:right-6"
       >
         <Plus className="h-6 w-6" aria-hidden="true" />
       </button>

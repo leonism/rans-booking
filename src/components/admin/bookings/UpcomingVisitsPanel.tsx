@@ -33,7 +33,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
           <button
             type="button"
             onClick={onOpenCalendar}
-            className="text-xs font-semibold text-[#C2185B] hover:text-[#A01349] flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-brand-dark hover:text-brand-darker flex items-center gap-1 transition-colors"
           >
             <span>Kalender</span>
             <ArrowRight className="w-3 h-3" />
@@ -53,7 +53,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                   key={b.id}
                   className="p-3 rounded-xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/80 transition-all flex items-start gap-3 group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-rose-100 text-[#C2185B] font-bold text-xs flex items-center justify-center shrink-0 border border-rose-200 shadow-2xs">
+                  <div className="w-9 h-9 rounded-xl bg-rose-100 text-brand-dark font-bold text-xs flex items-center justify-center shrink-0 border border-rose-200 shadow-2xs">
                     {(b.visitorName || 'P').charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -61,7 +61,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                       <span className="text-xs font-bold text-slate-900 truncate">
                         {b.visitorName || 'Pengunjung'}
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#C2185B] bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
+                      <span className="text-xs font-mono font-bold text-brand-dark bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
                         +{b.visitorCount || 1} org
                       </span>
                     </div>
@@ -81,6 +81,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                           href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
                           target="_blank"
                           rel="noreferrer"
+                          title="Hubungi via WhatsApp"
                           className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
                         >
                           <Phone className="w-2.5 h-2.5" />
@@ -107,8 +108,8 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
       {/* Quick helper tip card at bottom of right column */}
       <div className="p-5 pt-0">
         <div className="p-3.5 rounded-xl bg-gradient-to-br from-rose-50/60 to-pink-50/40 border border-rose-100 text-xs text-slate-600">
-          <div className="flex items-center gap-1.5 font-bold text-[#C2185B] mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
+          <div className="flex items-center gap-1.5 font-bold text-brand-dark mb-1">
+            <Sparkles className="w-3.5 h-3.5 text-brand-dark" />
             <span>Kapasitas Hari Ini</span>
           </div>
           <p className="text-slate-600 leading-relaxed text-xs">

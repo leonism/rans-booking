@@ -36,7 +36,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   ] as const;
 
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step2Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step2Desc')}</p>
@@ -44,7 +44,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-2">
-          {t('wizard.purposeLabel')} <span className="text-[#D81B60]">*</span>
+          {t('wizard.purposeLabel')} <span className="text-brand-primary">*</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {purposeOptions.map((item) => {
@@ -57,7 +57,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
                 onClick={() => onPurposeChange(item.id as BookingPurpose)}
                 className={`p-3.5 text-left rounded-2xl border transition-all cursor-pointer relative ${
                   isSelected
-                    ? 'border-[#D81B60] bg-rose-50/60 ring-2 ring-[#D81B60]/20 shadow-xs scale-[1.01]'
+                    ? 'border-brand-primary bg-rose-50/60 ring-2 ring-brand-primary/20 shadow-xs scale-[var(--scale-lift)]'
                     : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/60 bg-white'
                 }`}
               >
@@ -65,7 +65,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        isSelected ? 'bg-[#D81B60] text-white' : 'bg-slate-100 text-slate-600'
+                        isSelected ? 'bg-brand-primary text-white' : 'bg-slate-100 text-slate-600'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -73,7 +73,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
                     <span className="font-bold text-xs text-slate-900 block leading-tight">{item.title}</span>
                   </div>
                   {isSelected && (
-                    <div className="w-4 h-4 rounded-full bg-[#D81B60] text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-4 h-4 rounded-full bg-brand-primary text-white flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-2.5 h-2.5" />
                     </div>
                   )}
@@ -87,7 +87,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-          {t('wizard.visitorCountLabel')} <span className="text-[#D81B60]">*</span>
+          {t('wizard.visitorCountLabel')} <span className="text-brand-primary">*</span>
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
@@ -125,7 +125,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
           <button
             type="button"
             onClick={onOpenGuidelines}
-            className="text-xs text-[#C2185B] hover:underline inline-flex items-center gap-1"
+            className="text-xs text-brand-dark hover:underline inline-flex items-center gap-1"
           >
             <Gift className="w-3 h-3" />
             {t('wizard.viewNeeds')}
@@ -136,7 +136,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
           onChange={(e) => onDonationNotesChange(e.target.value)}
           rows={3}
           placeholder={t('wizard.donationNotesPlaceholder')}
-          className="w-full p-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors"
+          className="w-full p-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors"
         />
       </div>
     </div>

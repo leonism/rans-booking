@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, XCircle } from 'lucide-react';
+import { Check, Loader2, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate } from '../../../utils/date';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -7,6 +7,7 @@ import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 interface BookingTableProps {
   bookings: Booking[];
   config: SystemConfig;
+  pendingBookingId?: string | null;
   onApprove: (id: string) => void;
   onComplete: (id: string) => void;
   onDecline: (booking: Booking) => void;
@@ -16,21 +17,22 @@ interface BookingTableProps {
 export const BookingTable: React.FC<BookingTableProps> = ({
   bookings,
   config,
+  pendingBookingId = null,
   onApprove,
   onComplete,
   onDecline,
   onDetail
 }) => {
   return (
-    <div className="hidden md:block flex-1 overflow-x-auto">
+    <div className="hidden flex-1 overflow-x-auto md:block">
       <table className="w-full text-left text-xs">
-        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>
-            <th className="py-3 px-3 font-semibold">Kode & Pengunjung</th>
-            <th className="py-3 px-3 font-semibold">Jadwal & Waktu</th>
-            <th className="py-3 px-3 font-semibold">Jumlah & Tujuan</th>
-            <th className="py-3 px-3 font-semibold w-[1%] whitespace-nowrap">Status</th>
-            <th className="py-3 px-3 font-semibold text-right w-[1%] whitespace-nowrap">Aksi Tindakan</th>
+            <th className="px-3 py-3 font-semibold">Kode & Pengunjung</th>
+            <th className="px-3 py-3 font-semibold">Jadwal & Waktu</th>
+            <th className="px-3 py-3 font-semibold">Jumlah & Tujuan</th>
+            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 font-semibold">Status</th>
+            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 text-right font-semibold">Aksi Tindakan</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 text-slate-700">
@@ -41,94 +43,109 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               </td>
             </tr>
           ) : (
-            bookings.map(b => (
-              <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
-                <td className="py-3.5 px-3">
-                  <span className="font-mono text-xs font-bold text-[#C2185B] block">
-                    {b.id}
-                  </span>
-                  <span className="font-semibold text-slate-900 block text-xs mt-0.5 truncate max-w-[190px]">
-                    {b.visitorName}
-                  </span>
-                  <span className="text-xs text-slate-500 block truncate max-w-[190px]">
-                    {b.whatsapp} · {b.email}
-                  </span>
-                  {b.organization && (
-                    <span className="text-xs text-slate-500 block truncate max-w-[190px]">
-                      Org: {b.organization}
+            bookings.map(b => {
+              const isPending = pendingBookingId === b.id;
+              return (
+                <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
+                  <td className="px-3 py-3.5">
+                    <span className="block font-mono text-xs font-bold text-brand-dark">{b.id}</span>
+                    <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold text-slate-900">
+                      {b.visitorName}
                     </span>
-                  )}
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <span className="font-semibold text-slate-900 block font-mono whitespace-nowrap">
-                    {formatDisplayDate(b.visitDate, config.dateFormat)}
-                  </span>
-                  <span className="text-slate-500 block font-mono text-xs whitespace-nowrap">
-                    {b.timeSlotStart} - {b.timeSlotEnd} WIB
-                  </span>
-                </td>
-
-                <td className="py-3.5 px-3">
-                  <span className="font-bold text-slate-800 font-mono block">
-                    {b.visitorCount} Orang
-                  </span>
-                  <span className="text-[11px] uppercase tracking-wider text-slate-500 block">
-                    {b.purpose}
-                  </span>
-                  {b.donationNotes && (
-                    <span className="text-xs text-slate-500 italic block truncate max-w-[150px]" title={b.donationNotes}>
-                      "{b.donationNotes}"
+                    <span className="block max-w-[var(--size-booking-name-max)] truncate text-xs text-slate-500">
+                      {b.whatsapp} · {b.email}
                     </span>
-                  )}
-                </td>
-
-                <td className="py-3.5 px-3 whitespace-nowrap">
-                  <BookingStatusBadge status={b.status} />
-                </td>
-
-                <td className="py-3.5 px-3 text-right whitespace-nowrap">
-                  <div className="flex items-center justify-end gap-1.5">
-                    {b.status === 'pending' && (
-                      <>
-                        <button
-                          onClick={() => onApprove(b.id)}
-                          title="Setujui Kunjungan"
-                          aria-label={`Setujui kunjungan ${b.visitorName}`}
-                          className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 active:scale-[0.97]"
-                        >
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          onClick={() => onDecline(b)}
-                          title="Tolak Kunjungan"
-                          aria-label={`Tolak kunjungan ${b.visitorName}`}
-                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 active:scale-[0.97]"
-                        >
-                          <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </>
+                    {b.organization && (
+                      <span className="block max-w-[var(--size-booking-name-max)] truncate text-xs text-slate-500">
+                        Org: {b.organization}
+                      </span>
                     )}
-                    {b.status === 'approved' && (
-                      <button
-                        onClick={() => onComplete(b.id)}
-                        title="Tandai Selesai Hadir"
-                        className="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium border border-blue-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[0.98]"
+                  </td>
+
+                  <td className="px-3 py-3.5">
+                    <span className="block whitespace-nowrap font-mono font-semibold text-slate-900">
+                      {formatDisplayDate(b.visitDate, config.dateFormat)}
+                    </span>
+                    <span className="block whitespace-nowrap font-mono text-xs text-slate-500">
+                      {b.timeSlotStart} - {b.timeSlotEnd} WIB
+                    </span>
+                  </td>
+
+                  <td className="px-3 py-3.5">
+                    <span className="block font-mono font-bold text-slate-800">{b.visitorCount} Orang</span>
+                    <span className="block text-2xs uppercase tracking-wider text-slate-500">
+                      {b.purpose}
+                    </span>
+                    {b.donationNotes && (
+                      <span
+                        className="block max-w-[var(--size-booking-org-max)] truncate text-xs italic text-slate-500"
+                        title={b.donationNotes}
                       >
-                        Selesai
-                      </button>
+                        "{b.donationNotes}"
+                      </span>
                     )}
-                    <button
-                      onClick={() => onDetail(b)}
-                      aria-label={`Lihat detail ${b.visitorName}`}
-                      className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 active:scale-[0.98]"
-                    >
-                      Detail
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))
+                  </td>
+
+                  <td className="whitespace-nowrap px-3 py-3.5">
+                    <BookingStatusBadge status={b.status} />
+                  </td>
+
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      {b.status === 'pending' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onApprove(b.id)}
+                            disabled={isPending}
+                            title="Setujui Kunjungan"
+                            aria-label={`Setujui kunjungan ${b.visitorName}`}
+                            className="rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                          >
+                            {isPending ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDecline(b)}
+                            disabled={isPending}
+                            title="Tolak Kunjungan"
+                            aria-label={`Tolak kunjungan ${b.visitorName}`}
+                            className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                          >
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                      {b.status === 'approved' && (
+                        <button
+                          type="button"
+                          onClick={() => onComplete(b.id)}
+                          disabled={isPending}
+                          title="Tandai Selesai Hadir"
+                          aria-label={`Tandai selesai hadir ${b.visitorName}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                        >
+                          {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+                          Selesai
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onDetail(b)}
+                        aria-label={`Lihat detail ${b.visitorName}`}
+                        className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 active:scale-[var(--scale-press)]"
+                      >
+                        Detail
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>

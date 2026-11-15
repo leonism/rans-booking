@@ -14,10 +14,10 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({ currentStep, onSte
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between relative">
-        <div className="absolute top-[18px] left-[18px] right-[18px] h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
+        <div className="absolute top-[var(--size-stepper-track-offset)] left-[var(--size-stepper-track-offset)] right-[var(--size-stepper-track-offset)] h-0.5 bg-slate-200 -translate-y-1/2 z-0" />
         <div
-          className="absolute top-[18px] left-[18px] h-0.5 bg-[#D81B60] -translate-y-1/2 z-0 transition-all duration-300"
-          style={{ width: `calc((100% - 36px) * ${(currentStep - 1) / 3})` }}
+          className="absolute top-[var(--size-stepper-track-offset)] left-[var(--size-stepper-track-offset)] h-0.5 bg-brand-primary -translate-y-1/2 z-0 transition-all duration-300"
+          style={{ width: `calc((100% - var(--size-stepper-track-span)) * ${(currentStep - 1) / 3})` }}
         />
 
         {[1, 2, 3, 4].map((step) => {
@@ -34,9 +34,9 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({ currentStep, onSte
                 }}
                 className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-2xs ${
                   isCompleted
-                    ? 'bg-[#C2185B] text-white hover:scale-110 active:scale-95 cursor-pointer ring-2 ring-white'
+                    ? 'bg-brand-dark text-white hover:scale-110 active:scale-95 cursor-pointer ring-2 ring-white'
                     : isCurrent
-                    ? 'bg-[#D81B60] text-white ring-4 ring-rose-200 scale-105'
+                    ? 'bg-brand-primary text-white ring-4 ring-rose-200 scale-105'
                     : 'bg-white border border-slate-300 text-slate-400 cursor-not-allowed'
                 }`}
                 title={isCompleted ? t('wizard.backToStep', { step, label }) : label}
@@ -45,7 +45,7 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({ currentStep, onSte
               </button>
               <span
                 className={`text-xs font-medium mt-1.5 whitespace-nowrap hidden sm:block ${
-                  isCurrent ? 'text-[#C2185B] font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-500'
+                  isCurrent ? 'text-brand-dark font-bold' : isCompleted ? 'text-slate-700' : 'text-slate-500'
                 }`}
               >
                 {label}

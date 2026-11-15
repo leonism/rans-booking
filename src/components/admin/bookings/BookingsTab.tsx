@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
+import { Pagination } from '../../ui/Pagination';
+import { STATUS_FILTER_OPTIONS } from '../constants';
 import { BookingToolbar } from './BookingToolbar';
+import type { BookingSortId } from './BookingToolbar';
 import { BookingTable } from './BookingTable';
 import { BookingMobileCards } from './BookingMobileCards';
 import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
@@ -11,26 +14,41 @@ import { DeclineBookingModal } from './modals/DeclineBookingModal';
 interface BookingsTabProps {
   config: SystemConfig;
   bookings: Booking[];
+  isLoading?: boolean;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
+  sortBy: BookingSortId;
+  onSortByChange: (value: BookingSortId) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
   onOpenCalendar: () => void;
 }
 
+const PAGE_SIZE = 10;
+
 export const BookingsTab: React.FC<BookingsTabProps> = ({
   config,
   bookings,
+  isLoading = false,
   searchQuery,
   onSearchQueryChange,
   statusFilter,
   onStatusFilterChange,
+  sortBy,
+  onSortByChange,
   onUpdateBookingStatus,
   onOpenCalendar
 }) => {
-  const [selectedBookingDetail, setSelectedBookingDetail] = useState<Booking | null>(null);
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string>('');
+  const [page, setPage] = useState(1);
+
+  const selectedBookingDetail = selectedBookingId
+    ? bookings.find(b => b.id === selectedBookingId) ?? null
+    : null;
 
   const todayStr = todayString();
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
@@ -42,33 +60,97 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     .sort((a, b) => (a.visitDate || '').localeCompare(b.visitDate || '') || (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))
     .slice(0, 5);
 
-  // Filtered bookings
+  // Search matches across all statuses; counts drive the status tabs.
   const q = searchQuery.toLowerCase();
-  const filteredBookings = bookings.filter(b => {
-    const matchesSearch =
-      (b.visitorName || '').toLowerCase().includes(q) ||
-      (b.email || '').toLowerCase().includes(q) ||
-      (b.whatsapp || '').includes(searchQuery) ||
-      (b.id || '').toLowerCase().includes(q);
-    const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const searchMatched = useMemo(
+    () =>
+      bookings.filter(b => {
+        return (
+          (b.visitorName || '').toLowerCase().includes(q) ||
+          (b.email || '').toLowerCase().includes(q) ||
+          (b.whatsapp || '').includes(searchQuery) ||
+          (b.id || '').toLowerCase().includes(q)
+        );
+      }),
+    [bookings, q, searchQuery]
+  );
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: searchMatched.length };
+    STATUS_FILTER_OPTIONS.forEach(opt => {
+      if (opt.id === 'all') return;
+      counts[opt.id] = searchMatched.filter(b => b.status === opt.id).length;
+    });
+    return counts;
+  }, [searchMatched]);
+
+  const filteredBookings = useMemo(() => {
+    const base =
+      statusFilter === 'all' ? searchMatched : searchMatched.filter(b => b.status === statusFilter);
+    const sorted = [...base];
+    sorted.sort((a, b) => {
+      if (sortBy === 'visit_asc') {
+        const da = `${a.visitDate || ''} ${a.timeSlotStart || ''}`;
+        const db = `${b.visitDate || ''} ${b.timeSlotStart || ''}`;
+        return da.localeCompare(db);
+      }
+      if (sortBy === 'visit_desc') {
+        const da = `${a.visitDate || ''} ${a.timeSlotStart || ''}`;
+        const db = `${b.visitDate || ''} ${b.timeSlotStart || ''}`;
+        return db.localeCompare(da);
+      }
+      // created_desc
+      const ca = a.createdAt || '';
+      const cb = b.createdAt || '';
+      if (ca !== cb) return cb.localeCompare(ca);
+      return (b.id || '').localeCompare(a.id || '');
+    });
+    return sorted;
+  }, [searchMatched, statusFilter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, statusFilter, sortBy]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  const pagedBookings = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredBookings.slice(start, start + PAGE_SIZE);
+  }, [filteredBookings, page]);
+
+  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
+    if (pendingBookingId) return;
+    setActionError('');
+    setPendingBookingId(id);
+    const ok = await onUpdateBookingStatus(id, status, adminNotes);
+    setPendingBookingId(null);
+    if (!ok) {
+      setActionError('Status reservasi gagal diperbarui. Periksa koneksi atau pesan galat, lalu coba lagi.');
+    }
+  };
 
   const handleApprove = (id: string) => {
-    void onUpdateBookingStatus(id, 'approved');
+    void runStatusUpdate(id, 'approved');
   };
 
   const handleComplete = (id: string) => {
-    void onUpdateBookingStatus(id, 'completed');
+    void runStatusUpdate(id, 'completed');
   };
 
   const handleConfirmDecline = (reason: string) => {
     const target = declineTarget;
     setDeclineTarget(null);
     if (target) {
-      void onUpdateBookingStatus(target.id, 'declined', reason);
+      void runStatusUpdate(target.id, 'declined', reason);
     }
   };
+
+  const openDetail = (booking: Booking) => setSelectedBookingId(booking.id);
 
   return (
     <>
@@ -79,30 +161,72 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             onSearchQueryChange={onSearchQueryChange}
             statusFilter={statusFilter}
             onStatusFilterChange={onStatusFilterChange}
+            sortBy={sortBy}
+            onSortByChange={onSortByChange}
+            statusCounts={statusCounts}
           />
+
+          {actionError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
+            >
+              {actionError}
+            </div>
+          )}
 
           <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3 pt-2">
             {/*
               Phone: the record cards own the framing, so the wrapper drops its border and
               rounding below `md` (that border only exists to make the table look like a card).
             */}
-            <div className="xl:col-span-2 flex flex-col overflow-hidden border-0 md:border md:border-slate-200 md:rounded-xl">
-              <BookingTable
-                bookings={filteredBookings}
-                config={config}
-                onApprove={handleApprove}
-                onComplete={handleComplete}
-                onDecline={setDeclineTarget}
-                onDetail={setSelectedBookingDetail}
-              />
-              <BookingMobileCards
-                bookings={filteredBookings}
-                config={config}
-                onApprove={handleApprove}
-                onComplete={handleComplete}
-                onDecline={setDeclineTarget}
-                onDetail={setSelectedBookingDetail}
-              />
+            <div className="flex flex-col overflow-hidden border-0 md:rounded-xl md:border md:border-slate-200 xl:col-span-2">
+              {isLoading ? (
+                <div className="space-y-3 p-4 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
+                  <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+                  <div className="hidden space-y-2 md:block">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+                    ))}
+                  </div>
+                  <div className="space-y-3 md:hidden">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="h-40 animate-pulse rounded-2xl bg-slate-100" />
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-500">Memuat data reservasi…</p>
+                </div>
+              ) : (
+                <>
+                  <BookingTable
+                    bookings={pagedBookings}
+                    config={config}
+                    pendingBookingId={pendingBookingId}
+                    onApprove={handleApprove}
+                    onComplete={handleComplete}
+                    onDecline={setDeclineTarget}
+                    onDetail={openDetail}
+                  />
+                  <BookingMobileCards
+                    bookings={pagedBookings}
+                    config={config}
+                    pendingBookingId={pendingBookingId}
+                    onApprove={handleApprove}
+                    onComplete={handleComplete}
+                    onDecline={setDeclineTarget}
+                    onDetail={openDetail}
+                  />
+                  {filteredBookings.length > 0 && (
+                    <Pagination
+                      page={page}
+                      totalPages={totalPages}
+                      onPageChange={setPage}
+                      totalItems={filteredBookings.length}
+                      pageSize={PAGE_SIZE}
+                    />
+                  )}
+                </>
+              )}
             </div>
 
             {/* Right Column: Upcoming visits */}
@@ -111,7 +235,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               config={config}
               todayVisitors={todayVisitors}
               onOpenCalendar={onOpenCalendar}
-              onDetail={setSelectedBookingDetail}
+              onDetail={openDetail}
             />
           </div>
         </div>
@@ -121,7 +245,11 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
         <BookingDetailModal
           booking={selectedBookingDetail}
           config={config}
-          onClose={() => setSelectedBookingDetail(null)}
+          isBusy={pendingBookingId === selectedBookingDetail.id}
+          onApprove={handleApprove}
+          onComplete={handleComplete}
+          onDecline={setDeclineTarget}
+          onClose={() => setSelectedBookingId(null)}
         />
       )}
 

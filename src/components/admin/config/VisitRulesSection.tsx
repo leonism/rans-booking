@@ -29,7 +29,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           onChange={e =>
             setLocalConfig({ ...localConfig, slotIntervalMinutes: Number(e.target.value) })
           }
-          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
         >
           <option value={30}>30 Menit per Sesi Kunjungan</option>
           <option value={45}>45 Menit per Sesi Kunjungan</option>
@@ -51,7 +51,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             onClick={() => setLocalConfig({ ...localConfig, approvalMode: 'manual' })}
             className={`p-2.5 text-left rounded-xl border text-xs font-medium transition-all ${
               localConfig.approvalMode === 'manual'
-                ? 'border-[#D81B60] bg-rose-50/50 text-[#C2185B]'
+                ? 'border-brand-primary bg-rose-50/50 text-brand-dark'
                 : 'border-slate-200 text-slate-600'
             }`}
           >
@@ -63,7 +63,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             onClick={() => setLocalConfig({ ...localConfig, approvalMode: 'auto_confirm' })}
             className={`p-2.5 text-left rounded-xl border text-xs font-medium transition-all ${
               localConfig.approvalMode === 'auto_confirm'
-                ? 'border-[#D81B60] bg-rose-50/50 text-[#C2185B]'
+                ? 'border-brand-primary bg-rose-50/50 text-brand-dark'
                 : 'border-slate-200 text-slate-600'
             }`}
           >
@@ -134,7 +134,7 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           onChange={e =>
             setLocalConfig({ ...localConfig, dateFormat: normalizeDateFormat(e.target.value) })
           }
-          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20"
+          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
         >
           {DATE_FORMAT_OPTIONS.map(option => (
             <option key={option.value} value={option.value}>

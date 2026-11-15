@@ -17,7 +17,7 @@ export function buildEmailFooterHtml(signOff: string): string {
   const socialLinks = ORG_SOCIAL_LINKS
     .map(
       (link) =>
-        `<a href="${link.url}" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#C2185B;text-decoration:none;font-weight:600;">${link.name}</a>`
+        `<a href="${link.url}" target="_blank" rel="noreferrer" title="${link.name}" style="display:inline-block;margin:0 6px;color:#C2185B;text-decoration:none;font-weight:600;">${link.name}</a>`
     )
     .join('<span style="color:#cbd5e1;">•</span>');
 
@@ -29,7 +29,7 @@ export function buildEmailFooterHtml(signOff: string): string {
         Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.
       </p>
       <p style="margin:0 0 14px;">
-        <a href="${ORG_WEBSITE_URL}" target="_blank" rel="noreferrer" style="display:inline-block;background:#D81B60;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
+        <a href="${ORG_WEBSITE_URL}" target="_blank" rel="noreferrer" title="Kunjungi Website Resmi" style="display:inline-block;background:#D81B60;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
       </p>
       <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
       <p style="margin:0;font-size:12px;line-height:1.8;">${socialLinks}</p>

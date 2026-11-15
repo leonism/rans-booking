@@ -197,8 +197,8 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
             top: indicator.top,
             width: indicator.width,
             height: indicator.height,
-            opacity: indicator.ready ? 1 : 0,
-            transition: 'left 220ms cubic-bezier(0.23, 1, 0.32, 1), top 220ms cubic-bezier(0.23, 1, 0.32, 1), width 220ms cubic-bezier(0.23, 1, 0.32, 1), height 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 120ms ease-out'
+            opacity: indicator.ready ? 'var(--motion-opacity-1)' : 'var(--motion-opacity-0)',
+            transition: 'left var(--duration-220) var(--ease-expo), top var(--duration-220) var(--ease-expo), width var(--duration-220) var(--ease-expo), height var(--duration-220) var(--ease-expo), opacity var(--duration-120) ease-out'
           }}
         />
       )}
@@ -225,7 +225,7 @@ const Tab: React.FC<TabsTabProps> = ({ id, children, className = '', isDisabled,
       aria-controls={`panel-${id}`}
       data-selected={isSelected ? 'true' : 'false'}
       disabled={isDisabled}
-      className={`tabs__tab relative z-[1] ${isSelected ? 'is-selected' : ''} ${className}`}
+      className={`tabs__tab relative z-[var(--z-above)] ${isSelected ? 'is-selected' : ''} ${className}`}
       onClick={(e) => {
         if (!isDisabled) onSelectionChange?.(id);
         onClick?.(e);

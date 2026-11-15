@@ -52,6 +52,8 @@ export function useRansApp() {
   const [session, setSession] = useState<AdminSession | null>(initialState.session);
   const [dataMode, setDataMode] = useState<DataMode | null>(null);
   const [syncError, setSyncError] = useState<string>('');
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [adminDataReady, setAdminDataReady] = useState<boolean>(false);
 
   const publicLoadRef = useRef<Promise<DataMode> | null>(null);
 
@@ -111,6 +113,8 @@ export function useRansApp() {
             : [];
           setBookings(list);
           setPublicBookings([]);
+          setLastSyncedAt(Date.now());
+          setAdminDataReady(true);
           return list;
         }
 
@@ -127,14 +131,20 @@ export function useRansApp() {
             : [];
           setBookings(list);
           setPublicBookings([]);
+          setLastSyncedAt(Date.now());
+          setAdminDataReady(true);
           return list;
         }
 
         const local = readStoredBookings();
         setBookings(local);
+        setLastSyncedAt(Date.now());
+        setAdminDataReady(true);
         return local;
       } catch (error) {
         if (isAuthError(error)) return 'auth-failed';
+        // Keep existing data visible but mark as ready so the UI doesn't hang on a skeleton.
+        setAdminDataReady(true);
         setSyncError(
           error instanceof Error
             ? error.message
@@ -198,6 +208,7 @@ export function useRansApp() {
         setPublicBookings(remoteBookings);
       }
       setDataMode(mode);
+      setLastSyncedAt(Date.now());
       return mode;
     };
 
@@ -212,6 +223,7 @@ export function useRansApp() {
     setSession(null);
     persistSession(null);
     setBookings([]);
+    setAdminDataReady(false);
     try {
       localStorage.removeItem(STORAGE_KEYS.bookings);
       sessionStorage.removeItem('rans_admin_auth');
@@ -304,6 +316,7 @@ export function useRansApp() {
         setSession(activeSession);
         persistSession(activeSession);
         setBookings(readStoredBookings());
+        setAdminDataReady(true);
         return { ok: true };
       }
       return { ok: false, message: 'Kunci akses admin lokal salah.' };
@@ -553,6 +566,8 @@ export function useRansApp() {
     dataMode,
     syncError,
     setSyncError,
+    lastSyncedAt,
+    adminDataReady,
     isAuthenticated,
     pendingCount,
     whatsappNumber,

@@ -27,6 +27,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 }) => {
   const { t, language } = useI18n();
   const [currentStep, setCurrentStep] = useState(1);
+  // Direction of the last step change: drives the entrance of the step body.
+  const [stepDirection, setStepDirection] = useState<'forward' | 'backward'>('forward');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
   const [submitError, setSubmitError] = useState('');
@@ -141,14 +143,19 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language, currentStep]);
 
+  const goToStep = (step: number) => {
+    setStepDirection(step < currentStep ? 'backward' : 'forward');
+    setCurrentStep(step);
+  };
+
   const handleNext = () => {
-    if (currentStep === 1 && validateStep(1)) setCurrentStep(2);
-    else if (currentStep === 2 && validateStep(2)) setCurrentStep(3);
-    else if (currentStep === 3 && validateStep(3)) setCurrentStep(4);
+    if (currentStep === 1 && validateStep(1)) goToStep(2);
+    else if (currentStep === 2 && validateStep(2)) goToStep(3);
+    else if (currentStep === 3 && validateStep(3)) goToStep(4);
   };
 
   const handleBack = () => {
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
+    if (currentStep > 1) goToStep(currentStep - 1);
   };
 
   const handleSubmit = async () => {
@@ -183,6 +190,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const handleCreateNew = () => {
     setSubmittedBooking(null);
     setSubmitError('');
+    setStepDirection('forward');
     setCurrentStep(1);
     setVisitorName('');
     setEmail('');
@@ -202,78 +210,86 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   return (
     <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
       <div className="text-center mb-6 sm:mb-8">
-        <h1 className="font-[family-name:var(--font-jakarta)] font-bold text-[1.75rem] leading-tight sm:text-4xl md:text-5xl text-slate-900 tracking-tight mb-2 sm:mb-3">
+        <h1 className="font-jakarta font-bold text-[var(--size-hero-mobile)] leading-tight sm:text-4xl md:text-5xl text-slate-900 tracking-tight mb-2 sm:mb-3">
           {t('wizard.heroTitle')}
         </h1>
         <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">{t('wizard.heroSubtitle')}</p>
       </div>
 
-      <WizardStepper currentStep={currentStep} onStepClick={setCurrentStep} />
+      <WizardStepper currentStep={currentStep} onStepClick={goToStep} />
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        {currentStep === 1 && (
-          <StepIdentity
-            visitorName={visitorName}
-            email={email}
-            whatsapp={whatsapp}
-            organization={organization}
-            errors={errors}
-            onVisitorNameChange={setVisitorName}
-            onEmailChange={setEmail}
-            onWhatsappChange={setWhatsapp}
-            onOrganizationChange={setOrganization}
-          />
-        )}
+        {/* Keyed by step so the entrance replays, and direction-aware so Back doesn't look like Next. */}
+        <div
+          key={currentStep}
+          className={
+            stepDirection === 'backward' ? 'animate-enter-backward' : 'animate-enter-forward'
+          }
+        >
+          {currentStep === 1 && (
+            <StepIdentity
+              visitorName={visitorName}
+              email={email}
+              whatsapp={whatsapp}
+              organization={organization}
+              errors={errors}
+              onVisitorNameChange={setVisitorName}
+              onEmailChange={setEmail}
+              onWhatsappChange={setWhatsapp}
+              onOrganizationChange={setOrganization}
+            />
+          )}
 
-        {currentStep === 2 && (
-          <StepDetails
-            purpose={purpose}
-            visitorCount={visitorCount}
-            donationNotes={donationNotes}
-            config={config}
-            errors={errors}
-            onPurposeChange={setPurpose}
-            onVisitorCountChange={setVisitorCount}
-            onDonationNotesChange={setDonationNotes}
-            onOpenGuidelines={onOpenGuidelines}
-          />
-        )}
+          {currentStep === 2 && (
+            <StepDetails
+              purpose={purpose}
+              visitorCount={visitorCount}
+              donationNotes={donationNotes}
+              config={config}
+              errors={errors}
+              onPurposeChange={setPurpose}
+              onVisitorCountChange={setVisitorCount}
+              onDonationNotesChange={setDonationNotes}
+              onOpenGuidelines={onOpenGuidelines}
+            />
+          )}
 
-        {currentStep === 3 && (
-          <StepSchedule
-            config={config}
-            existingBookings={existingBookings}
-            selectedDate={selectedDate}
-            selectedSlot={selectedSlot}
-            consentChecked={consentChecked}
-            errors={errors}
-            availableSlots={availableSlots}
-            dateCapacity={dateCapacity}
-            nextDays={nextDays}
-            onSelectDate={(dateStr) => {
-              setSelectedDate(dateStr);
-              setSelectedSlot(null);
-            }}
-            onSelectSlot={setSelectedSlot}
-            onConsentChange={setConsentChecked}
-          />
-        )}
+          {currentStep === 3 && (
+            <StepSchedule
+              config={config}
+              existingBookings={existingBookings}
+              selectedDate={selectedDate}
+              selectedSlot={selectedSlot}
+              consentChecked={consentChecked}
+              errors={errors}
+              availableSlots={availableSlots}
+              dateCapacity={dateCapacity}
+              nextDays={nextDays}
+              onSelectDate={(dateStr) => {
+                setSelectedDate(dateStr);
+                setSelectedSlot(null);
+              }}
+              onSelectSlot={setSelectedSlot}
+              onConsentChange={setConsentChecked}
+            />
+          )}
 
-        {currentStep === 4 && (
-          <StepReview
-            config={config}
-            visitorName={visitorName}
-            email={email}
-            whatsapp={whatsapp}
-            organization={organization}
-            selectedDate={selectedDate}
-            selectedSlot={selectedSlot}
-            visitorCount={visitorCount}
-            purpose={purpose}
-            donationNotes={donationNotes}
-            onEditStep={setCurrentStep}
-          />
-        )}
+          {currentStep === 4 && (
+            <StepReview
+              config={config}
+              visitorName={visitorName}
+              email={email}
+              whatsapp={whatsapp}
+              organization={organization}
+              selectedDate={selectedDate}
+              selectedSlot={selectedSlot}
+              visitorCount={visitorCount}
+              purpose={purpose}
+              donationNotes={donationNotes}
+              onEditStep={goToStep}
+            />
+          )}
+        </div>
 
         {submitError && (
           <div role="alert" className="mt-5 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-start gap-2">
@@ -301,7 +317,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] inline-flex items-center gap-1.5 shadow-sm"
+              className="px-6 py-2.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-1.5 shadow-sm"
             >
               {t('wizard.continue')}
               <ChevronRight className="w-4 h-4" />
@@ -311,7 +327,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-[#C2185B] to-[#E91E63] hover:opacity-95 rounded-xl transition-[opacity,transform] duration-150 active:scale-[0.98] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-brand-dark to-brand-accent hover:opacity-95 rounded-xl transition-[opacity,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
             >
               {isSubmitting ? (
                 <>

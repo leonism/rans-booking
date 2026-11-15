@@ -23,7 +23,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#C2185B]" />
+          <Sparkles className="w-3.5 h-3.5 text-brand-dark" />
           <span>Simulasi Tampilan Email Penerima (Live HTML Preview)</span>
         </span>
         <span className="text-xs text-slate-500">Render HTML &amp; CSS nyata</span>
@@ -46,7 +46,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
           </div>
           <div className="flex items-center gap-2 border-t border-slate-100 pt-1.5">
             <span className="font-semibold text-slate-500 w-14 shrink-0 text-xs">Subjek:</span>
-            <span className="text-[#C2185B] font-bold truncate">
+            <span className="text-brand-dark font-bold truncate">
               {renderEmailPreview(subject, config)}
             </span>
           </div>
@@ -56,7 +56,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
         <HtmlPreviewFrame
           title="Email preview"
           srcDoc={previewHtml}
-          className="w-full bg-white rounded-xl border border-slate-200 h-[380px]"
+          className="w-full bg-white rounded-xl border border-slate-200 h-[var(--size-preview-h)]"
         />
 
         {/* Quick Test Action */}
@@ -66,7 +66,8 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
             href={`mailto:${contactEmail}?subject=${encodeURIComponent(
               renderEmailPreview(subject, config)
             )}&body=${encodeURIComponent(renderEmailPreview(body, config))}`}
-            className="font-semibold text-[#C2185B] hover:underline flex items-center gap-1"
+            title="Kirim pratinjau via email"
+            className="font-semibold text-brand-dark hover:underline flex items-center gap-1"
           >
             <Send className="w-3 h-3" />
             <span>Kirim Uji Coba ke Mailbox Saya</span>

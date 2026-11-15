@@ -11,6 +11,7 @@ interface ConfigTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  hasUnsavedChanges?: boolean;
 }
 
 type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'blocked';
@@ -25,16 +26,17 @@ const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
 export const ConfigTab: React.FC<ConfigTabProps> = ({
   localConfig,
   setLocalConfig,
-  onUpdateConfig
+  onUpdateConfig,
+  hasUnsavedChanges = false
 }) => {
-  const [configSavedToast, setConfigSavedToast] = useState<boolean>(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('rules');
 
   const handleSaveConfig = async () => {
+    setSaveState('saving');
     const ok = await onUpdateConfig(localConfig);
-    if (!ok) return;
-    setConfigSavedToast(true);
-    setTimeout(() => setConfigSavedToast(false), 3000);
+    setSaveState(ok ? 'success' : 'error');
+    if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
   };
 
   const activeMeta = SUBTABS.find(tab => tab.id === activeSubTab);
@@ -44,27 +46,49 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
         <div>
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Settings className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+            <Settings className="w-4 h-4 text-brand-dark" aria-hidden="true" />
             <span>Pengaturan Komponen & Aturan Kunjungan</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Pilih kategori pengaturan, lakukan perubahan, lalu simpan.
           </p>
+          {hasUnsavedChanges && saveState !== 'success' && (
+            <p className="mt-1.5 text-2xs font-semibold text-amber-700">
+              Ada perubahan yang belum disimpan.
+            </p>
+          )}
         </div>
         <button
+          type="button"
           onClick={handleSaveConfig}
-          className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-[color,background-color,transform] duration-150 flex items-center justify-center gap-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60] active:scale-[0.98] shrink-0"
+          disabled={saveState === 'saving'}
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
         >
-          <Save className="w-4 h-4" aria-hidden="true" />
-          <span>Simpan Perubahan</span>
+          {saveState === 'saving' ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+          ) : (
+            <Save className="w-4 h-4" aria-hidden="true" />
+          )}
+          <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan'}</span>
         </button>
       </div>
 
-      <div aria-live="polite">
-        {configSavedToast && (
-          <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2 animate-fade">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-            Konfigurasi sistem berhasil disimpan dan diperbarui!
+      <div aria-live="polite" className="space-y-2">
+        {saveState === 'success' && (
+          <div
+            role="status"
+            className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
+          >
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            Konfigurasi sistem berhasil disimpan dan diperbarui.
+          </div>
+        )}
+        {saveState === 'error' && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
+          >
+            Konfigurasi gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.
           </div>
         )}
       </div>
@@ -85,9 +109,9 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
                 <Tabs.Tab
                   key={tab.id}
                   id={tab.id}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] ${
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
                     isActive
-                      ? 'text-[#C2185B]'
+                      ? 'text-brand-dark'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >

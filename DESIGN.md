@@ -47,8 +47,8 @@ a well-run institution, not a fundraising campaign.
 
 - **Name forms:** "Rumah Anak Surga" in navigation and headings; "Rumah Anak Surga Semarang" on
   first mention and in emails; "RAnS" only in compact/internal contexts.
-- **Logo:** `public/assets/img/rumahanaksurga_09862866.jpg`. Always rendered inside a white
-  or `bg-[#FCE4EC]` tile with `rounded-xl` and `object-contain`; never recoloured, cropped, or
+- **Logo:** `public/assets/img/rumahanaksurga_09862866.png`. Always rendered inside a white
+  or `bg-brand-light` tile with `rounded-xl` and `object-contain`; never recoloured, cropped, or
   stretched. Sizes in use: 16 px (inline badge), 20 px (footer), 40 px (modal headers), 64 px
   (login card).
 - **Favicon/app icons:** the `android-chrome-*`, `favicon-*`, and `apple-touch-icon` set in
@@ -69,6 +69,7 @@ Defined as Tailwind v4 theme variables in `src/index.css`:
 @theme {
   --color-brand-primary: #D81B60;
   --color-brand-dark:    #C2185B;
+  --color-brand-darker:  #A01349; /* darker hover/pressed accent where needed */
   --color-brand-light:   #FCE4EC;
   --color-brand-soft:    #FFF0F5;
   --color-brand-accent:  #E91E63;
@@ -79,14 +80,12 @@ Defined as Tailwind v4 theme variables in `src/index.css`:
 | --- | --- | --- | --- |
 | `brand-primary` | `#D81B60` | Primary buttons, active tab, selected date/slot, focus ring base, required asterisk | ≈4.9:1 on white — passes AA for normal text |
 | `brand-dark` | `#C2185B` | Hover/pressed states, emphasised links, booking codes | ≈5.9:1 on white |
+| `brand-darker` | `#A01349` | Deeper hover state for select rose text accents | decorative/contextual |
 | `brand-light` | `#FCE4EC` | Icon tiles, soft section backgrounds, sheet header fill | decorative |
 | `brand-soft` | `#FFF0F5` | Email template callout backgrounds | decorative |
-| `brand-accent` | `#E91E63` | Gradient end stop (`from-[#C2185B] to-[#E91E63]`) only | decorative |
+| `brand-accent` | `#E91E63` | Gradient end stop (`from-brand-dark to-brand-accent`) only | decorative |
 
-**Current convention:** components use arbitrary values (`bg-[#D81B60]`, `text-[#C2185B]`)
-rather than the generated `bg-brand-primary` utilities. Both work. For new code, prefer the
-token utilities; when editing an existing file, match the file's local convention instead of
-mixing styles in one component.
+**Convention:** prefer the generated token utilities (`bg-brand-primary`, `text-brand-dark`, `ring-brand-primary/20`, `from-brand-dark to-brand-accent`, etc.) over arbitrary hex values in component code. `src/index.css` is the single source of styling tokens (including motion and typeset numerics); avoid hardcoded styling values in components when a token/utility exists. Email/Apps Script HTML templates are a separate rendering surface and may still embed explicit color values for client compatibility.
 
 ### 4.2 Neutrals
 
@@ -107,7 +106,7 @@ inactive states; anything a user has to read (timestamps, helper text, empty sta
 uses `slate-500` (≈4.8:1).
 
 Placeholders are themed once, globally, in `src/index.css`: `::placeholder` uses
-`--color-slate-500` with `opacity: 1`. Tailwind's default is `currentColor` at 50%, which
+`--color-slate-500` with `opacity: var(--ui-opacity-full)` (tokenized). Tailwind's default is `currentColor` at 50%, which
 lands at ≈3.1:1 and fails AA.
 
 ### 4.3 Semantic status colors
@@ -168,10 +167,10 @@ and similar arbitrary families are gone.
 | Body | `text-sm text-slate-600 leading-relaxed` | public |
 | Compact body | `text-xs text-slate-600 leading-relaxed` | admin |
 | Metadata | `text-xs text-slate-500` | 12 px; 11 px only for uppercase micro labels |
-| Micro label | `text-[11px] uppercase tracking-wider font-semibold text-slate-500` | legend labels, never above a heading |
+| Micro label | `text-2xs uppercase tracking-wider font-semibold text-slate-500` | legend labels, never above a heading |
 | Label | `text-xs font-semibold text-slate-800` | form labels, always above the field |
 | Button | `text-xs font-semibold` / `font-bold` | |
-| Code / identifiers | `font-mono text-[#C2185B]` or `text-slate-800` | booking IDs, slots, dates |
+| Code / identifiers | `font-mono text-brand-dark` or `text-slate-800` | booking IDs, slots, dates |
 | KPI number | `text-2xl font-bold font-mono tabular-nums` | prevents width jitter |
 
 Guidelines:
@@ -180,7 +179,7 @@ Guidelines:
   and `p` gets `text-wrap: pretty` from the base layer.
 - No kicker or eyebrow above a heading. The heading carries its own weight.
 - Uppercase is reserved for 11 px legend labels. Never uppercase a sentence.
-- `text-[10px]` is retired. 11 px is the floor, and only for uppercase micro labels.
+- `text-3xs` (10 px) is retired. `text-2xs` (11 px) is the floor, and only for uppercase micro labels. Use the `text-2xs`/`text-3xs` utilities (tokenized in `src/index.css`) instead of arbitrary pixel font-size classes.
 - Use `tabular-nums` for any number that updates (counters, capacity).
 - Keep line length comfortable: public copy is constrained to `max-w-xl` / `max-w-lg`.
 - Monetary values do not appear in the UI.
@@ -188,11 +187,13 @@ Guidelines:
 **Small-copy leading** — small type carries most of the UI, so it gets extra air. Only the small
 line-heights are raised; heading sizes keep the tighter leading that ships with `text-lg` and up.
 
-| Utility | Pair token | Line-height |
+| Utility | Token(s) | Size / line-height |
 | --- | --- | --- |
-| `text-xs` | `--text-xs--line-height` | `1.55` |
-| `text-sm` | `--text-sm--line-height` | `1.6` |
-| `text-base` | `--text-base--line-height` | `1.65` |
+| `text-3xs` | `--text-3xs`, `--text-3xs--line-height` | `0.625rem` / `1.5` (retired; avoid in UI) |
+| `text-2xs` | `--text-2xs`, `--text-2xs--line-height` | `0.6875rem` / `1.5` (micro labels only) |
+| `text-xs` | `--text-xs--line-height` | Tailwind size / `1.55` |
+| `text-sm` | `--text-sm--line-height` | Tailwind size / `1.6` |
+| `text-base` | `--text-base--line-height` | Tailwind size / `1.65` |
 
 `leading-relaxed`, `leading-tight`, and friends still override per element. Do not add
 `leading-*` to small body copy just to loosen it — the token already does that.
@@ -212,8 +213,7 @@ docs, notification bodies) uses the vendored shadcn/typeset rules inside `src/in
 
 - Size is inherited from the container (`--typeset-size: 1em`) and bumps `--typeset-mobile-scale`
   (1.125×) below 48 rem. Presets change rhythm, not size.
-- The rhythm is tokenized in `:root` (`--typeset-leading`, `--typeset-flow`, and the
-  `--typeset-lead-*` / `--typeset-flow-*` pairs per preset). Change a token, not the rule.
+- The rhythm and element metrics are tokenized in `:root` (`--typeset-leading`, `--typeset-flow`, per-preset pairs, and semantic `--typeset-*` tokens for headings, inline semantics, spacing, borders, tables, etc.). Styling numerics in `src/index.css` (including motion primitives and decomposed composite values) are expressed as tokens — change tokens, not rule literals. `@media (min-width: 48rem)` keeps the literal breakpoint (CSS limitation) with `--ui-bp-md` as the canonical token.
 - Headings inside a typeset keep their own tight leading (`1.3`–`1.5`); only paragraphs, lists,
   and tables get the looser body leading.
 - Body and heading families resolve to `--font-sans`, code to `--font-mono`, links to the rose
@@ -310,18 +310,18 @@ button.
 
 | Variant | Classes | Used for |
 | --- | --- | --- |
-| Primary | `px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl shadow-sm` | save, login, submit |
-| Primary (public CTA) | `px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl shadow-sm` | wizard "Lanjutkan" |
-| Gradient CTA | `bg-gradient-to-r from-[#C2185B] to-[#E91E63] text-white font-bold shadow-md` | final submit only |
+| Primary | `px-4 py-2 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl shadow-sm` | save, login, submit |
+| Primary (public CTA) | `px-6 py-2.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-xl shadow-sm` | wizard "Lanjutkan" |
+| Gradient CTA | `bg-gradient-to-r from-brand-dark to-brand-accent text-white font-bold shadow-md` | final submit only |
 | Secondary | `bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl` | cancel, detail |
 | Outline | `bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl shadow-2xs` | calendar links, secondary panel actions |
 | Destructive | `bg-red-600 text-white hover:bg-red-700 rounded-lg` | confirm decline |
 | Destructive soft | `bg-red-50 text-red-700 border border-red-200 hover:bg-red-100` | decline trigger |
 | Success | `bg-emerald-600 text-white hover:bg-emerald-700` | approve on mobile |
 | Icon-only | `p-1.5 rounded-lg bg-slate-50 border border-slate-200` | table row actions |
-| Floating (FAB) | `fixed bottom-[calc(1.25rem_+_env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#D81B60] shadow-lg` | admin "Tambah reservasi" (all tabs) |
-| Navbar action chip | `inline-flex h-9 items-center rounded-lg bg-[#D81B60] px-2.5 text-[11px] sm:text-xs font-semibold text-white shadow-sm hover:bg-[#C2185B]` | admin "Segarkan" / "Keluar" |
-| Link | `text-xs font-semibold text-[#C2185B] hover:underline` | inline navigation |
+| Floating (FAB) | `fixed bottom-[calc(1.25rem_+_env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary shadow-lg` | admin "Tambah reservasi" (all tabs) |
+| Navbar action chip | `inline-flex h-9 items-center rounded-lg bg-brand-primary px-2.5 text-2xs sm:text-xs font-semibold text-white shadow-sm hover:bg-brand-dark` | admin "Segarkan" / "Keluar" |
+| Link | `text-xs font-semibold text-brand-dark hover:underline` | inline navigation |
 
 - Press feedback: `active:scale-95` on mobile-facing buttons.
 - Disabled: `disabled:opacity-60 disabled:cursor-not-allowed`.
@@ -359,16 +359,16 @@ two actions read as one pair. Rules:
 
 ```
 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl
-focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]
+focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary
 ```
 
 - Admin-context fields use `text-xs`; public fields use `text-sm`.
 - Icon leading inputs: `pl-9` with an absolutely positioned 16 px icon at `left-3`.
-- Error state: `border-red-500`, message `text-[11px] text-red-500 mt-1`.
+- Error state: `border-red-500`, message `text-2xs text-red-500 mt-1`.
 - Labels always visible: `block text-xs font-semibold text-slate-800 mb-1`. Placeholders are
   examples, never labels.
-- Required marker: `<span className="text-[#D81B60]">*</span>`.
-- Helper text: `text-[11px] text-slate-500 mt-1`.
+- Required marker: `<span className="text-brand-primary">*</span>`.
+- Helper text: `text-2xs text-slate-500 mt-1`.
 - Time/date/number inputs stay native — no custom pickers.
 - Checkboxes: `mt-0.5` inside a `p-3 rounded-xl border border-slate-200 bg-slate-50` row with a
   two-line explanation.
@@ -381,7 +381,7 @@ bg-white rounded-2xl border border-slate-200 shadow-2xs
 
 Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
 `p-5 border-b border-slate-100` and pair a `text-sm font-bold text-slate-900` title with
-`text-[11px] text-slate-500` support text. Avoid nested cards more than one level deep; use
+`text-2xs text-slate-500` support text. Avoid nested cards more than one level deep; use
 `bg-slate-50 rounded-xl border border-slate-200` for inner blocks.
 
 ### 8.4 Status badges
@@ -396,29 +396,29 @@ Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
 | `declined` | Ditolak | `bg-slate-100 text-slate-600 border border-slate-200` |
 | `cancelled` | Dibatalkan | `bg-slate-200 text-slate-700 border border-slate-300` |
 
-Base: `rounded-full px-2 py-0.5 text-[11px] font-semibold` (sm) or
-`px-2.5 py-0.5 text-[11px] font-bold` (md). Add a new status here — never inline badge styles.
+Base: `rounded-full px-2 py-0.5 text-2xs font-semibold` (sm) or
+`px-2.5 py-0.5 text-2xs font-bold` (md). Add a new status here — never inline badge styles.
 
 ### 8.5 Tabs and stepper
 
 **Admin tabs** — `role="tablist"`/`tab`, `px-3 py-2 text-xs font-semibold rounded-lg`:
 
-- active: `text-[#C2185B] bg-[#FCE4EC]`
+- active: `text-brand-dark bg-brand-light`
 - inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
 - counts: rose pill for pending, `bg-slate-100 text-slate-600` for totals.
 
 **Public stepper** — 36 px circles on a 2 px track:
 
-- completed: `bg-[#C2185B] text-white ring-2 ring-white`, shows a check
-- current: `bg-[#D81B60] text-white ring-4 ring-rose-200 scale-105`
+- completed: `bg-brand-dark text-white ring-2 ring-white`, shows a check
+- current: `bg-brand-primary text-white ring-4 ring-rose-200 scale-105`
 - upcoming: `bg-white border border-slate-300 text-slate-400`
-- progress line: `h-0.5 bg-[#D81B60]` with `transition-all duration-300`
+- progress line: `h-0.5 bg-brand-primary` with `transition-all duration-300`
 - labels hidden below `sm`
 
 ### 8.6 Calendar
 
 - Cell: `h-20 p-2 rounded-xl border text-left flex flex-col justify-between`.
-- Selected: `border-[#D81B60] bg-rose-50/50 ring-2 ring-[#D81B60]/30`.
+- Selected: `border-brand-primary bg-rose-50/50 ring-2 ring-brand-primary/30`.
 - Capacity badge: emerald (available), amber (≥70%), red (full), slate (closed).
 - Blocked date marker: a single red dot with a `title`.
 - Legend is mandatory and sits under a `border-t`.
@@ -490,39 +490,40 @@ Centred icon (`w-8 h-8 text-slate-300 mb-2`) plus one sentence in
 
 ## 10. Motion
 
-One authored moment per surface, not an effect on every element. The tokens live in
-`src/index.css` under `@theme`:
+One authored moment per surface, not an effect on every element. Motion primitives are tokenized in `src/index.css` under `@theme` (durations `--duration-*`, decomposed easings `--ease-expo-*`/`--ease-ripple-*`, distances `--motion-distance-*`, scales `--motion-scale-*`, opacities `--motion-opacity-*`) and composed into animation tokens/keyframes:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `animate-enter` | `enter 180ms cubic-bezier(0.23, 1, 0.32, 1)` — opacity + `translateY(4px)` | Wizard step change |
-| `animate-pop` | `pop 200ms cubic-bezier(0.23, 1, 0.32, 1)` — opacity + `scale(0.96)` | Modal panels, success screen |
-| `animate-fade` | `fade 150ms ease-out` — opacity only | Inline confirmations |
+| `--animate-enter` | `enter var(--duration-180) var(--ease-expo) both` — opacity + `translateY(var(--motion-distance-4))` | Wizard step change |
+| `--animate-enter-forward` / `--animate-enter-backward` | 180ms, directional X travel | Step travel (forward/back) |
+| `--animate-calendar-next` / `--animate-calendar-prev` | 200ms, directional X travel | Calendar month navigation |
+| `--animate-rise-in` | 220ms, gentle Y rise | Success/delight, staggerable |
+| `--animate-pop` | `pop var(--duration-200) var(--ease-expo) both` — opacity + `scale(var(--motion-scale-pop-in))` | Modal panels, success screen |
+| `--animate-fade` | `fade var(--duration-150) var(--ease-linear-out) both` — opacity only | Inline confirmations |
+| `--animate-exit` / `--animate-pop-out` / `--animate-fade-out` | 150ms ease-in | Exit transitions |
+| `--animate-whatsapp-ripple` | 1.8s ripple, decomposed easing | WhatsApp FAB pulse |
 
 | Interaction | Treatment |
 | --- | --- |
 | Hover on interactive surfaces | `transition-colors`, 150 ms |
 | Press | `active:scale-95` |
 | Icon tile hover | `group-hover:scale-105` |
-| Step transition | `animate-enter`, 180 ms |
-| Modal entry | `animate-pop` (panel) + `animate-fade` (overlay), 200 ms |
+| Step transition | `animate-enter` (+ directional variants) |
+| Modal entry | `animate-pop` (panel) + `animate-fade` (overlay) |
 | Modal exit | `animate-pop-out` + `animate-fade-out`, 150 ms |
-| Success screen | `animate-pop`, 200 ms |
+| Success screen | `animate-pop` / `animate-rise-in`, 200–220 ms |
 | Progress track | width transition, 300 ms |
 | Loading | `animate-spin` |
 
 Rules:
 
-- Entrances use exponential ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`), never `ease-in`.
-- Never `scale(0)`; the smallest entrance scale is `0.96`.
+- Entrances use the tokenized exponential ease-out (`--ease-expo`), never `ease-in`.
+- Never `scale(0)`; the smallest entrance scale is `--motion-scale-pop-in` (0.96).
 - Never animate layout properties (`width`, `height`, `top`) except the stepper progress bar.
 - No parallax, scroll-jacking, or looping background motion. Nothing bounces indefinitely.
 - Do not animate data tables or list reordering.
-- `prefers-reduced-motion: reduce` removes `animate-enter`, `animate-pop`, `animate-exit`,
-  and `animate-pop-out` movement while keeping `animate-spin` and colour transitions, so the
-  state change still reads.
-- Do not reintroduce `animate-in` / `fade-in` / `zoom-in-95` — those utilities need a plugin
-  that is not installed and compile to nothing.
+- `prefers-reduced-motion: reduce` removes movement for the authored entrance/exit/ripple animations while keeping `animate-spin` and colour transitions, so the state change still reads.
+- Do not reintroduce `animate-in` / `fade-in` / `zoom-in-95` — those utilities need a plugin that is not installed and compile to nothing.
 
 ---
 
@@ -655,8 +656,7 @@ tables.
 2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, and header/modals
    have press feedback and focus-visible treatment; extend the same treatment to remaining form
    and utility controls for full consistency.
-3. **Token adoption** — brand colours are still written as arbitrary hex values in components
-   instead of the `brand-*` theme utilities.
+3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/appsScriptTemplate.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
 4. **Table density at 1280px** — the desktop booking table is usable but can still require a
    small horizontal scroll inside its container when content is long; consider a tighter column
    strategy or responsive column hiding.

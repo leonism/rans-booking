@@ -17,7 +17,7 @@ export const TroubleshootingGuide: React.FC = () => {
           </span>
           <ul className="list-disc list-inside space-y-1 text-xs text-amber-800 leading-relaxed">
             <li>
-              <strong>Google Apps Script API belum ON:</strong> Kunjungi <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" className="underline font-bold">script.google.com/home/usersettings</a> dan nyalakan Google Apps Script API.
+              <strong>Google Apps Script API belum ON:</strong> Kunjungi <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" title="Buka pengaturan Google Apps Script API" className="underline font-bold">script.google.com/home/usersettings</a> dan nyalakan Google Apps Script API.
             </li>
             <li>
               <strong>GitHub Secrets belum diisi:</strong> Buka Repo GitHub &rarr; Settings &rarr; Secrets &rarr; Actions. Wajib ada <code>SCRIPT_ID</code> dan <code>CLASPRC_JSON_SECRET</code>.
@@ -30,8 +30,8 @@ export const TroubleshootingGuide: React.FC = () => {
 
         {/* Issue 2: Google Script Console Error */}
         <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl space-y-1.5 text-rose-950">
-          <span className="font-bold block text-xs flex items-center gap-1.5 text-[#C2185B]">
-            <AlertCircle className="w-4 h-4 text-[#C2185B] shrink-0" />
+          <span className="font-bold block text-xs flex items-center gap-1.5 text-brand-dark">
+            <AlertCircle className="w-4 h-4 text-brand-dark shrink-0" />
             2. Error di Google Script Console?
           </span>
           <ul className="list-disc list-inside space-y-1 text-xs text-slate-700 leading-relaxed">

@@ -25,7 +25,7 @@ export default function App() {
   const { t } = useI18n();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-[#C2185B]">
+    <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-brand-dark">
       <Navbar
         activeView={app.activeView}
         setActiveView={app.handleNavigate}
@@ -59,6 +59,8 @@ export default function App() {
             config={app.config}
             bookings={app.bookings}
             dataMode={app.dataMode}
+            lastSyncedAt={app.lastSyncedAt}
+            adminDataReady={app.adminDataReady}
             onUpdateConfig={app.handleUpdateConfig}
             onUpdateBookingStatus={app.handleUpdateBookingStatus}
             onCreateBooking={app.handleSubmitBooking}
@@ -92,15 +94,15 @@ export default function App() {
           href={`https://wa.me/${app.whatsappNumber}`}
           target="_blank"
           rel="noreferrer"
-          className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#D81B60] hover:bg-[#C2185B] text-white shadow-lg flex items-center justify-center transition-[transform,background-color] duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]"
+          className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-brand-primary hover:bg-brand-dark text-white shadow-lg flex items-center justify-center transition-[transform,background-color] duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
           aria-label={t('common.whatsappAdmin')}
           title={t('common.whatsappAdmin')}
         >
           <span
-            className="pointer-events-none absolute inset-0 rounded-full bg-[#D81B60] animate-whatsapp-ripple"
+            className="pointer-events-none absolute inset-0 rounded-full bg-brand-primary animate-whatsapp-ripple"
             aria-hidden="true"
           />
-          <WhatsAppIcon className="relative w-[2.45rem] h-[2.45rem]" />
+          <WhatsAppIcon className="relative w-[var(--size-icon-whatsapp)] h-[var(--size-icon-whatsapp)]" />
         </a>
       )}
     </div>

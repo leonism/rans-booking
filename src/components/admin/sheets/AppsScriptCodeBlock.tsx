@@ -26,7 +26,7 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
       <div className="flex items-center justify-between mb-2">
         <div>
           <span className="text-xs font-semibold text-slate-900 block">
-            Kode Sumber Google Apps Script (<code className="text-[#C2185B]">Code.gs</code>)
+            Kode Sumber Google Apps Script (<code className="text-brand-dark">Code.gs</code>)
           </span>
           <span className="text-xs text-slate-500">
             Mendukung script di dalam Sheet (Container-bound) maupun script mandiri (Standalone)
@@ -35,7 +35,7 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
         <button
           onClick={handleCopyAppsScript}
           aria-live="polite"
-          className="px-3 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 flex items-center gap-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D81B60] active:scale-[0.98]"
+          className="px-3 py-1.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-[color,background-color,transform] duration-150 flex items-center gap-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-[var(--scale-press)]"
         >
           {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
           <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>

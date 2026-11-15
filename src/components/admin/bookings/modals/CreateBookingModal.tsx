@@ -112,7 +112,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
     }
   };
 
-  const inputClass = 'w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]';
+  const inputClass = 'w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary';
 
   return (
     <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}>
@@ -122,10 +122,10 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
         aria-modal="true"
         aria-labelledby="create-booking-title"
         tabIndex={-1}
-        className={`bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none max-h-[90vh] overflow-y-auto ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+        className={`bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none max-h-[var(--size-modal-max-h)] overflow-y-auto ${closing ? 'animate-pop-out' : 'animate-pop'}`}
       >
         <h3 id="create-booking-title" className="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
-          <CalendarPlus className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+          <CalendarPlus className="w-4 h-4 text-brand-dark" aria-hidden="true" />
           <span>Tambah Reservasi Manual</span>
         </h3>
         <p className="text-xs text-slate-500 mb-4">
@@ -193,14 +193,14 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                       onClick={() => setSelectedSlot(slot)}
                       className={`p-2 rounded-lg border text-left transition-all ${
                         isSelected
-                          ? 'border-[#D81B60] bg-rose-50 ring-1 ring-[#D81B60]/30'
+                          ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/30'
                           : slot.isAvailable
                             ? 'border-slate-200 hover:border-slate-300 bg-white'
                             : 'border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed'
                       }`}
                     >
                       <div className="text-xs font-semibold font-mono text-slate-900">{slot.start} - {slot.end}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
+                      <div className="text-2xs text-slate-500 mt-0.5">
                         {slot.isAvailable ? `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
                       </div>
                     </button>
@@ -230,7 +230,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-60"
+              className="px-4 py-2 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />}
               <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Reservasi'}</span>

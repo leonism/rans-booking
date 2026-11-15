@@ -92,7 +92,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                 }}
                 className={`py-2 text-xs font-bold rounded-lg border transition-colors ${
                   isChecked
-                    ? 'bg-[#D81B60] text-white border-[#D81B60]'
+                    ? 'bg-brand-primary text-white border-brand-primary'
                     : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >

@@ -40,7 +40,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
         <Tabs.List
           aria-label="Navigasi admin"
           className="flex items-center gap-1 min-w-max"
-          indicatorClassName="rounded-lg bg-[#FCE4EC]"
+          indicatorClassName="rounded-lg bg-brand-light"
         >
           {tabs.map(tab => {
             const Icon = tab.icon;
@@ -49,21 +49,21 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               <Tabs.Tab
                 key={tab.id}
                 id={tab.id}
-                className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D81B60] ${
+                className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
                   isActive
-                    ? 'text-[#C2185B]'
+                    ? 'text-brand-dark'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
                 }`}
               >
                 <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className="px-1.5 py-0.5 bg-[#D81B60] text-white rounded-full text-xs font-bold">
+                  <span className="px-1.5 py-0.5 bg-brand-primary text-white rounded-full text-xs font-bold">
                     {tab.badge}
                   </span>
                 )}
                 {tab.count !== undefined && tab.badge === 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/70 text-[#C2185B]' : 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/70 text-brand-dark' : 'bg-slate-100 text-slate-600'}`}>
                     {tab.count}
                   </span>
                 )}
