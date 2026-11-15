@@ -277,15 +277,27 @@ Breakpoints follow Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 Key responsive patterns:
 
 - **Bookings**: table at `md` and above (`hidden md:block`), stacked cards below
-  (`block md:hidden`). Both must stay in sync when fields change.
+  (`block md:hidden`). Both must stay in sync when fields change. On phones the cards own the
+  framing: the list wrapper drops its border, rounding and padding below `md`
+  (`border-0 md:border md:rounded-xl`) so you never see a card inside a card.
 - **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
   rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
   / Ubah" hint labels there; the whole card is the tap target.
 - **Dashboard content split**: `lg:grid-cols-2 xl:grid-cols-3` for bookings + upcoming visits.
-- **Calendar**: `grid-cols-1 lg:grid-cols-3`, grid spans 2.
-- **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped.
+- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2). Phones get a compact calendar:
+  `h-12` cells with a tinted background, the day number and the visitor count; the full
+  "tamu / kuota" badge starts at `sm` (`hidden sm:block`). Month totals and the legend wrap, and
+  today is pre-selected so the detail panel is never empty. The detail panel shows
+  used/quota with a progress bar, remaining slots, pending count and each visitor.
+- **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped. The
+  status filter row follows the same rule (`min-w-max` + `overflow-x-auto`).
 - **Date strip**: horizontal scroll, 70 px minimum chips.
+- **Admin masthead**: session actions sit in the navbar (see §8.1), and the "Pengurus Bertugas"
+  email block is `hidden sm:block` so phones only show the title and description.
 - **Forms**: `grid-cols-1 sm:grid-cols-2` for paired fields; never side-by-side below 640 px.
+
+Static utilities `scrollbar-none` (hide) and `scrollbar-thin` (thin) live in `src/index.css` §2;
+Tailwind ships neither without a plugin.
 
 Touch targets should be at least 36 px; primary mobile actions use `py-2` on a full-width
 button.
@@ -307,7 +319,7 @@ button.
 | Destructive soft | `bg-red-50 text-red-700 border border-red-200 hover:bg-red-100` | decline trigger |
 | Success | `bg-emerald-600 text-white hover:bg-emerald-700` | approve on mobile |
 | Icon-only | `p-1.5 rounded-lg bg-slate-50 border border-slate-200` | table row actions |
-| Floating (FAB) | `fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-14 items-center rounded-full bg-[#D81B60] pl-3 pr-5 shadow-lg` | admin "Tambah Reservasi" |
+| Floating (FAB) | `fixed bottom-[calc(1.25rem_+_env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#D81B60] shadow-lg` | admin "Tambah reservasi" (all tabs) |
 | Navbar action chip | `inline-flex h-9 items-center rounded-lg bg-[#D81B60] px-2.5 text-[11px] sm:text-xs font-semibold text-white shadow-sm hover:bg-[#C2185B]` | admin "Segarkan" / "Keluar" |
 | Link | `text-xs font-semibold text-[#C2185B] hover:underline` | inline navigation |
 
@@ -324,11 +336,13 @@ living in a toolbar. The rule set:
 - Position: `fixed`, bottom-right, `right-4` on phones / `right-6` from `sm`, and always offset by
   `env(safe-area-inset-bottom)` so it clears the iOS home indicator.
 - Layer: `z-40`; modals stay at `z-50` and cover it. Never raise the FAB above a modal.
-- Shape: pill (`rounded-full`, `h-14`), icon in a `bg-white/15` circle plus a label. Icon-only is
-  only acceptable when the action is unmistakable (`aria-label` still required).
-- The button lives in the tab container (`BookingsTab`), not the toolbar, so it survives scrolling.
-- The container keeps `pb-16 sm:pb-20` so the FAB never covers the last row.
-- The public WhatsApp button (`src/App.tsx`) is the same pattern at `w-14 h-14`, circular.
+- Shape: circle (`rounded-full h-14 w-14`) with a single icon — no label. The icon plus an
+  `aria-label` / `title` must make the action unmistakable ("Tambah reservasi manual").
+- One FAB serves the whole admin shell: it lives in `AdminDashboard`, not in a tab, so "add a
+  booking" is reachable from bookings, calendar, emails, config and sheets. It opens
+  `CreateBookingModal` and, on success, switches to the bookings tab and shows the inline toast.
+- The dashboard container keeps `pb-24` so the FAB never covers the last row.
+- The public WhatsApp button (`src/App.tsx`) is the same shape at `w-14 h-14`.
 
 **Navbar session actions.** In the admin view, the sticky navbar's top-right carries `Segarkan`
 (reload server data) and `Keluar` (end session) as rose chips that reuse the FAB colour, so the

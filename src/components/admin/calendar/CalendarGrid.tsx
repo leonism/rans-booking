@@ -15,6 +15,35 @@ interface CalendarGridProps {
   onNextMonth: () => void;
 }
 
+/** Tone per capacity status, shared by the day cell and the legend. */
+const DAY_TONES = {
+  available: {
+    cell: 'bg-emerald-50/70 text-emerald-800 sm:bg-white sm:text-slate-800',
+    dot: 'bg-emerald-500',
+    badge: 'bg-emerald-50 text-emerald-700'
+  },
+  moderate: {
+    cell: 'bg-amber-50/80 text-amber-800 sm:bg-white sm:text-slate-800',
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-100 text-amber-700'
+  },
+  full: {
+    cell: 'bg-red-50/80 text-red-800 sm:bg-white sm:text-slate-800',
+    dot: 'bg-red-500',
+    badge: 'bg-red-100 text-red-700 font-bold'
+  },
+  closed: {
+    cell: 'bg-slate-100/80 text-slate-500 sm:bg-white sm:text-slate-800',
+    dot: 'bg-slate-400',
+    badge: 'bg-slate-200 text-slate-500'
+  },
+  past: {
+    cell: 'bg-slate-50 text-slate-400 sm:bg-white sm:text-slate-400',
+    dot: 'bg-slate-300',
+    badge: 'bg-slate-100 text-slate-400'
+  }
+} as const;
+
 export const CalendarGrid: React.FC<CalendarGridProps> = ({
   config,
   bookings,
@@ -25,6 +54,23 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onPrevMonth,
   onNextMonth
 }) => {
+  const monthPrefix = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}`;
+
+  // Month summary: enough context to read the grid without opening each day.
+  const monthStats = bookings.reduce(
+    (acc, booking) => {
+      if (!(booking.visitDate || '').startsWith(monthPrefix)) return acc;
+      if (booking.status === 'approved') {
+        acc.visits += 1;
+        acc.visitors += Number(booking.visitorCount) || 0;
+      } else if (booking.status === 'pending') {
+        acc.pending += 1;
+      }
+      return acc;
+    },
+    { visits: 0, visitors: 0, pending: 0 }
+  );
+
   const renderCalendarDays = () => {
     const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -32,49 +78,60 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
     // Empty lead slots
     for (let i = 0; i < firstDayIndex; i++) {
-      grid.push(<div key={`empty-${i}`} className="h-20 bg-slate-50/50 rounded-lg border border-transparent" />);
+      grid.push(
+        <div
+          key={`empty-${i}`}
+          className="h-12 rounded-lg border border-transparent sm:h-16 sm:rounded-xl lg:h-20"
+        />
+      );
     }
 
     // Days in current month
     for (let day = 1; day <= daysInMonth; day++) {
-      const dateStr = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      const dateStr = `${monthPrefix}-${day.toString().padStart(2, '0')}`;
       const dayCapacity = getDailyCapacity(dateStr, config, bookings);
       const isSelected = selectedDate === dateStr;
-
-      let badgeBg = 'bg-slate-100 text-slate-600';
-      if (dayCapacity.status === 'closed') badgeBg = 'bg-slate-200 text-slate-500';
-      else if (dayCapacity.status === 'full') badgeBg = 'bg-red-100 text-red-700 font-bold';
-      else if (dayCapacity.status === 'moderate') badgeBg = 'bg-amber-100 text-amber-700';
-      else if (dayCapacity.status === 'available') badgeBg = 'bg-emerald-50 text-emerald-700';
+      const tone = DAY_TONES[dayCapacity.status];
 
       grid.push(
         <button
           key={dateStr}
           type="button"
           onClick={() => onSelectDate(dateStr)}
-          className={`h-20 p-2 text-left rounded-xl border flex flex-col justify-between transition-all relative ${
+          aria-pressed={isSelected}
+          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}, ${
+            dayCapacity.isClosedDay
+              ? 'tutup'
+              : `${dayCapacity.totalVisitors} dari ${config.maxVisitorsPerDay} kuota terisi`
+          }`}
+          className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-colors sm:h-16 sm:rounded-xl sm:p-2 lg:h-20 ${tone.cell} ${
             isSelected
-              ? 'border-[#D81B60] bg-rose-50/50 ring-2 ring-[#D81B60]/30'
-              : 'border-slate-200 hover:border-slate-300 bg-white'
+              ? 'border-[#D81B60] ring-2 ring-[#D81B60]/30'
+              : 'border-slate-200 hover:border-slate-300'
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-800 font-mono">{day}</span>
+          <span className="flex w-full items-start justify-between gap-0.5 leading-none">
+            <span className="font-mono text-[11px] font-bold sm:text-xs">{day}</span>
             {dayCapacity.isBlocked && (
-              <span className="text-xs text-red-500" title="Tanggal Diblokir / Libur">
+              <span className="text-[11px] leading-none text-red-500" aria-hidden="true">
                 ●
               </span>
             )}
-          </div>
-          <div className="mt-auto">
-            {dayCapacity.isClosedDay ? (
-              <span className="text-xs text-slate-500 block truncate">Tutup</span>
-            ) : (
-              <span className={`text-xs px-1.5 py-0.5 rounded block truncate font-mono ${badgeBg}`}>
-                {dayCapacity.totalVisitors} / {config.maxVisitorsPerDay} org
-              </span>
-            )}
-          </div>
+          </span>
+
+          {/* Phone: just the visitor count — the cell tint carries the status. */}
+          <span className="block truncate text-[11px] font-mono font-semibold leading-none sm:hidden">
+            {dayCapacity.isClosedDay ? 'Tutup' : dayCapacity.totalVisitors}
+          </span>
+
+          {/* sm+: full "visitors / quota" badge. */}
+          <span
+            className={`hidden truncate rounded px-1.5 py-0.5 text-xs font-mono sm:block ${tone.badge}`}
+          >
+            {dayCapacity.isClosedDay
+              ? 'Tutup'
+              : `${dayCapacity.totalVisitors} / ${config.maxVisitorsPerDay} org`}
+          </span>
         </button>
       );
     }
@@ -82,58 +139,69 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     return grid;
   };
 
+  const legend = [
+    { key: 'available', label: 'Tersedia' },
+    { key: 'moderate', label: 'Mendekati kuota' },
+    { key: 'full', label: `Penuh (${config.maxVisitorsPerDay}+ org)` },
+    { key: 'closed', label: 'Tutup / libur' }
+  ] as const;
+
   return (
-    <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-slate-50/30 p-4 sm:p-5">
+    <div className="rounded-xl border border-slate-200 bg-slate-50/30 p-2.5 sm:p-5 lg:col-span-2">
       {/* Calendar Month Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-bold text-slate-900">
-          {MONTH_NAMES[calMonth]} {calYear}
-        </h2>
-        <div className="flex items-center gap-1">
+      <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+            {MONTH_NAMES[calMonth]} {calYear}
+          </h2>
+          <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+            <span className="font-mono font-semibold text-slate-700">{monthStats.visitors}</span>{' '}
+            tamu · {monthStats.visits} kunjungan disetujui
+            {monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">
+            Angka pada tanggal = jumlah tamu terdaftar.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
           <button
+            type="button"
             onClick={onPrevMonth}
-            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+            aria-label="Bulan sebelumnya"
+            className="rounded-lg border border-slate-200 p-1.5 transition-colors hover:bg-slate-100"
           >
-            <ChevronLeft className="w-4 h-4 text-slate-600" />
+            <ChevronLeft className="h-4 w-4 text-slate-600" />
           </button>
           <button
+            type="button"
             onClick={onNextMonth}
-            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+            aria-label="Bulan berikutnya"
+            className="rounded-lg border border-slate-200 p-1.5 transition-colors hover:bg-slate-100"
           >
-            <ChevronRight className="w-4 h-4 text-slate-600" />
+            <ChevronRight className="h-4 w-4 text-slate-600" />
           </button>
         </div>
       </div>
 
       {/* Weekday Names */}
-      <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500 mb-2">
+      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
         {CALENDAR_WEEKDAYS.map(day => (
           <span key={day}>{day}</span>
         ))}
       </div>
 
       {/* Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {renderCalendarDays()}
-      </div>
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">{renderCalendarDays()}</div>
 
-      <div className="flex items-center gap-4 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200">
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300" />
-          Tersedia
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300" />
-          Mendekati Kuota
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-red-100 border border-red-300" />
-          Penuh ({config.maxVisitorsPerDay}+ org)
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-slate-200" />
-          Tutup / Libur
-        </span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-200 pt-3 text-[11px] text-slate-500 sm:mt-4 sm:text-xs">
+        {legend.map(item => (
+          <span key={item.key} className="flex items-center gap-1.5">
+            <span
+              className={`h-2.5 w-2.5 shrink-0 rounded border border-black/5 ${DAY_TONES[item.key].dot}`}
+            />
+            {item.label}
+          </span>
+        ))}
       </div>
     </div>
   );

@@ -46,10 +46,10 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
         selectedKey={statusFilter}
         onSelectionChange={onStatusFilterChange}
       >
-        <Tabs.ListContainer>
+        <Tabs.ListContainer className="-mx-1 overflow-x-auto scrollbar-none px-1 pb-0.5">
           <Tabs.List
             aria-label="Filter status reservasi"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex min-w-max items-center gap-1.5"
             indicatorClassName="rounded-lg bg-slate-900"
           >
             {STATUS_FILTER_OPTIONS.map(st => {
