@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Mail, Save } from 'lucide-react';
+import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
@@ -139,48 +139,48 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" aria-live="polite">
-            {saveState === 'success' && (
-              <span
-                role="status"
-                className="flex animate-fade items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" /> Template disimpan
-              </span>
+          <button
+            type="button"
+            onClick={handleSaveEmailTemplates}
+            disabled={saveState === 'saving'}
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+          >
+            {saveState === 'saving' ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+            ) : (
+              <Save className="w-4 h-4" aria-hidden="true" />
             )}
-            {saveState === 'error' && (
-              <span
-                role="alert"
-                className="rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700"
-              >
-                Gagal menyimpan template
-              </span>
-            )}
-            {copiedEmailToast && (
-              <span
-                role="status"
-                className="flex animate-fade items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"
-              >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" /> Teks tersalin
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleSaveEmailTemplates}
-              disabled={saveState === 'saving'}
-              className="flex items-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+            <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan Template'}</span>
+          </button>
+        </div>
+
+        <div aria-live="polite" className="space-y-2">
+          {saveState === 'success' && (
+            <div
+              role="status"
+              className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
             >
-              {saveState === 'saving' ? (
-                <span
-                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan Template'}</span>
-            </button>
-          </div>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              Template email berhasil disimpan dan diperbarui.
+            </div>
+          )}
+          {saveState === 'error' && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
+            >
+              Gagal menyimpan template. Periksa koneksi, lalu coba lagi.
+            </div>
+          )}
+          {copiedEmailToast && (
+            <div
+              role="status"
+              className="flex animate-fade items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-semibold text-blue-800"
+            >
+              <Check className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              Teks tersalin ke clipboard.
+            </div>
+          )}
         </div>
 
         <EmailTemplateSelector
