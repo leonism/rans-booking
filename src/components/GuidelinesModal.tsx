@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertCircle, HeartHandshake, PackageCheck, Sparkles, X } from 'lucide-react';
 import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
 import { useI18n } from '../i18n/LanguageContext';
+import { Typeset } from './ui/Typeset';
 
 interface GuidelinesModalProps {
   isOpen: boolean;
@@ -43,17 +44,19 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
         </div>
 
         <div className="space-y-4 text-sm text-slate-600">
-          <div className="p-3.5 bg-rose-50/60 rounded-xl border border-rose-100">
+          <div className="p-3.5 bg-rose-50/60 rounded-xl border border-rose-100 text-xs">
             <h4 className="font-semibold text-[#C2185B] flex items-center gap-2 mb-1.5 text-xs tracking-wider uppercase">
               <AlertCircle className="w-4 h-4" />
               {t('guidelines.protocolTitle')}
             </h4>
-            <ul className="space-y-1 text-xs text-slate-700 list-disc list-inside">
-              <li>{t('guidelines.protocol1')}</li>
-              <li>{t('guidelines.protocol2')}</li>
-              <li>{t('guidelines.protocol3')}</li>
-              <li>{t('guidelines.protocol4')}</li>
-            </ul>
+            <Typeset preset="compact" className="text-slate-700">
+              <ul>
+                <li>{t('guidelines.protocol1')}</li>
+                <li>{t('guidelines.protocol2')}</li>
+                <li>{t('guidelines.protocol3')}</li>
+                <li>{t('guidelines.protocol4')}</li>
+              </ul>
+            </Typeset>
           </div>
 
           <div>
@@ -83,7 +86,9 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
 
           <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <p>{t('guidelines.thanksNote')}</p>
+            <Typeset preset="compact">
+              <p>{t('guidelines.thanksNote')}</p>
+            </Typeset>
           </div>
         </div>
 

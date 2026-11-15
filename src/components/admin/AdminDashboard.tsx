@@ -21,9 +21,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   dataMode,
   isAuthenticated,
   onLogin,
-  onLogout,
   onSetWebhookUrl,
-  onRefresh,
   onUpdateConfig,
   onUpdateBookingStatus,
   onCreateBooking,
@@ -37,23 +35,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-
   // Shared, editable config draft across Config, Emails, and Sheets tabs.
   const { localConfig, setLocalConfig } = useConfigDraft(config);
-
-  const handleLogout = () => {
-    onLogout();
-  };
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      await onRefresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
 
   // KPI Calculations
   const pendingCount = bookings.filter(b => b.status === 'pending').length;
@@ -77,13 +60,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <AdminHeader
-        dataMode={dataMode}
-        contactEmail={config.contactEmail}
-        isRefreshing={isRefreshing}
-        onRefresh={handleRefresh}
-        onLogout={handleLogout}
-      />
+      <AdminHeader contactEmail={config.contactEmail} />
 
       {syncError && (
         <SyncErrorBanner message={syncError} onClose={onClearSyncError} />

@@ -80,7 +80,7 @@ Browser (React 19 + Vite)
 src/
 ├── App.tsx
 ├── main.tsx
-├── index.css                      # Tailwind v4 @theme brand tokens
+├── index.css                      # Design tokens, base layer, typeset (shadcn/typeset)
 ├── components/
 │   ├── Navbar.tsx
 │   ├── GuidelinesModal.tsx
@@ -133,6 +133,7 @@ src/
     └── appsScriptTemplate.server.ts
 
 scripts/build-apps-script.ts
+scripts/compress-dist.ts
 google-apps-script/Code.gs
 server.ts
 index.html
@@ -366,6 +367,12 @@ ADMIN_KEY="choose-a-strong-key" NODE_ENV=production npm start
 `NODE_ENV=production` serves `dist/` and SPA-falls back to `index.html`. Express keeps data in
 memory — use the Apps Script webhook for durable bookings, emails, and calendar events.
 
+The build also writes precompressed siblings next to every text asset (`*.br`, `*.zst`, `*.gz`),
+so a reverse proxy or CDN can serve them directly, e.g. Nginx `gzip_static` / `brotli_static` or
+any server that checks for `<file>.br` / `<file>.gz` before the original. Images are copied as-is,
+never recompressed. Zstd uses Node's built-in encoder when available (Node ≥ 22.15) and falls back
+to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
+
 ### Local API routes
 
 | Method | Route | Auth |
@@ -392,7 +399,8 @@ memory — use the Apps Script webhook for durable bookings, emails, and calenda
 | Script | Command | Purpose |
 | --- | --- | --- |
 | `dev` | `tsx server.ts` | Express + Vite middleware with HMR |
-| `build` | `npm run build:gas && vite build` | Regenerate `Code.gs`, build `dist/` |
+| `build` | `npm run build:gas && vite build && npm run compress` | Regenerate `Code.gs`, build `dist/`, precompress assets |
+| `compress` | `tsx scripts/compress-dist.ts` | Write `.gz`, `.br`, and `.zst` siblings for text assets in `dist/` |
 | `build:gas` | `tsx scripts/build-apps-script.ts` | Render the Apps Script template |
 | `start` | `tsx server.ts` | Run the server |
 | `preview` | `vite preview` | Preview the Vite build |
