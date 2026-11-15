@@ -64,6 +64,7 @@ export default function App() {
             onUpdateConfig={app.handleUpdateConfig}
             onUpdateBookingStatus={app.handleUpdateBookingStatus}
             onCreateBooking={app.handleSubmitBooking}
+            onSendTestEmail={app.handleSendTestEmail}
             isAuthenticated={app.isAuthenticated}
             onLogin={app.handleAdminLogin}
             onSetWebhookUrl={app.handleSetWebhookUrl}

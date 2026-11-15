@@ -458,6 +458,13 @@ app.post('/api/sheets/test-webhook', requireAuth, async (req, res) => {
   }
 });
 
+app.post('/api/admin/email/test', requireAuth, (_req, res) => {
+  return res.status(501).json({
+    success: false,
+    error: 'Pengiriman uji coba email tidak tersedia di mode server lokal/API. Gunakan mode Google Apps Script webhook untuk mengirim email uji coba.'
+  });
+});
+
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //
 
 async function startServer() {

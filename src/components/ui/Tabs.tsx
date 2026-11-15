@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type TabsVariant = 'primary' | 'secondary';
 type Orientation = 'horizontal' | 'vertical';
@@ -128,9 +129,80 @@ const TabsRoot: React.FC<TabsProps> = ({
   );
 };
 
-const ListContainer: React.FC<TabsListContainerProps> = ({ children, className = '' }) => (
-  <div className={`tabs__list-container ${className}`}>{children}</div>
-);
+const ListContainer: React.FC<TabsListContainerProps> = ({ children, className = '' }) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [overflow, setOverflow] = useState({ left: false, right: false });
+
+  const updateOverflow = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    const hasOverflow = maxScrollLeft > 1;
+    setOverflow({
+      left: hasOverflow && el.scrollLeft > 1,
+      right: hasOverflow && el.scrollLeft < maxScrollLeft - 1
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    updateOverflow();
+    const ro = new ResizeObserver(updateOverflow);
+    ro.observe(el);
+    if (el.firstElementChild instanceof HTMLElement) ro.observe(el.firstElementChild);
+    Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]')).forEach(tab => ro.observe(tab));
+    el.addEventListener('scroll', updateOverflow, { passive: true });
+    window.addEventListener('resize', updateOverflow);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('scroll', updateOverflow);
+      window.removeEventListener('resize', updateOverflow);
+    };
+  }, [updateOverflow, children]);
+
+  const scrollByAmount = (dir: -1 | 1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const amount = Math.max(160, Math.floor(el.clientWidth * 0.6));
+    el.scrollBy({ left: dir * amount, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const scrollButtonBase =
+    'absolute top-1/2 z-[var(--z-above)] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0';
+
+  return (
+    <div className="tabs__list-container relative">
+      {overflow.left && (
+        <button
+          type="button"
+          aria-label="Geser tab ke kiri"
+          className={`${scrollButtonBase} left-0`}
+          onClick={() => scrollByAmount(-1)}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+      <div
+        ref={scrollRef}
+        className={`tabs__list-scroll ${overflow.left ? 'pl-8' : ''} ${overflow.right ? 'pr-8' : ''} ${className}`}
+      >
+        {children}
+      </div>
+      {overflow.right && (
+        <button
+          type="button"
+          aria-label="Geser tab ke kanan"
+          className={`${scrollButtonBase} right-0`}
+          onClick={() => scrollByAmount(1)}
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+};
 
 const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClassName = '', showIndicator = true, style, ...props }) => {
   const { orientation, selectedKey, listRef, tabVersion } = useTabsContext('Tabs.List');
@@ -178,6 +250,36 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
       window.removeEventListener('resize', update);
     };
   }, [selectedKey, tabVersion, showIndicator, orientation, children]);
+
+  useLayoutEffect(() => {
+    const listEl = localRef.current;
+    if (!listEl || orientation !== 'horizontal' || !selectedKey) return;
+
+    const tabEl = listEl.querySelector<HTMLElement>(`[role="tab"][id="tab-${CSS.escape(selectedKey)}"]`);
+    if (!tabEl) return;
+
+    const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
+
+    const scrollContainer = listEl.closest<HTMLElement>('.tabs__list-scroll') || listEl.parentElement;
+    if (!scrollContainer) return;
+    const canScrollX = scrollContainer.scrollWidth > scrollContainer.clientWidth;
+    if (!canScrollX) return;
+
+    const containerRect = scrollContainer.getBoundingClientRect();
+    const tabRect = tabEl.getBoundingClientRect();
+    const padding = 40;
+    const isFullyVisible = tabRect.left >= containerRect.left + padding && tabRect.right <= containerRect.right - padding;
+
+    if (isFullyVisible) return;
+
+    const targetLeft =
+      tabRect.left < containerRect.left + padding
+        ? scrollContainer.scrollLeft + (tabRect.left - containerRect.left) - padding
+        : scrollContainer.scrollLeft + (tabRect.right - containerRect.right) + padding;
+
+    scrollContainer.scrollTo({ left: Math.max(0, targetLeft), behavior });
+  }, [selectedKey, tabVersion, orientation, children]);
 
   return (
     <div

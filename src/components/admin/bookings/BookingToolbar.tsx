@@ -44,8 +44,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           </p>
         </div>
 
-        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-          <div className="relative w-full sm:w-64">
+        <div className="flex w-full shrink-0 flex-row items-center gap-2 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
             <Search
               className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
@@ -59,12 +59,12 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-600 sm:shrink-0">
-            <span className="whitespace-nowrap font-medium">Urutkan</span>
+          <label className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-slate-600 sm:gap-2">
+            <span className="hidden whitespace-nowrap font-medium sm:inline">Urutkan</span>
             <select
               value={sortBy}
               onChange={e => onSortByChange(e.target.value as BookingSortId)}
-              className="min-w-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              className="w-[7.5rem] min-w-0 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 sm:w-auto sm:px-2.5"
               aria-label="Urutkan reservasi"
             >
               {SORT_OPTIONS.map(option => (
@@ -78,11 +78,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
       </div>
 
       <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange}>
-        <Tabs.ListContainer className="-mx-1 overflow-x-auto px-1 pb-0.5 scrollbar-none">
+        <Tabs.ListContainer className="overflow-x-auto scrollbar-none p-1 bg-slate-100 rounded-xl">
           <Tabs.List
             aria-label="Filter status reservasi"
-            className="flex min-w-max items-center gap-1.5"
-            indicatorClassName="rounded-lg bg-slate-900"
+            className="flex min-w-max flex-nowrap items-center gap-1.5"
+            indicatorClassName="rounded-lg bg-white shadow-2xs"
           >
             {STATUS_FILTER_OPTIONS.map(st => {
               const isActive = statusFilter === st.id;
@@ -92,13 +92,15 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                   key={st.id}
                   id={st.id}
                   className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
-                    isActive ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                    isActive
+                      ? 'text-brand-dark'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <span>{st.label}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-2xs font-semibold tabular-nums ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      isActive ? 'bg-brand-light text-brand-dark' : 'bg-white text-slate-600 shadow-2xs'
                     }`}
                   >
                     {count}

@@ -360,6 +360,7 @@ function doPost(e) {
     if (action === "save_config") return handleSaveConfig_(payload);
     if (action === "create_booking") return handleCreateBooking_(payload);
     if (action === "update_status") return handleUpdateStatus_(payload);
+    if (action === "send_test_email") return handleSendTestEmail_(payload);
 
     return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
   } catch (err) {
@@ -1158,6 +1159,58 @@ function sendAdminBookingNotification_(booking, config) {
   GmailApp.sendEmail(config.contactEmail || ADMIN_EMAIL, subject, body, {
     name: "RAnS Booking Bot"
   });
+}
+
+function handleSendTestEmail_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var config = getSystemConfig_();
+  var toEmail = String(config.contactEmail || "").trim();
+  if (!toEmail || toEmail.indexOf("@") === -1) {
+    return jsonResponse_({ success: false, error: "Email Pengurus belum dikonfigurasi." });
+  }
+
+  var subjectTemplate = String(payload.subject || "");
+  var bodyTemplate = String(payload.body || "");
+  if (!subjectTemplate && !bodyTemplate) {
+    return jsonResponse_({ success: false, error: "Subjek atau isi email uji coba kosong." });
+  }
+
+  var sampleBooking = {
+    id: "RANS-202611-001",
+    visitorName: "Budi Santoso & Keluarga",
+    visitDate: "2026-11-12",
+    timeSlotStart: "10:00",
+    timeSlotEnd: "11:00",
+    visitorCount: 4,
+    purpose: "donation",
+    donationNotes: "5 kardus popok size M dan perlengkapan mandi balita",
+    adminNotes: "Mohon maaf, jadwal pada sesi tersebut sedang penuh. Silakan pilih jadwal alternatif.",
+    confirmationCode: "KNF-48213",
+    email: toEmail,
+    whatsapp: "081226057151",
+    organization: "Komunitas Peduli",
+    status: "pending"
+  };
+
+  var vars = buildTemplateVars_(sampleBooking, config);
+  var subject = renderTemplate_(subjectTemplate, vars);
+  var body = renderTemplate_(bodyTemplate, vars);
+
+  if (!subject) subject = "[Uji Coba] Informasi Kunjungan " + (config.organizationName || ORG_NAME);
+  if (!body) body = "Ini adalah email uji coba template notifikasi.";
+
+  try {
+    GmailApp.sendEmail(toEmail, subject, body, {
+      htmlBody: bodyToHtml_(body),
+      name: (config.organizationName || ORG_NAME) + " (Uji Coba)"
+    });
+    appendLog_("EMAIL_TEST", "Admin", "Test email sent to " + toEmail, "");
+    return jsonResponse_({ success: true, message: "Email uji coba berhasil dikirim ke " + toEmail + "." });
+  } catch (err) {
+    appendErrorLog_("ERROR", "handleSendTestEmail_", "", String(err), err && err.stack ? err.stack : "");
+    return jsonResponse_({ success: false, error: "Gagal mengirim email uji coba: " + String(err) });
+  }
 }
 
 function sendDeclineEmail_(booking, reason, config) {

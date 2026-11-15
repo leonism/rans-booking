@@ -12,6 +12,7 @@ interface EmailsTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   hasUnsavedChanges?: boolean;
 }
 
@@ -19,10 +20,11 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   localConfig,
   setLocalConfig,
   onUpdateConfig,
+  onSendTestEmail,
   hasUnsavedChanges = false
 }) => {
   const [selectedEmailTab, setSelectedEmailTab] = useState<EmailTemplateKey>('pendingRegistration');
-  const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('code');
+  const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
 
@@ -208,6 +210,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             subject={safeSubject}
             body={safeBody}
             previewHtml={previewHtml}
+            onSendTestEmail={onSendTestEmail}
           />
         </div>
       </div>
