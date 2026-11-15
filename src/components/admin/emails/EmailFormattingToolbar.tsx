@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Bold,
   Italic,
@@ -7,7 +7,8 @@ import {
   List,
   Sparkles,
   Link as LinkIcon,
-  Code
+  Code,
+  ChevronDown
 } from 'lucide-react';
 import { EMAIL_VARIABLE_OPTIONS } from '../constants';
 import type { EmailEditorMode } from '../types';
@@ -25,6 +26,8 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
   onInsertSnippet,
   onInsertVariable
 }) => {
+  const [showVariables, setShowVariables] = useState(false);
+
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
       <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
@@ -35,17 +38,6 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
         <div className="flex items-center gap-1 text-xs">
           <button
             type="button"
-            onClick={() => onEditorModeChange('code')}
-            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
-              editorMode === 'code'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Kode HTML
-          </button>
-          <button
-            type="button"
             onClick={() => onEditorModeChange('preview')}
             className={`px-2 py-0.5 rounded font-semibold transition-colors ${
               editorMode === 'preview'
@@ -54,6 +46,17 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
             }`}
           >
             Visual
+          </button>
+          <button
+            type="button"
+            onClick={() => onEditorModeChange('code')}
+            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
+              editorMode === 'code'
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Kode HTML
           </button>
         </div>
       </div>
@@ -142,22 +145,36 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
 
       {/* Quick Variable Chips */}
       <div className="pt-1.5 border-t border-slate-200/80">
-        <span className="text-2xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-          Sisipkan Variabel Dinamis:
-        </span>
-        <div className="flex flex-wrap gap-1">
-          {EMAIL_VARIABLE_OPTIONS.map(item => (
-            <button
-              key={item.tag}
-              type="button"
-              onClick={() => onInsertVariable(item.tag)}
-              className="px-1.5 py-0.5 text-xs font-mono font-medium rounded bg-white hover:bg-rose-50 hover:text-brand-dark text-slate-700 border border-slate-200 transition-colors cursor-pointer"
-              title={`Sisipkan ${item.desc}`}
-            >
-              + {item.tag}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowVariables(v => !v)}
+          className="flex w-full items-center justify-between gap-2 text-left"
+          aria-expanded={showVariables}
+          aria-controls="email-dynamic-variables"
+        >
+          <span className="text-2xs font-bold text-slate-500 uppercase tracking-wider">
+            Sisipkan Variabel Dinamis:
+          </span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 text-slate-500 transition-transform duration-150 ${showVariables ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+        {showVariables && (
+          <div id="email-dynamic-variables" className="mt-1.5 flex flex-wrap gap-1">
+            {EMAIL_VARIABLE_OPTIONS.map(item => (
+              <button
+                key={item.tag}
+                type="button"
+                onClick={() => onInsertVariable(item.tag)}
+                className="px-1.5 py-0.5 text-xs font-mono font-medium rounded bg-white hover:bg-rose-50 hover:text-brand-dark text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                title={`Sisipkan ${item.desc}`}
+              >
+                + {item.tag}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

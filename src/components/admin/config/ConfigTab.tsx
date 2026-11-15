@@ -97,10 +97,10 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         selectedKey={activeSubTab}
         onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}
       >
-        <Tabs.ListContainer className="p-1 bg-slate-100 rounded-xl">
+        <Tabs.ListContainer className="overflow-x-auto scrollbar-none p-1 bg-slate-100 rounded-xl">
           <Tabs.List
             aria-label="Kategori konfigurasi"
-            className="flex flex-wrap gap-1.5"
+            className="flex min-w-max flex-nowrap items-center gap-1.5"
             indicatorClassName="rounded-lg bg-white shadow-2xs"
           >
             {SUBTABS.map(tab => {

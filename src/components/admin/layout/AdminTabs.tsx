@@ -36,10 +36,10 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       onSelectionChange={(key) => onSelect(key as AdminTabId)}
       className="mb-6"
     >
-      <Tabs.ListContainer className="border-b border-slate-200 pb-1 overflow-x-auto scrollbar-none">
+      <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200 pb-1">
         <Tabs.List
           aria-label="Navigasi admin"
-          className="flex items-center gap-1 min-w-max"
+          className="flex min-w-max flex-nowrap items-center gap-1"
           indicatorClassName="rounded-lg bg-brand-light"
         >
           {tabs.map(tab => {

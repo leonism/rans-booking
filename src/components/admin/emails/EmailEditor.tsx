@@ -1,7 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Code, Copy, RotateCcw } from 'lucide-react';
 import { EmailFormattingToolbar } from './EmailFormattingToolbar';
-import { HtmlPreviewFrame } from './HtmlPreviewFrame';
 import type { EmailEditorMode } from '../types';
 
 interface EmailEditorProps {
@@ -42,7 +41,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   subject,
   body,
   editorMode,
-  previewHtml,
+  previewHtml: _previewHtml,
   onEditorModeChange,
   onSubjectChange,
   onBodyChange,
@@ -53,7 +52,17 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   onCopyRendered
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const visualRef = useRef<HTMLDivElement | null>(null);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+
+  useEffect(() => {
+    if (editorMode !== 'preview') return;
+    const el = visualRef.current;
+    if (!el) return;
+    if (document.activeElement !== el && el.innerHTML !== body) {
+      el.innerHTML = body || '';
+    }
+  }, [body, editorMode]);
 
   const updateSelection = () => {
     const el = textareaRef.current;
@@ -90,7 +99,46 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       return;
     }
 
-    // Visual mode or no textarea: insert at a sensible position (before footer/wrapper end)
+    if (editorMode === 'preview' && visualRef.current) {
+      const visualEl = visualRef.current;
+      visualEl.focus();
+      const selection = window.getSelection();
+      let inserted = false;
+      try {
+        if (selection && selection.rangeCount > 0) {
+          const range = selection.getRangeAt(0);
+          if (visualEl.contains(range.commonAncestorContainer)) {
+            range.deleteContents();
+            const fragment = range.createContextualFragment(text);
+            const lastNode = fragment.lastChild;
+            range.insertNode(fragment);
+            if (lastNode) {
+              const newRange = document.createRange();
+              newRange.setStartAfter(lastNode);
+              newRange.collapse(true);
+              selection.removeAllRanges();
+              selection.addRange(newRange);
+            }
+            inserted = true;
+          }
+        }
+      } catch {
+        inserted = false;
+      }
+      if (!inserted) {
+        try {
+          inserted = document.execCommand('insertHTML', false, text);
+        } catch {
+          inserted = false;
+        }
+      }
+      if (inserted) {
+        onBodyChange(visualEl.innerHTML);
+        return;
+      }
+    }
+
+    // Fallback: insert at a sensible position (before footer/wrapper end)
     const idx = getSmartInsertIndex(body);
     const before = body.slice(0, idx);
     const after = body.slice(idx);
@@ -151,17 +199,19 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       ) : (
         <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-2">
           <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
-            <span className="font-semibold text-slate-700">Editor Visual (Pratinjau Nyata)</span>
-            <span className="text-xs text-slate-500">Gunakan toolbar di atas untuk menambah elemen</span>
+            <span className="font-semibold text-slate-700">Editor Visual (Langsung Dapat Diedit)</span>
+            <span className="text-xs text-slate-500">Edit teks langsung, gunakan toolbar untuk format/variabel</span>
           </div>
-          <HtmlPreviewFrame
-            title="Visual email preview"
-            srcDoc={previewHtml}
-            className="w-full min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] rounded-lg border border-slate-100 bg-white"
+          <div
+            ref={visualRef}
+            contentEditable
+            suppressContentEditableWarning
+            onInput={(e) => onBodyChange(e.currentTarget.innerHTML)}
+            className="w-full min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            aria-label="Editor visual isi email"
           />
           <p className="text-xs text-slate-500">
-            Mode visual menampilkan pratinjau. Untuk menyisipkan/format di posisi kursor, gunakan mode{' '}
-            <strong>Kode HTML</strong> (di mode visual, elemen disisipkan sebelum footer).
+            Mode visual mengedit isi template secara langsung (HTML). Variabel seperti <code>{'{{visitorName}}'}</code> tetap dipertahankan. Pratinjau hasil render ada di panel kanan.
           </p>
         </div>
       )}

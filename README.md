@@ -67,9 +67,9 @@ Browser (React 19 + Vite)
 | `src/components/admin/*` | Focused admin UI modules (see the tree below). |
 | `src/data/mockDatabase.ts` | Defaults, slot generation, daily capacity, operating-day normalization. |
 | `src/utils/date.ts` | Local-timezone date helpers and the display date-format tokens. |
-| `src/utils/appsScriptTemplate.gs` | **Canonical** Apps Script source. Edit this file, never `google-apps-script/Code.gs`. |
-| `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults into the template. |
-| `google-apps-script/Code.gs` | Generated output, committed for Clasp/CI and manual copy-paste. |
+| `src/utils/appsScriptTemplate.gs` | **Canonical** Apps Script source/template (contains `%%...%%` placeholders). Edit this file, never `google-apps-script/Code.gs`, and do **not** deploy this template file directly to Apps Script. |
+| `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from `src/data/mockDatabase.ts` into the template. |
+| `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for Clasp/CI and manual copy-paste. |
 | `scripts/build-apps-script.ts` | Renders the template into `Code.gs` (`npm run build:gas`). |
 | `server.ts` | Local/self-hosted Express API with in-memory state. |
 | `.github/workflows/deploy-apps-script.yml` | Regenerates, syntax-checks, and deploys `Code.gs` through Clasp. |
@@ -252,6 +252,7 @@ only.
 | `admin_logout` | token | Removes the session |
 | `get_admin_data` | token | Full config + all bookings |
 | `save_config` | token | Persists config and returns the value read back from `Settings` |
+| `send_test_email` | token | Sends a test of the provided email template (subject/body) to the configured **Email Pengurus** (`contactEmail`) |
 | `create_booking` | none | Validates and appends a booking, then sends notifications |
 | `update_status` | token | Updates status; sends approval/thank-you/decline email and creates a Calendar event |
 
@@ -265,11 +266,19 @@ dashboard tells you to redeploy a new version.
 
 ## Generating `Code.gs`
 
+`src/utils/appsScriptTemplate.gs` is the **single source of truth** for the Apps Script backend. It includes build-time placeholders (e.g. `%%ADMIN_EMAIL_JSON%%`, `%%SPREADSHEET_ID_JSON%%`, `%%DEFAULT_CONFIG_JSON%%`) and is **not** valid/runnable Apps Script on its own.
+
+`google-apps-script/Code.gs` is the **rendered, deployable** output. Always edit the template (and related canonical sources such as `src/data/mockDatabase.ts` / `src/utils/emailSignature.ts` when needed), then regenerate:
+
 ```bash
 npm install
 npm run build:gas
 node --check < google-apps-script/Code.gs
 ```
+
+- **Do not edit** `google-apps-script/Code.gs` directly (your changes will be overwritten).
+- **Do not deploy** `src/utils/appsScriptTemplate.gs` directly to Apps Script.
+- Deploy/push `google-apps-script/Code.gs` (and `google-apps-script/appsscript.json` when using Clasp).
 
 Optional overrides:
 
@@ -290,12 +299,12 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 
 ### 2. Paste the latest code
 
-- In this app open **Portal Pengurus (Buna) → Google Sheets & Script**, or open
+- In this app open **Portal Pengurus (Buna) → Google Sheets & Script**, or open the generated
   `google-apps-script/Code.gs`.
-- Click **Salin Seluruh Kode** (or copy the file contents).
+- Click **Salin Seluruh Kode** (or copy the file contents of the **generated** `Code.gs`, not `src/utils/appsScriptTemplate.gs`).
 - Replace everything in the Apps Script editor, then press **Ctrl+S** / **Cmd+S**.
-- For a standalone script created at `script.google.com`, fill in `SPREADSHEET_ID` at the top
-  of the file before saving (or regenerate with the env var above).
+- For a standalone script created at `script.google.com`, set `SPREADSHEET_ID` in the canonical
+  template and regenerate (or regenerate with the env var above) so the deployed `Code.gs` contains the correct value.
 
 ### 3. Authorize and read the admin key
 
@@ -314,8 +323,10 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - **Who has access**: `Anyone`.
 - Click **Deploy** and copy the URL ending in `/exec`.
 
-After editing the script, always edit the existing deployment and choose **Version: New
-version** — otherwise the old code keeps serving the same `/exec` URL.
+After updating the code (manually or via CI/Clasp push), always create/publish a **new web app
+version** for the existing deployment (**Deploy → Manage deployments → Edit → Version: New
+version → Deploy**) — otherwise the old code keeps serving the same `/exec` URL. Pushing or
+copying updated `Code.gs` alone does not update an existing `/exec` deployment.
 
 ### 5. Connect the application
 
@@ -391,6 +402,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | GET | `/api/logs` | bearer |
 | GET | `/api/apps-script/code` | bearer |
 | POST | `/api/sheets/test-webhook` | bearer |
+| POST | `/api/admin/email/test` | bearer |
 
 ---
 
@@ -429,8 +441,8 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 2. **Secrets missing** — add `SCRIPT_ID` and `CLASPRC_JSON_SECRET` under
    **Settings → Secrets and variables → Actions**.
 3. **Branch mismatch** — the workflow supports `main` and `master`.
-4. **Stale deployment** — a completed push still needs **Deploy → Manage deployments → edit →
-   Version: New version**.
+4. **Stale deployment** — a completed push/copy still needs **Deploy → Manage deployments → edit →
+   Version: New version** to update the live `/exec` web app.
 
 ### 2. Manual deployment fails
 
