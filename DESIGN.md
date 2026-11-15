@@ -4,9 +4,9 @@ A practical reference for the Rumah Anak Surga (RAnS) visitor booking interface.
 what the product looks like today, so new screens stay consistent with the public wizard and
 the admin dashboard without re-deriving decisions from source files.
 
-**Source of truth:** `src/index.css` (tokens), `index.html` (font and body defaults), and the
-components under `src/components/`. When this document and the code disagree, the code wins —
-then update this file.
+**Source of truth:** `src/index.css` (design tokens, base layer, typeset), `index.html` (font and
+body defaults), and the components under `src/components/`. When this document and the code
+disagree, the code wins — then update this file.
 
 ---
 
@@ -47,12 +47,12 @@ a well-run institution, not a fundraising campaign.
 
 - **Name forms:** "Rumah Anak Surga" in navigation and headings; "Rumah Anak Surga Semarang" on
   first mention and in emails; "RAnS" only in compact/internal contexts.
-- **Logo:** `public/assets/aistudio/rumahanaksurga_09862866.jpg`. Always rendered inside a white
+- **Logo:** `public/assets/img/rumahanaksurga_09862866.jpg`. Always rendered inside a white
   or `bg-[#FCE4EC]` tile with `rounded-xl` and `object-contain`; never recoloured, cropped, or
   stretched. Sizes in use: 16 px (inline badge), 20 px (footer), 40 px (modal headers), 64 px
   (login card).
 - **Favicon/app icons:** the `android-chrome-*`, `favicon-*`, and `apple-touch-icon` set in
-  `public/assets/aistudio/`, wired in `index.html`.
+  `public/assets/img/`, wired in `index.html`.
 - **External identity:** `0812-2605-7151` (display) → `wa.me/6281226057151` (link);
   `rans@rumahanaksurga.com`.
 - **Do not** invent alternate logos, taglines, or English brand names.
@@ -185,6 +185,45 @@ Guidelines:
 - Keep line length comfortable: public copy is constrained to `max-w-xl` / `max-w-lg`.
 - Monetary values do not appear in the UI.
 
+**Small-copy leading** — small type carries most of the UI, so it gets extra air. Only the small
+line-heights are raised; heading sizes keep the tighter leading that ships with `text-lg` and up.
+
+| Utility | Pair token | Line-height |
+| --- | --- | --- |
+| `text-xs` | `--text-xs--line-height` | `1.55` |
+| `text-sm` | `--text-sm--line-height` | `1.6` |
+| `text-base` | `--text-base--line-height` | `1.65` |
+
+`leading-relaxed`, `leading-tight`, and friends still override per element. Do not add
+`leading-*` to small body copy just to loosen it — the token already does that.
+
+**Rendered content (`typeset`)** — anything that renders HTML or markdown (guidelines copy, future
+docs, notification bodies) uses the vendored shadcn/typeset rules inside `src/index.css`
+(§3 "Typeset"). There is no separate stylesheet. Wrap the content in `<Typeset>` from
+`src/components/ui/Typeset.tsx`, or add `class="typeset"` directly.
+
+| Preset | Rhythm | Use |
+| --- | --- | --- |
+| *(default)* | `1.8` leading, `1.3em` flow | general documents |
+| `typeset-article` | `1.9` leading, `1.5em` flow | roomier long-form public pages |
+| `typeset-compact` | `1.7` leading, `1em` flow | dialogs, admin panels (e.g. `GuidelinesModal`) |
+| `typeset-chat` | `1.7` leading, `1.05em` flow | message and notification bodies |
+| `typeset-large` | larger size, `1.95` leading | accessibility opt-in |
+
+- Size is inherited from the container (`--typeset-size: 1em`) and bumps `--typeset-mobile-scale`
+  (1.125×) below 48 rem. Presets change rhythm, not size.
+- The rhythm is tokenized in `:root` (`--typeset-leading`, `--typeset-flow`, and the
+  `--typeset-lead-*` / `--typeset-flow-*` pairs per preset). Change a token, not the rule.
+- Headings inside a typeset keep their own tight leading (`1.3`–`1.5`); only paragraphs, lists,
+  and tables get the looser body leading.
+- Body and heading families resolve to `--font-sans`, code to `--font-mono`, links to the rose
+  brand (`--color-brand-dark`, hover `--color-brand-primary`).
+- Typeset lives in the `components` layer with `:where()` selectors, so Tailwind utilities on an
+  element still win. Override a one-off value inline: `[--typeset-flow:1.75em]`.
+- Keep bespoke cards out of the rhythm with `not-typeset` (or `data-not-typeset`) on the element;
+  it covers the whole subtree. This is how the guidelines "needs" cards stay untouched.
+- Wrap wide tables in `.typeset-scroll` so they scroll instead of compressing.
+
 ---
 
 ## 6. Space, radius, elevation
@@ -239,8 +278,10 @@ Key responsive patterns:
 
 - **Bookings**: table at `md` and above (`hidden md:block`), stacked cards below
   (`block md:hidden`). Both must stay in sync when fields change.
-- **Dashboard grid**: `grid-cols-1` → `md:grid-cols-2` → `lg:grid-cols-4` for KPIs;
-  `lg:grid-cols-2 xl:grid-cols-3` for the bookings + upcoming-visits split.
+- **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
+  rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
+  / Ubah" hint labels there; the whole card is the tap target.
+- **Dashboard content split**: `lg:grid-cols-2 xl:grid-cols-3` for bookings + upcoming visits.
 - **Calendar**: `grid-cols-1 lg:grid-cols-3`, grid spans 2.
 - **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped.
 - **Date strip**: horizontal scroll, 70 px minimum chips.
@@ -260,12 +301,14 @@ button.
 | Primary | `px-4 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl shadow-sm` | save, login, submit |
 | Primary (public CTA) | `px-6 py-2.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl shadow-sm` | wizard "Lanjutkan" |
 | Gradient CTA | `bg-gradient-to-r from-[#C2185B] to-[#E91E63] text-white font-bold shadow-md` | final submit only |
-| Secondary | `bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl` | refresh, cancel, detail |
+| Secondary | `bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl` | cancel, detail |
 | Outline | `bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl shadow-2xs` | calendar links, secondary panel actions |
 | Destructive | `bg-red-600 text-white hover:bg-red-700 rounded-lg` | confirm decline |
 | Destructive soft | `bg-red-50 text-red-700 border border-red-200 hover:bg-red-100` | decline trigger |
 | Success | `bg-emerald-600 text-white hover:bg-emerald-700` | approve on mobile |
 | Icon-only | `p-1.5 rounded-lg bg-slate-50 border border-slate-200` | table row actions |
+| Floating (FAB) | `fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-14 items-center rounded-full bg-[#D81B60] pl-3 pr-5 shadow-lg` | admin "Tambah Reservasi" |
+| Navbar action chip | `inline-flex h-9 items-center rounded-lg bg-[#D81B60] px-2.5 text-[11px] sm:text-xs font-semibold text-white shadow-sm hover:bg-[#C2185B]` | admin "Segarkan" / "Keluar" |
 | Link | `text-xs font-semibold text-[#C2185B] hover:underline` | inline navigation |
 
 - Press feedback: `active:scale-95` on mobile-facing buttons.
@@ -274,6 +317,29 @@ button.
   `w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin`.
 - Destructive actions never sit flush against the primary action without `gap-2` and a
   secondary style.
+
+**Floating action buttons.** One persistent primary action per screen may float instead of
+living in a toolbar. The rule set:
+
+- Position: `fixed`, bottom-right, `right-4` on phones / `right-6` from `sm`, and always offset by
+  `env(safe-area-inset-bottom)` so it clears the iOS home indicator.
+- Layer: `z-40`; modals stay at `z-50` and cover it. Never raise the FAB above a modal.
+- Shape: pill (`rounded-full`, `h-14`), icon in a `bg-white/15` circle plus a label. Icon-only is
+  only acceptable when the action is unmistakable (`aria-label` still required).
+- The button lives in the tab container (`BookingsTab`), not the toolbar, so it survives scrolling.
+- The container keeps `pb-16 sm:pb-20` so the FAB never covers the last row.
+- The public WhatsApp button (`src/App.tsx`) is the same pattern at `w-14 h-14`, circular.
+
+**Navbar session actions.** In the admin view, the sticky navbar's top-right carries `Segarkan`
+(reload server data) and `Keluar` (end session) as rose chips that reuse the FAB colour, so the
+two actions read as one pair. Rules:
+
+- They render only when authenticated; `Navbar` receives `onRefresh` / `onLogout` as optional
+  props and App passes them only when `isAuthenticated` is true.
+- `Segarkan` owns its pending state inside the navbar (`RefreshCw` spins, button disabled
+  meanwhile); the dashboard header stays informational.
+- `Keluar` is intentionally the same rose fill — it is a session action, not a destructive one.
+- There is no separate "Kembali ke Beranda" button; the navbar wordmark already links home.
 
 ### 8.2 Inputs, selects, textareas
 
@@ -544,7 +610,8 @@ tables.
 
 | Concern | File |
 | --- | --- |
-| Brand tokens | `src/index.css` |
+| Design tokens, base layer, typeset (`src/index.css` §1–§4) | `src/index.css` |
+| Typeset wrapper component | `src/components/ui/Typeset.tsx` |
 | Font, base body classes, metadata | `index.html` |
 | App shell, footer, page background | `src/App.tsx` |
 | Navigation | `src/components/Navbar.tsx` |

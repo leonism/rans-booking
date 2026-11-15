@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, Calendar, HelpCircle, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, HelpCircle, LogOut, MapPin, RefreshCw } from 'lucide-react';
 import { useI18n } from '../i18n/LanguageContext';
 import { Tabs } from './ui/Tabs';
 
@@ -9,15 +9,36 @@ interface NavbarProps {
   onOpenGuidelines: () => void;
   onOpenLocation: () => void;
   pendingCount?: number;
+  /** Admin-only: reload data from the server. */
+  onRefresh?: () => Promise<void> | void;
+  /** Admin-only: end the session. */
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeView,
   setActiveView,
   onOpenGuidelines,
-  onOpenLocation
+  onOpenLocation,
+  onRefresh,
+  onLogout
 }) => {
   const { language, setLanguage, t } = useI18n();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Rose chips that match the floating action button: one shell for both admin actions.
+  const adminActionClasses =
+    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#D81B60] px-2.5 sm:px-3 text-[11px] sm:text-xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-[#C2185B] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
@@ -30,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title={t('navbar.homeTitle')}
           >
             <img
-              src="/assets/aistudio/rumahanaksurga_09862866.jpg"
+              src="/assets/img/rumahanaksurga_09862866.jpg"
               alt={t('navbar.brandName')}
               className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 object-contain rounded-lg sm:rounded-xl bg-white group-hover:scale-105 transition-transform p-0.5"
             />
@@ -74,13 +95,36 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 3: Action Area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {activeView === 'admin' ? (
-              <button
-                onClick={() => setActiveView('public')}
-                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-xs"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{t('common.backHome')}</span>
-              </button>
+              <>
+                {onRefresh && (
+                  <button
+                    type="button"
+                    onClick={handleRefresh}
+                    disabled={isRefreshing}
+                    title="Muat ulang data dari server"
+                    aria-label="Muat ulang data dari server"
+                    className={`${adminActionClasses} disabled:opacity-60 disabled:active:scale-100`}
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span>Segarkan</span>
+                  </button>
+                )}
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    title="Keluar dari dashboard"
+                    aria-label="Keluar dari dashboard"
+                    className={adminActionClasses}
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Keluar</span>
+                  </button>
+                )}
+              </>
             ) : (
               <Tabs
                 selectedKey={language}

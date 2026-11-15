@@ -22,9 +22,7 @@ export interface AdminDashboardProps {
   dataMode: DataMode | null;
   isAuthenticated: boolean;
   onLogin: (key: string) => Promise<AdminLoginResult>;
-  onLogout: () => void;
   onSetWebhookUrl: (url: string) => void;
-  onRefresh: () => Promise<void> | void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;

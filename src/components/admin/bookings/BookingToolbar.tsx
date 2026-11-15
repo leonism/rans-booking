@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '../constants';
 import { Tabs } from '../../ui/Tabs';
 
@@ -8,15 +8,13 @@ interface BookingToolbarProps {
   onSearchQueryChange: (value: string) => void;
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
-  onAddBooking: () => void;
 }
 
 export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   searchQuery,
   onSearchQueryChange,
   statusFilter,
-  onStatusFilterChange,
-  onAddBooking
+  onStatusFilterChange
 }) => {
   return (
     <div className="flex flex-col gap-4 pb-4 border-b border-slate-200">
@@ -31,26 +29,16 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => onSearchQueryChange(e.target.value)}
-              placeholder="Cari nama, email, WA..."
-              aria-label="Cari reservasi"
-              className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={onAddBooking}
-            className="px-3 py-2 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] active:scale-[0.98] rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5 whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Tambah Reservasi</span>
-          </button>
+        <div className="relative w-full sm:w-64 shrink-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => onSearchQueryChange(e.target.value)}
+            placeholder="Cari nama, email, WA..."
+            aria-label="Cari reservasi"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+          />
         </div>
       </div>
 

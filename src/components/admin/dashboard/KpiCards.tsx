@@ -35,18 +35,18 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   onOpenConfig
 }) => {
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4 my-6">
+    <div className="my-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
       <div
         onClick={onShowPending}
-        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+        className={`rounded-xl border bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
           statusFilter === 'pending' && activeTab === 'bookings'
             ? 'ring-2 ring-[#D81B60]/30 border-[#D81B60]'
             : 'border-slate-200'
         }`}
       >
-        <div className="flex flex-row items-center justify-between pb-2">
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Perlu Persetujuan</h3>
-          <AlertCircle className="h-4 w-4 text-[#D81B60]" />
+        <div className="flex flex-row items-start justify-between gap-2 pb-2">
+          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Perlu Persetujuan</h3>
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#D81B60]" />
         </div>
         <div>
           <div className="text-2xl font-bold font-mono tabular-nums text-[#D81B60]">
@@ -54,7 +54,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Menunggu verifikasi admin</span>
-            <span className="text-xs text-[#C2185B] font-semibold flex items-center gap-0.5">
+            <span className="hidden sm:flex text-xs text-[#C2185B] font-semibold items-center gap-0.5">
               Filter <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -63,15 +63,15 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
 
       <div
         onClick={onShowApproved}
-        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+        className={`rounded-xl border bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
           statusFilter === 'approved' && activeTab === 'bookings'
             ? 'ring-2 ring-emerald-500/30 border-emerald-500'
             : 'border-slate-200'
         }`}
       >
-        <div className="flex flex-row items-center justify-between pb-2">
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kunjungan Terjadwal</h3>
-          <CalendarCheck className="h-4 w-4 text-emerald-600" />
+        <div className="flex flex-row items-start justify-between gap-2 pb-2">
+          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Kunjungan Terjadwal</h3>
+          <CalendarCheck className="h-4 w-4 shrink-0 text-emerald-600" />
         </div>
         <div>
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
@@ -79,7 +79,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Telah diverifikasi & disetujui</span>
-            <span className="text-xs text-emerald-700 font-semibold flex items-center gap-0.5">
+            <span className="hidden sm:flex text-xs text-emerald-700 font-semibold items-center gap-0.5">
               Filter <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -88,15 +88,15 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
 
       <div
         onClick={onShowToday}
-        className={`rounded-xl border bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
+        className={`rounded-xl border bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
           searchQuery === todayStr && activeTab === 'bookings'
             ? 'ring-2 ring-blue-500/30 border-blue-500'
             : 'border-slate-200'
         }`}
       >
-        <div className="flex flex-row items-center justify-between pb-2">
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengunjung Hari Ini</h3>
-          <Users className="h-4 w-4 text-blue-600" />
+        <div className="flex flex-row items-start justify-between gap-2 pb-2">
+          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Pengunjung Hari Ini</h3>
+          <Users className="h-4 w-4 shrink-0 text-blue-600" />
         </div>
         <div>
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900">
@@ -104,7 +104,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>{todayBookingsCount} rombongan hari ini</span>
-            <span className="text-xs text-blue-700 font-semibold flex items-center gap-0.5">
+            <span className="hidden sm:flex text-xs text-blue-700 font-semibold items-center gap-0.5">
               Lihat <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -113,19 +113,19 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
 
       <div
         onClick={onOpenConfig}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer"
+        className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer"
       >
-        <div className="flex flex-row items-center justify-between pb-2">
-          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mode Persetujuan</h3>
-          <Settings className="h-4 w-4 text-slate-400" />
+        <div className="flex flex-row items-start justify-between gap-2 pb-2">
+          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Mode Persetujuan</h3>
+          <Settings className="h-4 w-4 shrink-0 text-slate-400" />
         </div>
         <div>
-          <div className="text-sm font-bold text-slate-900 truncate">
+          <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
             {config.approvalMode === 'manual' ? 'Persetujuan Manual' : 'Konfirmasi Otomatis'}
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Sesi {config.slotIntervalMinutes}m · Max {config.maxVisitorsPerSlot}/slot</span>
-            <span className="text-xs text-slate-700 font-semibold flex items-center gap-0.5">
+            <span className="hidden sm:flex text-xs text-slate-700 font-semibold items-center gap-0.5">
               Ubah <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>

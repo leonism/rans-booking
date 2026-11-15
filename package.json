@@ -1,12 +1,13 @@
 {
-  "name": "react-example",
+  "name": "RAnS - Booking Management System",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "npm run build:gas && vite build",
+    "build": "npm run build:gas && vite build && npm run compress",
     "build:gas": "tsx scripts/build-apps-script.ts",
+    "compress": "tsx scripts/compress-dist.ts",
     "start": "tsx server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

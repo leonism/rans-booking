@@ -32,6 +32,8 @@ export default function App() {
         onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
         onOpenLocation={() => app.setIsLocationOpen(true)}
         pendingCount={app.pendingCount}
+        onRefresh={app.isAuthenticated ? app.refreshAdmin : undefined}
+        onLogout={app.isAuthenticated ? app.handleAdminLogout : undefined}
       />
 
       <main className="flex-1">
@@ -62,9 +64,7 @@ export default function App() {
             onCreateBooking={app.handleSubmitBooking}
             isAuthenticated={app.isAuthenticated}
             onLogin={app.handleAdminLogin}
-            onLogout={app.handleAdminLogout}
             onSetWebhookUrl={app.handleSetWebhookUrl}
-            onRefresh={app.refreshAdmin}
             syncError={app.syncError}
             onClearSyncError={() => app.setSyncError('')}
           />

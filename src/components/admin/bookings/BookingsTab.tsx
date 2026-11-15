@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
 import type { Booking, BookingStatus, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { BookingToolbar } from './BookingToolbar';
@@ -86,7 +87,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-6 pb-16 sm:pb-20">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
           {createToast && (
             <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold animate-fade">
@@ -98,7 +99,6 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             onSearchQueryChange={onSearchQueryChange}
             statusFilter={statusFilter}
             onStatusFilterChange={onStatusFilterChange}
-            onAddBooking={() => setIsCreateOpen(true)}
           />
 
           <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3 pt-2">
@@ -133,6 +133,23 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Floating action: create a manual booking. Sits above content, below modals (z-50). */}
+      <button
+        type="button"
+        onClick={() => setIsCreateOpen(true)}
+        aria-label="Tambah reservasi manual"
+        title="Tambah reservasi manual"
+        className="fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-4 sm:bottom-[calc(1.5rem_+_env(safe-area-inset-bottom))] sm:right-6 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#D81B60] pl-3 pr-5 text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-[#C2185B] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]"
+      >
+        <span
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15"
+          aria-hidden="true"
+        >
+          <Plus className="h-4 w-4" />
+        </span>
+        <span className="whitespace-nowrap text-xs font-bold">Tambah Reservasi</span>
+      </button>
 
       {selectedBookingDetail && (
         <BookingDetailModal
