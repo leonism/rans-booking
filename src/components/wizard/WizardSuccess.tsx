@@ -22,30 +22,42 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6 animate-pop">
+    <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6">
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
-        <div className="flex items-center justify-center gap-2 mb-3">
+        <div
+          className="flex items-center justify-center gap-2 mb-3 animate-rise-in"
+          style={{ animationDelay: 'var(--delay-0)' }}
+        >
           <span className="text-xl">✨</span>
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#D81B60] to-[#E91E63] text-white flex items-center justify-center shadow-md shadow-rose-200">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-primary to-brand-accent text-white flex items-center justify-center shadow-md shadow-rose-200">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <span className="text-xl">🎉</span>
         </div>
 
-        <h2 className="font-[family-name:var(--font-jakarta)] font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight mb-2">
+        <h2
+          className="font-jakarta font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight mb-2 animate-rise-in"
+          style={{ animationDelay: 'var(--delay-1)' }}
+        >
           {t('wizard.successThanks', { name: booking.visitorName || '' })}
         </h2>
-        <p className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed">
+        <p
+          className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed animate-rise-in"
+          style={{ animationDelay: 'var(--delay-2)' }}
+        >
           {String(t('wizard.successDesc', { email: '' })).split('{email}')[0]}
           {String(t('wizard.successDesc', { email: '' })).split('{email}')[1] || ''}{' '}
           {t('wizard.successSpamNote')} {t('wizard.successContactNote')}
         </p>
 
-        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 mb-6 text-left max-w-lg mx-auto shadow-2xs">
+        <div
+          className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 mb-6 text-left max-w-lg mx-auto shadow-2xs animate-rise-in"
+          style={{ animationDelay: 'var(--delay-3)' }}
+        >
           <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
             <div>
               <span className="text-xs text-slate-500 block font-medium">{t('wizard.bookingCode')}</span>
-              <span className="text-base font-semibold text-[#C2185B] font-mono">{booking.id}</span>
+              <span className="text-base font-semibold text-brand-dark font-mono">{booking.id}</span>
             </div>
             <button
               type="button"
@@ -102,6 +114,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
             href={generateGoogleCalendarUrl(booking, config, t)}
             target="_blank"
             rel="noreferrer"
+            title={t('wizard.saveCalendar')}
             className="w-full py-2.5 px-4 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs flex items-center justify-center gap-2 transition-colors"
           >
             <CalendarPlus className="w-4 h-4 text-blue-600" />
@@ -122,6 +135,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               href={getWhatsAppShareUrl(booking, config, t)}
               target="_blank"
               rel="noreferrer"
+              title={t('wizard.shareWhatsapp')}
               className="w-full py-2.5 px-3 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
             >
               <Share2 className="w-4 h-4 text-emerald-600" />

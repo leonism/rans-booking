@@ -40,21 +40,21 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         onClick={onShowPending}
         className={`rounded-xl border bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer ${
           statusFilter === 'pending' && activeTab === 'bookings'
-            ? 'ring-2 ring-[#D81B60]/30 border-[#D81B60]'
+            ? 'ring-2 ring-brand-primary/30 border-brand-primary'
             : 'border-slate-200'
         }`}
       >
         <div className="flex flex-row items-start justify-between gap-2 pb-2">
-          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Perlu Persetujuan</h3>
-          <AlertCircle className="h-4 w-4 shrink-0 text-[#D81B60]" />
+          <h3 className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Perlu Persetujuan</h3>
+          <AlertCircle className="h-4 w-4 shrink-0 text-brand-primary" />
         </div>
         <div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-[#D81B60]">
+          <div className="text-2xl font-bold font-mono tabular-nums text-brand-primary">
             {pendingCount}
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-between">
             <span>Menunggu verifikasi admin</span>
-            <span className="hidden sm:flex text-xs text-[#C2185B] font-semibold items-center gap-0.5">
+            <span className="hidden sm:flex text-xs text-brand-dark font-semibold items-center gap-0.5">
               Filter <ArrowRight className="w-2.5 h-2.5" />
             </span>
           </p>
@@ -70,7 +70,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         }`}
       >
         <div className="flex flex-row items-start justify-between gap-2 pb-2">
-          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Kunjungan Terjadwal</h3>
+          <h3 className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Kunjungan Terjadwal</h3>
           <CalendarCheck className="h-4 w-4 shrink-0 text-emerald-600" />
         </div>
         <div>
@@ -95,7 +95,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         }`}
       >
         <div className="flex flex-row items-start justify-between gap-2 pb-2">
-          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Pengunjung Hari Ini</h3>
+          <h3 className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Pengunjung Hari Ini</h3>
           <Users className="h-4 w-4 shrink-0 text-blue-600" />
         </div>
         <div>
@@ -116,7 +116,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 cursor-pointer"
       >
         <div className="flex flex-row items-start justify-between gap-2 pb-2">
-          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Mode Persetujuan</h3>
+          <h3 className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">Mode Persetujuan</h3>
           <Settings className="h-4 w-4 shrink-0 text-slate-400" />
         </div>
         <div>

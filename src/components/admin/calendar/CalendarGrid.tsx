@@ -9,10 +9,12 @@ interface CalendarGridProps {
   bookings: Booking[];
   calYear: number;
   calMonth: number;
+  monthDirection?: 'next' | 'prev';
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
+  onToday: () => void;
 }
 
 /** Tone per capacity status, shared by the day cell and the legend. */
@@ -49,11 +51,16 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   bookings,
   calYear,
   calMonth,
+  monthDirection = 'next',
   selectedDate,
   onSelectDate,
   onPrevMonth,
-  onNextMonth
+  onNextMonth,
+  onToday
 }) => {
+  const todayStr = `${new Date().getFullYear()}-${(new Date().getMonth() + 1)
+    .toString()
+    .padStart(2, '0')}-${new Date().getDate().toString().padStart(2, '0')}`;
   const monthPrefix = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}`;
 
   // Month summary: enough context to read the grid without opening each day.
@@ -93,34 +100,44 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       const isSelected = selectedDate === dateStr;
       const tone = DAY_TONES[dayCapacity.status];
 
+      const isToday = dateStr === todayStr;
+
       grid.push(
         <button
           key={dateStr}
           type="button"
           onClick={() => onSelectDate(dateStr)}
           aria-pressed={isSelected}
-          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}, ${
+          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}${isToday ? ', hari ini' : ''}, ${
             dayCapacity.isClosedDay
-              ? 'tutup'
+              ? 'tutup atau libur'
               : `${dayCapacity.totalVisitors} dari ${config.maxVisitorsPerDay} kuota terisi`
-          }`}
-          className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-colors sm:h-16 sm:rounded-xl sm:p-2 lg:h-20 ${tone.cell} ${
+          }${dayCapacity.isBlocked ? ', diblokir' : ''}`}
+          className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 sm:h-16 sm:rounded-xl sm:p-2 lg:h-20 ${tone.cell} ${
             isSelected
-              ? 'border-[#D81B60] ring-2 ring-[#D81B60]/30'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-brand-primary ring-2 ring-brand-primary/30'
+              : isToday
+                ? 'border-brand-primary/60 ring-1 ring-brand-primary/20'
+                : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <span className="flex w-full items-start justify-between gap-0.5 leading-none">
-            <span className="font-mono text-[11px] font-bold sm:text-xs">{day}</span>
+            <span
+              className={`font-mono text-2xs font-bold sm:text-xs ${
+                isToday ? 'rounded bg-brand-primary px-1 text-white' : ''
+              }`}
+            >
+              {day}
+            </span>
             {dayCapacity.isBlocked && (
-              <span className="text-[11px] leading-none text-red-500" aria-hidden="true">
+              <span className="text-2xs font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
                 ●
               </span>
             )}
           </span>
 
           {/* Phone: just the visitor count — the cell tint carries the status. */}
-          <span className="block truncate text-[11px] font-mono font-semibold leading-none sm:hidden">
+          <span className="block truncate text-2xs font-mono font-semibold leading-none sm:hidden">
             {dayCapacity.isClosedDay ? 'Tutup' : dayCapacity.totalVisitors}
           </span>
 
@@ -154,16 +171,23 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <h2 className="text-sm font-bold text-slate-900 sm:text-base">
             {MONTH_NAMES[calMonth]} {calYear}
           </h2>
-          <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+          <p className="mt-0.5 text-2xs text-slate-500 sm:text-xs">
             <span className="font-mono font-semibold text-slate-700">{monthStats.visitors}</span>{' '}
             tamu · {monthStats.visits} kunjungan disetujui
             {monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">
+          <p className="mt-0.5 text-2xs text-slate-400 sm:hidden">
             Angka pada tanggal = jumlah tamu terdaftar.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={onToday}
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-2xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:text-xs"
+          >
+            Hari ini
+          </button>
           <button
             type="button"
             onClick={onPrevMonth}
@@ -184,16 +208,23 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* Weekday Names */}
-      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
+      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-2xs font-semibold text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
         {CALENDAR_WEEKDAYS.map(day => (
           <span key={day}>{day}</span>
         ))}
       </div>
 
-      {/* Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">{renderCalendarDays()}</div>
+      {/* Calendar Days Grid — keyed so month changes enter from the travel direction. */}
+      <div
+        key={`${calYear}-${calMonth}`}
+        className={`grid grid-cols-7 gap-1 sm:gap-1.5 ${
+          monthDirection === 'prev' ? 'animate-calendar-prev' : 'animate-calendar-next'
+        }`}
+      >
+        {renderCalendarDays()}
+      </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-200 pt-3 text-[11px] text-slate-500 sm:mt-4 sm:text-xs">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-200 pt-3 text-2xs text-slate-500 sm:mt-4 sm:text-xs">
         {legend.map(item => (
           <span key={item.key} className="flex items-center gap-1.5">
             <span
@@ -202,6 +233,14 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             {item.label}
           </span>
         ))}
+        <span className="flex items-center gap-1.5">
+          <span className="text-2xs font-semibold leading-none text-red-600">●</span>
+          Tanggal diblokir
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="rounded bg-brand-primary px-1 text-3xs font-bold leading-none text-white">N</span>
+          Hari ini
+        </span>
       </div>
     </div>
   );

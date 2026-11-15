@@ -35,7 +35,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
   const { t } = useI18n();
 
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step4Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step4Desc')}</p>
@@ -44,10 +44,10 @@ export const StepReview: React.FC<StepReviewProps> = ({
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-[#D81B60]" />
+            <User className="w-4 h-4 text-brand-primary" />
             <span className="font-semibold text-xs text-slate-900">{t('wizard.visitorData')}</span>
           </div>
-          <button type="button" onClick={() => onEditStep(1)} className="text-xs text-[#C2185B] hover:underline font-medium">
+          <button type="button" onClick={() => onEditStep(1)} className="text-xs text-brand-dark hover:underline font-medium">
             {t('wizard.edit')}
           </button>
         </div>
@@ -73,10 +73,10 @@ export const StepReview: React.FC<StepReviewProps> = ({
 
         <div className="flex items-center justify-between pt-3 pb-3 border-t border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#D81B60]" />
+            <CalendarIcon className="w-4 h-4 text-brand-primary" />
             <span className="font-semibold text-xs text-slate-900">{t('wizard.scheduleAgenda')}</span>
           </div>
-          <button type="button" onClick={() => onEditStep(3)} className="text-xs text-[#C2185B] hover:underline font-medium">
+          <button type="button" onClick={() => onEditStep(3)} className="text-xs text-brand-dark hover:underline font-medium">
             {t('wizard.edit')}
           </button>
         </div>
@@ -88,7 +88,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.visitTimeLabel')}</span>
-            <span className="font-semibold text-[#C2185B] font-mono">{selectedSlot?.formatted}</span>
+            <span className="font-semibold text-brand-dark font-mono">{selectedSlot?.formatted}</span>
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.visitorCountLabelShort')}</span>
@@ -98,7 +98,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.purposeLabelShort')}</span>
-            <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wide">{purposeLabel(t, purpose)}</span>
+            <span className="font-semibold text-slate-900 uppercase text-2xs tracking-wide">{purposeLabel(t, purpose)}</span>
           </div>
         </div>
 

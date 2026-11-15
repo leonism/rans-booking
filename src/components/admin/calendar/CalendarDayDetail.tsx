@@ -49,11 +49,11 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
       <h3 className="text-sm font-bold text-slate-900">Rincian Kunjungan Harian</h3>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs font-semibold text-[#D81B60]">
+        <span className="font-mono text-xs font-semibold text-brand-primary">
           {formatDisplayDate(selectedDate, config.dateFormat)}
         </span>
         <span
-          className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone.chip}`}
+          className={`rounded-full border px-2 py-0.5 text-2xs font-semibold ${tone.chip}`}
         >
           {tone.label}
         </span>
@@ -63,7 +63,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
       <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
               Tamu terjadwal
             </span>
             <span className="font-mono text-xl font-bold tabular-nums text-slate-900">
@@ -71,7 +71,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
               <span className="text-xs font-semibold text-slate-400"> / {maxVisitors}</span>
             </span>
           </div>
-          <span className="text-right text-[11px] text-slate-500">
+          <span className="text-right text-2xs text-slate-500">
             <span className="block font-mono font-semibold text-slate-700">
               {capacity.isClosedDay ? '—' : `${remaining} slot`}
             </span>
@@ -97,7 +97,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
             style={{ width: `${usedPercent}%` }}
           />
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-slate-500">
           <span>{capacity.totalBookings} reservasi aktif</span>
           {pendingBookings.length > 0 && (
             <span className="font-semibold text-amber-700">
@@ -126,7 +126,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
                 <BookingStatusBadge status={b.status} size="sm" />
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500">
-                <span className="font-mono text-[#C2185B]">
+                <span className="font-mono text-brand-dark">
                   {b.timeSlotStart}–{b.timeSlotEnd}
                 </span>
                 <span>
@@ -142,7 +142,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
       </div>
 
       {activeBookings.length > 0 && (
-        <p className="mt-3 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+        <p className="mt-3 border-t border-slate-200 pt-2 text-2xs text-slate-500">
           {activeBookings.length} kunjungan disetujui ·{' '}
           {activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0)} tamu
         </p>

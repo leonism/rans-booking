@@ -21,7 +21,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
         <Tabs.List
           aria-label="Template email notifikasi"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"
-          indicatorClassName="rounded-xl bg-rose-50/80 border border-[#D81B60] ring-2 ring-[#D81B60]/20"
+          indicatorClassName="rounded-xl bg-rose-50/80 border border-brand-primary ring-2 ring-brand-primary/20"
         >
           {EMAIL_TEMPLATE_OPTIONS.map(tpl => {
             const isSelected = selectedTemplate === tpl.id;
@@ -35,7 +35,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
                     : 'bg-slate-50 hover:bg-slate-100 border-slate-200'
                 }`}
               >
-                <span className={`text-xs font-bold block ${isSelected ? 'text-[#C2185B]' : 'text-slate-800'}`}>
+                <span className={`text-xs font-bold block ${isSelected ? 'text-brand-dark' : 'text-slate-800'}`}>
                   {tpl.title}
                 </span>
                 <span className="text-xs text-slate-500 block mt-0.5 leading-snug">

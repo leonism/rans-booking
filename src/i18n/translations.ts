@@ -252,7 +252,7 @@ export const translations = {
       step3: 'Date & Slot',
       step4: 'Confirmation',
       backToStep: 'Back to step {step}: {label}',
-      step1Title: 'Visitor Personal & Contact Details',
+      step1Title: 'Visitor Contact Details',
       step1Desc: 'This information is used to send confirmation tickets and coordinate with caregivers.',
       fullName: 'Full Name',
       fullNamePlaceholder: 'e.g. Budi Santoso',

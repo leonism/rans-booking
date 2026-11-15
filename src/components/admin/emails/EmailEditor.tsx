@@ -112,7 +112,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           type="text"
           value={subject}
           onChange={(e) => onSubjectChange(e.target.value)}
-          className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+          className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
         />
       </div>
 
@@ -144,7 +144,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             onSelect={updateSelection}
             onKeyUp={updateSelection}
             onClick={updateSelection}
-            className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] leading-relaxed text-slate-800"
+            className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary leading-relaxed text-slate-800"
             placeholder="Ketik konten email atau gunakan tombol toolbar di atas..."
           />
         </div>
@@ -157,7 +157,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           <HtmlPreviewFrame
             title="Visual email preview"
             srcDoc={previewHtml}
-            className="w-full min-h-[260px] h-[340px] rounded-lg border border-slate-100 bg-white"
+            className="w-full min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] rounded-lg border border-slate-100 bg-white"
           />
           <p className="text-xs text-slate-500">
             Mode visual menampilkan pratinjau. Untuk menyisipkan/format di posisi kursor, gunakan mode{' '}

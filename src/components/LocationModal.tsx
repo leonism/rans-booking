@@ -15,7 +15,12 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
   if (!mounted) return null;
 
   return (
-    <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}>
+    <div
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -33,7 +38,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#C2185B] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-brand-light text-brand-dark flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
@@ -45,7 +50,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
         <div className="space-y-4 text-sm text-slate-700">
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
             <div className="flex items-start gap-2.5">
-              <MapPin className="w-4 h-4 text-[#D81B60] shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.addressLabel')}</span>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
@@ -62,6 +67,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
                   href="https://wa.me/6281226057151"
                   target="_blank"
                   rel="noreferrer"
+                  title={t('locationModal.whatsappLabel')}
                   className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
                 >
                   0812-2605-7151 <ExternalLink className="w-3 h-3" />
@@ -75,6 +81,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.emailLabel')}</span>
                 <a
                   href="mailto:rans@rumahanaksurga.com"
+                  title={t('locationModal.emailLabel')}
                   className="text-xs text-sky-700 hover:underline font-mono"
                 >
                   rans@rumahanaksurga.com
@@ -84,7 +91,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
           </div>
 
           <div className="p-3 bg-rose-50/50 border border-rose-100 rounded-xl text-xs text-slate-600">
-            <span className="font-semibold text-[#C2185B] block mb-1">{t('locationModal.directionsTitle')}</span>
+            <span className="font-semibold text-brand-dark block mb-1">{t('locationModal.directionsTitle')}</span>
             <p>{t('locationModal.directionsText')}</p>
           </div>
         </div>
@@ -94,14 +101,15 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
             href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan"
             target="_blank"
             rel="noreferrer"
+            title={t('locationModal.openMaps')}
             className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors inline-flex items-center gap-1.5 border border-slate-200"
           >
-            <Navigation className="w-4 h-4 text-[#D81B60]" />
+            <Navigation className="w-4 h-4 text-brand-primary" />
             {t('locationModal.openMaps')}
           </a>
           <button
             onClick={requestClose}
-            className="px-5 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
+            className="px-5 py-2 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
           >
             {t('common.close')}
           </button>

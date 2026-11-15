@@ -111,7 +111,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 onChange={e => setKeyInput(e.target.value)}
                 placeholder="Masukkan kunci akses pengurus"
                 autoComplete="current-password"
-                className="w-full px-3 py-2 pr-9 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+                className="w-full px-3 py-2 pr-9 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
               />
               <button
                 type="button"
@@ -124,7 +124,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             </div>
             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
               Kunci akses dibuat otomatis oleh Google Apps Script. Jalankan fungsi{' '}
-              <code className="text-[#C2185B]">showAdminKey</code> di editor Apps Script untuk melihatnya.
+              <code className="text-brand-dark">showAdminKey</code> di editor Apps Script untuk melihatnya.
             </p>
           </div>
 
@@ -143,7 +143,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           <button
             type="submit"
             disabled={isLoggingIn}
-            className="w-full py-2.5 text-xs font-bold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-xl transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full py-2.5 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isLoggingIn ? 'Memverifikasi kunci...' : 'Masuk Dashboard Pengurus'}
           </button>
@@ -163,7 +163,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               value={webhookInput}
               onChange={e => setWebhookInput(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60]"
+              className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
             <button
               type="button"

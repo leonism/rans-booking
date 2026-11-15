@@ -16,7 +16,12 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
   if (!mounted) return null;
 
   return (
-    <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}>
+    <div
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -34,7 +39,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#C2185B] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-brand-light text-brand-dark flex items-center justify-center shrink-0">
             <HeartHandshake className="w-5 h-5" />
           </div>
           <div>
@@ -45,7 +50,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
 
         <div className="space-y-4 text-sm text-slate-600">
           <div className="p-3.5 bg-rose-50/60 rounded-xl border border-rose-100 text-xs">
-            <h4 className="font-semibold text-[#C2185B] flex items-center gap-2 mb-1.5 text-xs tracking-wider uppercase">
+            <h4 className="font-semibold text-brand-dark flex items-center gap-2 mb-1.5 text-xs tracking-wider uppercase">
               <AlertCircle className="w-4 h-4" />
               {t('guidelines.protocolTitle')}
             </h4>
@@ -95,7 +100,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
         <div className="mt-6 flex justify-end">
           <button
             onClick={requestClose}
-            className="px-5 py-2 text-xs font-semibold text-white bg-[#D81B60] hover:bg-[#C2185B] rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
+            className="px-5 py-2 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
           >
             {t('guidelines.understand')}
           </button>

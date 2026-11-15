@@ -28,7 +28,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
   const { t } = useI18n();
 
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step1Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step1Desc')}</p>
@@ -37,7 +37,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
-            {t('wizard.fullName')} <span className="text-[#D81B60]">*</span>
+            {t('wizard.fullName')} <span className="text-brand-primary">*</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -48,7 +48,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               value={visitorName}
               onChange={(e) => onVisitorNameChange(e.target.value)}
               placeholder={t('wizard.fullNamePlaceholder')}
-              className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
+              className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                 errors.visitorName ? 'border-red-500' : 'border-slate-200'
               }`}
             />
@@ -59,7 +59,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-800 mb-1">
-              {t('wizard.email')} <span className="text-[#D81B60]">*</span>
+              {t('wizard.email')} <span className="text-brand-primary">*</span>
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -70,7 +70,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
                 placeholder={t('wizard.emailPlaceholder')}
-                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
+                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.email ? 'border-red-500' : 'border-slate-200'
                 }`}
               />
@@ -80,7 +80,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-800 mb-1">
-              {t('wizard.whatsappNumber')} <span className="text-[#D81B60]">*</span>
+              {t('wizard.whatsappNumber')} <span className="text-brand-primary">*</span>
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -91,7 +91,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 value={whatsapp}
                 onChange={(e) => onWhatsappChange(e.target.value)}
                 placeholder={t('wizard.whatsappPlaceholder')}
-                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors ${
+                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.whatsapp ? 'border-red-500' : 'border-slate-200'
                 }`}
               />
@@ -113,7 +113,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               value={organization}
               onChange={(e) => onOrganizationChange(e.target.value)}
               placeholder={t('wizard.organizationPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D81B60]/20 focus:border-[#D81B60] transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors"
             />
           </div>
         </div>

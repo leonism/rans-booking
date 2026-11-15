@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Mail, MapPin, Phone } from 'lucide-react';
+import { FileText, Mail, MapPin, Navigation, Phone } from 'lucide-react';
 import { APP_FOOTER_ABOUT, APP_FOOTER_LOGO_SRC, APP_FOOTER_ORG_FALLBACK } from './footerContent';
 import { useI18n } from '../../i18n/LanguageContext';
 
@@ -86,7 +86,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                   rel="noreferrer"
                   aria-label={link.name}
                   title={link.name}
-                  className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-[#FCE4EC] hover:text-[#C2185B] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]"
+                  className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-brand-light hover:text-brand-dark flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
                 >
                   {link.icon}
                 </a>
@@ -96,13 +96,23 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
           <div>
             <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-brand-dark" aria-hidden="true" />
               <span>{t('footer.addressContact')}</span>
             </h3>
             <div className="space-y-3 text-xs text-slate-600">
               <p className="leading-relaxed whitespace-pre-line">
                 {location || '-'}
               </p>
+              <a
+                href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan"
+                target="_blank"
+                rel="noreferrer"
+                title={t('locationModal.openMaps')}
+                className="flex items-center gap-2 font-medium transition-colors w-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary rounded-sm"
+              >
+                <Navigation className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('locationModal.openMaps')}</span>
+              </a>
               <p className="flex items-start gap-2">
                 <Phone className="w-3.5 h-3.5 mt-0.5 text-slate-400 shrink-0" aria-hidden="true" />
                 <span>
@@ -122,7 +132,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
           <div>
             <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#C2185B]" aria-hidden="true" />
+              <FileText className="w-4 h-4 text-brand-dark" aria-hidden="true" />
               <span>{t('footer.legality')}</span>
             </h3>
             <div className="text-xs text-slate-600 leading-relaxed space-y-1.5">

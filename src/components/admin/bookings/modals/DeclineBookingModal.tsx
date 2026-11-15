@@ -51,13 +51,13 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
         <div className="flex justify-end gap-2">
           <button
             onClick={requestClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
+            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
           >
             Batal
           </button>
           <button
             onClick={handleConfirm}
-            className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[0.98]"
+            className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
           >
             Konfirmasi Tolak
           </button>

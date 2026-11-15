@@ -25,11 +25,11 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
         <button
           type="button"
           onClick={onOpenLocation}
-          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#D81B60]"
+          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
         >
-          <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
+          <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
               {t('publicInfo.locationLabel')}
             </span>
             <span className="block text-xs text-slate-600 leading-relaxed mt-1">
@@ -41,11 +41,11 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
         <button
           type="button"
           onClick={onOpenGuidelines}
-          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#D81B60]"
+          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
         >
-          <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
+          <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
               {t('publicInfo.donationLabel')}
             </span>
             <span className="block text-xs text-slate-600 leading-relaxed mt-1">
@@ -55,9 +55,9 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
         </button>
 
         <div className="flex items-start gap-3 p-4">
-          <Phone className="w-4 h-4 mt-0.5 shrink-0 text-[#C2185B]" aria-hidden="true" />
+          <Phone className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
               {t('publicInfo.whatsappLabel')}
             </span>
             {whatsappNumber ? (
@@ -65,6 +65,7 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
                 href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noreferrer"
+                title={t('common.whatsappAdmin')}
                 className="block text-xs font-mono font-semibold text-emerald-700 hover:underline mt-1"
               >
                 {contactPhone}

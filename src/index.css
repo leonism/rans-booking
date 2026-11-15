@@ -11,8 +11,8 @@
    ========================================================================== */
 
 @theme {
-  --color-brand-primary: #D81B60;
-  --color-brand-dark: #C2185B;
+  --color-brand-primary: #BD428D;
+  --color-brand-dark: #AA428D;
   --color-brand-light: #FCE4EC;
   --color-brand-soft: #FFF0F5;
   --color-brand-accent: #E91E63;
@@ -29,74 +29,193 @@
   --text-xs--line-height: 1.55;
   --text-sm--line-height: 1.6;
   --text-base--line-height: 1.65;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.5;
+  --text-3xs: 0.625rem;
+  --text-3xs--line-height: 1.5;
+  --color-brand-darker: #A01349;
+
+  /* Layout & interaction tokens */
+  --size-icon-whatsapp: 2.45rem;
+  --size-stepper-track-offset: 18px;
+  --size-stepper-track-span: 36px;
+  --size-date-chip-min: 70px;
+  --size-col-action: 1%;
+  --size-booking-name-max: 190px;
+  --size-booking-org-max: 150px;
+  --size-pagination-min: 4.5rem;
+  --size-modal-max-h: 90vh;
+  --size-editor-min-h: 260px;
+  --size-editor-h: 340px;
+  --size-preview-h: 380px;
+  --size-hero-mobile: 1.75rem;
+  --space-fab-offset: 1.25rem;
+  --z-above: 1;
+  --outline-offset-tight: -2px;
+  --scale-press: 0.98;
+  --scale-press-sm: 0.97;
+  --scale-press-xs: 0.99;
+  --scale-lift: 1.01;
+  --delay-0: 0ms;
+  --delay-1: 50ms;
+  --delay-2: 100ms;
+  --delay-3: 150ms;
+  --duration-120: 120ms;
+  --duration-220: 220ms;
+
+  /* Motion primitives (all numeric values tokenized; composites decomposed). */
+  --ease-expo-1: 0.23;
+  --ease-expo-2: 1;
+  --ease-expo-3: 0.32;
+  --ease-expo-4: 1;
+  --ease-expo: cubic-bezier(var(--ease-expo-1), var(--ease-expo-2), var(--ease-expo-3), var(--ease-expo-4));
+  --ease-ripple-1: 0;
+  --ease-ripple-2: 0;
+  --ease-ripple-3: 0.2;
+  --ease-ripple-4: 1;
+  --ease-ripple: cubic-bezier(var(--ease-ripple-1), var(--ease-ripple-2), var(--ease-ripple-3), var(--ease-ripple-4));
+  --ease-linear-out: ease-out;
+  --ease-linear-in: ease-in;
+
+  --duration-150: 150ms;
+  --duration-180: 180ms;
+  --duration-200: 200ms;
+  --duration-220: 220ms;
+  --duration-1800: 1.8s;
+
+  --motion-opacity-0: 0;
+  --motion-opacity-1: 1;
+  --motion-opacity-ripple-start: 0.55;
+
+  --motion-distance-4: 4px;
+  --motion-distance-6: 6px;
+  --motion-distance-8: 8px;
+  --motion-distance-10: 10px;
+  --motion-distance-neg-4: -4px;
+  --motion-distance-neg-6: -6px;
+  --motion-distance-neg-8: -8px;
+  --motion-distance-neg-10: -10px;
+
+  --motion-scale-1: 1;
+  --motion-scale-pop-in: 0.96;
+  --motion-scale-pop-out: 0.97;
+  --motion-scale-ripple-end: 1.9;
 
   /* Motion: exponential ease-out, short durations. One authored entrance per surface. */
-  --animate-enter: enter 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-pop: pop 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-fade: fade 150ms ease-out both;
-  --animate-exit: exit 150ms ease-in both;
-  --animate-pop-out: pop-out 150ms ease-in both;
-  --animate-fade-out: fade-out 150ms ease-in both;
-  --animate-whatsapp-ripple: whatsapp-ripple 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-enter: enter var(--duration-180) var(--ease-expo) both;
+  --animate-enter-forward: enter-forward var(--duration-180) var(--ease-expo) both;
+  --animate-enter-backward: enter-backward var(--duration-180) var(--ease-expo) both;
+  --animate-calendar-next: calendar-next var(--duration-200) var(--ease-expo) both;
+  --animate-calendar-prev: calendar-prev var(--duration-200) var(--ease-expo) both;
+  --animate-rise-in: rise-in var(--duration-220) var(--ease-expo) both;
+  --animate-pop: pop var(--duration-200) var(--ease-expo) both;
+  --animate-fade: fade var(--duration-150) var(--ease-linear-out) both;
+  --animate-exit: exit var(--duration-150) var(--ease-linear-in) both;
+  --animate-pop-out: pop-out var(--duration-150) var(--ease-linear-in) both;
+  --animate-fade-out: fade-out var(--duration-150) var(--ease-linear-in) both;
+  --animate-whatsapp-ripple: whatsapp-ripple var(--duration-1800) var(--ease-ripple) infinite;
 
   @keyframes enter {
     from {
-      opacity: 0;
-      transform: translateY(4px);
+      opacity: var(--motion-opacity-0);
+      transform: translateY(var(--motion-distance-4));
+    }
+  }
+
+  /* Wizard steps move in the direction of travel: forward from the right, back from the left. */
+  @keyframes enter-forward {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateX(var(--motion-distance-8));
+    }
+  }
+
+  @keyframes enter-backward {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateX(var(--motion-distance-neg-8));
+    }
+  }
+
+  /* Calendar months travel with the arrows: next slides in from the right, prev from the left. */
+  @keyframes calendar-next {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateX(var(--motion-distance-10));
+    }
+  }
+
+  @keyframes calendar-prev {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateX(var(--motion-distance-neg-10));
+    }
+  }
+
+  /* Success / rare delight: gentle rise, staggered by delay. */
+  @keyframes rise-in {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateY(var(--motion-distance-6));
     }
   }
 
   @keyframes pop {
     from {
-      opacity: 0;
-      transform: scale(0.96);
+      opacity: var(--motion-opacity-0);
+      transform: scale(var(--motion-scale-pop-in));
     }
   }
 
   @keyframes fade {
     from {
-      opacity: 0;
+      opacity: var(--motion-opacity-0);
     }
   }
 
   @keyframes exit {
     to {
-      opacity: 0;
-      transform: translateY(4px);
+      opacity: var(--motion-opacity-0);
+      transform: translateY(var(--motion-distance-4));
     }
   }
 
   @keyframes pop-out {
     to {
-      opacity: 0;
-      transform: scale(0.97);
+      opacity: var(--motion-opacity-0);
+      transform: scale(var(--motion-scale-pop-out));
     }
   }
 
   @keyframes fade-out {
     to {
-      opacity: 0;
+      opacity: var(--motion-opacity-0);
     }
   }
 
   @keyframes whatsapp-ripple {
     0% {
-      transform: scale(1);
-      opacity: 0.55;
+      transform: scale(var(--motion-scale-1));
+      opacity: var(--motion-opacity-ripple-start);
     }
     100% {
-      transform: scale(1.9);
-      opacity: 0;
+      transform: scale(var(--motion-scale-ripple-end));
+      opacity: var(--motion-opacity-0);
     }
   }
 }
 
 /* --------------------------------------------------------------------------
-   Typeset tokens (rendered HTML / markdown)
+   UI & typeset tokens (rendered HTML / markdown)
    Body copy gets more air than the UI chrome; headings keep their own tight
    leading so they still read as headings. Presets change rhythm, not size.
    -------------------------------------------------------------------------- */
 :root {
+  /* UI/base tokens */
+  --ui-opacity-full: 1;
+  --ui-bp-md: 48rem; /* canonical; @media cannot use var() */
+
+  /* Typeset tokens */
   --typeset-font-body: var(--font-sans);
   --typeset-font-heading: var(--font-sans);
   --typeset-font-mono: var(--font-mono);
@@ -123,6 +242,107 @@
   --typeset-accent: var(--color-brand-dark);
   --typeset-muted: var(--color-slate-500);
   --typeset-rule: var(--color-slate-200);
+
+  /* Spacing / flow */
+  --typeset-space-0: 0;
+  --typeset-space-after-heading: 1em;
+  --typeset-space-compact: 0.5em;
+  --typeset-space-tight: 0.25em;
+  --typeset-flow-h2-scale: 1.4;
+  --typeset-hr-flow-scale: 2.4;
+  --typeset-footnote-flow-scale: 2;
+
+  /* Headings */
+  --typeset-heading-weight: 600;
+  --typeset-heading-weight-muted: 500;
+  --typeset-h1-size: 1.75em;
+  --typeset-h1-leading: 1.3;
+  --typeset-h2-size: 1.25em;
+  --typeset-h2-leading: 1.4;
+  --typeset-h3-size: 1.125em;
+  --typeset-h3-leading: 1.45;
+  --typeset-h4-size: 1em;
+  --typeset-h4-leading: 1.5;
+  --typeset-h5-size: 0.875em;
+  --typeset-h5-leading: 1.5;
+  --typeset-h6-size: 0.8125em;
+  --typeset-h6-leading: 1.5;
+  --typeset-h6-tracking: 0.08em;
+
+  /* Inline / semantics */
+  --typeset-heading-code-scale: 0.9em;
+  --typeset-link-weight: 500;
+  --typeset-link-underline-mix: 40%;
+  --typeset-focus-outline-width: 2px;
+  --typeset-focus-outline-offset: 2px;
+  --typeset-focus-radius: 0.125em;
+  --typeset-mark-l: 0.86;
+  --typeset-mark-c: 0.17;
+  --typeset-mark-h: 95;
+  --typeset-mark-alpha: 40%;
+  --typeset-mark-pad-y: 0.05em;
+  --typeset-mark-pad-x: 0.15em;
+  --typeset-mark-radius: 0.2em;
+  --typeset-abbr-underline-offset: 0.2em;
+  --typeset-script-scale: 0.75em;
+  --typeset-script-line-height: 0;
+  --typeset-script-sup-offset: -0.5em;
+  --typeset-script-sub-offset: -0.25em;
+
+  /* Lists */
+  --typeset-list-pad-start: 1.5em;
+  --typeset-list-item-pad-start: 0.4em;
+  --typeset-task-pad-start: 0.25em;
+  --typeset-task-checkbox-gap: 0.5em;
+  --typeset-task-checkbox-align: -0.1em;
+
+  /* Kbd / code / pre */
+  --typeset-kbd-scale: 0.85em;
+  --typeset-kbd-weight: 500;
+  --typeset-kbd-border-width: 1px;
+  --typeset-kbd-border-bottom-width: 2px;
+  --typeset-kbd-radius-scale: 0.6;
+  --typeset-kbd-radius-max: 0.35em;
+  --typeset-kbd-pad-y: 0.0625em;
+  --typeset-kbd-pad-x: 0.35em;
+  --typeset-inline-code-scale: 0.85em;
+  --typeset-inline-code-radius-scale: 0.6;
+  --typeset-inline-code-radius-max: 0.35em;
+  --typeset-inline-code-pad-y: 0.125em;
+  --typeset-inline-code-pad-x: 0.3em;
+  --typeset-pre-scale: 0.875em;
+  --typeset-pre-leading: 1.5;
+  --typeset-pre-tab-size: 2;
+  --typeset-pre-pad-y: 0.75em;
+  --typeset-pre-pad-x: 1em;
+
+  /* Blocks */
+  --typeset-blockquote-border-width: 2px;
+  --typeset-blockquote-pad-start: 1em;
+  --typeset-hr-border-width: 1px;
+  --typeset-footnote-scale: 0.875em;
+  --typeset-math-pad-y: 0.25em;
+
+  /* Media / figures / tables */
+  --typeset-media-max-width: 100%;
+  --typeset-figcaption-scale: 0.875em;
+  --typeset-figcaption-gap-scale: 0.75em;
+  --typeset-table-font-size: 1em;
+  --typeset-table-leading: 1.5;
+  --typeset-table-border-width: 1px;
+  --typeset-table-head-pad-y: 0.65em;
+  --typeset-table-head-pad-x: 1em;
+  --typeset-table-cell-pad-y: 0.75em;
+  --typeset-table-cell-pad-x: 1em;
+  --typeset-table-edge-pad: 0;
+  --typeset-table-weight: 500;
+
+  /* Nested/list-block helpers */
+  --typeset-nested-block-gap: 0.5em;
+  --typeset-nested-pre-gap-scale: 0.5em;
+
+  /* Forced colors */
+  --typeset-forced-border-width: 1px;
 }
 
 /* ==========================================================================
@@ -133,7 +353,7 @@
   /* Tailwind's default is currentColor at 50%, which fails AA on white (~3.1:1). */
   ::placeholder {
     color: var(--color-slate-500);
-    opacity: 1;
+    opacity: var(--ui-opacity-full);
   }
 
   body {
@@ -172,6 +392,24 @@
 
 @utility scrollbar-thin {
   scrollbar-width: thin;
+}
+
+@utility text-2xs {
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+}
+
+@utility text-3xs {
+  font-size: var(--text-3xs);
+  line-height: var(--text-3xs--line-height);
+}
+
+@utility font-jakarta {
+  font-family: var(--font-jakarta);
+}
+
+@utility bottom-safe-fab {
+  bottom: calc(var(--space-fab-offset) + env(safe-area-inset-bottom));
 }
 
 /* ==========================================================================
@@ -214,7 +452,7 @@
     overflow-wrap: break-word;
     margin-trim: block-start;
 
-    @media (min-width: 48rem), print {
+    @media (min-width: 48rem), print { /* == var(--ui-bp-md) */
       font-size: var(--typeset-size);
     }
   }
@@ -233,51 +471,51 @@
     /* Paragraphs. */
     &:where(p) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
     }
 
     /* Headings. */
     &:where(h1, h2, h3, h4, h5, h6) {
       color: currentColor;
       font-family: var(--typeset-font-heading);
-      font-weight: 600;
-      margin-block-end: 0;
+      font-weight: var(--typeset-heading-weight);
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(h1) {
-      font-size: 1.75em;
-      line-height: 1.3;
+      font-size: var(--typeset-h1-size);
+      line-height: var(--typeset-h1-leading);
       margin-block-start: var(--typeset-flow);
     }
     &:where(h2) {
-      font-size: 1.25em;
-      line-height: 1.4;
-      margin-block-start: calc(var(--typeset-flow) * 1.4);
+      font-size: var(--typeset-h2-size);
+      line-height: var(--typeset-h2-leading);
+      margin-block-start: calc(var(--typeset-flow) * var(--typeset-flow-h2-scale));
     }
     &:where(h3) {
-      font-size: 1.125em;
-      line-height: 1.45;
+      font-size: var(--typeset-h3-size);
+      line-height: var(--typeset-h3-leading);
       margin-block-start: var(--typeset-flow);
     }
     &:where(h4) {
-      font-size: 1em;
-      line-height: 1.5;
+      font-size: var(--typeset-h4-size);
+      line-height: var(--typeset-h4-leading);
       margin-block-start: var(--typeset-flow);
     }
     &:where(h5) {
-      font-size: 0.875em;
-      line-height: 1.5;
-      font-weight: 500;
+      font-size: var(--typeset-h5-size);
+      line-height: var(--typeset-h5-leading);
+      font-weight: var(--typeset-heading-weight-muted);
       color: var(--typeset-muted);
-      margin-block-start: calc(var(--typeset-flow) / 0.875);
+      margin-block-start: calc(var(--typeset-flow) / var(--typeset-h5-size));
     }
     &:where(h6) {
-      font-size: 0.8125em;
-      line-height: 1.5;
-      font-weight: 500;
-      letter-spacing: 0.08em;
+      font-size: var(--typeset-h6-size);
+      line-height: var(--typeset-h6-leading);
+      font-weight: var(--typeset-heading-weight-muted);
+      letter-spacing: var(--typeset-h6-tracking);
       text-transform: uppercase;
       color: var(--typeset-muted);
-      margin-block-start: calc(var(--typeset-flow) / 0.8125);
+      margin-block-start: calc(var(--typeset-flow) / var(--typeset-h6-size));
     }
     /* Anchors. */
     &:where([id]) {
@@ -286,27 +524,27 @@
 
     /* Headings own the space below them. */
     &:where(h1 + *, h2 + *, h3 + *, h4 + *, h5 + *, h6 + *) {
-      margin-block-start: 1em;
+      margin-block-start: var(--typeset-space-after-heading);
     }
     &:where(:is(h1, h2, h3, h4) :is(code)) {
-      font-size: 0.9em;
+      font-size: var(--typeset-heading-code-scale);
     }
 
     /* Links. */
     &:where(a) {
       color: var(--typeset-accent);
-      font-weight: 500;
+      font-weight: var(--typeset-link-weight);
       text-decoration-line: underline;
-      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+      text-decoration-color: color-mix(in oklab, currentColor var(--typeset-link-underline-mix), transparent);
     }
     &:where(a:hover) {
       color: var(--color-brand-primary);
       text-decoration-color: currentColor;
     }
     &:where(a:focus-visible) {
-      outline: 2px solid var(--color-brand-primary);
-      outline-offset: 2px;
-      border-radius: 0.125em;
+      outline: var(--typeset-focus-outline-width) solid var(--color-brand-primary);
+      outline-offset: var(--typeset-focus-outline-offset);
+      border-radius: var(--typeset-focus-radius);
     }
     &:where(:is(h1, h2, h3, h4, h5, h6) :is(a)) {
       font-weight: inherit;
@@ -314,25 +552,25 @@
 
     /* Inline semantics. */
     &:where(strong, b) {
-      font-weight: 600;
+      font-weight: var(--typeset-heading-weight);
     }
     &:where(:is(h1, h2, h3, h4) :is(strong, b)) {
-      font-weight: 600;
+      font-weight: var(--typeset-heading-weight);
     }
     &:where(mark) {
       background-color: color-mix(
         in oklab,
-        oklch(0.86 0.17 95) 40%,
+        oklch(var(--typeset-mark-l) var(--typeset-mark-c) var(--typeset-mark-h)) var(--typeset-mark-alpha),
         transparent
       );
       color: inherit;
-      padding: 0.05em 0.15em;
-      border-radius: 0.2em;
+      padding: var(--typeset-mark-pad-y) var(--typeset-mark-pad-x);
+      border-radius: var(--typeset-mark-radius);
     }
     &:where(abbr[title]) {
       text-decoration-line: underline;
       text-decoration-style: dotted;
-      text-underline-offset: 0.2em;
+      text-underline-offset: var(--typeset-abbr-underline-offset);
       cursor: help;
     }
     &:where(del, s) {
@@ -340,20 +578,20 @@
       text-decoration-line: line-through;
     }
     &:where(sup, sub) {
-      font-size: 0.75em;
-      line-height: 0;
+      font-size: var(--typeset-script-scale);
+      line-height: var(--typeset-script-line-height);
       position: relative;
       vertical-align: baseline;
     }
     &:where(sup) {
-      top: -0.5em;
+      top: var(--typeset-script-sup-offset);
     }
     &:where(sub) {
-      bottom: -0.25em;
+      bottom: var(--typeset-script-sub-offset);
     }
     &:where(sup a) {
       text-decoration-line: none;
-      font-weight: 500;
+      font-weight: var(--typeset-link-weight);
     }
 
     /* Lists. */
@@ -383,15 +621,15 @@
     }
     &:where(ul, ol) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
-      padding-inline-start: 1.5em;
+      margin-block-end: var(--typeset-space-0);
+      padding-inline-start: var(--typeset-list-pad-start);
     }
     &:where(li) {
-      margin-block-start: 0.5em;
-      padding-inline-start: 0.4em;
+      margin-block-start: var(--typeset-space-compact);
+      padding-inline-start: var(--typeset-list-item-pad-start);
     }
     &:where(li > p, li > ul, li > ol) {
-      margin-block-start: 0.5em;
+      margin-block-start: var(--typeset-space-compact);
     }
     &:where(ul > li)::marker {
       color: var(--typeset-muted);
@@ -403,22 +641,22 @@
     /* GFM task lists. */
     &:where(ul.contains-task-list) {
       list-style-type: none;
-      padding-inline-start: 0.25em;
+      padding-inline-start: var(--typeset-task-pad-start);
     }
     &:where(li.task-list-item > input[type="checkbox"]) {
-      margin-inline-end: 0.5em;
-      vertical-align: -0.1em;
+      margin-inline-end: var(--typeset-task-checkbox-gap);
+      vertical-align: var(--typeset-task-checkbox-align);
       accent-color: var(--color-brand-primary);
     }
 
     /* Disclosures. */
     &:where(details) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(summary) {
       cursor: pointer;
-      font-weight: 500;
+      font-weight: var(--typeset-link-weight);
     }
     &:where(summary)::marker {
       color: var(--typeset-muted);
@@ -427,30 +665,30 @@
     /* Keyboard keys. */
     &:where(kbd) {
       font-family: inherit;
-      font-size: 0.85em;
-      font-weight: 500;
-      border: 1px solid var(--typeset-rule);
-      border-block-end-width: 2px;
-      border-radius: min(calc(var(--typeset-radius, 0.5em) * 0.6), 0.35em);
-      padding: 0.0625em 0.35em;
+      font-size: var(--typeset-kbd-scale);
+      font-weight: var(--typeset-kbd-weight);
+      border: var(--typeset-kbd-border-width) solid var(--typeset-rule);
+      border-block-end-width: var(--typeset-kbd-border-bottom-width);
+      border-radius: min(calc(var(--typeset-radius, var(--typeset-radius)) * var(--typeset-kbd-radius-scale)), var(--typeset-kbd-radius-max));
+      padding: var(--typeset-kbd-pad-y) var(--typeset-kbd-pad-x);
     }
 
     /* Definition lists. */
     &:where(dl) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(dt) {
-      font-weight: 500;
-      margin-block-start: 1em;
+      font-weight: var(--typeset-link-weight);
+      margin-block-start: var(--typeset-space-after-heading);
     }
     &:where(dt + dt) {
-      margin-block-start: 0.25em;
+      margin-block-start: var(--typeset-space-tight);
     }
     &:where(dd) {
-      margin-block-start: 0.25em;
-      margin-inline-start: 0;
-      padding-inline-start: 1em;
+      margin-block-start: var(--typeset-space-tight);
+      margin-inline-start: var(--typeset-space-0);
+      padding-inline-start: var(--typeset-space-after-heading);
       color: var(--typeset-muted);
     }
 
@@ -458,48 +696,48 @@
     &:where(:not(pre) > code) {
       background-color: var(--typeset-code-bg);
       font-family: var(--typeset-font-mono);
-      font-size: 0.85em;
-      border-radius: min(calc(var(--typeset-radius, 0.5em) * 0.6), 0.35em);
-      padding: 0.125em 0.3em;
+      font-size: var(--typeset-inline-code-scale);
+      border-radius: min(calc(var(--typeset-radius, var(--typeset-radius)) * var(--typeset-inline-code-radius-scale)), var(--typeset-inline-code-radius-max));
+      padding: var(--typeset-inline-code-pad-y) var(--typeset-inline-code-pad-x);
     }
 
     /* Code blocks. */
     &:where(pre) {
       background-color: var(--typeset-code-bg);
       font-family: var(--typeset-font-mono);
-      font-size: 0.875em;
-      line-height: 1.5;
-      tab-size: 2;
+      font-size: var(--typeset-pre-scale);
+      line-height: var(--typeset-pre-leading);
+      tab-size: var(--typeset-pre-tab-size);
       direction: ltr;
-      border-radius: var(--typeset-radius, 0.5em);
-      padding: 0.75em 1em;
+      border-radius: var(--typeset-radius, var(--typeset-radius));
+      padding: var(--typeset-pre-pad-y) var(--typeset-pre-pad-x);
       overflow-x: auto;
-      margin-block-start: calc(var(--typeset-flow) / 0.875);
-      margin-block-end: 0;
+      margin-block-start: calc(var(--typeset-flow) / var(--typeset-pre-scale));
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(pre code) {
       background-color: transparent;
       font-family: inherit;
       font-size: inherit;
-      padding: 0;
-      border-radius: 0;
+      padding: var(--typeset-space-0);
+      border-radius: var(--typeset-space-0);
     }
 
     /* Blockquote. */
     &:where(blockquote) {
-      border-inline-start: 2px solid var(--typeset-rule);
-      padding-inline-start: 1em;
+      border-inline-start: var(--typeset-blockquote-border-width) solid var(--typeset-rule);
+      padding-inline-start: var(--typeset-blockquote-pad-start);
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
-      margin-inline: 0;
+      margin-block-end: var(--typeset-space-0);
+      margin-inline: var(--typeset-space-0);
     }
 
     /* Dividers. */
     &:where(hr) {
-      border: 0;
-      border-block-start: 1px solid var(--typeset-rule);
-      margin-block-start: calc(var(--typeset-flow) * 2.4);
-      margin-block-end: 0;
+      border: var(--typeset-space-0);
+      border-block-start: var(--typeset-hr-border-width) solid var(--typeset-rule);
+      margin-block-start: calc(var(--typeset-flow) * var(--typeset-hr-flow-scale));
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(hr + h1, hr + h2, hr + h3, hr + h4) {
       margin-block-start: var(--typeset-flow);
@@ -507,43 +745,43 @@
 
     /* GFM footnotes. */
     &:where(.footnotes, [data-footnotes]) {
-      margin-block-start: calc(var(--typeset-flow) * 2);
-      border-block-start: 1px solid var(--typeset-rule);
+      margin-block-start: calc(var(--typeset-flow) * var(--typeset-footnote-flow-scale));
+      border-block-start: var(--typeset-hr-border-width) solid var(--typeset-rule);
       padding-block-start: var(--typeset-flow);
-      font-size: 0.875em;
+      font-size: var(--typeset-footnote-scale);
       color: var(--typeset-muted);
     }
 
     /* Math. */
     &:where(math[display="block"]) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
       overflow-x: auto;
       overflow-y: hidden;
-      padding-block: 0.25em;
+      padding-block: var(--typeset-math-pad-y);
     }
 
     /* Media. */
     &:where(img, video) {
-      border-radius: var(--typeset-radius, 0.5em);
-      max-width: 100%;
+      border-radius: var(--typeset-radius, var(--typeset-radius));
+      max-width: var(--typeset-media-max-width);
       height: auto;
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
     }
     &:where(p img) {
-      margin-block-start: 0;
+      margin-block-start: var(--typeset-space-0);
     }
     &:where(figure) {
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
-      margin-inline: 0;
+      margin-block-end: var(--typeset-space-0);
+      margin-inline: var(--typeset-space-0);
     }
     &:where(figcaption, caption) {
       color: var(--typeset-muted);
-      font-size: 0.875em;
+      font-size: var(--typeset-figcaption-scale);
       text-align: center;
-      margin-block-start: calc(0.75em / 0.875);
+      margin-block-start: calc(var(--typeset-figcaption-gap-scale) / var(--typeset-figcaption-scale));
     }
     &:where(caption) {
       caption-side: bottom;
@@ -552,15 +790,15 @@
     /* Tables. Separators sit on cells, not tr:last-child: append-safe.
        Bare tables stay real tables (keep their semantics) and wrap to fit. */
     &:where(table) {
-      max-width: 100%;
-      font-size: 1em;
-      line-height: 1.5;
+      max-width: var(--typeset-media-max-width);
+      font-size: var(--typeset-table-font-size);
+      line-height: var(--typeset-table-leading);
       font-variant-numeric: tabular-nums;
       border-collapse: separate;
-      border-spacing: 0;
-      border-block-end: 1px solid var(--typeset-rule);
+      border-spacing: var(--typeset-space-0);
+      border-block-end: var(--typeset-table-border-width) solid var(--typeset-rule);
       margin-block-start: var(--typeset-flow);
-      margin-block-end: 0;
+      margin-block-end: var(--typeset-space-0);
     }
 
     /* Horizontal scroll for any wide block. Wrap it and the wrapper owns the
@@ -571,29 +809,29 @@
       margin-block-start: var(--typeset-flow);
     }
     &:where(.typeset-scroll > *) {
-      margin-block-start: 0;
+      margin-block-start: var(--typeset-space-0);
     }
     &:where(.typeset-scroll table) {
       width: max-content;
       max-width: none;
     }
     &:where(thead th) {
-      font-weight: 500;
+      font-weight: var(--typeset-table-weight);
       text-align: start;
       white-space: nowrap;
-      padding: 0.65em 1em;
+      padding: var(--typeset-table-head-pad-y) var(--typeset-table-head-pad-x);
     }
     &:where(:is(tbody, tfoot) :is(td, th)) {
-      padding: 0.75em 1em;
+      padding: var(--typeset-table-cell-pad-y) var(--typeset-table-cell-pad-x);
       text-align: start;
       vertical-align: top;
-      border-block-start: 1px solid var(--typeset-rule);
+      border-block-start: var(--typeset-table-border-width) solid var(--typeset-rule);
     }
     &:where(tbody th, tfoot th) {
-      font-weight: 500;
+      font-weight: var(--typeset-table-weight);
     }
     &:where(th:first-child, td:first-child) {
-      padding-inline-start: 0;
+      padding-inline-start: var(--typeset-table-edge-pad);
     }
     &:where(th[align="center"], td[align="center"]) {
       text-align: center;
@@ -604,10 +842,10 @@
 
     /* Blocks inside list items keep the list's tighter rhythm. */
     &:where(li > blockquote, li > table, li > figure) {
-      margin-block-start: 0.5em;
+      margin-block-start: var(--typeset-nested-block-gap);
     }
     &:where(li > pre) {
-      margin-block-start: calc(0.5em / 0.875);
+      margin-block-start: calc(var(--typeset-nested-pre-gap-scale) / var(--typeset-pre-scale));
     }
 
     @media print {
@@ -622,7 +860,7 @@
     /* Forced colors strips the code background, so give it a border. */
     @media (forced-colors: active) {
       &:where(:not(pre) > code) {
-        border: 1px solid;
+        border: var(--typeset-forced-border-width) solid;
       }
     }
   }
@@ -678,7 +916,7 @@
         [data-not-typeset] *
       )
     ) {
-    margin-block-start: 0;
+    margin-block-start: var(--typeset-space-0);
   }
 }
 
@@ -689,6 +927,11 @@
 /* Reduced motion keeps the state change, drops the movement. Spinners stay. */
 @media (prefers-reduced-motion: reduce) {
   .animate-enter,
+  .animate-enter-forward,
+  .animate-enter-backward,
+  .animate-calendar-next,
+  .animate-calendar-prev,
+  .animate-rise-in,
   .animate-pop,
   .animate-exit,
   .animate-pop-out,

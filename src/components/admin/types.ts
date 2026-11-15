@@ -20,6 +20,8 @@ export interface AdminDashboardProps {
   config: SystemConfig;
   bookings: Booking[];
   dataMode: DataMode | null;
+  lastSyncedAt?: number | null;
+  adminDataReady?: boolean;
   isAuthenticated: boolean;
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
