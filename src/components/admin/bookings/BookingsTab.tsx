@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
-import type { Booking, BookingStatus, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../../types/booking';
+import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { BookingToolbar } from './BookingToolbar';
 import { BookingTable } from './BookingTable';
@@ -8,7 +7,6 @@ import { BookingMobileCards } from './BookingMobileCards';
 import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
 import { BookingDetailModal } from './modals/BookingDetailModal';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
-import { CreateBookingModal } from './modals/CreateBookingModal';
 
 interface BookingsTabProps {
   config: SystemConfig;
@@ -18,7 +16,6 @@ interface BookingsTabProps {
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
-  onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onOpenCalendar: () => void;
 }
 
@@ -30,13 +27,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   statusFilter,
   onStatusFilterChange,
   onUpdateBookingStatus,
-  onCreateBooking,
   onOpenCalendar
 }) => {
   const [selectedBookingDetail, setSelectedBookingDetail] = useState<Booking | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
-  const [createToast, setCreateToast] = useState<string>('');
 
   const todayStr = todayString();
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
@@ -76,24 +70,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     }
   };
 
-  const handleCreateBooking = async (data: NewBookingInput) => {
-    const result = await onCreateBooking(data);
-    if (result.ok) {
-      setCreateToast('Reservasi berhasil ditambahkan.');
-      setTimeout(() => setCreateToast(''), 3000);
-    }
-    return result;
-  };
-
   return (
     <>
-      <div className="space-y-6 pb-16 sm:pb-20">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
-          {createToast && (
-            <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold animate-fade">
-              {createToast}
-            </div>
-          )}
+      <div className="space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5 sm:space-y-6">
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
@@ -102,8 +82,11 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           />
 
           <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3 pt-2">
-            {/* Left Column: Main bookings list */}
-            <div className="xl:col-span-2 rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+            {/*
+              Phone: the record cards own the framing, so the wrapper drops its border and
+              rounding below `md` (that border only exists to make the table look like a card).
+            */}
+            <div className="xl:col-span-2 flex flex-col overflow-hidden border-0 md:border md:border-slate-200 md:rounded-xl">
               <BookingTable
                 bookings={filteredBookings}
                 config={config}
@@ -134,23 +117,6 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
         </div>
       </div>
 
-      {/* Floating action: create a manual booking. Sits above content, below modals (z-50). */}
-      <button
-        type="button"
-        onClick={() => setIsCreateOpen(true)}
-        aria-label="Tambah reservasi manual"
-        title="Tambah reservasi manual"
-        className="fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-4 sm:bottom-[calc(1.5rem_+_env(safe-area-inset-bottom))] sm:right-6 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#D81B60] pl-3 pr-5 text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-[#C2185B] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D81B60]"
-      >
-        <span
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15"
-          aria-hidden="true"
-        >
-          <Plus className="h-4 w-4" />
-        </span>
-        <span className="whitespace-nowrap text-xs font-bold">Tambah Reservasi</span>
-      </button>
-
       {selectedBookingDetail && (
         <BookingDetailModal
           booking={selectedBookingDetail}
@@ -164,15 +130,6 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           booking={declineTarget}
           onCancel={() => setDeclineTarget(null)}
           onConfirm={handleConfirmDecline}
-        />
-      )}
-
-      {isCreateOpen && (
-        <CreateBookingModal
-          config={config}
-          bookings={bookings}
-          onClose={() => setIsCreateOpen(false)}
-          onCreate={handleCreateBooking}
         />
       )}
     </>

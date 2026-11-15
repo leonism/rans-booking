@@ -24,7 +24,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ contactEmail }) => {
         </p>
       </div>
 
-      <div className="text-left sm:text-right shrink-0">
+      <div className="hidden text-right shrink-0 sm:block">
         <span className="text-xs font-semibold text-slate-800 block">Pengurus Bertugas</span>
         <span className="text-xs text-slate-500 mt-0.1">{contactEmail}</span>
       </div>

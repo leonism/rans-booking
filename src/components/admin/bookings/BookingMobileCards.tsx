@@ -32,7 +32,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onDetail
 }) => {
   return (
-    <div className="block md:hidden space-y-3 p-4">
+    <div className="block md:hidden space-y-3">
       {bookings.length === 0 ? (
         <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-xs">
           Tidak ada data reservasi kunjungan yang sesuai dengan filter.
