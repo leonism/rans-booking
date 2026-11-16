@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Pagination } from '../../ui/Pagination';
@@ -45,6 +45,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string>('');
   const [page, setPage] = useState(1);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
 
   const selectedBookingDetail = selectedBookingId
     ? bookings.find(b => b.id === selectedBookingId) ?? null
@@ -152,6 +153,28 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   const openDetail = (booking: Booking) => setSelectedBookingId(booking.id);
 
+  // Paging swaps the rows below the viewport's bottom edge, so pull the list back
+  // into view instead of leaving the reader parked on the pagination footer.
+  const pendingPageScrollRef = useRef(false);
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage === page) return;
+    pendingPageScrollRef.current = true;
+    setPage(nextPage);
+  };
+
+  // Runs after the new page has rendered (and the list has resized), so the
+  // scroll target is measured against the final layout.
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    const el = listTopRef.current;
+    if (!el) return;
+    const reduceMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [page]);
+
   return (
     <>
       <div className="space-y-6">
@@ -180,7 +203,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               Phone: the record cards own the framing, so the wrapper drops its border and
               rounding below `md` (that border only exists to make the table look like a card).
             */}
-            <div className="flex flex-col overflow-hidden border-0 md:rounded-xl md:border md:border-slate-200 xl:col-span-2">
+            <div
+              ref={listTopRef}
+              className="flex scroll-mt-20 flex-col overflow-hidden border-0 sm:scroll-mt-24 md:rounded-xl md:border md:border-slate-200 xl:col-span-2"
+            >
               {isLoading ? (
                 <div className="space-y-3 p-4 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
                   <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
@@ -220,7 +246,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     <Pagination
                       page={page}
                       totalPages={totalPages}
-                      onPageChange={setPage}
+                      onPageChange={handlePageChange}
                       totalItems={filteredBookings.length}
                       pageSize={PAGE_SIZE}
                     />
