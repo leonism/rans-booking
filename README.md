@@ -20,7 +20,7 @@ Design and UI conventions are documented separately in [`DESIGN.md`](./DESIGN.md
 
 - Four-step wizard: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
 - Live availability driven by operating days, blocked dates, lead time, slot capacity,
-  daily capacity, and the toddlers' 11:30–13:00 rest window.
+  daily capacity, and the toddlers' 11:00–13:00 rest window.
 - Success screen with copyable booking code, Google Calendar link, `.ics` download, and a
   pre-filled WhatsApp confirmation message.
 - Visit guidelines and donation wish-list modal, plus a location/contact modal.
@@ -490,7 +490,9 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ## Related documentation
 
-- [`DESIGN.md`](./DESIGN.md) — brand tokens, typography, component patterns, motion,
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — layers, data modes, state ownership, backend
+  contracts, security model, and build pipeline.
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
   accessibility, and content voice.
 - `google-apps-script/Code.gs` — generated, ready-to-paste backend.
 - `src/utils/appsScriptTemplate.gs` — canonical backend source.
