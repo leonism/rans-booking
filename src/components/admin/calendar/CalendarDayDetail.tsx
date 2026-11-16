@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
 import { getDailyCapacity } from '../../../data/mockDatabase';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
@@ -127,7 +127,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500">
                 <span className="font-mono text-brand-dark">
-                  {b.timeSlotStart}–{b.timeSlotEnd}
+                  {formatDisplayTime(b.timeSlotStart, config.timeFormat)}–{formatDisplayTime(b.timeSlotEnd, config.timeFormat)}
                 </span>
                 <span>
                   {b.visitorCount} orang · {b.purpose}

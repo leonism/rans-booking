@@ -1,4 +1,4 @@
-import type { DateFormat } from '../types/booking';
+import type { DateFormat, TimeFormat } from '../types/booking';
 
 /**
  * Date helpers that work in the user's local timezone.
@@ -96,6 +96,60 @@ export const DATE_FORMAT_OPTIONS: Array<{
 export function normalizeDateFormat(value: unknown): DateFormat {
   const found = DATE_FORMAT_OPTIONS.find(option => option.value === value);
   return found ? found.value : DEFAULT_DATE_FORMAT;
+}
+
+export const DEFAULT_TIME_FORMAT: TimeFormat = 'HH:mm';
+
+export const TIME_FORMAT_OPTIONS: Array<{
+  value: TimeFormat;
+  label: string;
+  example: string;
+}> = [
+  { value: 'HH:mm', label: '24 jam', example: '09:00' },
+  { value: 'HH.mm', label: '24 jam dengan titik', example: '09.00' },
+  { value: 'h:mm A', label: '12 jam (AM/PM)', example: '9:00 AM' }
+];
+
+export function normalizeTimeFormat(value: unknown): TimeFormat {
+  const found = TIME_FORMAT_OPTIONS.find(option => option.value === value);
+  return found ? found.value : DEFAULT_TIME_FORMAT;
+}
+
+/**
+ * Formats an `HH:mm` time for display. Invalid values are returned unchanged so
+ * a bad legacy row never disappears from the dashboard.
+ */
+export function formatDisplayTime(
+  timeStr: string,
+  format: TimeFormat | string = DEFAULT_TIME_FORMAT
+): string {
+  const match = String(timeStr || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return String(timeStr || '');
+
+  const hours = Number(match[1]);
+  const minutes = match[2];
+  if (Number.isNaN(hours) || hours > 23) return String(timeStr || '');
+
+  switch (format) {
+    case 'HH.mm':
+      return `${String(hours).padStart(2, '0')}.${minutes}`;
+    case 'h:mm A': {
+      const period = hours < 12 ? 'AM' : 'PM';
+      const hour12 = hours % 12 || 12;
+      return `${hour12}:${minutes} ${period}`;
+    }
+    case 'HH:mm':
+    default:
+      return `${String(hours).padStart(2, '0')}:${minutes}`;
+  }
+}
+
+export function formatDisplayTimeRange(
+  start: string,
+  end: string,
+  format: TimeFormat | string = DEFAULT_TIME_FORMAT
+): string {
+  return `${formatDisplayTime(start, format)} - ${formatDisplayTime(end, format)}`;
 }
 
 /**

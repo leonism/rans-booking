@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, Loader2, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingTableProps {
@@ -67,7 +67,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       {formatDisplayDate(b.visitDate, config.dateFormat)}
                     </span>
                     <span className="block whitespace-nowrap font-mono text-xs text-slate-500">
-                      {b.timeSlotStart} - {b.timeSlotEnd} WIB
+                      {formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)} WIB
                     </span>
                   </td>
 

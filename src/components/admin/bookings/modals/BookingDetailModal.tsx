@@ -1,7 +1,7 @@
 import React from 'react';
 import { Loader2, Mail, Phone } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
-import { formatDisplayDate } from '../../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
 import { useAnimatedDialog } from '../../../../hooks/useAnimatedDialog';
 import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
 
@@ -106,7 +106,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <div>
               <span className="block text-slate-500">Jam Sesi</span>
               <span className="font-mono font-semibold">
-                {booking.timeSlotStart} - {booking.timeSlotEnd} WIB
+                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} WIB
               </span>
             </div>
             <div>

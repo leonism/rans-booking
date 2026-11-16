@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { BlockedDatesSection } from './BlockedDatesSection';
+import { FormatSection } from './FormatSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
 import { OperatingHoursSection } from './OperatingHoursSection';
 import { VisitRulesSection } from './VisitRulesSection';
@@ -14,12 +15,13 @@ interface ConfigTabProps {
   hasUnsavedChanges?: boolean;
 }
 
-type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'blocked';
+type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'format' | 'blocked';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
-  { id: 'rules', label: 'Aturan Kunjungan', description: 'Slot, kuota, persetujuan, dan format tanggal' },
+  { id: 'rules', label: 'Aturan Kunjungan', description: 'Slot, kuota, dan alur persetujuan' },
   { id: 'hours', label: 'Jam Operasional', description: 'Jam buka, istirahat, dan hari kunjungan' },
   { id: 'identity', label: 'Identitas & Notifikasi', description: 'Profil panti, kontak, dan pengingat otomatis' },
+  { id: 'format', label: 'Format', description: 'Format tampilan tanggal, jam, dan prefiks kode booking' },
   { id: 'blocked', label: 'Tanggal Tutup', description: 'Blokir tanggal libur atau agenda internal' }
 ];
 
@@ -136,6 +138,9 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         )}
         {activeSubTab === 'identity' && (
           <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'format' && (
+          <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
         {activeSubTab === 'blocked' && (
           <BlockedDatesSection

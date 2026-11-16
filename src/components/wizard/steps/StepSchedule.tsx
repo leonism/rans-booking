@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../../../types/booking';
 import { getDailyCapacity } from '../../../data/mockDatabase';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { useI18n } from '../../../i18n/LanguageContext';
 import type { NextDayOption } from '../wizardUtils';
 
@@ -125,7 +125,9 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-xs font-mono">{slot.formatted}</span>
+                    <span className="font-bold text-xs font-mono">
+                      {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} WIB
+                    </span>
                     {slot.isAvailable ? (
                       <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
                         {t('wizard.remaining', { count: slot.remainingCapacity })}

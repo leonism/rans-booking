@@ -9,7 +9,7 @@ This document is the **code-level companion** to the other docs:
 | --- | --- |
 | `ARCHITECTURE.md` (this file) | How the system is structured and why |
 | `README.md` | How to deploy, configure, and troubleshoot it |
-| `docs/DESIGN.md` | What the interface looks like and the design rules behind it |
+| `DESIGN.md` | What the interface looks like and the design rules behind it |
 | `AGENTS.md` | Repo conventions, commands, and gotchas for contributors |
 
 ---
@@ -646,5 +646,5 @@ also does not repoint an existing `/exec` deployment — that remains a manual A
 ## 13. Related documentation
 
 - [`README.md`](./README.md) — deployment, configuration reference, webhook API, troubleshooting.
-- [`docs/DESIGN.md`](./docs/DESIGN.md) — design system, tokens, typography, motion, accessibility.
-- [`AGENTS.md`](./AGENTS.md) — commands, repo conventions, and gotchas.
+- [`DESIGN.md`](./docs/DESIGN.md) — design system, tokens, typography, motion, accessibility.
+- [`AGENTS.md`](./docs/AGENTS.md) — commands, repo conventions, and gotchas.

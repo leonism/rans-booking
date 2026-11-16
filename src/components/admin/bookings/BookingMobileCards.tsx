@@ -12,7 +12,7 @@ import {
   Loader2
 } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingMobileCardsProps {
@@ -82,7 +82,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
                   <div className="mt-0.5 flex items-center gap-1 font-mono text-xs text-slate-600">
                     <Clock className="h-3 w-3 text-slate-400" />
                     <span>
-                      {b.timeSlotStart} - {b.timeSlotEnd}
+                      {formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}
                     </span>
                   </div>
                 </div>
