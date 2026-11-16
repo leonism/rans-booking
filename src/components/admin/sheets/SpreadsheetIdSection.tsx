@@ -26,25 +26,23 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3 rounded-xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <label className="block text-xs font-semibold text-slate-800">
-            Google Spreadsheet ID (Opsional jika Script Standalone)
+          <label className="block text-xs font-medium text-slate-700 sm:text-[13px]">
+            Google Spreadsheet ID <span className="font-normal text-slate-500">(opsional jika container-bound)</span>
           </label>
-          <span className="text-xs text-slate-500">
-            Wajib diisi jika Anda membuat script dari{' '}
-            <code className="text-brand-dark">script.google.com</code>. Kosongkan jika dibuat via menu
-            Extensions Sheet (Container-bound).
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500">
+            Wajib diisi untuk script standalone dari <code className="font-mono text-brand-dark">script.google.com</code>. Kosongkan jika dari menu Extensions di Sheet.
           </span>
         </div>
         {saveState === 'success' && (
           <span
             role="status"
             aria-live="polite"
-            className="flex animate-fade items-center gap-1 self-start rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 sm:self-auto"
+            className="inline-flex animate-fade items-center gap-1 self-start rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/70 sm:self-auto"
           >
-            <Check className="h-3 w-3" aria-hidden="true" /> ID Spreadsheet tersimpan
+            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Tersimpan
           </span>
         )}
       </div>
@@ -56,30 +54,27 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             setLocalConfig({ ...localConfig, googleSheetId: e.target.value.trim() });
             if (saveState === 'error' || saveState === 'success') setSaveState('idle');
           }}
-          placeholder="Contoh: 1B720VxQYyT5f8aBcDeFgHiJkLmNoPqRsTuVwXyZ"
-          className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+          placeholder="Contoh: 1B720VxQYyT5f8..."
+          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         />
         <button
           type="button"
           onClick={handleSaveSheetId}
           disabled={saveState === 'saving'}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveState === 'saving' ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : saveState === 'success' ? (
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <Check className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan ID Spreadsheet'}</span>
+          <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan ID'}</span>
         </button>
       </div>
       {saveState === 'error' && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800"
-        >
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
           ID Spreadsheet gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.
         </p>
       )}

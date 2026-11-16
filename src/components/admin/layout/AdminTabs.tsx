@@ -16,62 +16,112 @@ interface AdminTabsProps {
   onSelect: (tab: AdminTabId) => void;
 }
 
+const TABS: Array<{
+  id: AdminTabId;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'bookings', label: 'Daftar Reservasi', shortLabel: 'Reservasi', icon: CalendarIcon },
+  { id: 'calendar', label: 'Kalender & Kepadatan', shortLabel: 'Kalender', icon: CalendarCheck },
+  { id: 'emails', label: 'Template Email Notifikasi', shortLabel: 'Email', icon: Mail },
+  { id: 'config', label: 'Konfigurasi Sistem', shortLabel: 'Config', icon: Settings },
+  { id: 'sheets', label: 'Google Sheets & Script', shortLabel: 'Sheets', icon: Database }
+];
+
 export const AdminTabs: React.FC<AdminTabsProps> = ({
   activeTab,
   bookingsCount,
   pendingCount,
   onSelect
 }) => {
-  const tabs = [
-    { id: 'bookings' as const, label: 'Daftar Reservasi', count: bookingsCount, badge: pendingCount, icon: CalendarIcon },
-    { id: 'calendar' as const, label: 'Kalender & Kepadatan', icon: CalendarCheck },
-    { id: 'emails' as const, label: 'Template Email Notifikasi', icon: Mail },
-    { id: 'config' as const, label: 'Konfigurasi Sistem', icon: Settings },
-    { id: 'sheets' as const, label: 'Google Sheets & Script', icon: Database }
-  ];
-
   return (
-    <Tabs
-      selectedKey={activeTab}
-      onSelectionChange={(key) => onSelect(key as AdminTabId)}
-      className="mb-6"
-    >
-      <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200 pb-1">
-        <Tabs.List
-          aria-label="Navigasi admin"
-          className="flex min-w-max flex-nowrap items-center gap-1"
-          indicatorClassName="rounded-lg bg-brand-light"
-        >
-          {tabs.map(tab => {
+    <>
+      {/* Desktop: top tab strip */}
+      <div className="mb-5 hidden md:block">
+        <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
+          <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/80 pb-1">
+            <Tabs.List
+              aria-label="Navigasi admin"
+              className="flex min-w-max flex-nowrap items-center gap-1"
+              indicatorClassName="rounded-lg bg-brand-light/80"
+            >
+              {TABS.map(tab => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <Tabs.Tab
+                    key={tab.id}
+                    id={tab.id}
+                    className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
+                      isActive
+                        ? 'text-brand-dark'
+                        : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    {tab.id === 'bookings' && pendingCount > 0 && (
+                      <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums">
+                        {pendingCount}
+                      </span>
+                    )}
+                    {tab.id === 'bookings' && pendingCount === 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
+                          isActive ? 'bg-white/70 text-brand-dark' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {bookingsCount}
+                      </span>
+                    )}
+                  </Tabs.Tab>
+                );
+              })}
+            </Tabs.List>
+          </Tabs.ListContainer>
+        </Tabs>
+      </div>
+
+      {/* Mobile: bottom navigation bar */}
+      <nav
+        aria-label="Navigasi admin"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5 pb-1">
+          {TABS.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
+            const showBadge = tab.id === 'bookings' && pendingCount > 0;
             return (
-              <Tabs.Tab
+              <button
                 key={tab.id}
-                id={tab.id}
-                className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 whitespace-nowrap flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
-                  isActive
-                    ? 'text-brand-dark'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                type="button"
+                onClick={() => onSelect(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-medium leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary ${
+                  isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-                {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className="px-1.5 py-0.5 bg-brand-primary text-white rounded-full text-xs font-bold">
-                    {tab.badge}
-                  </span>
-                )}
-                {tab.count !== undefined && tab.badge === 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/70 text-brand-dark' : 'bg-slate-100 text-slate-600'}`}>
-                    {tab.count}
-                  </span>
-                )}
-              </Tabs.Tab>
+                <span
+                  className={`relative inline-flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
+                    isActive ? 'bg-brand-light/80' : ''
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  {showBadge && (
+                    <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-brand-primary px-1 py-px text-center text-[10px] font-semibold leading-none text-white tabular-nums">
+                      {pendingCount > 99 ? '99+' : pendingCount}
+                    </span>
+                  )}
+                </span>
+                <span className="max-w-full truncate px-0.5">{tab.shortLabel}</span>
+              </button>
             );
           })}
-        </Tabs.List>
-      </Tabs.ListContainer>
-    </Tabs>
+        </div>
+      </nav>
+    </>
   );
 };

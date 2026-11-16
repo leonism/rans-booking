@@ -116,7 +116,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-6 px-4 pb-24 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-24 lg:px-8">
       <AdminHeader
         contactEmail={config.contactEmail}
         dataMode={dataMode}
@@ -132,7 +132,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         className="grid transition-[grid-template-rows,margin-top] duration-200 ease-out motion-reduce:transition-none"
         style={{
           gridTemplateRows: createToast ? '1fr' : '0fr',
-          marginTop: createToast ? '1rem' : '0'
+          marginTop: createToast ? '0.75rem' : '0'
         }}
         aria-hidden={!createToast}
       >
@@ -140,7 +140,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div
             role={createToast ? 'status' : undefined}
             aria-live="polite"
-            className={`rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+            className={`rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
               createToast ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
             }`}
           >
@@ -240,7 +240,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         onClick={() => setIsCreateOpen(true)}
         aria-label="Tambah reservasi manual"
         title="Tambah reservasi manual"
-        className="fixed bottom-safe-fab right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:right-6"
+        className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
       >
         <Plus className="h-6 w-6" aria-hidden="true" />
       </button>

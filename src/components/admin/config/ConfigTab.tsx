@@ -46,18 +46,18 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   const activeMeta = SUBTABS.find(tab => tab.id === activeSubTab);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Settings className="w-4 h-4 text-brand-dark" aria-hidden="true" />
-            <span>Pengaturan Komponen & Aturan Kunjungan</span>
+    <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:p-6">
+      <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+            <Settings className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+            <span>Konfigurasi Sistem</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Pilih kategori pengaturan, lakukan perubahan, lalu simpan.
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Atur aturan, jam operasional, identitas, format, dan tanggal tutup.
           </p>
           {hasUnsavedChanges && saveState !== 'success' && (
-            <p className="mt-1.5 text-2xs font-semibold text-amber-700">
+            <p className="mt-1.5 text-xs font-medium text-amber-700">
               Ada perubahan yang belum disimpan.
             </p>
           )}
@@ -66,12 +66,12 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           type="button"
           onClick={handleSaveConfig}
           disabled={saveState === 'saving'}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
         >
           {saveState === 'saving' ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
           ) : (
-            <Save className="w-4 h-4" aria-hidden="true" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
           <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan'}</span>
         </button>
@@ -81,35 +81,34 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {saveState === 'success' && (
           <div
             role="status"
-            className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
+            className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70"
           >
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            {dataMode === 'webhook'
-              ? 'Konfigurasi sistem berhasil disimpan ke Google Spreadsheet.'
-              : dataMode === 'api'
-              ? 'Konfigurasi sistem berhasil disimpan ke server lokal.'
-              : 'Konfigurasi sistem berhasil disimpan secara lokal di browser ini (belum tersimpan ke Google Spreadsheet).'}
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span>
+              {dataMode === 'webhook'
+                ? 'Konfigurasi tersimpan ke Google Spreadsheet.'
+                : dataMode === 'api'
+                ? 'Konfigurasi tersimpan ke server lokal.'
+                : 'Konfigurasi tersimpan secara lokal di browser ini (belum ke Google Spreadsheet).'}
+            </span>
           </div>
         )}
         {saveState === 'error' && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
+            className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70"
           >
             Konfigurasi gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.
           </div>
         )}
       </div>
 
-      <Tabs
-        selectedKey={activeSubTab}
-        onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}
-      >
-        <Tabs.ListContainer className="overflow-x-auto scrollbar-none p-1 bg-slate-100 rounded-xl">
+      <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}>
+        <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
             aria-label="Kategori konfigurasi"
-            className="flex min-w-max flex-nowrap items-center gap-1.5"
-            indicatorClassName="rounded-lg bg-white shadow-2xs"
+            className="flex min-w-max flex-nowrap items-center gap-1"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-slate-200/60"
           >
             {SUBTABS.map(tab => {
               const isActive = activeSubTab === tab.id;
@@ -117,10 +116,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
                 <Tabs.Tab
                   key={tab.id}
                   id={tab.id}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
-                    isActive
-                      ? 'text-brand-dark'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
+                    isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -131,29 +128,15 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         </Tabs.ListContainer>
       </Tabs>
 
-      {activeMeta && (
-        <p className="text-xs text-slate-500 -mt-1">{activeMeta.description}</p>
-      )}
+      {activeMeta && <p className="-mt-1 text-xs leading-snug text-slate-500">{activeMeta.description}</p>}
 
       <div className="pt-1">
-        {activeSubTab === 'rules' && (
-          <VisitRulesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
-        {activeSubTab === 'hours' && (
-          <OperatingHoursSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
-        {activeSubTab === 'identity' && (
-          <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
-        {activeSubTab === 'format' && (
-          <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
+        {activeSubTab === 'rules' && <VisitRulesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'hours' && <OperatingHoursSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'identity' && <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'format' && <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'blocked' && (
-          <BlockedDatesSection
-            localConfig={localConfig}
-            setLocalConfig={setLocalConfig}
-            onUpdateConfig={onUpdateConfig}
-          />
+          <BlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />
         )}
       </div>
     </div>

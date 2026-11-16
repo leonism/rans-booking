@@ -4,45 +4,46 @@ import { AlertCircle } from 'lucide-react';
 export const TroubleshootingGuide: React.FC = () => {
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-        Panduan Solusi Masalah Deployment (Troubleshooting)
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
+        Panduan Troubleshooting
       </h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
         {/* Issue 1: GitHub CI/CD */}
-        <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1.5 text-amber-900">
-          <span className="font-bold block text-xs flex items-center gap-1.5 text-amber-800">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-            1. Kenapa GitHub Actions Tidak Update?
+        <div className="space-y-1.5 rounded-xl bg-amber-50/70 p-3.5 text-amber-900 ring-1 ring-amber-200/70">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-800">
+            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+            1. GitHub Actions Tidak Update?
           </span>
-          <ul className="list-disc list-inside space-y-1 text-xs text-amber-800 leading-relaxed">
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-800 sm:text-[13px]">
             <li>
-              <strong>Google Apps Script API belum ON:</strong> Kunjungi <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" title="Buka pengaturan Google Apps Script API" className="underline font-bold">script.google.com/home/usersettings</a> dan nyalakan Google Apps Script API.
+              <strong>Google Apps Script API belum ON:</strong> buka{' '}
+              <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" title="Buka pengaturan Google Apps Script API" className="font-semibold underline">script.google.com/home/usersettings</a> lalu nyalakan API.
             </li>
             <li>
-              <strong>GitHub Secrets belum diisi:</strong> Buka Repo GitHub &rarr; Settings &rarr; Secrets &rarr; Actions. Wajib ada <code>SCRIPT_ID</code> dan <code>CLASPRC_JSON_SECRET</code>.
+              <strong>GitHub Secrets belum diisi:</strong> Repo → Settings → Secrets → Actions. Wajib <code className="font-mono">SCRIPT_ID</code> dan <code className="font-mono">CLASPRC_JSON_SECRET</code>.
             </li>
             <li>
-              <strong>Branch bukan main:</strong> Jika default branch Anda <code>master</code>, workflow terbaru kami kini mendukung <code>main</code> dan <code>master</code>.
+              <strong>Branch:</strong> workflow mendukung <code className="font-mono">main</code> dan <code className="font-mono">master</code>.
             </li>
           </ul>
         </div>
 
         {/* Issue 2: Google Script Console Error */}
-        <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl space-y-1.5 text-rose-950">
-          <span className="font-bold block text-xs flex items-center gap-1.5 text-brand-dark">
-            <AlertCircle className="w-4 h-4 text-brand-dark shrink-0" />
-            2. Error di Google Script Console?
+        <div className="space-y-1.5 rounded-xl bg-rose-50/60 p-3.5 text-slate-800 ring-1 ring-rose-200/70">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-brand-dark">
+            <AlertCircle className="h-4 w-4 shrink-0 text-brand-dark" />
+            2. Error di Apps Script Console?
           </span>
-          <ul className="list-disc list-inside space-y-1 text-xs text-slate-700 leading-relaxed">
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 sm:text-[13px]">
             <li>
-              <strong>Wajib Tekan Simpan (Ctrl+S / Cmd+S):</strong> Setelah paste <code>Code.gs</code>, Anda <em>harus</em> menekan tombol Simpan sebelum klik Deploy. Jika tidak, Google mendeploy file kosong!
+              <strong>Simpan dulu (Ctrl/Cmd+S):</strong> setelah paste <code className="font-mono">Code.gs</code>, simpan sebelum Deploy.
             </li>
             <li>
-              <strong>Izin Akses (Authorization Required):</strong> Klik menu Run pada fungsi <code>testRun</code>, lalu klik Review Permissions &rarr; pilih Akun &rarr; Advanced &rarr; Go to... (unsafe) &rarr; Allow.
+              <strong>Authorization:</strong> jalankan <code className="font-mono">testRun</code> → Review Permissions → Advanced → Allow.
             </li>
             <li>
-              <strong>Deploy Web App:</strong> Klik Deploy &rarr; New deployment &rarr; Pilih jenis <em>Web app</em> &rarr; Siapa saja (Anyone) &rarr; Deploy.
+              <strong>Deploy Web App:</strong> Deploy → New deployment → Web app → Siapa saja (Anyone) → Deploy.
             </li>
           </ul>
         </div>

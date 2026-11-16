@@ -56,8 +56,8 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
 
   return (
     <div className="space-y-3">
-      <label className="block text-xs font-semibold text-slate-800">
-        URL Webhook Google Apps Script (Web App Deployment URL)
+      <label className="block text-xs font-medium text-slate-700 sm:text-[13px]">
+        URL Webhook Google Apps Script (Web App Deployment)
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -69,33 +69,30 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
               setSaveState({ state: 'idle' });
             }
           }}
-          placeholder="https://script.google.com/macros/s/AKfycbx.../exec"
-          className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         />
         <button
           type="button"
           onClick={handleTestWebhook}
           disabled={webhookTestStatus.testing || isSaving}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${webhookTestStatus.testing ? 'animate-spin' : ''}`}
-            aria-hidden="true"
-          />
-          <span>{webhookTestStatus.testing ? 'Menguji…' : 'Uji Koneksi (Test Ping)'}</span>
+          <RefreshCw className={`h-4 w-4 ${webhookTestStatus.testing ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <span>{webhookTestStatus.testing ? 'Menguji…' : 'Uji Koneksi'}</span>
         </button>
         <button
           type="button"
           onClick={handleSaveWebhook}
           disabled={isSaving || webhookTestStatus.testing}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : saveState.state === 'success' ? (
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <Check className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
           <span>{isSaving ? 'Menyimpan…' : 'Simpan URL'}</span>
         </button>
@@ -104,10 +101,10 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
       {(saveState.state === 'success' || saveState.state === 'error') && (
         <p
           role={saveState.state === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border p-2.5 text-xs leading-relaxed ${
+          className={`rounded-xl p-3 text-sm leading-relaxed ${
             saveState.state === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-800'
+              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/70'
+              : 'bg-red-50 text-red-800 ring-1 ring-red-200/70'
           }`}
         >
           {saveState.message}
@@ -117,14 +114,14 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
       {webhookTestStatus.message && (
         <p
           role={webhookTestStatus.success ? 'status' : 'alert'}
-          className={`rounded-lg border p-2.5 text-xs leading-relaxed ${
+          className={`rounded-xl p-3 text-sm leading-relaxed ${
             webhookTestStatus.success
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-800'
+              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/70'
+              : 'bg-red-50 text-red-800 ring-1 ring-red-200/70'
           }`}
         >
           <span className="font-semibold">
-            {webhookTestStatus.success ? 'Hasil uji koneksi: ' : 'Uji koneksi gagal: '}
+            {webhookTestStatus.success ? 'Hasil uji: ' : 'Uji gagal: '}
           </span>
           {webhookTestStatus.message}
         </p>

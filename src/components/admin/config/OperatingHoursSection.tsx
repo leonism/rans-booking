@@ -13,70 +13,62 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
   setLocalConfig
 }) => {
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Jam Buka Kunjungan
-          </label>
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Jam Buka Kunjungan</label>
           <input
             type="time"
             value={localConfig.operatingHoursStart}
             onChange={e =>
               setLocalConfig({ ...localConfig, operatingHoursStart: e.target.value })
             }
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Jam Selesai Kunjungan
-          </label>
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Jam Selesai Kunjungan</label>
           <input
             type="time"
             value={localConfig.operatingHoursEnd}
             onChange={e =>
               setLocalConfig({ ...localConfig, operatingHoursEnd: e.target.value })
             }
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Mulai Istirahat / Makan Siang Balita
-          </label>
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Mulai Istirahat Balita</label>
           <input
             type="time"
             value={localConfig.breakStartTime}
             onChange={e =>
               setLocalConfig({ ...localConfig, breakStartTime: e.target.value })
             }
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Selesai Istirahat Balita
-          </label>
+          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Selesai Istirahat Balita</label>
           <input
             type="time"
             value={localConfig.breakEndTime}
             onChange={e =>
               setLocalConfig({ ...localConfig, breakEndTime: e.target.value })
             }
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
           Hari Buka Kunjungan Publik
         </label>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {OPERATING_DAY_OPTIONS.map(day => {
             const safeDays = normalizeOperatingDays(localConfig.operatingDays);
             const isChecked = safeDays.includes(day.id);
@@ -90,10 +82,10 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                     : [...safeDays, day.id];
                   setLocalConfig({ ...localConfig, operatingDays: updated });
                 }}
-                className={`py-2 text-xs font-bold rounded-lg border transition-colors ${
+                className={`min-h-11 rounded-lg text-xs font-semibold transition-colors sm:min-h-10 ${
                   isChecked
-                    ? 'bg-brand-primary text-white border-brand-primary'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                    ? 'bg-brand-primary text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 {day.label}
@@ -101,8 +93,8 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
             );
           })}
         </div>
-        <p className="text-xs text-slate-500 mt-1">
-          Hari yang tidak aktif (misal Senin) akan tertutup di formulir publik.
+        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Hari yang tidak aktif akan tertutup di formulir publik.
         </p>
       </div>
     </div>

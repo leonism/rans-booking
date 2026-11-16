@@ -22,17 +22,15 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
   const todayStr = todayString();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-5">
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-1">
-          Format Tampilan Tanggal
-        </label>
+        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Format Tampilan Tanggal</label>
         <select
           value={normalizeDateFormat(localConfig.dateFormat)}
           onChange={e =>
             setLocalConfig({ ...localConfig, dateFormat: normalizeDateFormat(e.target.value) })
           }
-          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         >
           {DATE_FORMAT_OPTIONS.map(option => (
             <option key={option.value} value={option.value}>
@@ -40,25 +38,23 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
             </option>
           ))}
         </select>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
           Contoh hari ini:{' '}
-          <span className="font-semibold text-slate-800">
+          <span className="font-medium text-slate-800">
             {formatDisplayDate(todayStr, normalizeDateFormat(localConfig.dateFormat))}
           </span>
-          . Hanya mengubah tampilan; data tanggal tetap disimpan sebagai YYYY-MM-DD.
+          . Tampilan saja; data tetap YYYY-MM-DD.
         </p>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-1">
-          Format Tampilan Jam
-        </label>
+        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Format Tampilan Jam</label>
         <select
           value={normalizeTimeFormat(localConfig.timeFormat)}
           onChange={e =>
             setLocalConfig({ ...localConfig, timeFormat: normalizeTimeFormat(e.target.value) })
           }
-          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         >
           {TIME_FORMAT_OPTIONS.map(option => (
             <option key={option.value} value={option.value}>
@@ -66,19 +62,17 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
             </option>
           ))}
         </select>
-        <p className="text-xs text-slate-500 mt-1">
-          Contoh sesi kunjungan:{' '}
-          <span className="font-semibold text-slate-800 font-mono">
+        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Contoh sesi:{' '}
+          <span className="font-mono font-medium text-slate-800">
             {formatDisplayTimeRange('09:00', '10:00', normalizeTimeFormat(localConfig.timeFormat))} WIB
           </span>
-          . Hanya mengubah tampilan; jam tetap disimpan sebagai HH:mm (24 jam).
+          . Tampilan saja; data tetap HH:mm.
         </p>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-1">
-          Prefiks Kode Booking
-        </label>
+        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Prefiks Kode Booking</label>
         <input
           type="text"
           value={localConfig.bookingCodePrefix}
@@ -89,10 +83,11 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
             })
           }
           placeholder="RANS"
-          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl font-mono"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 placeholder:font-sans focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         />
-        <p className="text-xs text-slate-500 mt-1">
-          Digunakan sebagai awalan ID/kode booking (contoh: <span className="font-mono font-semibold">{(localConfig.bookingCodePrefix || 'RANS')}-202611-123</span>). Hanya huruf/angka; jika kosong akan kembali ke RANS.
+        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Awalan ID booking (contoh:{' '}
+          <span className="font-mono font-medium text-slate-800">{(localConfig.bookingCodePrefix || 'RANS')}-202611-123</span>). Huruf/angka saja.
         </p>
       </div>
     </div>
