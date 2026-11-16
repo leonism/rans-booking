@@ -12,7 +12,7 @@ import { Tabs } from '../../ui/Tabs';
 interface ConfigTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
 }
@@ -39,7 +39,6 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
   const handleSaveConfig = async () => {
     setSaveState('saving');
-    const defTemplates = (localConfig.emailTemplates || ({} as any));
     const baseTemplates = (DEFAULT_CONFIG.emailTemplates || {}) as NonNullable<SystemConfig['emailTemplates']>;
     const currentTemplates = localConfig.emailTemplates || baseTemplates;
     const normalized: SystemConfig = {
@@ -51,10 +50,12 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         thankYouNote: { ...baseTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }
       }
     };
-    void defTemplates;
-    const ok = await onUpdateConfig(normalized);
-    setSaveState(ok ? 'success' : 'error');
-    if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
+    const saved = await onUpdateConfig(normalized);
+    setSaveState(saved ? 'success' : 'error');
+    if (saved) {
+      setLocalConfig(saved);
+      window.setTimeout(() => setSaveState('idle'), 3000);
+    }
   };
 
   const activeMeta = SUBTABS.find(tab => tab.id === activeSubTab);

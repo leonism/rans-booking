@@ -6,7 +6,7 @@ import { formatDisplayDate } from '../../../utils/date';
 interface BlockedDatesSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
 
 export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
@@ -34,9 +34,10 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
     };
     setLocalConfig(updated);
     setPendingAction('add');
-    const ok = await onUpdateConfig(updated);
+    const saved = await onUpdateConfig(updated);
     setPendingAction(null);
-    if (ok) {
+    if (saved) {
+      setLocalConfig(saved);
       setNewBlockDate('');
       setNewBlockReason('');
     } else {
@@ -53,9 +54,11 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
     };
     setLocalConfig(updated);
     setPendingAction(id);
-    const ok = await onUpdateConfig(updated);
+    const saved = await onUpdateConfig(updated);
     setPendingAction(null);
-    if (!ok) {
+    if (saved) {
+      setLocalConfig(saved);
+    } else {
       setActionError('Tanggal libur gagal diperbarui. Coba lagi.');
     }
   };

@@ -5,7 +5,7 @@ import type { SystemConfig } from '../../../types/booking';
 interface SpreadsheetIdSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
 
 type SaveState = 'idle' | 'saving' | 'success' | 'error';
@@ -20,9 +20,12 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
   // Dedicated Save for Spreadsheet ID
   const handleSaveSheetId = async () => {
     setSaveState('saving');
-    const ok = await onUpdateConfig(localConfig);
-    setSaveState(ok ? 'success' : 'error');
-    if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
+    const saved = await onUpdateConfig(localConfig);
+    setSaveState(saved ? 'success' : 'error');
+    if (saved) {
+      setLocalConfig(saved);
+      window.setTimeout(() => setSaveState('idle'), 3000);
+    }
   };
 
   return (

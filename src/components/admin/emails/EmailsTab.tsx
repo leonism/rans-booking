@@ -11,7 +11,7 @@ import type { EmailEditorMode, EmailTemplateKey } from '../types';
 interface EmailsTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
@@ -123,9 +123,12 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   // Dedicated Save for Email Templates
   const handleSaveEmailTemplates = async () => {
     setSaveState('saving');
-    const ok = await onUpdateConfig(buildSaveConfig());
-    setSaveState(ok ? 'success' : 'error');
-    if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
+    const saved = await onUpdateConfig(buildSaveConfig());
+    setSaveState(saved ? 'success' : 'error');
+    if (saved) {
+      setLocalConfig(saved);
+      window.setTimeout(() => setSaveState('idle'), 3000);
+    }
   };
 
   // Reset Email Template to Default (replaces editor content and saves)
@@ -147,9 +150,12 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     };
     setLocalConfig(updated);
     setSaveState('saving');
-    const ok = await onUpdateConfig(updated);
-    setSaveState(ok ? 'success' : 'error');
-    if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
+    const saved = await onUpdateConfig(updated);
+    setSaveState(saved ? 'success' : 'error');
+    if (saved) {
+      setLocalConfig(saved);
+      window.setTimeout(() => setSaveState('idle'), 3000);
+    }
   };
 
   return (

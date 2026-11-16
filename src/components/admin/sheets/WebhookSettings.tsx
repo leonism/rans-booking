@@ -7,7 +7,7 @@ import { pingAppsScript } from '../utils/pingAppsScript';
 interface WebhookSettingsProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
 
 type SaveState = { state: 'idle' | 'saving' } | { state: 'success' | 'error'; message: string };
@@ -36,9 +36,10 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
 
   const handleSaveWebhook = async () => {
     setSaveState({ state: 'saving' });
-    const ok = await onUpdateConfig(localConfig);
+    const saved = await onUpdateConfig(localConfig);
+    if (saved) setLocalConfig(saved);
     setSaveState(
-      ok
+      saved
         ? {
             state: 'success',
             message:
