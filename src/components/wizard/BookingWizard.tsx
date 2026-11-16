@@ -327,7 +327,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-brand-dark to-brand-accent hover:opacity-95 rounded-xl transition-[opacity,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
             >
               {isSubmitting ? (
                 <>

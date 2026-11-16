@@ -34,8 +34,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       <div className="min-w-0">
         <div className="flex items-start gap-2">
           <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Dashboard Pengurus · Rumah Anak Surga
+          <h1 className="text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl md:text-2xl">
+            Dashboard Pengurus Rumah Anak Surga
           </h1>
         </div>
         <p className="hidden md:block mt-0.5 text-xs text-slate-500">
