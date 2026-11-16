@@ -178,7 +178,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
-        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:space-y-5 sm:p-5 md:p-6">
+        <div className="space-y-4 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-200/70 sm:space-y-5 sm:p-5 md:p-6">
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
@@ -201,7 +201,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           <div className="grid gap-4 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
             <div
               ref={listTopRef}
-              className="flex scroll-mt-24 flex-col overflow-hidden border-0 md:scroll-mt-28 md:rounded-xl md:border md:border-slate-200/80 xl:col-span-2"
+              className="flex scroll-mt-24 flex-col overflow-hidden border-0 md:scroll-mt-28 md:rounded-2xl md:bg-slate-50/30 md:ring-1 md:ring-slate-200/70 xl:col-span-2"
             >
               {isLoading ? (
                 <div className="space-y-3 p-2 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">

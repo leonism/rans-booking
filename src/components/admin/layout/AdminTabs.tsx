@@ -38,13 +38,13 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   return (
     <>
       {/* Desktop: top tab strip */}
-      <div className="mb-5 hidden md:block">
+      <div className="mb-4 hidden md:block sm:mb-5">
         <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
-          <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/80 pb-1">
+          <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5">
             <Tabs.List
               aria-label="Navigasi admin"
-              className="flex min-w-max flex-nowrap items-center gap-1"
-              indicatorClassName="rounded-lg bg-brand-light/80"
+              className="flex min-w-max flex-nowrap items-center gap-0.5"
+              indicatorClassName="rounded-xl bg-brand-light/70"
             >
               {TABS.map(tab => {
                 const Icon = tab.icon;
@@ -53,23 +53,23 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                   <Tabs.Tab
                     key={tab.id}
                     id={tab.id}
-                    className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
+                    className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
                       isActive
                         ? 'text-brand-dark'
-                        : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'
+                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{tab.label}</span>
                     {tab.id === 'bookings' && pendingCount > 0 && (
-                      <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums">
+                      <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums shadow-sm">
                         {pendingCount}
                       </span>
                     )}
                     {tab.id === 'bookings' && pendingCount === 0 && (
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
-                          isActive ? 'bg-white/70 text-brand-dark' : 'bg-slate-100 text-slate-600'
+                          isActive ? 'bg-white/80 text-brand-dark' : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {bookingsCount}

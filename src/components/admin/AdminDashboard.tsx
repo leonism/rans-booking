@@ -116,123 +116,128 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-24 lg:px-8">
-      <AdminHeader
-        contactEmail={config.contactEmail}
-        dataMode={dataMode}
-        lastSyncedAt={lastSyncedAt}
-      />
+    <div className="mx-auto max-w-7xl px-4 pt-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 md:pb-24 lg:px-8">
+      <div className="space-y-4 sm:space-y-5">
+        <AdminHeader
+          contactEmail={config.contactEmail}
+          dataMode={dataMode}
+          lastSyncedAt={lastSyncedAt}
+        />
 
-      {syncError && (
-        <SyncErrorBanner message={syncError} onClose={onClearSyncError} />
-      )}
+        {syncError && (
+          <SyncErrorBanner message={syncError} onClose={onClearSyncError} />
+        )}
 
-      {/* Collapsible toast row: height animates so content below never jumps. */}
-      <div
-        className="grid transition-[grid-template-rows,margin-top] duration-200 ease-out motion-reduce:transition-none"
-        style={{
-          gridTemplateRows: createToast ? '1fr' : '0fr',
-          marginTop: createToast ? '0.75rem' : '0'
-        }}
-        aria-hidden={!createToast}
-      >
-        <div className="overflow-hidden">
-          <div
-            role={createToast ? 'status' : undefined}
-            aria-live="polite"
-            className={`rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
-              createToast ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
-            }`}
-          >
-            {createToast || '\u00A0'}
+        {/* Collapsible toast row: height animates so content below never jumps. */}
+        <div
+          className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+          style={{
+            gridTemplateRows: createToast ? '1fr' : '0fr'
+          }}
+          aria-hidden={!createToast}
+        >
+          <div className="overflow-hidden">
+            <div
+              role={createToast ? 'status' : undefined}
+              aria-live="polite"
+              className={`rounded-xl bg-emerald-50 px-3.5 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70 shadow-sm transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+                createToast ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
+              }`}
+            >
+              {createToast || '\u00A0'}
+            </div>
           </div>
         </div>
-      </div>
 
-      <KpiCards
-        config={config}
-        pendingCount={pendingCount}
-        approvedCount={approvedCount}
-        todayVisitors={todayVisitors}
-        todayBookingsCount={todayBookings.length}
-        todayStr={todayStr}
-        activeTab={activeTab}
-        searchQuery={searchQuery}
-        statusFilter={statusFilter}
-        onShowPending={() => {
-          setActiveTab('bookings');
-          setStatusFilter('pending');
-          setSearchQuery('');
-        }}
-        onShowApproved={() => {
-          setActiveTab('bookings');
-          setStatusFilter('approved');
-          setSearchQuery('');
-        }}
-        onShowToday={() => {
-          setActiveTab('bookings');
-          setStatusFilter('all');
-          setSearchQuery(todayStr);
-        }}
-        onOpenConfig={() => setActiveTab('config')}
-      />
-
-      <AdminTabs
-        activeTab={activeTab}
-        bookingsCount={bookings.length}
-        pendingCount={pendingCount}
-        onSelect={setActiveTab}
-      />
-
-      {activeTab === 'bookings' && (
-        <BookingsTab
+        <KpiCards
           config={config}
-          bookings={bookings}
-          isLoading={!adminDataReady}
+          pendingCount={pendingCount}
+          approvedCount={approvedCount}
+          todayVisitors={todayVisitors}
+          todayBookingsCount={todayBookings.length}
+          todayStr={todayStr}
+          activeTab={activeTab}
           searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
           statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          sortBy={bookingSortBy}
-          onSortByChange={setBookingSortBy}
-          onUpdateBookingStatus={onUpdateBookingStatus}
-          onOpenCalendar={() => setActiveTab('calendar')}
+          onShowPending={() => {
+            setActiveTab('bookings');
+            setStatusFilter('pending');
+            setSearchQuery('');
+          }}
+          onShowApproved={() => {
+            setActiveTab('bookings');
+            setStatusFilter('approved');
+            setSearchQuery('');
+          }}
+          onShowToday={() => {
+            setActiveTab('bookings');
+            setStatusFilter('all');
+            setSearchQuery(todayStr);
+          }}
+          onOpenConfig={() => setActiveTab('config')}
         />
-      )}
 
-      {activeTab === 'calendar' && (
-        <CalendarTab config={config} bookings={bookings} />
-      )}
+        <div className="pt-1 sm:pt-0">
+          <AdminTabs
+            activeTab={activeTab}
+            bookingsCount={bookings.length}
+            pendingCount={pendingCount}
+            onSelect={setActiveTab}
+          />
+        </div>
 
-      {activeTab === 'emails' && (
-        <EmailsTab
-          localConfig={localConfig}
-          setLocalConfig={setLocalConfig}
-          onUpdateConfig={onUpdateConfig}
-          onSendTestEmail={onSendTestEmail}
-          hasUnsavedChanges={hasUnsavedConfigChanges}
-          dataMode={dataMode}
-        />
-      )}
+        <div className="min-h-0">
+          {activeTab === 'bookings' && (
+            <BookingsTab
+              config={config}
+              bookings={bookings}
+              isLoading={!adminDataReady}
+              searchQuery={searchQuery}
+              onSearchQueryChange={setSearchQuery}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              sortBy={bookingSortBy}
+              onSortByChange={setBookingSortBy}
+              onUpdateBookingStatus={onUpdateBookingStatus}
+              onOpenCalendar={() => setActiveTab('calendar')}
+            />
+          )}
 
-      {activeTab === 'config' && (
-        <ConfigTab
-          localConfig={localConfig}
-          setLocalConfig={setLocalConfig}
-          onUpdateConfig={onUpdateConfig}
-          hasUnsavedChanges={hasUnsavedConfigChanges}
-          dataMode={dataMode}
-        />
-      )}
+          {activeTab === 'calendar' && (
+            <CalendarTab config={config} bookings={bookings} />
+          )}
 
-      {activeTab === 'sheets' && (
-        <SheetsTab
-          localConfig={localConfig}
-          setLocalConfig={setLocalConfig}
-          onUpdateConfig={onUpdateConfig}
-          hasUnsavedChanges={hasUnsavedConfigChanges}
-        />
-      )}
+          {activeTab === 'emails' && (
+            <EmailsTab
+              localConfig={localConfig}
+              setLocalConfig={setLocalConfig}
+              onUpdateConfig={onUpdateConfig}
+              onSendTestEmail={onSendTestEmail}
+              hasUnsavedChanges={hasUnsavedConfigChanges}
+              dataMode={dataMode}
+            />
+          )}
+
+          {activeTab === 'config' && (
+            <ConfigTab
+              localConfig={localConfig}
+              setLocalConfig={setLocalConfig}
+              onUpdateConfig={onUpdateConfig}
+              hasUnsavedChanges={hasUnsavedConfigChanges}
+              dataMode={dataMode}
+            />
+          )}
+
+          {activeTab === 'sheets' && (
+            <SheetsTab
+              localConfig={localConfig}
+              setLocalConfig={setLocalConfig}
+              onUpdateConfig={onUpdateConfig}
+              hasUnsavedChanges={hasUnsavedConfigChanges}
+            />
+          )}
+        </div>
+      </div>
 
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
       <button
@@ -240,7 +245,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         onClick={() => setIsCreateOpen(true)}
         aria-label="Tambah reservasi manual"
         title="Tambah reservasi manual"
-        className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
+        className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
       >
         <Plus className="h-6 w-6" aria-hidden="true" />
       </button>

@@ -82,18 +82,21 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   };
 
   return (
-    <div className="max-w-md mx-auto py-12 px-4 sm:px-6">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-center text-slate-900 mb-1">
-          Portal Pengurus (Buna)
-        </h2>
-        <p className="text-xs text-center text-slate-500 mb-6">
-          Akses khusus pengurus Rumah Anak Surga Semarang untuk verifikasi dan kelola kunjungan.
-        </p>
+    <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-md items-center px-4 py-10 sm:px-6 sm:py-14">
+      <div className="w-full rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(15,23,42,0.2)] ring-1 ring-slate-200/70 sm:p-8">
+        <div className="mb-6 text-center">
+          <span className="mx-auto mb-3 inline-flex h-2.5 w-2.5 rounded-full bg-brand-primary shadow-[0_0_0_6px_rgba(189,66,141,0.12)]" aria-hidden="true" />
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">
+            Portal Pengurus
+          </h2>
+          <p className="mt-1.5 text-sm leading-snug text-slate-500">
+            Akses khusus pengurus Rumah Anak Surga Semarang untuk verifikasi dan kelola kunjungan.
+          </p>
+        </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-800 mb-1">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
               Kunci Akses Admin
             </label>
             <div className="relative">
@@ -103,31 +106,31 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 onChange={e => setKeyInput(e.target.value)}
                 placeholder="Masukkan kunci akses pengurus"
                 autoComplete="current-password"
-                className="w-full px-3 py-2 pr-9 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
               />
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-700"
+                className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary"
                 aria-label={showKey ? 'Sembunyikan kunci' : 'Tampilkan kunci'}
               >
-                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              Kunci akses dibuat otomatis oleh Google Apps Script. Jalankan fungsi{' '}
-              <code className="text-brand-dark">showAdminKey</code> di editor Apps Script untuk melihatnya.
+            <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+              Kunci dibuat oleh Google Apps Script. Jalankan fungsi{' '}
+              <code className="font-mono text-brand-dark">showAdminKey</code> di editor Apps Script untuk melihatnya.
             </p>
           </div>
 
           {authError && (
-            <p className="text-xs text-red-500 bg-red-50 p-2.5 rounded-lg border border-red-200">
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
               {authError}
             </p>
           )}
 
           {syncError && (
-            <p className="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+            <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
               {syncError}
             </p>
           )}
@@ -135,42 +138,43 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           <button
             type="submit"
             disabled={isLoggingIn}
-            className="w-full py-2.5 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLoggingIn ? 'Memverifikasi kunci...' : 'Masuk Dashboard Pengurus'}
+            {isLoggingIn ? 'Memverifikasi kunci…' : 'Masuk Dashboard Pengurus'}
           </button>
         </form>
 
-        <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <summary className="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+        <details className="mt-5 rounded-2xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 sm:p-4">
+          <summary className="cursor-pointer select-none text-sm font-medium text-slate-800 sm:text-[13px]">
             Pengaturan Koneksi Google Apps Script
           </summary>
-          <div className="mt-3 space-y-2">
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Tempel URL Web App yang berakhiran <code>/exec</code>. Setelah mengubah kode,
-              buat <strong>versi deployment baru</strong> agar URL ini menjalankan kode terbaru.
+          <div className="mt-3 space-y-2.5">
+            <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+              Tempel URL Web App yang berakhiran <code className="font-mono">/exec</code>. Setelah mengubah kode,
+              buat <strong className="font-semibold text-slate-700">versi deployment baru</strong> agar URL menjalankan kode terbaru.
             </p>
             <input
               type="url"
               value={webhookInput}
               onChange={e => setWebhookInput(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
             <button
               type="button"
               onClick={handleSaveConnection}
               disabled={connectionStatus.testing}
-              className="w-full py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-colors disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 disabled:opacity-60 sm:text-[13px]"
             >
-              {connectionStatus.testing ? 'Menguji koneksi...' : 'Simpan & Uji Koneksi'}
+              {connectionStatus.testing ? 'Menguji koneksi…' : 'Simpan & Uji Koneksi'}
             </button>
             {connectionStatus.message && (
               <p
-                className={`text-xs p-2.5 rounded-lg border leading-relaxed ${
+                role={connectionStatus.success ? 'status' : 'alert'}
+                className={`rounded-xl p-3 text-sm leading-snug ${
                   connectionStatus.success
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-red-50 text-red-800 border-red-200'
+                    ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/70'
+                    : 'bg-red-50 text-red-800 ring-1 ring-red-200/70'
                 }`}
               >
                 {connectionStatus.message}
@@ -179,8 +183,8 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           </div>
         </details>
 
-        <div className="mt-6 pt-4 border-t border-slate-200 text-center">
-          <p className="text-xs text-slate-500">
+        <div className="mt-6 border-t border-slate-100 pt-4 text-center">
+          <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
             {dataMode === 'local'
               ? 'Mode lokal aktif: kunci default hanya berlaku di browser ini.'
               : 'Akses diverifikasi langsung oleh server, bukan di dalam browser.'}
