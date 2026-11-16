@@ -22,28 +22,28 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
   };
 
   return (
-    <div className="pt-2 border-t border-slate-200">
-      <div className="flex items-center justify-between mb-2">
-        <div>
-          <span className="text-xs font-semibold text-slate-900 block">
-            Kode Sumber Google Apps Script (<code className="text-brand-dark">Code.gs</code>)
+    <div className="border-t border-slate-100 pt-3">
+      <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <span className="block text-sm font-semibold text-slate-900 sm:text-[13px]">
+            Kode Sumber Google Apps Script (<code className="font-mono text-brand-dark">Code.gs</code>)
           </span>
-          <span className="text-xs text-slate-500">
-            Mendukung script di dalam Sheet (Container-bound) maupun script mandiri (Standalone)
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Container-bound (dalam Sheet) maupun standalone.
           </span>
         </div>
         <button
           onClick={handleCopyAppsScript}
           aria-live="polite"
-          className="px-3 py-1.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-[color,background-color,transform] duration-150 flex items-center gap-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-[var(--scale-press)]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] sm:min-h-10 sm:text-[13px]"
         >
-          {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+          {copiedCode ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
           <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>
         </button>
       </div>
 
       <div className="relative">
-        <pre className="p-4 bg-slate-950 text-slate-200 rounded-xl text-xs font-mono overflow-x-auto max-h-64 scrollbar-thin">
+        <pre className="max-h-64 overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 scrollbar-thin">
           {generateAppsScriptCode(googleSheetId, contactEmail)}
         </pre>
       </div>

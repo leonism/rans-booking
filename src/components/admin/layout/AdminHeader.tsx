@@ -29,32 +29,29 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     : null;
 
   return (
-    <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-start md:justify-between">
+    <div className="flex flex-col gap-3 border-b border-slate-200/80 pb-4 md:flex-row md:items-start md:justify-between md:pb-5">
       <div className="min-w-0">
-        <div className="flex items-start gap-2">
-          <span
-            className="mt-[calc(0.6875em-0.25rem)] h-2 w-2 shrink-0 rounded-full bg-brand-primary text-lg leading-snug sm:text-xl md:text-2xl"
-            aria-hidden="true"
-          />
-          <h1 className="text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl md:text-2xl">
-            Dashboard Pengurus Rumah Anak Surga
+        <div className="flex items-center gap-2.5">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-brand-primary" aria-hidden="true" />
+          <h1 className="text-[1.0625rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-lg md:text-xl">
+            Dashboard Pengurus
           </h1>
         </div>
-        <p className="hidden md:block mt-0.5 text-xs text-slate-500">
-          Kelola jadwal kunjungan balita, waktu istirahat, dan integrasi Google Sheets secara fleksibel.
+        <p className="mt-1 hidden text-sm leading-snug text-slate-500 md:block">
+          Kelola jadwal kunjungan, kapasitas, dan integrasi operasional.
         </p>
         {(dataMode || syncedLabel) && (
-          <p className="mt-0.5 text-2xs text-slate-500">
-            {dataMode ? <span>Sumber data: {DATA_MODE_LABEL[dataMode]}</span> : null}
-            {dataMode && syncedLabel ? <span> · </span> : null}
-            {syncedLabel ? <span>Terakhir diperbarui: {syncedLabel}</span> : null}
+          <p className="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">
+            {dataMode ? <span className="font-medium text-slate-600">{DATA_MODE_LABEL[dataMode]}</span> : null}
+            {dataMode && syncedLabel ? <span className="mx-1 text-slate-300">•</span> : null}
+            {syncedLabel ? <span>Sinkron {syncedLabel}</span> : null}
           </p>
         )}
       </div>
 
       <div className="hidden shrink-0 text-right md:block">
-        <span className="block mt-1 text-xs font-semibold text-slate-800">Pengurus Bertugas</span>
-        <span className="mt-0.1 block text-xs text-slate-500">{contactEmail}</span>
+        <span className="block text-xs font-medium text-slate-500">Pengurus bertugas</span>
+        <span className="mt-0.5 block text-sm font-medium text-slate-800">{contactEmail}</span>
       </div>
     </div>
   );

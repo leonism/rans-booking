@@ -19,80 +19,79 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   onDetail
 }) => {
   return (
-    <div className="xl:col-span-1 rounded-xl border border-slate-200 bg-slate-50/30 flex flex-col justify-between">
+    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white xl:col-span-1">
       <div>
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
           <div>
-            <h3 className="font-bold text-sm leading-none tracking-tight text-slate-900">
+            <h3 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-[15px]">
               Jadwal Terdekat
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="mt-0.5 text-xs leading-snug text-slate-500">
               Kunjungan terkonfirmasi mendatang.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenCalendar}
-            className="text-xs font-semibold text-brand-dark hover:text-brand-darker flex items-center gap-1 transition-colors"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-dark transition-colors hover:bg-rose-50"
           >
             <span>Kalender</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5">
+        <div className="p-4 sm:p-5">
           {bookings.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-xs">
-              <CalendarCheck className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              Belum ada jadwal kunjungan mendatang yang disetujui.
+            <div className="rounded-xl bg-slate-50/70 px-4 py-8 text-center">
+              <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+              <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
+              <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {bookings.map(b => (
                 <div
                   key={b.id}
-                  className="p-3 rounded-xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/80 transition-all flex items-start gap-3 group"
+                  className="group flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/50 p-3 transition-colors hover:border-slate-200 hover:bg-white"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-rose-100 text-brand-dark font-bold text-xs flex items-center justify-center shrink-0 border border-rose-200 shadow-2xs">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-light text-xs font-semibold text-brand-dark">
                     {(b.visitorName || 'P').charAt(0).toUpperCase()}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-slate-900 truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-sm font-semibold text-slate-900">
                         {b.visitorName || 'Pengunjung'}
                       </span>
-                      <span className="text-xs font-mono font-bold text-brand-dark bg-white px-1.5 py-0.5 rounded border border-rose-100 shrink-0">
-                        +{b.visitorCount || 1} org
+                      <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 ring-1 ring-slate-200/70">
+                        +{b.visitorCount || 1}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 font-mono">
+                    <div className="mt-0.5 font-mono text-xs text-slate-500">
                       <span>{formatDisplayDate(b.visitDate, config.dateFormat)}</span>
-                      <span>·</span>
+                      <span className="mx-1 text-slate-300">·</span>
                       <span>{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
                     </div>
                     {b.organization && (
-                      <p className="text-xs text-slate-500 truncate mt-0.5">
-                        {b.organization}
-                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{b.organization}</p>
                     )}
-                    <div className="flex items-center gap-2 mt-2 pt-1.5 border-t border-slate-200/60">
+                    <div className="mt-2 flex items-center gap-3 border-t border-slate-200/50 pt-2">
                       {b.whatsapp ? (
                         <a
                           href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
                           target="_blank"
                           rel="noreferrer"
                           title="Hubungi via WhatsApp"
-                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800"
                         >
-                          <Phone className="w-2.5 h-2.5" />
+                          <Phone className="h-3 w-3" aria-hidden="true" />
                           <span>WhatsApp</span>
                         </a>
                       ) : (
-                        <span className="text-xs text-slate-500">Terjadwal</span>
+                        <span className="text-xs text-slate-400">Terjadwal</span>
                       )}
                       <button
                         onClick={() => onDetail(b)}
-                        className="text-xs font-semibold text-slate-600 hover:text-slate-900 ml-auto"
+                        className="ml-auto text-xs font-semibold text-slate-600 hover:text-slate-900"
                       >
                         Detail
                       </button>
@@ -105,15 +104,16 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      {/* Quick helper tip card at bottom of right column */}
-      <div className="p-5 pt-0">
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-rose-50/60 to-pink-50/40 border border-rose-100 text-xs text-slate-600">
-          <div className="flex items-center gap-1.5 font-bold text-brand-dark mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-brand-dark" />
+      <div className="p-4 pt-0 sm:p-5 sm:pt-0">
+        <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
+          <div className="mb-1 flex items-center gap-1.5 font-semibold text-brand-dark">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kapasitas Hari Ini</span>
           </div>
-          <p className="text-slate-600 leading-relaxed text-xs">
-            {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung ({Math.round((todayVisitors / config.maxVisitorsPerDay) * 100)}% kuota). Pastikan jam istirahat balita ({config.breakStartTime} - {config.breakEndTime} WIB) tetap kondusif.
+          <p className="leading-relaxed">
+            {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
+            {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
+            {config.breakStartTime}–{config.breakEndTime} WIB.
           </p>
         </div>
       </div>

@@ -24,7 +24,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -35,37 +35,45 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
         aria-modal="true"
         aria-labelledby="decline-booking-title"
         tabIndex={-1}
-        className={`bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 relative outline-none ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+        className={`relative w-full max-w-md overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none sm:rounded-2xl ${closing ? 'animate-pop-out' : 'animate-pop'}`}
       >
-        <h3 id="decline-booking-title" className="text-base font-bold text-slate-900 mb-1">
-          Tolak Reservasi Kunjungan
-        </h3>
-        <p className="text-xs text-slate-500 mb-4">
-          Masukkan alasan penolakan. Keterangan ini akan dikirimkan ke email pengunjung ({booking.visitorName}).
-        </p>
+        <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-slate-200" />
+        </div>
+        <div className="p-4 sm:p-6">
+          <h3 id="decline-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            Tolak Reservasi
+          </h3>
+          <p className="mt-1 text-sm leading-snug text-slate-500">
+            Alasan penolakan akan dikirim ke pengunjung ({booking.visitorName}).
+          </p>
 
-        <textarea
-          rows={3}
-          value={declineReason}
-          onChange={e => setDeclineReason(e.target.value)}
-          data-autofocus
-          placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
-          className="w-full p-3 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/20 mb-4"
-        />
+          <textarea
+            rows={4}
+            value={declineReason}
+            onChange={e => setDeclineReason(e.target.value)}
+            data-autofocus
+            placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
+            className="mt-4 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
+          />
 
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={requestClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
+          <div
+            className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+            style={{ paddingBottom: 'max(0rem, env(safe-area-inset-bottom))' }}
           >
-            Batal
-          </button>
-          <button
-            onClick={handleConfirm}
-            className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
-          >
-            Konfirmasi Tolak
-          </button>
+            <button
+              onClick={requestClose}
+              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.99]"
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleConfirm}
+              className="min-h-11 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 active:scale-[0.99]"
+            >
+              Konfirmasi Tolak
+            </button>
+          </div>
         </div>
       </div>
     </div>

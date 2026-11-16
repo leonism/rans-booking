@@ -123,31 +123,31 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         >
           <span className="flex w-full items-start justify-between gap-0.5 leading-none">
             <span
-              className={`font-mono text-2xs font-bold sm:text-xs ${
-                isToday ? 'rounded bg-brand-primary px-1 text-white' : ''
+              className={`font-mono text-[11px] font-semibold sm:text-xs ${
+                isToday ? 'rounded bg-brand-primary px-1 py-px text-white' : ''
               }`}
             >
               {day}
             </span>
             {dayCapacity.isBlocked && (
-              <span className="text-2xs font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
+              <span className="text-[10px] font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
                 ●
               </span>
             )}
           </span>
 
           {/* Phone: just the visitor count — the cell tint carries the status. */}
-          <span className="block truncate text-2xs font-mono font-semibold leading-none sm:hidden">
+          <span className="block truncate font-mono text-[11px] font-semibold leading-none sm:hidden">
             {dayCapacity.isClosedDay ? 'Tutup' : dayCapacity.totalVisitors}
           </span>
 
           {/* sm+: full "visitors / quota" badge. */}
           <span
-            className={`hidden truncate rounded px-1.5 py-0.5 text-xs font-mono sm:block ${tone.badge}`}
+            className={`hidden truncate rounded-md px-1.5 py-0.5 text-[11px] font-mono font-medium sm:block ${tone.badge}`}
           >
             {dayCapacity.isClosedDay
               ? 'Tutup'
-              : `${dayCapacity.totalVisitors} / ${config.maxVisitorsPerDay} org`}
+              : `${dayCapacity.totalVisitors}/${config.maxVisitorsPerDay}`}
           </span>
         </button>
       );
@@ -164,27 +164,25 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   ] as const;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/30 p-2.5 sm:p-5 lg:col-span-2">
+    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/20 p-3 sm:p-5 lg:col-span-2">
       {/* Calendar Month Header */}
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+          <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
             {MONTH_NAMES[calMonth]} {calYear}
           </h2>
-          <p className="mt-0.5 text-2xs text-slate-500 sm:text-xs">
-            <span className="font-mono font-semibold text-slate-700">{monthStats.visitors}</span>{' '}
-            tamu · {monthStats.visits} kunjungan disetujui
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            <span className="font-semibold tabular-nums text-slate-700">{monthStats.visitors}</span>{' '}
+            tamu · {monthStats.visits} disetujui
             {monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-2xs text-slate-400 sm:hidden">
-            Angka pada tanggal = jumlah tamu terdaftar.
-          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">Angka = jumlah tamu terdaftar</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={onToday}
-            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-2xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:text-xs"
+            className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
           >
             Hari ini
           </button>
@@ -192,7 +190,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             type="button"
             onClick={onPrevMonth}
             aria-label="Bulan sebelumnya"
-            className="rounded-lg border border-slate-200 p-1.5 transition-colors hover:bg-slate-100"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:scale-95"
           >
             <ChevronLeft className="h-4 w-4 text-slate-600" />
           </button>
@@ -200,7 +198,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             type="button"
             onClick={onNextMonth}
             aria-label="Bulan berikutnya"
-            className="rounded-lg border border-slate-200 p-1.5 transition-colors hover:bg-slate-100"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:scale-95"
           >
             <ChevronRight className="h-4 w-4 text-slate-600" />
           </button>
@@ -208,7 +206,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* Weekday Names */}
-      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-2xs font-semibold text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
+      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
         {CALENDAR_WEEKDAYS.map(day => (
           <span key={day}>{day}</span>
         ))}
@@ -224,21 +222,19 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         {renderCalendarDays()}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-200 pt-3 text-2xs text-slate-500 sm:mt-4 sm:text-xs">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-500 sm:mt-4 sm:text-xs">
         {legend.map(item => (
           <span key={item.key} className="flex items-center gap-1.5">
-            <span
-              className={`h-2.5 w-2.5 shrink-0 rounded border border-black/5 ${DAY_TONES[item.key].dot}`}
-            />
+            <span className={`h-2 w-2 shrink-0 rounded-full ${DAY_TONES[item.key].dot}`} />
             {item.label}
           </span>
         ))}
         <span className="flex items-center gap-1.5">
-          <span className="text-2xs font-semibold leading-none text-red-600">●</span>
-          Tanggal diblokir
+          <span className="text-[10px] font-semibold leading-none text-red-600">●</span>
+          Diblokir
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="rounded bg-brand-primary px-1 text-3xs font-bold leading-none text-white">N</span>
+          <span className="rounded bg-brand-primary px-1 py-px text-[10px] font-semibold leading-none text-white">N</span>
           Hari ini
         </span>
       </div>

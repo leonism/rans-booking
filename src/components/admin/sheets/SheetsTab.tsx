@@ -20,20 +20,18 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
   hasUnsavedChanges = false
 }) => {
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-5">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
         <div>
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Database className="w-4 h-4 text-brand-dark" aria-hidden="true" />
-            <span>Integrasi Database Google Sheets & Apps Script</span>
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+            <Database className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+            <span>Google Sheets & Apps Script</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Gunakan Google Spreadsheet gratis sebagai basis data permanen dan Google Workspace (Gmail + Calendar) untuk notifikasi otomatis.
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Hubungkan Spreadsheet sebagai basis data dan Apps Script untuk notifikasi otomatis.
           </p>
           {hasUnsavedChanges && (
-            <p className="mt-1.5 text-2xs font-semibold text-amber-700">
-              Ada perubahan koneksi/data sheet yang belum disimpan.
-            </p>
+            <p className="mt-1.5 text-xs font-medium text-amber-700">Ada perubahan koneksi yang belum disimpan.</p>
           )}
         </div>
 

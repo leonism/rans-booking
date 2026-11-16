@@ -29,20 +29,18 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
   const [showVariables, setShowVariables] = useState(false);
 
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
-      <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
-        <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-          <Code className="w-3.5 h-3.5 text-brand-dark" />
-          <span>Toolbar Format HTML Sederhana</span>
+    <div className="space-y-2 rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-200/70 sm:p-3">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 sm:text-[13px]">
+          <Code className="h-3.5 w-3.5 text-brand-dark" />
+          <span>Format & Sisipkan</span>
         </span>
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1 rounded-lg bg-slate-200/60 p-0.5 text-xs">
           <button
             type="button"
             onClick={() => onEditorModeChange('preview')}
-            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
-              editorMode === 'preview'
-                ? 'bg-brand-primary text-white'
-                : 'text-slate-600 hover:bg-slate-200'
+            className={`rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+              editorMode === 'preview' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Visual
@@ -50,94 +48,92 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           <button
             type="button"
             onClick={() => onEditorModeChange('code')}
-            className={`px-2 py-0.5 rounded font-semibold transition-colors ${
-              editorMode === 'code'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-200'
+            className={`rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+              editorMode === 'code' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Kode HTML
+            Kode
           </button>
         </div>
       </div>
 
       {/* Formatting Action Buttons */}
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => onInsertSnippet('<strong>Teks Tebal</strong>')}
-          className="px-2 py-1 text-xs font-bold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Teks Tebal (strong)"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Teks Tebal"
         >
-          <Bold className="w-3 h-3" />
+          <Bold className="h-3.5 w-3.5" />
           <span>Tebal</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<em>Teks Miring</em>')}
-          className="px-2 py-1 text-xs italic bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Teks Miring (em)"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium italic text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Teks Miring"
         >
-          <Italic className="w-3 h-3" />
+          <Italic className="h-3.5 w-3.5" />
           <span>Miring</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<h3 style="color: #C2185B; margin-top: 14px; margin-bottom: 6px; font-weight: bold;">Judul Bagian</h3>')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Judul Bagian (H3)"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Judul"
         >
-          <Heading className="w-3 h-3" />
+          <Heading className="h-3.5 w-3.5" />
           <span>Judul</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<p style="margin-bottom: 12px; line-height: 1.6;">Paragraf penjelasan di sini...</p>')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Paragraf"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Paragraf"
         >
-          <FileText className="w-3 h-3" />
+          <FileText className="h-3.5 w-3.5" />
           <span>Paragraf</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<ul style="margin: 8px 0; padding-left: 20px; line-height: 1.6;">\n  <li>Poin 1</li>\n  <li>Poin 2</li>\n</ul>')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Daftar Poin"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Daftar Poin"
         >
-          <List className="w-3 h-3" />
-          <span>Daftar Poin</span>
+          <List className="h-3.5 w-3.5" />
+          <span>Daftar</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 12px 16px; border-radius: 6px; margin: 14px 0;">\n  <strong style="color: #C2185B;">Catatan Penting:</strong>\n  <p style="margin: 4px 0 0 0; color: #475569;">Mohon konfirmasi kedatangan minimal 1 jam sebelum sesi.</p>\n</div>')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Kotak Catatan / Highlight"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Kotak Catatan"
         >
-          <Sparkles className="w-3 h-3 text-brand-dark" />
-          <span>Kotak Catatan</span>
+          <Sparkles className="h-3.5 w-3.5 text-brand-dark" />
+          <span>Catatan</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<a href="https://wa.me/{{orgPhone}}" title="Hubungi Pengurus WhatsApp" style="display: inline-block; background-color: #D81B60; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 12px 0;">Hubungi Pengurus WhatsApp</a>')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Tombol Aksi"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Tombol Link"
         >
-          <LinkIcon className="w-3 h-3" />
-          <span>Tombol Link</span>
+          <LinkIcon className="h-3.5 w-3.5" />
+          <span>Tombol</span>
         </button>
 
         <button
           type="button"
           onClick={() => onInsertSnippet('<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />')}
-          className="px-2 py-1 text-xs font-semibold bg-white hover:bg-rose-50 hover:text-brand-dark border border-slate-200 rounded-lg text-slate-700 transition-colors flex items-center gap-1 shadow-2xs"
-          title="Sisipkan Garis Pembatas"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
+          title="Garis Pembatas"
         >
           <span>— Garis</span>
         </button>
@@ -152,7 +148,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           aria-expanded={showVariables}
           aria-controls="email-dynamic-variables"
         >
-          <span className="text-2xs font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
             Sisipkan Variabel Dinamis:
           </span>
           <ChevronDown
@@ -161,13 +157,13 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           />
         </button>
         {showVariables && (
-          <div id="email-dynamic-variables" className="mt-1.5 flex flex-wrap gap-1">
+          <div id="email-dynamic-variables" className="mt-2 flex flex-wrap gap-1.5">
             {EMAIL_VARIABLE_OPTIONS.map(item => (
               <button
                 key={item.tag}
                 type="button"
                 onClick={() => onInsertVariable(item.tag)}
-                className="px-1.5 py-0.5 text-xs font-mono font-medium rounded bg-white hover:bg-rose-50 hover:text-brand-dark text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                className="inline-flex min-h-8 items-center rounded-lg bg-white px-2 py-1 text-xs font-mono font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
                 title={`Sisipkan ${item.desc}`}
               >
                 + {item.tag}

@@ -150,17 +150,15 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   return (
     <div className="space-y-3">
       <div>
-        <div className="flex items-center justify-between mb-1">
-          <label className="text-xs font-bold text-slate-800">Subjek Email</label>
-          <span className="text-xs text-slate-500">
-            Variabel didukung: {'{{bookingId}}'}, {'{{visitorName}}'}
-          </span>
+        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <label className="text-xs font-medium text-slate-700 sm:text-[13px]">Subjek Email</label>
+          <span className="text-[11px] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>
         </div>
         <input
           type="text"
           value={subject}
           onChange={(e) => onSubjectChange(e.target.value)}
-          className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         />
       </div>
 
@@ -174,9 +172,9 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       {/* Email Body: Code Editor or In-place Visual Mode */}
       {editorMode === 'code' ? (
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-bold text-slate-800">Isi Pesan (Kode HTML & Variabel)</label>
-            <span className="text-xs text-slate-500">Mendukung tag HTML & variabel {'{{...}}'}</span>
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <label className="text-xs font-medium text-slate-700 sm:text-[13px]">Isi Pesan (HTML & Variabel)</label>
+            <span className="text-[11px] text-slate-500 sm:text-xs">Mendukung tag HTML & {'{{...}}'}</span>
           </div>
           <textarea
             ref={textareaRef}
@@ -192,57 +190,57 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             onSelect={updateSelection}
             onKeyUp={updateSelection}
             onClick={updateSelection}
-            className="w-full p-3 text-xs font-mono bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary leading-relaxed text-slate-800"
-            placeholder="Ketik konten email atau gunakan tombol toolbar di atas..."
+            className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            placeholder="Ketik konten email atau gunakan toolbar di atas..."
           />
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-2">
-          <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
-            <span className="font-semibold text-slate-700">Editor Visual (Langsung Dapat Diedit)</span>
-            <span className="text-xs text-slate-500">Edit teks langsung, gunakan toolbar untuk format/variabel</span>
+        <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
+            <span className="font-medium text-slate-700 sm:text-[13px]">Editor Visual</span>
+            <span className="text-[11px] text-slate-500 sm:text-xs">Edit langsung · toolbar untuk format</span>
           </div>
           <div
             ref={visualRef}
             contentEditable
             suppressContentEditableWarning
             onInput={(e) => onBodyChange(e.currentTarget.innerHTML)}
-            className="w-full min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            className="min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             aria-label="Editor visual isi email"
           />
-          <p className="text-xs text-slate-500">
-            Mode visual mengedit isi template secara langsung (HTML). Variabel seperti <code>{'{{visitorName}}'}</code> tetap dipertahankan. Pratinjau hasil render ada di panel kanan.
+          <p className="text-[11px] leading-snug text-slate-500 sm:text-xs">
+            Mengedit HTML template secara langsung. Variabel seperti <code className="font-mono">{'{{visitorName}}'}</code> tetap dipertahankan.
           </p>
         </div>
       )}
 
       {/* Editor Control Buttons */}
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onReset}
-          className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:text-[13px]"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="h-4 w-4" />
           <span>Reset ke Default</span>
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onCopyHtml}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[13px]"
           >
-            <Code className="w-3.5 h-3.5" />
-            <span>Salin Kode HTML</span>
+            <Code className="h-4 w-4" />
+            <span>Salin HTML</span>
           </button>
           <button
             type="button"
             onClick={onCopyRendered}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[13px]"
           >
-            <Copy className="w-3.5 h-3.5" />
-            <span>Salin Teks Polos</span>
+            <Copy className="h-4 w-4" />
+            <span>Salin Teks</span>
           </button>
         </div>
       </div>

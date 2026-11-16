@@ -85,7 +85,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
 
                   <td className="px-3 py-3.5">
                     <span className="block font-mono font-bold text-slate-800">{b.visitorCount} Orang</span>
-                    <span className="block text-2xs uppercase tracking-wider text-slate-500">
+                    <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
                       {b.purpose}
                     </span>
                     {b.donationNotes && (

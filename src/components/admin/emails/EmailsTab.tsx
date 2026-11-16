@@ -122,22 +122,19 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Mail className="w-4 h-4 text-brand-dark" />
-              <span>Kustomisasi Template Email Otomatis</span>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
+        <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+              <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+              <span>Template Email Notifikasi</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Sesuaikan teks email untuk 4 tahap: registrasi masuk (pending), persetujuan (approval), penolakan (rejected), dan ucapan terima kasih (post-visit).
+            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+              Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.
             </p>
             {hasUnsavedChanges && saveState !== 'success' && (
-              <p className="mt-1.5 text-2xs font-semibold text-amber-700">
-                Ada perubahan template yang belum disimpan.
-              </p>
+              <p className="mt-1.5 text-xs font-medium text-amber-700">Ada perubahan template yang belum disimpan.</p>
             )}
           </div>
 
@@ -145,14 +142,14 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             type="button"
             onClick={handleSaveEmailTemplates}
             disabled={saveState === 'saving'}
-            className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
           >
             {saveState === 'saving' ? (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
             ) : (
-              <Save className="w-4 h-4" aria-hidden="true" />
+              <Save className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan Template'}</span>
+            <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Template'}</span>
           </button>
         </div>
 
@@ -160,42 +157,34 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           {saveState === 'success' && (
             <div
               role="status"
-              className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
+              className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70"
             >
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              {dataMode === 'webhook'
-                ? 'Template email berhasil disimpan ke Google Spreadsheet.'
-                : dataMode === 'api'
-                ? 'Template email berhasil disimpan ke server lokal.'
-                : 'Template email berhasil disimpan secara lokal di browser ini (belum tersimpan ke Google Spreadsheet).'}
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>
+                {dataMode === 'webhook'
+                  ? 'Template email tersimpan ke Google Spreadsheet.'
+                  : dataMode === 'api'
+                  ? 'Template email tersimpan ke server lokal.'
+                  : 'Template email tersimpan secara lokal di browser ini (belum ke Google Spreadsheet).'}
+              </span>
             </div>
           )}
           {saveState === 'error' && (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
-            >
+            <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">
               Gagal menyimpan template. Periksa koneksi, lalu coba lagi.
             </div>
           )}
           {copiedEmailToast && (
-            <div
-              role="status"
-              className="flex animate-fade items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-semibold text-blue-800"
-            >
+            <div role="status" className="flex animate-fade items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm font-medium text-blue-800 ring-1 ring-blue-200/70">
               <Check className="h-4 w-4 text-blue-600" aria-hidden="true" />
               Teks tersalin ke clipboard.
             </div>
           )}
         </div>
 
-        <EmailTemplateSelector
-          selectedTemplate={selectedEmailTab}
-          onSelect={setSelectedEmailTab}
-        />
+        <EmailTemplateSelector selectedTemplate={selectedEmailTab} onSelect={setSelectedEmailTab} />
 
-        {/* Active Template Editor & Live Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+        <div className="grid grid-cols-1 gap-4 pt-1 lg:grid-cols-2 lg:gap-6">
           <EmailEditor
             subject={safeSubject}
             body={safeBody}

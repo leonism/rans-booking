@@ -177,8 +177,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   return (
     <>
-      <div className="space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:space-y-5 sm:p-5 md:p-6">
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
@@ -192,24 +192,20 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           {actionError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800"
+              className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-medium text-red-800 ring-1 ring-red-200/70"
             >
               {actionError}
             </div>
           )}
 
-          <div className="grid gap-4 md:gap-6 lg:grid-cols-2 xl:grid-cols-3 pt-2">
-            {/*
-              Phone: the record cards own the framing, so the wrapper drops its border and
-              rounding below `md` (that border only exists to make the table look like a card).
-            */}
+          <div className="grid gap-4 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
             <div
               ref={listTopRef}
-              className="flex scroll-mt-20 flex-col overflow-hidden border-0 sm:scroll-mt-24 md:rounded-xl md:border md:border-slate-200 xl:col-span-2"
+              className="flex scroll-mt-24 flex-col overflow-hidden border-0 md:scroll-mt-28 md:rounded-xl md:border md:border-slate-200/80 xl:col-span-2"
             >
               {isLoading ? (
-                <div className="space-y-3 p-4 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
-                  <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+                <div className="space-y-3 p-2 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
+                  <div className="h-4 w-36 animate-pulse rounded-md bg-slate-200" />
                   <div className="hidden space-y-2 md:block">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
@@ -217,10 +213,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                   </div>
                   <div className="space-y-3 md:hidden">
                     {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="h-40 animate-pulse rounded-2xl bg-slate-100" />
+                      <div key={i} className="h-36 animate-pulse rounded-2xl bg-slate-100" />
                     ))}
                   </div>
-                  <p className="text-xs text-slate-500">Memuat data reservasi…</p>
+                  <p className="text-sm text-slate-500">Memuat data reservasi…</p>
                 </div>
               ) : (
                 <>

@@ -31,23 +31,22 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   statusCounts
 }) => {
   return (
-    <div className="flex flex-col gap-4 pb-4">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
             <Search className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Daftar Reservasi</span>
           </h2>
-          <p className="mt-0.5 max-w-prose text-xs text-slate-500">
-            Daftar permohonan kunjungan masyarakat, status persetujuan, dan jadwal terdekat. Admin dapat
-            menambahkan reservasi manual.
+          <p className="mt-0.5 max-w-prose text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Kelola permohonan, status, dan jadwal kunjungan.
           </p>
         </div>
 
         <div className="flex w-full shrink-0 flex-row items-center gap-2 sm:w-auto">
           <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
             <Search
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -56,16 +55,16 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onChange={e => onSearchQueryChange(e.target.value)}
               placeholder="Cari nama, email, WA..."
               aria-label="Cari reservasi"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>
-          <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-slate-600 sm:flex-none sm:gap-2">
-            <span className="hidden whitespace-nowrap font-medium sm:inline">Urutkan</span>
+          <label className="flex min-w-0 flex-1 items-center sm:flex-none">
+            <span className="sr-only">Urutkan</span>
             <div className="relative min-w-0 flex-1 sm:flex-none">
               <select
                 value={sortBy}
                 onChange={e => onSortByChange(e.target.value as BookingSortId)}
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-2.5 pr-8 text-xs text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 sm:w-auto"
+                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-sm text-slate-700 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:w-auto sm:text-[13px]"
                 aria-label="Urutkan reservasi"
               >
                 {SORT_OPTIONS.map(option => (
@@ -75,7 +74,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
                 aria-hidden="true"
               />
             </div>
@@ -84,11 +83,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
       </div>
 
       <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange}>
-        <Tabs.ListContainer className="overflow-x-auto scrollbar-none p-1 bg-slate-100 rounded-xl">
+        <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
             aria-label="Filter status reservasi"
-            className="flex min-w-max flex-nowrap items-center gap-1.5"
-            indicatorClassName="rounded-lg bg-white shadow-2xs"
+            className="flex min-w-max flex-nowrap items-center gap-1"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-slate-200/60"
           >
             {STATUS_FILTER_OPTIONS.map(st => {
               const isActive = statusFilter === st.id;
@@ -97,16 +96,14 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 <Tabs.Tab
                   key={st.id}
                   id={st.id}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
-                    isActive
-                      ? 'text-brand-dark'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
+                    isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-2xs font-semibold tabular-nums ${
-                      isActive ? 'bg-brand-light text-brand-dark' : 'bg-white text-slate-600 shadow-2xs'
+                    className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${
+                      isActive ? 'bg-brand-light text-brand-dark' : 'bg-white/80 text-slate-600'
                     }`}
                   >
                     {count}

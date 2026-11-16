@@ -112,11 +112,11 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
     }
   };
 
-  const inputClass = 'w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary';
+  const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:overflow-y-auto sm:p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -127,44 +127,50 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
         aria-modal="true"
         aria-labelledby="create-booking-title"
         tabIndex={-1}
-        className={`bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none max-h-[var(--size-modal-max-h)] overflow-y-auto ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+        className={`relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none sm:max-h-[var(--size-modal-max-h)] sm:rounded-2xl ${closing ? 'animate-pop-out' : 'animate-pop'}`}
       >
-        <h3 id="create-booking-title" className="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
-          <CalendarPlus className="w-4 h-4 text-brand-dark" aria-hidden="true" />
-          <span>Tambah Reservasi Manual</span>
-        </h3>
-        <p className="text-xs text-slate-500 mb-4">
-          Daftarkan kunjungan atas permintaan pengunjung (mis. via WhatsApp). Notifikasi akan mengikuti pengaturan sistem.
-        </p>
+        <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-slate-200" />
+        </div>
+        <div className="border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
+          <h3 id="create-booking-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            <CalendarPlus className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+            <span>Tambah Reservasi Manual</span>
+          </h3>
+          <p className="mt-1 text-sm leading-snug text-slate-500">
+            Daftarkan kunjungan atas permintaan pengunjung. Notifikasi mengikuti pengaturan sistem.
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
+          <div className="space-y-4 px-4 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Pengunjung *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Nama Pengunjung *</label>
               <input value={visitorName} onChange={e => setVisitorName(e.target.value)} className={inputClass} placeholder="Nama lengkap" data-autofocus />
-              {errors.visitorName && <p className="text-xs text-red-600 mt-1">{errors.visitorName}</p>}
+              {errors.visitorName && <p className="mt-1 text-xs text-red-600">{errors.visitorName}</p>}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Email *</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputClass} placeholder="nama@email.com" />
-              {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">WhatsApp *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">WhatsApp *</label>
               <input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} className={inputClass} placeholder="0812..." />
-              {errors.whatsapp && <p className="text-xs text-red-600 mt-1">{errors.whatsapp}</p>}
+              {errors.whatsapp && <p className="mt-1 text-xs text-red-600">{errors.whatsapp}</p>}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Organisasi / Komunitas</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Organisasi / Komunitas</label>
               <input value={organization} onChange={e => setOrganization(e.target.value)} className={inputClass} placeholder="Opsional" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pengunjung *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Jumlah Pengunjung *</label>
               <input type="number" min={1} max={config.maxVisitorsPerSlot} value={visitorCount} onChange={e => setVisitorCount(Number(e.target.value))} className={inputClass} />
-              {errors.visitorCount && <p className="text-xs text-red-600 mt-1">{errors.visitorCount}</p>}
+              {errors.visitorCount && <p className="mt-1 text-xs text-red-600">{errors.visitorCount}</p>}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tujuan Kunjungan *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Tujuan Kunjungan *</label>
               <select value={purpose} onChange={e => setPurpose(e.target.value as BookingPurpose)} className={inputClass}>
                 {PURPOSE_OPTIONS.map(opt => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -172,22 +178,22 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kunjungan *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Tanggal Kunjungan *</label>
               <input type="date" value={visitDate} min={todayString()} onChange={e => setVisitDate(e.target.value)} className={inputClass} />
-              {errors.visitDate && <p className="text-xs text-red-600 mt-1">{errors.visitDate}</p>}
+              {errors.visitDate && <p className="mt-1 text-xs text-red-600">{errors.visitDate}</p>}
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Catatan / Donasi</label>
-              <textarea rows={2} value={donationNotes} onChange={e => setDonationNotes(e.target.value)} className={inputClass} placeholder="Opsional" />
+              <label className="mb-1 block text-xs font-medium text-slate-600">Catatan / Donasi</label>
+              <textarea rows={2} value={donationNotes} onChange={e => setDonationNotes(e.target.value)} className={`${inputClass} h-auto min-h-[72px]`} placeholder="Opsional" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-2">Pilih Slot Waktu *</label>
+            <label className="mb-2 block text-xs font-medium text-slate-600">Pilih Slot Waktu *</label>
             {slots.length === 0 ? (
-              <p className="text-xs text-slate-500 italic">Tidak ada slot untuk tanggal ini.</p>
+              <p className="text-sm text-slate-500">Tidak ada slot untuk tanggal ini.</p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+              <div className="grid max-h-44 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
                 {slots.map(slot => {
                   const isSelected = selectedSlot?.start === slot.start && selectedSlot?.end === slot.end;
                   return (
@@ -196,18 +202,18 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                       type="button"
                       disabled={!slot.isAvailable}
                       onClick={() => setSelectedSlot(slot)}
-                      className={`p-2 rounded-lg border text-left transition-all ${
+                      className={`min-h-[52px] rounded-xl border p-2.5 text-left transition-all ${
                         isSelected
-                          ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/30'
+                          ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/25'
                           : slot.isAvailable
-                            ? 'border-slate-200 hover:border-slate-300 bg-white'
-                            : 'border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed'
+                            ? 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                            : 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400'
                       }`}
                     >
-                      <div className="text-xs font-semibold font-mono text-slate-900">
+                      <div className="font-mono text-xs font-semibold text-slate-900">
                         {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}
                       </div>
-                      <div className="text-2xs text-slate-500 mt-0.5">
+                      <div className="mt-0.5 text-[11px] text-slate-500">
                         {slot.isAvailable ? `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
                       </div>
                     </button>
@@ -215,31 +221,35 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                 })}
               </div>
             )}
-            {errors.selectedSlot && <p className="text-xs text-red-600 mt-1">{errors.selectedSlot}</p>}
+            {errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{errors.selectedSlot}</p>}
           </div>
 
           {submitError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200/70">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{submitError}</span>
             </div>
           )}
+          </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div
+            className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-6"
+            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          >
             <button
               type="button"
               onClick={requestClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50"
+              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60"
             >
-              {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />}
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarPlus className="h-4 w-4" aria-hidden="true" />}
               <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Reservasi'}</span>
             </button>
           </div>

@@ -62,21 +62,19 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings }) =>
   }, [selectedCalendarDate]);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:space-y-6 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Kalender & Kepadatan</span>
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Pantau kepadatan kunjungan harian, tanggal libur, dan rincian tamu terjadwal.
-            </p>
-          </div>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:p-6">
+        <div className="border-b border-slate-100 pb-3 sm:pb-4">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+            <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+            <span>Kalender & Kepadatan</span>
+          </h2>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 pt-1 sm:gap-6 lg:grid-cols-3 lg:pt-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
           <CalendarGrid
             config={config}
             bookings={bookings}
@@ -90,7 +88,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings }) =>
             onToday={handleToday}
           />
 
-          <div ref={detailRef} className="scroll-mt-24">
+          <div ref={detailRef} className="scroll-mt-28">
             <CalendarDayDetail
               selectedDate={selectedCalendarDate}
               config={config}

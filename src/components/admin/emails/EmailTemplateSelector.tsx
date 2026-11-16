@@ -13,15 +13,12 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
   onSelect
 }) => {
   return (
-    <Tabs
-      selectedKey={selectedTemplate}
-      onSelectionChange={(key) => onSelect(key as EmailTemplateKey)}
-    >
-      <Tabs.ListContainer>
+    <Tabs selectedKey={selectedTemplate} onSelectionChange={(key) => onSelect(key as EmailTemplateKey)}>
+      <Tabs.ListContainer className="overflow-x-auto scrollbar-none sm:overflow-visible">
         <Tabs.List
           aria-label="Template email notifikasi"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"
-          indicatorClassName="rounded-xl bg-rose-50/80 border border-brand-primary ring-2 ring-brand-primary/20"
+          className="flex gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+          indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-brand-primary/30"
         >
           {EMAIL_TEMPLATE_OPTIONS.map(tpl => {
             const isSelected = selectedTemplate === tpl.id;
@@ -29,18 +26,14 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
               <Tabs.Tab
                 key={tpl.id}
                 id={tpl.id}
-                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'border-transparent'
-                    : 'bg-slate-50 hover:bg-slate-100 border-slate-200'
+                className={`min-w-[10.5rem] flex-1 rounded-xl border p-3 text-left transition-colors sm:min-w-0 ${
+                  isSelected ? 'border-transparent' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'
                 }`}
               >
-                <span className={`text-xs font-bold block ${isSelected ? 'text-brand-dark' : 'text-slate-800'}`}>
+                <span className={`block text-sm font-semibold leading-snug ${isSelected ? 'text-brand-dark' : 'text-slate-900'}`}>
                   {tpl.title}
                 </span>
-                <span className="text-xs text-slate-500 block mt-0.5 leading-snug">
-                  {tpl.desc}
-                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tpl.desc}</span>
               </Tabs.Tab>
             );
           })}
