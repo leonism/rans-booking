@@ -41,30 +41,48 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   const previewHtml = renderEmailPreviewDocument(safeBody, localConfig);
 
   const handleUpdateSubject = (newSubject: string) => {
-    setLocalConfig({
-      ...localConfig,
-      emailTemplates: {
-        ...defTemplates,
-        ...rawTemplates,
-        [selectedEmailTab]: {
-          ...activeTemplate,
-          subject: newSubject
+    setLocalConfig(prev => {
+      const prevTemplates = prev.emailTemplates || defTemplates;
+      const prevActive = {
+        ...defTemplates[selectedEmailTab],
+        ...(prevTemplates[selectedEmailTab] || {})
+      };
+      return {
+        ...prev,
+        emailTemplates: {
+          pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
+          approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
+          rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
+          thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
+          [selectedEmailTab]: {
+            ...prevActive,
+            subject: newSubject
+          }
         }
-      }
+      };
     });
   };
 
   const handleUpdateBody = (newBody: string) => {
-    setLocalConfig({
-      ...localConfig,
-      emailTemplates: {
-        ...defTemplates,
-        ...rawTemplates,
-        [selectedEmailTab]: {
-          ...activeTemplate,
-          body: newBody
+    setLocalConfig(prev => {
+      const prevTemplates = prev.emailTemplates || defTemplates;
+      const prevActive = {
+        ...defTemplates[selectedEmailTab],
+        ...(prevTemplates[selectedEmailTab] || {})
+      };
+      return {
+        ...prev,
+        emailTemplates: {
+          pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
+          approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
+          rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
+          thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
+          [selectedEmailTab]: {
+            ...prevActive,
+            body: newBody
+          }
         }
-      }
+      };
     });
   };
 
@@ -89,10 +107,23 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     setTimeout(() => setCopiedEmailToast(false), 3000);
   };
 
+  const buildSaveConfig = (): SystemConfig => {
+    const currentTemplates = localConfig.emailTemplates || defTemplates;
+    return {
+      ...localConfig,
+      emailTemplates: {
+        pendingRegistration: { ...defTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
+        approvalNotification: { ...defTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
+        rejectionNotification: { ...defTemplates.rejectionNotification, ...(currentTemplates.rejectionNotification || {}) },
+        thankYouNote: { ...defTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }
+      }
+    };
+  };
+
   // Dedicated Save for Email Templates
   const handleSaveEmailTemplates = async () => {
     setSaveState('saving');
-    const ok = await onUpdateConfig(localConfig);
+    const ok = await onUpdateConfig(buildSaveConfig());
     setSaveState(ok ? 'success' : 'error');
     if (ok) window.setTimeout(() => setSaveState('idle'), 3000);
   };
@@ -106,12 +137,12 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     if (!confirmed) return;
 
     const defaultTpl = DEFAULT_CONFIG.emailTemplates[templateKey];
-    const currentTemplates = localConfig.emailTemplates || DEFAULT_CONFIG.emailTemplates;
-    const updated = {
-      ...localConfig,
+    const base = buildSaveConfig();
+    const updated: SystemConfig = {
+      ...base,
       emailTemplates: {
-        ...currentTemplates,
-        [templateKey]: defaultTpl
+        ...base.emailTemplates!,
+        [templateKey]: { ...defaultTpl }
       }
     };
     setLocalConfig(updated);
