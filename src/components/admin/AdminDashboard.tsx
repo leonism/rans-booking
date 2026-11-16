@@ -45,6 +45,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateBookingStatus,
   onCreateBooking,
   onSendTestEmail,
+  onRefresh,
   syncError,
   onClearSyncError
 }) => {
@@ -210,6 +211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onUpdateConfig={onUpdateConfig}
           onSendTestEmail={onSendTestEmail}
           hasUnsavedChanges={hasUnsavedConfigChanges}
+          dataMode={dataMode}
         />
       )}
 
@@ -219,6 +221,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
           hasUnsavedChanges={hasUnsavedConfigChanges}
+          dataMode={dataMode}
         />
       )}
 

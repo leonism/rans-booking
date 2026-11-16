@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Calendar as CalendarIcon,
+  CalendarArrowDown,
   Clock,
   Users,
   Building,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
+import { openBookingIcs } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingMobileCardsProps {
@@ -50,9 +52,20 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
             >
               {/* Card Header: ID & Status Badge */}
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <span className="rounded-lg border border-rose-100 bg-rose-50 px-2 py-0.5 font-mono text-xs font-bold text-brand-dark">
-                  {b.id}
-                </span>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="rounded-lg border border-rose-100 bg-rose-50 px-2 py-0.5 font-mono text-xs font-bold text-brand-dark">
+                    {b.id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openBookingIcs(b, config)}
+                    title="Buka di kalender (.ics)"
+                    aria-label={`Buka kalender untuk ${b.id}`}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  >
+                    <CalendarArrowDown className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
                 <div>
                   <BookingStatusBadge status={b.status} size="md" />
                 </div>

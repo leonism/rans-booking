@@ -68,6 +68,7 @@ export default function App() {
             isAuthenticated={app.isAuthenticated}
             onLogin={app.handleAdminLogin}
             onSetWebhookUrl={app.handleSetWebhookUrl}
+            onRefresh={app.refreshAdmin}
             syncError={app.syncError}
             onClearSyncError={() => app.setSyncError('')}
           />

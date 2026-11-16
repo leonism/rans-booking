@@ -31,7 +31,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   statusCounts
 }) => {
   return (
-    <div className="flex flex-col gap-4 border-b border-slate-200 pb-4">
+    <div className="flex flex-col gap-4 pb-4">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
