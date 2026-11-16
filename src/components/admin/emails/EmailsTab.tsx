@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
-import type { SystemConfig } from '../../../types/booking';
+import type { DataMode, SystemConfig } from '../../../types/booking';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { EmailEditor } from './EmailEditor';
 import { EmailPreview } from './EmailPreview';
@@ -14,6 +14,7 @@ interface EmailsTabProps {
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   hasUnsavedChanges?: boolean;
+  dataMode?: DataMode | null;
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
@@ -21,7 +22,8 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   setLocalConfig,
   onUpdateConfig,
   onSendTestEmail,
-  hasUnsavedChanges = false
+  hasUnsavedChanges = false,
+  dataMode = null
 }) => {
   const [selectedEmailTab, setSelectedEmailTab] = useState<EmailTemplateKey>('pendingRegistration');
   const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
@@ -161,7 +163,11 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
               className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              Template email berhasil disimpan dan diperbarui.
+              {dataMode === 'webhook'
+                ? 'Template email berhasil disimpan ke Google Spreadsheet.'
+                : dataMode === 'api'
+                ? 'Template email berhasil disimpan ke server lokal.'
+                : 'Template email berhasil disimpan secara lokal di browser ini (belum tersimpan ke Google Spreadsheet).'}
             </div>
           )}
           {saveState === 'error' && (

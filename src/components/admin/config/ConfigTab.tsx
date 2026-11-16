@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
+import type { DataMode, SystemConfig } from '../../../types/booking';
 import { BlockedDatesSection } from './BlockedDatesSection';
 import { FormatSection } from './FormatSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
@@ -13,6 +13,7 @@ interface ConfigTabProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
   hasUnsavedChanges?: boolean;
+  dataMode?: DataMode | null;
 }
 
 type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'format' | 'blocked';
@@ -29,7 +30,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   localConfig,
   setLocalConfig,
   onUpdateConfig,
-  hasUnsavedChanges = false
+  hasUnsavedChanges = false,
+  dataMode = null
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('rules');
@@ -82,7 +84,11 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             className="flex animate-fade items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800"
           >
             <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Konfigurasi sistem berhasil disimpan dan diperbarui.
+            {dataMode === 'webhook'
+              ? 'Konfigurasi sistem berhasil disimpan ke Google Spreadsheet.'
+              : dataMode === 'api'
+              ? 'Konfigurasi sistem berhasil disimpan ke server lokal.'
+              : 'Konfigurasi sistem berhasil disimpan secara lokal di browser ini (belum tersimpan ke Google Spreadsheet).'}
           </div>
         )}
         {saveState === 'error' && (
