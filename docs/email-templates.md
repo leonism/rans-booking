@@ -1,4 +1,5 @@
-Registrasi Masuk
+- Registrasi Masuk
+
 ```html```
 <div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
@@ -54,7 +55,7 @@ Pengurus Yayasan Rumah Anak Surga Semarang</p><br />
 </div>
 ```
 
-Jadwal Disetujui
+- Jadwal Disetujui
 
 ```html``
 <div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
@@ -111,7 +112,7 @@ Pengurus Yayasan Rumah Anak Surga Semarang</p><br />
 </div>
 
 
-jadwal ditolak
+- jadwal ditolak
 
 ```html```
 <div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
@@ -161,7 +162,7 @@ Pengurus Yayasan Rumah Anak Surga Semarang</p>
 </div>
 ```
 
-terima kasih
+- terima kasih
 
 <div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
