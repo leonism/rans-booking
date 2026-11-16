@@ -25,7 +25,7 @@ export interface AdminDashboardProps {
   isAuthenticated: boolean;
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;

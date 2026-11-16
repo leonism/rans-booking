@@ -9,7 +9,7 @@ import { TroubleshootingGuide } from './TroubleshootingGuide';
 interface SheetsTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
-  onUpdateConfig: (newConfig: SystemConfig) => Promise<boolean>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   hasUnsavedChanges?: boolean;
 }
 

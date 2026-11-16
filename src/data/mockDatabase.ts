@@ -48,7 +48,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
                 <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
-                <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
+                <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
               </ul>
             </div>
             <div style="background:#f8fafc;border-left:4px solid #D81B60;border-radius:8px;padding:12px 14px;margin:0 0 16px;">
@@ -104,7 +104,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
                 <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
-                <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
+                <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
               </ul>
             </div>
             <div style="background:#f8fafc;border-left:4px solid #D81B60;border-radius:8px;padding:12px 14px;margin:0 0 16px;">

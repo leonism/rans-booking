@@ -376,7 +376,7 @@ export function useRansApp() {
     void loadPublicData();
   };
 
-  const handleUpdateConfig = async (newConfig: SystemConfig): Promise<boolean> => {
+  const handleUpdateConfig = async (newConfig: SystemConfig): Promise<SystemConfig | null> => {
     const previous = configRef.current;
     const stamped: SystemConfig = { ...newConfig, updatedAt: new Date().toISOString() };
 
@@ -384,7 +384,7 @@ export function useRansApp() {
     if (!session || session.mode === 'local') {
       setConfig(stamped);
       persistConfig(stamped);
-      return true;
+      return stamped;
     }
 
     try {
@@ -392,7 +392,7 @@ export function useRansApp() {
         const url = previous.googleSheetWebhookUrl || getWebhookUrl();
         if (!url) {
           setSyncError('URL webhook Google Apps Script belum dikonfigurasi.');
-          return false;
+          return null;
         }
         const data = await callWebhook(url, {
           action: 'save_config',
@@ -405,7 +405,7 @@ export function useRansApp() {
         setConfig(canonical);
         persistConfig(canonical);
         setSyncError('');
-        return true;
+        return canonical;
       }
 
       const data = await fetchJson('/api/config', {
@@ -417,7 +417,7 @@ export function useRansApp() {
       setConfig(canonical);
       persistConfig(canonical);
       setSyncError('');
-      return true;
+      return canonical;
     } catch (error) {
       if (isAuthError(error)) {
         handleAuthFailure();
@@ -429,7 +429,7 @@ export function useRansApp() {
             : message
         );
       }
-      return false;
+      return null;
     }
   };
 
