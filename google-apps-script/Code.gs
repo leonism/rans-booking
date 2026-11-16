@@ -14,7 +14,7 @@
  * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
  */
 
-var ADMIN_EMAIL = "rans@rumahanaksurga.com";
+var ADMIN_EMAIL = "optikalbahari@gmail.com";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
