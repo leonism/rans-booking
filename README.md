@@ -10,7 +10,7 @@ infants and toddlers.
 | Durable backend | Google Sheets + Google Apps Script |
 | Optional self-hosted backend | Express (`server.ts`) |
 
-Design and UI conventions are documented separately in [`DESIGN.md`](./DESIGN.md).
+Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
 ---
 
@@ -179,15 +179,15 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Identity | `organizationName`, `location`, `contactPhone`, `contactEmail` | Rumah Anak Surga Semarang; Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Genuk; `0812-2605-7151`; `rans@rumahanaksurga.com` |
 | Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode` | 60 min; 12 h; 10; 25; `manual` |
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed) |
-| Display | `dateFormat` | `D MMMM YYYY` (8 formats supported) |
+| Display | `dateFormat`, `timeFormat`, `bookingCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | preconfigured URL; empty |
 | Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
 | Email templates | `pendingRegistration`, `approvalNotification`, `thankYouNote` (`subject`, `body`, `description`) | Indonesian defaults |
 
-Dates are always **stored** as ISO `YYYY-MM-DD`; `dateFormat` only changes display. Date
-arithmetic uses local time (`src/utils/date.ts`) so UTC+7 never shifts a booking to the
-previous day.
+Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
+`timeFormat` only change display. Date arithmetic uses local time (`src/utils/date.ts`) so UTC+7
+never shifts a booking to the previous day.
 
 Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`,
 `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
@@ -490,7 +490,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ## Related documentation
 
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — layers, data modes, state ownership, backend
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — layers, data modes, state ownership, backend
   contracts, security model, and build pipeline.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
   accessibility, and content voice.

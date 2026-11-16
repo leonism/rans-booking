@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, CalendarCheck, Phone, Sparkles } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 
 interface UpcomingVisitsPanelProps {
   bookings: Booking[];
@@ -68,7 +68,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                     <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 font-mono">
                       <span>{formatDisplayDate(b.visitDate, config.dateFormat)}</span>
                       <span>·</span>
-                      <span>{b.timeSlotStart} - {b.timeSlotEnd}</span>
+                      <span>{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
                     </div>
                     {b.organization && (
                       <p className="text-xs text-slate-500 truncate mt-0.5">

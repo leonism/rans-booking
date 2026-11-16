@@ -26,6 +26,12 @@ export type DateFormat =
   | 'MMMM D, YYYY'
   | 'dddd, D MMMM YYYY';
 
+/**
+ * Display-only clock patterns. Stored times stay `HH:mm` (24-hour).
+ * Tokens: HH, mm, h, A (AM/PM).
+ */
+export type TimeFormat = 'HH:mm' | 'HH.mm' | 'h:mm A';
+
 export interface Booking {
   id: string;
   createdAt: string;
@@ -77,6 +83,8 @@ export interface SystemConfig {
   slotIntervalMinutes: number; // e.g. 30, 45, 60, 90
   /** Display-only format; never used to store ISO dates. */
   dateFormat: DateFormat;
+  /** Display-only format; stored times stay HH:mm. */
+  timeFormat: TimeFormat;
   operatingHoursStart: string; // "09:00"
   operatingHoursEnd: string; // "16:30"
   breakStartTime: string; // "11:30"

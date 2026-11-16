@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CalendarPlus, Loader2 } from 'lucide-react';
 import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../../../types/booking';
 import { generateTimeSlots } from '../../../../data/mockDatabase';
-import { addDays, todayString } from '../../../../utils/date';
+import { addDays, formatDisplayTimeRange, todayString } from '../../../../utils/date';
 import { useAnimatedDialog } from '../../../../hooks/useAnimatedDialog';
 
 interface CreateBookingModalProps {
@@ -204,7 +204,9 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                             : 'border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed'
                       }`}
                     >
-                      <div className="text-xs font-semibold font-mono text-slate-900">{slot.start} - {slot.end}</div>
+                      <div className="text-xs font-semibold font-mono text-slate-900">
+                        {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}
+                      </div>
                       <div className="text-2xs text-slate-500 mt-0.5">
                         {slot.isAvailable ? `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
                       </div>

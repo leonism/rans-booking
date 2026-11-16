@@ -1,5 +1,5 @@
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
-import { formatDisplayDate, normalizeDateFormat } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 import type { SystemConfig } from '../../../types/booking';
 
 /** Simulated live render with mock variables. */
@@ -8,7 +8,7 @@ export function renderEmailPreview(text: string, config: SystemConfig): string {
     .replace(/\{\{visitorName\}\}/g, 'Budi Santoso & Keluarga')
     .replace(/\{\{bookingId\}\}/g, 'RANS-202611-001')
     .replace(/\{\{visitDate\}\}/g, formatDisplayDate('2026-11-12', normalizeDateFormat(config.dateFormat)))
-    .replace(/\{\{timeSlot\}\}/g, '10:00 - 11:00')
+    .replace(/\{\{timeSlot\}\}/g, formatDisplayTimeRange('10:00', '11:00', normalizeTimeFormat(config.timeFormat)))
     .replace(/\{\{visitorCount\}\}/g, '4')
     .replace(/\{\{purpose\}\}/g, 'Donasi Popok & Susu Formula')
     .replace(/\{\{donationNotes\}\}/g, '5 kardus popok size M dan perlengkapan mandi balita')

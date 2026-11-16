@@ -14,7 +14,7 @@
  * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
  */
 
-var ADMIN_EMAIL = "optikalbahari@gmail.com";
+var ADMIN_EMAIL = "rans@rumahanaksurga.com";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
@@ -35,9 +35,10 @@ var DEFAULT_CONFIG = {
   "bookingCodePrefix": "RANS",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115",
   "contactPhone": "0812-2605-7151",
-  "contactEmail": "optikalbahari@gmail.com",
+  "contactEmail": "rans@rumahanaksurga.com",
   "slotIntervalMinutes": 60,
   "dateFormat": "D MMMM YYYY",
+  "timeFormat": "HH:mm",
   "operatingHoursStart": "09:00",
   "operatingHoursEnd": "16:30",
   "breakStartTime": "11:30",
@@ -113,6 +114,7 @@ var SUPPORTED_DATE_FORMATS = [
   "DD/MM/YYYY", "DD-MM-YYYY", "DD.MM.YYYY", "D MMM YYYY",
   "D MMMM YYYY", "YYYY-MM-DD", "MMMM D, YYYY", "dddd, D MMMM YYYY"
 ];
+var SUPPORTED_TIME_FORMATS = ["HH:mm", "HH.mm", "h:mm A"];
 var PURPOSE_LABELS = {
   silaturahmi: "Silaturahmi & Interaksi Kasih",
   donation: "Penyerahan Donasi Fisik",
@@ -687,6 +689,11 @@ function normalizeDateFormat_(value) {
   return SUPPORTED_DATE_FORMATS.indexOf(format) === -1 ? "D MMMM YYYY" : format;
 }
 
+function normalizeTimeFormat_(value) {
+  var format = String(value || "").trim();
+  return SUPPORTED_TIME_FORMATS.indexOf(format) === -1 ? "HH:mm" : format;
+}
+
 function normalizeBookingCodePrefix_(value) {
   var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   return prefix || "RANS";
@@ -729,6 +736,7 @@ function mergeConfig_(base, override) {
     : (Array.isArray(base.operatingDays) ? base.operatingDays : []);
   result.operatingDays = normalizeOperatingDays_(rawOperatingDays);
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
+  result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
@@ -1025,7 +1033,7 @@ function generateSlotsForDate_(dateStr, config, bookings) {
     }
 
     var remaining = Math.max(0, maxPerSlot - bookedVisitors);
-    var slotStartDate = new Date(dateStr + "T" + startStr + ":00");
+    var slotStartDate = new Date(dateStr + "T" + startStr + ":00+07:00");
     var tooSoon = !isNaN(slotStartDate.getTime()) &&
       slotStartDate.getTime() - now.getTime() < leadHours * 60 * 60 * 1000;
 
@@ -1104,7 +1112,7 @@ function buildTemplateVars_(b, config) {
     visitorName: b.visitorName || "",
     bookingId: b.id || "",
     visitDate: formatDisplayDate_(b.visitDate, config.dateFormat),
-    timeSlot: (b.timeSlotStart || "") + " - " + (b.timeSlotEnd || ""),
+    timeSlot: formatTimeForDisplay_(b.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(b.timeSlotEnd, config.timeFormat),
     visitorCount: String(b.visitorCount || ""),
     purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
     donationNotes: b.donationNotes || "-",
@@ -1149,7 +1157,7 @@ function sendAdminBookingNotification_(booking, config) {
     "WhatsApp: " + booking.whatsapp + "\n" +
     "Organisasi: " + (booking.organization || "-") + "\n" +
     "Tanggal: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
-    "Waktu: " + booking.timeSlotStart + " - " + booking.timeSlotEnd + " WIB\n" +
+    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
     "Jumlah: " + booking.visitorCount + " orang\n" +
     "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
     "Catatan Donasi: " + (booking.donationNotes || "-") + "\n" +
@@ -1262,8 +1270,10 @@ function escapeHtml(text) {
 
 function createCalendarEvent_(booking) {
   if (!booking || !booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return;
-  var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00");
-  var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00");
+  // Booking times are local to the orphanage (WIB, UTC+7). Build explicit
+  // offset-aware instants so invites are correct regardless of script timezone.
+  var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00+07:00");
+  var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00+07:00");
   if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime()) || endDateTime <= startDateTime) return;
 
   var calendar = CalendarApp.getDefaultCalendar();
@@ -1360,8 +1370,9 @@ function sendReminderEmail_(booking, config) {
   var body =
     "Halo " + booking.visitorName + ",\n\n" +
     "Ini adalah pengingat ramah untuk jadwal kunjungan Anda pada " +
-    formatDisplayDate_(booking.visitDate, config.dateFormat) + " pukul " + booking.timeSlotStart + " - " +
-    booking.timeSlotEnd + " WIB.\n\n" +
+    formatDisplayDate_(booking.visitDate, config.dateFormat) + " pukul " +
+    formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " +
+    formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB.\n\n" +
     "Lokasi: " + (config.location || ORG_ADDRESS) + "\n" +
     "Kode Booking: " + booking.id + "\n\n" +
     "Mohon hadir 10 menit lebih awal dan dalam kondisi sehat. Terima kasih.";
@@ -1422,6 +1433,27 @@ function formatTimeString(val) {
 }
 
 /**
+ * Formats a stored HH:mm time using the admin-selected display pattern.
+ * Storage stays HH:mm; only the rendered text changes.
+ */
+function formatTimeForDisplay_(time, format) {
+  var match = String(time || "").match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return String(time || "");
+
+  var hours = Number(match[1]);
+  var minutes = match[2];
+  if (isNaN(hours) || hours > 23) return String(time || "");
+
+  if (format === "HH.mm") return pad2_(hours) + "." + minutes;
+  if (format === "h:mm A") {
+    var period = hours < 12 ? "AM" : "PM";
+    var hour12 = hours % 12 || 12;
+    return hour12 + ":" + minutes + " " + period;
+  }
+  return pad2_(hours) + ":" + minutes;
+}
+
+/**
  * Formats an ISO date for display using the admin-selected pattern.
  * Storage stays ISO; only the rendered text changes.
  */
@@ -1463,7 +1495,8 @@ function toIsoString_(val) {
 }
 
 function parseDateTime_(dateStr, timeStr) {
-  return new Date(String(dateStr || "") + "T" + String(timeStr || "") + ":00");
+  // Treat booking times as WIB (UTC+7) so comparisons/triggers are timezone-safe.
+  return new Date(String(dateStr || "") + "T" + String(timeStr || "") + ":00+07:00");
 }
 
 function timeToMinutes_(time) {

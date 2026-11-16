@@ -1,6 +1,6 @@
 import { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../types/booking';
 import { EMAIL_SIGNATURE, EMAIL_SIGNATURE_APPROVAL, EMAIL_SIGNATURE_REJECTION, EMAIL_SIGNATURE_THANK_YOU } from '../utils/emailSignature';
-import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
+import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga',
@@ -10,6 +10,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   contactEmail: 'rans@rumahanaksurga.com',
   slotIntervalMinutes: 60, // 60 minutes
   dateFormat: DEFAULT_DATE_FORMAT,
+  timeFormat: DEFAULT_TIME_FORMAT,
   operatingHoursStart: '09:00',
   operatingHoursEnd: '16:30',
   breakStartTime: '11:30',

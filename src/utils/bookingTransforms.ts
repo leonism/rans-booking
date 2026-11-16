@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG, normalizeOperatingDays } from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
-import { normalizeDateFormat } from './date';
+import { normalizeDateFormat, normalizeTimeFormat } from './date';
 
 export function isBunaRoute(): boolean {
   if (typeof window === 'undefined') return false;
@@ -24,6 +24,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     operatingHoursStart: safe.operatingHoursStart || DEFAULT_CONFIG.operatingHoursStart,
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
     dateFormat: normalizeDateFormat(safe.dateFormat),
+    timeFormat: normalizeTimeFormat(safe.timeFormat),
     breakStartTime: safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     operatingDays: Array.isArray(safe.operatingDays)

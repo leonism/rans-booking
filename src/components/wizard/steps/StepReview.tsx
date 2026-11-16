@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Sparkles, User } from 'lucide-react';
 import type { BookingPurpose, SystemConfig, TimeSlotOption } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { purposeLabel } from '../wizardUtils';
 
@@ -88,7 +88,11 @@ export const StepReview: React.FC<StepReviewProps> = ({
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.visitTimeLabel')}</span>
-            <span className="font-semibold text-brand-dark font-mono">{selectedSlot?.formatted}</span>
+            <span className="font-semibold text-brand-dark font-mono">
+              {selectedSlot
+                ? `${formatDisplayTimeRange(selectedSlot.start, selectedSlot.end, config.timeFormat)} WIB`
+                : ''}
+            </span>
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.visitorCountLabelShort')}</span>
