@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React from 'react';
 import type { DataMode } from '../../../types/booking';
 
 interface AdminHeaderProps {
   contactEmail: string;
   dataMode?: DataMode | null;
   lastSyncedAt?: number | null;
-  onRefresh?: () => Promise<void> | void;
 }
 
 const DATA_MODE_LABEL: Record<DataMode, string> = {
@@ -16,16 +14,13 @@ const DATA_MODE_LABEL: Record<DataMode, string> = {
 };
 
 /**
- * Dashboard masthead. Refresh lives beside the on-duty contact; logout stays in the navbar.
+ * Dashboard masthead. Session actions live in the sticky navbar.
  */
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
   contactEmail,
   dataMode = null,
-  lastSyncedAt = null,
-  onRefresh
+  lastSyncedAt = null
 }) => {
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   const syncedLabel = lastSyncedAt
     ? new Intl.DateTimeFormat('id-ID', {
         dateStyle: 'medium',
@@ -33,18 +28,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       }).format(new Date(lastSyncedAt))
     : null;
 
-  const handleRefresh = async () => {
-    if (!onRefresh || isRefreshing) return;
-    setIsRefreshing(true);
-    try {
-      await onRefresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
   return (
-    <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-start md:justify-between">
       <div className="min-w-0">
         <div className="flex items-start gap-2">
           <span
@@ -67,27 +52,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-3 sm:text-right">
-        <div className="hidden min-w-0 sm:block">
-          <span className="block text-xs font-semibold text-slate-800">Pengurus Bertugas</span>
-          <span className="mt-0.1 block text-xs text-slate-500 break-all sm:break-normal">{contactEmail}</span>
-        </div>
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            title="Muat ulang data dari server"
-            aria-label="Muat ulang data dari server"
-            className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-0 rounded-lg bg-brand-primary px-2.5 text-2xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:opacity-60 disabled:active:scale-100 sm:w-auto sm:justify-start sm:gap-1.5 sm:px-3 sm:text-xs"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span className="hidden sm:inline">Segarkan</span>
-          </button>
-        )}
+      <div className="hidden shrink-0 text-right md:block">
+        <span className="block mt-1 text-xs font-semibold text-slate-800">Pengurus Bertugas</span>
+        <span className="mt-0.1 block text-xs text-slate-500">{contactEmail}</span>
       </div>
     </div>
   );

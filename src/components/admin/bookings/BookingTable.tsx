@@ -1,7 +1,8 @@
 import React from 'react';
-import { Check, Loader2, XCircle } from 'lucide-react';
+import { CalendarArrowDown, Check, Loader2, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
+import { openBookingIcs } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingTableProps {
@@ -48,7 +49,18 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               return (
                 <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
                   <td className="px-3 py-3.5">
-                    <span className="block font-mono text-xs font-bold text-brand-dark">{b.id}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-xs font-bold text-brand-dark">{b.id}</span>
+                      <button
+                        type="button"
+                        onClick={() => openBookingIcs(b, config)}
+                        title="Buka di kalender (.ics)"
+                        aria-label={`Buka kalender untuk ${b.id}`}
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                      >
+                        <CalendarArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                     <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold text-slate-900">
                       {b.visitorName}
                     </span>

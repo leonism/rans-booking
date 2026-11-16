@@ -9,7 +9,7 @@ interface NavbarProps {
   onOpenGuidelines: () => void;
   onOpenLocation: () => void;
   pendingCount?: number;
-  /** Admin-only: reload data from the server. */
+  /** Admin-only: reload data from the server (shown on desktop). */
   onRefresh?: () => Promise<void> | void;
   /** Admin-only: end the session. */
   onLogout?: () => void;
@@ -36,9 +36,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  // Rose chips that match the floating action button: one shell for both admin actions.
+  // Rose chip that matches the floating action button.
   const adminActionClasses =
-    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-primary px-2.5 sm:px-3 text-2xs sm:text-xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
+    'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-0 rounded-lg bg-brand-primary px-2.5 text-2xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
@@ -103,13 +103,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                     disabled={isRefreshing}
                     title="Muat ulang data dari server"
                     aria-label="Muat ulang data dari server"
-                    className={`${adminActionClasses} disabled:opacity-60 disabled:active:scale-100`}
+                    className={`${adminActionClasses} hidden md:inline-flex disabled:opacity-60 disabled:active:scale-100`}
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
                       aria-hidden="true"
                     />
-                    <span>Segarkan</span>
+                    <span className="hidden md:inline">Segarkan</span>
                   </button>
                 )}
                 {onLogout && (
@@ -121,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className={adminActionClasses}
                   >
                     <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Keluar</span>
+                    <span className="hidden md:inline">Keluar</span>
                   </button>
                 )}
               </>
