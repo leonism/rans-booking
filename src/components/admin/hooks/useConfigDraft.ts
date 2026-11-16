@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, normalizeOperatingDays } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
@@ -27,16 +27,34 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
 }
 
 /**
- * Keeps a local, editable copy of the server config.
+ * Keeps a local, editable copy of the server/app config shared by Config,
+ * Emails, and Sheets tabs.
  *
- * The draft is shared by the Config, Emails, and Sheets tabs so unsaved edits
- * stay in sync and saving from any tab saves the whole draft.
+ * Important: background refreshes update `config` frequently. Only reset the
+ * draft when it has no unsaved edits relative to the last synced config, so
+ * in-progress edits (including email template HTML) are not wiped.
  */
 export function useConfigDraft(config: SystemConfig) {
   const [localConfig, setLocalConfig] = useState<SystemConfig>(() => normalizeConfigDraft(config));
+  const lastSyncedRef = useRef<string>(JSON.stringify(normalizeConfigDraft(config)));
 
   useEffect(() => {
-    setLocalConfig(normalizeConfigDraft(config));
+    const incoming = normalizeConfigDraft(config);
+    const incomingSerialized = JSON.stringify(incoming);
+    setLocalConfig(current => {
+      const currentSerialized = JSON.stringify(normalizeConfigDraft(current));
+      // Draft is clean relative to the previously synced config -> adopt latest.
+      if (currentSerialized === lastSyncedRef.current) {
+        lastSyncedRef.current = incomingSerialized;
+        return incoming;
+      }
+      // Draft has unsaved edits: keep them, but advance baseline if the app
+      // config caught up (e.g. after a successful save updated canonical state).
+      if (currentSerialized === incomingSerialized) {
+        lastSyncedRef.current = incomingSerialized;
+      }
+      return current;
+    });
   }, [config]);
 
   return { localConfig, setLocalConfig };
