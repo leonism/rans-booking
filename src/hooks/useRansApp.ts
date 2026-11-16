@@ -208,7 +208,9 @@ export function useRansApp() {
         setPublicBookings(remoteBookings);
       }
       setDataMode(mode);
-      setLastSyncedAt(Date.now());
+      if (remoteConfig || remoteBookings) {
+        setLastSyncedAt(Date.now());
+      }
       return mode;
     };
 

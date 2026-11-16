@@ -35,7 +35,7 @@ var DEFAULT_CONFIG = {
   "bookingCodePrefix": "RANS",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115",
   "contactPhone": "0812-2605-7151",
-  "contactEmail": "rans@rumahanaksurga.com",
+  "contactEmail": "optikalbahari@gmail.com",
   "slotIntervalMinutes": 60,
   "dateFormat": "D MMMM YYYY",
   "timeFormat": "HH:mm",

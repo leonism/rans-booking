@@ -4,9 +4,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 /**
- * Pre-compresses the static build in `dist/` for servers that can serve
- * precompressed assets (Express `compression`, Nginx `gzip_static` /
- * `brotli_static`, CDNs).
+ * Minifies HTML in-place (conservatively) and pre-compresses the static build in
+ * `dist/` for servers that can serve precompressed assets (Express `compression`,
+ * Nginx `gzip_static` / `brotli_static`, CDNs).
  *
  * Emits `<file>.gz`, `<file>.br`, and `<file>.zst` next to every text asset.
  * gzip and brotli come from Node's `zlib`; zstd uses Node's built-in encoder
@@ -35,6 +35,21 @@ const BROTLI_OPTIONS: zlib.BrotliOptions = {
     [zlib.constants.BROTLI_PARAM_QUALITY]: 11
   }
 };
+
+/**
+ * Conservative HTML minifier: removes HTML comments and collapses inter-tag
+ * whitespace without touching text content inside elements. Safe for typical SPA
+ * shells (no <pre>/textarea/contenteditable blocks in generated index.html).
+ */
+function minifyHtml(html: string): string {
+  return html
+    .replace(/<!--(?!\[if|\s*<!)[\s\S]*?-->/g, '')
+    .replace(/>\s+</g, '><')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+(\/?>)/g, '$1')
+    .replace(/(<[^>]+)\s+(>)/g, '$1$2')
+    .trim();
+}
 
 type ZstdCompress = (input: Buffer, options?: { params: Record<number, number> }) => Buffer;
 
@@ -105,7 +120,15 @@ function main(): void {
     const extension = path.extname(file).toLowerCase();
     if (!COMPRESSIBLE_EXTENSIONS.has(extension)) continue;
 
-    const raw = fs.readFileSync(file);
+    let raw = fs.readFileSync(file);
+    if (extension === '.html') {
+      const minified = minifyHtml(raw.toString('utf8'));
+      if (Buffer.byteLength(minified, 'utf8') <= raw.byteLength) {
+        raw = Buffer.from(minified, 'utf8');
+        fs.writeFileSync(file, raw);
+      }
+    }
+
     const gzip = zlib.gzipSync(raw, GZIP_OPTIONS);
     const brotli = zlib.brotliCompressSync(raw, BROTLI_OPTIONS);
     const zstdOut = zstd(raw);
