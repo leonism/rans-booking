@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '../constants';
 import { Tabs } from '../../ui/Tabs';
 
@@ -59,20 +59,26 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
             />
           </div>
-          <label className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-slate-600 sm:gap-2">
+          <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-slate-600 sm:flex-none sm:gap-2">
             <span className="hidden whitespace-nowrap font-medium sm:inline">Urutkan</span>
-            <select
-              value={sortBy}
-              onChange={e => onSortByChange(e.target.value as BookingSortId)}
-              className="w-[7.5rem] min-w-0 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 sm:w-auto sm:px-2.5"
-              aria-label="Urutkan reservasi"
-            >
-              {SORT_OPTIONS.map(option => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative min-w-0 flex-1 sm:flex-none">
+              <select
+                value={sortBy}
+                onChange={e => onSortByChange(e.target.value as BookingSortId)}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-2.5 pr-8 text-xs text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 sm:w-auto"
+                aria-label="Urutkan reservasi"
+              >
+                {SORT_OPTIONS.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+            </div>
           </label>
         </div>
       </div>
