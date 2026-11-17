@@ -2,15 +2,18 @@ import React from 'react';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeOperatingDays } from '../../../data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '../constants';
+import { BlockedDatesSection } from './BlockedDatesSection';
 
 interface OperatingHoursSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
 
 export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
   localConfig,
-  setLocalConfig
+  setLocalConfig,
+  onUpdateConfig
 }) => {
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -96,6 +99,14 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
         <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
           Hari yang tidak aktif akan tertutup di formulir publik.
         </p>
+      </div>
+
+      <div className="border-t border-slate-200/70 pt-4 sm:pt-5">
+        <BlockedDatesSection
+          localConfig={localConfig}
+          setLocalConfig={setLocalConfig}
+          onUpdateConfig={onUpdateConfig}
+        />
       </div>
     </div>
   );

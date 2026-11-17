@@ -3,8 +3,9 @@ import { CheckCircle2, Save, Settings } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
-import { BlockedDatesSection } from './BlockedDatesSection';
+
 import { FormatSection } from './FormatSection';
+import { EmailNotificationsSection } from './EmailNotificationsSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
 import { OperatingHoursSection } from './OperatingHoursSection';
 import { VisitRulesSection } from './VisitRulesSection';
@@ -19,14 +20,14 @@ interface ConfigTabProps {
   isLoading?: boolean;
 }
 
-type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'format' | 'blocked';
+type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'emailNotifications' | 'format';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   { id: 'rules', label: 'Aturan Kunjungan', description: 'Slot, kuota, dan alur persetujuan' },
-  { id: 'hours', label: 'Jam Operasional', description: 'Jam buka, istirahat, dan hari kunjungan' },
-  { id: 'identity', label: 'Identitas & Notifikasi', description: 'Profil panti, kontak, dan pengingat otomatis' },
-  { id: 'format', label: 'Format', description: 'Format tampilan tanggal, jam, dan prefiks kode booking' },
-  { id: 'blocked', label: 'Tanggal Tutup', description: 'Blokir tanggal libur atau agenda internal' }
+  { id: 'hours', label: 'Hari/Jam Operasional', description: 'Jam buka, istirahat, hari kunjungan, dan tanggal tutup' },
+  { id: 'identity', label: 'Identitas & Kontak', description: 'Profil panti dan kontak' },
+  { id: 'emailNotifications', label: 'Email Notifikasi', description: 'Pengaturan email pengunjung, notifikasi admin, dan pengingat' },
+  { id: 'format', label: 'Format', description: 'Format tampilan tanggal, jam, dan prefiks kode booking' }
 ];
 
 export const ConfigTab: React.FC<ConfigTabProps> = ({
@@ -101,7 +102,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             <span>Konfigurasi Sistem</span>
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Atur aturan, jam operasional, identitas, format, dan tanggal tutup.
+            Atur aturan, hari/jam operasional, identitas, format, dan tanggal tutup.
           </p>
           {hasUnsavedChanges && saveState !== 'success' && (
             <p className="mt-1.5 text-xs font-medium text-amber-700">
@@ -179,12 +180,18 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
       <div className="pt-1">
         {activeSubTab === 'rules' && <VisitRulesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'hours' && <OperatingHoursSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'identity' && <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'format' && <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'blocked' && (
-          <BlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />
+        {activeSubTab === 'hours' && (
+          <OperatingHoursSection
+            localConfig={localConfig}
+            setLocalConfig={setLocalConfig}
+            onUpdateConfig={onUpdateConfig}
+          />
         )}
+        {activeSubTab === 'identity' && <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'emailNotifications' && (
+          <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'format' && <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
       </div>
     </div>
   );
