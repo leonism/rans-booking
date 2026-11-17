@@ -1,5 +1,6 @@
 import React from 'react';
 import type { SystemConfig } from '../../../types/booking';
+import { Switch } from '../../ui/switch';
 
 interface IdentityNotificationsSectionProps {
   localConfig: SystemConfig;
@@ -98,39 +99,57 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
             Pengingat dan ucapan terima kasih dikirim oleh otomasi harian Google Apps Script.
           </p>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
-            <input
-              type="checkbox"
-              checked={localConfig.emailNotificationVisitor}
-              onChange={e =>
-                setLocalConfig({ ...localConfig, emailNotificationVisitor: e.target.checked })
-              }
-              className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
-            />
-            <span>
+          <div
+            className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+            onClick={e => {
+              if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+              setLocalConfig({
+                ...localConfig,
+                emailNotificationVisitor: !localConfig.emailNotificationVisitor
+              });
+            }}
+          >
+            <span className="min-w-0">
               <span className="block text-sm font-medium text-slate-900">Email ke Pengunjung</span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
                 Registrasi, persetujuan, pengingat, dan ucapan terima kasih.
               </span>
             </span>
-          </label>
-
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
-            <input
-              type="checkbox"
-              checked={localConfig.emailNotificationAdmin}
-              onChange={e =>
-                setLocalConfig({ ...localConfig, emailNotificationAdmin: e.target.checked })
+            <Switch
+              checked={localConfig.emailNotificationVisitor}
+              onCheckedChange={checked =>
+                setLocalConfig({ ...localConfig, emailNotificationVisitor: checked })
               }
-              className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
+              aria-label="Aktifkan email ke pengunjung"
+              className="mt-0.5"
             />
-            <span>
+          </div>
+
+          <div
+            className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+            onClick={e => {
+              if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+              setLocalConfig({
+                ...localConfig,
+                emailNotificationAdmin: !localConfig.emailNotificationAdmin
+              });
+            }}
+          >
+            <span className="min-w-0">
               <span className="block text-sm font-medium text-slate-900">Notifikasi Admin</span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
                 Email ke alamat pengurus setiap ada reservasi baru.
               </span>
             </span>
-          </label>
+            <Switch
+              checked={localConfig.emailNotificationAdmin}
+              onCheckedChange={checked =>
+                setLocalConfig({ ...localConfig, emailNotificationAdmin: checked })
+              }
+              aria-label="Aktifkan notifikasi admin"
+              className="mt-0.5"
+            />
+          </div>
         </div>
       </div>
     </div>

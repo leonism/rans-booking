@@ -6,8 +6,66 @@ import { Navbar } from './components/Navbar';
 import { AppFooter } from './components/layout/AppFooter';
 import { PublicInfoStrip } from './components/public/PublicInfoStrip';
 import { BookingWizard } from './components/wizard/BookingWizard';
+import { Skeleton } from './components/ui/skeleton';
 import { useRansApp } from './hooks/useRansApp';
 import { useI18n } from './i18n/LanguageContext';
+
+function PublicLoadingSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Memuat halaman">
+      <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
+        <div className="text-center mb-6 sm:mb-8 space-y-3">
+          <Skeleton className="mx-auto h-10 w-72 max-w-full sm:h-12 sm:w-[28rem]" />
+          <Skeleton className="mx-auto h-4 w-full max-w-xl" />
+          <Skeleton className="mx-auto h-4 w-4/5 max-w-lg" />
+        </div>
+
+        <div className="mb-6 flex items-center justify-center gap-2 sm:gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <React.Fragment key={i}>
+              <Skeleton className="h-9 w-9 rounded-full" />
+              {i < 3 && <Skeleton className="h-1 w-10 rounded-full sm:w-16" />}
+            </React.Fragment>
+          ))}
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+          <Skeleton className="h-6 w-48" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-11 w-full rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-11 w-full rounded-xl" />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-11 w-full rounded-xl" />
+            </div>
+          </div>
+          <div className="flex justify-end pt-2">
+            <Skeleton className="h-11 w-32 rounded-xl" />
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+              <Skeleton className="h-10 w-10 rounded-xl" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-5/6" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const WhatsAppIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
@@ -38,22 +96,26 @@ export default function App() {
 
       <main className="flex-1">
         {app.activeView === 'public' ? (
-          <div>
-            <BookingWizard
-              config={app.config}
-              existingBookings={app.capacityBookings}
-              onSubmitBooking={app.handleSubmitBooking}
-              onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
-            />
+          app.publicDataReady ? (
+            <div>
+              <BookingWizard
+                config={app.config}
+                existingBookings={app.capacityBookings}
+                onSubmitBooking={app.handleSubmitBooking}
+                onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
+              />
 
-            <PublicInfoStrip
-              location={app.config.location}
-              contactPhone={app.config.contactPhone}
-              whatsappNumber={app.whatsappNumber}
-              onOpenLocation={() => app.setIsLocationOpen(true)}
-              onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
-            />
-          </div>
+              <PublicInfoStrip
+                location={app.config.location}
+                contactPhone={app.config.contactPhone}
+                whatsappNumber={app.whatsappNumber}
+                onOpenLocation={() => app.setIsLocationOpen(true)}
+                onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
+              />
+            </div>
+          ) : (
+            <PublicLoadingSkeleton />
+          )
         ) : (
           <AdminDashboard
             config={app.config}

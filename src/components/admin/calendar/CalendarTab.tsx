@@ -2,15 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
+import { Skeleton } from '../../ui/skeleton';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarDayDetail } from './CalendarDayDetail';
 
 interface CalendarTabProps {
   config: SystemConfig;
   bookings: Booking[];
+  isLoading?: boolean;
 }
 
-export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings }) => {
+export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLoading = false }) => {
   const [calYear, setCalYear] = useState<number>(new Date().getFullYear());
   const [calMonth, setCalMonth] = useState<number>(new Date().getMonth());
   // Which way the month is travelling, so the grid enters from the matching side.
@@ -74,28 +76,59 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings }) =>
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
-          <CalendarGrid
-            config={config}
-            bookings={bookings}
-            calYear={calYear}
-            calMonth={calMonth}
-            monthDirection={monthDirection}
-            selectedDate={selectedCalendarDate}
-            onSelectDate={setSelectedCalendarDate}
-            onPrevMonth={handlePrevMonth}
-            onNextMonth={handleNextMonth}
-            onToday={handleToday}
-          />
-
-          <div ref={detailRef} className="scroll-mt-28">
-            <CalendarDayDetail
-              selectedDate={selectedCalendarDate}
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label="Memuat kalender">
+            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2">
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-8 w-28 rounded-lg" />
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-8 w-28 rounded-lg" />
+              </div>
+              <div className="grid grid-cols-7 gap-2">
+                {Array.from({ length: 7 }).map((_, i) => (
+                  <Skeleton key={`h-${i}`} className="h-4 w-full rounded" />
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-2">
+                {Array.from({ length: 35 }).map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-xl sm:h-20" />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-28" />
+              <div className="space-y-2 pt-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
+            <CalendarGrid
               config={config}
               bookings={bookings}
+              calYear={calYear}
+              calMonth={calMonth}
+              monthDirection={monthDirection}
+              selectedDate={selectedCalendarDate}
+              onSelectDate={setSelectedCalendarDate}
+              onPrevMonth={handlePrevMonth}
+              onNextMonth={handleNextMonth}
+              onToday={handleToday}
             />
+
+            <div ref={detailRef} className="scroll-mt-28">
+              <CalendarDayDetail
+                selectedDate={selectedCalendarDate}
+                config={config}
+                bookings={bookings}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

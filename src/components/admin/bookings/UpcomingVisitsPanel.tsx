@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, CalendarCheck, Phone, Sparkles } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
+import { Skeleton } from '../../ui/skeleton';
 
 interface UpcomingVisitsPanelProps {
   bookings: Booking[];
@@ -9,6 +10,7 @@ interface UpcomingVisitsPanelProps {
   todayVisitors: number;
   onOpenCalendar: () => void;
   onDetail: (booking: Booking) => void;
+  isLoading?: boolean;
 }
 
 export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
@@ -16,7 +18,8 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   config,
   todayVisitors,
   onOpenCalendar,
-  onDetail
+  onDetail,
+  isLoading = false
 }) => {
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white xl:col-span-1">
@@ -41,7 +44,27 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
 
         <div className="p-4 sm:p-5">
-          {bookings.length === 0 ? (
+          {isLoading ? (
+            <div className="space-y-2.5" aria-busy="true" aria-label="Memuat jadwal terdekat">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                  <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Skeleton className="h-4 w-28 max-w-full" />
+                      <Skeleton className="h-5 w-8 rounded-md" />
+                    </div>
+                    <Skeleton className="h-3 w-36 max-w-full" />
+                    <Skeleton className="h-3 w-24 max-w-full" />
+                    <div className="flex items-center gap-3 border-t border-slate-200/50 pt-2">
+                      <Skeleton className="h-3 w-16" />
+                      <Skeleton className="ml-auto h-3 w-10" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : bookings.length === 0 ? (
             <div className="rounded-xl bg-slate-50/70 px-4 py-8 text-center">
               <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
               <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
@@ -110,11 +133,18 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kapasitas Hari Ini</span>
           </div>
-          <p className="leading-relaxed">
-            {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
-            {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
-            {config.breakStartTime}–{config.breakEndTime} WIB.
-          </p>
+          {isLoading ? (
+            <div className="space-y-1.5" aria-busy="true">
+              <Skeleton className="h-3 w-full bg-rose-100/80" />
+              <Skeleton className="h-3 w-4/5 bg-rose-100/80" />
+            </div>
+          ) : (
+            <p className="leading-relaxed">
+              {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
+              {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
+              {config.breakStartTime}–{config.breakEndTime} WIB.
+            </p>
+          )}
         </div>
       </div>
     </div>

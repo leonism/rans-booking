@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Pagination } from '../../ui/Pagination';
+import { Skeleton } from '../../ui/skeleton';
 import { STATUS_FILTER_OPTIONS } from '../constants';
 import { BookingToolbar } from './BookingToolbar';
 import type { BookingSortId } from './BookingToolbar';
@@ -205,15 +206,36 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             >
               {isLoading ? (
                 <div className="space-y-3 p-2 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
-                  <div className="h-4 w-36 animate-pulse rounded-md bg-slate-200" />
+                  <Skeleton className="h-4 w-36" />
                   <div className="hidden space-y-2 md:block">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+                      <div key={i} className="flex items-center gap-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
+                        <Skeleton className="h-10 w-10 rounded-lg" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-3.5 w-40 max-w-full" />
+                          <Skeleton className="h-3 w-56 max-w-full" />
+                        </div>
+                        <Skeleton className="h-6 w-20 rounded-full" />
+                        <Skeleton className="h-8 w-24 rounded-lg" />
+                      </div>
                     ))}
                   </div>
                   <div className="space-y-3 md:hidden">
                     {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="h-36 animate-pulse rounded-2xl bg-slate-100" />
+                      <div key={i} className="space-y-3 rounded-2xl bg-slate-50/60 p-4 ring-1 ring-slate-100">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-32 max-w-full" />
+                            <Skeleton className="h-3 w-44 max-w-full" />
+                          </div>
+                          <Skeleton className="h-6 w-20 rounded-full" />
+                        </div>
+                        <Skeleton className="h-3 w-2/3" />
+                        <div className="flex gap-2 pt-1">
+                          <Skeleton className="h-9 flex-1 rounded-lg" />
+                          <Skeleton className="h-9 w-20 rounded-lg" />
+                        </div>
+                      </div>
                     ))}
                   </div>
                   <p className="text-sm text-slate-500">Memuat data reservasi…</p>
@@ -258,6 +280,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               todayVisitors={todayVisitors}
               onOpenCalendar={onOpenCalendar}
               onDetail={openDetail}
+              isLoading={isLoading}
             />
           </div>
         </div>

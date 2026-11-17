@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
+import { Skeleton } from '../../ui/skeleton';
 import { BlockedDatesSection } from './BlockedDatesSection';
 import { FormatSection } from './FormatSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
@@ -15,6 +16,7 @@ interface ConfigTabProps {
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
+  isLoading?: boolean;
 }
 
 type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'format' | 'blocked';
@@ -32,10 +34,40 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   setLocalConfig,
   onUpdateConfig,
   hasUnsavedChanges = false,
-  dataMode = null
+  dataMode = null,
+  isLoading = false
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('rules');
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat konfigurasi">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-3 w-64 max-w-full" />
+            </div>
+            <Skeleton className="h-10 w-28 rounded-xl" />
+          </div>
+          <div className="flex gap-2 overflow-hidden">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-9 w-28 shrink-0 rounded-lg" />
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 pt-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-11 w-full rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSaveConfig = async () => {
     setSaveState('saving');
