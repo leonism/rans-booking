@@ -394,7 +394,7 @@ Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
 
 | Status | Label | Classes |
 | --- | --- | --- |
-| `pending` | Menunggu Review | `bg-amber-50 text-amber-700 border border-amber-200` |
+| `pending` | Pratinjau | `bg-amber-50 text-amber-700 border border-amber-200` |
 | `approved` | Disetujui | `bg-emerald-50 text-emerald-700 border border-emerald-200` |
 | `completed` | Selesai | `bg-blue-50 text-blue-700 border border-blue-200` |
 | `declined` | Ditolak | `bg-slate-100 text-slate-600 border border-slate-200` |
@@ -593,7 +593,7 @@ sweep.
 
 | Internal | UI |
 | --- | --- |
-| `pending` | Menunggu Review / filter "Menunggu" |
+| `pending` | Pratinjau / filter "Menunggu" |
 | `approved` | Disetujui |
 | `completed` | Selesai |
 | `declined` | Ditolak |
