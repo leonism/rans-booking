@@ -72,7 +72,11 @@ export interface EmailTemplates {
 }
 
 export interface SystemConfig {
-  /** ISO timestamp of the last successful save; used to resolve local/remote conflicts. */
+  /**
+   * ISO timestamp of the stored Settings row (`SYSTEM_CONFIG`), written by the
+   * server on save. Never stamp this locally: it identifies the server config
+   * version, not when this browser last changed something.
+   */
   updatedAt?: string;
   organizationName: string;
   /** Prefix for generated booking IDs/codes, e.g. RANS -> RANS-202611-123. */

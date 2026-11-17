@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
+import { mergeRemoteConfig, normalizeConfig } from '../src/utils/bookingTransforms';
+import type { EmailTemplates, SystemConfig } from '../src/types/booking';
+
+/**
+ * Regression tests for the "config/templates do not show up after logging in
+ * from another browser" bug.
+ *
+ * The stored Settings row is the source of truth. The sanitized public GET and
+ * the authenticated `get_admin_data` both report the same `updatedAt`, but only
+ * the admin payload carries `emailTemplates`. Treating an equal version as
+ * stale silently dropped the saved templates on every new device.
+ */
+
+const SERVER_TIME = '2026-11-17T04:00:00.000Z';
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+const CUSTOM_TEMPLATES: EmailTemplates = clone(DEFAULT_CONFIG.emailTemplates!);
+CUSTOM_TEMPLATES.pendingRegistration = {
+  ...CUSTOM_TEMPLATES.pendingRegistration,
+  subject: 'Template tersimpan dari Google Sheets'
+};
+
+/** Shape returned by `doGet` (public config): no templates, no deployment keys. */
+function publicPayload(): Record<string, unknown> {
+  const { emailTemplates, googleSheetId, googleSheetWebhookUrl, ...rest } = clone(DEFAULT_CONFIG);
+  void emailTemplates;
+  void googleSheetId;
+  void googleSheetWebhookUrl;
+  return {
+    ...rest,
+    organizationName: 'Rumah Anak Surga (dari Sheet)',
+    contactEmail: 'sheet@example.com',
+    updatedAt: SERVER_TIME
+  };
+}
+
+/** Shape returned by `get_admin_data`: full config including the templates. */
+function adminPayload(): Record<string, unknown> {
+  return {
+    ...publicPayload(),
+    googleSheetId: 'sheet-id',
+    googleSheetWebhookUrl: '',
+    emailTemplates: clone(CUSTOM_TEMPLATES)
+  };
+}
+
+test('admin snapshot with the same updatedAt still delivers the saved templates', () => {
+  // New browser: the public GET lands first, so the templates are defaults.
+  const afterPublicGet = normalizeConfig(publicPayload());
+  assert.equal(
+    afterPublicGet.emailTemplates!.pendingRegistration.subject,
+    DEFAULT_CONFIG.emailTemplates!.pendingRegistration.subject
+  );
+
+  // Then login returns the full config with the SAME updatedAt.
+  const afterLogin = mergeRemoteConfig(afterPublicGet, adminPayload(), { authoritative: true });
+
+  assert.equal(
+    afterLogin.emailTemplates!.pendingRegistration.subject,
+    'Template tersimpan dari Google Sheets'
+  );
+  assert.equal(afterLogin.organizationName, 'Rumah Anak Surga (dari Sheet)');
+});
+
+test('equal updatedAt is applied by background refreshes too (not treated as stale)', () => {
+  const afterPublicGet = normalizeConfig(publicPayload());
+  const afterRefresh = mergeRemoteConfig(afterPublicGet, adminPayload());
+
+  assert.equal(
+    afterRefresh.emailTemplates!.pendingRegistration.subject,
+    'Template tersimpan dari Google Sheets'
+  );
+});
+
+test('authoritative admin snapshot wins over a bogus newer local timestamp', () => {
+  // Older builds stamped `updatedAt` locally when the webhook URL was saved.
+  const legacyLocal: SystemConfig = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    contactEmail: 'lama@example.com',
+    updatedAt: '2027-01-01T00:00:00.000Z'
+  });
+
+  // Background refresh keeps ignoring a strictly older payload...
+  assert.equal(mergeRemoteConfig(legacyLocal, adminPayload()).contactEmail, 'lama@example.com');
+
+  // ...but login/session restore must adopt the stored Settings row.
+  const afterLogin = mergeRemoteConfig(legacyLocal, adminPayload(), { authoritative: true });
+  assert.equal(afterLogin.contactEmail, 'sheet@example.com');
+  assert.equal(afterLogin.updatedAt, SERVER_TIME);
+});
+
+test('public refresh never wipes templates or the webhook URL it does not contain', () => {
+  const previous = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    googleSheetWebhookUrl: 'https://script.google.com/macros/s/demo/exec',
+    emailTemplates: clone(CUSTOM_TEMPLATES),
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  });
+
+  const merged = mergeRemoteConfig(previous, publicPayload());
+
+  assert.equal(
+    merged.emailTemplates!.pendingRegistration.subject,
+    'Template tersimpan dari Google Sheets'
+  );
+  assert.equal(merged.googleSheetWebhookUrl, 'https://script.google.com/macros/s/demo/exec');
+  // Values that ARE in the public payload still update.
+  assert.equal(merged.contactEmail, 'sheet@example.com');
+});
+
+test('a genuinely newer server config replaces older local values', () => {
+  const local = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    contactEmail: 'lama@example.com',
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  });
+
+  const merged = mergeRemoteConfig(local, publicPayload());
+
+  assert.equal(merged.contactEmail, 'sheet@example.com');
+  assert.equal(merged.updatedAt, SERVER_TIME);
+});

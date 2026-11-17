@@ -99,7 +99,10 @@ export function useRansApp() {
   }, [bookings, session, config.googleSheetWebhookUrl]);
 
   const refreshAdminData = useCallback(
-    async (activeSession: AdminSession): Promise<Booking[] | 'auth-failed' | null> => {
+    async (
+      activeSession: AdminSession,
+      options: { authoritative?: boolean } = {}
+    ): Promise<Booking[] | 'auth-failed' | null> => {
       try {
         if (activeSession.mode === 'webhook') {
           const url = getWebhookUrl();
@@ -107,7 +110,9 @@ export function useRansApp() {
             action: 'get_admin_data',
             token: activeSession.token
           });
-          if (data.config) setConfig(previous => mergeRemoteConfig(previous, data.config));
+          if (data.config) {
+            setConfig(previous => mergeRemoteConfig(previous, data.config, options));
+          }
           const list = Array.isArray(data.bookings)
             ? data.bookings.map((item: any) => normalizeBooking(item))
             : [];
@@ -124,7 +129,7 @@ export function useRansApp() {
             fetchJson('/api/config')
           ]);
           if (configData?.config) {
-            setConfig(previous => mergeRemoteConfig(previous, configData.config));
+            setConfig(previous => mergeRemoteConfig(previous, configData.config, options));
           }
           const list = Array.isArray(data.bookings)
             ? data.bookings.map((item: any) => normalizeBooking(item))
@@ -246,7 +251,7 @@ export function useRansApp() {
     const storedSession = readStoredSession();
     if (storedSession) {
       setSession(storedSession);
-      refreshAdminData(storedSession).then(result => {
+      refreshAdminData(storedSession, { authoritative: true }).then(result => {
         if (result === 'auth-failed') clearAdminState();
       });
     }
@@ -286,7 +291,7 @@ export function useRansApp() {
         const activeSession: AdminSession = { token: String(data.token), mode: 'webhook' };
         setSession(activeSession);
         persistSession(activeSession);
-        const result = await refreshAdminData(activeSession);
+        const result = await refreshAdminData(activeSession, { authoritative: true });
         if (result === 'auth-failed') {
           clearAdminState();
           return { ok: false, message: 'Sesi admin tidak valid.' };
@@ -304,7 +309,7 @@ export function useRansApp() {
         const activeSession: AdminSession = { token: String(data.token), mode: 'api' };
         setSession(activeSession);
         persistSession(activeSession);
-        const result = await refreshAdminData(activeSession);
+        const result = await refreshAdminData(activeSession, { authoritative: true });
         if (result === 'auth-failed') {
           clearAdminState();
           return { ok: false, message: 'Sesi admin tidak valid.' };
@@ -352,7 +357,8 @@ export function useRansApp() {
 
   const refreshAdmin = async () => {
     if (!session) return;
-    const result = await refreshAdminData(session);
+    // Explicit "Segarkan" click: the server snapshot is the source of truth.
+    const result = await refreshAdminData(session, { authoritative: true });
     if (result === 'auth-failed') handleAuthFailure();
   };
 
@@ -360,12 +366,16 @@ export function useRansApp() {
    * Lets an admin set the Apps Script webhook before logging in. Without this
    * a stale deployment URL locks everyone out of the dashboard, because the
    * configuration tab itself requires a working webhook session.
+   *
+   * The URL is a per-browser deployment pointer, NOT a server config change, so
+   * it must not bump `updatedAt`. Doing that used to make the local config look
+   * newer than the Settings row forever, which hid every saved setting on a
+   * fresh browser.
    */
   const handleSetWebhookUrl = (url: string) => {
     const next = normalizeConfig({
       ...configRef.current,
-      googleSheetWebhookUrl: url.trim(),
-      updatedAt: new Date().toISOString()
+      googleSheetWebhookUrl: url.trim()
     });
     configRef.current = next;
     setConfig(next);
@@ -399,12 +409,19 @@ export function useRansApp() {
           token: session.token,
           config: stamped
         });
-        const canonical = data.config
+        const serverConfirmed = !!data.config && typeof data.config === 'object';
+        const canonical = serverConfirmed
           ? normalizeConfig({ ...stamped, ...data.config })
           : stamped;
         setConfig(canonical);
         persistConfig(canonical);
-        setSyncError('');
+        // The dashboard may only claim "saved to the spreadsheet" when the
+        // server echoed the value it actually read back from the Settings row.
+        setSyncError(
+          serverConfirmed
+            ? ''
+            : 'Konfigurasi terkirim, tetapi server tidak mengembalikan isi yang tersimpan. Periksa apakah deployment Apps Script sudah versi terbaru (aksi save_config harus mengembalikan config).'
+        );
         return canonical;
       }
 
