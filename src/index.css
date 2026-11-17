@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Documentation is not source: keep its code samples out of the CSS bundle. */
-@source not "../README.md";
-@source not "../DESIGN.md";
+@source not "../docs/README.md";
+@source not "../docs/DESIGN.md";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -16,6 +16,15 @@
   --color-brand-light: #FCE4EC;
   --color-brand-soft: #FFF0F5;
   --color-brand-accent: #E91E63;
+
+  /* Chart & status palette (used by dashboard data visualizations) */
+  --color-chart-primary: var(--color-brand-primary);
+  --color-chart-approved: #E0428D;
+  --color-chart-completed: #00C100;
+  --color-chart-declined: #FFC100;
+  --color-chart-cancelled: #64748b;
+  --color-chart-accent: #E24CF0;
+  --color-chart-muted: #94a3b8;
 
   /* Type: Instrument Serif is a display face (400 only — never bold it), Instrument Sans is
      the UI face, JetBrains Mono carries identifiers, dates, and counts. */

@@ -97,10 +97,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // KPI Calculations
   const pendingCount = bookings.filter(b => b.status === 'pending').length;
-  const approvedCount = bookings.filter(b => b.status === 'approved').length;
   const todayStr = todayString();
-  const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
-  const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
 
   const registrationTrend = useMemo(() => {
     const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -127,6 +124,85 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       });
     }
     return series;
+  }, [bookings, todayStr]);
+
+  const upcomingLoad = useMemo(() => {
+    const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const days = 7;
+    const load = new Map<string, { approved: number; pending: number }>();
+
+    for (const booking of bookings) {
+      if (booking.status !== 'approved' && booking.status !== 'pending') continue;
+      if (!booking.visitDate) continue;
+      const current = load.get(booking.visitDate) ?? { approved: 0, pending: 0 };
+      if (booking.status === 'approved') current.approved += booking.visitorCount;
+      else current.pending += booking.visitorCount;
+      load.set(booking.visitDate, current);
+    }
+
+    const series: { day: string; label: string; approved: number; pending: number }[] = [];
+    for (let i = 0; i < days; i++) {
+      const day = addDays(todayStr, i);
+      const date = parseDateString(day);
+      const totals = load.get(day) ?? { approved: 0, pending: 0 };
+      series.push({
+        day,
+        label: Number.isNaN(date.getTime()) ? day.slice(5) : DAY_LABELS[date.getDay()],
+        approved: totals.approved,
+        pending: totals.pending
+      });
+    }
+    return series;
+  }, [bookings, todayStr]);
+
+  const statusBreakdown = useMemo(() => {
+    const counts: Record<string, number> = {
+      pending: 0,
+      approved: 0,
+      completed: 0,
+      declined: 0,
+      cancelled: 0
+    };
+    for (const booking of bookings) {
+      if (booking.status in counts) counts[booking.status] += 1;
+    }
+    return counts as {
+      pending: number;
+      approved: number;
+      completed: number;
+      declined: number;
+      cancelled: number;
+    };
+  }, [bookings]);
+
+  const purposeBreakdown = useMemo(() => {
+    const start = addDays(todayStr, -29);
+    const counts: Record<string, number> = {
+      silaturahmi: 0,
+      donation: 0,
+      celebration: 0,
+      volunteering: 0,
+      other: 0
+    };
+    for (const booking of bookings) {
+      const created = new Date(booking.createdAt);
+      if (Number.isNaN(created.getTime())) continue;
+      const day = toLocalDateString(created);
+      if (day < start || day > todayStr) continue;
+      if (booking.purpose in counts) counts[booking.purpose] += 1;
+    }
+    const labels: Record<string, string> = {
+      silaturahmi: 'Silaturahmi',
+      donation: 'Donasi',
+      celebration: 'Perayaan',
+      volunteering: 'Relawan',
+      other: 'Lainnya'
+    };
+    return (Object.keys(counts) as Array<keyof typeof counts>).map(key => ({
+      purpose: key,
+      label: labels[key],
+      count: counts[key]
+    }));
   }, [bookings, todayStr]);
 
   // LOGIN SCREEN
@@ -179,28 +255,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <KpiCards
           config={config}
           pendingCount={pendingCount}
-          approvedCount={approvedCount}
-          todayVisitors={todayVisitors}
-          todayBookingsCount={todayBookings.length}
-          todayStr={todayStr}
+          statusBreakdown={statusBreakdown}
+          purposeBreakdown={purposeBreakdown}
           activeTab={activeTab}
-          searchQuery={searchQuery}
           statusFilter={statusFilter}
           registrationTrend={registrationTrend}
+          upcomingLoad={upcomingLoad}
           onShowPending={() => {
             setActiveTab('bookings');
             setStatusFilter('pending');
             setSearchQuery('');
-          }}
-          onShowApproved={() => {
-            setActiveTab('bookings');
-            setStatusFilter('approved');
-            setSearchQuery('');
-          }}
-          onShowToday={() => {
-            setActiveTab('bookings');
-            setStatusFilter('all');
-            setSearchQuery(todayStr);
           }}
         />
 
