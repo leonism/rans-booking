@@ -29,7 +29,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     : null;
 
   return (
-    <div className="flex flex-col gap-3 border-b border-slate-200/70 pb-4 sm:pb-5 md:flex-row md:items-end md:justify-between md:gap-6">
+    <div className="flex flex-col gap-3 pb-4 sm:pb-5 md:flex-row md:items-end md:justify-between md:gap-6">
       <div className="min-w-0">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
