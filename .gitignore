@@ -9,3 +9,7 @@ coverage/
 !.env.example
 AGENTS.md
 .impeccable
+# Local clasp credentials/project files (clasp is not used in this repo)
+.clasp.json
+.clasprc.json
+google-apps-script/.clasp.json
