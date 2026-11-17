@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { todayString } from '../../utils/date';
+import { addDays, parseDateString, toLocalDateString, todayString } from '../../utils/date';
 import type { NewBookingInput } from '../../types/booking';
 import type { AdminDashboardProps, AdminTabId } from './types';
 import { normalizeConfigDraft, useConfigDraft } from './hooks/useConfigDraft';
@@ -102,6 +102,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
   const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
 
+  const registrationTrend = useMemo(() => {
+    const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const days = 7;
+    const counts = new Map<string, number>();
+
+    for (const booking of bookings) {
+      const created = new Date(booking.createdAt);
+      if (Number.isNaN(created.getTime())) continue;
+      const day = toLocalDateString(created);
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+
+    const end = todayStr;
+    const start = addDays(end, -(days - 1));
+    const series: { day: string; label: string; registrations: number }[] = [];
+    for (let i = 0; i < days; i++) {
+      const day = addDays(start, i);
+      const date = parseDateString(day);
+      series.push({
+        day,
+        label: Number.isNaN(date.getTime()) ? day.slice(5) : DAY_LABELS[date.getDay()],
+        registrations: counts.get(day) ?? 0
+      });
+    }
+    return series;
+  }, [bookings, todayStr]);
+
   // LOGIN SCREEN
   if (!isAuthenticated) {
     return (
@@ -159,6 +186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           activeTab={activeTab}
           searchQuery={searchQuery}
           statusFilter={statusFilter}
+          registrationTrend={registrationTrend}
           onShowPending={() => {
             setActiveTab('bookings');
             setStatusFilter('pending');
@@ -174,7 +202,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             setStatusFilter('all');
             setSearchQuery(todayStr);
           }}
-          onOpenConfig={() => setActiveTab('config')}
         />
 
         <div className="pt-1 sm:pt-0">

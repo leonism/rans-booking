@@ -21,7 +21,7 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 mt-4">
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white rounded-2xl shadow-sm border border-slate-200 shadow-2xs overflow-hidden">
         <button
           type="button"
           onClick={onOpenLocation}
