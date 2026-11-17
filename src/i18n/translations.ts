@@ -245,7 +245,7 @@ export const translations = {
       openMaps: 'Open in Google Maps',
     },
     wizard: {
-      heroTitle: 'Visit & Donation Scheduling',
+      heroTitle: 'Visit & Donation Reservation',
       heroSubtitle: 'Please schedule your visit in advance so our caregivers can prepare the room and maintain the babies\' and toddlers\' rest routines.',
       step1: 'Personal Info',
       step2: 'Visit Plan',

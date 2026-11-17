@@ -14,7 +14,7 @@ interface StatusStyle {
 
 const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
   pending: {
-    label: 'Menunggu Review',
+    label: 'Pratinjau',
     sm: 'bg-amber-50 text-amber-700 border border-amber-200',
     md: 'bg-amber-50 text-amber-800 border border-amber-200'
   },
