@@ -54,6 +54,7 @@ export function useRansApp() {
   const [syncError, setSyncError] = useState<string>('');
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [adminDataReady, setAdminDataReady] = useState<boolean>(false);
+  const [publicDataReady, setPublicDataReady] = useState<boolean>(false);
 
   const publicLoadRef = useRef<Promise<DataMode> | null>(null);
 
@@ -219,9 +220,15 @@ export function useRansApp() {
       return mode;
     };
 
-    const promise = run().finally(() => {
-      if (publicLoadRef.current === promise) publicLoadRef.current = null;
-    });
+    const promise = run()
+      .catch((error): DataMode => {
+        console.warn('Gagal memuat data publik:', error);
+        return (configRef.current.googleSheetWebhookUrl ? 'webhook' : 'local') as DataMode;
+      })
+      .finally(() => {
+        setPublicDataReady(true);
+        if (publicLoadRef.current === promise) publicLoadRef.current = null;
+      });
     publicLoadRef.current = promise;
     return promise;
   }, [getWebhookUrl]);
@@ -633,6 +640,7 @@ export function useRansApp() {
     setSyncError,
     lastSyncedAt,
     adminDataReady,
+    publicDataReady,
     isAuthenticated,
     pendingCount,
     whatsappNumber,

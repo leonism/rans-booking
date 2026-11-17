@@ -1,6 +1,7 @@
 import React from 'react';
 import { Database } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { Skeleton } from '../../ui/skeleton';
 import { WebhookSettings } from './WebhookSettings';
 import { SpreadsheetIdSection } from './SpreadsheetIdSection';
 import { AppsScriptCodeBlock } from './AppsScriptCodeBlock';
@@ -11,14 +12,38 @@ interface SheetsTabProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   hasUnsavedChanges?: boolean;
+  isLoading?: boolean;
 }
 
 export const SheetsTab: React.FC<SheetsTabProps> = ({
   localConfig,
   setLocalConfig,
   onUpdateConfig,
-  hasUnsavedChanges = false
+  hasUnsavedChanges = false,
+  isLoading = false
 }) => {
+  if (isLoading) {
+    return (
+      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat pengaturan sheets">
+        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-60" />
+            <Skeleton className="h-3 w-80 max-w-full" />
+          </div>
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="space-y-2 rounded-xl border border-slate-200/70 p-4">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-11 w-full rounded-xl" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            ))}
+            <Skeleton className="h-48 w-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">

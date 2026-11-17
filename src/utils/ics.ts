@@ -97,3 +97,39 @@ export function openBookingIcs(booking: Booking, config: SystemConfig): void {
   // Delay revoke to allow the handler to read the blob.
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+export function openBookingGoogleCalendar(booking: Booking, config: SystemConfig): void {
+  const { visitDate, timeSlotStart, timeSlotEnd } = booking;
+  if (!visitDate || !timeSlotStart || !timeSlotEnd || typeof window === 'undefined') return;
+
+  // Booking times are WIB (UTC+7).
+  const start = new Date(`${visitDate}T${timeSlotStart}:00+07:00`);
+  const end = new Date(`${visitDate}T${timeSlotEnd}:00+07:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+
+  const summary = `Kunjungan ${config.organizationName || 'Rumah Anak Surga'} - ${booking.visitorName || booking.id || 'Reservasi'}`;
+  const location = [config.organizationName, config.location].filter(Boolean).join(' - ');
+  const description = [
+    `Kode Booking: ${booking.id || '-'}`,
+    booking.visitorName ? `Nama: ${booking.visitorName}` : '',
+    booking.visitorCount ? `Jumlah: ${booking.visitorCount} orang` : '',
+    booking.organization ? `Instansi/Komunitas: ${booking.organization}` : '',
+    booking.purpose ? `Tujuan: ${booking.purpose}` : '',
+    booking.whatsapp ? `WhatsApp: ${booking.whatsapp}` : '',
+    booking.email ? `Email: ${booking.email}` : ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: summary,
+    dates: `${toUtcStamp(start)}/${toUtcStamp(end)}`,
+    details: description,
+    ctz: 'Asia/Jakarta'
+  });
+  if (location) params.set('location', location);
+
+  const url = `https://calendar.google.com/calendar/render?${params.toString()}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}

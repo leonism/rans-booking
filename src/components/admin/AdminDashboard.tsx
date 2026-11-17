@@ -261,6 +261,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           statusFilter={statusFilter}
           registrationTrend={registrationTrend}
           upcomingLoad={upcomingLoad}
+          isLoading={isAuthenticated && !adminDataReady}
           onShowPending={() => {
             setActiveTab('bookings');
             setStatusFilter('pending');
@@ -295,7 +296,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {activeTab === 'calendar' && (
-            <CalendarTab config={config} bookings={bookings} />
+            <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} />
           )}
 
           {activeTab === 'emails' && (
@@ -306,6 +307,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onSendTestEmail={onSendTestEmail}
               hasUnsavedChanges={hasUnsavedConfigChanges}
               dataMode={dataMode}
+              isLoading={!adminDataReady}
             />
           )}
 
@@ -316,6 +318,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateConfig={onUpdateConfig}
               hasUnsavedChanges={hasUnsavedConfigChanges}
               dataMode={dataMode}
+              isLoading={!adminDataReady}
             />
           )}
 
@@ -325,6 +328,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               setLocalConfig={setLocalConfig}
               onUpdateConfig={onUpdateConfig}
               hasUnsavedChanges={hasUnsavedConfigChanges}
+              isLoading={!adminDataReady}
             />
           )}
         </div>

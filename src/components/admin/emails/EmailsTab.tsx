@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
+import { Skeleton } from '../../ui/skeleton';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { EmailEditor } from './EmailEditor';
 import { EmailPreview } from './EmailPreview';
@@ -15,6 +16,7 @@ interface EmailsTabProps {
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
+  isLoading?: boolean;
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
@@ -23,12 +25,41 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   onUpdateConfig,
   onSendTestEmail,
   hasUnsavedChanges = false,
-  dataMode = null
+  dataMode = null,
+  isLoading = false
 }) => {
   const [selectedEmailTab, setSelectedEmailTab] = useState<EmailTemplateKey>('pendingRegistration');
   const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat template email">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-56" />
+              <Skeleton className="h-3 w-72 max-w-full" />
+            </div>
+            <Skeleton className="h-10 w-28 rounded-xl" />
+          </div>
+          <div className="grid gap-4 lg:grid-cols-[280px,1fr]">
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-14 w-full rounded-xl" />
+              ))}
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-2/3 rounded-xl" />
+              <Skeleton className="h-72 w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const defTemplates = DEFAULT_CONFIG.emailTemplates!;
   const rawTemplates = localConfig.emailTemplates || defTemplates;

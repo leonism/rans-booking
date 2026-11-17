@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Calendar as CalendarIcon,
-  CalendarArrowDown,
+  CalendarPlus,
   Clock,
   Users,
   Building,
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
-import { openBookingIcs } from '../../../utils/ics';
+import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingMobileCardsProps {
@@ -59,12 +59,12 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => openBookingIcs(b, config)}
-                    title="Buka di kalender (.ics)"
-                    aria-label={`Buka kalender untuk ${b.id}`}
+                    onClick={() => openBookingGoogleCalendar(b, config)}
+                    title="Buka di Google Calendar"
+                    aria-label={`Buka di Google Calendar untuk ${b.id}`}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95"
                   >
-                    <CalendarArrowDown className="h-4 w-4" aria-hidden="true" />
+                    <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
                 <BookingStatusBadge status={b.status} size="md" />
