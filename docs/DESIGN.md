@@ -40,6 +40,10 @@ a well-run institution, not a fundraising campaign.
    be dense (`text-xs`, compact tables) because they are used repeatedly by the same people.
 6. **Nothing irreversible without confirmation.** Declining requires a reason; destructive
    actions are red and separated from primary actions.
+7. **Say where the data lives.** A save confirmation names its real destination (Google
+   Spreadsheet, local server, or this browser only) and only appears once the server has
+   confirmed the stored value. Optimistic UI is for responsiveness, never for claiming
+   persistence.
 
 ---
 
@@ -451,6 +455,24 @@ before unmount/callback. Add `data-autofocus` to the field that should receive f
   `text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200`.
 - Copy actions always confirm in place ("Tersalin!") and reset after 3 seconds.
 - Sync errors use amber, not red, because the app can still operate with cached data.
+
+**Persistence feedback.** Configuration and email templates live in Google Sheets or the local
+server, so a save confirmation is a statement about system state. It must be true:
+
+- **Name the destination.** Use the resolved data mode: "Konfigurasi tersimpan ke Google
+  Spreadsheet.", "… ke server lokal.", or "… secara lokal di browser ini (belum ke Google
+  Spreadsheet)." Never use the last one as a success story when a backend is configured.
+- **Only claim server persistence when the server echoed the stored config.** If the request
+  succeeded but the response carries no stored config, keep the draft exactly as entered, show no
+  green success banner, and raise the amber "Perlu perhatian" banner with the reason and the next
+  step. Unconfirmed is not the same as saved.
+- **Never show success and "Ada perubahan yang belum disimpan" together.** After a successful
+  save, adopt the read-back config so the draft equals the canonical config and the hint clears.
+- **Keep the values on screen** (no form reset, no tab jump, no focus loss) so the admin can
+  verify what was saved — including after logging in on a different device, where the values come
+  from the stored Settings row, not from this browser's cache.
+- **Failure is red and actionable.** Keep the draft intact and name the next step: retry, check
+  the connection, or deploy a new Apps Script version when the backend lacks `save_config`.
 
 ### 8.9 Tables and mobile cards
 
