@@ -1,8 +1,30 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeOperatingDays } from '../../../data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '../constants';
 import { BlockedDatesSection } from './BlockedDatesSection';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[16rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 interface OperatingHoursSectionProps {
   localConfig: SystemConfig;
@@ -19,7 +41,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
     <div className="space-y-4 sm:space-y-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Jam Buka Kunjungan</label>
+          <LabelHint label="Jam Buka Kunjungan" hint="Waktu mulai operasional kunjungan publik pada hari buka." />
           <input
             type="time"
             value={localConfig.operatingHoursStart}
@@ -30,7 +52,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Jam Selesai Kunjungan</label>
+          <LabelHint label="Jam Selesai Kunjungan" hint="Waktu berakhirnya operasional kunjungan publik pada hari buka." />
           <input
             type="time"
             value={localConfig.operatingHoursEnd}
@@ -44,7 +66,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Mulai Istirahat Balita</label>
+          <LabelHint label="Mulai Istirahat Balita" hint="Awal rentang istirahat; slot di jam ini tidak tersedia untuk kunjungan." />
           <input
             type="time"
             value={localConfig.breakStartTime}
@@ -55,7 +77,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Selesai Istirahat Balita</label>
+          <LabelHint label="Selesai Istirahat Balita" hint="Akhir rentang istirahat; slot kembali tersedia setelah waktu ini." />
           <input
             type="time"
             value={localConfig.breakEndTime}
@@ -68,9 +90,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-          Hari Buka Kunjungan Publik
-        </label>
+        <LabelHint label="Hari Buka Kunjungan Publik" hint="Pilih hari ketika kunjungan publik dibuka. Hari nonaktif otomatis tertutup di formulir." />
         <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {OPERATING_DAY_OPTIONS.map(day => {
             const safeDays = normalizeOperatingDays(localConfig.operatingDays);

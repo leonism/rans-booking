@@ -1,10 +1,32 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface VisitRulesSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
+
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[16rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
   localConfig,
@@ -13,9 +35,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-          Alur Persetujuan Reservasi
-        </label>
+        <LabelHint
+          label="Alur Persetujuan Reservasi"
+          hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota masih tersedia."
+        />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
@@ -46,9 +69,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-            Durasi Interval Slot Kunjungan
-          </label>
+          <LabelHint
+            label="Durasi Interval Slot Kunjungan"
+            hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
+          />
           <select
             value={localConfig.slotIntervalMinutes}
             onChange={e =>
@@ -67,9 +91,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-            Minimal Waktu Pemesanan (Jam Sebelum Kunjungan)
-          </label>
+          <LabelHint
+            label="Minimal Waktu Pemesanan (Jam Sebelum Kunjungan)"
+            hint="Slot yang terlalu dekat dari waktu sekarang akan disembunyikan agar pengurus punya waktu persiapan."
+          />
           <input
             type="number"
             min={0}
@@ -88,9 +113,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-            Maks. Pengunjung per Slot
-          </label>
+          <LabelHint
+            label="Maks. Pengunjung per Slot"
+            hint="Batas jumlah tamu dalam satu sesi/slot waktu kunjungan."
+          />
           <input
             type="number"
             min={1}
@@ -103,9 +129,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-            Maks. Pengunjung per Hari
-          </label>
+          <LabelHint
+            label="Maks. Pengunjung per Hari"
+            hint="Total kuota tamu yang diterima dalam satu hari dari semua slot."
+          />
           <input
             type="number"
             min={1}

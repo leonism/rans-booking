@@ -92,6 +92,7 @@ export default function App() {
         pendingCount={app.pendingCount}
         onRefresh={app.isAuthenticated ? app.refreshAdmin : undefined}
         onLogout={app.isAuthenticated ? app.handleAdminLogout : undefined}
+        isLoading={app.activeView === 'public' && !app.publicDataReady}
       />
 
       <main className="flex-1">
@@ -142,6 +143,7 @@ export default function App() {
         location={app.config.location}
         contactPhone={app.config.contactPhone}
         contactEmail={app.config.contactEmail}
+        isLoading={app.activeView === 'public' && !app.publicDataReady}
       />
 
       <GuidelinesModal
@@ -153,22 +155,30 @@ export default function App() {
         onClose={() => app.setIsLocationOpen(false)}
       />
 
-      {app.activeView === 'public' && app.whatsappNumber && (
-        <a
-          href={`https://wa.me/${app.whatsappNumber}`}
-          target="_blank"
-          rel="noreferrer"
-          className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-brand-primary hover:bg-brand-dark text-white shadow-lg flex items-center justify-center transition-[transform,background-color] duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
-          aria-label={t('common.whatsappAdmin')}
-          title={t('common.whatsappAdmin')}
-        >
-          <span
-            className="pointer-events-none absolute inset-0 rounded-full bg-brand-primary animate-whatsapp-ripple"
-            aria-hidden="true"
+      {app.activeView === 'public' &&
+        (!app.publicDataReady ? (
+          <Skeleton
+            className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full"
+            aria-label={t('common.whatsappAdmin')}
           />
-          <WhatsAppIcon className="relative w-[var(--size-icon-whatsapp)] h-[var(--size-icon-whatsapp)]" />
-        </a>
-      )}
+        ) : (
+          app.whatsappNumber && (
+            <a
+              href={`https://wa.me/${app.whatsappNumber}`}
+              target="_blank"
+              rel="noreferrer"
+              className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-brand-primary hover:bg-brand-dark text-white shadow-lg flex items-center justify-center transition-[transform,background-color] duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+              aria-label={t('common.whatsappAdmin')}
+              title={t('common.whatsappAdmin')}
+            >
+              <span
+                className="pointer-events-none absolute inset-0 rounded-full bg-brand-primary animate-whatsapp-ripple"
+                aria-hidden="true"
+              />
+              <WhatsAppIcon className="relative w-[var(--size-icon-whatsapp)] h-[var(--size-icon-whatsapp)]" />
+            </a>
+          )
+        ))}
     </div>
   );
 }

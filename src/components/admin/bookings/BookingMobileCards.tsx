@@ -15,6 +15,7 @@ import {
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingMobileCardsProps {
@@ -57,15 +58,19 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
                   <span className="truncate rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-slate-700">
                     {b.id}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => openBookingGoogleCalendar(b, config)}
-                    title="Buka di Google Calendar"
-                    aria-label={`Buka di Google Calendar untuk ${b.id}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95"
-                  >
-                    <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <Tooltip placement="top">
+                    <TooltipTrigger>
+                      <button
+                        type="button"
+                        onClick={() => openBookingGoogleCalendar(b, config)}
+                        aria-label={`Buka di Google Calendar untuk ${b.id}`}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95"
+                      >
+                        <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent showArrow>Buka di Google Calendar</TooltipContent>
+                  </Tooltip>
                 </div>
                 <BookingStatusBadge status={b.status} size="md" />
               </div>

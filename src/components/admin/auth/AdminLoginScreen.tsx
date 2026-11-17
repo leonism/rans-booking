@@ -144,7 +144,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         </form>
 
         <details className="mt-5 rounded-2xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <summary className="cursor-pointer select-none text-sm font-medium text-slate-800 sm:text-[13px]">
+          <summary className="cursor-pointer select-none text-xs font-medium text-slate-800 sm:text-[13px]">
             Pengaturan Koneksi Google Apps Script
           </summary>
           <div className="mt-3 space-y-2.5">

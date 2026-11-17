@@ -1,6 +1,28 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { Switch } from '../../ui/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[16rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 interface EmailNotificationsSectionProps {
   localConfig: SystemConfig;
@@ -13,9 +35,9 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
 }) => {
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div
-          className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
           onClick={e => {
             if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
             setLocalConfig({
@@ -41,7 +63,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         </div>
 
         <div
-          className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
           onClick={e => {
             if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
             setLocalConfig({
@@ -69,7 +91,10 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Pengingat Sebelum (Jam)</label>
+          <LabelHint
+            label="Pengingat Sebelum (Jam)"
+            hint="Otomasi mengirim email pengingat ke pengunjung beberapa jam sebelum waktu kunjungan."
+          />
           <input
             type="number"
             min={0}
@@ -82,7 +107,10 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Terima Kasih Setelah (Jam)</label>
+          <LabelHint
+            label="Terima Kasih Setelah (Jam)"
+            hint="Otomasi mengirim ucapan terima kasih ke pengunjung beberapa jam setelah kunjungan selesai."
+          />
           <input
             type="number"
             min={0}
@@ -97,7 +125,10 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Email Pengurus</label>
+        <LabelHint
+          label="Email Pengurus"
+          hint="Alamat tujuan notifikasi admin dan email uji coba template. Pastikan alamat ini aktif."
+        />
         <input
           type="email"
           value={localConfig.contactEmail}
