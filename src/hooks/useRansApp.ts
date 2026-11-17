@@ -409,19 +409,18 @@ export function useRansApp() {
           token: session.token,
           config: stamped
         });
-        const serverConfirmed = !!data.config && typeof data.config === 'object';
-        const canonical = serverConfirmed
-          ? normalizeConfig({ ...stamped, ...data.config })
-          : stamped;
-        setConfig(canonical);
-        persistConfig(canonical);
         // The dashboard may only claim "saved to the spreadsheet" when the
         // server echoed the value it actually read back from the Settings row.
-        setSyncError(
-          serverConfirmed
-            ? ''
-            : 'Konfigurasi terkirim, tetapi server tidak mengembalikan isi yang tersimpan. Periksa apakah deployment Apps Script sudah versi terbaru (aksi save_config harus mengembalikan config).'
-        );
+        if (!data.config || typeof data.config !== 'object') {
+          setSyncError(
+            'Konfigurasi terkirim, tetapi server tidak mengonfirmasi isi yang tersimpan. Periksa apakah deployment Apps Script sudah versi terbaru (aksi save_config harus mengembalikan config), lalu simpan lagi.'
+          );
+          return null;
+        }
+        const canonical = normalizeConfig({ ...stamped, ...data.config });
+        setConfig(canonical);
+        persistConfig(canonical);
+        setSyncError('');
         return canonical;
       }
 
@@ -430,7 +429,11 @@ export function useRansApp() {
         headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
         body: JSON.stringify(stamped)
       });
-      const canonical = data.config ? normalizeConfig(data.config) : stamped;
+      if (!data.config || typeof data.config !== 'object') {
+        setSyncError('Konfigurasi terkirim, tetapi server lokal tidak mengonfirmasi isi yang tersimpan.');
+        return null;
+      }
+      const canonical = normalizeConfig(data.config);
       setConfig(canonical);
       persistConfig(canonical);
       setSyncError('');

@@ -127,10 +127,16 @@ On mount, and then on a 60-second interval, on `window.focus`, and on `visibilit
 
 `refreshAdminData` handles three outcomes:
 
-- **success** → update `bookings`, `lastSyncedAt`, `adminDataReady`
+- **success** → merge the full config into `config`, update `bookings`, `lastSyncedAt`,
+  `adminDataReady`
 - **`'auth-failed'`** (HTTP 401 or `code: "AUTH_REQUIRED"`) → clear session, bookings, and cached
   PII, then show "Sesi admin sudah berakhir"
 - **other error** → keep the last good data visible, set `syncError`, still mark data ready
+
+Session restore and login call it with `{ authoritative: true }`: the admin payload is the full
+Settings snapshot and must replace a browser-only config (see §5.3). The periodic/focus refresh
+uses the version-gated merge so an out-of-order response cannot roll back a value that was just
+saved.
 
 ### 3.4 Public surface
 
@@ -392,7 +398,7 @@ produce byte-identical code.
 | `admin_login` | admin key | `handleAdminLogin_` | Session token, lockout counter |
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
 | `get_admin_data` | session | `handleGetAdminData_` | Full config + all bookings |
-| `save_config` | session | `handleSaveConfig_` | Persist to Settings, return read-back value |
+| `save_config` | session | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
 | `update_status` | session | `handleUpdateStatus_` | Update status/notes, trigger side effects |
 | `send_test_email` | session | `handleSendTestEmail_` | Send one admin-authored email |
@@ -425,8 +431,19 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 | `ErrorLogs` | Severity/action/booking/message/stack for failed or partial operations |
 
 `getSystemConfig_` reads `SYSTEM_CONFIG` from `Settings`, falls back to `DEFAULT_CONFIG`, and
-normalises operating days, date format, and booking-code prefix. `saveSystemConfig_` merges and
-stamps `updatedAt`.
+normalises operating days, date format, and booking-code prefix. When the row has no usable
+`updatedAt` inside its JSON, it falls back to the `Last Updated` cell so clients can still order
+versions.
+
+`saveSystemConfig_` merges the payload over `DEFAULT_CONFIG`, normalises, and stamps a fresh
+`updatedAt`, then writes the JSON to column B of the `SYSTEM_CONFIG` row (creating the row if it is
+missing). Guard rails:
+
+- the serialised config is rejected above 49,000 characters because one Sheets cell holds at most
+  50,000 — the error names the limit and the template HTML as the usual cause;
+- `handleSaveConfig_` reads the row back and only returns `success: true` when the stored
+  `updatedAt`/templates match what it wrote. A failed write or mismatched read-back produces a
+  specific error (and an `ErrorLogs` entry) instead of a false "saved" state.
 
 ### 6.5 Side effects
 
@@ -544,10 +561,18 @@ config (remote/local) ──► useConfigDraft ──► section components
 Key behaviours:
 
 - The draft is seeded from `config` and normalised once, so missing templates/arrays never crash a
-  form.
-- Any of Config / Emails / Sheets can save the whole draft; there is no partial save.
-- After saving, the backend's read-back value wins (`normalizeConfig` of the response), so what the
-  admin sees is exactly what persisted.
+  form. `useConfigDraft` only adopts an incoming config when the draft is clean, so background
+  refresh never discards unsaved edits.
+- Config, Emails, and Sheets can each save the whole draft; there is no partial save.
+- Login, session restore, and **Segarkan** merge the admin payload authoritatively (§5.3), so the
+  values shown always come from the stored `Settings` row — not from the browser's cached copy.
+- After saving, the backend's read-back value wins (`normalizeConfig` of the response) and every
+  tab adopts it. What the admin sees is exactly what persisted, and the "unsaved changes" hint
+  clears because the draft is compared with that canonical config.
+- Success copy names the real destination: "tersimpan ke Google Spreadsheet" only when
+  `dataMode === 'webhook'` **and** `save_config` echoed the stored config. A response without that
+  confirmation returns `null` (no green banner; the draft stays as entered) and raises an amber
+  "Perlu perhatian" message, so persistence is never claimed without evidence.
 - On failure the previous config stays in place; a stale-deployment error message points at the
   missing `save_config` action.
 
@@ -565,6 +590,7 @@ Key behaviours:
 | `compress` | Writes `.gz`, `.br`, `.zst` siblings for text assets in `dist/` |
 | `preview` | `vite preview` |
 | `lint` | `tsc --noEmit` (typecheck only — no ESLint/Prettier) |
+| `test` | `tsx --test tests/*.test.ts` — config merge/persistence contract |
 | `clean` | Removes `dist/` and `server.js` |
 
 ### Vite
@@ -634,6 +660,20 @@ also does not repoint an existing `/exec` deployment — that remains a manual A
 3. The relevant section component (Config/Emails/Sheets).
 4. `saveSystemConfig_` / `mergeConfig_` in the Apps Script template.
 5. Regenerate `Code.gs`.
+6. Run `npm test`; add the new field to the fixtures in `tests/configMerge.test.ts` if it affects
+   merge/persistence.
+
+**Change config loading or `save_config`**
+
+1. Update `mergeRemoteConfig` in `src/utils/bookingTransforms.ts` (keep equal versions applying and
+   the omission-preservation rules — see §5.3).
+2. Update the call sites in `useRansApp` (`refreshAdminData`, `loadPublicData`,
+   `handleSetWebhookUrl`, `handleUpdateConfig`) and keep `authoritative: true` on login, session
+   restore, and **Segarkan**.
+3. Extend `tests/configMerge.test.ts` with the scenario that would have failed.
+4. `npm run lint && npm test`.
+5. If the backend contract changed (payload/response shape, verification), update
+   `appsScriptTemplate.gs`, run `npm run build:gas`, then deploy a **new Apps Script version**.
 
 ---
 
@@ -648,6 +688,10 @@ also does not repoint an existing `/exec` deployment — that remains a manual A
 - **Config/Emails/Sheets share one draft**; do not give them independent copies.
 - **`updatedAt` is the server config version**; only the server stamps it, equal versions must be
   applied, and only strictly older payloads are skipped.
+- **`save_config` reports success only after reading the row back.** The UI applies the returned
+  canonical config and never claims "saved to the spreadsheet" without that confirmation.
+- **One Settings cell holds ≤ 50,000 characters**; `saveSystemConfig_` rejects oversized configs
+  with an actionable error (the four email templates are the usual cause).
 - **Full booking rows are never cached without a session or local mode.**
 - **Public endpoints never return PII.**
 - **The webhook is preferred over the local API**, even when unreachable.
@@ -658,6 +702,6 @@ also does not repoint an existing `/exec` deployment — that remains a manual A
 
 ## 13. Related documentation
 
-- [`README.md`](./README.md) — deployment, configuration reference, webhook API, troubleshooting.
-- [`DESIGN.md`](./docs/DESIGN.md) — design system, tokens, typography, motion, accessibility.
-- [`AGENTS.md`](./docs/AGENTS.md) — commands, repo conventions, and gotchas.
+- [`README.md`](../README.md) — deployment, configuration reference, webhook API, troubleshooting.
+- [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
+- [`AGENTS.md`](../AGENTS.md) — commands, repo conventions, and gotchas.
