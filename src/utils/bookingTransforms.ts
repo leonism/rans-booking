@@ -74,22 +74,66 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
   };
 };
 
-/**
- * Remote config wins only when it carries a newer `updatedAt`. Skipping
- * legacy/default configs prevents the 60s refresh from resetting the admin's
- * unsaved form edits.
- */
-export function mergeRemoteConfig(previous: SystemConfig, remote: any): SystemConfig {
-  if (!remote || typeof remote !== 'object' || !remote.updatedAt) return previous;
+export interface MergeRemoteConfigOptions {
+  /**
+   * The payload is a full snapshot from an authenticated admin endpoint
+   * (`get_admin_data` / `/api/config`). It must win even when the browser holds
+   * a local `updatedAt` that is newer than the server's, because older builds
+   * stamped a local timestamp when only the webhook URL changed.
+   */
+  authoritative?: boolean;
+}
 
-  const previousTime = previous.updatedAt ? Date.parse(previous.updatedAt) : 0;
-  const remoteTime = Date.parse(remote.updatedAt);
-  if (!Number.isFinite(remoteTime)) return previous;
-  if (previousTime && remoteTime <= previousTime) return previous;
+function configVersion(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? time : null;
+}
+
+function hasTemplates(value: unknown): boolean {
+  return !!value && typeof value === 'object' && Object.keys(value as Record<string, unknown>).length > 0;
+}
+
+/**
+ * Merges a config payload coming from the server into the local config.
+ *
+ * `updatedAt` identifies the stored Settings row, not "when this payload was
+ * made". Both the sanitized public GET and the admin `get_admin_data` report the
+ * same value, so an *equal* version must still be applied: the public payload
+ * omits `emailTemplates` and the deployment keys, while the admin payload
+ * contains them. Only a strictly older payload is skipped (out-of-order
+ * responses from a background refresh).
+ */
+export function mergeRemoteConfig(
+  previous: SystemConfig,
+  remote: any,
+  options: MergeRemoteConfigOptions = {}
+): SystemConfig {
+  if (!remote || typeof remote !== 'object') return previous;
+
+  const remoteTime = configVersion(remote.updatedAt);
+  const previousTime = configVersion(previous.updatedAt);
+  if (
+    !options.authoritative &&
+    remoteTime !== null &&
+    previousTime !== null &&
+    remoteTime < previousTime
+  ) {
+    return previous;
+  }
 
   const merged = normalizeConfig({ ...previous, ...remote });
+
+  // The public payload strips these, so never let a public refresh wipe them.
   if (!merged.googleSheetWebhookUrl) {
     merged.googleSheetWebhookUrl = previous.googleSheetWebhookUrl;
+  }
+  if (!merged.googleSheetId) {
+    merged.googleSheetId = previous.googleSheetId;
+  }
+  if (!hasTemplates(remote.emailTemplates) && previous.emailTemplates) {
+    merged.emailTemplates = normalizeConfig({ emailTemplates: previous.emailTemplates }).emailTemplates;
   }
   return merged;
 }

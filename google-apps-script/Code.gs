@@ -456,12 +456,40 @@ function handleSaveConfig_(payload) {
   if (!config || typeof config !== "object") {
     return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
   }
-  var saved = saveSystemConfig_(config);
+
+  var saved;
+  try {
+    saved = saveSystemConfig_(config);
+  } catch (saveErr) {
+    appendErrorLog_("ERROR", "handleSaveConfig_", "", saveErr.toString(), saveErr && saveErr.stack ? saveErr.stack : "");
+    return jsonResponse_({
+      success: false,
+      error: "Gagal menulis konfigurasi ke sheet Settings: " + saveErr.toString()
+    });
+  }
+
   // Return the value read back from the Settings sheet, not just the payload
   // we attempted to write. The dashboard then reflects exactly what persisted.
   var persisted = getSystemConfig_();
+  var verified = !!persisted &&
+    String(persisted.updatedAt || "") === String(saved.updatedAt || "") &&
+    !!persisted.emailTemplates;
+  if (!verified) {
+    appendErrorLog_(
+      "ERROR",
+      "handleSaveConfig_:verify",
+      "",
+      "Konfigurasi tidak terbaca kembali dari sheet Settings setelah disimpan.",
+      "savedUpdatedAt=" + saved.updatedAt + " persistedUpdatedAt=" + (persisted && persisted.updatedAt)
+    );
+    return jsonResponse_({
+      success: false,
+      error: "Konfigurasi tidak terbaca kembali dari sheet Settings setelah disimpan. Periksa sheet Settings (baris " + SETTINGS_CONFIG_KEY + ") dan izin akses spreadsheet.",
+      config: persisted
+    });
+  }
   appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "");
-  return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt });
+  return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt, verified: true });
 }
 
 function handleCreateBooking_(payload) {
@@ -644,6 +672,14 @@ function saveSystemConfig_(config) {
   merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
   merged.updatedAt = new Date().toISOString();
   var serialized = JSON.stringify(merged);
+  // One Settings cell holds at most 50,000 characters. Fail loudly with an
+  // actionable message instead of letting setValue throw an opaque error.
+  if (serialized.length > 49000) {
+    throw new Error(
+      "Konfigurasi terlalu besar (" + serialized.length + " karakter, batas sel Google Sheets 50.000). " +
+      "Persingkat HTML template email lalu simpan lagi."
+    );
+  }
   var sheet = getSettingsSheet_();
   var data = sheet.getDataRange().getValues();
   var found = false;
