@@ -50,8 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
           {isLoading ? (
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0" aria-busy="true" aria-label="Memuat navigasi">
-              <Skeleton className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full" />
-              <div className="min-w-0 space-y-1.5">
+              <Skeleton className="h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full" />
+              <div className="min-w-0 space-y-0.5">
                 <Skeleton className="h-3.5 w-28 sm:h-4 sm:w-36" />
                 <Skeleton className="h-2.5 w-20 sm:h-3 sm:w-24" />
               </div>
@@ -65,13 +65,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <img
                 src="/assets/img/rumahanaksurga_09862866.png"
                 alt={t('navbar.brandName')}
-                className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 object-contain rounded-lg sm:rounded-xl bg-transparent group-hover:scale-105 transition-transform p-0.5"
+                className="h-[3.25rem] w-[3.25rem] sm:h-14 sm:w-14 md:h-16 md:w-16 object-contain rounded-lg sm:rounded-xl bg-transparent group-hover:scale-105 transition-transform p-0.5"
               />
               <div className="min-w-0">
-                <span className="font-jakarta font-bold text-sm sm:text-base text-slate-900 tracking-tight block leading-none truncate">
+                <span className="font-jakarta font-bold text-sm sm:text-base text-slate-900 tracking-tight block leading-tight truncate">
                   {t('navbar.brandName')}
                 </span>
-                <span className="text-2xs sm:text-xs text-brand-dark font-semibold block leading-tight mt-0.5 truncate">
+                <span className="text-2xs sm:text-xs text-brand-dark font-semibold block leading-tight mt-0 sm:mt-0 truncate">
                   {t('navbar.brandTagline')}
                 </span>
               </div>
