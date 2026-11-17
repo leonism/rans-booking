@@ -92,7 +92,10 @@ export default function App() {
         pendingCount={app.pendingCount}
         onRefresh={app.isAuthenticated ? app.refreshAdmin : undefined}
         onLogout={app.isAuthenticated ? app.handleAdminLogout : undefined}
-        isLoading={app.activeView === 'public' && !app.publicDataReady}
+        isLoading={
+          (app.activeView === 'public' && !app.publicDataReady) ||
+          (app.activeView === 'admin' && app.isAuthenticated && !app.adminDataReady)
+        }
       />
 
       <main className="flex-1">
@@ -143,7 +146,10 @@ export default function App() {
         location={app.config.location}
         contactPhone={app.config.contactPhone}
         contactEmail={app.config.contactEmail}
-        isLoading={app.activeView === 'public' && !app.publicDataReady}
+        isLoading={
+          (app.activeView === 'public' && !app.publicDataReady) ||
+          (app.activeView === 'admin' && app.isAuthenticated && !app.adminDataReady)
+        }
       />
 
       <GuidelinesModal

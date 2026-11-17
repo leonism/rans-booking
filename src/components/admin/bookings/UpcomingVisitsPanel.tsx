@@ -25,22 +25,34 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white xl:col-span-1">
       <div>
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
-          <div>
-            <h3 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-[15px]">
-              Jadwal Terdekat
-            </h3>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500">
-              Kunjungan terkonfirmasi mendatang.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenCalendar}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-dark transition-colors hover:bg-rose-50"
-          >
-            <span>Kalender</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          {isLoading ? (
+            <>
+              <div className="min-w-0 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
+                <Skeleton className="h-4 w-28 sm:h-[15px] sm:w-32" />
+                <Skeleton className="h-3 w-44 max-w-full" />
+              </div>
+              <Skeleton className="h-8 w-20 rounded-lg" aria-label="Memuat tombol kalender" />
+            </>
+          ) : (
+            <>
+              <div>
+                <h3 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-[15px]">
+                  Jadwal Terdekat
+                </h3>
+                <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                  Kunjungan terkonfirmasi mendatang.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenCalendar}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-dark transition-colors hover:bg-rose-50"
+              >
+                <span>Kalender</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
 
         <div className="p-4 sm:p-5">
@@ -129,21 +141,26 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 
       <div className="p-4 pt-0 sm:p-5 sm:pt-0">
         <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
-          <div className="mb-1 flex items-center gap-1.5 font-semibold text-brand-dark">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kapasitas Hari Ini</span>
-          </div>
           {isLoading ? (
-            <div className="space-y-1.5" aria-busy="true">
-              <Skeleton className="h-3 w-full bg-rose-100/80" />
-              <Skeleton className="h-3 w-4/5 bg-rose-100/80" />
+            <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+              <Skeleton className="h-3.5 w-32 bg-rose-100/80" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-3 w-full bg-rose-100/80" />
+                <Skeleton className="h-3 w-4/5 bg-rose-100/80" />
+              </div>
             </div>
           ) : (
-            <p className="leading-relaxed">
-              {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
-              {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
-              {config.breakStartTime}–{config.breakEndTime} WIB.
-            </p>
+            <>
+              <div className="mb-1 flex items-center gap-1.5 font-semibold text-brand-dark">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Kapasitas Hari Ini</span>
+              </div>
+              <p className="leading-relaxed">
+                {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
+                {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
+                {config.breakStartTime}–{config.breakEndTime} WIB.
+              </p>
+            </>
           )}
         </div>
       </div>

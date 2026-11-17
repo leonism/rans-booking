@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarPlus, Check, Loader2, XCircle } from 'lucide-react';
+import { Ban, CalendarPlus, Check, Loader2, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
@@ -12,6 +12,7 @@ interface BookingTableProps {
   pendingBookingId?: string | null;
   onApprove: (id: string) => void;
   onComplete: (id: string) => void;
+  onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
@@ -22,6 +23,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   pendingBookingId = null,
   onApprove,
   onComplete,
+  onCancel,
   onDecline,
   onDetail
 }) => {
@@ -146,21 +148,42 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                         </>
                       )}
                       {b.status === 'approved' && (
-                        <Tooltip placement="top">
-                          <TooltipTrigger>
-                            <button
-                              type="button"
-                              onClick={() => onComplete(b.id)}
-                              disabled={isPending}
-                              aria-label={`Tandai selesai hadir ${b.visitorName}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                            >
-                              {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
-                              Selesai
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent showArrow>Tandai selesai hadir</TooltipContent>
-                        </Tooltip>
+                        <>
+                          <Tooltip placement="top">
+                            <TooltipTrigger>
+                              <button
+                                type="button"
+                                onClick={() => onComplete(b.id)}
+                                disabled={isPending}
+                                aria-label={`Tandai selesai hadir ${b.visitorName}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                              >
+                                {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+                                Selesai
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent showArrow>Tandai selesai hadir</TooltipContent>
+                          </Tooltip>
+                          <Tooltip placement="top">
+                            <TooltipTrigger>
+                              <button
+                                type="button"
+                                onClick={() => onCancel(b.id)}
+                                disabled={isPending}
+                                aria-label={`Batalkan kunjungan ${b.visitorName}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                              >
+                                {isPending ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Ban className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                Batalkan
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent showArrow>Batalkan kunjungan (slot tersedia kembali)</TooltipContent>
+                          </Tooltip>
+                        </>
                       )}
                       <button
                         type="button"

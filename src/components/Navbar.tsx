@@ -116,36 +116,43 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 3: Action Area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {activeView === 'admin' ? (
-              <>
-                {onRefresh && (
-                  <button
-                    type="button"
-                    onClick={handleRefresh}
-                    disabled={isRefreshing}
-                    title="Muat ulang data dari server"
-                    aria-label="Muat ulang data dari server"
-                    className={`${adminActionClasses} hidden md:inline-flex disabled:opacity-60 disabled:active:scale-100`}
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span className="hidden md:inline">Segarkan</span>
-                  </button>
-                )}
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    title="Keluar dari dashboard"
-                    aria-label="Keluar dari dashboard"
-                    className={adminActionClasses}
-                  >
-                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span className="hidden md:inline">Keluar</span>
-                  </button>
-                )}
-              </>
+              isLoading ? (
+                <>
+                  <Skeleton className="hidden h-9 w-24 rounded-lg md:inline-flex" aria-label="Memuat aksi segarkan" />
+                  <Skeleton className="h-9 w-9 rounded-lg md:w-24" aria-label="Memuat aksi keluar" />
+                </>
+              ) : (
+                <>
+                  {onRefresh && (
+                    <button
+                      type="button"
+                      onClick={handleRefresh}
+                      disabled={isRefreshing}
+                      title="Muat ulang data dari server"
+                      aria-label="Muat ulang data dari server"
+                      className={`${adminActionClasses} hidden md:inline-flex disabled:opacity-60 disabled:active:scale-100`}
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                        aria-hidden="true"
+                      />
+                      <span className="hidden md:inline">Segarkan</span>
+                    </button>
+                  )}
+                  {onLogout && (
+                    <button
+                      type="button"
+                      onClick={onLogout}
+                      title="Keluar dari dashboard"
+                      aria-label="Keluar dari dashboard"
+                      className={adminActionClasses}
+                    >
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span className="hidden md:inline">Keluar</span>
+                    </button>
+                  )}
+                </>
+              )
             ) : isLoading ? (
               <Skeleton className="h-8 w-[84px] rounded-full" aria-label="Memuat pilihan bahasa" />
             ) : (

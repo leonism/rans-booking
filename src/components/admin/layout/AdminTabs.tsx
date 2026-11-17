@@ -7,6 +7,7 @@ import {
   Settings
 } from 'lucide-react';
 import type { AdminTabId } from '../types';
+import { Skeleton } from '../../ui/skeleton';
 import { Tabs } from '../../ui/Tabs';
 
 interface AdminTabsProps {
@@ -14,6 +15,7 @@ interface AdminTabsProps {
   bookingsCount: number;
   pendingCount: number;
   onSelect: (tab: AdminTabId) => void;
+  isLoading?: boolean;
 }
 
 const TABS: Array<{
@@ -33,54 +35,65 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   activeTab,
   bookingsCount,
   pendingCount,
-  onSelect
+  onSelect,
+  isLoading = false
 }) => {
   return (
     <>
       {/* Desktop: top tab strip */}
       <div className="mb-4 hidden md:block sm:mb-5">
-        <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
-          <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5">
-            <Tabs.List
-              aria-label="Navigasi admin"
-              className="flex min-w-max flex-nowrap items-center gap-0.5"
-              indicatorClassName="rounded-xl bg-brand-light/70"
-            >
-              {TABS.map(tab => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <Tabs.Tab
-                    key={tab.id}
-                    id={tab.id}
-                    className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
-                      isActive
-                        ? 'text-brand-dark'
-                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{tab.label}</span>
-                    {tab.id === 'bookings' && pendingCount > 0 && (
-                      <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums shadow-sm">
-                        {pendingCount}
-                      </span>
-                    )}
-                    {tab.id === 'bookings' && pendingCount === 0 && (
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
-                          isActive ? 'bg-white/80 text-brand-dark' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {bookingsCount}
-                      </span>
-                    )}
-                  </Tabs.Tab>
-                );
-              })}
-            </Tabs.List>
-          </Tabs.ListContainer>
-        </Tabs>
+        {isLoading ? (
+          <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label="Memuat navigasi admin">
+            <div className="flex min-w-max flex-nowrap items-center gap-2">
+              {TABS.map(tab => (
+                <Skeleton key={tab.id} className="h-10 w-40 rounded-xl" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
+            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5">
+              <Tabs.List
+                aria-label="Navigasi admin"
+                className="flex min-w-max flex-nowrap items-center gap-0.5"
+                indicatorClassName="rounded-xl bg-brand-light/70"
+              >
+                {TABS.map(tab => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <Tabs.Tab
+                      key={tab.id}
+                      id={tab.id}
+                      className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
+                        isActive
+                          ? 'text-brand-dark'
+                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{tab.label}</span>
+                      {tab.id === 'bookings' && pendingCount > 0 && (
+                        <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums shadow-sm">
+                          {pendingCount}
+                        </span>
+                      )}
+                      {tab.id === 'bookings' && pendingCount === 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
+                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {bookingsCount}
+                        </span>
+                      )}
+                    </Tabs.Tab>
+                  );
+                })}
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
+        )}
       </div>
 
       {/* Mobile: bottom navigation bar */}
@@ -89,38 +102,49 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5 pb-1">
-          {TABS.map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            const showBadge = tab.id === 'bookings' && pendingCount > 0;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onSelect(tab.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-medium leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary ${
-                  isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'
-                }`}
-              >
-                <span
-                  className={`relative inline-flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                    isActive ? 'bg-brand-light/80' : ''
+        {isLoading ? (
+          <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5 pb-1" aria-busy="true" aria-label="Memuat navigasi admin">
+            {TABS.map(tab => (
+              <div key={tab.id} className="flex min-h-[52px] flex-col items-center justify-center gap-1 px-1 py-1">
+                <Skeleton className="h-7 w-10 rounded-full" />
+                <Skeleton className="h-2.5 w-10 rounded" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5 pb-1">
+            {TABS.map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              const showBadge = tab.id === 'bookings' && pendingCount > 0;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onSelect(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-medium leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary ${
+                    isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  {showBadge && (
-                    <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-brand-primary px-1 py-px text-center text-[10px] font-semibold leading-none text-white tabular-nums">
-                      {pendingCount > 99 ? '99+' : pendingCount}
-                    </span>
-                  )}
-                </span>
-                <span className="max-w-full truncate px-0.5">{tab.shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
+                  <span
+                    className={`relative inline-flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
+                      isActive ? 'bg-brand-light/80' : ''
+                    }`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {showBadge && (
+                      <span className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-brand-primary px-1 py-px text-center text-[10px] font-semibold leading-none text-white tabular-nums">
+                        {pendingCount > 99 ? '99+' : pendingCount}
+                      </span>
+                    )}
+                  </span>
+                  <span className="max-w-full truncate px-0.5">{tab.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </nav>
     </>
   );

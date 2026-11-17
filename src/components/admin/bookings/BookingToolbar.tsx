@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '../constants';
+import { Skeleton } from '../../ui/skeleton';
 import { Tabs } from '../../ui/Tabs';
 
 export type BookingSortId = 'created_desc' | 'visit_asc' | 'visit_desc';
@@ -13,6 +14,7 @@ interface BookingToolbarProps {
   sortBy: BookingSortId;
   onSortByChange: (value: BookingSortId) => void;
   statusCounts: Record<string, number>;
+  isLoading?: boolean;
 }
 
 const SORT_OPTIONS: Array<{ id: BookingSortId; label: string }> = [
@@ -28,8 +30,33 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   onStatusFilterChange,
   sortBy,
   onSortByChange,
-  statusCounts
+  statusCounts,
+  isLoading = false
 }) => {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4" aria-busy="true" aria-label="Memuat filter reservasi">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+          <div className="min-w-0 space-y-2">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-3.5 w-64 max-w-full" />
+          </div>
+          <div className="flex w-full shrink-0 flex-row items-center gap-2 sm:w-auto">
+            <Skeleton className="h-10 min-w-0 flex-1 rounded-xl sm:w-64 sm:flex-none" />
+            <Skeleton className="h-10 min-w-0 flex-1 rounded-xl sm:w-36 sm:flex-none" />
+          </div>
+        </div>
+        <div className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
+          <div className="flex min-w-max flex-nowrap items-center gap-1">
+            {STATUS_FILTER_OPTIONS.map(st => (
+              <Skeleton key={st.id} className="h-9 w-24 rounded-lg" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">

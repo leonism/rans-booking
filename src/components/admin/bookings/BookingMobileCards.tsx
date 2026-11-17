@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Ban,
   Calendar as CalendarIcon,
   CalendarPlus,
   Clock,
@@ -24,6 +25,7 @@ interface BookingMobileCardsProps {
   pendingBookingId?: string | null;
   onApprove: (id: string) => void;
   onComplete: (id: string) => void;
+  onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
@@ -34,6 +36,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   pendingBookingId = null,
   onApprove,
   onComplete,
+  onCancel,
   onDecline,
   onDetail
 }) => {
@@ -187,20 +190,36 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
                   </>
                 )}
                 {b.status === 'approved' && (
-                  <button
-                    type="button"
-                    onClick={() => onComplete(b.id)}
-                    disabled={isPending}
-                    aria-label={`Tandai selesai hadir ${b.visitorName}`}
-                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-blue-700 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    )}
-                    <span>{isPending ? 'Memproses…' : 'Selesai Hadir'}</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onComplete(b.id)}
+                      disabled={isPending}
+                      aria-label={`Tandai selesai hadir ${b.visitorName}`}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-blue-700 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>{isPending ? 'Memproses…' : 'Selesai Hadir'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCancel(b.id)}
+                      disabled={isPending}
+                      aria-label={`Batalkan kunjungan ${b.visitorName}`}
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200/70 transition-[color,background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Ban className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>Batalkan</span>
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
