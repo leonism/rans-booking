@@ -69,10 +69,10 @@ Browser (React 19 + Vite)
 | `src/utils/date.ts` | Local-timezone date helpers and the display date-format tokens. |
 | `src/utils/appsScriptTemplate.gs` | **Canonical** Apps Script source/template (contains `%%...%%` placeholders). Edit this file, never `google-apps-script/Code.gs`, and do **not** deploy this template file directly to Apps Script. |
 | `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from `src/data/mockDatabase.ts` into the template. |
-| `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for Clasp/CI and manual copy-paste. |
+| `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for manual copy-paste into the Apps Script editor. |
 | `scripts/build-apps-script.ts` | Renders the template into `Code.gs` (`npm run build:gas`). |
 | `server.ts` | Local/self-hosted Express API with in-memory state. |
-| `.github/workflows/deploy-apps-script.yml` | Regenerates, syntax-checks, and deploys `Code.gs` through Clasp. |
+| `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs the tests. Never deploys. |
 
 ### Repository layout
 
@@ -278,7 +278,8 @@ node --check < google-apps-script/Code.gs
 
 - **Do not edit** `google-apps-script/Code.gs` directly (your changes will be overwritten).
 - **Do not deploy** `src/utils/appsScriptTemplate.gs` directly to Apps Script.
-- Deploy/push `google-apps-script/Code.gs` (and `google-apps-script/appsscript.json` when using Clasp).
+- Deploy `google-apps-script/Code.gs` by pasting it into the Apps Script editor (see
+  [Deployment](#deployment-google-apps-script) below).
 
 Optional overrides:
 
@@ -323,10 +324,10 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - **Who has access**: `Anyone`.
 - Click **Deploy** and copy the URL ending in `/exec`.
 
-After updating the code (manually or via CI/Clasp push), always create/publish a **new web app
-version** for the existing deployment (**Deploy → Manage deployments → Edit → Version: New
-version → Deploy**) — otherwise the old code keeps serving the same `/exec` URL. Pushing or
-copying updated `Code.gs` alone does not update an existing `/exec` deployment.
+After pasting updated code, always create/publish a **new web app version** for the existing
+deployment (**Deploy → Manage deployments → Edit → Version: New version → Deploy**) — otherwise
+the old code keeps serving the same `/exec` URL. Saving or pasting updated `Code.gs` alone does not
+update an existing `/exec` deployment.
 
 ### 5. Connect the application
 
@@ -341,18 +342,26 @@ The public form, confirmation emails, and Google Calendar are now connected.
 
 ---
 
-## GitHub Actions deployment
+## Manual deployment
 
-`.github/workflows/deploy-apps-script.yml` runs on pushes to `main` or `master` (and on manual
-dispatch). It requires:
+Apps Script is deployed by hand; nothing in this repository pushes to Google.
 
-1. The **Google Apps Script API** enabled at <https://script.google.com/home/usersettings>.
-2. Repository secrets **`SCRIPT_ID`** and **`CLASPRC_JSON_SECRET`**
-   (contents of `~/.clasprc.json` after `npx @google/clasp login`).
+```bash
+npm run build:gas                          # regenerate google-apps-script/Code.gs
+node --check < google-apps-script/Code.gs  # fail fast on a syntax error
+```
 
-Pipeline: validate secrets → install Clasp → `npm ci` → `npm run build:gas` →
-`node --check` → write credentials and `.clasp.json` → `clasp push --force` →
-`clasp deploy`.
+Then, in the spreadsheet's **Extensions → Apps Script**:
+
+1. Paste the contents of `google-apps-script/Code.gs` over the editor, replacing everything.
+2. **Cmd/Ctrl+S** to save.
+3. **Deploy → Manage deployments → Edit → Version: New version → Deploy** (or
+   **Deploy → New deployment** the first time). The `/exec` URL stays the same; the version it
+   serves does not change until you do this.
+
+`.github/workflows/validate.yml` is the only CI. It never deploys — it regenerates `Code.gs`, fails
+if the committed copy is stale, syntax-checks it, typechecks, and runs the tests. There are no
+repository secrets to configure.
 
 ---
 
@@ -418,6 +427,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `preview` | `vite preview` | Preview the Vite build |
 | `clean` | `rm -rf dist server.js` | Remove build output |
 | `lint` | `tsc --noEmit` | Type-check only |
+| `test` | `tsx --test tests/*.test.ts` | Config merge/persistence contract |
 
 ### Environment variables
 
@@ -434,14 +444,14 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ## Troubleshooting
 
-### 1. `Code.gs` in the Apps Script console is not updated by GitHub
+### 1. `Code.gs` in the Apps Script console is not updated
 
-1. **Google Apps Script API is off** — enable it at
-   <https://script.google.com/home/usersettings>.
-2. **Secrets missing** — add `SCRIPT_ID` and `CLASPRC_JSON_SECRET` under
-   **Settings → Secrets and variables → Actions**.
-3. **Branch mismatch** — the workflow supports `main` and `master`.
-4. **Stale deployment** — a completed push/copy still needs **Deploy → Manage deployments → edit →
+Nothing pushes code automatically: pasting into the editor and saving is the only way the cloud
+copy changes.
+
+1. **Forgot to paste** — the editor still holds the previous `Code.gs`.
+2. **Regenerated but not committed** — CI fails on `Code.gs` being stale; run `npm run build:gas`.
+3. **Stale deployment** — a completed paste still needs **Deploy → Manage deployments → edit →
    Version: New version** to update the live `/exec` web app.
 
 ### 2. Manual deployment fails

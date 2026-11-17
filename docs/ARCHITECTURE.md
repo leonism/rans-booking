@@ -367,7 +367,7 @@ src/utils/appsScriptTemplate.gs        canonical source, %%PLACEHOLDER%% tokens
                 ├─ %%ADMIN_EMAIL_JSON%%
                 └─ %%DEFAULT_CONFIG_JSON%%  (from DEFAULT_CONFIG)
                         │
-                        ├─ google-apps-script/Code.gs   generated, committed, deployed by Clasp
+                        ├─ google-apps-script/Code.gs   generated, committed, pasted by hand
                         ├─ Sheets tab code block (browser)
                         └─ GET /api/apps-script/code (Express)
 ```
@@ -468,9 +468,9 @@ quota error cannot lose a booking.
 - `rotateAdminKey` regenerates the key, emails it to the configured contact, and logs the rotation.
 - `testRun` is the manual smoke test for the deployment.
 
-**Deployment caveat:** GitHub Actions pushes code and creates a Clasp deployment, but an existing
-`/exec` URL keeps serving its pinned version until a new version is deployed in the Apps Script
-editor. Symptom: the frontend reports "action tidak dikenal" for newer actions such as
+**Deployment caveat:** deployment is manual — paste `Code.gs` into the editor and publish a new
+version. An existing `/exec` URL keeps serving its pinned version until you do, even after the code
+is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions such as
 `save_config`.
 
 ---
@@ -608,20 +608,23 @@ zstd (level 19) when available. zstd uses Node ≥ 22.15's built-in encoder, oth
 CLI, otherwise it skips `.zst` with a warning. Serve these with `gzip_static` / `brotli_static` or a
 CDN.
 
-### CI (`deploy-apps-script.yml`)
+### CI (`validate.yml`)
 
-On push to `main`/`master` (or manual dispatch):
+Apps Script is deployed **manually**; CI never calls the Apps Script API and holds no secrets. On
+push to `main`/`master`, on pull requests, and on manual dispatch it runs:
 
-1. validate `SCRIPT_ID` and `CLASPRC_JSON_SECRET`
-2. `npm ci` on Node 20
-3. `npm run build:gas`
+1. `npm ci` on Node 22 (`tsx --test tests/*.test.ts` relies on the test runner's glob support;
+   Node 20 would match nothing and report zero tests as a pass)
+2. `npm run build:gas`
+3. `git diff --exit-code -- google-apps-script/Code.gs` — fails when the committed output is
+   stale (regenerate without `SPREADSHEET_ID`/`ADMIN_EMAIL` overrides)
 4. `node --check < google-apps-script/Code.gs`
-5. write `.clasprc.json` and `.clasp.json`
-6. `clasp push --force`
-7. `clasp deploy`
+5. `npm run lint`
+6. `npm test`
 
-CI does **not** run `npm run build` for the frontend; the static site is deployed separately. CI
-also does not repoint an existing `/exec` deployment — that remains a manual Apps Script step.
+CI does **not** run `npm run build` for the frontend; the static site is deployed separately. It
+also cannot repoint an existing `/exec` deployment — publishing a new version stays a manual Apps
+Script step.
 
 ---
 
@@ -696,7 +699,9 @@ also does not repoint an existing `/exec` deployment — that remains a manual A
 - **Public endpoints never return PII.**
 - **The webhook is preferred over the local API**, even when unreachable.
 - **Express state is ephemeral** and is not a production data store.
-- **An existing `/exec` URL does not update on `clasp push`** — deploy a new version.
+- **An existing `/exec` URL does not update when you paste code** — publish a new web-app version.
+- **Nothing in the repo deploys Apps Script.** Paste `Code.gs` and publish a version by hand;
+  `validate.yml` only checks that the committed output is current and parses.
 
 ---
 
