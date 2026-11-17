@@ -1,0 +1,52 @@
+name: Validate
+
+# CI never deploys. Apps Script is deployed by hand (paste Code.gs, then
+# publish a new web-app version); this workflow only proves the repo is
+# consistent before that happens.
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - dev
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Node 22+: `tsx --test tests/*.test.ts` needs the test runner's glob
+          # support. On Node 20 the pattern matches nothing and the suite
+          # silently "passes" with zero tests.
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Apps Script from canonical template
+        run: npm run build:gas
+
+      - name: Committed Code.gs must match the template
+        run: |
+          if ! git diff --exit-code -- google-apps-script/Code.gs; then
+            echo "::error::google-apps-script/Code.gs is stale. Run 'npm run build:gas' (without SPREADSHEET_ID/ADMIN_EMAIL overrides), then commit the result."
+            exit 1
+          fi
+
+      - name: Validate generated Apps Script syntax
+        run: node --check < google-apps-script/Code.gs
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Test config merge contract
+        run: npm test
