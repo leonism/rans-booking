@@ -9,22 +9,21 @@ export const TroubleshootingGuide: React.FC = () => {
       </h3>
 
       <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
-        {/* Issue 1: GitHub CI/CD */}
+        {/* Issue 1: manual deployment */}
         <div className="space-y-1.5 rounded-xl bg-amber-50/70 p-3.5 text-amber-900 ring-1 ring-amber-200/70">
           <span className="flex items-center gap-1.5 text-sm font-semibold text-amber-800">
             <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-            1. GitHub Actions Tidak Update?
+            1. Kode di Apps Script Belum Diperbarui?
           </span>
           <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-800 sm:text-[13px]">
             <li>
-              <strong>Google Apps Script API belum ON:</strong> buka{' '}
-              <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer" title="Buka pengaturan Google Apps Script API" className="font-semibold underline">script.google.com/home/usersettings</a> lalu nyalakan API.
+              <strong>Belum ditempel:</strong> salin ulang <code className="font-mono">google-apps-script/Code.gs</code> ke editor Apps Script, lalu simpan.
             </li>
             <li>
-              <strong>GitHub Secrets belum diisi:</strong> Repo → Settings → Secrets → Actions. Wajib <code className="font-mono">SCRIPT_ID</code> dan <code className="font-mono">CLASPRC_JSON_SECRET</code>.
+              <strong>Belum versi baru:</strong> Deploy → Manage deployments → Edit → Version: <em>New version</em> → Deploy. Menyimpan kode saja tidak mengubah URL <code className="font-mono">/exec</code> yang aktif.
             </li>
             <li>
-              <strong>Branch:</strong> workflow mendukung <code className="font-mono">main</code> dan <code className="font-mono">master</code>.
+              <strong><code className="font-mono">Code.gs</code> di repo usang:</strong> jalankan <code className="font-mono">npm run build:gas</code> lalu tempel ulang. CI menolak commit yang belum diregenerasi.
             </li>
           </ul>
         </div>
