@@ -7,7 +7,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { Skeleton } from '../../ui/skeleton';
 
 const KPI_ORDER_STORAGE_KEY = 'rans_admin_kpi_order_v1';
-const DEFAULT_CARD_ORDER = ['status', 'upcoming', 'purpose', 'trend'] as const;
+const DEFAULT_CARD_ORDER = ['trend', 'purpose', 'upcoming', 'status'] as const;
 
 type KpiCardId = (typeof DEFAULT_CARD_ORDER)[number];
 

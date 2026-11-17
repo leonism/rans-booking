@@ -40,7 +40,9 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
             type="button"
             onClick={() => onEditorModeChange('preview')}
             className={`rounded-md px-2.5 py-1.5 font-medium transition-colors ${
-              editorMode === 'preview' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              editorMode === 'preview'
+                ? 'bg-brand-primary text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Visual
@@ -49,7 +51,9 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
             type="button"
             onClick={() => onEditorModeChange('code')}
             className={`rounded-md px-2.5 py-1.5 font-medium transition-colors ${
-              editorMode === 'code' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              editorMode === 'code'
+                ? 'bg-brand-primary text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Kode
