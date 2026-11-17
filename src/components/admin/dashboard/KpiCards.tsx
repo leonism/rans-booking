@@ -5,6 +5,7 @@ import type { SystemConfig } from '../../../types/booking';
 import type { AdminTabId } from '../types';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '../../ui/chart';
 import { Skeleton } from '../../ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 const KPI_ORDER_STORAGE_KEY = 'rans_admin_kpi_order_v1';
 const DEFAULT_CARD_ORDER = ['trend', 'purpose', 'upcoming', 'status'] as const;
@@ -183,16 +184,20 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   const metaClass = 'mt-1.5 text-xs leading-snug text-slate-500';
 
   const dragHandle = (id: KpiCardId) => (
-    <button
-      type="button"
-      aria-label="Geser untuk mengatur urutan kartu"
-      title="Geser untuk mengatur urutan kartu"
-      onPointerDown={startDrag(id)}
-      onClick={e => e.stopPropagation()}
-      className="absolute right-1.5 top-1.5 z-[1] inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-lg text-slate-300 opacity-100 transition-[color,background-color,opacity] duration-150 hover:bg-slate-100 hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:cursor-grabbing sm:right-2 sm:top-2 sm:opacity-0 sm:group-hover:opacity-100"
-    >
-      <GripVertical className="h-4 w-4" aria-hidden="true" />
-    </button>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          aria-label="Geser untuk mengatur urutan kartu"
+          onPointerDown={startDrag(id)}
+          onClick={e => e.stopPropagation()}
+          className="absolute right-1.5 top-1.5 z-[1] inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-lg text-slate-300 opacity-100 transition-[color,background-color,opacity] duration-150 hover:bg-slate-100 hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:cursor-grabbing sm:right-2 sm:top-2 sm:opacity-0 sm:group-hover:opacity-100"
+        >
+          <GripVertical className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow>Geser untuk mengatur urutan kartu</TooltipContent>
+    </Tooltip>
   );
 
   const dragStateClass = (id: KpiCardId) => {
@@ -408,7 +413,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
                 <Bar dataKey="pending" stackId="load" fill="var(--color-pending)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ChartContainer>
-            <p className={metaClass}>Disetujui + menunggu · maks {config.maxVisitorsPerDay}/hari</p>
+            <p className={metaClass}>Disetujui + menunggu ({config.maxVisitorsPerDay}/hari)</p>
           </div>
         );
       case 'purpose':
@@ -533,7 +538,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
                 />
               </AreaChart>
             </ChartContainer>
-            <p className={metaClass}>Registrasi Harian</p>
+            <p className={metaClass}>Registrasi harian</p>
           </div>
         );
     }

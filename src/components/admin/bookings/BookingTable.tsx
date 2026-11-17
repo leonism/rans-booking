@@ -3,6 +3,7 @@ import { CalendarPlus, Check, Loader2, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 
 interface BookingTableProps {
@@ -51,15 +52,19 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   <td className="px-3 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono text-xs font-bold text-brand-dark">{b.id}</span>
-                      <button
-                        type="button"
-                        onClick={() => openBookingGoogleCalendar(b, config)}
-                        title="Buka di Google Calendar"
-                        aria-label={`Buka di Google Calendar untuk ${b.id}`}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                      >
-                        <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      <Tooltip placement="top">
+                        <TooltipTrigger>
+                          <button
+                            type="button"
+                            onClick={() => openBookingGoogleCalendar(b, config)}
+                            aria-label={`Buka di Google Calendar untuk ${b.id}`}
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                          >
+                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent showArrow>Buka di Google Calendar</TooltipContent>
+                      </Tooltip>
                     </div>
                     <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold text-slate-900">
                       {b.visitorName}
@@ -106,44 +111,56 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     <div className="flex items-center justify-end gap-1.5">
                       {b.status === 'pending' && (
                         <>
-                          <button
-                            type="button"
-                            onClick={() => onApprove(b.id)}
-                            disabled={isPending}
-                            title="Setujui Kunjungan"
-                            aria-label={`Setujui kunjungan ${b.visitorName}`}
-                            className="rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                          >
-                            {isPending ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                            ) : (
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDecline(b)}
-                            disabled={isPending}
-                            title="Tolak Kunjungan"
-                            aria-label={`Tolak kunjungan ${b.visitorName}`}
-                            className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                          >
-                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                          <Tooltip placement="top">
+                            <TooltipTrigger>
+                              <button
+                                type="button"
+                                onClick={() => onApprove(b.id)}
+                                disabled={isPending}
+                                aria-label={`Setujui kunjungan ${b.visitorName}`}
+                                className="rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                              >
+                                {isPending ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent showArrow>Setujui kunjungan</TooltipContent>
+                          </Tooltip>
+                          <Tooltip placement="top">
+                            <TooltipTrigger>
+                              <button
+                                type="button"
+                                onClick={() => onDecline(b)}
+                                disabled={isPending}
+                                aria-label={`Tolak kunjungan ${b.visitorName}`}
+                                className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                              >
+                                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent showArrow>Tolak kunjungan</TooltipContent>
+                          </Tooltip>
                         </>
                       )}
                       {b.status === 'approved' && (
-                        <button
-                          type="button"
-                          onClick={() => onComplete(b.id)}
-                          disabled={isPending}
-                          title="Tandai Selesai Hadir"
-                          aria-label={`Tandai selesai hadir ${b.visitorName}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                        >
-                          {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
-                          Selesai
-                        </button>
+                        <Tooltip placement="top">
+                          <TooltipTrigger>
+                            <button
+                              type="button"
+                              onClick={() => onComplete(b.id)}
+                              disabled={isPending}
+                              aria-label={`Tandai selesai hadir ${b.visitorName}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                            >
+                              {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+                              Selesai
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent showArrow>Tandai selesai hadir</TooltipContent>
+                        </Tooltip>
                       )}
                       <button
                         type="button"
