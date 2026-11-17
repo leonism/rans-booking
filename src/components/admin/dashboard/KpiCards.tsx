@@ -416,7 +416,8 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
             <p className={metaClass}>Disetujui + menunggu ({config.maxVisitorsPerDay}/hari)</p>
           </div>
         );
-      case 'purpose':
+      case 'purpose': {
+        const purposeMax = Math.max(1, ...purposeBreakdown.map(p => p.count));
         return (
           <div
             key={id}
@@ -438,33 +439,32 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
                 <Target className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
               </span>
             </div>
-            <ChartContainer
-              config={purposeChartConfig}
-              className="mt-2 aspect-auto h-[60px] w-full min-[420px]:h-[72px] sm:h-[80px]"
+            <div
+              className="mt-2 space-y-1 sm:space-y-1.5"
+              role="list"
+              aria-label="Rincian tujuan kunjungan 30 hari terakhir"
             >
-              <BarChart
-                accessibilityLayer
-                data={purposeBreakdown}
-                layout="vertical"
-                margin={{ left: 0, right: 2, top: 0, bottom: 0 }}
-              >
-                <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-                <XAxis type="number" hide allowDecimals={false} />
-                <YAxis
-                  dataKey="label"
-                  type="category"
-                  tickLine={false}
-                  axisLine={false}
-                  width={44}
-                  tick={{ fontSize: 9 }}
-                />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-                <Bar dataKey="count" fill="var(--color-count)" radius={[0, 3, 3, 0]} barSize={8} />
-              </BarChart>
-            </ChartContainer>
+              {purposeBreakdown.map(item => (
+                <div key={item.purpose} role="listitem" className="flex items-center gap-2">
+                  <span className="w-[4.5rem] shrink-0 truncate text-[10px] font-medium leading-none text-slate-600 sm:w-[5rem] sm:text-[11px]" title={item.label}>
+                    {item.label}
+                  </span>
+                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 sm:h-2" aria-hidden="true">
+                    <div
+                      className="h-full rounded-full bg-[var(--color-chart-accent)]"
+                      style={{ width: `${Math.max(item.count > 0 ? 8 : 0, (item.count / purposeMax) * 100)}%` }}
+                    />
+                  </div>
+                  <span className="w-5 shrink-0 text-right text-[10px] font-semibold tabular-nums text-slate-700 sm:text-[11px]">
+                    {item.count}
+                  </span>
+                </div>
+              ))}
+            </div>
             <p className={metaClass}>30 Hari terakhir</p>
           </div>
         );
+      }
       case 'trend':
         return (
           <div

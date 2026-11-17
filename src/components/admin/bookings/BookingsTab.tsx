@@ -144,6 +144,14 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     void runStatusUpdate(id, 'completed');
   };
 
+  const handleCancel = (id: string) => {
+    if (typeof window !== 'undefined') {
+      const confirmed = window.confirm('Batalkan kunjungan ini? Slot akan tersedia kembali.');
+      if (!confirmed) return;
+    }
+    void runStatusUpdate(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)');
+  };
+
   const handleConfirmDecline = (reason: string) => {
     const target = declineTarget;
     setDeclineTarget(null);
@@ -188,6 +196,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             sortBy={sortBy}
             onSortByChange={onSortByChange}
             statusCounts={statusCounts}
+            isLoading={isLoading}
           />
 
           {actionError && (
@@ -248,6 +257,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     pendingBookingId={pendingBookingId}
                     onApprove={handleApprove}
                     onComplete={handleComplete}
+                    onCancel={handleCancel}
                     onDecline={setDeclineTarget}
                     onDetail={openDetail}
                   />
@@ -257,6 +267,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     pendingBookingId={pendingBookingId}
                     onApprove={handleApprove}
                     onComplete={handleComplete}
+                    onCancel={handleCancel}
                     onDecline={setDeclineTarget}
                     onDetail={openDetail}
                   />
@@ -293,6 +304,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           isBusy={pendingBookingId === selectedBookingDetail.id}
           onApprove={handleApprove}
           onComplete={handleComplete}
+          onCancel={handleCancel}
           onDecline={setDeclineTarget}
           onClose={() => setSelectedBookingId(null)}
         />

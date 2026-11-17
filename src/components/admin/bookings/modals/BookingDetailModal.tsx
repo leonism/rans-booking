@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Loader2, Mail, Phone } from 'lucide-react';
+import { Ban, Loader2, Mail, Phone } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
@@ -12,6 +12,7 @@ interface BookingDetailModalProps {
   isBusy?: boolean;
   onApprove?: (id: string) => void;
   onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
   onDecline?: (booking: Booking) => void;
   onClose: () => void;
 }
@@ -22,6 +23,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   isBusy = false,
   onApprove,
   onComplete,
+  onCancel,
   onDecline,
   onClose
 }) => {
@@ -191,16 +193,35 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 </button>
               </>
             )}
-            {booking.status === 'approved' && onComplete && (
-              <button
-                type="button"
-                onClick={() => onComplete(booking.id)}
-                disabled={isBusy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                Selesai Hadir
-              </button>
+            {booking.status === 'approved' && (onComplete || onCancel) && (
+              <>
+                {onComplete && (
+                  <button
+                    type="button"
+                    onClick={() => onComplete(booking.id)}
+                    disabled={isBusy}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    Selesai Hadir
+                  </button>
+                )}
+                {onCancel && (
+                  <button
+                    type="button"
+                    onClick={() => onCancel(booking.id)}
+                    disabled={isBusy}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Ban className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    Batalkan
+                  </button>
+                )}
+              </>
             )}
           </div>
           <button

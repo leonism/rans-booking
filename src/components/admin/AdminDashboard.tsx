@@ -15,6 +15,7 @@ import { CalendarTab } from './calendar/CalendarTab';
 import { EmailsTab } from './emails/EmailsTab';
 import { ConfigTab } from './config/ConfigTab';
 import { SheetsTab } from './sheets/SheetsTab';
+import { Skeleton } from '../ui/skeleton';
 
 export type { AdminDashboardProps } from './types';
 
@@ -225,6 +226,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           contactEmail={config.contactEmail}
           dataMode={dataMode}
           lastSyncedAt={lastSyncedAt}
+          isLoading={!adminDataReady}
         />
 
         {syncError && (
@@ -275,6 +277,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             bookingsCount={bookings.length}
             pendingCount={pendingCount}
             onSelect={setActiveTab}
+            isLoading={!adminDataReady}
           />
         </div>
 
@@ -335,15 +338,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
-      <button
-        type="button"
-        onClick={() => setIsCreateOpen(true)}
-        aria-label="Tambah reservasi manual"
-        title="Tambah reservasi manual"
-        className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
-      >
-        <Plus className="h-6 w-6" aria-hidden="true" />
-      </button>
+      {!adminDataReady ? (
+        <Skeleton
+          className="fixed right-4 z-30 h-14 w-14 rounded-full bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
+          aria-label="Memuat aksi reservasi"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsCreateOpen(true)}
+          aria-label="Tambah reservasi manual"
+          title="Tambah reservasi manual"
+          className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
+        >
+          <Plus className="h-6 w-6" aria-hidden="true" />
+        </button>
+      )}
 
       {isCreateOpen && (
         <CreateBookingModal
