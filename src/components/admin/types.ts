@@ -30,6 +30,7 @@ export interface AdminDashboardProps {
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   onRefresh?: () => Promise<void> | void;
+  onLogout?: () => void;
   syncError: string;
   onClearSyncError: () => void;
 }
