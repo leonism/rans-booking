@@ -1,10 +1,32 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface IdentityNotificationsSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
+
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[16rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const IdentityNotificationsSection: React.FC<IdentityNotificationsSectionProps> = ({
   localConfig,
@@ -18,7 +40,10 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Nama Yayasan / Panti</label>
+            <LabelHint
+              label="Nama Yayasan / Panti"
+              hint="Nama resmi organisasi yang ditampilkan kepada pengunjung dan di dokumen/komunikasi."
+            />
             <input
               type="text"
               value={localConfig.organizationName}
@@ -29,7 +54,10 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">Alamat Lengkap</label>
+            <LabelHint
+              label="Alamat Lengkap"
+              hint="Alamat lokasi kunjungan yang ditampilkan ke pengunjung sebagai informasi dan panduan."
+            />
             <textarea
               rows={4}
               value={localConfig.location}
@@ -43,7 +71,10 @@ export const IdentityNotificationsSection: React.FC<IdentityNotificationsSection
 
         <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">WhatsApp Pengurus</label>
+            <LabelHint
+              label="WhatsApp Pengurus"
+              hint="Nomor WhatsApp kontak pengurus yang dapat ditampilkan untuk keperluan komunikasi/kunjungan."
+            />
             <input
               type="tel"
               value={localConfig.contactPhone}

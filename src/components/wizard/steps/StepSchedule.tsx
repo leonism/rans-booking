@@ -1,10 +1,11 @@
 import React from 'react';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon, Info } from 'lucide-react';
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../../../types/booking';
 import { getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { Skeleton } from '../../ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import type { NextDayOption } from '../wizardUtils';
 
 interface StepScheduleProps {
@@ -21,6 +22,26 @@ interface StepScheduleProps {
   onSelectSlot: (slot: TimeSlotOption) => void;
   onConsentChange: (checked: boolean) => void;
 }
+
+const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, hint }) => (
+  <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label="Info"
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const StepSchedule: React.FC<StepScheduleProps> = ({
   config,
@@ -46,9 +67,10 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-2">
-          {t('wizard.selectDate')} <span className="text-brand-primary">*</span>
-        </label>
+        <LabelHint
+          label={<>{t('wizard.selectDate')} <span className="text-brand-primary">*</span></>}
+          hint="Pilih tanggal kunjungan yang tersedia. Tanggal tutup, libur, atau penuh tidak dapat dipilih."
+        />
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
           {nextDays.map((d) => {
             const isSelected = selectedDate === d.dateStr;
@@ -107,9 +129,10 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       )}
 
       <div>
-        <label className="block text-xs font-semibold text-slate-800 mb-2">
-          {t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-brand-primary">*</span>
-        </label>
+        <LabelHint
+          label={<>{t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-brand-primary">*</span></>}
+          hint="Pilih jam/slot kunjungan yang tersedia pada tanggal terpilih. Ketersediaan mengikuti kapasitas dan aturan jadwal."
+        />
 
         {!dateCapacity ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" aria-busy="true" aria-label="Memuat slot waktu">
@@ -169,6 +192,23 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       </div>
 
       <div className="pt-2">
+        <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+          <span>Persetujuan *</span>
+          <Tooltip placement="top">
+            <TooltipTrigger>
+              <button
+                type="button"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                aria-label="Info: Persetujuan"
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+              Anda perlu menyetujui ketentuan/komitmen kunjungan sebelum dapat mengirim reservasi.
+            </TooltipContent>
+          </Tooltip>
+        </span>
         <label className="flex items-start gap-3 p-3 bg-rose-50/50 border border-rose-100 rounded-xl cursor-pointer">
           <input
             type="checkbox"

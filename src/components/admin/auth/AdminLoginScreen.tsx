@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Info } from 'lucide-react';
 import type { AdminLoginResult, DataMode } from '../../../types/booking';
 import type { TestStatus } from '../types';
 import { pingAppsScript } from '../utils/pingAppsScript';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface AdminLoginScreenProps {
   webhookUrl: string;
@@ -11,6 +12,26 @@ interface AdminLoginScreenProps {
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
 }
+
+const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   webhookUrl,
@@ -100,11 +121,14 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-              Kunci Akses Admin
-            </label>
+            <LabelHint
+              htmlFor="admin-access-key"
+              label="Kunci Akses Admin"
+              hint="Kunci rahasia pengurus untuk masuk ke dashboard. Dikelola oleh Google Apps Script (bukan disimpan di browser saat verifikasi server)."
+            />
             <div className="relative">
               <input
+                id="admin-access-key"
                 type={showKey ? 'text' : 'password'}
                 value={keyInput}
                 onChange={e => setKeyInput(e.target.value)}
@@ -153,11 +177,17 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             Pengaturan Koneksi Google Apps Script
           </summary>
           <div className="mt-3 space-y-2.5">
+            <LabelHint
+              htmlFor="admin-webhook-url"
+              label="URL Webhook Google Apps Script"
+              hint="URL Web App deployment (berakhiran /exec) yang digunakan aplikasi untuk sinkronisasi dan verifikasi admin. Setelah update kode, deploy versi baru."
+            />
             <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
               Tempel URL Web App yang berakhiran <code className="font-mono">/exec</code>. Setelah mengubah kode,
               buat <strong className="font-semibold text-slate-700">versi deployment baru</strong> agar URL menjalankan kode terbaru.
             </p>
             <input
+              id="admin-webhook-url"
               type="url"
               value={webhookInput}
               onChange={e => setWebhookInput(e.target.value)}
