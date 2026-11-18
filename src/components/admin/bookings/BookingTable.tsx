@@ -5,6 +5,7 @@ import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { PURPOSE_LABELS } from '../constants';
 
 interface BookingTableProps {
   bookings: Booking[];
@@ -28,7 +29,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   onDetail
 }) => {
   return (
-    <div className="hidden flex-1 overflow-x-auto md:block">
+    <div className="hidden flex-1 overflow-x-auto lg:block">
       <table className="w-full text-left text-xs">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>
@@ -95,7 +96,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   <td className="px-3 py-3.5">
                     <span className="block font-mono font-bold text-slate-800">{b.visitorCount} Orang</span>
                     <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
-                      {b.purpose}
+                      {PURPOSE_LABELS[b.purpose] ?? 'Lainnya'}
                     </span>
                     {b.donationNotes && (
                       <span

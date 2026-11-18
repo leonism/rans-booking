@@ -1,4 +1,4 @@
-import type { DataMode } from '../../types/booking';
+import type { BookingPurpose, DataMode } from '../../types/booking';
 import type { EmailTemplateKey } from './types';
 
 export const DATA_MODE_LABELS: Record<DataMode, string> = {
@@ -60,6 +60,15 @@ export const EMAIL_TEMPLATE_OPTIONS: Array<{ id: EmailTemplateKey; title: string
     desc: 'Apresiasi & doa setelah kunjungan selesai'
   }
 ];
+
+/** Short, single-word purpose labels for dense admin surfaces. */
+export const PURPOSE_LABELS: Record<BookingPurpose, string> = {
+  silaturahmi: 'Silaturahmi',
+  donation: 'Donasi',
+  celebration: 'Perayaan',
+  volunteering: 'Relawan',
+  other: 'Lainnya'
+};
 
 export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{visitorName}}', desc: 'Nama' },

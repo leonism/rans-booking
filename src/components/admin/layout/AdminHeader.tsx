@@ -32,7 +32,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     : null;
 
   return (
-    <div className="flex flex-col gap-3 pb-1 sm:pb-2 md:flex-row md:items-start md:justify-between md:gap-6">
+    <div className="flex flex-col gap-2 pb-0.5 sm:pb-1 md:flex-row md:items-start md:justify-between md:gap-6">
       <div className="min-w-0">
         {isLoading ? (
           <div className="space-y-2" aria-busy="true" aria-label="Memuat header dashboard">
