@@ -77,7 +77,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Manual booking (FAB, available on every tab)
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [createToast, setCreateToast] = useState('');
+  const [createToast, setCreateToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
   // Shared, editable config draft across Config, Emails, and Sheets tabs.
   const { localConfig, setLocalConfig } = useConfigDraft(config);
@@ -91,9 +91,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleCreateBooking = async (data: NewBookingInput) => {
     const result = await onCreateBooking(data);
     if (result.ok) {
-      setCreateToast('Reservasi berhasil ditambahkan.');
-      window.setTimeout(() => setCreateToast(''), 3000);
+      setCreateToast({ message: 'Reservasi berhasil ditambahkan.', tone: 'success' });
+      window.setTimeout(() => setCreateToast(null), 3000);
       setActiveTab('bookings');
+    } else {
+      setCreateToast({
+        message: result.error || 'Gagal menambahkan reservasi. Silakan coba lagi.',
+        tone: 'error'
+      });
+      window.setTimeout(() => setCreateToast(null), 4000);
     }
     return result;
   };
@@ -254,13 +260,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         >
           <div className="overflow-hidden">
             <div
-              role={createToast ? 'status' : undefined}
-              aria-live="polite"
-              className={`rounded-xl bg-emerald-50 px-3.5 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70 shadow-sm transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
-                createToast ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
+              role={createToast ? (createToast.tone === 'error' ? 'alert' : 'status') : undefined}
+              aria-live={createToast?.tone === 'error' ? 'assertive' : 'polite'}
+              className={`rounded-xl px-3.5 py-3 text-sm font-medium shadow-sm ring-1 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+                createToast
+                  ? 'translate-y-0 opacity-100'
+                  : '-translate-y-1 opacity-0'
+              } ${
+                createToast?.tone === 'error'
+                  ? 'bg-red-50 text-red-800 ring-red-200/70'
+                  : 'bg-emerald-50 text-emerald-800 ring-emerald-200/70'
               }`}
             >
-              {createToast || '\u00A0'}
+              {createToast?.message || '\u00A0'}
             </div>
           </div>
         </div>

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { Info } from 'lucide-react';
 import type { Booking } from '../../../../types/booking';
 import { useAnimatedDialog } from '../../../../hooks/useAnimatedDialog';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
 
 interface DeclineBookingModalProps {
   booking: Booking;
@@ -48,14 +50,34 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
             Alasan penolakan akan dikirim ke pengunjung ({booking.visitorName}).
           </p>
 
-          <textarea
-            rows={4}
-            value={declineReason}
-            onChange={e => setDeclineReason(e.target.value)}
-            data-autofocus
-            placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
-            className="mt-4 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
-          />
+          <div className="mt-4">
+            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+              <label htmlFor="decline-reason">Alasan Penolakan</label>
+              <Tooltip placement="top">
+                <TooltipTrigger>
+                  <button
+                    type="button"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                    aria-label="Info: Alasan Penolakan"
+                  >
+                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+                  Jelaskan alasan penolakan secara singkat dan jelas. Pesan ini akan dikirimkan ke pengunjung.
+                </TooltipContent>
+              </Tooltip>
+            </span>
+            <textarea
+              id="decline-reason"
+              rows={4}
+              value={declineReason}
+              onChange={e => setDeclineReason(e.target.value)}
+              data-autofocus
+              placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
+            />
+          </div>
 
           <div
             className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"

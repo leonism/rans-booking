@@ -1,10 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, CalendarPlus, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CalendarPlus, Info, Loader2 } from 'lucide-react';
 import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../../../types/booking';
 import { generateTimeSlots } from '../../../../data/mockDatabase';
 import { addDays, formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../../utils/date';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
+
+const FieldLabel: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
+  <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600">
+    {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 interface CreateBookingModalProps {
   config: SystemConfig;
@@ -50,13 +71,15 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
   const [whatsapp, setWhatsapp] = useState('');
   const [organization, setOrganization] = useState('');
   const [purpose, setPurpose] = useState<BookingPurpose>('silaturahmi');
-  const [visitorCount, setVisitorCount] = useState<number>(1);
+  const [visitorCount, setVisitorCount] = useState('1');
   const [donationNotes, setDonationNotes] = useState('');
   const [visitDate, setVisitDate] = useState<string>(() => addDays(todayString(), 1));
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const visitorCountNum = Number.parseInt(visitorCount, 10);
 
   const slots = useMemo(
     () => (visitDate ? generateTimeSlots(visitDate, config, bookings) : []),
@@ -94,9 +117,9 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
       if (!visitDate) {
         errs.visitDate = 'Tanggal kunjungan wajib dipilih.';
       }
-      if (visitorCount < 1) {
+      if (!Number.isFinite(visitorCountNum) || visitorCountNum < 1) {
         errs.visitorCount = 'Jumlah pengunjung minimal 1 orang.';
-      } else if (visitorCount > config.maxVisitorsPerSlot) {
+      } else if (visitorCountNum > config.maxVisitorsPerSlot) {
         errs.visitorCount = `Maksimal ${config.maxVisitorsPerSlot} orang per slot.`;
       }
     }
@@ -108,9 +131,9 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
       if (!selectedSlot) {
         errs.selectedSlot = 'Pilih slot waktu yang tersedia.';
       }
-      if (visitorCount < 1) {
+      if (!Number.isFinite(visitorCountNum) || visitorCountNum < 1) {
         errs.visitorCount = 'Jumlah pengunjung minimal 1 orang.';
-      } else if (visitorCount > config.maxVisitorsPerSlot) {
+      } else if (visitorCountNum > config.maxVisitorsPerSlot) {
         errs.visitorCount = `Maksimal ${config.maxVisitorsPerSlot} orang per slot.`;
       }
     }
@@ -142,7 +165,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
         visitDate,
         timeSlotStart: selectedSlot.start,
         timeSlotEnd: selectedSlot.end,
-        visitorCount,
+        visitorCount: visitorCountNum,
         purpose,
         donationNotes: donationNotes.trim()
       });
@@ -224,23 +247,23 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
             {step === 0 && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Nama Pengunjung *</label>
-                  <input value={visitorName} onChange={e => setVisitorName(e.target.value)} className={inputClass} placeholder="Nama lengkap" data-autofocus />
+                  <FieldLabel label="Nama Pengunjung *" hint="Nama lengkap pengunjung/penanggung jawab rombongan sesuai identitas." htmlFor="create-visitor-name" />
+                  <input id="create-visitor-name" value={visitorName} onChange={e => setVisitorName(e.target.value)} className={inputClass} placeholder="Nama lengkap" data-autofocus />
                   {errors.visitorName && <p className="mt-1 text-xs text-red-600">{errors.visitorName}</p>}
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Email *</label>
-                  <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputClass} placeholder="nama@email.com" />
+                  <FieldLabel label="Email *" hint="Alamat email aktif untuk konfirmasi dan notifikasi reservasi." htmlFor="create-email" />
+                  <input id="create-email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputClass} placeholder="nama@email.com" />
                   {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">WhatsApp *</label>
-                  <input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} className={inputClass} placeholder="0812..." />
+                  <FieldLabel label="WhatsApp *" hint="Nomor WhatsApp aktif yang dapat dihubungi (gunakan format lokal/internasional, angka saja/termasuk +)." htmlFor="create-whatsapp" />
+                  <input id="create-whatsapp" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} className={inputClass} placeholder="0812..." />
                   {errors.whatsapp && <p className="mt-1 text-xs text-red-600">{errors.whatsapp}</p>}
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Organisasi / Komunitas</label>
-                  <input value={organization} onChange={e => setOrganization(e.target.value)} className={inputClass} placeholder="Opsional" />
+                  <FieldLabel label="Organisasi / Komunitas" hint="Opsional. Isi jika kunjungan mewakili instansi, sekolah, komunitas, atau kelompok." htmlFor="create-organization" />
+                  <input id="create-organization" value={organization} onChange={e => setOrganization(e.target.value)} className={inputClass} placeholder="Opsional" />
                 </div>
               </div>
             )}
@@ -248,26 +271,35 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
             {step === 1 && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Tanggal Kunjungan *</label>
-                  <input type="date" value={visitDate} min={todayString()} onChange={e => setVisitDate(e.target.value)} className={inputClass} />
+                  <FieldLabel label="Tanggal Kunjungan *" hint="Tanggal rencana kunjungan. Slot waktu yang tersedia akan menyesuaikan tanggal ini." htmlFor="create-visit-date" />
+                  <input id="create-visit-date" type="date" value={visitDate} min={todayString()} onChange={e => setVisitDate(e.target.value)} className={inputClass} />
                   {errors.visitDate && <p className="mt-1 text-xs text-red-600">{errors.visitDate}</p>}
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Jumlah Pengunjung *</label>
-                  <input type="number" min={1} max={config.maxVisitorsPerSlot} value={visitorCount} onChange={e => setVisitorCount(Number(e.target.value))} className={inputClass} />
+                  <FieldLabel label="Jumlah Pengunjung *" hint={`Total orang yang akan hadir. Maksimal ${config.maxVisitorsPerSlot} orang per slot.`} htmlFor="create-visitor-count" />
+                  <input
+                    id="create-visitor-count"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={visitorCount}
+                    onChange={e => setVisitorCount(e.target.value.replace(/\D/g, ''))}
+                    className={inputClass}
+                    placeholder="1"
+                  />
                   {errors.visitorCount && <p className="mt-1 text-xs text-red-600">{errors.visitorCount}</p>}
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Tujuan Kunjungan *</label>
-                  <select value={purpose} onChange={e => setPurpose(e.target.value as BookingPurpose)} className={inputClass}>
+                  <FieldLabel label="Tujuan Kunjungan *" hint="Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai." htmlFor="create-purpose" />
+                  <select id="create-purpose" value={purpose} onChange={e => setPurpose(e.target.value as BookingPurpose)} className={inputClass}>
                     {PURPOSE_OPTIONS.map(opt => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Catatan / Donasi</label>
-                  <textarea rows={3} value={donationNotes} onChange={e => setDonationNotes(e.target.value)} className={`${inputClass} h-auto min-h-[84px]`} placeholder="Opsional" />
+                  <FieldLabel label="Catatan / Donasi" hint="Opsional. Tambahkan catatan khusus, rencana donasi, atau informasi lain yang perlu diketahui pengurus." htmlFor="create-notes" />
+                  <textarea id="create-notes" rows={3} value={donationNotes} onChange={e => setDonationNotes(e.target.value)} className={`${inputClass} h-auto min-h-[84px]`} placeholder="Opsional" />
                 </div>
               </div>
             )}
@@ -277,12 +309,12 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
                   <div className="font-medium text-slate-900">{visitorName || '—'}</div>
                   <div className="mt-0.5 text-xs text-slate-600">
-                    {visitDate ? formatDisplayDate(visitDate) : 'Tanggal belum dipilih'} · {visitorCount} orang · {purposeLabel}
+                    {visitDate ? formatDisplayDate(visitDate) : 'Tanggal belum dipilih'} · {Number.isFinite(visitorCountNum) && visitorCountNum > 0 ? visitorCountNum : 0} orang · {purposeLabel}
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-medium text-slate-600">Pilih Slot Waktu *</label>
+                  <FieldLabel label="Pilih Slot Waktu *" hint="Pilih salah satu slot waktu yang tersedia pada tanggal kunjungan. Slot tidak tersedia berarti penuh, tutup, atau melewati batas waktu." />
                   {slots.length === 0 ? (
                     <p className="text-sm text-slate-500">Tidak ada slot untuk tanggal ini.</p>
                   ) : (

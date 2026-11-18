@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Code, Copy, RotateCcw } from 'lucide-react';
+import { Code, Copy, Info, RotateCcw } from 'lucide-react';
 import { EmailFormattingToolbar } from './EmailFormattingToolbar';
 import type { EmailEditorMode } from '../types';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface EmailEditorProps {
   subject: string;
@@ -17,6 +18,29 @@ interface EmailEditorProps {
   onCopyHtml: () => void;
   onCopyRendered: () => void;
 }
+
+const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string; right?: React.ReactNode }> = ({ label, hint, htmlFor, right }) => (
+  <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+      {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
+      <Tooltip placement="top">
+        <TooltipTrigger>
+          <button
+            type="button"
+            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+            aria-label={`Info: ${label}`}
+          >
+            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+          {hint}
+        </TooltipContent>
+      </Tooltip>
+    </span>
+    {right}
+  </div>
+);
 
 function getSmartInsertIndex(body: string): number {
   // Prefer inserting before the rich footer/signature block or before trailing wrapper closings
@@ -150,11 +174,14 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   return (
     <div className="space-y-3">
       <div>
-        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-          <label className="text-xs font-medium text-slate-700 sm:text-[13px]">Subjek Email</label>
-          <span className="text-[11px] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>
-        </div>
+        <LabelHint
+          htmlFor="email-template-subject"
+          label="Subjek Email"
+          hint="Judul/subjek email yang diterima penerima. Anda dapat menyisipkan variabel seperti {{bookingId}} atau {{visitorName}}."
+          right={<span className="text-[11px] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>}
+        />
         <input
+          id="email-template-subject"
           type="text"
           value={subject}
           onChange={(e) => onSubjectChange(e.target.value)}
@@ -172,11 +199,14 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       {/* Email Body: Code Editor or In-place Visual Mode */}
       {editorMode === 'code' ? (
         <div>
-          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-            <label className="text-xs font-medium text-slate-700 sm:text-[13px]">Isi Pesan (HTML & Variabel)</label>
-            <span className="text-[11px] text-slate-500 sm:text-xs">Mendukung tag HTML & {'{{...}}'}</span>
-          </div>
+          <LabelHint
+            htmlFor="email-template-body"
+            label="Isi Pesan (HTML & Variabel)"
+            hint="Konten utama email. Mendukung HTML dan variabel template (mis. {{visitorName}}). Gunakan toolbar untuk menyisipkan format/variabel."
+            right={<span className="text-[11px] text-slate-500 sm:text-xs">Mendukung tag HTML & {'{{...}}'}</span>}
+          />
           <textarea
+            id="email-template-body"
             ref={textareaRef}
             rows={13}
             value={body}
@@ -197,7 +227,23 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       ) : (
         <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
-            <span className="font-medium text-slate-700 sm:text-[13px]">Editor Visual</span>
+            <span className="flex items-center gap-1.5 font-medium text-slate-700 sm:text-[13px]">
+              <span>Editor Visual</span>
+              <Tooltip placement="top">
+                <TooltipTrigger>
+                  <button
+                    type="button"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                    aria-label="Info: Editor Visual"
+                  >
+                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+                  Edit isi email secara visual (WYSIWYG). Perubahan disimpan sebagai HTML dan variabel template tetap dipertahankan.
+                </TooltipContent>
+              </Tooltip>
+            </span>
             <span className="text-[11px] text-slate-500 sm:text-xs">Edit langsung · toolbar untuk format</span>
           </div>
           <div

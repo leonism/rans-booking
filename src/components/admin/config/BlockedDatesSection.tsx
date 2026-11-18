@@ -1,13 +1,34 @@
 import React, { useState } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Info, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { BlockedDate, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate } from '../../../utils/date';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface BlockedDatesSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
+
+const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <label htmlFor={htmlFor}>{label}</label>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   localConfig,
@@ -70,22 +91,38 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
       <h3 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
         Tanggal Ditutup / Libur Agenda Internal
       </h3>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          type="date"
-          value={newBlockDate}
-          onChange={e => setNewBlockDate(e.target.value)}
-          disabled={pendingAction !== null}
-          className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
-        />
-        <input
-          type="text"
-          value={newBlockReason}
-          onChange={e => setNewBlockReason(e.target.value)}
-          disabled={pendingAction !== null}
-          placeholder="Alasan (misal: Vaksinasi / Renovasi)"
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
-        />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="sm:w-[12rem]">
+          <LabelHint
+            htmlFor="blocked-date"
+            label="Tanggal Ditutup"
+            hint="Pilih tanggal yang tidak menerima kunjungan (libur/agenda internal)."
+          />
+          <input
+            id="blocked-date"
+            type="date"
+            value={newBlockDate}
+            onChange={e => setNewBlockDate(e.target.value)}
+            disabled={pendingAction !== null}
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
+          />
+        </div>
+        <div className="flex-1">
+          <LabelHint
+            htmlFor="blocked-reason"
+            label="Alasan Penutupan"
+            hint="Keterangan singkat alasan penutupan (mis. vaksinasi, renovasi, agenda internal)."
+          />
+          <input
+            id="blocked-reason"
+            type="text"
+            value={newBlockReason}
+            onChange={e => setNewBlockReason(e.target.value)}
+            disabled={pendingAction !== null}
+            placeholder="Alasan (misal: Vaksinasi / Renovasi)"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
+          />
+        </div>
         <button
           type="button"
           onClick={handleAddBlockedDate}

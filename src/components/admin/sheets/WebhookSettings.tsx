@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Loader2, RefreshCw, Save } from 'lucide-react';
+import { Check, Info, Loader2, RefreshCw, Save } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import type { TestStatus } from '../types';
 import { pingAppsScript } from '../utils/pingAppsScript';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface WebhookSettingsProps {
   localConfig: SystemConfig;
@@ -11,6 +12,26 @@ interface WebhookSettingsProps {
 }
 
 type SaveState = { state: 'idle' | 'saving' } | { state: 'success' | 'error'; message: string };
+
+const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <label htmlFor={htmlFor}>{label}</label>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
 
 export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
   localConfig,
@@ -57,11 +78,14 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
 
   return (
     <div className="space-y-3">
-      <label className="block text-xs font-medium text-slate-700 sm:text-[13px]">
-        URL Webhook Google Apps Script (Web App Deployment)
-      </label>
+      <LabelHint
+        htmlFor="gas-webhook-url"
+        label="URL Webhook Google Apps Script (Web App Deployment)"
+        hint="Tempel URL Web App deployment Google Apps Script yang berakhiran /exec. Setelah update kode, buat deployment versi baru agar URL menjalankan kode terbaru."
+      />
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
+          id="gas-webhook-url"
           type="url"
           value={localConfig.googleSheetWebhookUrl}
           onChange={e => {
