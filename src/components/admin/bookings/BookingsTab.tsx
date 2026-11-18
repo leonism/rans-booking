@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Pagination } from '../../ui/Pagination';
@@ -306,15 +307,37 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               )}
             </div>
 
-            {/* Right Column: Upcoming visits */}
-            <UpcomingVisitsPanel
-              bookings={upcomingApprovedBookings}
-              config={config}
-              todayVisitors={todayVisitors}
-              onOpenCalendar={onOpenCalendar}
-              onDetail={openDetail}
-              isLoading={isLoading}
-            />
+            {/* Right Column: Upcoming visits + capacity */}
+            <div className="space-y-4 xl:col-span-1">
+              <UpcomingVisitsPanel
+                bookings={upcomingApprovedBookings}
+                config={config}
+                onOpenCalendar={onOpenCalendar}
+                onDetail={openDetail}
+                isLoading={isLoading}
+              />
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
+                {isLoading ? (
+                  <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-full" />
+                    <Skeleton className="h-3 w-4/5" />
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
+                    <div className="mb-1 flex items-center gap-1.5 font-semibold text-brand-dark">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Kapasitas Hari Ini</span>
+                    </div>
+                    <p className="leading-relaxed">
+                      {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
+                      {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
+                      {config.breakStartTime}–{config.breakEndTime} WIB.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
