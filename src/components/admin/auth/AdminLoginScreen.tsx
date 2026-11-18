@@ -82,9 +82,14 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-md items-center px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto flex min-h-[100svh] max-w-md items-center justify-center px-4 py-10 sm:px-6 sm:py-14 md:min-h-[calc(100svh-4rem)]">
       <div className="w-full rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(15,23,42,0.2)] ring-1 ring-slate-200/70 sm:p-8">
         <div className="mb-6 text-center">
+          <img
+            src="/assets/img/rans-logo.png"
+            alt="Logo Rumah Anak Surga"
+            className="mx-auto mb-4 h-16 w-auto sm:h-20"
+          />
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">
             Portal Pengurus
           </h2>

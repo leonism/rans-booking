@@ -192,9 +192,33 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, [page]);
 
+  const capacityCardContent = isLoading ? (
+    <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+      <Skeleton className="h-4 w-32" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-4/5" />
+    </div>
+  ) : (
+    <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
+      <div className="mb-1 flex items-center gap-1.5 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-brand-dark md:font-sans md:text-sm md:font-semibold md:leading-tight md:tracking-tight">
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Kapasitas Hari Ini</span>
+      </div>
+      <p className="leading-relaxed">
+        {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
+        {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
+        {config.breakStartTime}–{config.breakEndTime} WIB.
+      </p>
+    </div>
+  );
+
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 xl:hidden">
+          {capacityCardContent}
+        </div>
+
         <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:ring-1 lg:ring-slate-200/70">
           <BookingToolbar
             searchQuery={searchQuery}
@@ -316,26 +340,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 onDetail={openDetail}
                 isLoading={isLoading}
               />
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
-                {isLoading ? (
-                  <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-3 w-4/5" />
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
-                    <div className="mb-1 flex items-center gap-1.5 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-brand-dark md:font-sans md:text-sm md:font-semibold md:leading-tight md:tracking-tight">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Kapasitas Hari Ini</span>
-                    </div>
-                    <p className="leading-relaxed">
-                      {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
-                      {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
-                      {config.breakStartTime}–{config.breakEndTime} WIB.
-                    </p>
-                  </div>
-                )}
+              <div className="hidden rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 xl:block">
+                {capacityCardContent}
               </div>
             </div>
           </div>

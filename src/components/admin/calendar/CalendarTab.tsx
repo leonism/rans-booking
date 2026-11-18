@@ -20,6 +20,20 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
   // Today is pre-selected so the detail panel is useful on first paint (mobile especially).
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(() => todayString());
   const detailRef = useRef<HTMLDivElement | null>(null);
+  const headingRef = useRef<HTMLDivElement | null>(null);
+  const didMountDetailScroll = useRef(false);
+
+  // On mobile, bring "Kalender & Kepadatan" into view when the tab opens.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 767px)').matches) return;
+    const el = headingRef.current;
+    if (!el) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const handlePrevMonth = () => {
     setMonthDirection('prev');
@@ -52,8 +66,13 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
   };
 
   // On small screens the detail sits below the grid — bring it into view after a selection.
+  // Skip the initial mount so opening the Kalender tab can land on "Kalender & Kepadatan" instead.
   useEffect(() => {
     if (!selectedCalendarDate) return;
+    if (!didMountDetailScroll.current) {
+      didMountDetailScroll.current = true;
+      return;
+    }
     if (typeof window === 'undefined' || !window.matchMedia('(max-width: 1023px)').matches) return;
     const el = detailRef.current;
     if (!el) return;
@@ -66,7 +85,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
   return (
     <div className="space-y-3 sm:space-y-6">
       <div className="space-y-3 rounded-2xl border-0 bg-transparent px-4 pb-4 pt-0 shadow-none sm:space-y-4 sm:p-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="pb-2 sm:pb-4">
+        <div ref={headingRef} className="scroll-mt-4 pb-2 sm:pb-4">
           <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
             <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Kalender & Kepadatan</span>
