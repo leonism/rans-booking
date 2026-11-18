@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CalendarPlus, Loader2 } from 'lucide-react';
 import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../../../types/booking';
 import { generateTimeSlots } from '../../../../data/mockDatabase';
 import { addDays, formatDisplayTimeRange, todayString } from '../../../../utils/date';
-import { useAnimatedDialog } from '../../../../hooks/useAnimatedDialog';
+import { useBottomSheet } from '../../../../hooks/useBottomSheet';
+import { useDialogA11y } from '../../../../hooks/useDialogA11y';
 
 interface CreateBookingModalProps {
   config: SystemConfig;
@@ -26,7 +27,15 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
   onClose,
   onCreate
 }) => {
-  const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(true, onClose, { controlled: false });
+  const { panelRef, overlayRef, dragging, closing, dismiss, dragHandlers } = useBottomSheet({ onClose });
+  const dialogRef = useDialogA11y<HTMLDivElement>(!closing, dismiss);
+  const attachPanel = useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node;
+      dialogRef.current = node;
+    },
+    [dialogRef, panelRef]
+  );
 
   const [visitorName, setVisitorName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,8 +58,6 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
   useEffect(() => {
     setSelectedSlot(null);
   }, [visitDate]);
-
-  if (!mounted) return null;
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -101,7 +108,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
       });
 
       if (result.ok) {
-        requestClose();
+        dismiss();
       } else {
         setSubmitError(result.error || 'Gagal membuat reservasi. Silakan coba lagi.');
       }
@@ -116,30 +123,40 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:overflow-y-auto sm:p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      ref={overlayRef}
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm animate-fade sm:items-center sm:overflow-y-auto sm:p-4 ${
+        closing ? 'sm:animate-fade-out' : ''
+      }`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) requestClose();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div
-        ref={dialogRef}
+        ref={attachPanel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-booking-title"
         tabIndex={-1}
-        className={`relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none sm:max-h-[var(--size-modal-max-h)] sm:rounded-2xl ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+        className={`relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none sm:max-h-[var(--size-modal-max-h)] sm:rounded-2xl ${
+          closing ? 'sm:animate-pop-out' : 'sm:animate-pop'
+        }`}
       >
-        <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
-          <span className="h-1 w-10 rounded-full bg-slate-200" />
-        </div>
-        <div className="border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
-          <h3 id="create-booking-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
-            <CalendarPlus className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-            <span>Tambah Reservasi Manual</span>
-          </h3>
-          <p className="mt-1 text-sm leading-snug text-slate-500">
-            Daftarkan kunjungan atas permintaan pengunjung. Notifikasi mengikuti pengaturan sistem.
-          </p>
+        {/* Drag surface: grip and header only, so the scrollable form keeps native scrolling. */}
+        <div {...dragHandlers} className="touch-none select-none" data-sheet-drag>
+          <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+            <span
+              className={`h-1 w-10 rounded-full transition-colors ${dragging ? 'bg-slate-400' : 'bg-slate-200'}`}
+            />
+          </div>
+          <div className="border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
+            <h3 id="create-booking-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <CalendarPlus className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+              <span>Tambah Reservasi Manual</span>
+            </h3>
+            <p className="mt-1 text-sm leading-snug text-slate-500">
+              Daftarkan kunjungan atas permintaan pengunjung. Notifikasi mengikuti pengaturan sistem.
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
@@ -238,7 +255,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
           >
             <button
               type="button"
-              onClick={requestClose}
+              onClick={dismiss}
               disabled={isSubmitting}
               className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
             >

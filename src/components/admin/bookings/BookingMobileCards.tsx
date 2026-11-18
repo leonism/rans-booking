@@ -32,7 +32,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onDetail
 }) => {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:hidden">
+    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:hidden">
       {bookings.length === 0 ? (
         <div className="rounded-card border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center sm:col-span-2">
           <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />

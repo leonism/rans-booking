@@ -56,7 +56,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           target="_blank"
           rel="noreferrer"
           aria-label={`Hubungi ${booking.visitorName || 'tamu'} via WhatsApp`}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 text-[13px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15 transition-[background-color,transform] duration-150 hover:bg-emerald-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-2.5 text-[12px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15 transition-[background-color,transform] duration-150 hover:bg-emerald-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-[44px] sm:gap-2 sm:px-3 sm:text-[13px]"
         >
           <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">WhatsApp</span>
@@ -66,7 +66,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <a
           href={`mailto:${booking.email}`}
           aria-label={`Kirim email ke ${booking.visitorName || 'tamu'}`}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-[13px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/70 transition-[background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-2.5 text-[12px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/70 transition-[background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-[44px] sm:gap-2 sm:px-3 sm:text-[13px]"
         >
           <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">Email</span>
@@ -76,13 +76,13 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   ) : null;
 
   return (
-    <Card className="@container font-jakarta p-[1.125rem]">
+    <Card className="@container font-jakarta p-3 sm:p-3.5">
       <span
-        className={`absolute bottom-5 left-0 top-5 w-[3px] rounded-r-full ${ACCENTS[booking.status]}`}
+        className={`absolute bottom-4 left-0 top-4 w-[3px] rounded-r-full sm:bottom-5 sm:top-5 ${ACCENTS[booking.status]}`}
         aria-hidden="true"
       />
 
-      <div className="space-y-3.5">
+      <div className="space-y-2.5 sm:space-y-3">
         <BookingCardHeader
           booking={booking}
           config={config}

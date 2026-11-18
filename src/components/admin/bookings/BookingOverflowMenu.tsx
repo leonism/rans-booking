@@ -134,7 +134,7 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
-        className="h-10 w-10 rounded-full"
+        className="h-10 w-10 !rounded-full bg-transparent hover:bg-slate-100"
       >
         <MoreVertical className="h-[18px] w-[18px]" aria-hidden="true" />
       </IconButton>
