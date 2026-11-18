@@ -46,12 +46,12 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
   );
 
   return (
-    <div className="flex items-stretch gap-2">
+    <div className="flex items-stretch gap-1.5 sm:gap-2">
       {booking.status === 'pending' && (
         <Button
           variant="primary"
-          size="lg"
-          className="min-w-0 flex-1 px-3.5 text-[13px]"
+          size="md"
+          className="min-w-0 flex-1 px-3 text-[13px]"
           loading={approving}
           disabled={busy}
           onClick={() => onApprove(booking.id)}
@@ -65,8 +65,8 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
       {booking.status === 'approved' && (
         <Button
           variant="primary"
-          size="lg"
-          className="min-w-0 flex-1 px-3.5 text-[13px]"
+          size="md"
+          className="min-w-0 flex-1 px-3 text-[13px]"
           loading={completing}
           disabled={busy}
           onClick={() => onComplete(booking.id)}
@@ -80,8 +80,8 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
       {booking.status !== 'pending' && booking.status !== 'approved' && (
         <Button
           variant="outline"
-          size="lg"
-          className="min-w-0 flex-1 px-3.5 text-[13px]"
+          size="md"
+          className="min-w-0 flex-1 px-3 text-[13px]"
           disabled={busy}
           onClick={() => onDetail(booking)}
           aria-label={`Detail ${booking.visitorName}`}

@@ -35,7 +35,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
 }) => {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4" aria-busy="true" aria-label="Memuat filter reservasi">
+      <div
+        className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4"
+        aria-busy="true"
+        aria-label="Memuat filter reservasi"
+      >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-5 w-40" />
@@ -58,7 +62,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">

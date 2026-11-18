@@ -22,7 +22,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note }) => {
   const needsToggle = trimmed.length > 110 || trimmed.includes('\n');
 
   return (
-    <section className="rounded-panel bg-slate-50 px-3.5 py-2.5 ring-1 ring-inset ring-slate-200/70">
+    <section className="rounded-panel bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200/70">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">
           <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -48,7 +48,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note }) => {
       </div>
       <p
         id={contentId}
-        className={`mt-1.5 break-words text-[12.5px] leading-relaxed text-slate-600 ${
+        className={`mt-1 break-words text-[12px] leading-relaxed text-slate-600 sm:text-[12.5px] ${
           needsToggle && !expanded ? 'line-clamp-2' : ''
         }`}
       >

@@ -18,10 +18,10 @@ const TINTS: Record<BookingStatus, { panel: string; divider: string; date: strin
     pill: 'bg-amber-100 text-amber-800'
   },
   approved: {
-    panel: 'bg-brand-soft ring-brand-primary/10',
-    divider: 'bg-brand-primary/15',
-    date: 'text-brand-dark',
-    pill: 'bg-brand-light text-brand-dark'
+    panel: 'bg-emerald-50/80 ring-emerald-500/15',
+    divider: 'bg-emerald-500/20',
+    date: 'text-emerald-900',
+    pill: 'bg-emerald-100 text-emerald-800'
   },
   completed: {
     panel: 'bg-blue-50/80 ring-blue-500/15',
@@ -61,27 +61,27 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
   return (
     <section
       aria-label="Jadwal kunjungan"
-      className={`rounded-panel px-3.5 py-3 ring-1 ring-inset ${tint.panel}`}
+      className={`rounded-panel px-3 py-2.5 ring-1 ring-inset ${tint.panel}`}
     >
       {/* Section micro-label */}
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
         Jadwal Kunjungan
       </p>
 
-      <div className="grid grid-cols-[minmax(0,1.1fr)_1px_minmax(0,1fr)] gap-x-3">
+      <div className="grid grid-cols-[minmax(0,1.1fr)_1px_minmax(0,1fr)] gap-x-2.5">
         {/* Left: Date + Time */}
         <div className="min-w-0">
           <div className="flex items-start gap-1.5">
-            <CalendarIcon className="mt-[2px] h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-            <span className={`min-w-0 text-[14px] font-bold leading-snug tracking-tight ${tint.date}`}>
+            <CalendarIcon className="mt-[2px] h-3.5 w-3.5 shrink-0 text-slate-400 sm:h-4 sm:w-4" aria-hidden="true" />
+            <span className={`min-w-0 text-[13px] font-bold leading-snug tracking-tight sm:text-[14px] ${tint.date}`}>
               {formatDisplayDate(booking.visitDate, config.dateFormat)}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-snug text-slate-500">
+          <div className="mt-1 flex items-center gap-1.5 text-[11.5px] leading-snug text-slate-500 sm:mt-1.5 sm:text-[12px]">
             <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
             <span className="min-w-0 whitespace-nowrap font-medium">
               {timeRange}
-              <span className="ml-1 text-[11px] font-normal text-slate-400">WIB</span>
+              <span className="ml-1 text-[10.5px] font-normal text-slate-400 sm:text-[11px]">WIB</span>
             </span>
           </div>
         </div>
@@ -91,16 +91,16 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
 
         {/* Right: Visitor count + Purpose chip */}
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
-            <Users className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-[11.5px] leading-snug text-slate-600 sm:text-[12px]">
+            <Users className="h-3.5 w-3.5 shrink-0 text-slate-400 sm:h-4 sm:w-4" aria-hidden="true" />
             <span className="truncate tabular-nums">
-              <span className="text-[14px] font-bold text-slate-800">{booking.visitorCount}</span>
+              <span className="text-[13px] font-bold text-slate-800 sm:text-[14px]">{booking.visitorCount}</span>
               <span className="ml-1 text-slate-500">orang</span>
             </span>
           </div>
-          <div className="mt-1.5">
+          <div className="mt-1 sm:mt-1.5">
             <span
-              className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[3px] text-[11px] font-semibold leading-tight ${tint.pill}`}
+              className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[3px] text-[10.5px] font-semibold leading-tight sm:text-[11px] ${tint.pill}`}
             >
               <Star className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{purpose}</span>
