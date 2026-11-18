@@ -754,8 +754,8 @@
               </table>
               <p style="margin: 18px 0 0; font-size: 13px; line-height: 1.8; color: #94a3b8; word-break: break-word;">
                 {{orgName}}<br>
-                {{orgAddress}}<br>
-                WhatsApp: {{orgPhone}}
+                WhatsApp: {{orgPhone}}<br>
+                {{orgAddress}}                
               </p>
             </td>
           </tr>
