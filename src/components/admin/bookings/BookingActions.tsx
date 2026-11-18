@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, CheckCircle2, Eye } from 'lucide-react';
+import { Check, CheckCircle2, ChevronRight } from 'lucide-react';
 import type { Booking, BookingStatus } from '../../../types/booking';
 import { Button } from '../../ui/button';
 
@@ -79,14 +79,14 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
 
       {booking.status !== 'pending' && booking.status !== 'approved' && (
         <Button
-          variant="outline"
+          variant="primary"
           size="md"
           className="min-w-0 flex-1 px-3 text-[13px]"
           disabled={busy}
           onClick={() => onDetail(booking)}
           aria-label={`Detail ${booking.visitorName}`}
         >
-          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">Detail</span>
         </Button>
       )}
