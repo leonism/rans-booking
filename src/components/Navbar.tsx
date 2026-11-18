@@ -14,6 +14,7 @@ interface NavbarProps {
   onRefresh?: () => Promise<void> | void;
   /** Admin-only: end the session. */
   onLogout?: () => void;
+  isAuthenticated?: boolean;
   isLoading?: boolean;
 }
 
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenLocation,
   onRefresh,
   onLogout,
+  isAuthenticated = false,
   isLoading = false
 }) => {
   const { language, setLanguage, t } = useI18n();
@@ -43,8 +45,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   const adminActionClasses =
     'inline-flex h-10 w-10 shrink-0 items-center justify-center gap-0 rounded-xl bg-slate-100 text-slate-600 shadow-none transition-[color,background-color,transform] duration-150 hover:bg-slate-200 hover:text-slate-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs md:font-semibold';
 
+  const visibilityClass =
+    activeView === 'admin'
+      ? isAuthenticated
+        ? 'hidden md:block'
+        : 'hidden'
+      : '';
+
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-slate-200/70 bg-white/96 shadow-[0_1px_6px_-2px_rgba(15,23,42,0.08)] backdrop-blur-md md:block">
+    <header
+      className={`sticky top-0 z-40 border-b border-slate-200/70 bg-white/96 shadow-[0_1px_6px_-2px_rgba(15,23,42,0.08)] backdrop-blur-md ${visibilityClass}`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 sm:gap-4 h-14 sm:h-16">
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}
