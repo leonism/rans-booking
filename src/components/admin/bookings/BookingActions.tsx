@@ -55,10 +55,10 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           loading={approving}
           disabled={busy}
           onClick={() => onApprove(booking.id)}
-          aria-label={`Setujui kunjungan ${booking.visitorName}`}
+          aria-label={`Setujui${booking.visitorName}`}
         >
           {!approving && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          {approving ? <span className="truncate">Memproses…</span> : label('Setujui Kunjungan', 'Setujui')}
+          {approving ? <span className="truncate">Memproses…</span> : label('Setujui', 'Setujui')}
         </Button>
       )}
 
@@ -73,7 +73,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           aria-label={`Selesaikan kunjungan ${booking.visitorName}`}
         >
           {!completing && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          {completing ? <span className="truncate">Memproses…</span> : label('Selesaikan Kunjungan', 'Selesaikan')}
+          {completing ? <span className="truncate">Memproses…</span> : label('Selesaikan', 'Selesaikan')}
         </Button>
       )}
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ban, CalendarPlus, Check, Loader2, XCircle } from 'lucide-react';
+import { Ban, CalendarPlus, Check, Loader2, Mail, Phone, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
@@ -34,7 +34,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>
             <th className="px-3 py-3 font-semibold">Kode & Pengunjung</th>
-            <th className="px-3 py-3 font-semibold">Jadwal & Waktu</th>
+            <th className="px-3 py-3 font-semibold">Jadwal & Status</th>
             <th className="px-3 py-3 font-semibold">Jumlah & Tujuan</th>
             <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 text-center font-semibold">Aksi Tindakan</th>
           </tr>
@@ -49,18 +49,74 @@ export const BookingTable: React.FC<BookingTableProps> = ({
           ) : (
             bookings.map(b => {
               const isPending = pendingBookingId === b.id;
+              const whatsappDigits = String(b.whatsapp || '').replace(/\D/g, '');
+              const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
               return (
                 <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
-                  <td className="px-3 py-3.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold text-brand-dark">{b.id}</span>
+                  <td className="px-3 py-3.5 align-top">
+                    <span className="block font-mono text-xs font-bold leading-tight text-brand-dark">{b.id}</span>
+                    <span className="mt-px block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold leading-snug text-slate-900">
+                      {b.visitorName}
+                    </span>
+                    {b.organization && (
+                      <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-xs text-slate-500">
+                        Org: {b.organization}
+                      </span>
+                    )}
+                    <div className="mt-1 flex items-center gap-1">
+                      {whatsappLink ? (
+                        <Tooltip placement="top">
+                          <TooltipTrigger>
+                            <a
+                              href={whatsappLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Hubungi ${b.visitorName || 'pengunjung'} via WhatsApp`}
+                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600"
+                            >
+                              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </TooltipTrigger>
+                          <TooltipContent showArrow>{b.whatsapp}</TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <span
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-300"
+                          title="Nomor WhatsApp tidak tersedia"
+                          aria-label="Nomor WhatsApp tidak tersedia"
+                        >
+                          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      )}
+                      {b.email ? (
+                        <Tooltip placement="top">
+                          <TooltipTrigger>
+                            <a
+                              href={`mailto:${b.email}`}
+                              aria-label={`Kirim email ke ${b.visitorName || 'pengunjung'}`}
+                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                            >
+                              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </TooltipTrigger>
+                          <TooltipContent showArrow>{b.email}</TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <span
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-300"
+                          title="Email tidak tersedia"
+                          aria-label="Email tidak tersedia"
+                        >
+                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      )}
                       <Tooltip placement="top">
                         <TooltipTrigger>
                           <button
                             type="button"
                             onClick={() => openBookingGoogleCalendar(b, config)}
                             aria-label={`Buka di Google Calendar untuk ${b.id}`}
-                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                           >
                             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -68,21 +124,10 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                         <TooltipContent showArrow>Buka di Google Calendar</TooltipContent>
                       </Tooltip>
                     </div>
-                    <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold text-slate-900">
-                      {b.visitorName}
-                    </span>
-                    <span className="block max-w-[var(--size-booking-name-max)] truncate text-xs text-slate-500">
-                      {b.whatsapp} · {b.email}
-                    </span>
-                    {b.organization && (
-                      <span className="block max-w-[var(--size-booking-name-max)] truncate text-xs text-slate-500">
-                        Org: {b.organization}
-                      </span>
-                    )}
                   </td>
 
-                  <td className="px-3 py-3.5">
-                    <span className="block whitespace-nowrap font-mono font-semibold text-slate-900">
+                  <td className="px-3 py-3.5 align-top">
+                    <span className="block whitespace-nowrap font-mono text-xs font-semibold leading-tight text-slate-900">
                       {formatDisplayDate(b.visitDate, config.dateFormat)}
                     </span>
                     <span className="block whitespace-nowrap font-mono text-xs text-slate-500">
@@ -93,8 +138,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     </div>
                   </td>
 
-                  <td className="px-3 py-3.5">
-                    <span className="block font-mono font-bold text-slate-800">{b.visitorCount} Orang</span>
+                  <td className="px-3 py-3.5 align-top">
+                    <span className="block font-mono text-xs font-bold leading-tight text-slate-800">{b.visitorCount} Orang</span>
                     <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
                       {PURPOSE_LABELS[b.purpose] ?? 'Lainnya'}
                     </span>
@@ -108,7 +153,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     )}
                   </td>
 
-                  <td className="whitespace-nowrap px-3 py-3.5 text-right">
+                  <td className="whitespace-nowrap px-3 py-3.5 align-top text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       {b.status === 'pending' && (
                         <>
