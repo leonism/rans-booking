@@ -45,6 +45,8 @@
   --color-brand-darker: #A01349;
 
   /* Layout & interaction tokens */
+  --radius-card: 1.25rem;
+  --radius-panel: 0.875rem;
   --size-icon-whatsapp: 2.45rem;
   --size-stepper-track-offset: 18px;
   --size-stepper-track-span: 36px;

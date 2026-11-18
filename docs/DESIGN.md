@@ -117,13 +117,19 @@ lands at ≈3.1:1 and fails AA.
 
 | Meaning | Background / text / border |
 | --- | --- |
-| Pending / warning | `bg-amber-50 text-amber-700 border-amber-200` (badge) or `bg-amber-50 text-amber-800 border-amber-200` (banner) |
-| Approved / success | `bg-emerald-50 text-emerald-700 border-emerald-200` |
-| Completed / info | `bg-blue-50 text-blue-700 border-blue-200` |
-| Declined / destructive | `bg-slate-100 text-slate-600 border-slate-200` (badge); `bg-red-50 text-red-700 border-red-200` (buttons, errors) |
+| Pending / warning | `bg-amber-50 text-amber-800 ring-amber-200/80` (badge, amber dot) or `bg-amber-50 text-amber-800 border-amber-200` (banner) |
+| Approved / success | `bg-emerald-50 text-emerald-800 ring-emerald-200/80` (emerald dot) |
+| Completed / info | `bg-blue-50 text-blue-800 ring-blue-200/80` (blue dot) |
+| Declined / muted | `bg-slate-100 text-slate-600 ring-slate-200` (slate dot) |
+| Cancelled / destructive | `bg-red-50 text-red-700 ring-red-200/80` (red dot) |
 | Closed / blocked | `bg-slate-200 text-slate-500` |
 
-Status is never communicated by colour alone — every badge carries a text label.
+Status is never communicated by colour alone — every badge carries a text label **and** a
+leading dot.
+
+Booking cards add a 3 px left accent that repeats the status hue (pending amber, approved
+magenta, everything terminal neutral grey). The accent is decorative: the badge still carries
+the meaning.
 
 ### 4.4 Rules
 
@@ -247,10 +253,16 @@ docs, notification bodies) uses the vendored shadcn/typeset rules inside `src/in
 | Token | Size | Use |
 | --- | --- | --- |
 | `rounded-lg` | 8 px | small buttons, chips, inline controls |
-| `rounded-xl` | 12 px | inputs, buttons, inner panels, admin cards |
+| `rounded-xl` | 12 px | inputs, buttons, admin cards |
+| `rounded-panel` | 14 px (`--radius-panel`) | inner panels inside a booking card (schedule, notes) |
 | `rounded-2xl` | 16 px | public cards, modals, tab content |
+| `rounded-card` | 20 px (`--radius-card`) | booking cards, mobile card shells |
 | `rounded-3xl` | 24 px | success card only |
-| `rounded-full` | — | badges, pills, stepper dots |
+| `rounded-full` | — | badges, pills, stepper dots, create action |
+
+`--radius-card` and `--radius-panel` live in `src/index.css` §2 and are exposed as the
+`rounded-card` / `rounded-panel` utilities. Use them instead of arbitrary `rounded-[1.25rem]`
+values so the card silhouette changes in one place.
 
 **Elevation**
 
@@ -280,14 +292,23 @@ Breakpoints follow Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
 Key responsive patterns:
 
-- **Bookings**: table at `md` and above (`hidden md:block`), stacked cards below
-  (`block md:hidden`). Both must stay in sync when fields change. On phones the cards own the
-  framing: the list wrapper drops its border, rounding and padding below `md`
-  (`border-0 md:border md:rounded-xl`) so you never see a card inside a card.
+- **Bookings**: table at `lg` and above (`hidden lg:block`), cards below (`grid gap-4 sm:grid-cols-2
+  md:gap-5 lg:hidden`). Both must stay in sync when fields change. Below `lg` the cards own the
+  framing: the list wrapper drops its border, rounding and padding (`border-0 lg:rounded-2xl
+  lg:bg-slate-50/30 lg:ring-1`) so you never see a card inside a card. Phones get one column;
+  tablets (640–1023 px) get two.
+- **Booking card internals** use container queries, not viewport breakpoints, so the schedule
+  panel stacks whenever the card itself is narrow (`@container` on the card, `@min-[340px]` for
+  the two-column schedule). Two-column card grids therefore never inherit a phone layout that
+  assumes the full viewport width.
+- **Dashboard content split**: bookings + upcoming visits sit in one column until `xl`, where the
+  list spans two of three (`xl:grid-cols-3`). Below `xl` the sidebar flows underneath so the
+  table keeps full width at `lg`.
 - **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
   rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
   / Ubah" hint labels there; the whole card is the tap target.
-- **Dashboard content split**: `lg:grid-cols-2 xl:grid-cols-3` for bookings + upcoming visits.
+- **Dashboard content split**: `xl:grid-cols-3` for bookings + upcoming visits (the bookings list
+  spans two columns).
 - **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2). Phones get a compact calendar:
   `h-12` cells with a tinted background, the day number and the visitor count; the full
   "tamu / kuota" badge starts at `sm` (`hidden sm:block`). Month totals and the legend wrap, and
@@ -303,8 +324,9 @@ Key responsive patterns:
 Static utilities `scrollbar-none` (hide) and `scrollbar-thin` (thin) live in `src/index.css` §2;
 Tailwind ships neither without a plugin.
 
-Touch targets should be at least 36 px; primary mobile actions use `py-2` on a full-width
-button.
+Touch targets are at least 44 px on touch surfaces: `min-h-11` for buttons and 44 px rows in
+menus. Compact desktop-only icon buttons (the table's 28 px row actions) are the documented
+exception and always carry a tooltip + `aria-label`.
 
 ---
 
@@ -334,19 +356,26 @@ button.
 - Destructive actions never sit flush against the primary action without `gap-2` and a
   secondary style.
 
-**Floating action buttons.** One persistent primary action per screen may float instead of
-living in a toolbar. The rule set:
+**Create-booking action.** "Tambah reservasi" is a single action rendered in two places:
 
-- Position: `fixed`, bottom-right, `right-4` on phones / `right-6` from `sm`, and always offset by
-  `env(safe-area-inset-bottom)` so it clears the iOS home indicator.
-- Layer: `z-40`; modals stay at `z-50` and cover it. Never raise the FAB above a modal.
-- Shape: circle (`rounded-full h-14 w-14`) with a single icon — no label. The icon plus an
-  `aria-label` / `title` must make the action unmistakable ("Tambah reservasi manual").
-- One FAB serves the whole admin shell: it lives in `AdminDashboard`, not in a tab, so "add a
+- **Phones (< `md`)**: a 56 px rose circle docked at the right edge of the bottom navigation
+  (`AdminTabs`), 48 px below 360 px. It is part of the nav bar, not an overlay, so it can never
+  cover card actions or pagination. Tap target stays ≥ 48 px.
+- **Tablets and desktop (≥ `md`)**: the classic floating action button in `AdminDashboard`
+  (`fixed right-4 sm:right-6 bottom-safe-fab z-30 h-14 w-14 rounded-full`), hidden below `md`.
+
+Rules shared by both:
+
+- One action serves the whole admin shell: it lives in the shell, not in a tab, so "add a
   booking" is reachable from bookings, calendar, emails, config and sheets. It opens
   `CreateBookingModal` and, on success, switches to the bookings tab and shows the inline toast.
-- The dashboard container keeps `pb-24` so the FAB never covers the last row.
-- The public WhatsApp button (`src/App.tsx`) is the same shape at `w-14 h-14`.
+- Shape: circle with a single `Plus` icon — no label. `aria-label` / `title` must make the
+  action unmistakable ("Tambah reservasi manual").
+- Layer: `z-30` (desktop FAB) or the nav bar's own layer (`z-40`); modals stay at `z-50` and
+  cover both. Never raise the create action above a modal.
+- The dashboard container keeps `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md` and
+  `md:pb-24` above, so neither variant covers the last row.
+- The public WhatsApp button (`src/App.tsx`) uses the same circle shape at `w-14 h-14`.
 
 **Navbar session actions.** In the admin view, the sticky navbar's top-right carries `Segarkan`
 (reload server data) and `Keluar` (end session) as rose chips that reuse the FAB colour, so the
@@ -380,13 +409,14 @@ focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-p
 ### 8.3 Cards
 
 ```
-bg-white rounded-2xl border border-slate-200 shadow-2xs
+bg-white rounded-card border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)]
 ```
 
-Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
-`p-5 border-b border-slate-100` and pair a `text-sm font-bold text-slate-900` title with
-`text-2xs text-slate-500` support text. Avoid nested cards more than one level deep; use
-`bg-slate-50 rounded-xl border border-slate-200` for inner blocks.
+`Card` from `src/components/ui/card.tsx` is the shell for booking cards. Inner blocks use
+`rounded-panel` with `bg-slate-50/70` + `ring-1 ring-inset ring-slate-200/60`. Avoid nesting
+cards more than one level deep. Section headers inside a card pair a `text-sm font-semibold
+text-slate-900` title with `text-[11px] uppercase tracking-[0.05em] text-slate-500` support
+text.
 
 ### 8.4 Status badges
 
@@ -394,14 +424,16 @@ Admin panels that repeat use `rounded-xl`. Section headers inside a card sit in
 
 | Status | Label | Classes |
 | --- | --- | --- |
-| `pending` | Pratinjau | `bg-amber-50 text-amber-700 border border-amber-200` |
-| `approved` | Disetujui | `bg-emerald-50 text-emerald-700 border border-emerald-200` |
-| `completed` | Selesai | `bg-blue-50 text-blue-700 border border-blue-200` |
-| `declined` | Ditolak | `bg-slate-100 text-slate-600 border border-slate-200` |
-| `cancelled` | Dibatalkan | `bg-slate-200 text-slate-700 border border-slate-300` |
+| `pending` | Menunggu | `bg-amber-50 text-amber-800 ring-amber-200/80` · amber dot |
+| `approved` | Disetujui | `bg-emerald-50 text-emerald-800 ring-emerald-200/80` · emerald dot |
+| `completed` | Selesai | `bg-blue-50 text-blue-800 ring-blue-200/80` · blue dot |
+| `declined` | Ditolak | `bg-slate-100 text-slate-600 ring-slate-200` · slate dot |
+| `cancelled` | Dibatalkan | `bg-red-50 text-red-700 ring-red-200/80` · red dot |
 
-Base: `rounded-full px-2 py-0.5 text-2xs font-semibold` (sm) or
-`px-2.5 py-0.5 text-2xs font-bold` (md). Add a new status here — never inline badge styles.
+Base: `inline-flex items-center gap-1.5 rounded-full font-semibold leading-none ring-1
+ring-inset`, `px-2 py-0.5 text-[11px]` (sm) or `px-2.5 py-1 text-[11px]` (md), plus a
+`h-1.5 w-1.5 rounded-full` dot in the status hue. Add a new status here — never inline badge
+styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 ### 8.5 Tabs and stepper
 
@@ -410,6 +442,19 @@ Base: `rounded-full px-2 py-0.5 text-2xs font-semibold` (sm) or
 - active: `text-brand-dark bg-brand-light`
 - inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
 - counts: rose pill for pending, `bg-slate-100 text-slate-600` for totals.
+
+**Admin bottom navigation (phones)** — `AdminTabs` renders a fixed bar below `md`:
+
+- Container: `fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95
+  backdrop-blur-md`, padding `env(safe-area-inset-bottom)`.
+- Five destinations only — Reservasi, Kalender, Email, Config, Sheets — each a `min-h-[54px]`
+  column with a 20 px icon and an 11 px label. Labels stay on one line at 320 px (10 px with
+  tightened tracking below 360 px).
+- Active state: rose label plus a 2 px indicator at the top edge of the cell; the icon sits in a
+  `bg-brand-light/80` pill. The pending count badge rides the Reservasi icon.
+- The create-booking circle is docked at the right of the same bar (see §8.1), so the bar's
+  height never changes between tabs.
+- Content containers reserve `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md`.
 
 **Public stepper** — 36 px circles on a 2 px track:
 
@@ -477,11 +522,24 @@ server, so a save confirmation is a statement about system state. It must be tru
 ### 8.9 Tables and mobile cards
 
 - Table: `w-full text-left text-xs`, head `bg-slate-50 border-b border-slate-200`, rows
-  `divide-y divide-slate-200`, hover `hover:bg-slate-50/80`.
+  `divide-y divide-slate-200`, hover `hover:bg-slate-50/80`. Shows at `lg` and above.
 - First column carries the code (mono, rose) and visitor name; the last column is right-aligned
-  actions.
-- Mobile card mirrors the same information groups: code + status, visitor, schedule/count grid,
-  notes, contact shortcuts, actions.
+  actions. Purpose is printed through `PURPOSE_LABELS` (`src/components/admin/constants.ts`),
+  never the raw enum.
+- Card list (`BookingMobileCards`) renders below `lg`. Each card is composed of single-purpose
+  pieces:
+  `BookingCardHeader` (ID chip + status badge + overflow menu) → `BookingCustomer` (name,
+  organisation) → `BookingSchedule` (date, time, count, purpose in one tinted panel) →
+  `BookingNotes` (two-line clamp, "Selengkapnya/Sembunyikan") → contact row (WhatsApp / email) →
+  `BookingActions`.
+- `BookingActions` is status-aware: pending → **Setujui Kunjungan** (primary) with Tolak /
+  Detail; approved → **Selesaikan Kunjungan** (primary) with Batalkan / Detail; terminal →
+  **Lihat Detail**. It never invents a new handler — every control calls the existing
+  approve/complete/cancel/decline/detail callback and shares the tab's `pendingBookingId`.
+- The overflow menu (`BookingOverflowMenu`) is portalled, fixed-positioned from the trigger
+  rect, flips up near the viewport bottom, and closes on outside pointer-down, scroll, resize,
+  Escape or selection. It holds secondary actions only ("Buka di Google Calendar", "Salin ID
+  reservasi").
 - Never hide a field on mobile that an admin needs to decide — reflow it instead.
 
 ### 8.10 Empty states
@@ -658,6 +716,8 @@ tables.
 | Login screen | `src/components/admin/auth/AdminLoginScreen.tsx` |
 | KPI cards | `src/components/admin/dashboard/KpiCards.tsx` |
 | Bookings UI | `src/components/admin/bookings/*` |
+| Booking card pieces (`BookingCard`, header, customer, schedule, notes, actions, overflow menu) | `src/components/admin/bookings/BookingCard*.tsx`, `BookingSchedule.tsx`, `BookingNotes.tsx`, `BookingActions.tsx`, `BookingOverflowMenu.tsx` |
+| Shared UI primitives (`Button`, `Badge`, `Card`, `IconButton`) | `src/components/ui/button.tsx`, `badge.tsx`, `card.tsx`, `icon-button.tsx` |
 | Calendar UI | `src/components/admin/calendar/*` |
 | Email editor | `src/components/admin/emails/*` |
 | Config forms | `src/components/admin/config/*` |
@@ -679,8 +739,7 @@ tables.
    have press feedback and focus-visible treatment; extend the same treatment to remaining form
    and utility controls for full consistency.
 3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/appsScriptTemplate.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
-4. **Table density at 1280px** — the desktop booking table is usable but can still require a
-   small horizontal scroll inside its container when content is long; consider a tighter column
-   strategy or responsive column hiding.
+4. **Table density** — the desktop booking table now gets full width until `xl` and fits at 1024 px;
+   long visitor notes still truncate by design (they open in the detail modal).
 5. **Motion polish** — modal exit and entrances are in place; consider subtle, purposeful
    micro-interactions only where they aid feedback (no decorative motion).

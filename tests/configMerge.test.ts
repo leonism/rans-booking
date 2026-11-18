@@ -25,6 +25,10 @@ CUSTOM_TEMPLATES.pendingRegistration = {
   ...CUSTOM_TEMPLATES.pendingRegistration,
   subject: 'Template tersimpan dari Google Sheets'
 };
+CUSTOM_TEMPLATES.visitReminder = {
+  ...CUSTOM_TEMPLATES.visitReminder,
+  subject: 'Pengingat tersimpan dari Google Sheets'
+};
 
 /** Shape returned by `doGet` (public config): no templates, no deployment keys. */
 function publicPayload(): Record<string, unknown> {
@@ -112,6 +116,37 @@ test('public refresh never wipes templates or the webhook URL it does not contai
   assert.equal(merged.googleSheetWebhookUrl, 'https://script.google.com/macros/s/demo/exec');
   // Values that ARE in the public payload still update.
   assert.equal(merged.contactEmail, 'sheet@example.com');
+});
+
+test('the reminder template survives every merge path', () => {
+  // Regression: hardcoded 4-key template merges dropped `visitReminder`, so the
+  // email editor silently reverted it to the default on the next refresh.
+  const afterPublicGet = normalizeConfig(publicPayload());
+  const afterLogin = mergeRemoteConfig(afterPublicGet, adminPayload(), { authoritative: true });
+
+  assert.equal(
+    afterLogin.emailTemplates!.visitReminder.subject,
+    'Pengingat tersimpan dari Google Sheets'
+  );
+
+  const afterRefresh = mergeRemoteConfig(afterLogin, adminPayload());
+  assert.equal(
+    afterRefresh.emailTemplates!.visitReminder.subject,
+    'Pengingat tersimpan dari Google Sheets'
+  );
+
+  // The public payload carries no templates, so the reminder must be preserved.
+  const afterPublicRefresh = mergeRemoteConfig(afterRefresh, publicPayload());
+  assert.equal(
+    afterPublicRefresh.emailTemplates!.visitReminder.subject,
+    'Pengingat tersimpan dari Google Sheets'
+  );
+
+  // Every other template key is still present after all of the above.
+  assert.deepEqual(
+    Object.keys(afterPublicRefresh.emailTemplates!).sort(),
+    ['approvalNotification', 'pendingRegistration', 'rejectionNotification', 'thankYouNote', 'visitReminder']
+  );
 });
 
 test('a genuinely newer server config replaces older local values', () => {

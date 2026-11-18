@@ -44,6 +44,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
   const [page, setPage] = useState(1);
   const listTopRef = useRef<HTMLDivElement | null>(null);
@@ -129,8 +130,14 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     if (pendingBookingId) return;
     setActionError('');
     setPendingBookingId(id);
-    const ok = await onUpdateBookingStatus(id, status, adminNotes);
-    setPendingBookingId(null);
+    setPendingAction(status);
+    let ok = false;
+    try {
+      ok = await onUpdateBookingStatus(id, status, adminNotes);
+    } finally {
+      setPendingBookingId(null);
+      setPendingAction(null);
+    }
     if (!ok) {
       setActionError('Status reservasi gagal diperbarui. Periksa koneksi atau pesan galat, lalu coba lagi.');
     }
@@ -187,7 +194,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
-        <div className="space-y-4 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-200/70 sm:space-y-5 sm:p-5 md:p-6">
+        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:ring-1 lg:ring-slate-200/70">
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
@@ -208,15 +215,15 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             </div>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+          <div className="grid gap-4 xl:grid-cols-3 xl:gap-5">
             <div
               ref={listTopRef}
-              className="flex scroll-mt-24 flex-col overflow-hidden border-0 md:scroll-mt-28 md:rounded-2xl md:bg-slate-50/30 md:ring-1 md:ring-slate-200/70 xl:col-span-2"
+              className="flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 lg:overflow-hidden lg:rounded-2xl lg:bg-slate-50/30 lg:ring-1 lg:ring-slate-200/70 xl:col-span-2"
             >
               {isLoading ? (
-                <div className="space-y-3 p-2 md:p-5" aria-busy="true" aria-label="Memuat data reservasi">
-                  <Skeleton className="h-4 w-36" />
-                  <div className="hidden space-y-2 md:block">
+                <div className="space-y-3 lg:p-5" aria-busy="true" aria-label="Memuat data reservasi">
+                  <Skeleton className="hidden h-4 w-36 lg:block" />
+                  <div className="hidden space-y-2 lg:block">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div key={i} className="flex items-center gap-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
                         <Skeleton className="h-10 w-10 rounded-lg" />
@@ -229,25 +236,39 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                       </div>
                     ))}
                   </div>
-                  <div className="space-y-3 md:hidden">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
                     {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="space-y-3 rounded-2xl bg-slate-50/60 p-4 ring-1 ring-slate-100">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1 space-y-2">
-                            <Skeleton className="h-4 w-32 max-w-full" />
-                            <Skeleton className="h-3 w-44 max-w-full" />
+                      <div
+                        key={i}
+                        className="space-y-4 rounded-card border border-slate-200/80 bg-white p-[1.125rem]"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <Skeleton className="h-6 w-28 max-w-[45%] rounded-md" />
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <Skeleton className="h-6 w-24 rounded-full" />
+                            <Skeleton className="h-10 w-10 rounded-full" />
                           </div>
-                          <Skeleton className="h-6 w-20 rounded-full" />
                         </div>
-                        <Skeleton className="h-3 w-2/3" />
-                        <div className="flex gap-2 pt-1">
-                          <Skeleton className="h-9 flex-1 rounded-lg" />
-                          <Skeleton className="h-9 w-20 rounded-lg" />
+                        <div className="space-y-2">
+                          <Skeleton className="h-5 w-44 max-w-full" />
+                          <Skeleton className="h-4 w-32 max-w-full" />
+                        </div>
+                        <Skeleton className="h-[4.75rem] w-full rounded-panel" />
+                        <div className="flex gap-2">
+                          <Skeleton className="h-11 flex-1 rounded-xl" />
+                          <Skeleton className="h-11 flex-1 rounded-xl" />
+                        </div>
+                        <div className="space-y-2">
+                          <Skeleton className="h-12 w-full rounded-xl" />
+                          <div className="flex gap-2">
+                            <Skeleton className="h-11 flex-1 rounded-xl" />
+                            <Skeleton className="h-11 flex-1 rounded-xl" />
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <p className="text-sm text-slate-500">Memuat data reservasi…</p>
+                  <p className="hidden text-sm text-slate-500 lg:block">Memuat data reservasi…</p>
                 </div>
               ) : (
                 <>
@@ -265,6 +286,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     bookings={pagedBookings}
                     config={config}
                     pendingBookingId={pendingBookingId}
+                    pendingAction={pendingAction}
                     onApprove={handleApprove}
                     onComplete={handleComplete}
                     onCancel={handleCancel}

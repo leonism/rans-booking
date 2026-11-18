@@ -16,6 +16,7 @@ import { EmailsTab } from './emails/EmailsTab';
 import { ConfigTab } from './config/ConfigTab';
 import { SheetsTab } from './sheets/SheetsTab';
 import { Skeleton } from '../ui/skeleton';
+import { PURPOSE_LABELS } from './constants';
 
 export type { AdminDashboardProps } from './types';
 
@@ -192,13 +193,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (day < start || day > todayStr) continue;
       if (booking.purpose in counts) counts[booking.purpose] += 1;
     }
-    const labels: Record<string, string> = {
-      silaturahmi: 'Silaturahmi',
-      donation: 'Donasi',
-      celebration: 'Perayaan',
-      volunteering: 'Relawan',
-      other: 'Lainnya'
-    };
+    const labels: Record<string, string> = PURPOSE_LABELS;
     return (Object.keys(counts) as Array<keyof typeof counts>).map(key => ({
       purpose: key,
       label: labels[key],
@@ -220,7 +215,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 md:pb-24 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8">
       <div className="space-y-4 sm:space-y-5">
         <AdminHeader
           contactEmail={config.contactEmail}
@@ -277,6 +272,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             bookingsCount={bookings.length}
             pendingCount={pendingCount}
             onSelect={setActiveTab}
+            onCreateBooking={() => setIsCreateOpen(true)}
             isLoading={!adminDataReady}
           />
         </div>
@@ -340,7 +336,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
       {!adminDataReady ? (
         <Skeleton
-          className="fixed right-4 z-30 h-14 w-14 rounded-full bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
+          className="fixed right-4 z-30 hidden h-14 w-14 rounded-full sm:right-6 md:bottom-safe-fab md:block"
           aria-label="Memuat aksi reservasi"
         />
       ) : (
@@ -349,7 +345,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setIsCreateOpen(true)}
           aria-label="Tambah reservasi manual"
           title="Tambah reservasi manual"
-          className="fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:right-6 md:bottom-safe-fab"
+          className="fixed right-4 z-30 hidden h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:right-6 md:bottom-safe-fab md:flex motion-reduce:transition-none"
         >
           <Plus className="h-6 w-6" aria-hidden="true" />
         </button>

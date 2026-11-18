@@ -3,6 +3,7 @@ import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
 import { getDailyCapacity } from '../../../data/mockDatabase';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { PURPOSE_LABELS } from '../constants';
 
 interface CalendarDayDetailProps {
   selectedDate: string | null;
@@ -124,7 +125,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
                 <span className="font-mono font-medium text-brand-dark">
                   {formatDisplayTime(b.timeSlotStart, config.timeFormat)}–{formatDisplayTime(b.timeSlotEnd, config.timeFormat)}
                 </span>
-                <span>{b.visitorCount} orang · {b.purpose}</span>
+                <span>{b.visitorCount} orang · {PURPOSE_LABELS[b.purpose] ?? 'Lainnya'}</span>
               </div>
               {b.organization && <div className="mt-0.5 truncate text-xs text-slate-400">{b.organization}</div>}
             </div>
