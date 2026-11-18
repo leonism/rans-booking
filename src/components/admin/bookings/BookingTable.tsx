@@ -35,14 +35,13 @@ export const BookingTable: React.FC<BookingTableProps> = ({
             <th className="px-3 py-3 font-semibold">Kode & Pengunjung</th>
             <th className="px-3 py-3 font-semibold">Jadwal & Waktu</th>
             <th className="px-3 py-3 font-semibold">Jumlah & Tujuan</th>
-            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 font-semibold">Status</th>
-            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 text-right font-semibold">Aksi Tindakan</th>
+            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 text-center font-semibold">Aksi Tindakan</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 text-slate-700">
           {bookings.length === 0 ? (
             <tr>
-              <td colSpan={5} className="py-12 text-center text-slate-500">
+              <td colSpan={4} className="py-12 text-center text-slate-500">
                 Tidak ada data reservasi kunjungan yang sesuai dengan filter.
               </td>
             </tr>
@@ -88,6 +87,9 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     <span className="block whitespace-nowrap font-mono text-xs text-slate-500">
                       {formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)} WIB
                     </span>
+                    <div className="mt-1.5">
+                      <BookingStatusBadge status={b.status} />
+                    </div>
                   </td>
 
                   <td className="px-3 py-3.5">
@@ -103,10 +105,6 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                         "{b.donationNotes}"
                       </span>
                     )}
-                  </td>
-
-                  <td className="whitespace-nowrap px-3 py-3.5">
-                    <BookingStatusBadge status={b.status} />
                   </td>
 
                   <td className="whitespace-nowrap px-3 py-3.5 text-right">

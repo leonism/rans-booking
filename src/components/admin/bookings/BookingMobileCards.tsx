@@ -58,7 +58,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
               {/* Card Header: ID & Status Badge */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1">
-                  <span className="truncate rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-slate-700">
+                  <span className="truncate rounded-md bg-brand-primary px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-white">
                     {b.id}
                   </span>
                   <Tooltip placement="top">
@@ -203,7 +203,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
                       ) : (
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                       )}
-                      <span>{isPending ? 'Memproses…' : 'Selesai Hadir'}</span>
+                      <span>{isPending ? 'Memproses…' : 'Selesai'}</span>
                     </button>
                     <button
                       type="button"
