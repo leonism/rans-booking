@@ -84,6 +84,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
           approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
           rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
+          visitReminder: { ...defTemplates.visitReminder, ...(prevTemplates.visitReminder || {}) },
           thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
           [selectedEmailTab]: {
             ...prevActive,
@@ -107,6 +108,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
           approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
           rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
+          visitReminder: { ...defTemplates.visitReminder, ...(prevTemplates.visitReminder || {}) },
           thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
           [selectedEmailTab]: {
             ...prevActive,
@@ -146,6 +148,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
         pendingRegistration: { ...defTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...defTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
         rejectionNotification: { ...defTemplates.rejectionNotification, ...(currentTemplates.rejectionNotification || {}) },
+        visitReminder: { ...defTemplates.visitReminder, ...(currentTemplates.visitReminder || {}) },
         thankYouNote: { ...defTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }
       }
     };

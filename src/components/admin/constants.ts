@@ -50,8 +50,13 @@ export const EMAIL_TEMPLATE_OPTIONS: Array<{ id: EmailTemplateKey; title: string
     desc: 'Pemberitahuan saat jadwal kunjungan belum dapat disetujui'
   },
   {
+    id: 'visitReminder',
+    title: '4. Pengingat (Reminder)',
+    desc: 'Pengingat otomatis sebelum jadwal kunjungan yang telah disetujui'
+  },
+  {
     id: 'thankYouNote',
-    title: '4. Terima Kasih (Post-Visit)',
+    title: '5. Terima Kasih (Post-Visit)',
     desc: 'Apresiasi & doa setelah kunjungan selesai'
   }
 ];

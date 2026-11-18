@@ -38,6 +38,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
       rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl.rejectionNotification || {}) },
+      visitReminder: { ...defTpl.visitReminder, ...(rawTpl.visitReminder || {}) },
       thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }
     }
   };
@@ -91,8 +92,33 @@ function configVersion(value: unknown): number | null {
   return Number.isFinite(time) ? time : null;
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
 function hasTemplates(value: unknown): boolean {
-  return !!value && typeof value === 'object' && Object.keys(value as Record<string, unknown>).length > 0;
+  return isObject(value) && Object.keys(value).length > 0;
+}
+
+function mergeEmailTemplates(
+  previous: SystemConfig['emailTemplates'],
+  remote: unknown
+): SystemConfig['emailTemplates'] {
+  const defTpl = DEFAULT_CONFIG.emailTemplates!;
+  const prevTpl = (previous || {}) as Record<string, any>;
+  const remoteTpl = isObject(remote) ? (remote as Record<string, any>) : {};
+  const keys = Object.keys(defTpl) as Array<keyof NonNullable<SystemConfig['emailTemplates']>>;
+  const merged: any = {};
+
+  for (const key of keys) {
+    const base = (defTpl as any)[key] || {};
+    const prev = isObject(prevTpl[key]) ? prevTpl[key] : base;
+    const rem = isObject(remoteTpl[key]) ? remoteTpl[key] : null;
+    // Prefer remote per-key when provided; otherwise preserve previous, not defaults.
+    merged[key] = { ...base, ...(prev || {}), ...(rem || {}) };
+  }
+
+  return merged;
 }
 
 /**
@@ -125,15 +151,19 @@ export function mergeRemoteConfig(
 
   const merged = normalizeConfig({ ...previous, ...remote });
 
+  // Deep-merge templates per key so a server payload that omits a specific
+  // template key (e.g. older deployment/schema) cannot wipe or reset it.
+  // Public payloads omit emailTemplates entirely; in that case keep previous.
+  merged.emailTemplates = !hasTemplates(remote.emailTemplates)
+    ? mergeEmailTemplates(previous.emailTemplates, previous.emailTemplates)
+    : mergeEmailTemplates(previous.emailTemplates, remote.emailTemplates);
+
   // The public payload strips these, so never let a public refresh wipe them.
   if (!merged.googleSheetWebhookUrl) {
     merged.googleSheetWebhookUrl = previous.googleSheetWebhookUrl;
   }
   if (!merged.googleSheetId) {
     merged.googleSheetId = previous.googleSheetId;
-  }
-  if (!hasTemplates(remote.emailTemplates) && previous.emailTemplates) {
-    merged.emailTemplates = normalizeConfig({ emailTemplates: previous.emailTemplates }).emailTemplates;
   }
   return merged;
 }
