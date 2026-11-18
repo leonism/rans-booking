@@ -125,11 +125,12 @@ lands at ≈3.1:1 and fails AA.
 | Closed / blocked | `bg-slate-200 text-slate-500` |
 
 Status is never communicated by colour alone — every badge carries a text label **and** a
-leading dot.
+solid icon circle (clock / check / x / ban) that repeats the status hue.
 
-Booking cards add a 3 px left accent that repeats the status hue (pending amber, approved
-magenta, everything terminal neutral grey). The accent is decorative: the badge still carries
-the meaning.
+Booking cards add a 3 px left accent rail that echoes the status (pending amber,
+approved `brand-primary`, completed violet, declined/cancelled neutral slate). The accent
+is decorative; the badge carries the meaning. The schedule panel tint follows the same
+state (pending amber, approved `brand-soft`, completed blue, terminal neutral).
 
 ### 4.4 Rules
 
@@ -297,10 +298,11 @@ Key responsive patterns:
   framing: the list wrapper drops its border, rounding and padding (`border-0 lg:rounded-2xl
   lg:bg-slate-50/30 lg:ring-1`) so you never see a card inside a card. Phones get one column;
   tablets (640–1023 px) get two.
-- **Booking card internals** use container queries, not viewport breakpoints, so the schedule
-  panel stacks whenever the card itself is narrow (`@container` on the card, `@min-[340px]` for
-  the two-column schedule). Two-column card grids therefore never inherit a phone layout that
-  assumes the full viewport width.
+- **Booking card internals** use container queries, not viewport breakpoints (`@container` on the
+  card). The schedule is a two-column tinted "boarding pass" panel split by a hairline divider
+  (date/time left, purpose pill + visitor count right); secondary copy (e.g. the "WIB" suffix and
+  ID pill padding) tightens below `@min-[300px]` so a 320 px card never overflows. Two-column
+  card grids therefore never inherit a phone layout that assumes the full viewport width.
 - **Dashboard content split**: bookings + upcoming visits sit in one column until `xl`, where the
   list spans two of three (`xl:grid-cols-3`). Below `xl` the sidebar flows underneath so the
   table keeps full width at `lg`.
@@ -527,19 +529,22 @@ server, so a save confirmation is a statement about system state. It must be tru
   actions. Purpose is printed through `PURPOSE_LABELS` (`src/components/admin/constants.ts`),
   never the raw enum.
 - Card list (`BookingMobileCards`) renders below `lg`. Each card is composed of single-purpose
-  pieces:
-  `BookingCardHeader` (ID chip + status badge + overflow menu) → `BookingCustomer` (name,
-  organisation) → `BookingSchedule` (date, time, count, purpose in one tinted panel) →
-  `BookingNotes` (two-line clamp, "Selengkapnya/Sembunyikan") → contact row (WhatsApp / email) →
-  `BookingActions`.
-- `BookingActions` is status-aware: pending → **Setujui Kunjungan** (primary) with Tolak /
-  Detail; approved → **Selesaikan Kunjungan** (primary) with Batalkan / Detail; terminal →
-  **Lihat Detail**. It never invents a new handler — every control calls the existing
+  pieces inside `Card` (`@container font-jakarta`, with a 3 px left status accent):
+  `BookingCardHeader` (ID pill + icon-circle status badge + overflow/kebab) →
+  `BookingCustomer` (bold name, organisation) → `BookingSchedule` (tinted, state-coloured
+  two-column panel with a hairline divider: date/time left, purpose pill with star + visitor
+  count right) → `BookingNotes` (magenta "Catatan" label with a chevron toggle, two-line clamp)
+  → `BookingActions`.
+- `BookingActions` is a single row: one status-aware primary button followed by icon-only
+  contact shortcuts (WhatsApp, Email) when available. Pending → **Setujui Kunjungan**
+  (primary); approved → **Selesaikan Kunjungan** (primary); terminal → **Lihat Detail**. It
+  never invents a new handler — every control calls the existing
   approve/complete/cancel/decline/detail callback and shares the tab's `pendingBookingId`.
 - The overflow menu (`BookingOverflowMenu`) is portalled, fixed-positioned from the trigger
   rect, flips up near the viewport bottom, and closes on outside pointer-down, scroll, resize,
-  Escape or selection. It holds secondary actions only ("Buka di Google Calendar", "Salin ID
-  reservasi").
+  Escape or selection. It holds the secondary/state actions moved off the card (Lihat detail
+  for pending/approved, Tolak kunjungan, Batalkan kunjungan) plus contextual actions ("Buka di
+  Google Calendar", "Salin ID reservasi").
 - Never hide a field on mobile that an admin needs to decide — reflow it instead.
 
 ### 8.10 Empty states

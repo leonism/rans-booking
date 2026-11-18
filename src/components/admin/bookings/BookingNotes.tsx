@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { MessageSquareText } from 'lucide-react';
+import { ChevronDown, MessageSquareText } from 'lucide-react';
 
 interface BookingNotesProps {
   note?: string;
@@ -19,30 +19,38 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note }) => {
   const needsToggle = trimmed.length > 110 || trimmed.includes('\n');
 
   return (
-    <section className="rounded-panel bg-slate-50/70 px-3.5 py-3 ring-1 ring-inset ring-slate-200/60">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500">
-        <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-        <span>Catatan / Donasi</span>
+    <section className="rounded-panel bg-brand-soft/70 px-3.5 py-2.5 ring-1 ring-inset ring-brand-primary/10">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.09em] text-brand-primary">
+          <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">Catatan</span>
+        </span>
+        {needsToggle && (
+          <button
+            type="button"
+            onClick={() => setExpanded(value => !value)}
+            aria-expanded={expanded}
+            aria-controls={contentId}
+            aria-label={expanded ? 'Sembunyikan catatan' : 'Selengkapnya catatan'}
+            className="-my-1 -mr-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand-dark transition-[color,background-color,transform] duration-150 hover:bg-brand-light/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${
+                expanded ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+        )}
       </div>
       <p
         id={contentId}
-        className={`mt-1.5 break-words text-[13px] leading-relaxed text-slate-700 ${
+        className={`mt-0.5 break-words text-[12.5px] leading-relaxed text-slate-600 ${
           needsToggle && !expanded ? 'line-clamp-2' : ''
         }`}
       >
         {trimmed}
       </p>
-      {needsToggle && (
-        <button
-          type="button"
-          onClick={() => setExpanded(value => !value)}
-          aria-expanded={expanded}
-          aria-controls={contentId}
-          className="mt-0.5 inline-flex min-h-11 items-center rounded-lg pr-2 text-xs font-semibold text-brand-dark transition-colors duration-150 hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none"
-        >
-          {expanded ? 'Sembunyikan' : 'Selengkapnya'}
-        </button>
-      )}
     </section>
   );
 };

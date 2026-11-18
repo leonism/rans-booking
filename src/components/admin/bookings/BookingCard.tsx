@@ -20,16 +20,17 @@ interface BookingCardProps {
   onDetail: (booking: Booking) => void;
 }
 
+/** Left rail colour echoes the booking state. */
 const ACCENTS: Record<BookingStatus, string> = {
   pending: 'bg-amber-400',
   approved: 'bg-brand-primary',
-  completed: 'bg-slate-300',
+  completed: 'bg-violet-400',
   declined: 'bg-slate-300',
   cancelled: 'bg-slate-300'
 };
 
 const contactClasses =
-  'inline-flex min-h-11 min-w-0 flex-1 basis-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100';
+  'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-[color,background-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100';
 
 export const BookingCard: React.FC<BookingCardProps> = ({
   booking,
@@ -46,60 +47,59 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
   const hasContacts = Boolean(whatsappLink || booking.email);
 
+  const contacts = hasContacts ? (
+    <>
+      {whatsappLink && (
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Hubungi ${booking.visitorName || 'tamu'} via WhatsApp`}
+          title="Hubungi via WhatsApp"
+          className={`${contactClasses} bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`}
+        >
+          <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
+        </a>
+      )}
+      {booking.email && (
+        <a
+          href={`mailto:${booking.email}`}
+          aria-label={`Kirim email ke ${booking.visitorName || 'tamu'}`}
+          title="Kirim email"
+          className={`${contactClasses} bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-300/50 hover:bg-slate-200 focus-visible:outline-slate-500`}
+        >
+          <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
+        </a>
+      )}
+    </>
+  ) : null;
+
   return (
-    <Card className="@container p-[1.125rem]">
+    <Card className="@container font-jakarta p-[1.125rem]">
       <span
         className={`absolute bottom-5 left-0 top-5 w-[3px] rounded-r-full ${ACCENTS[booking.status]}`}
         aria-hidden="true"
       />
 
-      <div className="space-y-4">
-        <BookingCardHeader booking={booking} config={config} />
+      <div className="space-y-3.5">
+        <BookingCardHeader
+          booking={booking}
+          config={config}
+          onCancel={onCancel}
+          onDecline={onDecline}
+          onDetail={onDetail}
+        />
         <BookingCustomer booking={booking} />
         <BookingSchedule booking={booking} config={config} />
         <BookingNotes note={booking.donationNotes} />
-
-        {hasContacts && (
-          <div className="flex items-stretch gap-2">
-            {whatsappLink ? (
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noreferrer"
-                title="Hubungi via WhatsApp"
-                className={`${contactClasses} bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`}
-              >
-                <Phone className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                <span className="truncate">WhatsApp</span>
-              </a>
-            ) : (
-              <span className={`${contactClasses} cursor-default bg-slate-50 text-slate-400 ring-1 ring-inset ring-slate-200/70`}>
-                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">Tanpa WA</span>
-              </span>
-            )}
-            {booking.email && (
-              <a
-                href={`mailto:${booking.email}`}
-                title="Kirim email"
-                className={`${contactClasses} bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline-slate-500`}
-              >
-                <Mail className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-                <span className="truncate">Email</span>
-              </a>
-            )}
-          </div>
-        )}
-
         <BookingActions
           booking={booking}
           isBusy={isBusy}
           pendingAction={pendingAction}
           onApprove={onApprove}
           onComplete={onComplete}
-          onCancel={onCancel}
-          onDecline={onDecline}
           onDetail={onDetail}
+          contacts={contacts}
         />
       </div>
     </Card>

@@ -12,13 +12,13 @@ export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking }) => 
 
   return (
     <div className="min-w-0">
-      <h3 className="break-words text-[19px] font-semibold leading-tight tracking-tight text-slate-900">
+      <h3 className="break-words text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-slate-900">
         {booking.visitorName}
       </h3>
       {booking.organization && (
-        <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-slate-500">
-          <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span className="min-w-0 break-words">{booking.organization}</span>
+        <p className="mt-1.5 flex items-center gap-1.5 text-[13px] leading-snug text-slate-500">
+          <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+          <span className="min-w-0 truncate">{booking.organization}</span>
         </p>
       )}
     </div>
