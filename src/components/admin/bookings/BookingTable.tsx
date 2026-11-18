@@ -72,7 +72,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`Hubungi ${b.visitorName || 'pengunjung'} via WhatsApp`}
-                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600"
+                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                             >
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
@@ -81,7 +81,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                         </Tooltip>
                       ) : (
                         <span
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-300"
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200/70 bg-slate-50 text-slate-300"
                           title="Nomor WhatsApp tidak tersedia"
                           aria-label="Nomor WhatsApp tidak tersedia"
                         >
@@ -94,7 +94,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                             <a
                               href={`mailto:${b.email}`}
                               aria-label={`Kirim email ke ${b.visitorName || 'pengunjung'}`}
-                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                             >
                               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
@@ -103,7 +103,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                         </Tooltip>
                       ) : (
                         <span
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-300"
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200/70 bg-slate-50 text-slate-300"
                           title="Email tidak tersedia"
                           aria-label="Email tidak tersedia"
                         >
@@ -116,7 +116,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                             type="button"
                             onClick={() => openBookingGoogleCalendar(b, config)}
                             aria-label={`Buka di Google Calendar untuk ${b.id}`}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                           >
                             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

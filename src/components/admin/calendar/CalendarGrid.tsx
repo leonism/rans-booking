@@ -168,7 +168,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       {/* Calendar Month Header */}
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
             {MONTH_NAMES[calMonth]} {calYear}
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
