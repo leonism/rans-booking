@@ -95,6 +95,7 @@ export default function App() {
         pendingCount={app.pendingCount}
         onRefresh={app.isAuthenticated ? app.refreshAdmin : undefined}
         onLogout={app.isAuthenticated ? app.handleAdminLogout : undefined}
+        isAuthenticated={app.isAuthenticated}
         isLoading={
           (app.activeView === 'public' && !app.publicDataReady) ||
           (app.activeView === 'admin' && app.isAuthenticated && !app.adminDataReady)
@@ -167,6 +168,8 @@ export default function App() {
         location={app.config.location}
         contactPhone={app.config.contactPhone}
         contactEmail={app.config.contactEmail}
+        activeView={app.activeView}
+        isAuthenticated={app.isAuthenticated}
         isLoading={
           (app.activeView === 'public' && !app.publicDataReady) ||
           (app.activeView === 'admin' && app.isAuthenticated && !app.adminDataReady)

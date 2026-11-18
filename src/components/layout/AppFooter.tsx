@@ -10,6 +10,8 @@ interface AppFooterProps {
   contactPhone: string;
   contactEmail: string;
   isLoading?: boolean;
+  activeView?: 'public' | 'admin';
+  isAuthenticated?: boolean;
 }
 
 const SOCIAL_LINKS = [
@@ -56,7 +58,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   location,
   contactPhone,
   contactEmail,
-  isLoading = false
+  isLoading = false,
+  activeView = 'public',
+  isAuthenticated = false
 }) => {
   const { language, t } = useI18n();
   const orgName = organizationName || APP_FOOTER_ORG_FALLBACK;
@@ -64,8 +68,15 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     ? 'A caring home for abandoned babies and toddlers in Semarang City. Ensuring protection of the right to life, nutrition, regular medical check-ups, and a warm foster-family environment from day one.'
     : APP_FOOTER_ABOUT;
 
+  const visibilityClass =
+    activeView === 'admin'
+      ? isAuthenticated
+        ? 'hidden md:block'
+        : 'hidden'
+      : '';
+
   return (
-    <footer className="hidden bg-white border-t border-slate-200 md:block">
+    <footer className={`bg-white border-t border-slate-200 ${visibilityClass}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {isLoading ? (
           <div aria-busy="true" aria-label="Memuat footer">
