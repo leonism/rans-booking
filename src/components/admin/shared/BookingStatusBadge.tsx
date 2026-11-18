@@ -32,7 +32,7 @@ const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
   completed: {
     label: 'Selesai',
     classes: 'bg-blue-100 text-blue-900',
-    dot: 'bg-blue-600',
+    dot: 'bg-blue-500',
     icon: Check
   },
   declined: {
@@ -44,7 +44,7 @@ const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
   cancelled: {
     label: 'Dibatalkan',
     classes: 'bg-red-100 text-red-800',
-    dot: 'bg-red-600',
+    dot: 'bg-red-500',
     icon: Ban
   }
 };

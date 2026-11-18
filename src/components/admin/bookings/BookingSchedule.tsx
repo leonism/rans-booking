@@ -9,38 +9,46 @@ interface BookingScheduleProps {
   config: SystemConfig;
 }
 
-/** Panel tint and divider follow the booking state, like a boarding pass. */
-const TINTS: Record<BookingStatus, { panel: string; divider: string; pill: string }> = {
+/** Panel tint follows the booking state like a boarding-pass ticket. */
+const TINTS: Record<BookingStatus, { panel: string; divider: string; date: string; pill: string }> = {
   pending: {
     panel: 'bg-amber-50/80 ring-amber-500/15',
     divider: 'bg-amber-500/20',
-    pill: 'bg-white/80 text-amber-800'
+    date: 'text-amber-900',
+    pill: 'bg-amber-100 text-amber-800'
   },
   approved: {
     panel: 'bg-brand-soft ring-brand-primary/10',
     divider: 'bg-brand-primary/15',
-    pill: 'bg-white/80 text-brand-dark'
+    date: 'text-brand-dark',
+    pill: 'bg-brand-light text-brand-dark'
   },
   completed: {
     panel: 'bg-blue-50/80 ring-blue-500/15',
     divider: 'bg-blue-500/20',
-    pill: 'bg-white/80 text-blue-800'
+    date: 'text-blue-900',
+    pill: 'bg-blue-100 text-blue-800'
   },
   declined: {
     panel: 'bg-slate-50 ring-slate-300/40',
     divider: 'bg-slate-300/60',
-    pill: 'bg-white/80 text-slate-600'
+    date: 'text-slate-700',
+    pill: 'bg-slate-100 text-slate-600'
   },
   cancelled: {
     panel: 'bg-slate-50 ring-slate-300/40',
     divider: 'bg-slate-300/60',
-    pill: 'bg-white/80 text-slate-600'
+    date: 'text-slate-700',
+    pill: 'bg-slate-100 text-slate-600'
   }
 };
 
 /**
- * One tinted surface for the whole visit: date and time on the left, purpose
- * and group size on the right, split by a hairline divider.
+ * One tinted surface for the whole visit: date + time on the left,
+ * purpose chip + group size on the right, split by a hairline divider.
+ *
+ * Layout is a fixed two-column grid so both sides stay stable across
+ * viewport widths; individual items use flex for icon + text alignment.
  */
 export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, config }) => {
   const purpose = PURPOSE_LABELS[booking.purpose] ?? 'Lainnya';
@@ -55,35 +63,48 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
       aria-label="Jadwal kunjungan"
       className={`rounded-panel px-3.5 py-3 ring-1 ring-inset ${tint.panel}`}
     >
+      {/* Section micro-label */}
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        Jadwal Kunjungan
+      </p>
+
       <div className="grid grid-cols-[minmax(0,1.1fr)_1px_minmax(0,1fr)] gap-x-3">
+        {/* Left: Date + Time */}
         <div className="min-w-0">
           <div className="flex items-start gap-1.5">
-            <CalendarIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand-dark" aria-hidden="true" />
-            <span className="min-w-0 text-[13px] font-semibold leading-snug text-slate-900">
+            <CalendarIcon className="mt-[2px] h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span className={`min-w-0 text-[14px] font-bold leading-snug tracking-tight ${tint.date}`}>
               {formatDisplayDate(booking.visitDate, config.dateFormat)}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
+          <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-snug text-slate-500">
             <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <span className="min-w-0 whitespace-nowrap">
+            <span className="min-w-0 whitespace-nowrap font-medium">
               {timeRange}
-              <span className="ml-1 hidden text-[11px] text-slate-400 @min-[300px]:inline">WIB</span>
+              <span className="ml-1 text-[11px] font-normal text-slate-400">WIB</span>
             </span>
           </div>
         </div>
 
+        {/* Hairline divider */}
         <span className={`my-0.5 w-px rounded-full ${tint.divider}`} aria-hidden="true" />
 
+        {/* Right: Visitor count + Purpose chip */}
         <div className="min-w-0">
-          <span
-            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[3px] text-[11px] font-semibold leading-tight ${tint.pill}`}
-          >
-            <Star className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{purpose}</span>
-          </span>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
-            <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <span className="truncate tabular-nums">{booking.visitorCount} orang</span>
+          <div className="flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
+            <Users className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span className="truncate tabular-nums">
+              <span className="text-[14px] font-bold text-slate-800">{booking.visitorCount}</span>
+              <span className="ml-1 text-slate-500">orang</span>
+            </span>
+          </div>
+          <div className="mt-1.5">
+            <span
+              className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[3px] text-[11px] font-semibold leading-tight ${tint.pill}`}
+            >
+              <Star className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{purpose}</span>
+            </span>
           </div>
         </div>
       </div>

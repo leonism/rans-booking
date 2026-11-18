@@ -103,7 +103,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       {/* Mobile: bottom navigation bar */}
       <nav
         aria-label="Navigasi admin"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 shadow-[0_-4px_16px_-10px_rgba(15,23,42,0.18)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/96 shadow-[0_-2px_12px_-4px_rgba(15,23,42,0.10)] backdrop-blur-md md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {isLoading ? (

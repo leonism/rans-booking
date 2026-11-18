@@ -16,8 +16,14 @@ interface BookingActionsProps {
 }
 
 /**
- * One row of actions per state: a single primary action, then the contact
- * shortcuts. Secondary state changes live in the card's overflow menu.
+ * Context-aware action row.
+ *
+ * Layout:
+ *   - pending / approved  → [Primary Action (flex-1)] [Contact buttons (equal flex-1 each)]
+ *   - completed / others  → [Lihat Detail (flex-1)]   [Contact buttons (equal flex-1 each)]
+ *
+ * The primary action is always magenta. Contact buttons are labelled pill
+ * buttons (icon + text) so they read without relying on colour alone.
  */
 export const BookingActions: React.FC<BookingActionsProps> = ({
   booking,
@@ -73,7 +79,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
 
       {booking.status !== 'pending' && booking.status !== 'approved' && (
         <Button
-          variant="primary"
+          variant="outline"
           size="lg"
           className="min-w-0 flex-1 px-3.5 text-[13px]"
           disabled={busy}
