@@ -1,52 +1,90 @@
 import React from 'react';
-import { Calendar as CalendarIcon, Clock, Users } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
+import { Calendar as CalendarIcon, Clock, Star, Users } from 'lucide-react';
+import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { PURPOSE_LABELS } from '../constants';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
-import { Badge } from '../../ui/badge';
+import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
 
 interface BookingScheduleProps {
   booking: Booking;
   config: SystemConfig;
 }
 
+/** Panel tint and divider follow the booking state, like a boarding pass. */
+const TINTS: Record<BookingStatus, { panel: string; divider: string; pill: string }> = {
+  pending: {
+    panel: 'bg-amber-50/80 ring-amber-500/15',
+    divider: 'bg-amber-500/20',
+    pill: 'bg-white/80 text-amber-800'
+  },
+  approved: {
+    panel: 'bg-brand-soft ring-brand-primary/10',
+    divider: 'bg-brand-primary/15',
+    pill: 'bg-white/80 text-brand-dark'
+  },
+  completed: {
+    panel: 'bg-blue-50/80 ring-blue-500/15',
+    divider: 'bg-blue-500/20',
+    pill: 'bg-white/80 text-blue-800'
+  },
+  declined: {
+    panel: 'bg-slate-50 ring-slate-300/40',
+    divider: 'bg-slate-300/60',
+    pill: 'bg-white/80 text-slate-600'
+  },
+  cancelled: {
+    panel: 'bg-slate-50 ring-slate-300/40',
+    divider: 'bg-slate-300/60',
+    pill: 'bg-white/80 text-slate-600'
+  }
+};
+
 /**
- * One tinted surface for the whole visit: date and time on the left, group size
- * and purpose on the right. Stacks below 400px so 320px screens never clip.
+ * One tinted surface for the whole visit: date and time on the left, purpose
+ * and group size on the right, split by a hairline divider.
  */
 export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, config }) => {
   const purpose = PURPOSE_LABELS[booking.purpose] ?? 'Lainnya';
+  const tint = TINTS[booking.status];
+  const timeRange = `${formatDisplayTime(booking.timeSlotStart, config.timeFormat)}–${formatDisplayTime(
+    booking.timeSlotEnd,
+    config.timeFormat
+  )}`;
 
   return (
     <section
       aria-label="Jadwal kunjungan"
-      className="rounded-panel bg-slate-50/80 px-3.5 py-3 ring-1 ring-inset ring-slate-200/60"
+      className={`rounded-panel px-3.5 py-3 ring-1 ring-inset ${tint.panel}`}
     >
-      <div className="grid gap-3 @min-[340px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @min-[340px]:gap-4">
+      <div className="grid grid-cols-[minmax(0,1.1fr)_1px_minmax(0,1fr)] gap-x-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <CalendarIcon className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-            <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-slate-900">
+          <div className="flex items-start gap-1.5">
+            <CalendarIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span className="min-w-0 text-[13px] font-semibold leading-snug text-slate-900">
               {formatDisplayDate(booking.visitDate, config.dateFormat)}
             </span>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-xs text-slate-600">
+          <div className="mt-1 flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
             <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <span className="whitespace-nowrap">
-              {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)}
+            <span className="min-w-0 whitespace-nowrap">
+              {timeRange}
+              <span className="ml-1 hidden text-[11px] text-slate-400 @min-[300px]:inline">WIB</span>
             </span>
-            <span className="font-sans text-[11px] text-slate-400">WIB</span>
           </div>
         </div>
 
+        <span className={`my-0.5 w-px rounded-full ${tint.divider}`} aria-hidden="true" />
+
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800">
-            <Users className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-            <span className="tabular-nums">{booking.visitorCount} orang</span>
-          </div>
-          <Badge className="mt-1.5 max-w-full">
+          <span
+            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[3px] text-[11px] font-semibold leading-tight ${tint.pill}`}
+          >
+            <Star className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{purpose}</span>
-          </Badge>
+          </span>
+          <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-snug text-slate-600">
+            <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <span className="truncate tabular-nums">{booking.visitorCount} orang</span>
+          </div>
         </div>
       </div>
     </section>

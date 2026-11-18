@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Copy } from 'lucide-react';
+import { Ban, CalendarPlus, Copy, Eye, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -8,6 +8,9 @@ import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOver
 interface BookingCardHeaderProps {
   booking: Booking;
   config: SystemConfig;
+  onCancel: (id: string) => void;
+  onDecline: (booking: Booking) => void;
+  onDetail: (booking: Booking) => void;
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -33,7 +36,13 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({ booking, config }) => {
+export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
+  booking,
+  config,
+  onCancel,
+  onDecline,
+  onDetail
+}) => {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'error'>('idle');
   const timerRef = useRef<number | null>(null);
 
@@ -51,6 +60,38 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({ booking, c
   };
 
   const menuItems: BookingOverflowMenuItem[] = [
+    ...(booking.status === 'pending' || booking.status === 'approved'
+      ? [
+          {
+            id: 'detail',
+            label: 'Lihat detail',
+            icon: Eye,
+            onSelect: () => onDetail(booking)
+          }
+        ]
+      : []),
+    ...(booking.status === 'pending'
+      ? [
+          {
+            id: 'decline',
+            label: 'Tolak kunjungan',
+            icon: XCircle,
+            destructive: true,
+            onSelect: () => onDecline(booking)
+          }
+        ]
+      : []),
+    ...(booking.status === 'approved'
+      ? [
+          {
+            id: 'cancel',
+            label: 'Batalkan kunjungan',
+            icon: Ban,
+            destructive: true,
+            onSelect: () => onCancel(booking.id)
+          }
+        ]
+      : []),
     {
       id: 'calendar',
       label: 'Buka di Google Calendar',
@@ -68,9 +109,9 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({ booking, c
   ];
 
   return (
-    <header className="flex items-start justify-between gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-        <span className="max-w-[11rem] truncate rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] font-semibold tracking-tight text-slate-600 ring-1 ring-inset ring-slate-200/70">
+    <header className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span className="max-w-[11rem] truncate rounded-full bg-slate-100/90 px-2 py-1 text-[10px] font-semibold tracking-tight text-slate-500 @min-[300px]:px-2.5 @min-[300px]:text-[11px]">
           {booking.id}
         </span>
         <span
@@ -83,7 +124,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({ booking, c
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="-mr-1 flex shrink-0 items-center gap-1">
         <BookingStatusBadge status={booking.status} size="md" />
         <BookingOverflowMenu
           contextLabel={booking.visitorName || booking.id}
