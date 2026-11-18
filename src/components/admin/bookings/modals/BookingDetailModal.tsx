@@ -203,7 +203,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    Selesai Hadir
+                    Selesai
                   </button>
                 )}
                 {onCancel && (
