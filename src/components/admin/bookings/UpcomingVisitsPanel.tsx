@@ -43,7 +43,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             <button
               type="button"
               onClick={onOpenCalendar}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-dark transition-colors hover:bg-rose-50"
+              className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
             >
               <span>Kalender</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -57,7 +57,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
           <div className="space-y-2.5" aria-busy="true" aria-label="Memuat jadwal terdekat">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/50 p-3">
-                <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
+                <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Skeleton className="h-4 w-28 max-w-full" />
@@ -86,7 +86,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                 key={b.id}
                 className="group flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/50 p-3 transition-colors hover:border-slate-200 hover:bg-white"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-light text-xs font-semibold text-brand-dark">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-light text-xs font-semibold text-brand-dark">
                   {(b.visitorName || 'P').charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                   {b.organization && (
                     <p className="mt-0.5 truncate text-xs text-slate-500">{b.organization}</p>
                   )}
-                  <div className="mt-2 flex items-center gap-3 border-t border-slate-200/50 pt-2">
+                  <div className="mt-2 flex items-center gap-3 border-t border-dashed border-slate-200/50 pt-2 sm:border-solid">
                     {b.whatsapp ? (
                       <a
                         href={`https://wa.me/${String(b.whatsapp).replace(/\D/g, '')}`}
@@ -123,7 +123,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                     )}
                     <button
                       onClick={() => onDetail(b)}
-                      className="ml-auto text-xs font-semibold text-slate-600 hover:text-slate-900"
+                      className="ml-auto inline-flex items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200"
                     >
                       Detail
                     </button>
