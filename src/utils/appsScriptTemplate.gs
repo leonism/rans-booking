@@ -694,7 +694,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "visitReminder", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};
@@ -1321,7 +1321,7 @@ function runDailyAutomations() {
       var untilStart = start.getTime() - now.getTime();
       if (untilStart > 0 && untilStart <= reminderHours * 60 * 60 * 1000) {
         try {
-          sendReminderEmail_(booking, config);
+          sendTemplateEmail_("visitReminder", booking, config);
           sheet.getRange(i + 1, 16).setValue(true);
         } catch (reminderErr) {
           Logger.log("Reminder warning: " + reminderErr.toString());
@@ -1347,22 +1347,9 @@ function runDailyAutomations() {
   }
 }
 
+// Backward-compatible helper: reminder emails now use the visitReminder template.
 function sendReminderEmail_(booking, config) {
-  var subject = "[Pengingat] Kunjungan Besok ke " + (config.organizationName || ORG_NAME);
-  var body =
-    "Halo " + booking.visitorName + ",\n\n" +
-    "Ini adalah pengingat ramah untuk jadwal kunjungan Anda pada " +
-    formatDisplayDate_(booking.visitDate, config.dateFormat) + " pukul " +
-    formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " +
-    formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB.\n\n" +
-    "Lokasi: " + (config.location || ORG_ADDRESS) + "\n" +
-    "Kode Booking: " + booking.id + "\n\n" +
-    "Mohon hadir 10 menit lebih awal dan dalam kondisi sehat. Terima kasih.";
-
-  GmailApp.sendEmail(booking.email, subject, body, {
-    htmlBody: bodyToHtml_(body),
-    name: config.organizationName || ORG_NAME
-  });
+  sendTemplateEmail_("visitReminder", booking, config);
 }
 
 /* =============================== HELPERS =============================== */

@@ -344,7 +344,13 @@ app.get('/api/bookings', requireAuth, (req, res) => {
 });
 
 function mergeEmailTemplates(base: any, override: any) {
-  const keys = ['pendingRegistration', 'approvalNotification', 'rejectionNotification', 'thankYouNote'] as const;
+  const keys = [
+    'pendingRegistration',
+    'approvalNotification',
+    'rejectionNotification',
+    'visitReminder',
+    'thankYouNote'
+  ] as const;
   const result: any = {};
   const baseTpl = base && typeof base === 'object' ? base : {};
   const overrideTpl = override && typeof override === 'object' ? override : {};

@@ -1,5 +1,4 @@
-import React from 'react';
-import { AdminDashboard } from './components/admin/AdminDashboard';
+import React, { Suspense, lazy } from 'react';
 import { GuidelinesModal } from './components/GuidelinesModal';
 import { LocationModal } from './components/LocationModal';
 import { Navbar } from './components/Navbar';
@@ -9,6 +8,10 @@ import { BookingWizard } from './components/wizard/BookingWizard';
 import { Skeleton } from './components/ui/skeleton';
 import { useRansApp } from './hooks/useRansApp';
 import { useI18n } from './i18n/LanguageContext';
+
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
+);
 
 function PublicLoadingSkeleton() {
   return (
@@ -121,23 +124,40 @@ export default function App() {
             <PublicLoadingSkeleton />
           )
         ) : (
-          <AdminDashboard
-            config={app.config}
-            bookings={app.bookings}
-            dataMode={app.dataMode}
-            lastSyncedAt={app.lastSyncedAt}
-            adminDataReady={app.adminDataReady}
-            onUpdateConfig={app.handleUpdateConfig}
-            onUpdateBookingStatus={app.handleUpdateBookingStatus}
-            onCreateBooking={app.handleSubmitBooking}
-            onSendTestEmail={app.handleSendTestEmail}
-            isAuthenticated={app.isAuthenticated}
-            onLogin={app.handleAdminLogin}
-            onSetWebhookUrl={app.handleSetWebhookUrl}
-            onRefresh={app.refreshAdmin}
-            syncError={app.syncError}
-            onClearSyncError={() => app.setSyncError('')}
-          />
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Memuat dashboard admin">
+                <div className="space-y-4">
+                  <Skeleton className="h-8 w-52" />
+                  <Skeleton className="h-5 w-80 max-w-full" />
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <Skeleton key={i} className="h-36 rounded-2xl" />
+                    ))}
+                  </div>
+                  <Skeleton className="h-64 rounded-2xl" />
+                </div>
+              </div>
+            }
+          >
+            <AdminDashboard
+              config={app.config}
+              bookings={app.bookings}
+              dataMode={app.dataMode}
+              lastSyncedAt={app.lastSyncedAt}
+              adminDataReady={app.adminDataReady}
+              onUpdateConfig={app.handleUpdateConfig}
+              onUpdateBookingStatus={app.handleUpdateBookingStatus}
+              onCreateBooking={app.handleSubmitBooking}
+              onSendTestEmail={app.handleSendTestEmail}
+              isAuthenticated={app.isAuthenticated}
+              onLogin={app.handleAdminLogin}
+              onSetWebhookUrl={app.handleSetWebhookUrl}
+              onRefresh={app.refreshAdmin}
+              syncError={app.syncError}
+              onClearSyncError={() => app.setSyncError('')}
+            />
+          </Suspense>
         )}
       </main>
 

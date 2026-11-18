@@ -424,7 +424,9 @@ export function useRansApp() {
           );
           return null;
         }
-        const canonical = normalizeConfig({ ...stamped, ...data.config });
+        // Authoritative merge: prefer server read-back, but deep-merge templates
+        // per key so a partially-updated/older server cannot revert a template.
+        const canonical = mergeRemoteConfig(stamped, data.config, { authoritative: true });
         setConfig(canonical);
         persistConfig(canonical);
         setSyncError('');
@@ -440,7 +442,7 @@ export function useRansApp() {
         setSyncError('Konfigurasi terkirim, tetapi server lokal tidak mengonfirmasi isi yang tersimpan.');
         return null;
       }
-      const canonical = normalizeConfig(data.config);
+      const canonical = mergeRemoteConfig(stamped, data.config, { authoritative: true });
       setConfig(canonical);
       persistConfig(canonical);
       setSyncError('');

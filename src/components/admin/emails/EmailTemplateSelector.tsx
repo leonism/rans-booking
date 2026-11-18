@@ -14,10 +14,10 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
 }) => {
   return (
     <Tabs selectedKey={selectedTemplate} onSelectionChange={(key) => onSelect(key as EmailTemplateKey)}>
-      <Tabs.ListContainer className="overflow-x-auto scrollbar-none sm:overflow-visible">
+      <Tabs.ListContainer className="overflow-x-auto scrollbar-none">
         <Tabs.List
           aria-label="Template email notifikasi"
-          className="flex gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+          className="flex min-w-max flex-nowrap gap-2 sm:min-w-0 sm:w-full"
           indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-brand-primary/30"
         >
           {EMAIL_TEMPLATE_OPTIONS.map(tpl => {

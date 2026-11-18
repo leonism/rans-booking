@@ -68,6 +68,7 @@ export interface EmailTemplates {
   pendingRegistration: EmailTemplateItem;
   approvalNotification: EmailTemplateItem;
   rejectionNotification: EmailTemplateItem;
+  visitReminder: EmailTemplateItem;
   thankYouNote: EmailTemplateItem;
 }
 
