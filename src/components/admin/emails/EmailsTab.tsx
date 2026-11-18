@@ -197,7 +197,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
               <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Template Email Notifikasi</span>
             </h2>

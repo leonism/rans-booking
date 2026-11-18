@@ -20,7 +20,7 @@ interface BookingActionsProps {
  *
  * Layout:
  *   - pending / approved  → [Primary Action (flex-1)] [Contact buttons (equal flex-1 each)]
- *   - completed / others  → [Lihat Detail (flex-1)]   [Contact buttons (equal flex-1 each)]
+ *   - completed / others  → [Detail (flex-1)]   [Contact buttons (equal flex-1 each)]
  *
  * The primary action is always magenta. Contact buttons are labelled pill
  * buttons (icon + text) so they read without relying on colour alone.
@@ -84,10 +84,10 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           className="min-w-0 flex-1 px-3.5 text-[13px]"
           disabled={busy}
           onClick={() => onDetail(booking)}
-          aria-label={`Lihat detail ${booking.visitorName}`}
+          aria-label={`Detail ${booking.visitorName}`}
         >
           <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">Lihat Detail</span>
+          <span className="truncate">Detail</span>
         </Button>
       )}
 

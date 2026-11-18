@@ -325,7 +325,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                   </div>
                 ) : (
                   <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
-                    <div className="mb-1 flex items-center gap-1.5 font-semibold text-brand-dark">
+                    <div className="mb-1 flex items-center gap-1.5 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-brand-dark md:font-sans md:text-sm md:font-semibold md:leading-tight md:tracking-tight">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Kapasitas Hari Ini</span>
                     </div>

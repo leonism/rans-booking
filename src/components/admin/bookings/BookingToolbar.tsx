@@ -61,8 +61,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
     <div className="flex flex-col gap-3 pb-3 sm:gap-4 sm:pb-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-jakarta text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
-            <Search className="h-4 w-4 text-brand-dark md:h-4 md:w-4" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
+            <Search className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Daftar Reservasi</span>
           </h2>
           <p className="mt-0.5 max-w-prose text-xs leading-snug text-slate-500 sm:text-[13px]">
