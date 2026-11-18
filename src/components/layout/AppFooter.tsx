@@ -65,7 +65,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
     : APP_FOOTER_ABOUT;
 
   return (
-    <footer className="bg-white border-t border-slate-200">
+    <footer className="hidden bg-white border-t border-slate-200 md:block">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {isLoading ? (
           <div aria-busy="true" aria-label="Memuat footer">

@@ -78,7 +78,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   return (
     <Card className="@container font-jakarta p-3 sm:p-3.5">
       <span
-        className={`absolute bottom-4 left-0 top-4 w-[3px] rounded-r-full sm:bottom-5 sm:top-5 ${ACCENTS[booking.status]}`}
+        className={`absolute bottom-4 left-0 top-4 w-px rounded-r-full sm:bottom-5 sm:top-5 ${ACCENTS[booking.status]}`}
         aria-hidden="true"
       />
 

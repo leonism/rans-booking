@@ -48,6 +48,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onCreateBooking,
   onSendTestEmail,
   onRefresh,
+  onLogout,
   syncError,
   onClearSyncError
 }) => {
@@ -217,12 +218,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8">
       <div className="space-y-4 sm:space-y-5">
-        <AdminHeader
-          contactEmail={config.contactEmail}
-          dataMode={dataMode}
-          lastSyncedAt={lastSyncedAt}
-          isLoading={!adminDataReady}
-        />
+        {activeTab === 'bookings' ? (
+          <AdminHeader
+            contactEmail={config.contactEmail}
+            dataMode={dataMode}
+            lastSyncedAt={lastSyncedAt}
+            isLoading={!adminDataReady}
+          />
+        ) : (
+          <div className="hidden md:block">
+            <AdminHeader
+              contactEmail={config.contactEmail}
+              dataMode={dataMode}
+              lastSyncedAt={lastSyncedAt}
+              isLoading={!adminDataReady}
+            />
+          </div>
+        )}
 
         {syncError && (
           <SyncErrorBanner message={syncError} onClose={onClearSyncError} />
@@ -249,22 +261,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        <KpiCards
-          config={config}
-          pendingCount={pendingCount}
-          statusBreakdown={statusBreakdown}
-          purposeBreakdown={purposeBreakdown}
-          activeTab={activeTab}
-          statusFilter={statusFilter}
-          registrationTrend={registrationTrend}
-          upcomingLoad={upcomingLoad}
-          isLoading={isAuthenticated && !adminDataReady}
-          onShowPending={() => {
-            setActiveTab('bookings');
-            setStatusFilter('pending');
-            setSearchQuery('');
-          }}
-        />
+        {activeTab === 'bookings' && (
+          <KpiCards
+            config={config}
+            pendingCount={pendingCount}
+            statusBreakdown={statusBreakdown}
+            purposeBreakdown={purposeBreakdown}
+            activeTab={activeTab}
+            statusFilter={statusFilter}
+            registrationTrend={registrationTrend}
+            upcomingLoad={upcomingLoad}
+            isLoading={isAuthenticated && !adminDataReady}
+            onShowPending={() => {
+              setActiveTab('bookings');
+              setStatusFilter('pending');
+              setSearchQuery('');
+            }}
+          />
+        )}
 
         <div className="pt-1 sm:pt-0">
           <AdminTabs
@@ -273,6 +287,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             pendingCount={pendingCount}
             onSelect={setActiveTab}
             onCreateBooking={() => setIsCreateOpen(true)}
+            onRefresh={onRefresh}
+            onLogout={onLogout}
             isLoading={!adminDataReady}
           />
         </div>

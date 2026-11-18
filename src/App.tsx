@@ -154,6 +154,7 @@ export default function App() {
               onLogin={app.handleAdminLogin}
               onSetWebhookUrl={app.handleSetWebhookUrl}
               onRefresh={app.refreshAdmin}
+              onLogout={app.handleAdminLogout}
               syncError={app.syncError}
               onClearSyncError={() => app.setSyncError('')}
             />
