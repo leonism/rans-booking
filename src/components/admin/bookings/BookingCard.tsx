@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, MessageCircle } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { Card } from '../../ui/card';
 import { BookingActions } from './BookingActions';
@@ -24,13 +24,10 @@ interface BookingCardProps {
 const ACCENTS: Record<BookingStatus, string> = {
   pending: 'bg-amber-400',
   approved: 'bg-brand-primary',
-  completed: 'bg-violet-400',
+  completed: 'bg-blue-400',
   declined: 'bg-slate-300',
   cancelled: 'bg-slate-300'
 };
-
-const contactClasses =
-  'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-[color,background-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100';
 
 export const BookingCard: React.FC<BookingCardProps> = ({
   booking,
@@ -47,6 +44,10 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
   const hasContacts = Boolean(whatsappLink || booking.email);
 
+  /**
+   * Contact buttons: labelled pill-style buttons with icon + text.
+   * Touch targets are ≥44px tall; text is visible and identifiable.
+   */
   const contacts = hasContacts ? (
     <>
       {whatsappLink && (
@@ -55,20 +56,20 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           target="_blank"
           rel="noreferrer"
           aria-label={`Hubungi ${booking.visitorName || 'tamu'} via WhatsApp`}
-          title="Hubungi via WhatsApp"
-          className={`${contactClasses} bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`}
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 text-[13px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15 transition-[background-color,transform] duration-150 hover:bg-emerald-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
-          <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">WhatsApp</span>
         </a>
       )}
       {booking.email && (
         <a
           href={`mailto:${booking.email}`}
           aria-label={`Kirim email ke ${booking.visitorName || 'tamu'}`}
-          title="Kirim email"
-          className={`${contactClasses} bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-300/50 hover:bg-slate-200 focus-visible:outline-slate-500`}
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-[13px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/70 transition-[background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
-          <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
+          <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">Email</span>
         </a>
       )}
     </>

@@ -111,7 +111,8 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   return (
     <header className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="max-w-[11rem] truncate rounded-full bg-slate-100/90 px-2 py-1 text-[10px] font-semibold tracking-tight text-slate-500 @min-[300px]:px-2.5 @min-[300px]:text-[11px]">
+        {/* Booking ID — monospace, small, neutral chip */}
+        <span className="max-w-[12rem] truncate rounded-md bg-slate-100/90 px-2 py-1 font-mono text-[10.5px] font-medium tracking-tight text-slate-500 @min-[300px]:px-2.5 @min-[300px]:text-[11px]">
           {booking.id}
         </span>
         <span

@@ -215,7 +215,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8">
       <div className="space-y-4 sm:space-y-5">
         <AdminHeader
           contactEmail={config.contactEmail}

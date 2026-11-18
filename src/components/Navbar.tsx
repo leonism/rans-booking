@@ -39,12 +39,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  // Rose chip that matches the floating action button.
+  // Refined admin action buttons: icon-only on mobile, text+icon on desktop
   const adminActionClasses =
-    'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-0 rounded-lg bg-brand-primary px-2.5 text-2xs font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs';
+    'inline-flex h-10 w-10 shrink-0 items-center justify-center gap-0 rounded-xl bg-slate-100 text-slate-600 shadow-none transition-[color,background-color,transform] duration-150 hover:bg-slate-200 hover:text-slate-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs md:font-semibold';
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/96 shadow-[0_1px_6px_-2px_rgba(15,23,42,0.08)] backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 sm:gap-4 h-14 sm:h-16">
           {/* Zone 1: Official Rumah Anak Surga Logo & Identity */}

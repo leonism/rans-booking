@@ -8,7 +8,7 @@ export function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cx(
-        'relative rounded-card border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'relative rounded-card border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05),0_0_0_0.5px_rgba(15,23,42,0.03)]',
         className
       )}
       {...props}
