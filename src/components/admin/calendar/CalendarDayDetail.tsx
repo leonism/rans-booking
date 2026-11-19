@@ -1,8 +1,8 @@
 import React from 'react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { getDailyCapacity, resolvePurposeLabel } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
-import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { getDailyCapacity } from '../../../data/mockDatabase';
+import { formatDisplayDate } from '../../../utils/date';
+import { BookingCard } from '../bookings/BookingCard';
 
 interface CalendarDayDetailProps {
   selectedDate: string | null;
@@ -108,26 +108,23 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
         </div>
       )}
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 space-y-2.5">
         {dayBookings.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 p-4 text-center text-sm text-slate-500">
             Belum ada jadwal kunjungan pada tanggal ini.
           </p>
         ) : (
-          dayBookings.map(b => (
-            <div key={b.id} className="rounded-xl bg-white p-3 ring-1 ring-slate-100">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-sm font-semibold text-slate-900">{b.visitorName}</span>
-                <BookingStatusBadge status={b.status} size="sm" />
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                <span className="font-mono font-medium text-brand-dark">
-                  {formatDisplayTime(b.timeSlotStart, config.timeFormat)}–{formatDisplayTime(b.timeSlotEnd, config.timeFormat)}
-                </span>
-                <span>{b.visitorCount} orang · {resolvePurposeLabel(b.purpose, config.visitPurposes)}</span>
-              </div>
-              {b.organization && <div className="mt-0.5 truncate text-xs text-slate-400">{b.organization}</div>}
-            </div>
+          dayBookings.map((b) => (
+            <BookingCard
+              key={b.id}
+              booking={b}
+              config={config}
+              isBusy={false}
+              compact
+              showNotes={false}
+              showActions={false}
+              showAccent={false}
+            />
           ))
         )}
       </div>
