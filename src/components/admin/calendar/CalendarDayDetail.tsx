@@ -166,7 +166,14 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         <div className="mt-3 rounded-xl bg-white p-2.5 text-xs text-slate-700 ring-1 ring-slate-100">
           <span className="font-medium text-slate-900">Kunjungan disetujui berikutnya:</span>{' '}
           <span className="font-mono">{formatDisplayTimeRange(nextActiveBooking.timeSlotStart, nextActiveBooking.timeSlotEnd, config.timeFormat)}</span>
-          {nextActiveBooking.visitorName ? ` · ${nextActiveBooking.visitorName}` : ''}
+          {nextActiveBooking.visitorName ? (
+            <>
+              {' · '}
+              <span className="rounded-full bg-brand-primary px-1.5 py-0.5 font-medium text-white">
+                {nextActiveBooking.visitorName}
+              </span>
+            </>
+          ) : null}
         </div>
       )}
 
