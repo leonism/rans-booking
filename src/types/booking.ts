@@ -96,6 +96,8 @@ export interface SystemConfig {
   breakEndTime: string; // "13:00"
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
   approvalMode: 'manual' | 'auto_confirm';
+  /** Allow admins to edit date/time of bookings that are still pending. */
+  allowPendingScheduleEdit: boolean;
   maxVisitorsPerSlot: number;
   maxVisitorsPerDay: number;
   leadTimeHours: number;

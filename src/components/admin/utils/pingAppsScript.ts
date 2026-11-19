@@ -1,5 +1,14 @@
 import type { PingResult } from '../types';
 
+interface AppsScriptPingPayload {
+  success?: boolean;
+  error?: string;
+  message?: string;
+  version?: string;
+  buildId?: string;
+  capabilities?: Record<string, boolean>;
+}
+
 /** Pings a deployed Apps Script web app directly from the browser. */
 export async function pingAppsScript(url: string): Promise<PingResult> {
   if (!url) {
@@ -23,7 +32,7 @@ export async function pingAppsScript(url: string): Promise<PingResult> {
       return { success: false, message: `Webhook merespons HTTP ${res.status}.` };
     }
 
-    let data: { success?: boolean; error?: string; message?: string; version?: string } = {};
+    let data: AppsScriptPingPayload = {};
     try {
       data = JSON.parse(text);
     } catch {
@@ -45,10 +54,22 @@ export async function pingAppsScript(url: string): Promise<PingResult> {
             'Webhook aktif, tetapi versi deployment masih lama (tidak melaporkan versi). Buka Apps Script > Deploy > Kelola deployment > edit > Versi: Versi baru > Deploy, lalu uji lagi.'
         };
       }
+      // Saving the file in the editor does not change the live /exec URL. Only a
+      // new deployment version does. The capability flag proves which code runs.
+      if (!data.capabilities || !data.capabilities.splitConfigStorage) {
+        return {
+          success: false,
+          version: data.version,
+          buildId: data.buildId,
+          message:
+            'Webhook aktif, tetapi deployment masih menjalankan kode lama: penyimpanan konfigurasi terpisah (EMAIL_TEMPLATE_*) belum tersedia. Menyimpan di editor belum cukup — buka Deploy > Kelola deployment > ikon pensil > Versi: Versi baru > Deploy.'
+        };
+      }
       return {
         success: true,
         message: data.message || 'Webhook Apps Script aktif dan merespons normal.',
-        version: data.version
+        version: data.version,
+        buildId: data.buildId
       };
     }
     return { success: false, message: data.error || 'Webhook merespons, tetapi menolak ping test.' };

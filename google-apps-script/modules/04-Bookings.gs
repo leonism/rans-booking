@@ -1,0 +1,359 @@
+/* ============================== BOOKINGS =============================== */
+
+function getAllBookings_() {
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0]) list.push(rowToBooking_(data[i]));
+  }
+  return list;
+}
+
+function getPublicBookings_() {
+  return getAllBookings_().map(function (b) {
+    return {
+      id: b.id,
+      visitDate: b.visitDate,
+      timeSlotStart: b.timeSlotStart,
+      timeSlotEnd: b.timeSlotEnd,
+      visitorCount: b.visitorCount,
+      status: b.status
+    };
+  });
+}
+
+function findBookingById_(id) {
+  if (!id) return null;
+  var bookings = getAllBookings_();
+  for (var i = 0; i < bookings.length; i++) {
+    if (bookings[i].id === id) return bookings[i];
+  }
+  return null;
+}
+
+function mergeBookingState_(submitted, existing) {
+  var merged = {};
+  var key;
+  for (key in submitted) {
+    if (Object.prototype.hasOwnProperty.call(submitted, key)) merged[key] = submitted[key];
+  }
+  merged.status = existing.status;
+  merged.confirmationCode = existing.confirmationCode;
+  merged.createdAt = existing.createdAt;
+  merged.reminderSent = existing.reminderSent;
+  merged.thankYouSent = existing.thankYouSent;
+  return merged;
+}
+
+function buildValidatedBooking_(input) {
+  var b = input || {};
+  var name = String(b.visitorName || "").trim();
+  var email = String(b.email || "").trim().toLowerCase();
+  var whatsapp = String(b.whatsapp || "").trim();
+  var phoneDigits = whatsapp.replace(/\D/g, "");
+  var visitDate = String(b.visitDate || "").trim();
+  var timeSlotStart = String(b.timeSlotStart || "").trim();
+  var timeSlotEnd = String(b.timeSlotEnd || "").trim();
+  var visitorCount = Math.floor(Number(b.visitorCount) || 1);
+  var purpose = String(b.purpose || "silaturahmi").trim();
+  var donationNotes = String(b.donationNotes || "").trim();
+  var organization = String(b.organization || "").trim();
+
+  if (name.length < 3 || name.length > 120) {
+    return { ok: false, error: "Nama lengkap wajib diisi (3-120 karakter)." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: "Alamat email tidak valid." };
+  }
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return { ok: false, error: "Nomor WhatsApp tidak valid (9-15 digit)." };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return { ok: false, error: "Tanggal kunjungan tidak valid." };
+  }
+  var visitParts = visitDate.split("-");
+  var parsedVisitDate = new Date(Number(visitParts[0]), Number(visitParts[1]) - 1, Number(visitParts[2]));
+  if (
+    isNaN(parsedVisitDate.getTime()) ||
+    parsedVisitDate.getFullYear() !== Number(visitParts[0]) ||
+    parsedVisitDate.getMonth() !== Number(visitParts[1]) - 1 ||
+    parsedVisitDate.getDate() !== Number(visitParts[2])
+  ) {
+    return { ok: false, error: "Tanggal kunjungan tidak valid." };
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeSlotStart) || !/^\d{2}:\d{2}$/.test(timeSlotEnd)) {
+    return { ok: false, error: "Slot waktu kunjungan tidak valid." };
+  }
+  if (organization.length > 150) {
+    return { ok: false, error: "Nama organisasi terlalu panjang (maksimal 150 karakter)." };
+  }
+  if (donationNotes.length > 1000) {
+    donationNotes = donationNotes.substring(0, 1000);
+  }
+  if (VALID_PURPOSES.indexOf(purpose) === -1) purpose = "other";
+
+  var config = getSystemConfig_();
+  var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  if (visitorCount < 1 || visitorCount > maxPerSlot) {
+    return { ok: false, error: "Jumlah pengunjung harus antara 1 dan " + maxPerSlot + " orang." };
+  }
+
+  var slots = generateSlotsForDate_(visitDate, config, getAllBookings_());
+  var selectedSlot = null;
+  for (var i = 0; i < slots.length; i++) {
+    if (slots[i].start === timeSlotStart) {
+      selectedSlot = slots[i];
+      break;
+    }
+  }
+  if (!selectedSlot) {
+    return { ok: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." };
+  }
+  if (!selectedSlot.isAvailable) {
+    return { ok: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." };
+  }
+  if (visitorCount > selectedSlot.remainingCapacity) {
+    return { ok: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." };
+  }
+
+  // Enforce the per-day quota as well: the per-slot check alone would allow a
+  // last slot to exceed the daily maximum.
+  var allBookings = getAllBookings_();
+  var activeVisitorsThatDay = 0;
+  for (var j = 0; j < allBookings.length; j++) {
+    var candidate = allBookings[j];
+    if (
+      candidate.visitDate === visitDate &&
+      (candidate.status === "approved" || candidate.status === "pending")
+    ) {
+      activeVisitorsThatDay += Number(candidate.visitorCount) || 0;
+    }
+  }
+  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  if (visitorCount > Math.max(0, maxPerDay - activeVisitorsThatDay)) {
+    return {
+      ok: false,
+      error: "Kapasitas harian tersisa hanya " + Math.max(0, maxPerDay - activeVisitorsThatDay) + " orang."
+    };
+  }
+
+  var requestedId = String(b.id || "").trim();
+  var prefix = normalizeBookingCodePrefix_(config.bookingCodePrefix);
+  var prefixPattern = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-[A-Za-z0-9-]{4,48}$");
+  var legacyPattern = /^RANS-[A-Za-z0-9-]{4,48}$/;
+  var bookingId = (prefixPattern.test(requestedId) || legacyPattern.test(requestedId))
+    ? requestedId
+    : generateBookingId_(config);
+
+  return {
+    ok: true,
+    booking: {
+      id: bookingId,
+      createdAt: new Date().toISOString(),
+      visitorName: name,
+      email: email,
+      whatsapp: whatsapp,
+      organization: organization,
+      visitDate: visitDate,
+      timeSlotStart: selectedSlot.start,
+      timeSlotEnd: selectedSlot.end,
+      visitorCount: visitorCount,
+      purpose: purpose,
+      donationNotes: donationNotes,
+      status: config.approvalMode === "auto_confirm" ? "approved" : "pending",
+      adminNotes: "",
+      reminderSent: false,
+      thankYouSent: false,
+      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000))
+    }
+  };
+}
+
+function generateBookingId_(config) {
+  var cfg = config || getSystemConfig_();
+  var codePrefix = normalizeBookingCodePrefix_(cfg.bookingCodePrefix);
+  var prefix = codePrefix + "-" + Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMM") + "-";
+  var existing = getAllBookings_();
+  var used = {};
+  for (var i = 0; i < existing.length; i++) used[existing[i].id] = true;
+  for (var attempt = 0; attempt < 30; attempt++) {
+    var candidate = prefix + String(Math.floor(100 + Math.random() * 900));
+    if (!used[candidate]) return candidate;
+  }
+  return prefix + String(Date.now()).slice(-6);
+}
+
+function bookingToRow_(b) {
+  return [
+    b.id,
+    new Date().toISOString(),
+    b.visitorName,
+    b.email,
+    b.whatsapp,
+    b.organization || "",
+    b.visitDate,
+    b.timeSlotStart,
+    b.timeSlotEnd,
+    b.visitorCount,
+    b.purpose,
+    b.donationNotes || "",
+    b.status,
+    b.adminNotes || "",
+    b.confirmationCode,
+    Boolean(b.reminderSent),
+    Boolean(b.thankYouSent)
+  ];
+}
+
+function rowToBooking_(row) {
+  return {
+    id: String(row[0] || ""),
+    createdAt: toIsoString_(row[1]),
+    visitorName: String(row[2] || ""),
+    email: String(row[3] || ""),
+    whatsapp: String(row[4] || ""),
+    organization: String(row[5] || ""),
+    visitDate: formatDateString(row[6]),
+    timeSlotStart: formatTimeString(row[7]),
+    timeSlotEnd: formatTimeString(row[8]),
+    visitorCount: Number(row[9]) || 1,
+    purpose: normalizePurpose_(row[10]),
+    donationNotes: String(row[11] || ""),
+    status: normalizeStatus_(row[12]),
+    adminNotes: String(row[13] || ""),
+    confirmationCode: String(row[14] || ""),
+    reminderSent: isTruthy_(row[15]),
+    thankYouSent: isTruthy_(row[16])
+  };
+}
+
+function normalizePurpose_(value) {
+  var purpose = String(value || "silaturahmi").trim();
+  return VALID_PURPOSES.indexOf(purpose) === -1 ? "other" : purpose;
+}
+
+function normalizeStatus_(value) {
+  var status = String(value || "pending").trim();
+  return VALID_STATUSES.indexOf(status) === -1 ? "pending" : status;
+}
+
+/* ========================= AVAILABILITY RULES ========================== */
+
+function generateSlotsForDate_(dateStr, config, bookings) {
+  var slots = [];
+  var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
+  var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
+  var breakStart = timeToMinutes_(config.breakStartTime || "11:30");
+  var breakEnd = timeToMinutes_(config.breakEndTime || "13:00");
+  var interval = Number(config.slotIntervalMinutes) || 60;
+  if (isNaN(startMinutes) || isNaN(endMinutes) || isNaN(breakStart) || isNaN(breakEnd) || interval <= 0 || startMinutes >= endMinutes) {
+    return slots;
+  }
+
+  var globalState = getGlobalAvailability_(dateStr, config);
+  var activeForDate = [];
+  for (var i = 0; i < bookings.length; i++) {
+    var booking = bookings[i];
+    if (booking.visitDate === dateStr && (booking.status === "approved" || booking.status === "pending")) {
+      activeForDate.push(booking);
+    }
+  }
+
+  var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  var totalVisitors = 0;
+  for (var j = 0; j < activeForDate.length; j++) {
+    totalVisitors += Number(activeForDate[j].visitorCount) || 0;
+  }
+
+  var leadHours = Math.max(0, Number(config.leadTimeHours) || 0);
+  var now = new Date();
+
+  var current = startMinutes;
+  while (current + interval <= endMinutes) {
+    var slotStart = current;
+    var slotEnd = current + interval;
+    var startStr = minutesToTime_(slotStart);
+    var endStr = minutesToTime_(slotEnd);
+    var isBreak = slotStart < breakEnd && slotEnd > breakStart;
+    var bookedVisitors = 0;
+
+    for (var k = 0; k < activeForDate.length; k++) {
+      if (formatTimeString(activeForDate[k].timeSlotStart) === startStr) {
+        bookedVisitors += Number(activeForDate[k].visitorCount) || 0;
+      }
+    }
+
+    var remaining = Math.max(0, maxPerSlot - bookedVisitors);
+    var slotStartDate = new Date(dateStr + "T" + startStr + ":00+07:00");
+    var tooSoon = !isNaN(slotStartDate.getTime()) &&
+      slotStartDate.getTime() - now.getTime() < leadHours * 60 * 60 * 1000;
+
+    var isAvailable = true;
+    var reason = "";
+
+    if (!globalState.available) {
+      isAvailable = false;
+      reason = globalState.reason;
+    } else if (isBreak) {
+      isAvailable = false;
+      reason = "Istirahat & Makan Siang Balita";
+    } else if (tooSoon) {
+      isAvailable = false;
+      reason = leadHours > 0 ? "Minimal " + leadHours + " jam sebelumnya" : "Waktu sudah lewat";
+    } else if (totalVisitors >= maxPerDay) {
+      isAvailable = false;
+      reason = "Kapasitas Harian Terpenuhi";
+    } else if (remaining <= 0) {
+      isAvailable = false;
+      reason = "Slot Penuh";
+    }
+
+    slots.push({
+      start: startStr,
+      end: endStr,
+      formatted: startStr + " - " + endStr + " WIB",
+      currentBookedVisitors: bookedVisitors,
+      remainingCapacity: remaining,
+      isAvailable: isAvailable,
+      reason: reason
+    });
+    current += interval;
+  }
+
+  return slots;
+}
+
+function getGlobalAvailability_(dateStr, config) {
+  var today = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
+  var parts = String(dateStr || "").split("-");
+  var dow = -1;
+  if (parts.length === 3) {
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!isNaN(date.getTime())) dow = date.getDay();
+  }
+
+  var operatingDays = normalizeOperatingDays_(config.operatingDays);
+  var blockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  var isPast = dateStr < today;
+  var isClosedDay = dow < 0 || operatingDays.indexOf(dow) === -1;
+  var blocked = null;
+
+  for (var i = 0; i < blockedDates.length; i++) {
+    if (blockedDates[i] && blockedDates[i].date === dateStr) {
+      blocked = blockedDates[i];
+      break;
+    }
+  }
+
+  if (isPast) return { available: false, reason: "Tanggal sudah lewat" };
+  if (isClosedDay) return { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
+  if (blocked) {
+    return {
+      available: false,
+      reason: blocked.reason ? "Tanggal ditutup: " + blocked.reason : "Tanggal ditutup untuk agenda internal"
+    };
+  }
+  return { available: true, reason: "" };
+}

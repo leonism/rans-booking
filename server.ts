@@ -371,6 +371,8 @@ app.put('/api/config', requireAuth, (req, res) => {
     ...systemConfig,
     ...req.body,
     bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
+    allowPendingScheduleEdit:
+      req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
     emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
     updatedAt: new Date().toISOString()
   };
@@ -403,6 +405,64 @@ app.patch('/api/bookings/:id/status', requireAuth, (req, res) => {
     id
   );
 
+  res.json({ success: true, booking });
+});
+
+app.patch('/api/bookings/:id/schedule', requireAuth, (req, res) => {
+  if (systemConfig.allowPendingScheduleEdit !== true) {
+    return res.status(403).json({ success: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' });
+  }
+
+  const { id } = req.params;
+  const visitDate = String(req.body?.visitDate || '').trim();
+  const timeSlotStart = String(req.body?.timeSlotStart || '').trim();
+
+  if (!visitDate || !/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return res.status(400).json({ success: false, error: 'Tanggal kunjungan tidak valid.' });
+  }
+  if (!timeSlotStart || !/^\d{2}:\d{2}$/.test(timeSlotStart)) {
+    return res.status(400).json({ success: false, error: 'Slot waktu kunjungan tidak valid.' });
+  }
+
+  const booking = bookings.find(b => b.id === id);
+  if (!booking) {
+    return res.status(404).json({ success: false, error: 'Booking tidak ditemukan' });
+  }
+  if (booking.status !== 'pending') {
+    return res.status(400).json({ success: false, error: 'Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya.' });
+  }
+
+  const bookingsExcludingTarget = bookings.filter(b => b.id !== id);
+  const slots = generateTimeSlots(visitDate, systemConfig, bookingsExcludingTarget);
+  const selectedSlot = slots.find(s => s.start === timeSlotStart);
+
+  if (!selectedSlot) {
+    return res.status(400).json({ success: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' });
+  }
+  if (!selectedSlot.isAvailable) {
+    return res.status(400).json({ success: false, error: selectedSlot.reason || 'Slot waktu yang dipilih tidak tersedia.' });
+  }
+  if (booking.visitorCount > selectedSlot.remainingCapacity) {
+    return res.status(400).json({ success: false, error: `Sisa kapasitas slot ini hanya ${selectedSlot.remainingCapacity} orang.` });
+  }
+
+  const previousVisitDate = booking.visitDate;
+  const previousStart = booking.timeSlotStart;
+  const previousEnd = booking.timeSlotEnd;
+
+  booking.visitDate = visitDate;
+  booking.timeSlotStart = selectedSlot.start;
+  booking.timeSlotEnd = selectedSlot.end;
+
+  addLog(
+    'SCHEDULE_CHANGE',
+    'Admin',
+    `Booking ${id} schedule changed from ${previousVisitDate} ${previousStart}-${previousEnd} to ${visitDate} ${selectedSlot.start}-${selectedSlot.end}`,
+    id
+  );
+
+  // Email notification to registrar is handled by the Google Apps Script webhook mode.
+  // Local/API mode updates the booking; external email delivery is not available here.
   res.json({ success: true, booking });
 });
 

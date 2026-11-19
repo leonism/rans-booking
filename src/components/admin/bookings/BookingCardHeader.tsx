@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Ban, CalendarPlus, Copy, Eye, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Copy, Eye, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -10,6 +10,7 @@ interface BookingCardHeaderProps {
   config: SystemConfig;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
+  onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
 
@@ -41,6 +42,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   config,
   onCancel,
   onDecline,
+  onEdit,
   onDetail
 }) => {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'error'>('idle');
@@ -67,6 +69,16 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
             label: 'Lihat detail',
             icon: Eye,
             onSelect: () => onDetail(booking)
+          }
+        ]
+      : []),
+    ...(booking.status === 'pending' && config.allowPendingScheduleEdit
+      ? [
+          {
+            id: 'edit-schedule',
+            label: 'Ubah jadwal',
+            icon: CalendarClock,
+            onSelect: () => onEdit(booking)
           }
         ]
       : []),

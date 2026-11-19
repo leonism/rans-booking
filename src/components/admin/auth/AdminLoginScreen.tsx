@@ -97,7 +97,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
       testing: false,
       success: result.success,
       message: result.success
-        ? `${result.message}${result.version ? ` (versi ${result.version})` : ''} Silakan masukkan kunci akses admin.`
+        ? `${result.message}${result.version ? ` (versi ${result.version}${result.buildId ? ` · build ${result.buildId}` : ''})` : ''} Silakan masukkan kunci akses admin.`
         : result.message
     });
   };

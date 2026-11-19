@@ -16,6 +16,9 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     dateFormat: normalizeDateFormat(config.dateFormat),
     timeFormat: normalizeTimeFormat(config.timeFormat),
     operatingDays: normalizeOperatingDays(config.operatingDays),
+    approvalMode: config.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
+    allowPendingScheduleEdit:
+      (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },

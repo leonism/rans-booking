@@ -17,6 +17,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   breakEndTime: '13:00',
   operatingDays: [0, 1, 2, 3, 4, 5, 6], // Sunday, Tuesday to Saturday (Monday closed for deep clean)
   approvalMode: 'manual', // 'manual' | 'auto_confirm'
+  allowPendingScheduleEdit: false,
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
   leadTimeHours: 12,

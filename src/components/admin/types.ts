@@ -27,6 +27,7 @@ export interface AdminDashboardProps {
   onSetWebhookUrl: (url: string) => void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   onRefresh?: () => Promise<void> | void;
@@ -39,6 +40,8 @@ export interface PingResult {
   success: boolean;
   message: string;
   version?: string;
+  /** Deployment build identifier reported by the live Apps Script code. */
+  buildId?: string;
 }
 
 export interface TestStatus {

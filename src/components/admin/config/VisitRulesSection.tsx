@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { Switch } from '../../ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface VisitRulesSectionProps {
@@ -144,6 +145,49 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
+      </div>
+
+      <div
+        className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+        onClick={e => {
+          if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+          setLocalConfig({
+            ...localConfig,
+            allowPendingScheduleEdit: !localConfig.allowPendingScheduleEdit
+          });
+        }}
+      >
+        <span className="min-w-0">
+          <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+            <span>Edit Jadwal Reservasi Menunggu</span>
+            <Tooltip placement="top">
+              <TooltipTrigger>
+                <button
+                  type="button"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  aria-label="Info: Edit Jadwal Reservasi Menunggu"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+                Jika aktif, admin dapat mengubah tanggal dan jam reservasi yang masih berstatus Menunggu sebelum disetujui. Pendaftar akan menerima email pemberitahuan perubahan jadwal.
+              </TooltipContent>
+            </Tooltip>
+          </span>
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Izinkan admin mengubah tanggal & waktu booking berstatus Menunggu (sebelum disetujui).
+          </span>
+        </span>
+        <Switch
+          checked={!!localConfig.allowPendingScheduleEdit}
+          onCheckedChange={checked =>
+            setLocalConfig({ ...localConfig, allowPendingScheduleEdit: checked })
+          }
+          aria-label="Izinkan edit jadwal reservasi menunggu"
+          className="mt-0.5"
+        />
       </div>
     </div>
   );

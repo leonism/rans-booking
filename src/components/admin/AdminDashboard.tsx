@@ -45,6 +45,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onSetWebhookUrl,
   onUpdateConfig,
   onUpdateBookingStatus,
+  onUpdateBookingSchedule,
   onCreateBooking,
   onSendTestEmail,
   onRefresh,
@@ -322,6 +323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               sortBy={bookingSortBy}
               onSortByChange={setBookingSortBy}
               onUpdateBookingStatus={onUpdateBookingStatus}
+              onUpdateBookingSchedule={onUpdateBookingSchedule}
               onOpenCalendar={() => setActiveTab('calendar')}
             />
           )}
