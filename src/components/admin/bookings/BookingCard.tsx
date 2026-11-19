@@ -28,7 +28,7 @@ interface BookingCardProps {
 /** Left rail colour echoes the booking state. */
 const ACCENTS: Record<BookingStatus, string> = {
   pending: 'bg-amber-400',
-  approved: 'bg-brand-primary',
+  approved: 'bg-emerald-500',
   completed: 'bg-blue-400',
   declined: 'bg-slate-300',
   cancelled: 'bg-slate-300'

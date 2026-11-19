@@ -65,7 +65,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   const todayStr = todayString();
   const todayBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'approved');
-  const todayVisitors = todayBookings.reduce((sum, b) => sum + b.visitorCount, 0);
+  const todayVisitors = todayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const todayPendingBookings = bookings.filter(b => b.visitDate === todayStr && b.status === 'pending');
 
   // Upcoming confirmed visits for dashboard-01 activity column
   const upcomingApprovedBookings = bookings
@@ -222,18 +223,89 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
       ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} WIB.`
       : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} WIB.`;
 
+  const maxVisitorsToday = Number(config.maxVisitorsPerDay) || 25;
+  const todayUsedPercent = maxVisitorsToday > 0 ? Math.min(100, Math.round((todayVisitors / maxVisitorsToday) * 100)) : 0;
+  const todayRemaining = Math.max(0, maxVisitorsToday - todayVisitors);
+  const todayCapacityTone =
+    todayVisitors >= maxVisitorsToday
+      ? { label: 'Penuh', chip: 'bg-red-50 text-red-700 ring-red-200/70', bar: 'bg-red-500', panel: 'bg-red-50/60 ring-red-100/80' }
+      : todayVisitors >= maxVisitorsToday * 0.7
+      ? { label: 'Hampir Penuh', chip: 'bg-amber-50 text-amber-700 ring-amber-200/70', bar: 'bg-amber-500', panel: 'bg-amber-50/50 ring-amber-100/70' }
+      : { label: 'Tersedia', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70', bar: 'bg-emerald-500', panel: 'bg-emerald-50/40 ring-emerald-100/70' };
+  const nextTodayBooking = [...todayBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
+
   const capacityCardContent = isLoading ? (
-    <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-4/5" />
+    <div className="space-y-3" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+      <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100">
+        <div className="flex items-end justify-between gap-2">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-28" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <Skeleton className="mt-3 h-2 w-full rounded-full" />
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Skeleton className="h-14 rounded-xl" />
+        <Skeleton className="h-14 rounded-xl" />
+        <Skeleton className="h-14 rounded-xl" />
+      </div>
+      <Skeleton className="h-10 w-full rounded-xl" />
     </div>
   ) : (
-    <div className="rounded-xl bg-rose-50/50 p-3.5 text-xs text-slate-600 ring-1 ring-rose-100/70">
-      <p className="leading-relaxed">
-        <span className="font-semibold text-brand-dark">{todayVisitors} dari {config.maxVisitorsPerDay}</span> pengunjung (
-        {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). {blockerSummary}
-      </p>
+    <div className="space-y-3">
+      <div className={`rounded-xl p-3 ring-1 ${todayCapacityTone.panel}`}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Terisi Hari Ini</span>
+            <div className="mt-0.5 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{todayVisitors}</span>
+              <span className="text-sm font-medium text-slate-500">/ {maxVisitorsToday} tamu</span>
+            </div>
+          </div>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${todayCapacityTone.chip}`}>
+            {todayCapacityTone.label}
+          </span>
+        </div>
+        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitorsToday} aria-valuenow={todayVisitors} aria-label="Keterisian kapasitas hari ini">
+          <div className={`h-full rounded-full transition-[width] duration-300 ${todayCapacityTone.bar}`} style={{ width: `${todayUsedPercent}%` }} />
+        </div>
+        <p className="mt-1.5 text-xs text-slate-600">
+          <span className="font-semibold text-slate-800">{todayRemaining}</span> tamu tersisa · {todayUsedPercent}% terisi
+        </p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Disetujui</span>
+          <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayBookings.length}</span>
+          <span className="text-[11px] text-slate-500">reservasi</span>
+        </div>
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Menunggu</span>
+          <span className={`mt-0.5 block font-mono text-lg font-semibold tabular-nums ${todayPendingBookings.length > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{todayPendingBookings.length}</span>
+          <span className="text-[11px] text-slate-500">reservasi</span>
+        </div>
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Sisa Kuota</span>
+          <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayRemaining}</span>
+          <span className="text-[11px] text-slate-500">tamu</span>
+        </div>
+      </div>
+
+      <div className="space-y-1.5 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
+        {nextTodayBooking ? (
+          <p className="text-xs text-slate-700">
+            <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
+            <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
+            {nextTodayBooking.visitorName ? ` · ${nextTodayBooking.visitorName}` : ''}
+          </p>
+        ) : (
+          <p className="text-xs text-slate-600">Belum ada kunjungan disetujui terjadwal hari ini.</p>
+        )}
+        <p className="text-[11px] leading-snug text-slate-500">{blockerSummary}</p>
+      </div>
     </div>
   );
 
