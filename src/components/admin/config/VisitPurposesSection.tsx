@@ -1,0 +1,159 @@
+import React from 'react';
+import { Info, Plus, Trash2 } from 'lucide-react';
+import type { SystemConfig, VisitPurposeOption } from '../../../types/booking';
+import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+
+interface VisitPurposesSectionProps {
+  localConfig: SystemConfig;
+  setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+}
+
+function slugifyId(value: string): string {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
+
+function makeUniqueId(base: string, existing: Set<string>): string {
+  let id = base || 'tujuan';
+  let n = 2;
+  let candidate = id;
+  while (existing.has(candidate)) candidate = `${id}-${n++}`;
+  return candidate;
+}
+
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span>{label}</span>
+    <Tooltip placement="top">
+      <TooltipTrigger>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          aria-label={`Info: ${label}`}
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  </span>
+);
+
+export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
+  localConfig,
+  setLocalConfig
+}) => {
+  const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
+
+  const updatePurposes = (next: VisitPurposeOption[]) => {
+    setLocalConfig({
+      ...localConfig,
+      visitPurposes: next.length > 0 ? next : DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p }))
+    });
+  };
+
+  const handleAdd = () => {
+    const existing = new Set(purposes.map((p) => p.id));
+    const id = makeUniqueId('tujuan-baru', existing);
+    updatePurposes([
+      ...purposes,
+      { id, label: 'Tujuan Baru', description: '' }
+    ]);
+  };
+
+  const handleChange = (index: number, patch: Partial<VisitPurposeOption>) => {
+    updatePurposes(purposes.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+  };
+
+  const handleRemove = (index: number) => {
+    if (purposes.length <= 1) return;
+    updatePurposes(purposes.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <LabelHint
+            label="Tujuan Utama Kunjungan"
+            hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Label dan deskripsi dapat diubah sesuai kebutuhan."
+          />
+          <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Atur pilihan tujuan kunjungan yang tampil di form publik. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Tambah</span>
+        </button>
+      </div>
+
+      <div className="space-y-2.5">
+        {purposes.map((purpose, index) => (
+          <div
+            key={purpose.id || index}
+            className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-start">
+              <div className="min-w-0">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Label Tujuan
+                </label>
+                <input
+                  type="text"
+                  value={purpose.label}
+                  onChange={(e) => handleChange(index, { label: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                  placeholder="Contoh: Silaturahmi"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  ID: <span className="font-mono text-slate-700">{purpose.id}</span>
+                </p>
+              </div>
+              <div className="min-w-0">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Deskripsi (opsional)
+                </label>
+                <input
+                  type="text"
+                  value={purpose.description || ''}
+                  onChange={(e) => handleChange(index, { description: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                  placeholder="Penjelasan singkat tujuan kunjungan"
+                />
+              </div>
+              <div className="flex items-end sm:pt-5">
+                <button
+                  type="button"
+                  onClick={() => handleRemove(index)}
+                  disabled={purposes.length <= 1}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
+                  aria-label={`Hapus tujuan ${purpose.label || purpose.id}`}
+                  title={purposes.length <= 1 ? 'Minimal satu tujuan harus tersedia' : 'Hapus tujuan'}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p className="text-xs leading-snug text-slate-500">
+        Perubahan ini berlaku untuk formulir publik (<span className="font-mono">/</span>) dan form tambah reservasi manual admin setelah konfigurasi disimpan.
+      </p>
+    </div>
+  );
+};

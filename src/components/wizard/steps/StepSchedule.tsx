@@ -23,7 +23,7 @@ interface StepScheduleProps {
   onConsentChange: (checked: boolean) => void;
 }
 
-const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, hint }) => (
+const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
   <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
     <span>{label}</span>
     <Tooltip placement="top">
@@ -31,7 +31,7 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, 
         <button
           type="button"
           className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label="Info"
+          aria-label={infoLabel}
         >
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -69,7 +69,8 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       <div>
         <LabelHint
           label={<>{t('wizard.selectDate')} <span className="text-brand-primary">*</span></>}
-          hint="Pilih tanggal kunjungan yang tersedia. Tanggal tutup, libur, atau penuh tidak dapat dipilih."
+          hint={t('wizard.hintDate')}
+          infoLabel={t('common.info')}
         />
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
           {nextDays.map((d) => {
@@ -131,7 +132,8 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       <div>
         <LabelHint
           label={<>{t('wizard.selectTime', { minutes: config.slotIntervalMinutes })} <span className="text-brand-primary">*</span></>}
-          hint="Pilih jam/slot kunjungan yang tersedia pada tanggal terpilih. Ketersediaan mengikuti kapasitas dan aturan jadwal."
+          hint={t('wizard.hintTime')}
+          infoLabel={t('common.info')}
         />
 
         {!dateCapacity ? (
@@ -193,19 +195,19 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
 
       <div className="pt-2">
         <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-          <span>Persetujuan *</span>
+          <span>{t('wizard.consentLabel')} <span className="text-red-500">*</span></span>
           <Tooltip placement="top">
             <TooltipTrigger>
               <button
                 type="button"
                 className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                aria-label="Info: Persetujuan"
+                aria-label={`${t('common.info')}: ${t('wizard.consentLabel')}`}
               >
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </TooltipTrigger>
             <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-              Anda perlu menyetujui ketentuan/komitmen kunjungan sebelum dapat mengirim reservasi.
+              {t('wizard.hintConsent')}
             </TooltipContent>
           </Tooltip>
         </span>

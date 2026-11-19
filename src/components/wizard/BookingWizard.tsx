@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { generateTimeSlots, getDailyCapacity } from '../../data/mockDatabase';
+import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes } from '../../data/mockDatabase';
 import { addDays, todayString } from '../../utils/date';
 import { useI18n } from '../../i18n/LanguageContext';
 import { WizardStepper } from './WizardStepper';
@@ -40,9 +40,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [organization, setOrganization] = useState('');
 
   // Step 2: details
-  const [purpose, setPurpose] = useState<BookingPurpose>('silaturahmi');
+  const [purpose, setPurpose] = useState<BookingPurpose>(() => getDefaultVisitPurposeId(config.visitPurposes));
   const [visitorCount, setVisitorCount] = useState(2);
   const [donationNotes, setDonationNotes] = useState('');
+
+  useEffect(() => {
+    const purposes = normalizeVisitPurposes(config.visitPurposes);
+    if (!purposes.some((p) => p.id === purpose)) {
+      setPurpose(purposes[0]?.id || 'silaturahmi');
+    }
+  }, [config.visitPurposes, purpose]);
 
   // Step 3: schedule (tomorrow as default, local time)
   const [selectedDate, setSelectedDate] = useState<string>(() => addDays(todayString(), 1));
@@ -196,6 +203,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     setEmail('');
     setWhatsapp('');
     setOrganization('');
+    setPurpose(getDefaultVisitPurposeId(config.visitPurposes));
     setDonationNotes('');
     setSelectedSlot(null);
     setConsentChecked(false);

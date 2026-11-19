@@ -1,11 +1,11 @@
 import React from 'react';
 import { Ban, CalendarClock, CalendarPlus, Check, Loader2, Mail, Phone, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
+import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
-import { PURPOSE_LABELS } from '../constants';
 
 interface BookingTableProps {
   bookings: Booking[];
@@ -143,7 +143,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   <td className="px-3 py-3.5 align-top">
                     <span className="block font-mono text-xs font-bold leading-tight text-slate-800">{b.visitorCount} Orang</span>
                     <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
-                      {PURPOSE_LABELS[b.purpose] ?? 'Lainnya'}
+                      {resolvePurposeLabel(b.purpose, config.visitPurposes)}
                     </span>
                     {b.donationNotes && (
                       <span

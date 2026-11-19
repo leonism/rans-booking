@@ -1,9 +1,10 @@
-export type BookingPurpose =
-  | 'silaturahmi'
-  | 'donation'
-  | 'celebration'
-  | 'volunteering'
-  | 'other';
+export type BookingPurpose = string;
+
+export interface VisitPurposeOption {
+  id: string;
+  label: string;
+  description?: string;
+}
 
 export type BookingStatus =
   | 'pending'
@@ -110,6 +111,8 @@ export interface SystemConfig {
   thankYouDelayHours: number;
   blockedDates: BlockedDate[];
   emailTemplates?: EmailTemplates;
+  /** Configurable visit purpose options shown in booking forms. */
+  visitPurposes?: VisitPurposeOption[];
 }
 
 export interface DailyCapacity {

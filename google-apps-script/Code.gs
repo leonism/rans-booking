@@ -65,6 +65,33 @@ var DEFAULT_CONFIG = {
   "reminderLeadHours": 24,
   "thankYouDelayHours": 4,
   "blockedDates": [],
+  "visitPurposes": [
+    {
+      "id": "silaturahmi",
+      "label": "Silaturahmi & Interaksi Kasih",
+      "description": "Bermain dan menyapa langsung bayi & balita di area panti."
+    },
+    {
+      "id": "donation",
+      "label": "Penyerahan Donasi Fisik",
+      "description": "Menyerahkan susu formula, popok bayi, sembako, atau pakaian."
+    },
+    {
+      "id": "celebration",
+      "label": "Syukuran / Tasyakuran",
+      "description": "Berbagi kebahagiaan syukuran ulang tahun / nazar keluarga."
+    },
+    {
+      "id": "volunteering",
+      "label": "Layanan Medis / Edukasi",
+      "description": "Pemeriksaan kesehatan, stimulasi tumbuh kembang anak."
+    },
+    {
+      "id": "other",
+      "label": "Lainnya",
+      "description": "Tujuan kunjungan lainnya."
+    }
+  ],
   "emailTemplates": {
     "pendingRegistration": {
       "subject": "[RAnS] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)",
@@ -152,7 +179,6 @@ var BOOKING_HEADERS = [
   "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent"
 ];
 var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled"];
-var VALID_PURPOSES = ["silaturahmi", "donation", "celebration", "volunteering", "other"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var SHORT_MONTH_NAMES_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 var DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -161,13 +187,70 @@ var SUPPORTED_DATE_FORMATS = [
   "D MMMM YYYY", "YYYY-MM-DD", "MMMM D, YYYY", "dddd, D MMMM YYYY"
 ];
 var SUPPORTED_TIME_FORMATS = ["HH:mm", "HH.mm", "h:mm A"];
-var PURPOSE_LABELS = {
+var DEFAULT_PURPOSE_LABELS = {
   silaturahmi: "Silaturahmi & Interaksi Kasih",
   donation: "Penyerahan Donasi Fisik",
   celebration: "Syukuran / Tasyakuran",
   volunteering: "Layanan Medis / Edukasi",
   other: "Lainnya"
 };
+
+function normalizeVisitPurposes_(value) {
+  var defaults = Array.isArray(DEFAULT_CONFIG.visitPurposes) && DEFAULT_CONFIG.visitPurposes.length
+    ? DEFAULT_CONFIG.visitPurposes
+    : [
+        { id: "silaturahmi", label: "Silaturahmi & Interaksi Kasih", description: "Bermain dan menyapa langsung bayi & balita di area panti." },
+        { id: "donation", label: "Penyerahan Donasi Fisik", description: "Menyerahkan susu formula, popok bayi, sembako, atau pakaian." },
+        { id: "celebration", label: "Syukuran / Tasyakuran", description: "Berbagi kebahagiaan syukuran ulang tahun / nazar keluarga." },
+        { id: "volunteering", label: "Layanan Medis / Edukasi", description: "Pemeriksaan kesehatan, stimulasi tumbuh kembang anak." },
+        { id: "other", label: "Lainnya", description: "Tujuan kunjungan lainnya." }
+      ];
+  if (!Array.isArray(value) || value.length === 0) return JSON.parse(JSON.stringify(defaults));
+  var seen = {};
+  var normalized = [];
+  for (var i = 0; i < value.length; i++) {
+    var item = value[i];
+    if (!item || typeof item !== "object") continue;
+    var label = String(item.label || "").trim();
+    var id = String(item.id || "").trim();
+    if (!id && label) {
+      id = String(label)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40);
+    }
+    if (!id) id = "purpose-" + (normalized.length + 1);
+    id = id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || ("purpose-" + (normalized.length + 1));
+    var baseId = id;
+    var n = 2;
+    while (seen[id]) id = baseId + "-" + (n++);
+    seen[id] = true;
+    normalized.push({
+      id: id,
+      label: label || id,
+      description: String(item.description || "").trim()
+    });
+  }
+  return normalized.length ? normalized : JSON.parse(JSON.stringify(defaults));
+}
+
+function getValidPurposes_(config) {
+  var purposes = normalizeVisitPurposes_((config || getSystemConfig_()).visitPurposes);
+  var ids = [];
+  for (var i = 0; i < purposes.length; i++) ids.push(purposes[i].id);
+  return ids;
+}
+
+function getPurposeLabel_(purposeId, config) {
+  var id = String(purposeId || "").trim();
+  var purposes = normalizeVisitPurposes_((config || getSystemConfig_()).visitPurposes);
+  for (var i = 0; i < purposes.length; i++) {
+    if (purposes[i].id === id) return purposes[i].label;
+  }
+  if (DEFAULT_PURPOSE_LABELS[id]) return DEFAULT_PURPOSE_LABELS[id];
+  return id || "";
+}
 
 /* ============================ SETUP & SHEETS ============================ */
 
@@ -886,6 +969,7 @@ function getSystemConfig_() {
   }
 
   var merged = mergeConfig_(DEFAULT_CONFIG, parsed || {});
+  merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -915,6 +999,13 @@ function compactConfigForStorage_(config) {
   if (storable.googleSheetId === DEFAULT_CONFIG.googleSheetId) {
     delete storable.googleSheetId;
   }
+  try {
+    if (JSON.stringify(storable.visitPurposes || []) === JSON.stringify(DEFAULT_CONFIG.visitPurposes || [])) {
+      delete storable.visitPurposes;
+    }
+  } catch (e) {
+    // Keep visitPurposes if comparison fails.
+  }
 
   return storable;
 }
@@ -922,6 +1013,7 @@ function compactConfigForStorage_(config) {
 function saveSystemConfig_(config) {
   var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
   merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
+  merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
@@ -1031,6 +1123,9 @@ function mergeConfig_(base, override) {
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
+  result.visitPurposes = Array.isArray(override.visitPurposes)
+    ? normalizeVisitPurposes_(override.visitPurposes)
+    : (Array.isArray(base.visitPurposes) ? normalizeVisitPurposes_(base.visitPurposes) : normalizeVisitPurposes_([]));
 
   return result;
 }
@@ -1128,9 +1223,12 @@ function buildValidatedBooking_(input) {
   if (donationNotes.length > 1000) {
     donationNotes = donationNotes.substring(0, 1000);
   }
-  if (VALID_PURPOSES.indexOf(purpose) === -1) purpose = "other";
 
   var config = getSystemConfig_();
+  var validPurposes = getValidPurposes_(config);
+  if (validPurposes.indexOf(purpose) === -1) {
+    purpose = validPurposes.indexOf("other") !== -1 ? "other" : (validPurposes[0] || "other");
+  }
   var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
   if (visitorCount < 1 || visitorCount > maxPerSlot) {
     return { ok: false, error: "Jumlah pengunjung harus antara 1 dan " + maxPerSlot + " orang." };
@@ -1266,8 +1364,8 @@ function rowToBooking_(row) {
 }
 
 function normalizePurpose_(value) {
-  var purpose = String(value || "silaturahmi").trim();
-  return VALID_PURPOSES.indexOf(purpose) === -1 ? "other" : purpose;
+  var purpose = String(value || "").trim();
+  return purpose || "silaturahmi";
 }
 
 function normalizeStatus_(value) {
@@ -1404,7 +1502,7 @@ function buildTemplateVars_(b, config, extra) {
     visitDate: formatDisplayDate_(b.visitDate, config.dateFormat),
     timeSlot: formatTimeForDisplay_(b.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(b.timeSlotEnd, config.timeFormat),
     visitorCount: String(b.visitorCount || ""),
-    purpose: PURPOSE_LABELS[b.purpose] || b.purpose || "",
+    purpose: getPurposeLabel_(b.purpose, config),
     donationNotes: b.donationNotes || "-",
     adminNotes: b.adminNotes || "-",
     orgName: config.organizationName || ORG_NAME,
@@ -1457,7 +1555,7 @@ function sendAdminBookingNotification_(booking, config) {
     "Tanggal: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
     "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
     "Jumlah: " + booking.visitorCount + " orang\n" +
-    "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
+    "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
     "Catatan Donasi: " + (booking.donationNotes || "-") + "\n" +
     "Status: " + booking.status + "\n\n" +
     "Buka Dashboard Admin untuk memverifikasi reservasi ini.";
@@ -1597,9 +1695,10 @@ function createCalendarEvent_(booking) {
   }
 
   var title = "Kunjungan RAnS: " + booking.visitorName + " (" + booking.visitorCount + " org)";
+  var config = getSystemConfig_();
   var description =
     marker + "\n" +
-    "Tujuan: " + (PURPOSE_LABELS[booking.purpose] || booking.purpose) + "\n" +
+    "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
     "WhatsApp: " + (booking.whatsapp || "-") + "\n" +
     "Donasi/Catatan: " + (booking.donationNotes || "-");
 

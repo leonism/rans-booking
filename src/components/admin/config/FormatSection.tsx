@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import {
   DATE_FORMAT_OPTIONS,
@@ -48,19 +49,18 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
         <div className="min-w-0">
           <LabelHint label="Format Tampilan Tanggal" hint="Mengubah cara tanggal ditampilkan di aplikasi. Data tanggal tetap disimpan sebagai YYYY-MM-DD." />
-          <select
+          <NativeSelect
             value={normalizeDateFormat(localConfig.dateFormat)}
             onChange={e =>
               setLocalConfig({ ...localConfig, dateFormat: normalizeDateFormat(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           >
             {DATE_FORMAT_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>
+              <NativeSelectOption key={option.value} value={option.value}>
                 {option.label} — {option.example}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Contoh hari ini:{' '}
             <span className="font-medium text-slate-800">
@@ -72,19 +72,18 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
 
         <div className="min-w-0">
           <LabelHint label="Format Tampilan Jam" hint="Mengubah cara jam ditampilkan (24 jam atau 12 jam). Data waktu tetap disimpan sebagai HH:mm." />
-          <select
+          <NativeSelect
             value={normalizeTimeFormat(localConfig.timeFormat)}
             onChange={e =>
               setLocalConfig({ ...localConfig, timeFormat: normalizeTimeFormat(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           >
             {TIME_FORMAT_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>
+              <NativeSelectOption key={option.value} value={option.value}>
                 {option.label} — {option.example}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Contoh sesi:{' '}
             <span className="font-mono font-medium text-slate-800">

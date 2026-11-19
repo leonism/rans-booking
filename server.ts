@@ -6,8 +6,8 @@ import {
   DEFAULT_CONFIG,
   generateTimeSlots,
   getDailyCapacity,
-  BOOKING_PURPOSES,
-  BOOKING_STATUSES
+  BOOKING_STATUSES,
+  normalizeVisitPurposes
 } from './src/data/mockDatabase.js';
 import { Booking, BookingStatus, NewBookingInput, SystemConfig, DailyCapacity } from './src/types/booking.js';
 import { generateAppsScriptCode } from './src/utils/appsScriptTemplate.server.js';
@@ -128,10 +128,16 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
   const phoneDigits = whatsapp.replace(/\D/g, '');
   const visitDate = String(data.visitDate || '').trim();
   const timeSlotStart = String(data.timeSlotStart || '').trim();
-  const purpose = BOOKING_PURPOSES.includes(data.purpose) ? data.purpose : 'other';
   const organization = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
   const donationNotes = String(data.donationNotes || '').trim().slice(0, 1000);
   const visitorCount = Math.floor(Number(data.visitorCount) || 0);
+  const allowedPurposes = normalizeVisitPurposes(systemConfig.visitPurposes).map((p) => p.id);
+  const requestedPurpose = String(data.purpose || '').trim();
+  const purpose = allowedPurposes.includes(requestedPurpose)
+    ? requestedPurpose
+    : allowedPurposes.includes('other')
+    ? 'other'
+    : allowedPurposes[0] || 'other';
 
   if (visitorName.length < 3 || visitorName.length > 120) {
     return { ok: false, error: 'Nama lengkap wajib diisi (3-120 karakter).' };
@@ -374,6 +380,7 @@ app.put('/api/config', requireAuth, (req, res) => {
     bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
     allowPendingScheduleEdit:
       req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
+    visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
     emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
     updatedAt: new Date().toISOString()
   };

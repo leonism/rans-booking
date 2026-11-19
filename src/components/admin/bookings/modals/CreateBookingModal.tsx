@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarPlus, Info, Loader2 } from 'lucide-react';
 import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../../../types/booking';
-import { generateTimeSlots } from '../../../../data/mockDatabase';
+import { generateTimeSlots, getDefaultVisitPurposeId, normalizeVisitPurposes } from '../../../../data/mockDatabase';
 import { addDays, formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../../utils/date';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
+import { NativeSelect, NativeSelectOption } from '../../../../components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
 
 const FieldLabel: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
@@ -34,13 +35,7 @@ interface CreateBookingModalProps {
   onCreate: (data: NewBookingInput) => Promise<SubmitBookingResult>;
 }
 
-const PURPOSE_OPTIONS: Array<{ value: BookingPurpose; label: string }> = [
-  { value: 'silaturahmi', label: 'Silaturahmi & Interaksi Kasih' },
-  { value: 'donation', label: 'Penyerahan Donasi Fisik' },
-  { value: 'celebration', label: 'Syukuran / Tasyakuran' },
-  { value: 'volunteering', label: 'Layanan Medis / Edukasi' },
-  { value: 'other', label: 'Lainnya' }
-];
+
 
 const STEPS = [
   { id: 'contact', title: 'Data Pengunjung' },
@@ -65,12 +60,14 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
     [dialogRef, panelRef]
   );
 
+  const purposeOptions = useMemo(() => normalizeVisitPurposes(config.visitPurposes), [config.visitPurposes]);
+
   const [step, setStep] = useState(0);
   const [visitorName, setVisitorName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [organization, setOrganization] = useState('');
-  const [purpose, setPurpose] = useState<BookingPurpose>('silaturahmi');
+  const [purpose, setPurpose] = useState<BookingPurpose>(() => getDefaultVisitPurposeId(config.visitPurposes));
   const [visitorCount, setVisitorCount] = useState('1');
   const [donationNotes, setDonationNotes] = useState('');
   const [visitDate, setVisitDate] = useState<string>(() => addDays(todayString(), 1));
@@ -89,6 +86,12 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
   useEffect(() => {
     setSelectedSlot(null);
   }, [visitDate]);
+
+  useEffect(() => {
+    if (!purposeOptions.some((p) => p.id === purpose)) {
+      setPurpose(purposeOptions[0]?.id || 'silaturahmi');
+    }
+  }, [purpose, purposeOptions]);
 
   useEffect(() => {
     const el = formScrollRef.current;
@@ -184,7 +187,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
 
   const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
   const isLastStep = step === STEPS.length - 1;
-  const purposeLabel = PURPOSE_OPTIONS.find((opt) => opt.value === purpose)?.label || purpose;
+  const purposeLabel = purposeOptions.find((opt) => opt.id === purpose)?.label || purpose;
 
   return (
     <div
@@ -277,25 +280,26 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                 </div>
                 <div>
                   <FieldLabel label="Jumlah Pengunjung *" hint={`Total orang yang akan hadir. Maksimal ${config.maxVisitorsPerSlot} orang per slot.`} htmlFor="create-visitor-count" />
-                  <input
+                  <NativeSelect
                     id="create-visitor-count"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
                     value={visitorCount}
-                    onChange={e => setVisitorCount(e.target.value.replace(/\D/g, ''))}
-                    className={inputClass}
-                    placeholder="1"
-                  />
+                    onChange={e => setVisitorCount(e.target.value)}
+                  >
+                    {Array.from({ length: Math.max(1, config.maxVisitorsPerSlot) }, (_, i) => i + 1).map((count) => (
+                      <NativeSelectOption key={count} value={count}>
+                        {count} orang
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
                   {errors.visitorCount && <p className="mt-1 text-xs text-red-600">{errors.visitorCount}</p>}
                 </div>
                 <div className="sm:col-span-2">
                   <FieldLabel label="Tujuan Kunjungan *" hint="Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai." htmlFor="create-purpose" />
-                  <select id="create-purpose" value={purpose} onChange={e => setPurpose(e.target.value as BookingPurpose)} className={inputClass}>
-                    {PURPOSE_OPTIONS.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  <NativeSelect id="create-purpose" value={purpose} onChange={e => setPurpose(e.target.value as BookingPurpose)}>
+                    {purposeOptions.map(opt => (
+                      <NativeSelectOption key={opt.id} value={opt.id}>{opt.label}</NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div className="sm:col-span-2">
                   <FieldLabel label="Catatan / Donasi" hint="Opsional. Tambahkan catatan khusus, rencana donasi, atau informasi lain yang perlu diketahui pengurus." htmlFor="create-notes" />

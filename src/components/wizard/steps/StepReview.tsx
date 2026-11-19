@@ -102,7 +102,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.purposeLabelShort')}</span>
-            <span className="font-semibold text-slate-900 uppercase text-2xs tracking-wide">{purposeLabel(t, purpose)}</span>
+            <span className="font-semibold text-slate-900 uppercase text-2xs tracking-wide">{purposeLabel(t, purpose, config.visitPurposes)}</span>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, normalizeOperatingDays } from '../../../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeVisitPurposes } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 
@@ -20,6 +20,7 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     allowPendingScheduleEdit:
       (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
+    visitPurposes: normalizeVisitPurposes(config.visitPurposes),
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
