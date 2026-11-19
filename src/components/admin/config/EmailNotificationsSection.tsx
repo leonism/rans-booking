@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Switch } from '../../ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
@@ -95,32 +96,46 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
             label="Pengingat Sebelum (Jam)"
             hint="Otomasi mengirim email pengingat ke pengunjung beberapa jam sebelum waktu kunjungan."
           />
-          <input
-            type="number"
-            min={0}
-            max={168}
+          <NativeSelect
             value={localConfig.reminderLeadHours}
             onChange={e =>
               setLocalConfig({ ...localConfig, reminderLeadHours: Number(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
+          >
+            {Array.from(
+              new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, 168, localConfig.reminderLeadHours ?? 0])
+            )
+              .filter((v) => v >= 0 && v <= 168)
+              .sort((a, b) => a - b)
+              .map((hours) => (
+                <NativeSelectOption key={hours} value={hours}>
+                  {hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam sebelum kunjungan`}
+                </NativeSelectOption>
+              ))}
+          </NativeSelect>
         </div>
         <div>
           <LabelHint
             label="Terima Kasih Setelah (Jam)"
             hint="Otomasi mengirim ucapan terima kasih ke pengunjung beberapa jam setelah kunjungan selesai."
           />
-          <input
-            type="number"
-            min={0}
-            max={168}
+          <NativeSelect
             value={localConfig.thankYouDelayHours}
             onChange={e =>
               setLocalConfig({ ...localConfig, thankYouDelayHours: Number(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
+          >
+            {Array.from(
+              new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, 168, localConfig.thankYouDelayHours ?? 0])
+            )
+              .filter((v) => v >= 0 && v <= 168)
+              .sort((a, b) => a - b)
+              .map((hours) => (
+                <NativeSelectOption key={hours} value={hours}>
+                  {hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam setelah kunjungan`}
+                </NativeSelectOption>
+              ))}
+          </NativeSelect>
         </div>
       </div>
 

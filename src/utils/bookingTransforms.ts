@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, normalizeOperatingDays } from '../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeVisitPurposes } from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from './date';
 
@@ -34,6 +34,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     allowPendingScheduleEdit:
       safe.allowPendingScheduleEdit === true || safe.allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
+    visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
       : DEFAULT_CONFIG.googleSheetWebhookUrl,
@@ -69,7 +70,7 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
     timeSlotStart: normalizeTimeValue(b.timeSlotStart ?? existing?.timeSlotStart),
     timeSlotEnd: normalizeTimeValue(b.timeSlotEnd ?? existing?.timeSlotEnd),
     visitorCount: Number(b.visitorCount) || existing?.visitorCount || 1,
-    purpose: (b.purpose || existing?.purpose || 'silaturahmi') as Booking['purpose'],
+    purpose: String(b.purpose || existing?.purpose || 'silaturahmi'),
     donationNotes: String(b.donationNotes ?? existing?.donationNotes ?? ''),
     status: (b.status || existing?.status || 'pending') as BookingStatus,
     adminNotes: String(b.adminNotes ?? existing?.adminNotes ?? ''),
@@ -161,6 +162,12 @@ export function mergeRemoteConfig(
   merged.emailTemplates = !hasTemplates(remote.emailTemplates)
     ? mergeEmailTemplates(previous.emailTemplates, previous.emailTemplates)
     : mergeEmailTemplates(previous.emailTemplates, remote.emailTemplates);
+
+  // Visit purposes may be omitted by older/public payloads; preserve previous
+  // when remote does not include them, otherwise use normalized remote value.
+  if (!Array.isArray(remote.visitPurposes)) {
+    merged.visitPurposes = normalizeVisitPurposes(previous.visitPurposes);
+  }
 
   // The public payload strips these, so never let a public refresh wipe them.
   if (!merged.googleSheetWebhookUrl) {

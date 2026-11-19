@@ -1,11 +1,11 @@
 import React, { useCallback } from 'react';
 import { Ban, Loader2, Mail, Phone } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
+import { resolvePurposeLabel } from '../../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
-import { PURPOSE_LABELS } from '../../constants';
 
 interface BookingDetailModalProps {
   booking: Booking;
@@ -145,7 +145,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             </div>
             <div>
               <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Tujuan</span>
-              <span className="mt-0.5 block font-medium text-slate-900">{PURPOSE_LABELS[booking.purpose] ?? 'Lainnya'}</span>
+              <span className="mt-0.5 block font-medium text-slate-900">{resolvePurposeLabel(booking.purpose, config.visitPurposes)}</span>
             </div>
           </div>
 

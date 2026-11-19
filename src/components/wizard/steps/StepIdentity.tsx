@@ -15,7 +15,7 @@ interface StepIdentityProps {
   onOrganizationChange: (v: string) => void;
 }
 
-const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, hint }) => (
+const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
   <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
     <span>{label}</span>
     <Tooltip placement="top">
@@ -23,7 +23,7 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, 
         <button
           type="button"
           className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label="Info"
+          aria-label={infoLabel}
         >
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -59,7 +59,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
         <div>
           <LabelHint
             label={<>{t('wizard.fullName')} <span className="text-brand-primary">*</span></>}
-            hint="Masukkan nama lengkap sesuai identitas pengunjung atau penanggung jawab rombongan."
+            hint={t('wizard.hintFullName')}
+            infoLabel={t('common.info')}
           />
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -82,7 +83,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
           <div>
             <LabelHint
               label={<>{t('wizard.email')} <span className="text-brand-primary">*</span></>}
-              hint="Email aktif untuk menerima konfirmasi, status, dan informasi terkait kunjungan."
+              hint={t('wizard.hintEmail')}
+              infoLabel={t('common.info')}
             />
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -104,7 +106,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
           <div>
             <LabelHint
               label={<>{t('wizard.whatsappNumber')} <span className="text-brand-primary">*</span></>}
-              hint="Nomor WhatsApp aktif yang dapat dihubungi untuk koordinasi kunjungan."
+              hint={t('wizard.hintWhatsapp')}
+              infoLabel={t('common.info')}
             />
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -127,7 +130,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
         <div>
           <LabelHint
             label={<>{t('wizard.organization')} <span className="text-slate-500 font-normal">{t('wizard.optional')}</span></>}
-            hint="Opsional. Isi jika Anda datang mewakili komunitas, sekolah, instansi, atau organisasi."
+            hint={t('wizard.hintOrganization')}
+            infoLabel={t('common.info')}
           />
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">

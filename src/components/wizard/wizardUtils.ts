@@ -1,8 +1,16 @@
-import type { Booking, SystemConfig } from '../../types/booking';
+import type { Booking, SystemConfig, VisitPurposeOption } from '../../types/booking';
+import { resolvePurposeLabel } from '../../data/mockDatabase';
 import { formatDisplayDate, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
 
-export function purposeLabel(t: (path: string, vars?: Record<string, string | number>) => any, p: string): string {
-  return t(`wizard.purpose_${p}`) as string;
+export function purposeLabel(
+  t: (path: string, vars?: Record<string, string | number>) => any,
+  p: string,
+  purposes?: VisitPurposeOption[]
+): string {
+  const resolved = resolvePurposeLabel(p, purposes);
+  if (resolved && resolved !== p) return resolved;
+  const translated = t(`wizard.purpose_${p}`);
+  return typeof translated === 'string' && translated !== `wizard.purpose_${p}` ? translated : resolved || p;
 }
 
 export function generateGoogleCalendarUrl(
@@ -17,7 +25,7 @@ export function generateGoogleCalendarUrl(
     t('wizard.calendarDetails', {
       id: b.id,
       count: b.visitorCount,
-      purpose: purposeLabel(t, b.purpose),
+      purpose: purposeLabel(t, b.purpose, config.visitPurposes),
       notes: b.donationNotes || '-'
     })
   );
@@ -38,7 +46,7 @@ export function getWhatsAppShareUrl(
       start: b.timeSlotStart,
       end: b.timeSlotEnd,
       count: b.visitorCount,
-      purpose: purposeLabel(t, b.purpose)
+      purpose: purposeLabel(t, b.purpose, config.visitPurposes)
     })
   );
   return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
@@ -51,6 +59,7 @@ export function downloadIcsFile(
 ): void {
   const startStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
   const endStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
+  const purposeText = purposeLabel(t, b.purpose, config.visitPurposes);
   const icsContent = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -61,7 +70,7 @@ export function downloadIcsFile(
     `DTSTART:${startStr}`,
     `DTEND:${endStr}`,
     `SUMMARY:${t('wizard.icsSummary')}`,
-    `DESCRIPTION:${String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone })).replace(/\n/g, '\\n')}`,
+    `DESCRIPTION:${String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone, purpose: purposeText })).replace(/\n/g, '\\n')}`,
     `LOCATION:${config.location}`,
     'STATUS:CONFIRMED',
     'END:VEVENT',

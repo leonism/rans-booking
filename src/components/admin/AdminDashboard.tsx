@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Plus } from 'lucide-react';
+import { normalizeVisitPurposes, resolvePurposeLabel } from '../../data/mockDatabase';
 import { addDays, parseDateString, toLocalDateString, todayString } from '../../utils/date';
 import type { NewBookingInput } from '../../types/booking';
 import type { AdminDashboardProps, AdminTabId } from './types';
@@ -16,7 +17,6 @@ import { EmailsTab } from './emails/EmailsTab';
 import { ConfigTab } from './config/ConfigTab';
 import { SheetsTab } from './sheets/SheetsTab';
 import { Skeleton } from '../ui/skeleton';
-import { PURPOSE_LABELS } from './constants';
 
 export type { AdminDashboardProps } from './types';
 
@@ -208,27 +208,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const purposeBreakdown = useMemo(() => {
     const start = addDays(todayStr, -29);
-    const counts: Record<string, number> = {
-      silaturahmi: 0,
-      donation: 0,
-      celebration: 0,
-      volunteering: 0,
-      other: 0
-    };
+    const counts = new Map<string, number>();
+    for (const p of normalizeVisitPurposes(config.visitPurposes)) counts.set(p.id, 0);
     for (const booking of bookings) {
       const created = new Date(booking.createdAt);
       if (Number.isNaN(created.getTime())) continue;
       const day = toLocalDateString(created);
       if (day < start || day > todayStr) continue;
-      if (booking.purpose in counts) counts[booking.purpose] += 1;
+      const id = booking.purpose || 'other';
+      counts.set(id, (counts.get(id) || 0) + 1);
     }
-    const labels: Record<string, string> = PURPOSE_LABELS;
-    return (Object.keys(counts) as Array<keyof typeof counts>).map(key => ({
-      purpose: key,
-      label: labels[key],
-      count: counts[key]
+    return Array.from(counts.entries()).map(([purpose, count]) => ({
+      purpose,
+      label: resolvePurposeLabel(purpose, config.visitPurposes),
+      count
     }));
-  }, [bookings, todayStr]);
+  }, [bookings, config.visitPurposes, todayStr]);
 
   // LOGIN SCREEN
   if (!isAuthenticated) {

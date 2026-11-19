@@ -1,8 +1,10 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
+import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Switch } from '../../ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { VisitPurposesSection } from './VisitPurposesSection';
 
 interface VisitRulesSectionProps {
   localConfig: SystemConfig;
@@ -74,18 +76,17 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             label="Durasi Interval Slot Kunjungan"
             hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
           />
-          <select
+          <NativeSelect
             value={localConfig.slotIntervalMinutes}
             onChange={e =>
               setLocalConfig({ ...localConfig, slotIntervalMinutes: Number(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           >
-            <option value={30}>30 Menit per sesi</option>
-            <option value={45}>45 Menit per sesi</option>
-            <option value={60}>60 Menit (1 jam) per sesi</option>
-            <option value={90}>90 Menit (1,5 jam) per sesi</option>
-          </select>
+            <NativeSelectOption value={30}>30 Menit per sesi</NativeSelectOption>
+            <NativeSelectOption value={45}>45 Menit per sesi</NativeSelectOption>
+            <NativeSelectOption value={60}>60 Menit (1 jam) per sesi</NativeSelectOption>
+            <NativeSelectOption value={90}>90 Menit (1,5 jam) per sesi</NativeSelectOption>
+          </NativeSelect>
           <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Mengubah opsi waktu di formulir booking publik.
           </p>
@@ -96,16 +97,23 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
             label="Minimal Waktu Pemesanan (Jam Sebelum Kunjungan)"
             hint="Slot yang terlalu dekat dari waktu sekarang akan disembunyikan agar pengurus punya waktu persiapan."
           />
-          <input
-            type="number"
-            min={0}
-            max={168}
+          <NativeSelect
             value={localConfig.leadTimeHours}
             onChange={e =>
               setLocalConfig({ ...localConfig, leadTimeHours: Number(e.target.value) })
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
+          >
+            {Array.from(
+              new Set([0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168, localConfig.leadTimeHours ?? 0])
+            )
+              .filter((v) => v >= 0 && v <= 168)
+              .sort((a, b) => a - b)
+              .map((hours) => (
+                <NativeSelectOption key={hours} value={hours}>
+                  {hours === 0 ? '0 Jam (tanpa batas minimal)' : `${hours} Jam`}
+                </NativeSelectOption>
+              ))}
+          </NativeSelect>
           <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Slot lebih dekat dari batas ini tidak akan muncul di formulir publik.
           </p>
@@ -188,6 +196,10 @@ export const VisitRulesSection: React.FC<VisitRulesSectionProps> = ({
           aria-label="Izinkan edit jadwal reservasi menunggu"
           className="mt-0.5"
         />
+      </div>
+
+      <div className="border-t border-slate-100 pt-4 sm:pt-5">
+        <VisitPurposesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
       </div>
     </div>
   );

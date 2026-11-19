@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Clock, Star, Users } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { PURPOSE_LABELS } from '../constants';
+import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
 
 interface BookingScheduleProps {
@@ -51,7 +51,7 @@ const TINTS: Record<BookingStatus, { panel: string; divider: string; date: strin
  * viewport widths; individual items use flex for icon + text alignment.
  */
 export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, config }) => {
-  const purpose = PURPOSE_LABELS[booking.purpose] ?? 'Lainnya';
+  const purpose = resolvePurposeLabel(booking.purpose, config.visitPurposes);
   const tint = TINTS[booking.status];
   const timeRange = `${formatDisplayTime(booking.timeSlotStart, config.timeFormat)}–${formatDisplayTime(
     booking.timeSlotEnd,

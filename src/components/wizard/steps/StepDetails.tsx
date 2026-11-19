@@ -1,8 +1,17 @@
 import React from 'react';
-import { AlertCircle, Check, Gift, Heart, Info, Sparkles, Users } from 'lucide-react';
+import { AlertCircle, Check, Gift, Heart, Info, Sparkles, Tag, Users } from 'lucide-react';
 import type { BookingPurpose, SystemConfig } from '../../../types/booking';
+import { normalizeVisitPurposes } from '../../../data/mockDatabase';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+
+const PURPOSE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  silaturahmi: Heart,
+  donation: Gift,
+  celebration: Sparkles,
+  volunteering: Users,
+  other: Tag
+};
 
 interface StepDetailsProps {
   purpose: BookingPurpose;
@@ -16,7 +25,7 @@ interface StepDetailsProps {
   onOpenGuidelines: () => void;
 }
 
-const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, hint }) => (
+const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
   <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
     <span>{label}</span>
     <Tooltip placement="top">
@@ -24,7 +33,7 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string }> = ({ label, 
         <button
           type="button"
           className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label="Info"
+          aria-label={infoLabel}
         >
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -49,12 +58,12 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 }) => {
   const { t } = useI18n();
 
-  const purposeOptions = [
-    { id: 'silaturahmi', title: t('wizard.purposeSilaturahmiTitle'), desc: t('wizard.purposeSilaturahmiDesc'), icon: Heart },
-    { id: 'donation', title: t('wizard.purposeDonationTitle'), desc: t('wizard.purposeDonationDesc'), icon: Gift },
-    { id: 'celebration', title: t('wizard.purposeCelebrationTitle'), desc: t('wizard.purposeCelebrationDesc'), icon: Sparkles },
-    { id: 'volunteering', title: t('wizard.purposeVolunteeringTitle'), desc: t('wizard.purposeVolunteeringDesc'), icon: Users }
-  ] as const;
+  const purposeOptions = normalizeVisitPurposes(config.visitPurposes).map((item) => ({
+    id: item.id,
+    title: item.label,
+    desc: item.description || '',
+    icon: PURPOSE_ICONS[item.id] || Tag
+  }));
 
   return (
     <div className="space-y-5">
@@ -66,7 +75,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
       <div>
         <LabelHint
           label={<>{t('wizard.purposeLabel')} <span className="text-brand-primary">*</span></>}
-          hint="Pilih tujuan utama kunjungan agar tim dapat mempersiapkan kebutuhan dan alur kunjungan dengan baik."
+          hint={t('wizard.hintPurpose')}
+          infoLabel={t('common.info')}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {purposeOptions.map((item) => {
@@ -76,7 +86,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onPurposeChange(item.id as BookingPurpose)}
+                onClick={() => onPurposeChange(item.id)}
                 className={`p-3.5 text-left rounded-2xl border transition-all cursor-pointer relative ${
                   isSelected
                     ? 'border-brand-primary bg-rose-50/60 ring-2 ring-brand-primary/20 shadow-xs scale-[var(--scale-lift)]'
@@ -110,7 +120,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
       <div>
         <LabelHint
           label={<>{t('wizard.visitorCountLabel')} <span className="text-brand-primary">*</span></>}
-          hint={`Jumlah orang yang akan hadir dalam kunjungan ini. Batas maksimum per slot adalah ${config.maxVisitorsPerSlot} orang.`}
+          hint={t('wizard.hintVisitorCount', { count: config.maxVisitorsPerSlot })}
+          infoLabel={t('common.info')}
         />
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
@@ -146,7 +157,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
         <div className="flex items-center justify-between mb-1 gap-2">
           <LabelHint
             label={t('wizard.donationNotesLabel')}
-            hint="Opsional. Tuliskan rencana donasi, kebutuhan khusus, atau catatan penting agar tim dapat mempersiapkan kunjungan."
+            hint={t('wizard.hintDonationNotes')}
+            infoLabel={t('common.info')}
           />
           <button
             type="button"
