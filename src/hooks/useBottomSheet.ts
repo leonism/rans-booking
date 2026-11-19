@@ -29,8 +29,22 @@ const DISMISS_MAX_PX = 160;
 /** Upward drag resists instead of moving the sheet off its anchor. */
 const UPWARD_ELASTIC = 0.12;
 
-const OVERLAY_RGB = '15, 23, 42';
-const OVERLAY_ALPHA = 0.5;
+const DEFAULT_OVERLAY_RGB = '15, 23, 42';
+const DEFAULT_OVERLAY_ALPHA = 0.5;
+
+function getOverlayTokens(): { rgb: string; alpha: number } {
+  if (typeof document === 'undefined') {
+    return { rgb: DEFAULT_OVERLAY_RGB, alpha: DEFAULT_OVERLAY_ALPHA };
+  }
+  const styles = getComputedStyle(document.documentElement);
+  const rgb = styles.getPropertyValue('--overlay-scrim-rgb').trim() || DEFAULT_OVERLAY_RGB;
+  const alphaRaw = styles.getPropertyValue('--overlay-scrim-alpha').trim();
+  const alpha = alphaRaw ? Number.parseFloat(alphaRaw) : DEFAULT_OVERLAY_ALPHA;
+  return {
+    rgb,
+    alpha: Number.isFinite(alpha) ? alpha : DEFAULT_OVERLAY_ALPHA
+  };
+}
 
 interface UseBottomSheetOptions {
   onClose: () => void;
@@ -116,8 +130,9 @@ export function useBottomSheet({ onClose, enabled = true }: UseBottomSheetOption
         panel.style.transform = 'translateY(100%)';
       }
       if (overlay) {
+        const { rgb } = getOverlayTokens();
         overlay.style.transition = 'background-color 180ms linear';
-        overlay.style.backgroundColor = `rgba(${OVERLAY_RGB}, 0)`;
+        overlay.style.backgroundColor = `rgba(${rgb}, 0)`;
       }
     }
 
@@ -137,8 +152,9 @@ export function useBottomSheet({ onClose, enabled = true }: UseBottomSheetOption
       panel.style.transform = 'translateY(0px)';
     }
     if (overlay) {
+      const { rgb, alpha } = getOverlayTokens();
       overlay.style.transition = `background-color ${SNAP_BACK_MS}ms ${easing}`;
-      overlay.style.backgroundColor = `rgba(${OVERLAY_RGB}, ${OVERLAY_ALPHA})`;
+      overlay.style.backgroundColor = `rgba(${rgb}, ${alpha})`;
     }
     gesture.current.offset = 0;
   }, []);
@@ -195,8 +211,9 @@ export function useBottomSheet({ onClose, enabled = true }: UseBottomSheetOption
     // always exactly as dismissed as the sheet is.
     const overlay = overlayRef.current;
     if (overlay) {
+      const { rgb, alpha } = getOverlayTokens();
       const progress = Math.min(Math.max(offset / state.height, 0), 1);
-      overlay.style.backgroundColor = `rgba(${OVERLAY_RGB}, ${(OVERLAY_ALPHA * (1 - progress)).toFixed(3)})`;
+      overlay.style.backgroundColor = `rgba(${rgb}, ${(alpha * (1 - progress)).toFixed(3)})`;
     }
   }, []);
 

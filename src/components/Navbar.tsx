@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-slate-200/70 bg-white/96 shadow-[0_1px_6px_-2px_rgba(15,23,42,0.08)] backdrop-blur-md ${visibilityClass}`}
+      className={`sticky top-0 z-40 border-b border-slate-200/70 bg-white/96 shadow-navbar backdrop-blur-md ${visibilityClass}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 sm:gap-4 h-14 sm:h-16">
@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Tabs.List
                     aria-label={t('common.language')}
                     className="flex items-center gap-0 rounded-full"
-                    indicatorClassName="rounded-full bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]"
+                    indicatorClassName="rounded-full bg-white shadow-tab-indicator"
                   >
                     <Tabs.Tab
                       id="id"

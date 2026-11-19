@@ -175,11 +175,18 @@ AdminDashboard
 
 Tabs:
 
-- **Bookings** — toolbar (search, status tabs, sort), table on desktop, cards on mobile, upcoming
-  visits panel, detail/decline modals.
-- **Calendar** — month grid backed by `getDailyCapacity`, day detail panel, blocked dates.
+- **Bookings** — toolbar (search, status tabs, sort), desktop table / mobile cards (Hasil Reservasi),
+  **Kapasitas Hari Ini** occupancy summary, **Jadwal Terdekat** upcoming approved visits (compact
+  booking cards), and detail/decline/edit modals.
+- **Calendar** — month grid backed by `getDailyCapacity`, **Rincian Harian** day detail (capacity
+  summary, status breakdowns, and day entries rendered as compact booking cards), and blocked-date
+  context.
 - **Emails** — template selector, rich-ish editor, preview, test send.
-- **Config** — visit rules, operating hours, identity/notifications, blocked dates.
+- **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
+  **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
+  diblokir), **Reservasi & Kuota** (alur persetujuan, batas/kuota + pengecualian admin, kode
+  reservasi), **Formulir & Identitas** (profil/kontak, tujuan kunjungan), **Email & Notifikasi**
+  (toggle/pengingat/ucapan terima kasih), **Tampilan** (format tanggal/jam).
 - **Sheets** — webhook URL, spreadsheet ID, generated Apps Script code, troubleshooting.
 
 Config, Emails, and Sheets **share one draft** (`useConfigDraft`). `hasUnsavedConfigChanges`

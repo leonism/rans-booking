@@ -9,6 +9,8 @@ interface CalendarDayDetailProps {
   selectedDate: string | null;
   config: SystemConfig;
   bookings: Booking[];
+  className?: string;
+  onDetail?: (booking: Booking) => void;
 }
 
 const CAPACITY_LABEL: Record<string, { label: string; chip: string; bar: string; panel: string }> = {
@@ -19,14 +21,15 @@ const CAPACITY_LABEL: Record<string, { label: string; chip: string; bar: string;
   past: { label: 'Sudah lewat', chip: 'bg-slate-100 text-slate-500 ring-slate-200/70', bar: 'bg-slate-400', panel: 'bg-slate-50/80 ring-slate-200/70' }
 };
 
-export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
+export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   selectedDate,
   config,
-  bookings
+  bookings,
+  className = ''
 }) => {
   if (!selectedDate) {
     return (
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
+      <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
         <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
         <p className="py-8 text-center text-sm text-slate-500">
           Pilih tanggal pada kalender untuk melihat rincian kunjungan.
@@ -53,7 +56,7 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
   const nextActiveBooking = [...activeBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
+    <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
@@ -173,43 +176,83 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
         </div>
       )}
 
-      <div className="mt-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold uppercase tracking-[0.05em] text-slate-500">Daftar Reservasi</h4>
-          {dayBookings.length > 0 && <span className="text-[11px] text-slate-500">{dayBookings.length} entri</span>}
-        </div>
-        <div className="space-y-2.5">
-          {dayBookings.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center">
-              <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
-              <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                {capacity.isClosedDay ? 'Tanggal ini tidak menerima kunjungan.' : 'Belum ada jadwal kunjungan pada tanggal ini.'}
-              </p>
-            </div>
-          ) : (
-            dayBookings.map((b) => (
-              <BookingCard
-                key={b.id}
-                booking={b}
-                config={config}
-                isBusy={false}
-                compact
-                showNotes={false}
-                showActions={false}
-                showAccent={false}
-              />
-            ))
-          )}
-        </div>
-      </div>
-
       {activeBookings.length > 0 && (
-        <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-slate-500">
           Ringkasan: {activeBookings.length} kunjungan disetujui ·{' '}
           {activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0)} tamu terkonfirmasi
         </p>
       )}
+    </div>
+  );
+};
+
+export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
+  selectedDate,
+  config,
+  bookings,
+  className = '',
+  onDetail
+}) => {
+  if (!selectedDate) return null;
+
+  const dayBookings = bookings.filter(b => b.visitDate === selectedDate);
+  const capacity = getDailyCapacity(selectedDate, config, bookings);
+
+  return (
+    <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h4 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Daftar Reservasi</h4>
+        {dayBookings.length > 0 && (
+          <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
+            {dayBookings.length} entri
+          </span>
+        )}
+      </div>
+      <div className="space-y-2.5">
+        {dayBookings.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center">
+            <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
+            <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {capacity.isClosedDay ? 'Tanggal ini tidak menerima kunjungan.' : 'Belum ada jadwal kunjungan pada tanggal ini.'}
+            </p>
+          </div>
+        ) : (
+          dayBookings.map((b) => (
+            <BookingCard
+              key={b.id}
+              booking={b}
+              config={config}
+              isBusy={false}
+              compact
+              showNotes={false}
+              showActions={false}
+              showAccent={false}
+              onDetail={onDetail}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+/** Backward-compatible combined view (Rincian Harian + Daftar Reservasi). */
+export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
+  selectedDate,
+  config,
+  bookings,
+  className = '',
+  onDetail
+}) => {
+  if (!selectedDate) {
+    return <CalendarDaySummaryCard selectedDate={selectedDate} config={config} bookings={bookings} className={className} />;
+  }
+
+  return (
+    <div className={`space-y-3 sm:space-y-4 ${className}`}>
+      <CalendarDaySummaryCard selectedDate={selectedDate} config={config} bookings={bookings} />
+      <CalendarDayBookingsCard selectedDate={selectedDate} config={config} bookings={bookings} onDetail={onDetail} />
     </div>
   );
 };

@@ -170,7 +170,7 @@ const ListContainer: React.FC<TabsListContainerProps> = ({ children, className =
   };
 
   const scrollButtonBase =
-    'absolute top-1/2 z-[calc(var(--z-above)+1)] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0';
+    'absolute top-1/2 z-[var(--z-above-2)] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:pointer-events-none disabled:opacity-0';
 
   return (
     <div className="tabs__list-container relative">

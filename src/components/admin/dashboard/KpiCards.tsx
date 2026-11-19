@@ -178,7 +178,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   };
 
   const cardBase =
-    'group relative rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-200/70 transition-[box-shadow,background-color,ring-color,transform,opacity] duration-150 hover:shadow-[0_8px_24px_-16px_rgba(15,23,42,0.18)] sm:p-4';
+    'group relative rounded-2xl bg-white p-3.5 shadow-surface ring-1 ring-slate-200/70 transition-[box-shadow,background-color,ring-color,transform,opacity] duration-150 hover:shadow-surface-hover sm:p-4';
   const interactiveCard = 'cursor-pointer active:scale-[0.99]';
   const labelClass = 'text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 leading-snug';
   const metaClass = 'mt-1.5 text-xs leading-snug text-slate-500';
@@ -191,7 +191,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
           aria-label="Geser untuk mengatur urutan kartu"
           onPointerDown={startDrag(id)}
           onClick={e => e.stopPropagation()}
-          className="absolute right-1.5 top-1.5 z-[1] inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-lg text-slate-300 opacity-100 transition-[color,background-color,opacity] duration-150 hover:bg-slate-100 hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:cursor-grabbing sm:right-2 sm:top-2 sm:opacity-0 sm:group-hover:opacity-100"
+          className="absolute right-1.5 top-1.5 z-[var(--z-above)] inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-lg text-slate-300 opacity-100 transition-[color,background-color,opacity] duration-150 hover:bg-slate-100 hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:cursor-grabbing sm:right-2 sm:top-2 sm:opacity-0 sm:group-hover:opacity-100"
         >
           <GripVertical className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -279,7 +279,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-200/70 sm:p-4"
+            className="rounded-2xl bg-white p-3.5 shadow-surface ring-1 ring-slate-200/70 sm:p-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1 space-y-2">

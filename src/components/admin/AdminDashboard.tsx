@@ -269,7 +269,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* Fixed toast: stays visible above modals (e.g. schedule edit). */}
         <div
-          className="pointer-events-none fixed left-1/2 top-4 z-[60] w-full max-w-xl -translate-x-1/2 px-4 sm:top-5"
+          className="pointer-events-none fixed left-1/2 top-4 z-[var(--z-toast)] w-full max-w-xl -translate-x-1/2 px-4 sm:top-5"
           aria-hidden={!toast}
         >
           <div
@@ -401,7 +401,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setIsCreateOpen(true)}
           aria-label="Tambah reservasi manual"
           title="Tambah reservasi manual"
-          className="fixed right-4 z-30 hidden h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_8px_24px_-8px_rgba(189,66,141,0.55)] ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-[0_12px_28px_-10px_rgba(189,66,141,0.6)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:right-6 md:bottom-safe-fab md:flex motion-reduce:transition-none"
+          className="fixed right-4 z-30 hidden h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab ring-1 ring-white/20 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark hover:shadow-fab-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:right-6 md:bottom-safe-fab md:flex motion-reduce:transition-none"
         >
           <Plus className="h-6 w-6" aria-hidden="true" />
         </button>
