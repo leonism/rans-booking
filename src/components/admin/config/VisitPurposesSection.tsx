@@ -54,28 +54,40 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
 
   const updatePurposes = (next: VisitPurposeOption[]) => {
-    setLocalConfig({
-      ...localConfig,
+    setLocalConfig((prev) => ({
+      ...prev,
       visitPurposes: next.length > 0 ? next : DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p }))
-    });
+    }));
   };
 
   const handleAdd = () => {
-    const existing = new Set(purposes.map((p) => p.id));
-    const id = makeUniqueId('tujuan-baru', existing);
-    updatePurposes([
-      ...purposes,
-      { id, label: 'Tujuan Baru', description: '' }
-    ]);
+    setLocalConfig((prev) => {
+      const current = normalizeVisitPurposes(prev.visitPurposes);
+      const existing = new Set(current.map((p) => p.id));
+      const id = makeUniqueId('tujuan-baru', existing);
+      return {
+        ...prev,
+        visitPurposes: [...current, { id, label: 'Tujuan Baru', description: '' }]
+      };
+    });
   };
 
   const handleChange = (index: number, patch: Partial<VisitPurposeOption>) => {
-    updatePurposes(purposes.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+    setLocalConfig((prev) => {
+      const current = normalizeVisitPurposes(prev.visitPurposes);
+      return {
+        ...prev,
+        visitPurposes: current.map((p, i) => (i === index ? { ...p, ...patch } : p))
+      };
+    });
   };
 
   const handleRemove = (index: number) => {
-    if (purposes.length <= 1) return;
-    updatePurposes(purposes.filter((_, i) => i !== index));
+    setLocalConfig((prev) => {
+      const current = normalizeVisitPurposes(prev.visitPurposes);
+      if (current.length <= 1) return prev;
+      return { ...prev, visitPurposes: current.filter((_, i) => i !== index) };
+    });
   };
 
   return (

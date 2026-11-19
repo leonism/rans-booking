@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
+import { normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import { todayString } from '../../../utils/date';
 import { Pagination } from '../../ui/Pagination';
 import { Skeleton } from '../../ui/skeleton';
@@ -206,6 +207,17 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, [page]);
 
+  const blockers = useMemo(
+    () => normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime),
+    [config.timeSlotBlockers, config.breakStartTime, config.breakEndTime]
+  );
+  const blockerSummary =
+    blockers.length === 0
+      ? 'Tanpa waktu blokir terjadwal.'
+      : blockers.length === 1
+      ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} WIB.`
+      : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} WIB.`;
+
   const capacityCardContent = isLoading ? (
     <div className="space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
       <Skeleton className="h-4 w-32" />
@@ -220,8 +232,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
       </div>
       <p className="leading-relaxed">
         {todayVisitors} dari {config.maxVisitorsPerDay} pengunjung (
-        {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). Istirahat{' '}
-        {config.breakStartTime}–{config.breakEndTime} WIB.
+        {config.maxVisitorsPerDay > 0 ? Math.round((todayVisitors / config.maxVisitorsPerDay) * 100) : 0}% kuota). {blockerSummary}
       </p>
     </div>
   );

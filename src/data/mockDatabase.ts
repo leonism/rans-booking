@@ -1,4 +1,4 @@
-import { Booking, DailyCapacity, SystemConfig, TimeSlotOption, VisitPurposeOption } from '../types/booking';
+import { Booking, DailyCapacity, SystemConfig, TimeSlotOption, TimeSlotBlocker, VisitPurposeOption } from '../types/booking';
 import { EMAIL_SIGNATURE, EMAIL_SIGNATURE_APPROVAL, EMAIL_SIGNATURE_REJECTION, EMAIL_SIGNATURE_THANK_YOU } from '../utils/emailSignature';
 import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
@@ -30,6 +30,15 @@ export const DEFAULT_VISIT_PURPOSES: VisitPurposeOption[] = [
   }
 ];
 
+export const DEFAULT_TIME_SLOT_BLOCKERS: TimeSlotBlocker[] = [
+  {
+    id: 'istirahat-balita',
+    label: 'Istirahat & Makan Siang Balita',
+    startTime: '11:00',
+    endTime: '13:00'
+  }
+];
+
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga',
   bookingCodePrefix: 'RANS',
@@ -43,6 +52,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   operatingHoursEnd: '19:30',
   breakStartTime: '11:00',
   breakEndTime: '13:00',
+  timeSlotBlockers: DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b })),
   operatingDays: [0, 1, 2, 3, 4, 5, 6], // Sunday, Tuesday to Saturday (Monday closed for deep clean)
   approvalMode: 'manual', // 'manual' | 'auto_confirm'
   allowPendingScheduleEdit: false,
@@ -449,6 +459,73 @@ export function resolvePurposeLabel(purposeId: string, purposes?: VisitPurposeOp
   return fallback?.label || id || 'Lainnya';
 }
 
+function slugifyBlockerId(value: string): string {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
+
+function normalizeTimeHHmm(value: unknown): string {
+  const text = String(value ?? '').trim();
+  const match = text.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return '';
+  const hh = Math.min(23, Math.max(0, Number(match[1])));
+  const mm = Math.min(59, Math.max(0, Number(match[2])));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function normalizeTimeSlotBlockers(
+  value: unknown,
+  legacyStart?: unknown,
+  legacyEnd?: unknown
+): TimeSlotBlocker[] {
+  const normalizeList = (arr: unknown[]): TimeSlotBlocker[] => {
+    const seen = new Set<string>();
+    const out: TimeSlotBlocker[] = [];
+    for (const item of arr) {
+      if (!item || typeof item !== 'object') continue;
+      const raw = item as any;
+      const label = String(raw.label ?? '').trim() || 'Waktu Tidak Tersedia';
+      let id = String(raw.id ?? '').trim() || slugifyBlockerId(label) || `blocker-${out.length + 1}`;
+      id = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `blocker-${out.length + 1}`;
+      let uniqueId = id;
+      let n = 2;
+      while (seen.has(uniqueId)) uniqueId = `${id}-${n++}`;
+      seen.add(uniqueId);
+      const startTime = normalizeTimeHHmm(raw.startTime ?? raw.start);
+      const endTime = normalizeTimeHHmm(raw.endTime ?? raw.end);
+      if (!startTime || !endTime) continue;
+      if (timeToMinutes(startTime) >= timeToMinutes(endTime)) continue;
+      out.push({ id: uniqueId, label, startTime, endTime });
+    }
+    return out;
+  };
+
+  if (Array.isArray(value)) {
+    // Explicit array: respect it (can be empty to disable blockers)
+    return normalizeList(value);
+  }
+
+  const legacyS = normalizeTimeHHmm(legacyStart);
+  const legacyE = normalizeTimeHHmm(legacyEnd);
+  if (legacyS && legacyE && timeToMinutes(legacyS) < timeToMinutes(legacyE)) {
+    return [
+      {
+        id: DEFAULT_TIME_SLOT_BLOCKERS[0]?.id || 'istirahat-balita',
+        label: DEFAULT_TIME_SLOT_BLOCKERS[0]?.label || 'Istirahat & Makan Siang Balita',
+        startTime: legacyS,
+        endTime: legacyE
+      }
+    ];
+  }
+
+  return DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b }));
+}
+
 interface GlobalAvailability {
   available: boolean;
   reason: string;
@@ -499,15 +576,18 @@ export function generateTimeSlots(
 
   const startTotalMinutes = timeToMinutes(config.operatingHoursStart || '09:00');
   const endTotalMinutes = timeToMinutes(config.operatingHoursEnd || '16:30');
-  const breakStartMinutes = timeToMinutes(config.breakStartTime || '11:30');
-  const breakEndMinutes = timeToMinutes(config.breakEndTime || '13:00');
+  const blockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
+    .map((b) => ({
+      ...b,
+      startMinutes: timeToMinutes(b.startTime),
+      endMinutes: timeToMinutes(b.endTime)
+    }))
+    .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
   const interval = Number(config.slotIntervalMinutes) || 60;
 
   if (
     Number.isNaN(startTotalMinutes) ||
     Number.isNaN(endTotalMinutes) ||
-    Number.isNaN(breakStartMinutes) ||
-    Number.isNaN(breakEndMinutes) ||
     interval <= 0 ||
     startTotalMinutes >= endTotalMinutes
   ) {
@@ -529,9 +609,10 @@ export function generateTimeSlots(
     const slotStartMin = currentMin;
     const slotEndMin = currentMin + interval;
 
-    // A slot is unavailable when it overlaps the toddlers' nap/lunch window.
-    const isOverlappingBreak =
-      slotStartMin < breakEndMinutes && slotEndMin > breakStartMinutes;
+    // A slot is unavailable when it overlaps any configured blocked time window.
+    const overlappingBlocker = blockers.find(
+      (b) => slotStartMin < b.endMinutes && slotEndMin > b.startMinutes
+    );
 
     const startStr = minutesToTime(slotStartMin);
     const endStr = minutesToTime(slotEndMin);
@@ -551,9 +632,9 @@ export function generateTimeSlots(
     if (!globalState.available) {
       isAvailable = false;
       reason = globalState.reason;
-    } else if (isOverlappingBreak) {
+    } else if (overlappingBlocker) {
       isAvailable = false;
-      reason = 'Istirahat & Makan Siang Balita';
+      reason = overlappingBlocker.label || 'Waktu Tidak Tersedia';
     } else if (tooSoon) {
       isAvailable = false;
       reason = leadHours > 0 ? `Minimal ${leadHours} jam sebelumnya` : 'Waktu sudah lewat';

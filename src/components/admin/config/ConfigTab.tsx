@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
-import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 
@@ -74,8 +74,17 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
     setSaveState('saving');
     const baseTemplates = (DEFAULT_CONFIG.emailTemplates || {}) as NonNullable<SystemConfig['emailTemplates']>;
     const currentTemplates = localConfig.emailTemplates || baseTemplates;
+    const timeSlotBlockers = normalizeTimeSlotBlockers(
+      localConfig.timeSlotBlockers,
+      localConfig.breakStartTime,
+      localConfig.breakEndTime
+    );
+    const primaryBlocker = timeSlotBlockers[0];
     const normalized: SystemConfig = {
       ...localConfig,
+      breakStartTime: primaryBlocker?.startTime || localConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+      breakEndTime: primaryBlocker?.endTime || localConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+      timeSlotBlockers,
       emailTemplates: {
         pendingRegistration: { ...baseTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...baseTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },

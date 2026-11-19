@@ -7,6 +7,7 @@ import {
   generateTimeSlots,
   getDailyCapacity,
   BOOKING_STATUSES,
+  normalizeTimeSlotBlockers,
   normalizeVisitPurposes
 } from './src/data/mockDatabase.js';
 import { Booking, BookingStatus, NewBookingInput, SystemConfig, DailyCapacity } from './src/types/booking.js';
@@ -374,12 +375,21 @@ app.put('/api/config', requireAuth, (req, res) => {
   if (!req.body || typeof req.body !== 'object') {
     return res.status(400).json({ success: false, error: 'Payload konfigurasi tidak valid.' });
   }
+  const timeSlotBlockers = normalizeTimeSlotBlockers(
+    req.body.timeSlotBlockers ?? systemConfig.timeSlotBlockers,
+    req.body.breakStartTime ?? systemConfig.breakStartTime,
+    req.body.breakEndTime ?? systemConfig.breakEndTime
+  );
+  const primaryBlocker = timeSlotBlockers[0];
   systemConfig = {
     ...systemConfig,
     ...req.body,
     bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
     allowPendingScheduleEdit:
       req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
+    breakStartTime: primaryBlocker?.startTime || req.body.breakStartTime || systemConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+    breakEndTime: primaryBlocker?.endTime || req.body.breakEndTime || systemConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
     emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
     updatedAt: new Date().toISOString()

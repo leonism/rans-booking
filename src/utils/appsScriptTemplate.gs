@@ -877,6 +877,12 @@ function getSystemConfig_() {
 
   var merged = mergeConfig_(DEFAULT_CONFIG, parsed || {});
   merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
+  merged.timeSlotBlockers = normalizeTimeSlotBlockers_(merged.timeSlotBlockers, merged.breakStartTime, merged.breakEndTime);
+  var primaryBlocker = merged.timeSlotBlockers[0];
+  if (primaryBlocker) {
+    merged.breakStartTime = primaryBlocker.startTime;
+    merged.breakEndTime = primaryBlocker.endTime;
+  }
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -913,6 +919,13 @@ function compactConfigForStorage_(config) {
   } catch (e) {
     // Keep visitPurposes if comparison fails.
   }
+  try {
+    if (JSON.stringify(storable.timeSlotBlockers || []) === JSON.stringify(DEFAULT_CONFIG.timeSlotBlockers || [])) {
+      delete storable.timeSlotBlockers;
+    }
+  } catch (e) {
+    // Keep timeSlotBlockers if comparison fails.
+  }
 
   return storable;
 }
@@ -921,6 +934,12 @@ function saveSystemConfig_(config) {
   var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
   merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
   merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
+  merged.timeSlotBlockers = normalizeTimeSlotBlockers_(merged.timeSlotBlockers, merged.breakStartTime, merged.breakEndTime);
+  var primaryBlocker = merged.timeSlotBlockers[0];
+  if (primaryBlocker) {
+    merged.breakStartTime = primaryBlocker.startTime;
+    merged.breakEndTime = primaryBlocker.endTime;
+  }
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
@@ -987,6 +1006,68 @@ function normalizeBookingCodePrefix_(value) {
   return prefix || "RANS";
 }
 
+function normalizeTimeHHmm_(value) {
+  var text = String(value || "").trim();
+  var match = text.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return "";
+  var hh = Math.min(23, Math.max(0, Number(match[1])));
+  var mm = Math.min(59, Math.max(0, Number(match[2])));
+  return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+}
+
+function slugifyBlockerId_(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+function normalizeTimeSlotBlockers_(value, legacyStart, legacyEnd) {
+  var defaults = Array.isArray(DEFAULT_CONFIG.timeSlotBlockers) && DEFAULT_CONFIG.timeSlotBlockers.length
+    ? DEFAULT_CONFIG.timeSlotBlockers
+    : [{ id: "istirahat-balita", label: "Istirahat & Makan Siang Balita", startTime: "11:00", endTime: "13:00" }];
+
+  function normalizeList(arr) {
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var item = arr[i];
+      if (!item || typeof item !== "object") continue;
+      var label = String(item.label || "").trim() || "Waktu Tidak Tersedia";
+      var id = String(item.id || "").trim() || slugifyBlockerId_(label) || ("blocker-" + (out.length + 1));
+      id = id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || ("blocker-" + (out.length + 1));
+      var baseId = id;
+      var n = 2;
+      while (seen[id]) id = baseId + "-" + (n++);
+      seen[id] = true;
+      var startTime = normalizeTimeHHmm_(item.startTime || item.start);
+      var endTime = normalizeTimeHHmm_(item.endTime || item.end);
+      if (!startTime || !endTime) continue;
+      if (timeToMinutes_(startTime) >= timeToMinutes_(endTime)) continue;
+      out.push({ id: id, label: label, startTime: startTime, endTime: endTime });
+    }
+    return out;
+  }
+
+  if (Array.isArray(value)) {
+    return normalizeList(value);
+  }
+
+  var legacyS = normalizeTimeHHmm_(legacyStart);
+  var legacyE = normalizeTimeHHmm_(legacyEnd);
+  if (legacyS && legacyE && timeToMinutes_(legacyS) < timeToMinutes_(legacyE)) {
+    return [{
+      id: (defaults[0] && defaults[0].id) || "istirahat-balita",
+      label: (defaults[0] && defaults[0].label) || "Istirahat & Makan Siang Balita",
+      startTime: legacyS,
+      endTime: legacyE
+    }];
+  }
+
+  return JSON.parse(JSON.stringify(defaults));
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -1033,6 +1114,19 @@ function mergeConfig_(base, override) {
   result.visitPurposes = Array.isArray(override.visitPurposes)
     ? normalizeVisitPurposes_(override.visitPurposes)
     : (Array.isArray(base.visitPurposes) ? normalizeVisitPurposes_(base.visitPurposes) : normalizeVisitPurposes_([]));
+  if (Array.isArray(override.timeSlotBlockers)) {
+    result.timeSlotBlockers = normalizeTimeSlotBlockers_(override.timeSlotBlockers);
+  } else {
+    // Derive from merged legacy break fields. This preserves old configs with
+    // custom break times and also restores defaults when storage omitted the
+    // blockers array because it equaled defaults (legacy fields stay in sync).
+    result.timeSlotBlockers = normalizeTimeSlotBlockers_(undefined, result.breakStartTime, result.breakEndTime);
+  }
+  var primaryBlocker = result.timeSlotBlockers[0];
+  if (primaryBlocker) {
+    result.breakStartTime = primaryBlocker.startTime;
+    result.breakEndTime = primaryBlocker.endTime;
+  }
 
   return result;
 }
@@ -1286,10 +1380,9 @@ function generateSlotsForDate_(dateStr, config, bookings) {
   var slots = [];
   var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
   var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
-  var breakStart = timeToMinutes_(config.breakStartTime || "11:30");
-  var breakEnd = timeToMinutes_(config.breakEndTime || "13:00");
+  var blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
   var interval = Number(config.slotIntervalMinutes) || 60;
-  if (isNaN(startMinutes) || isNaN(endMinutes) || isNaN(breakStart) || isNaN(breakEnd) || interval <= 0 || startMinutes >= endMinutes) {
+  if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
     return slots;
   }
 
@@ -1318,7 +1411,16 @@ function generateSlotsForDate_(dateStr, config, bookings) {
     var slotEnd = current + interval;
     var startStr = minutesToTime_(slotStart);
     var endStr = minutesToTime_(slotEnd);
-    var isBreak = slotStart < breakEnd && slotEnd > breakStart;
+    var overlappingBlocker = null;
+    for (var bi = 0; bi < blockers.length; bi++) {
+      var bStart = timeToMinutes_(blockers[bi].startTime);
+      var bEnd = timeToMinutes_(blockers[bi].endTime);
+      if (isNaN(bStart) || isNaN(bEnd) || bStart >= bEnd) continue;
+      if (slotStart < bEnd && slotEnd > bStart) {
+        overlappingBlocker = blockers[bi];
+        break;
+      }
+    }
     var bookedVisitors = 0;
 
     for (var k = 0; k < activeForDate.length; k++) {
@@ -1338,9 +1440,9 @@ function generateSlotsForDate_(dateStr, config, bookings) {
     if (!globalState.available) {
       isAvailable = false;
       reason = globalState.reason;
-    } else if (isBreak) {
+    } else if (overlappingBlocker) {
       isAvailable = false;
-      reason = "Istirahat & Makan Siang Balita";
+      reason = overlappingBlocker.label || "Waktu Tidak Tersedia";
     } else if (tooSoon) {
       isAvailable = false;
       reason = leadHours > 0 ? "Minimal " + leadHours + " jam sebelumnya" : "Waktu sudah lewat";
