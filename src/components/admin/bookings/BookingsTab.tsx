@@ -372,12 +372,19 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               className="flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 lg:overflow-hidden lg:rounded-2xl lg:bg-slate-50/30 lg:ring-1 lg:ring-slate-200/70 xl:col-span-2"
             >
               <div className="hidden items-start justify-between gap-2 px-4 py-3 lg:flex lg:border-b lg:border-slate-200/70 lg:bg-white/70">
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Hasil Reservasi</h2>
-                  <p className="mt-0.5 text-xs leading-snug text-slate-500">
-                    Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
-                  </p>
-                </div>
+                {isLoading ? (
+                  <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat hasil reservasi">
+                    <Skeleton className="h-4 w-32 sm:h-[15px] sm:w-36" />
+                    <Skeleton className="h-3 w-72 max-w-full" />
+                  </div>
+                ) : (
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Hasil Reservasi</h2>
+                    <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                      Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div>
