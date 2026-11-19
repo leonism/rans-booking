@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 interface VisitPurposesSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  defaultOpen?: boolean;
 }
 
 function makeUniqueId(base: string, existing: Set<string>): string {
@@ -36,9 +37,10 @@ const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) 
 
 export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   localConfig,
-  setLocalConfig
+  setLocalConfig,
+  defaultOpen = true
 }) => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
 

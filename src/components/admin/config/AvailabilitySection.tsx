@@ -1,18 +1,22 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
-import { normalizeOperationPolicies } from '../../../data/mockDatabase';
+import { normalizeOperatingDays, normalizeOperationPolicies } from '../../../data/mockDatabase';
+import { OPERATING_DAY_OPTIONS } from '../constants';
+import { BlockedDatesSection } from './BlockedDatesSection';
+import { TimeSlotBlockersSection } from './TimeSlotBlockersSection';
 import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Switch } from '../../ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
-interface OperationModeSectionProps {
+interface AvailabilitySectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
 }
 
-const LabelHint: React.FC<{ label: string; hint: string; className?: string }> = ({ label, hint, className }) => (
-  <span className={`mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px] ${className || ''}`}>
+const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
     <span>{label}</span>
     <Tooltip placement="top">
       <TooltipTrigger>
@@ -95,10 +99,12 @@ const SectionCard: React.FC<{
   );
 };
 
-export const OperationModeSection: React.FC<OperationModeSectionProps> = ({
+export const AvailabilitySection: React.FC<AvailabilitySectionProps> = ({
   localConfig,
-  setLocalConfig
+  setLocalConfig,
+  onUpdateConfig
 }) => {
+  const safeDays = normalizeOperatingDays(localConfig.operatingDays);
   const policies = normalizeOperationPolicies(localConfig.operationPolicies);
   const blocked = policies.blockedSlotOverride;
 
@@ -134,238 +140,105 @@ export const OperationModeSection: React.FC<OperationModeSectionProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
-        title="Alur & Perubahan Jadwal"
-        description="Atur persetujuan reservasi dan izin perubahan jadwal oleh admin."
-        hint="Pengaturan alur persetujuan dan izin ubah jadwal reservasi yang masih menunggu."
+        title="Interval Slot & Jam Operasional"
+        description="Atur durasi sesi kunjungan serta jam buka dan tutup."
+        hint="Pengaturan yang menentukan kapan slot waktu tersedia dalam hari operasional."
+        defaultOpen
       >
-        <div>
-          <LabelHint
-            label="Alur Persetujuan Reservasi"
-            hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota masih tersedia."
-          />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setLocalConfig((prev) => ({ ...prev, approvalMode: 'manual' }))}
-              className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
-                localConfig.approvalMode === 'manual'
-                  ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <span>Persetujuan Manual</span>
-                <InlineInfo label="Persetujuan Manual" hint="Setiap reservasi baru berstatus menunggu dan harus disetujui/ditolak oleh admin." />
-              </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus klik Setujui</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocalConfig((prev) => ({ ...prev, approvalMode: 'auto_confirm' }))}
-              className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
-                localConfig.approvalMode === 'auto_confirm'
-                  ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <span>Konfirmasi Otomatis</span>
-                <InlineInfo label="Konfirmasi Otomatis" hint="Reservasi langsung disetujui secara otomatis selama slot/kuota dan aturan lainnya terpenuhi." />
-              </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Langsung approved jika kuota ada</span>
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-            setLocalConfig((prev) => ({
-              ...prev,
-              allowPendingScheduleEdit: !prev.allowPendingScheduleEdit
-            }));
-          }}
-        >
-          <span className="min-w-0">
-            <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
-              <span>Izin Ubah Jadwal saat Pending</span>
-              <InlineInfo
-                label="Izin Ubah Jadwal saat Pending"
-                hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi yang masih berstatus Menunggu sebelum disetujui. Pendaftar akan menerima email pemberitahuan perubahan jadwal."
-              />
-            </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
-              Izinkan admin mengubah tanggal &amp; waktu booking berstatus Menunggu (sebelum disetujui).
-            </span>
-          </span>
-          <Switch
-            checked={!!localConfig.allowPendingScheduleEdit}
-            onCheckedChange={(checked) =>
-              setLocalConfig((prev) => ({ ...prev, allowPendingScheduleEdit: checked }))
-            }
-            aria-label="Izinkan edit jadwal reservasi menunggu"
-            className="mt-0.5"
-          />
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Batas Pemesanan & Kuota"
-        description="Atur batas minimal waktu, kuota pengunjung, dan izin override admin (/buna)."
-        hint="Batas lead time dan kuota pengunjung, termasuk opsi override khusus admin terautentikasi."
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-          <div className="min-w-0">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
+          <div className="min-w-0 sm:col-span-1">
             <LabelHint
-              label="Minimal Waktu Pemesanan (Jam)"
-              hint="Reservasi harus dibuat minimal sekian jam sebelum waktu kunjungan."
+              label="Durasi Interval Slot Kunjungan"
+              hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
             />
             <NativeSelect
-              value={localConfig.leadTimeHours}
+              value={localConfig.slotIntervalMinutes}
               onChange={(e) =>
-                setLocalConfig((prev) => ({ ...prev, leadTimeHours: Number(e.target.value) }))
+                setLocalConfig((prev) => ({ ...prev, slotIntervalMinutes: Number(e.target.value) }))
               }
             >
-              {Array.from(
-                new Set([0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168, localConfig.leadTimeHours ?? 0])
-              )
-                .filter((v) => v >= 0 && v <= 168)
-                .sort((a, b) => a - b)
-                .map((hours) => (
-                  <NativeSelectOption key={hours} value={hours}>
-                    {hours === 0 ? '0 Jam (tanpa batas minimal)' : `${hours} Jam`}
-                  </NativeSelectOption>
-                ))}
+              <NativeSelectOption value={30}>30 Menit per sesi</NativeSelectOption>
+              <NativeSelectOption value={45}>45 Menit per sesi</NativeSelectOption>
+              <NativeSelectOption value={60}>60 Menit (1 jam) per sesi</NativeSelectOption>
+              <NativeSelectOption value={90}>90 Menit (1,5 jam) per sesi</NativeSelectOption>
             </NativeSelect>
           </div>
-          <div className="flex min-w-0 items-end">
-            <div
-              className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-                updatePolicies({ leadTimeOverride: { allowAdmin: !policies.leadTimeOverride.allowAdmin } });
-              }}
-            >
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <span>Izinkan admin (/buna) melewati batas minimal waktu pemesanan</span>
-                  <InlineInfo
-                    label="Override batas minimal waktu pemesanan"
-                    hint="Jika aktif, admin terautentikasi (/buna) dapat membuat/mengubah reservasi meski kurang dari batas minimal waktu. Peringatan akan ditampilkan saat override digunakan."
-                  />
-                </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                  Jika aktif, admin dapat membuat/mengubah reservasi meski kurang dari batas minimal waktu.
-                </span>
-              </span>
-              <Switch
-                checked={!!policies.leadTimeOverride.allowAdmin}
-                onCheckedChange={(checked) => updatePolicies({ leadTimeOverride: { allowAdmin: checked } })}
-                aria-label="Izinkan admin melewati batas minimal waktu pemesanan"
-                className="mt-0.5"
-              />
-            </div>
+          <div className="min-w-0">
+            <LabelHint
+              label="Jam Buka Kunjungan"
+              hint="Waktu mulai operasional kunjungan publik pada hari buka."
+            />
+            <input
+              type="time"
+              value={localConfig.operatingHoursStart}
+              onChange={(e) =>
+                setLocalConfig((prev) => ({ ...prev, operatingHoursStart: e.target.value }))
+              }
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            />
+          </div>
+          <div className="min-w-0">
+            <LabelHint
+              label="Jam Selesai Kunjungan"
+              hint="Waktu berakhirnya operasional kunjungan publik pada hari buka."
+            />
+            <input
+              type="time"
+              value={localConfig.operatingHoursEnd}
+              onChange={(e) =>
+                setLocalConfig((prev) => ({ ...prev, operatingHoursEnd: e.target.value }))
+              }
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            />
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-          <div className="space-y-3">
-            <div>
-              <LabelHint
-                label="Maks. Pengunjung per Slot"
-                hint="Batas jumlah tamu dalam satu sesi/slot waktu kunjungan."
-              />
-              <input
-                type="number"
-                min={1}
-                max={50}
-                value={localConfig.maxVisitorsPerSlot}
-                onChange={(e) =>
-                  setLocalConfig((prev) => ({ ...prev, maxVisitorsPerSlot: Number(e.target.value) }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-              />
-            </div>
-            <div
-              className="flex cursor-pointer items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-                updatePolicies({ slotCapacityOverride: { allowAdmin: !policies.slotCapacityOverride.allowAdmin } });
-              }}
-            >
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <span>Izinkan admin (/buna) melewati kuota per slot</span>
-                  <InlineInfo
-                    label="Override kuota per slot"
-                    hint="Jika aktif, admin terautentikasi (/buna) dapat melebihi batas jumlah pengunjung pada satu slot. Peringatan akan ditampilkan saat override digunakan."
-                  />
-                </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                  Jika aktif, admin dapat melebihi batas jumlah pengunjung pada satu slot.
-                </span>
-              </span>
-              <Switch
-                checked={!!policies.slotCapacityOverride.allowAdmin}
-                onCheckedChange={(checked) => updatePolicies({ slotCapacityOverride: { allowAdmin: checked } })}
-                aria-label="Izinkan admin melewati kuota per slot"
-                className="mt-0.5"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <LabelHint
-                label="Maks. Pengunjung per Hari"
-                hint="Total kuota tamu yang diterima dalam satu hari dari semua slot."
-              />
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={localConfig.maxVisitorsPerDay}
-                onChange={(e) =>
-                  setLocalConfig((prev) => ({ ...prev, maxVisitorsPerDay: Number(e.target.value) }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-              />
-            </div>
-            <div
-              className="flex cursor-pointer items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-                updatePolicies({ dailyCapacityOverride: { allowAdmin: !policies.dailyCapacityOverride.allowAdmin } });
-              }}
-            >
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <span>Izinkan admin (/buna) melewati kuota harian</span>
-                  <InlineInfo
-                    label="Override kuota harian"
-                    hint="Jika aktif, admin terautentikasi (/buna) dapat melebihi batas total pengunjung dalam satu hari. Peringatan akan ditampilkan saat override digunakan."
-                  />
-                </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                  Jika aktif, admin dapat melebihi batas total pengunjung dalam satu hari.
-                </span>
-              </span>
-              <Switch
-                checked={!!policies.dailyCapacityOverride.allowAdmin}
-                onCheckedChange={(checked) => updatePolicies({ dailyCapacityOverride: { allowAdmin: checked } })}
-                aria-label="Izinkan admin melewati kuota harian"
-                className="mt-0.5"
-              />
-            </div>
-          </div>
-        </div>
+        <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Interval slot menentukan opsi waktu yang ditampilkan di formulir booking publik.
+        </p>
       </SectionCard>
 
       <SectionCard
-        title="Waktu Blokir Slot Kunjungan"
-        description="Kebijakan pemilihan slot yang tumpang tindih dengan waktu blokir (daftar & jam diatur di Hari/Jam Operasional)."
-        hint="Atur apakah slot yang tumpang tindih dengan waktu blokir dapat dipilih, oleh siapa, dan bagaimana kuota diperlakukan."
+        title="Hari Operasional"
+        description="Pilih hari ketika kunjungan publik dibuka."
+        hint="Hari-hari dalam seminggu yang dibuka untuk jadwal kunjungan. Hari nonaktif otomatis tertutup di formulir."
+        defaultOpen={false}
+      >
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          {OPERATING_DAY_OPTIONS.map((day) => {
+            const isChecked = safeDays.includes(day.id);
+            return (
+              <button
+                key={day.id}
+                type="button"
+                onClick={() => {
+                  const updated = isChecked
+                    ? safeDays.filter((d) => d !== day.id)
+                    : [...safeDays, day.id];
+                  setLocalConfig((prev) => ({ ...prev, operatingDays: updated }));
+                }}
+                className={`min-h-11 rounded-lg text-xs font-semibold transition-colors sm:min-h-10 ${
+                  isChecked
+                    ? 'bg-brand-primary text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {day.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Hari yang tidak aktif akan tertutup di formulir publik.
+        </p>
+      </SectionCard>
+
+      <TimeSlotBlockersSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
+
+      <SectionCard
+        title="Kebijakan Waktu Blokir"
+        description="Atur apakah slot yang tumpang tindih dengan waktu blokir dapat dipilih, oleh siapa, dan bagaimana kuota diperlakukan."
+        hint="Pengecualian untuk waktu blokir slot di atas. Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride."
+        defaultOpen={false}
       >
         <div
           className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
@@ -526,6 +399,13 @@ export const OperationModeSection: React.FC<OperationModeSectionProps> = ({
           </p>
         </div>
       </SectionCard>
+
+      <BlockedDatesSection
+        localConfig={localConfig}
+        setLocalConfig={setLocalConfig}
+        onUpdateConfig={onUpdateConfig}
+        defaultOpen={false}
+      />
     </div>
   );
 };

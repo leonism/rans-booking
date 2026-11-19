@@ -8,6 +8,7 @@ interface BookingActionsProps {
   isBusy: boolean;
   /** Which action is currently running, when known. */
   pendingAction?: BookingStatus | null;
+  compact?: boolean;
   onApprove: (id: string) => void;
   onComplete: (id: string) => void;
   onDetail: (booking: Booking) => void;
@@ -29,6 +30,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
   booking,
   isBusy,
   pendingAction = null,
+  compact = false,
   onApprove,
   onComplete,
   onDetail,
@@ -45,19 +47,23 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
     </span>
   );
 
+  const btnSize = compact ? 'sm' : 'md';
+  const btnClass = compact ? 'min-w-0 flex-1 px-2.5 text-[11px]' : 'min-w-0 flex-1 px-3 text-[13px]';
+  const iconClass = compact ? 'h-3.5 w-3.5 shrink-0' : 'h-4 w-4 shrink-0';
+
   return (
-    <div className="flex items-stretch gap-1.5 sm:gap-2">
+    <div className={`flex items-stretch ${compact ? 'gap-1' : 'gap-1.5 sm:gap-2'}`}>
       {booking.status === 'pending' && (
         <Button
           variant="primary"
-          size="md"
-          className="min-w-0 flex-1 px-3 text-[13px]"
+          size={btnSize}
+          className={btnClass}
           loading={approving}
           disabled={busy}
           onClick={() => onApprove(booking.id)}
           aria-label={`Setujui${booking.visitorName}`}
         >
-          {!approving && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {!approving && <Check className={iconClass} aria-hidden="true" />}
           {approving ? <span className="truncate">Memproses…</span> : label('Setujui', 'Setujui')}
         </Button>
       )}
@@ -65,14 +71,14 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
       {booking.status === 'approved' && (
         <Button
           variant="primary"
-          size="md"
-          className="min-w-0 flex-1 px-3 text-[13px]"
+          size={btnSize}
+          className={btnClass}
           loading={completing}
           disabled={busy}
           onClick={() => onComplete(booking.id)}
           aria-label={`Selesaikan kunjungan ${booking.visitorName}`}
         >
-          {!completing && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {!completing && <CheckCircle2 className={iconClass} aria-hidden="true" />}
           {completing ? <span className="truncate">Memproses…</span> : label('Selesaikan', 'Selesaikan')}
         </Button>
       )}
@@ -80,13 +86,13 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
       {booking.status !== 'pending' && booking.status !== 'approved' && (
         <Button
           variant="primary"
-          size="md"
-          className="min-w-0 flex-1 px-3 text-[13px]"
+          size={btnSize}
+          className={btnClass}
           disabled={busy}
           onClick={() => onDetail(booking)}
           aria-label={`Detail ${booking.visitorName}`}
         >
-          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ChevronRight className={iconClass} aria-hidden="true" />
           <span className="truncate">Detail</span>
         </Button>
       )}

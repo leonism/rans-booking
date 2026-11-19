@@ -4,13 +4,14 @@ import type { Booking } from '../../../types/booking';
 
 interface BookingCustomerProps {
   booking: Booking;
+  compact?: boolean;
 }
 
 /**
  * Visitor identity — the first thing the admin reads after the status badge.
  * Name is bold and large; affiliation is secondary, with a building icon.
  */
-export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking }) => {
+export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking, compact = false }) => {
   if (!booking.visitorName) return null;
 
   /* Heuristic: "Keluarga" in the org name suggests a family group → people icon. */
@@ -19,12 +20,12 @@ export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking }) => 
 
   return (
     <div className="min-w-0">
-      <h3 className="break-words text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 sm:text-[18px]">
+      <h3 className={`break-words font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 ${compact ? 'text-[14px]' : 'text-[17px] sm:text-[18px]'}`}>
         {booking.visitorName}
       </h3>
       {booking.organization && (
-        <p className="mt-1 flex items-center gap-1.5 text-[12px] leading-snug text-slate-500 sm:text-[13px]">
-          <OrgIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <p className={`flex items-center gap-1.5 leading-snug text-slate-500 ${compact ? 'mt-0.5 text-[11px]' : 'mt-1 text-[12px] sm:text-[13px]'}`}>
+          <OrgIcon className={compact ? 'h-3 w-3 shrink-0 text-slate-400' : 'h-3.5 w-3.5 shrink-0 text-slate-400'} aria-hidden="true" />
           <span className="min-w-0 truncate">{booking.organization}</span>
         </p>
       )}

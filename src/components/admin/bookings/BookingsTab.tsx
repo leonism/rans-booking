@@ -56,10 +56,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   const [page, setPage] = useState(1);
   const listTopRef = useRef<HTMLDivElement | null>(null);
   const [capacityOpen, setCapacityOpen] = useState(true);
-  const [listOpen, setListOpen] = useState(true);
   const capacityMobileId = useId();
   const capacityDesktopId = useId();
-  const listContentId = useId();
 
   const selectedBookingDetail = selectedBookingId
     ? bookings.find(b => b.id === selectedBookingId) ?? null
@@ -293,120 +291,103 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               ref={listTopRef}
               className="flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 lg:overflow-hidden lg:rounded-2xl lg:bg-slate-50/30 lg:ring-1 lg:ring-slate-200/70 xl:col-span-2"
             >
-              <div className="flex items-start justify-between gap-2 px-1 py-1 lg:border-b lg:border-slate-200/70 lg:bg-white/70 lg:px-4 lg:py-3">
+              <div className="hidden items-start justify-between gap-2 px-4 py-3 lg:flex lg:border-b lg:border-slate-200/70 lg:bg-white/70">
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Hasil Reservasi</h2>
                   <p className="mt-0.5 text-xs leading-snug text-slate-500">
                     Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
                   </p>
                 </div>
-                <Tooltip placement="top">
-                  <TooltipTrigger>
-                    <button
-                      type="button"
-                      onClick={() => setListOpen((v) => !v)}
-                      aria-expanded={listOpen}
-                      aria-controls={listContentId}
-                      aria-label={listOpen ? 'Sembunyikan Hasil Reservasi' : 'Tampilkan Hasil Reservasi'}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                    >
-                      <ChevronDown className={`h-4 w-4 transition-transform ${listOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent showArrow>{listOpen ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
-                </Tooltip>
               </div>
 
-              {listOpen ? (
-                <div id={listContentId}>
-                  {isLoading ? (
-                    <div className="space-y-3 lg:p-5" aria-busy="true" aria-label="Memuat data reservasi">
-                      <Skeleton className="hidden h-4 w-36 lg:block" />
-                      <div className="hidden space-y-2 lg:block">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <div key={i} className="flex items-center gap-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
-                            <Skeleton className="h-10 w-10 rounded-lg" />
-                            <div className="flex-1 space-y-2">
-                              <Skeleton className="h-3.5 w-40 max-w-full" />
-                              <Skeleton className="h-3 w-56 max-w-full" />
-                            </div>
-                            <Skeleton className="h-6 w-20 rounded-full" />
-                            <Skeleton className="h-8 w-24 rounded-lg" />
+              <div>
+                {isLoading ? (
+                  <div className="space-y-3 lg:p-5" aria-busy="true" aria-label="Memuat data reservasi">
+                    <Skeleton className="hidden h-4 w-36 lg:block" />
+                    <div className="hidden space-y-2 lg:block">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div key={i} className="flex items-center gap-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
+                          <Skeleton className="h-10 w-10 rounded-lg" />
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-3.5 w-40 max-w-full" />
+                            <Skeleton className="h-3 w-56 max-w-full" />
                           </div>
-                        ))}
-                      </div>
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                          <div
-                            key={i}
-                            className="space-y-4 rounded-card border border-slate-200/80 bg-white p-[1.125rem]"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <Skeleton className="h-6 w-28 max-w-[45%] rounded-md" />
-                              <div className="flex shrink-0 items-center gap-1.5">
-                                <Skeleton className="h-6 w-24 rounded-full" />
-                                <Skeleton className="h-10 w-10 rounded-full" />
-                              </div>
+                          <Skeleton className="h-6 w-20 rounded-full" />
+                          <Skeleton className="h-8 w-24 rounded-lg" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="space-y-4 rounded-card border border-slate-200/80 bg-white p-[1.125rem]"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <Skeleton className="h-6 w-28 max-w-[45%] rounded-md" />
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <Skeleton className="h-6 w-24 rounded-full" />
+                              <Skeleton className="h-10 w-10 rounded-full" />
                             </div>
-                            <div className="space-y-2">
-                              <Skeleton className="h-5 w-44 max-w-full" />
-                              <Skeleton className="h-4 w-32 max-w-full" />
-                            </div>
-                            <Skeleton className="h-[4.75rem] w-full rounded-panel" />
+                          </div>
+                          <div className="space-y-2">
+                            <Skeleton className="h-5 w-44 max-w-full" />
+                            <Skeleton className="h-4 w-32 max-w-full" />
+                          </div>
+                          <Skeleton className="h-[4.75rem] w-full rounded-panel" />
+                          <div className="flex gap-2">
+                            <Skeleton className="h-11 flex-1 rounded-xl" />
+                            <Skeleton className="h-11 flex-1 rounded-xl" />
+                          </div>
+                          <div className="space-y-2">
+                            <Skeleton className="h-12 w-full rounded-xl" />
                             <div className="flex gap-2">
                               <Skeleton className="h-11 flex-1 rounded-xl" />
                               <Skeleton className="h-11 flex-1 rounded-xl" />
                             </div>
-                            <div className="space-y-2">
-                              <Skeleton className="h-12 w-full rounded-xl" />
-                              <div className="flex gap-2">
-                                <Skeleton className="h-11 flex-1 rounded-xl" />
-                                <Skeleton className="h-11 flex-1 rounded-xl" />
-                              </div>
-                            </div>
                           </div>
-                        ))}
-                      </div>
-                      <p className="hidden text-sm text-slate-500 lg:block">Memuat data reservasi…</p>
+                        </div>
+                      ))}
                     </div>
-                  ) : (
-                    <>
-                      <BookingTable
-                        bookings={pagedBookings}
-                        config={config}
-                        pendingBookingId={pendingBookingId}
-                        onApprove={handleApprove}
-                        onComplete={handleComplete}
-                        onCancel={handleCancel}
-                        onDecline={setDeclineTarget}
-                        onEdit={setEditTarget}
-                        onDetail={openDetail}
+                    <p className="hidden text-sm text-slate-500 lg:block">Memuat data reservasi…</p>
+                  </div>
+                ) : (
+                  <>
+                    <BookingTable
+                      bookings={pagedBookings}
+                      config={config}
+                      pendingBookingId={pendingBookingId}
+                      onApprove={handleApprove}
+                      onComplete={handleComplete}
+                      onCancel={handleCancel}
+                      onDecline={setDeclineTarget}
+                      onEdit={setEditTarget}
+                      onDetail={openDetail}
+                    />
+                    <BookingMobileCards
+                      bookings={pagedBookings}
+                      config={config}
+                      pendingBookingId={pendingBookingId}
+                      pendingAction={pendingAction}
+                      onApprove={handleApprove}
+                      onComplete={handleComplete}
+                      onCancel={handleCancel}
+                      onDecline={setDeclineTarget}
+                      onEdit={setEditTarget}
+                      onDetail={openDetail}
+                    />
+                    {filteredBookings.length > 0 && (
+                      <Pagination
+                        page={page}
+                        totalPages={totalPages}
+                        onPageChange={handlePageChange}
+                        totalItems={filteredBookings.length}
+                        pageSize={PAGE_SIZE}
                       />
-                      <BookingMobileCards
-                        bookings={pagedBookings}
-                        config={config}
-                        pendingBookingId={pendingBookingId}
-                        pendingAction={pendingAction}
-                        onApprove={handleApprove}
-                        onComplete={handleComplete}
-                        onCancel={handleCancel}
-                        onDecline={setDeclineTarget}
-                        onEdit={setEditTarget}
-                        onDetail={openDetail}
-                      />
-                      {filteredBookings.length > 0 && (
-                        <Pagination
-                          page={page}
-                          totalPages={totalPages}
-                          onPageChange={handlePageChange}
-                          totalItems={filteredBookings.length}
-                          pageSize={PAGE_SIZE}
-                        />
-                      )}
-                    </>
-                  )}
-                </div>
-              ) : null}
+                    )}
+                  </>
+                )}
+              </div>
             </section>
 
             {/* Right Column: Upcoming visits + capacity */}
@@ -416,6 +397,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 config={config}
                 onOpenCalendar={onOpenCalendar}
                 onDetail={openDetail}
+                onApprove={handleApprove}
+                onComplete={handleComplete}
+                onCancel={handleCancel}
+                onDecline={setDeclineTarget}
+                onEdit={setEditTarget}
+                pendingBookingId={pendingBookingId}
+                pendingAction={pendingAction}
                 isLoading={isLoading}
               />
               <section className="hidden rounded-2xl border border-slate-200/90 bg-white xl:block">

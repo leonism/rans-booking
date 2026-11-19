@@ -4,12 +4,11 @@ import { DEFAULT_CONFIG, normalizeOperationPolicies, normalizeTimeSlotBlockers }
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 
-import { FormatSection } from './FormatSection';
+import { AvailabilitySection } from './AvailabilitySection';
+import { ReservationQuotaSection } from './ReservationQuotaSection';
+import { IdentityFormSection } from './IdentityFormSection';
 import { EmailNotificationsSection } from './EmailNotificationsSection';
-import { IdentityNotificationsSection } from './IdentityNotificationsSection';
-import { OperatingHoursSection } from './OperatingHoursSection';
-import { VisitRulesSection } from './VisitRulesSection';
-import { OperationModeSection } from './OperationModeSection';
+import { FormatSection } from './FormatSection';
 import { Tabs } from '../../ui/Tabs';
 
 interface ConfigTabProps {
@@ -21,15 +20,34 @@ interface ConfigTabProps {
   isLoading?: boolean;
 }
 
-type ConfigSubTab = 'rules' | 'operationMode' | 'hours' | 'identity' | 'emailNotifications' | 'format';
+type ConfigSubTab = 'availability' | 'reservation' | 'identity' | 'email' | 'display';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
-  { id: 'rules', label: 'Aturan Kunjungan', description: 'Durasi slot, kode reservasi, dan tujuan kunjungan' },
-  { id: 'operationMode', label: 'Mode Operasi', description: 'Alur, batas pemesanan, dan izin override' },
-  { id: 'hours', label: 'Hari/Jam Operasional', description: 'Jam buka, istirahat, hari kunjungan, dan tanggal tutup' },
-  { id: 'identity', label: 'Identitas & Kontak', description: 'Profil panti dan kontak' },
-  { id: 'emailNotifications', label: 'Email Notifikasi', description: 'Pengaturan email pengunjung, notifikasi admin, dan pengingat' },
-  { id: 'format', label: 'Format', description: 'Format tampilan tanggal dan jam' }
+  {
+    id: 'availability',
+    label: 'Ketersediaan',
+    description: 'Jadwal, interval slot, hari operasional, waktu blokir, dan tanggal tutup'
+  },
+  {
+    id: 'reservation',
+    label: 'Reservasi & Kuota',
+    description: 'Alur persetujuan, batas waktu, kuota, pengecualian admin, dan kode reservasi'
+  },
+  {
+    id: 'identity',
+    label: 'Formulir & Identitas',
+    description: 'Profil panti, kontak, dan pilihan tujuan kunjungan'
+  },
+  {
+    id: 'email',
+    label: 'Email & Notifikasi',
+    description: 'Email pengunjung/admin, pengingat, dan ucapan terima kasih'
+  },
+  {
+    id: 'display',
+    label: 'Tampilan',
+    description: 'Format tampilan tanggal dan jam'
+  }
 ];
 
 export const ConfigTab: React.FC<ConfigTabProps> = ({
@@ -41,7 +59,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   isLoading = false
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
-  const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('rules');
+  const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('availability');
 
   if (isLoading) {
     return (
@@ -116,7 +134,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             <span>Konfigurasi Sistem</span>
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Atur aturan, mode operasi, hari/jam operasional, identitas, format, dan tanggal tutup.
+            Atur ketersediaan, reservasi &amp; kuota, identitas, notifikasi email, dan tampilan.
           </p>
           {hasUnsavedChanges && saveState !== 'success' && (
             <p className="mt-1.5 text-xs font-medium text-amber-700">
@@ -193,22 +211,25 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       {activeMeta && <p className="-mt-1 text-xs leading-snug text-slate-500">{activeMeta.description}</p>}
 
       <div className="pt-1">
-        {activeSubTab === 'rules' && <VisitRulesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'operationMode' && (
-          <OperationModeSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
-        {activeSubTab === 'hours' && (
-          <OperatingHoursSection
+        {activeSubTab === 'availability' && (
+          <AvailabilitySection
             localConfig={localConfig}
             setLocalConfig={setLocalConfig}
             onUpdateConfig={onUpdateConfig}
           />
         )}
-        {activeSubTab === 'identity' && <IdentityNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'emailNotifications' && (
+        {activeSubTab === 'reservation' && (
+          <ReservationQuotaSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'identity' && (
+          <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'email' && (
           <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
-        {activeSubTab === 'format' && <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'display' && (
+          <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
       </div>
     </div>
   );

@@ -104,6 +104,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         title="Email ke Pengunjung"
         description="Kirim email otomatis ke pendaftar/pengunjung untuk status dan tindak lanjut kunjungan."
         hint="Aktifkan/nonaktifkan email otomatis ke pengunjung."
+        defaultOpen
       >
         <div
           className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
@@ -136,6 +137,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         title="Notifikasi Admin"
         description="Kirim notifikasi email ke pengurus saat ada reservasi baru."
         hint="Aktifkan/nonaktifkan email notifikasi ke admin/pengurus."
+        defaultOpen={false}
       >
         <div
           className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
@@ -168,6 +170,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         title="Pengingat & Ucapan Terima Kasih"
         description="Atur waktu pengiriman email pengingat sebelum kunjungan dan ucapan terima kasih setelah kunjungan."
         hint="Jeda waktu (jam) untuk otomasi email pengingat dan ucapan terima kasih."
+        defaultOpen={false}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
           <div>
@@ -220,27 +223,6 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
           Pengingat dan ucapan terima kasih dikirim oleh otomasi harian Google Apps Script.
         </p>
-      </CollapsibleCard>
-
-      <CollapsibleCard
-        title="Email Pengurus"
-        description="Alamat email tujuan notifikasi admin dan uji coba template."
-        hint="Alamat email pengurus yang menerima notifikasi dan digunakan untuk uji coba."
-      >
-        <div>
-          <LabelHint
-            label="Email Pengurus"
-            hint="Alamat tujuan notifikasi admin dan email uji coba template. Pastikan alamat ini aktif."
-          />
-          <input
-            type="email"
-            value={localConfig.contactEmail || ''}
-            onChange={(e) =>
-              setLocalConfig((prev) => ({ ...prev, contactEmail: e.target.value }))
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
-        </div>
       </CollapsibleCard>
     </div>
   );
