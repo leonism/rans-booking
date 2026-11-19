@@ -44,7 +44,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
   );
 
   const slots = useMemo(
-    () => (visitDate ? generateTimeSlots(visitDate, config, bookingsExcludingTarget) : []),
+    () => (visitDate ? generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'admin' }) : []),
     [visitDate, config, bookingsExcludingTarget]
   );
 
@@ -158,19 +158,26 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
                           isSelected
                             ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/25'
                             : slot.isAvailable
-                              ? 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                              ? slot.warning
+                                ? 'border-amber-200 bg-amber-50/40 hover:border-amber-300 hover:bg-amber-50/60'
+                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
                               : 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400'
                         }`}
                       >
                         <div className="font-mono text-xs font-semibold text-slate-900">
                           {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">
-                          {slot.isAvailable ? `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
+                        <div className={`mt-0.5 text-[11px] leading-snug ${slot.warning && slot.isAvailable ? 'text-amber-700' : 'text-slate-500'}`}>
+                          {slot.isAvailable ? slot.warning || `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
                         </div>
                       </button>
                     );
                   })}
+                </div>
+              )}
+              {selectedSlot?.warning && (
+                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  <span className="font-medium">Peringatan override:</span> {selectedSlot.warning}
                 </div>
               )}
               {errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{errors.selectedSlot}</p>}

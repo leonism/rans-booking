@@ -6,6 +6,7 @@ import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { CopyBookingIdButton } from './CopyBookingIdButton';
 
 interface BookingTableProps {
   bookings: Booking[];
@@ -56,7 +57,10 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               return (
                 <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
                   <td className="px-3 py-3.5 align-top">
-                    <span className="block font-mono text-xs font-bold leading-tight text-brand-dark">{b.id}</span>
+                    <div className="flex items-center gap-1">
+                      <span className="block font-mono text-xs font-bold leading-tight text-brand-dark">{b.id}</span>
+                      <CopyBookingIdButton value={b.id} className="h-5 w-5 shrink-0" iconClassName="h-3 w-3" />
+                    </div>
                     <span className="mt-px block max-w-[var(--size-booking-name-max)] truncate text-xs font-semibold leading-snug text-slate-900">
                       {b.visitorName}
                     </span>

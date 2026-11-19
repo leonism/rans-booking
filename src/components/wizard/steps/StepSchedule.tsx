@@ -170,21 +170,31 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                       : 'bg-white border-slate-200 hover:border-slate-300 text-slate-800'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center justify-between mb-1 gap-2">
                     <span className="font-bold text-xs font-mono">
                       {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} WIB
                     </span>
                     {slot.isAvailable ? (
-                      <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
-                        {t('wizard.remaining', { count: slot.remainingCapacity })}
-                      </span>
+                      slot.warning ? (
+                        <span className="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium text-right">
+                          Perlu perhatian
+                        </span>
+                      ) : (
+                        <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
+                          {t('wizard.remaining', { count: slot.remainingCapacity })}
+                        </span>
+                      )
                     ) : (
                       <span className="text-xs text-slate-500 italic">{slot.reason || t('wizard.unavailable')}</span>
                     )}
                   </div>
-                  <span className="text-xs text-slate-500 block">
-                    {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
-                  </span>
+                  {slot.isAvailable && slot.warning ? (
+                    <span className="text-[11px] text-amber-700 block leading-snug">{slot.warning}</span>
+                  ) : (
+                    <span className="text-xs text-slate-500 block">
+                      {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
+                    </span>
+                  )}
                 </button>
               );
             })}

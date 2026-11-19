@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeOperationPolicies, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 
@@ -30,6 +30,7 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(config.visitPurposes),
+    operationPolicies: normalizeOperationPolicies(config.operationPolicies),
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },

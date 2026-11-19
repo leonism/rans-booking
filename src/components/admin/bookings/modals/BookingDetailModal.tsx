@@ -6,6 +6,7 @@ import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/dat
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
+import { CopyBookingIdButton } from '../CopyBookingIdButton';
 
 interface BookingDetailModalProps {
   booking: Booking;
@@ -81,7 +82,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               <h3 id="booking-detail-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
                 Rincian Reservasi
               </h3>
-              <p className="mt-0.5 font-mono text-xs font-medium text-brand-dark">{booking.id}</p>
+              <div className="mt-0.5 flex items-center gap-1">
+                <p className="font-mono text-xs font-medium text-brand-dark">{booking.id}</p>
+                <span className="hidden lg:inline-flex">
+                  <CopyBookingIdButton value={booking.id} className="h-5 w-5" iconClassName="h-3 w-3" />
+                </span>
+              </div>
             </div>
             <BookingStatusBadge status={booking.status} size="md" />
           </div>

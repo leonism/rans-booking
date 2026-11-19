@@ -94,25 +94,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         </div>
       </div>
 
-      <div>
-        <LabelHint label="Prefiks Kode Booking" hint="Awalan untuk ID reservasi baru. Gunakan huruf/angka agar kode mudah dikenali." />
-        <input
-          type="text"
-          value={localConfig.bookingCodePrefix}
-          onChange={e =>
-            setLocalConfig({
-              ...localConfig,
-              bookingCodePrefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-            })
-          }
-          placeholder="RANS"
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 placeholder:font-sans focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-        />
-        <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-          Awalan ID booking (contoh:{' '}
-          <span className="font-mono font-medium text-slate-800">{(localConfig.bookingCodePrefix || 'RANS')}-202611-123</span>). Huruf/angka saja.
-        </p>
-      </div>
+      {/* Awalan kode reservasi dipindahkan ke Aturan Kunjungan (Mode Operasi/C7). */}
     </div>
   );
 };

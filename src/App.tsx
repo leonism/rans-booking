@@ -150,7 +150,7 @@ export default function App() {
               onUpdateConfig={app.handleUpdateConfig}
               onUpdateBookingStatus={app.handleUpdateBookingStatus}
               onUpdateBookingSchedule={app.handleUpdateBookingSchedule}
-              onCreateBooking={app.handleSubmitBooking}
+              onCreateBooking={app.handleAdminCreateBooking}
               onSendTestEmail={app.handleSendTestEmail}
               isAuthenticated={app.isAuthenticated}
               onLogin={app.handleAdminLogin}
