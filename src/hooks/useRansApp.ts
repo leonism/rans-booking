@@ -27,6 +27,7 @@ import {
   normalizeConfig
 } from '../utils/bookingTransforms';
 import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '../data/mockDatabase';
+import { isBookingDueForAutoCompletion } from '../utils/bookingCompletion';
 import { toWhatsAppNumber } from '../utils/date';
 
 export function useRansApp() {
@@ -107,6 +108,41 @@ export function useRansApp() {
       }
     }
   }, [bookings, session, config.googleSheetWebhookUrl]);
+
+  // Local mode has no server automation: auto-complete eligible approved bookings in-browser.
+  useEffect(() => {
+    const local = dataMode === 'local' || session?.mode === 'local';
+    if (!local) return;
+    if (config.completionMode !== 'automatic') return;
+
+    const tick = () => {
+      const now = new Date();
+      const delayHours = configRef.current.thankYouDelayHours ?? 0;
+      setBookings((prev) => {
+        let changed = false;
+        const next = prev.map((booking) => {
+          if (!isBookingDueForAutoCompletion(booking, delayHours, now)) return booking;
+          changed = true;
+          return { ...booking, status: 'completed' as const };
+        });
+        return changed ? next : prev;
+      });
+      // Keep public capacity view in sync for the in-browser wizard when applicable.
+      setPublicBookings((prev) => {
+        let changed = false;
+        const next = prev.map((booking) => {
+          if (!isBookingDueForAutoCompletion(booking, delayHours, now)) return booking;
+          changed = true;
+          return { ...booking, status: 'completed' as const };
+        });
+        return changed ? next : prev;
+      });
+    };
+
+    tick();
+    const intervalId = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, [dataMode, session?.mode, config.completionMode, config.thankYouDelayHours]);
 
   const refreshAdminData = useCallback(
     async (

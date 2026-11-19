@@ -184,9 +184,10 @@ Tabs:
 - **Emails** — template selector, rich-ish editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
-  diblokir), **Reservasi & Kuota** (alur persetujuan, batas/kuota + pengecualian admin, kode
-  reservasi), **Formulir & Identitas** (profil/kontak, tujuan kunjungan), **Email & Notifikasi**
-  (toggle/pengingat/ucapan terima kasih), **Tampilan** (format tanggal/jam).
+  diblokir), **Reservasi & Kuota** (alur persetujuan, penyelesaian reservasi manual/otomatis,
+  batas/kuota + pengecualian admin, kode reservasi), **Formulir & Identitas** (profil/kontak, tujuan
+  kunjungan), **Email & Notifikasi** (toggle/pengingat, jeda ucapan terima kasih/penyelesaian
+  otomatis), **Tampilan** (format tanggal/jam).
 - **Sheets** — webhook URL, spreadsheet ID, generated Apps Script code, troubleshooting.
 
 Config, Emails, and Sheets **share one draft** (`useConfigDraft`). `hasUnsavedConfigChanges`
@@ -218,9 +219,11 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 ```
 
 `SystemConfig` is the full rule set: identity/contact, slot interval, operating hours, break
-window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), per-slot and
-per-day visitor caps, lead time, webhook + sheet IDs, notification toggles, reminder/thank-you
-delays, blocked dates, and four email templates.
+window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), completion mode
+(`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, lead time, max
+booking advance days, webhook + sheet IDs, notification toggles, reminder/thank-you delay (grace
+period for automatic completion), blocked dates, visit purposes, operation policies, and email
+templates.
 
 Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. Only `pending` and
 `approved` count toward capacity (`isActiveBookingStatus`).
@@ -459,7 +462,12 @@ Email and calendar work is best-effort and never blocks the write:
 - **New booking** — `pendingRegistration` (pending) or `approvalNotification` (auto-confirmed);
   admin notification if enabled; calendar event if already approved.
 - **Status → approved** — approval email + calendar event.
-- **Status → completed** — thank-you email and `thankYouSent = true`.
+- **Status → completed** (manual/early admin action) — thank-you email and `thankYouSent = true`
+  when visitor notifications are enabled.
+- **Automatic completion** (`completionMode: "automatic"`, triggered by daily automation and on
+  `get_admin_data`) — only `approved` bookings whose visit end time plus `thankYouDelayHours` has
+  passed become `completed`; the thank-you email is sent and `thankYouSent` set at that point
+  (pending/declined/cancelled bookings are never auto-completed).
 - **Status → declined** — rejection email including `adminNotes`.
 - **Status → cancelled** — sheet update and log only.
 
@@ -468,9 +476,12 @@ quota error cannot lose a booking.
 
 ### 6.6 Scheduled jobs and maintenance
 
-- `setupDailyTrigger` installs a daily 08:00 trigger for `runDailyAutomations`, which sends
-  reminders inside `reminderLeadHours` and thank-you notes after `thankYouDelayHours`, setting the
-  corresponding sheet flags.
+- `setupDailyTrigger` installs a daily 08:00 trigger for `runDailyAutomations`, which (in automatic
+  completion mode) auto-completes expired approved bookings after the grace period, sends visit
+  reminders inside `reminderLeadHours`, and performs thank-you catch-up for completed bookings that
+  were not emailed yet, setting the corresponding sheet flags.
+- `handleGetAdminData_` also runs auto-completion so the admin dashboard reflects completed visits
+  within its refresh cycle instead of waiting for the daily trigger.
 - `initialSetup` bootstraps sheets, default config, the admin key, and the daily trigger.
 - `rotateAdminKey` regenerates the key, emails it to the configured contact, and logs the rotation.
 - `testRun` is the manual smoke test for the deployment.

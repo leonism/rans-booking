@@ -145,7 +145,7 @@ test('the reminder template survives every merge path', () => {
   // Every other template key is still present after all of the above.
   assert.deepEqual(
     Object.keys(afterPublicRefresh.emailTemplates!).sort(),
-    ['approvalNotification', 'pendingRegistration', 'rejectionNotification', 'thankYouNote', 'visitReminder']
+    ['approvalNotification', 'pendingRegistration', 'rejectionNotification', 'scheduleChange', 'thankYouNote', 'visitReminder']
   );
 });
 

@@ -23,6 +23,7 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     timeFormat: normalizeTimeFormat(config.timeFormat),
     operatingDays: normalizeOperatingDays(config.operatingDays),
     approvalMode: config.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
+    completionMode: (config as any).completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,

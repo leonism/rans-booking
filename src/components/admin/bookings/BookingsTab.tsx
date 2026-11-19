@@ -328,7 +328,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               </div>
             ) : (
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h2>
+                <h2 className="font-jakarta text-sm font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 sm:text-[15px] md:font-sans md:font-semibold md:leading-tight md:tracking-tight">Kapasitas Hari Ini</h2>
                 <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
               </div>
             )}
@@ -509,7 +509,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     </div>
                   ) : (
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h3>
+                      <h3 className="font-jakarta text-sm font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 sm:text-[15px] md:font-sans md:font-semibold md:leading-tight md:tracking-tight">Kapasitas Hari Ini</h3>
                       <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
                     </div>
                   )}

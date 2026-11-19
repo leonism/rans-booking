@@ -14,6 +14,7 @@ import {
 } from './src/data/mockDatabase.js';
 import { Booking, BookingStatus, NewBookingInput, SystemConfig, DailyCapacity } from './src/types/booking.js';
 import { generateAppsScriptCode } from './src/utils/appsScriptTemplate.server.js';
+import { isBookingDueForAutoCompletion } from './src/utils/bookingCompletion.js';
 import { isValidDateString } from './src/utils/date.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -385,6 +386,17 @@ app.post('/api/admin/logout', requireAuth, (req, res) => {
 // ================= ADMIN API ================= //
 
 app.get('/api/bookings', requireAuth, (req, res) => {
+  if (systemConfig.completionMode === 'automatic') {
+    const now = new Date();
+    const delay = systemConfig.thankYouDelayHours ?? 0;
+    for (const booking of bookings) {
+      if (booking.status !== 'approved') continue;
+      if (!isBookingDueForAutoCompletion(booking, delay, now)) continue;
+      booking.status = 'completed';
+      addLog('STATUS_CHANGE', 'Automation', `Booking ${booking.id} status changed to completed (auto)`, booking.id);
+    }
+  }
+
   const { status, date } = req.query;
   let filtered = [...bookings];
 
@@ -437,6 +449,8 @@ app.put('/api/config', requireAuth, (req, res) => {
     ...systemConfig,
     ...req.body,
     bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
+    approvalMode: req.body.approvalMode === 'auto_confirm' ? 'auto_confirm' : systemConfig.approvalMode,
+    completionMode: req.body.completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
     breakStartTime: primaryBlocker?.startTime || req.body.breakStartTime || systemConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,

@@ -211,6 +211,63 @@ export const ReservationQuotaSection: React.FC<ReservationQuotaSectionProps> = (
       </SectionCard>
 
       <SectionCard
+        title="Penyelesaian Reservasi"
+        description="Tentukan kapan reservasi yang disetujui berubah menjadi Selesai dan kapan ucapan terima kasih dikirim."
+        hint="Pengaturan penyelesaian kunjungan disetujui. Reservasi pending/ditolak/dibatalkan tidak akan diselesaikan otomatis."
+        defaultOpen={false}
+      >
+        <div>
+          <LabelHint
+            label="Mode Penyelesaian Kunjungan"
+            hint="Manual: admin menandai Selesai. Otomatis: reservasi disetujui berubah menjadi Selesai setelah waktu kunjungan berakhir + jeda terima kasih."
+          />
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setLocalConfig((prev) => ({ ...prev, completionMode: 'manual' }))}
+              className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
+                localConfig.completionMode === 'manual'
+                  ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
+                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <span>Penyelesaian Manual</span>
+                <InlineInfo
+                  label="Penyelesaian Manual"
+                  hint="Admin harus mengubah status menjadi Selesai dari antarmuka. Email ucapan terima kasih dikirim saat status diubah menjadi Selesai."
+                />
+              </span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin klik Selesai, lalu email terima kasih dikirim</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocalConfig((prev) => ({ ...prev, completionMode: 'automatic' }))}
+              className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
+                localConfig.completionMode === 'automatic'
+                  ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
+                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <span>Penyelesaian Otomatis</span>
+                <InlineInfo
+                  label="Penyelesaian Otomatis"
+                  hint="Reservasi berstatus Disetujui otomatis menjadi Selesai setelah waktu kunjungan berakhir ditambah jeda 'Terima Kasih Setelah (Jam)'. Email ucapan terima kasih dikirim saat itu."
+                />
+              </span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Otomatis setelah kunjungan + jeda terima kasih</span>
+            </button>
+          </div>
+        </div>
+        <p className="text-xs leading-snug text-slate-500">
+          Hanya reservasi <span className="font-medium text-slate-700">Disetujui</span> yang dapat diselesaikan otomatis. Reservasi{' '}
+          <span className="font-medium text-slate-700">Menunggu</span>, <span className="font-medium text-slate-700">Ditolak</span>, atau{' '}
+          <span className="font-medium text-slate-700">Dibatalkan</span> tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun.
+        </p>
+      </SectionCard>
+
+      <SectionCard
         title="Batas Waktu & Kuota"
         description="Atur minimal waktu pemesanan dan kuota pengunjung. Pengecualian admin (/buna) tersedia per aturan."
         hint="Nilai batas utama beserta opsi pengecualian untuk admin terautentikasi (/buna). Pengecualian selalu menampilkan peringatan saat digunakan."
