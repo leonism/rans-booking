@@ -50,7 +50,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
       testing: false,
       success: result.success,
       message: result.success
-        ? `${result.message}${result.version ? ` (versi ${result.version})` : ''}`
+        ? `${result.message}${result.version ? ` (versi ${result.version}${result.buildId ? ` · build ${result.buildId}` : ''})` : ''}`
         : result.message
     });
   };

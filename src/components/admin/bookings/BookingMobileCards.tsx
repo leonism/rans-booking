@@ -12,6 +12,7 @@ interface BookingMobileCardsProps {
   onComplete: (id: string) => void;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
+  onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
 
@@ -29,6 +30,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onComplete,
   onCancel,
   onDecline,
+  onEdit,
   onDetail
 }) => {
   return (
@@ -53,6 +55,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
             onComplete={onComplete}
             onCancel={onCancel}
             onDecline={onDecline}
+            onEdit={onEdit}
             onDetail={onDetail}
           />
         ))

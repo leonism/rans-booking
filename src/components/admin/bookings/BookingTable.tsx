@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ban, CalendarPlus, Check, Loader2, Mail, Phone, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Check, Loader2, Mail, Phone, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
@@ -15,6 +15,7 @@ interface BookingTableProps {
   onComplete: (id: string) => void;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
+  onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
 
@@ -26,6 +27,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   onComplete,
   onCancel,
   onDecline,
+  onEdit,
   onDetail
 }) => {
   return (
@@ -157,6 +159,22 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     <div className="flex items-center justify-end gap-1.5">
                       {b.status === 'pending' && (
                         <>
+                          {config.allowPendingScheduleEdit && (
+                            <Tooltip placement="top">
+                              <TooltipTrigger>
+                                <button
+                                  type="button"
+                                  onClick={() => onEdit(b)}
+                                  disabled={isPending}
+                                  aria-label={`Ubah jadwal kunjungan ${b.visitorName}`}
+                                  className="rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                                >
+                                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent showArrow>Ubah jadwal (status Menunggu)</TooltipContent>
+                            </Tooltip>
+                          )}
                           <Tooltip placement="top">
                             <TooltipTrigger>
                               <button

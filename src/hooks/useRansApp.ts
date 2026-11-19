@@ -524,6 +524,87 @@ export function useRansApp() {
     }
   };
 
+  const handleUpdateBookingSchedule = async (
+    id: string,
+    visitDate: string,
+    timeSlotStart: string
+  ): Promise<SubmitBookingResult> => {
+    if (!session) {
+      return { ok: false, error: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
+    }
+
+    try {
+      if (session.mode === 'webhook') {
+        const data = await callWebhook(getWebhookUrl(), {
+          action: 'update_booking_schedule',
+          token: session.token,
+          bookingId: id,
+          visitDate,
+          timeSlotStart
+        });
+        if (data.booking) {
+          const updated = normalizeBooking(data.booking);
+          setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          return { ok: true, booking: updated };
+        }
+        return { ok: true };
+      }
+
+      if (session.mode === 'api') {
+        const data = await fetchJson(`/api/bookings/${encodeURIComponent(id)}/schedule`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
+          body: JSON.stringify({ visitDate, timeSlotStart })
+        });
+        if (data.booking) {
+          const updated = normalizeBooking(data.booking);
+          setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          return { ok: true, booking: updated };
+        }
+        return { ok: true };
+      }
+
+      // Local mode: update in-browser state.
+      const current = bookings.find(b => b.id === id);
+      if (!current) return { ok: false, error: 'Reservasi tidak ditemukan.' };
+      if (current.status !== 'pending') {
+        return { ok: false, error: 'Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya.' };
+      }
+      if (!configRef.current.allowPendingScheduleEdit) {
+        return { ok: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' };
+      }
+      const { generateTimeSlots } = await import('../data/mockDatabase');
+      const bookingsExcluding = bookings.filter(b => b.id !== id);
+      const slots = generateTimeSlots(visitDate, configRef.current, bookingsExcluding);
+      const slot = slots.find(s => s.start === timeSlotStart);
+      if (!slot) return { ok: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' };
+      if (!slot.isAvailable) return { ok: false, error: slot.reason || 'Slot waktu yang dipilih tidak tersedia.' };
+      if ((current.visitorCount || 1) > slot.remainingCapacity) {
+        return { ok: false, error: `Sisa kapasitas slot ini hanya ${slot.remainingCapacity} orang.` };
+      }
+      const updatedBooking: Booking = {
+        ...current,
+        visitDate,
+        timeSlotStart: slot.start,
+        timeSlotEnd: slot.end
+      };
+      setBookings(prev => prev.map(b => (b.id === id ? updatedBooking : b)));
+      setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate, timeSlotStart: slot.start, timeSlotEnd: slot.end } : b)));
+      return { ok: true, booking: updatedBooking };
+    } catch (error) {
+      if (isAuthError(error)) {
+        handleAuthFailure();
+        return { ok: false, error: 'Sesi admin sudah berakhir. Silakan masuk kembali.' };
+      }
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Gagal memperbarui jadwal reservasi.'
+      };
+    }
+  };
+
   const handleSubmitBooking = async (data: NewBookingInput): Promise<SubmitBookingResult> => {
     let mode = dataMode;
     if (!mode) mode = await loadPublicData();
@@ -652,6 +733,7 @@ export function useRansApp() {
     handleSetWebhookUrl,
     handleUpdateConfig,
     handleUpdateBookingStatus,
+    handleUpdateBookingSchedule,
     handleSubmitBooking,
     handleSendTestEmail,
     refreshAdmin

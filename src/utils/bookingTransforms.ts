@@ -30,6 +30,9 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     operatingDays: Array.isArray(safe.operatingDays)
       ? normalizeOperatingDays(safe.operatingDays)
       : DEFAULT_CONFIG.operatingDays,
+    approvalMode: safe.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
+    allowPendingScheduleEdit:
+      safe.allowPendingScheduleEdit === true || safe.allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl

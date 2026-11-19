@@ -1,17 +1,23 @@
+// @gas-file 01-Setup.gs
 /**
  * =========================================================================
  * RUMAH ANAK SURGA (SEMARANG) - GOOGLE APPS SCRIPT DATABASE & WORKSPACE HUB
  * =========================================================================
  *
  * This file is the single source of truth for the Google Apps Script backend.
- * It is rendered into google-apps-script/Code.gs by `npm run build:gas`
- * and is also embedded in the admin dashboard preview.
+ * `npm run build:gas` renders it into:
+ *   - google-apps-script/Code.gs            (one deployable file), and
+ *   - google-apps-script/modules/*.gs       (the same code split per section)
+ *
+ * Both outputs are interchangeable: every `*.gs` file in one Apps Script
+ * project shares the same global scope and one Web App deployment.
  *
  * Deployment:
  * 1. Open Google Sheets -> Extensions -> Apps Script (or script.google.com).
- * 2. Run `initialSetup` once and grant permissions.
- * 3. Read the generated admin key from the execution log (`showAdminKey`).
- * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
+ * 2. Paste either Code.gs or all modules/*.gs files into the project.
+ * 3. Run `initialSetup` once and grant permissions.
+ * 4. Read the generated admin key from the execution log (`showAdminKey`).
+ * 5. Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.
  */
 
 var ADMIN_EMAIL = %%ADMIN_EMAIL_JSON%%;
@@ -32,8 +38,20 @@ var SPREADSHEET_ID = %%SPREADSHEET_ID_JSON%%;
  */
 var DEFAULT_CONFIG = %%DEFAULT_CONFIG_JSON%%;
 
-var APP_VERSION = "2.1.0";
+var APP_VERSION = "2.2.0";
+var SCRIPT_BUILD_ID = "rans-gas-2026-11-19.1";
+/**
+ * Capability flags let the dashboard detect a stale deployment: when a flag is
+ * missing from the ping response, the live Web App still runs older code even
+ * though the editor shows the new source.
+ */
+var SCRIPT_CAPABILITIES = {
+  splitConfigStorage: true,
+  pendingScheduleEdit: true,
+  emailTemplateRows: true
+};
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
+var SETTINGS_EMAIL_TEMPLATE_PREFIX = "EMAIL_TEMPLATE_";
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
@@ -213,6 +231,7 @@ function getAdminKey_() {
   return key;
 }
 
+// @gas-file 02-Router.gs
 /* ============================== HTTP ROUTES ============================= */
 
 function doGet(e) {
@@ -222,6 +241,7 @@ function doGet(e) {
     return jsonResponse_({
       success: true,
       version: APP_VERSION,
+      buildId: SCRIPT_BUILD_ID,
       config: config,
       availability: availability
     });
@@ -308,6 +328,7 @@ function doPost(e) {
     if (action === "save_config") return handleSaveConfig_(payload);
     if (action === "create_booking") return handleCreateBooking_(payload);
     if (action === "update_status") return handleUpdateStatus_(payload);
+    if (action === "update_booking_schedule") return handleUpdateBookingSchedule_(payload);
     if (action === "send_test_email") return handleSendTestEmail_(payload);
 
     return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
@@ -328,6 +349,8 @@ function handlePing_() {
     message: "Pong! Google Apps Script webhook aktif dan merespons normal.",
     spreadsheetName: ss.getName(),
     version: APP_VERSION,
+    buildId: SCRIPT_BUILD_ID,
+    capabilities: SCRIPT_CAPABILITIES,
     timestamp: new Date().toISOString()
   });
 }
@@ -551,6 +574,94 @@ function handleUpdateStatus_(payload) {
   return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
 }
 
+function handleUpdateBookingSchedule_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var config = getSystemConfig_();
+  if (config.allowPendingScheduleEdit !== true) {
+    return jsonResponse_({ success: false, error: "Pengubahan jadwal reservasi menunggu tidak diaktifkan." });
+  }
+
+  var targetId = String(payload.bookingId || "").trim();
+  var visitDate = String(payload.visitDate || "").trim();
+  var timeSlotStart = String(payload.timeSlotStart || "").trim();
+
+  if (!targetId) {
+    return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) {
+    return jsonResponse_({ success: false, error: "Slot waktu kunjungan tidak valid." });
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+
+    var booking = rowToBooking_(data[i]);
+    if (booking.status !== "pending") {
+      return jsonResponse_({ success: false, error: "Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya." });
+    }
+
+    var allBookings = getAllBookings_();
+    var bookingsExcludingTarget = [];
+    for (var j = 0; j < allBookings.length; j++) {
+      if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
+    }
+
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget);
+    var selectedSlot = null;
+    for (var k = 0; k < slots.length; k++) {
+      if (slots[k].start === timeSlotStart) {
+        selectedSlot = slots[k];
+        break;
+      }
+    }
+    if (!selectedSlot) {
+      return jsonResponse_({ success: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." });
+    }
+    if (!selectedSlot.isAvailable) {
+      return jsonResponse_({ success: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." });
+    }
+
+    var visitorCount = Number(booking.visitorCount) || 1;
+    if (visitorCount > selectedSlot.remainingCapacity) {
+      return jsonResponse_({ success: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." });
+    }
+
+    var previousVisitDate = booking.visitDate;
+    var previousStart = booking.timeSlotStart;
+    var previousEnd = booking.timeSlotEnd;
+
+    sheet.getRange(i + 1, 7).setValue(visitDate);
+    sheet.getRange(i + 1, 8).setValue(selectedSlot.start);
+    sheet.getRange(i + 1, 9).setValue(selectedSlot.end);
+    data[i][6] = visitDate;
+    data[i][7] = selectedSlot.start;
+    data[i][8] = selectedSlot.end;
+
+    var updated = rowToBooking_(data[i]);
+
+    try {
+      if (config.emailNotificationVisitor) {
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      }
+    } catch (notifyErr) {
+      appendErrorLog_("WARN", "handleUpdateBookingSchedule_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+      Logger.log("Schedule change notification warning: " + notifyErr.toString());
+    }
+
+    appendLog_("SCHEDULE_CHANGE", "Admin", "Booking " + targetId + " schedule changed from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
+    return jsonResponse_({ success: true, booking: updated });
+  }
+
+  return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
+}
+
 /* ================================ AUTH ================================= */
 
 function createSession_() {
@@ -577,7 +688,21 @@ function authRequired_() {
   });
 }
 
+// @gas-file 03-Config.gs
 /* ============================== CONFIG ================================= */
+
+function upsertSettingRow_(sheet, key, value, description) {
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(key)) {
+      sheet.getRange(i + 1, 2).setValue(value);
+      if (description !== undefined) sheet.getRange(i + 1, 3).setValue(description);
+      sheet.getRange(i + 1, 4).setValue(new Date());
+      return;
+    }
+  }
+  sheet.appendRow([key, value, description || "", new Date()]);
+}
 
 function getSystemConfig_() {
   var parsed = null;
@@ -586,14 +711,25 @@ function getSystemConfig_() {
     var sheet = getSettingsSheet_();
     var data = sheet.getDataRange().getValues();
     for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === SETTINGS_CONFIG_KEY) {
+      var key = String(data[i][0] || "");
+      if (key === SETTINGS_CONFIG_KEY) {
         try {
-          parsed = JSON.parse(String(data[i][1]));
+          parsed = JSON.parse(String(data[i][1] || "{}"));
         } catch (e) {
           Logger.log("Konfigurasi tersimpan tidak valid: " + e.toString());
+          parsed = null;
         }
         lastUpdated = data[i][3] || null;
-        break;
+      } else if (key.indexOf(SETTINGS_EMAIL_TEMPLATE_PREFIX) === 0) {
+        var templateKey = key.substring(SETTINGS_EMAIL_TEMPLATE_PREFIX.length);
+        try {
+          var templateValue = JSON.parse(String(data[i][1] || "{}"));
+          if (!parsed) parsed = {};
+          if (!parsed.emailTemplates || typeof parsed.emailTemplates !== "object") parsed.emailTemplates = {};
+          parsed.emailTemplates[templateKey] = templateValue;
+        } catch (tplErr) {
+          Logger.log("Template email tersimpan tidak valid (" + templateKey + "): " + tplErr.toString());
+        }
       }
     }
   } catch (err) {
@@ -612,34 +748,61 @@ function getSystemConfig_() {
   return merged;
 }
 
+function compactConfigForStorage_(config) {
+  var storable = {};
+  var key;
+  for (key in config) {
+    if (Object.prototype.hasOwnProperty.call(config, key)) storable[key] = config[key];
+  }
+
+  // Email templates are stored in dedicated Settings rows (one per template)
+  // to avoid exceeding the 50,000 character limit of a single sheet cell.
+  delete storable.emailTemplates;
+
+  // Drop values equal to defaults to keep the main config row compact.
+  if (storable.googleSheetWebhookUrl === DEFAULT_CONFIG.googleSheetWebhookUrl) {
+    delete storable.googleSheetWebhookUrl;
+  }
+  if (storable.googleSheetId === DEFAULT_CONFIG.googleSheetId) {
+    delete storable.googleSheetId;
+  }
+
+  return storable;
+}
+
 function saveSystemConfig_(config) {
   var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
   merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
   merged.updatedAt = new Date().toISOString();
-  var serialized = JSON.stringify(merged);
+
+  var storable = compactConfigForStorage_(merged);
+  var serialized = JSON.stringify(storable);
+
   // One Settings cell holds at most 50,000 characters. Fail loudly with an
   // actionable message instead of letting setValue throw an opaque error.
   if (serialized.length > 49000) {
     throw new Error(
-      "Konfigurasi terlalu besar (" + serialized.length + " karakter, batas sel Google Sheets 50.000). " +
-      "Persingkat HTML template email lalu simpan lagi."
+      "Konfigurasi utama terlalu besar (" + serialized.length + " karakter, batas sel Google Sheets 50.000). " +
+      "Persingkat data konfigurasi lalu simpan lagi."
     );
   }
+
   var sheet = getSettingsSheet_();
-  var data = sheet.getDataRange().getValues();
-  var found = false;
+  upsertSettingRow_(sheet, SETTINGS_CONFIG_KEY, serialized, "System configuration JSON (without email template bodies)");
 
-  for (var i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === SETTINGS_CONFIG_KEY) {
-      sheet.getRange(i + 1, 2).setValue(serialized);
-      sheet.getRange(i + 1, 4).setValue(new Date());
-      found = true;
-      break;
+  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templates = merged.emailTemplates || {};
+  for (var i = 0; i < templateKeys.length; i++) {
+    var templateKey = templateKeys[i];
+    var template = templates[templateKey] || (DEFAULT_CONFIG.emailTemplates && DEFAULT_CONFIG.emailTemplates[templateKey]) || {};
+    var templateSerialized = JSON.stringify(template);
+    if (templateSerialized.length > 49000) {
+      throw new Error(
+        "Template email \"" + templateKey + "\" terlalu besar (" + templateSerialized.length + " karakter, batas sel Google Sheets 50.000). " +
+        "Persingkat HTML template tersebut lalu simpan lagi."
+      );
     }
-  }
-
-  if (!found) {
-    sheet.appendRow([SETTINGS_CONFIG_KEY, serialized, "Full system configuration JSON", new Date()]);
+    upsertSettingRow_(sheet, SETTINGS_EMAIL_TEMPLATE_PREFIX + templateKey, templateSerialized, "Email template: " + templateKey);
   }
 
   return merged;
@@ -720,6 +883,7 @@ function mergeConfig_(base, override) {
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
+  result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -727,6 +891,7 @@ function mergeConfig_(base, override) {
   return result;
 }
 
+// @gas-file 04-Bookings.gs
 /* ============================== BOOKINGS =============================== */
 
 function getAllBookings_() {
@@ -1087,6 +1252,7 @@ function getGlobalAvailability_(dateStr, config) {
   return { available: true, reason: "" };
 }
 
+// @gas-file 05-Email.gs
 /* ================================ EMAIL ================================ */
 
 function buildTemplateVars_(b, config) {
@@ -1209,6 +1375,49 @@ function sendDeclineEmail_(booking, reason, config) {
   sendTemplateEmail_("rejectionNotification", booking, config);
 }
 
+function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config) {
+  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
+
+  var orgName = config.organizationName || ORG_NAME;
+  var orgAddress = config.location || ORG_ADDRESS;
+  var orgPhone = config.contactPhone || ORG_PHONE;
+  var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
+  var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat);
+  var newDate = formatDisplayDate_(booking.visitDate, config.dateFormat);
+  var newTime = formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat);
+  var subject = "[RAnS] Perubahan Jadwal Kunjungan - " + booking.id;
+
+  var body =
+    '<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">' +
+      '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">' +
+        '<div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">' +
+          '<p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">' + escapeHtml(orgName) + '</p>' +
+          '<h2 style="margin:0;font-size:20px;line-height:1.3;">Perubahan Jadwal Kunjungan</h2>' +
+        '</div>' +
+        '<div style="padding:24px;font-size:14px;line-height:1.7;">' +
+          '<p style="margin:0 0 12px;">Halo <strong>' + escapeHtml(booking.visitorName || "") + '</strong>,</p>' +
+          '<p style="margin:0 0 16px;">Jadwal reservasi kunjungan Anda (status: <strong>Menunggu Konfirmasi</strong>) telah diperbarui oleh pengurus.</p>' +
+          '<div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">' +
+            '<p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Perubahan Jadwal</p>' +
+            '<ul style="margin:0;padding-left:18px;">' +
+              '<li><strong>Kode Booking:</strong> ' + escapeHtml(booking.id || "") + '</li>' +
+              '<li><strong>Jadwal Sebelumnya:</strong> ' + escapeHtml(oldDate) + ' · ' + escapeHtml(oldTime) + ' WIB</li>' +
+              '<li><strong>Jadwal Baru:</strong> ' + escapeHtml(newDate) + ' · ' + escapeHtml(newTime) + ' WIB</li>' +
+              '<li><strong>Jumlah Rombongan:</strong> ' + escapeHtml(String(booking.visitorCount || "")) + ' orang</li>' +
+            '</ul>' +
+          '</div>' +
+          '<p style="margin:0 0 12px;">Reservasi Anda masih menunggu persetujuan. Jika jadwal baru ini sesuai, Anda tidak perlu melakukan tindakan apa pun. Jika ada pertanyaan atau perlu penyesuaian, silakan hubungi pengurus.</p>' +
+          '<p style="margin:0;">Kontak WhatsApp Pengurus: ' + escapeHtml(orgPhone) + '<br/>Alamat: ' + escapeHtml(orgAddress) + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  GmailApp.sendEmail(booking.email, subject, body, {
+    htmlBody: body,
+    name: orgName
+  });
+}
+
 function textToHtml_(text) {
   return escapeHtml(text).replace(/\n/g, "<br>");
 }
@@ -1282,6 +1491,7 @@ function createCalendarEvent_(booking) {
   }
 }
 
+// @gas-file 06-Automations.gs
 /* ============================ AUTOMATIONS ============================== */
 
 function setupDailyTrigger() {
@@ -1352,6 +1562,7 @@ function sendReminderEmail_(booking, config) {
   sendTemplateEmail_("visitReminder", booking, config);
 }
 
+// @gas-file 07-Helpers.gs
 /* =============================== HELPERS =============================== */
 
 function jsonResponse_(data) {

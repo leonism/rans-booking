@@ -1,0 +1,455 @@
+/* ============================== HTTP ROUTES ============================= */
+
+function doGet(e) {
+  try {
+    var config = getPublicConfig_();
+    var availability = getPublicAvailability_(config);
+    return jsonResponse_({
+      success: true,
+      version: APP_VERSION,
+      buildId: SCRIPT_BUILD_ID,
+      config: config,
+      availability: availability
+    });
+  } catch (err) {
+    var stack = err && err.stack ? err.stack : String(err);
+    appendErrorLog_("ERROR", "doGet", "", String(err), stack);
+    Logger.log("doGet error: " + stack);
+    return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
+  }
+}
+
+/**
+ * Returns slot-level availability per date for the next 60 days.
+ * No booking IDs, emails, names, or other PII are exposed publicly.
+ */
+function getPublicAvailability_(config) {
+  var allBookings = getAllBookings_();
+  var result = {};
+  var now = new Date();
+  for (var d = 0; d < 60; d++) {
+    var target = new Date(now.getTime() + d * 24 * 60 * 60 * 1000);
+    var dateStr = Utilities.formatDate(target, "Asia/Jakarta", "yyyy-MM-dd");
+    var slots = generateSlotsForDate_(dateStr, config, allBookings);
+    if (slots.length > 0) {
+      result[dateStr] = slots.map(function (s) {
+        return {
+          start: s.start,
+          end: s.end,
+          remainingCapacity: s.remainingCapacity,
+          isAvailable: s.isAvailable,
+          reason: s.reason
+        };
+      });
+    }
+  }
+  return result;
+}
+
+/**
+ * Public config excludes deployment internals and email templates. The client
+ * already knows its own webhook URL; admin-only calls return the full config.
+ */
+function getPublicConfig_() {
+  var config = getSystemConfig_();
+  var safe = {};
+  for (var key in config) {
+    if (!Object.prototype.hasOwnProperty.call(config, key)) continue;
+    if (key === "googleSheetId" || key === "googleSheetWebhookUrl" || key === "emailTemplates") continue;
+    safe[key] = config[key];
+  }
+  return safe;
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(15000);
+  } catch (lockErr) {
+    locked = false;
+  }
+  if (!locked) {
+    return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
+  }
+
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse_({ success: false, error: "Tidak ada payload data yang diterima" });
+    }
+
+    var payload;
+    try {
+      payload = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return jsonResponse_({ success: false, error: "Format JSON payload tidak valid" });
+    }
+
+    var action = String(payload.action || "");
+
+    if (action === "ping_test") return handlePing_();
+    if (action === "admin_login") return handleAdminLogin_(payload);
+    if (action === "admin_logout") return handleAdminLogout_(payload);
+    if (action === "get_admin_data") return handleGetAdminData_(payload);
+    if (action === "save_config") return handleSaveConfig_(payload);
+    if (action === "create_booking") return handleCreateBooking_(payload);
+    if (action === "update_status") return handleUpdateStatus_(payload);
+    if (action === "update_booking_schedule") return handleUpdateBookingSchedule_(payload);
+    if (action === "send_test_email") return handleSendTestEmail_(payload);
+
+    return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
+  } catch (err) {
+    var stack = err && err.stack ? err.stack : String(err);
+    appendErrorLog_("ERROR", "doPost", "", String(err), stack);
+    Logger.log("doPost error: " + stack);
+    return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+function handlePing_() {
+  var ss = getSpreadsheet();
+  return jsonResponse_({
+    success: true,
+    message: "Pong! Google Apps Script webhook aktif dan merespons normal.",
+    spreadsheetName: ss.getName(),
+    version: APP_VERSION,
+    buildId: SCRIPT_BUILD_ID,
+    capabilities: SCRIPT_CAPABILITIES,
+    timestamp: new Date().toISOString()
+  });
+}
+
+function handleAdminLogin_(payload) {
+  var key = String(payload.key || "").trim();
+  var cache = CacheService.getScriptCache();
+
+  // --- Brute-force protection ---
+  // Use a fixed lockout key; GAS has no per-IP concept so we lock the endpoint.
+  var lockoutKey = LOGIN_LOCKOUT_CACHE_PREFIX + "global";
+  if (cache.get(lockoutKey)) {
+    return jsonResponse_({
+      success: false,
+      code: "LOCKED_OUT",
+      error: "Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit."
+    });
+  }
+
+  var attemptsKey = LOGIN_ATTEMPT_CACHE_PREFIX + "global";
+  var attempts = Number(cache.get(attemptsKey) || "0");
+
+  var expected = getAdminKey_();
+  if (!key || key !== expected) {
+    attempts += 1;
+    if (attempts >= MAX_LOGIN_ATTEMPTS) {
+      cache.put(lockoutKey, "1", LOGIN_LOCKOUT_SECONDS);
+      cache.remove(attemptsKey);
+      appendLog_("AUTH_LOCKOUT", "System", "Admin login locked out after " + attempts + " failed attempts", "");
+      appendErrorLog_("WARN", "handleAdminLogin_", "", "Login lockout triggered after " + attempts + " failed attempts", "");
+      return jsonResponse_({
+        success: false,
+        code: "LOCKED_OUT",
+        error: "Terlalu banyak percobaan login gagal. Endpoint dikunci selama 15 menit."
+      });
+    }
+    cache.put(attemptsKey, String(attempts), LOGIN_LOCKOUT_SECONDS);
+    appendLog_("AUTH_FAILED", "System", "Failed admin login attempt " + attempts + "/" + MAX_LOGIN_ATTEMPTS, "");
+    return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Kunci akses admin salah." });
+  }
+
+  // Successful login: reset counter
+  cache.remove(attemptsKey);
+  cache.remove(lockoutKey);
+  var token = createSession_();
+  appendLog_("ADMIN_LOGIN", "Admin", "Admin login successful", "");
+  return jsonResponse_({ success: true, token: token, expiresInSeconds: SESSION_TTL_SECONDS });
+}
+
+function handleAdminLogout_(payload) {
+  var token = getSessionToken_(payload);
+  if (token) {
+    CacheService.getScriptCache().remove(SESSION_CACHE_PREFIX + token);
+  }
+  return jsonResponse_({ success: true });
+}
+
+function handleGetAdminData_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  return jsonResponse_({
+    success: true,
+    version: APP_VERSION,
+    config: getSystemConfig_(),
+    bookings: getAllBookings_()
+  });
+}
+
+function handleSaveConfig_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var config = payload.config;
+  if (!config || typeof config !== "object") {
+    return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
+  }
+
+  var saved;
+  try {
+    saved = saveSystemConfig_(config);
+  } catch (saveErr) {
+    appendErrorLog_("ERROR", "handleSaveConfig_", "", saveErr.toString(), saveErr && saveErr.stack ? saveErr.stack : "");
+    return jsonResponse_({
+      success: false,
+      error: "Gagal menulis konfigurasi ke sheet Settings: " + saveErr.toString()
+    });
+  }
+
+  // Return the value read back from the Settings sheet, not just the payload
+  // we attempted to write. The dashboard then reflects exactly what persisted.
+  var persisted = getSystemConfig_();
+  var verified = !!persisted &&
+    String(persisted.updatedAt || "") === String(saved.updatedAt || "") &&
+    !!persisted.emailTemplates;
+  if (!verified) {
+    appendErrorLog_(
+      "ERROR",
+      "handleSaveConfig_:verify",
+      "",
+      "Konfigurasi tidak terbaca kembali dari sheet Settings setelah disimpan.",
+      "savedUpdatedAt=" + saved.updatedAt + " persistedUpdatedAt=" + (persisted && persisted.updatedAt)
+    );
+    return jsonResponse_({
+      success: false,
+      error: "Konfigurasi tidak terbaca kembali dari sheet Settings setelah disimpan. Periksa sheet Settings (baris " + SETTINGS_CONFIG_KEY + ") dan izin akses spreadsheet.",
+      config: persisted
+    });
+  }
+  appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "");
+  return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt, verified: true });
+}
+
+function handleCreateBooking_(payload) {
+  var result = buildValidatedBooking_(payload.booking || {});
+  if (!result.ok) {
+    return jsonResponse_({ success: false, error: result.error });
+  }
+
+  var booking = result.booking;
+  var existing = findBookingById_(booking.id);
+  if (existing) {
+    // Idempotent retry: same visitor, same id -> return the saved state without
+    // appending a duplicate. A different email must never learn another
+    // visitor's confirmation code, so it gets a fresh id instead.
+    if (String(existing.email || "").toLowerCase() === String(booking.email || "").toLowerCase()) {
+      var retried = mergeBookingState_(booking, existing);
+      return jsonResponse_({
+        success: true,
+        duplicate: true,
+        booking: retried,
+        message: "Reservasi ini sudah tersimpan sebelumnya."
+      });
+    }
+    booking.id = generateBookingId_(config);
+  }
+
+  getBookingSheet_().appendRow(bookingToRow_(booking));
+  var config = getSystemConfig_();
+
+  try {
+    if (config.emailNotificationVisitor) {
+      if (booking.status === "approved") {
+        sendTemplateEmail_("approvalNotification", booking, config);
+      } else {
+        sendTemplateEmail_("pendingRegistration", booking, config);
+      }
+    }
+    if (config.emailNotificationAdmin) {
+      sendAdminBookingNotification_(booking, config);
+    }
+    if (booking.status === "approved") {
+      createCalendarEvent_(booking);
+    }
+    appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
+  } catch (notifyErr) {
+    appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+    Logger.log("Notification warning (booking saved): " + notifyErr.toString());
+  }
+
+  return jsonResponse_({
+    success: true,
+    booking: booking,
+    message: booking.status === "approved"
+      ? "Kunjungan Anda otomatis terkonfirmasi."
+      : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
+  });
+}
+
+function handleUpdateStatus_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var targetId = String(payload.bookingId || "").trim();
+  var newStatus = String(payload.status || "").trim();
+  var adminNotes = payload.adminNotes === undefined ? undefined : String(payload.adminNotes);
+
+  if (!targetId) {
+    return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+  }
+  if (VALID_STATUSES.indexOf(newStatus) === -1) {
+    return jsonResponse_({ success: false, error: "Status booking tidak valid." });
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+
+    sheet.getRange(i + 1, 13).setValue(newStatus);
+    if (adminNotes !== undefined) {
+      sheet.getRange(i + 1, 14).setValue(adminNotes);
+    }
+    data[i][12] = newStatus;
+    if (adminNotes !== undefined) data[i][13] = adminNotes;
+
+    var updated = rowToBooking_(data[i]);
+    var config = getSystemConfig_();
+
+    try {
+      if (newStatus === "approved") {
+        if (config.emailNotificationVisitor) sendTemplateEmail_("approvalNotification", updated, config);
+        createCalendarEvent_(updated);
+      } else if (newStatus === "completed") {
+        if (config.emailNotificationVisitor) sendTemplateEmail_("thankYouNote", updated, config);
+        if (config.emailNotificationVisitor) {
+          sheet.getRange(i + 1, 17).setValue(true);
+          updated.thankYouSent = true;
+        }
+      } else if (newStatus === "declined") {
+        if (config.emailNotificationVisitor) {
+          if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
+          sendTemplateEmail_("rejectionNotification", updated, config);
+        }
+      }
+    } catch (notifyErr) {
+      appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+      Logger.log("Notification warning (status updated): " + notifyErr.toString());
+    }
+
+    appendLog_("STATUS_CHANGE", "Admin", "Booking " + targetId + " -> " + newStatus, targetId);
+    return jsonResponse_({ success: true, booking: updated });
+  }
+
+  return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
+}
+
+function handleUpdateBookingSchedule_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var config = getSystemConfig_();
+  if (config.allowPendingScheduleEdit !== true) {
+    return jsonResponse_({ success: false, error: "Pengubahan jadwal reservasi menunggu tidak diaktifkan." });
+  }
+
+  var targetId = String(payload.bookingId || "").trim();
+  var visitDate = String(payload.visitDate || "").trim();
+  var timeSlotStart = String(payload.timeSlotStart || "").trim();
+
+  if (!targetId) {
+    return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) {
+    return jsonResponse_({ success: false, error: "Slot waktu kunjungan tidak valid." });
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+
+    var booking = rowToBooking_(data[i]);
+    if (booking.status !== "pending") {
+      return jsonResponse_({ success: false, error: "Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya." });
+    }
+
+    var allBookings = getAllBookings_();
+    var bookingsExcludingTarget = [];
+    for (var j = 0; j < allBookings.length; j++) {
+      if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
+    }
+
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget);
+    var selectedSlot = null;
+    for (var k = 0; k < slots.length; k++) {
+      if (slots[k].start === timeSlotStart) {
+        selectedSlot = slots[k];
+        break;
+      }
+    }
+    if (!selectedSlot) {
+      return jsonResponse_({ success: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." });
+    }
+    if (!selectedSlot.isAvailable) {
+      return jsonResponse_({ success: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." });
+    }
+
+    var visitorCount = Number(booking.visitorCount) || 1;
+    if (visitorCount > selectedSlot.remainingCapacity) {
+      return jsonResponse_({ success: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." });
+    }
+
+    var previousVisitDate = booking.visitDate;
+    var previousStart = booking.timeSlotStart;
+    var previousEnd = booking.timeSlotEnd;
+
+    sheet.getRange(i + 1, 7).setValue(visitDate);
+    sheet.getRange(i + 1, 8).setValue(selectedSlot.start);
+    sheet.getRange(i + 1, 9).setValue(selectedSlot.end);
+    data[i][6] = visitDate;
+    data[i][7] = selectedSlot.start;
+    data[i][8] = selectedSlot.end;
+
+    var updated = rowToBooking_(data[i]);
+
+    try {
+      if (config.emailNotificationVisitor) {
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      }
+    } catch (notifyErr) {
+      appendErrorLog_("WARN", "handleUpdateBookingSchedule_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+      Logger.log("Schedule change notification warning: " + notifyErr.toString());
+    }
+
+    appendLog_("SCHEDULE_CHANGE", "Admin", "Booking " + targetId + " schedule changed from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
+    return jsonResponse_({ success: true, booking: updated });
+  }
+
+  return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
+}
+
+/* ================================ AUTH ================================= */
+
+function createSession_() {
+  var token = Utilities.getUuid().replace(/-/g, "");
+  CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + token, "1", SESSION_TTL_SECONDS);
+  return token;
+}
+
+function getSessionToken_(payload) {
+  if (!payload) return "";
+  return String(payload.token || payload.sessionToken || "");
+}
+
+function isValidSession_(token) {
+  if (!token) return false;
+  return CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token) === "1";
+}
+
+function authRequired_() {
+  return jsonResponse_({
+    success: false,
+    code: "AUTH_REQUIRED",
+    error: "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
+  });
+}

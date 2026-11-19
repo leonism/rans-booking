@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
+import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Pagination } from '../../ui/Pagination';
 import { Skeleton } from '../../ui/skeleton';
@@ -12,6 +12,7 @@ import { BookingMobileCards } from './BookingMobileCards';
 import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
 import { BookingDetailModal } from './modals/BookingDetailModal';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
+import { EditBookingScheduleModal } from './modals/EditBookingScheduleModal';
 
 interface BookingsTabProps {
   config: SystemConfig;
@@ -24,6 +25,7 @@ interface BookingsTabProps {
   sortBy: BookingSortId;
   onSortByChange: (value: BookingSortId) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
   onOpenCalendar: () => void;
 }
 
@@ -40,10 +42,12 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   sortBy,
   onSortByChange,
   onUpdateBookingStatus,
+  onUpdateBookingSchedule,
   onOpenCalendar
 }) => {
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
+  const [editTarget, setEditTarget] = useState<Booking | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
@@ -166,6 +170,16 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     if (target) {
       void runStatusUpdate(target.id, 'declined', reason);
     }
+  };
+
+  const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
+    if (!editTarget) return { ok: false, error: 'Reservasi tidak ditemukan.' };
+    const result = await onUpdateBookingSchedule(editTarget.id, visitDate, timeSlotStart);
+    if (!result.ok) {
+      return { ok: false, error: result.error || 'Gagal memperbarui jadwal reservasi.' };
+    }
+    setActionError('');
+    return { ok: true };
   };
 
   const openDetail = (booking: Booking) => setSelectedBookingId(booking.id);
@@ -305,6 +319,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     onComplete={handleComplete}
                     onCancel={handleCancel}
                     onDecline={setDeclineTarget}
+                    onEdit={setEditTarget}
                     onDetail={openDetail}
                   />
                   <BookingMobileCards
@@ -316,6 +331,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                     onComplete={handleComplete}
                     onCancel={handleCancel}
                     onDecline={setDeclineTarget}
+                    onEdit={setEditTarget}
                     onDetail={openDetail}
                   />
                   {filteredBookings.length > 0 && (
@@ -366,6 +382,16 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           booking={declineTarget}
           onCancel={() => setDeclineTarget(null)}
           onConfirm={handleConfirmDecline}
+        />
+      )}
+
+      {editTarget && (
+        <EditBookingScheduleModal
+          booking={editTarget}
+          config={config}
+          bookings={bookings}
+          onClose={() => setEditTarget(null)}
+          onSave={handleSaveSchedule}
         />
       )}
     </>

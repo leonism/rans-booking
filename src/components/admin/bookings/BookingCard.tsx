@@ -17,6 +17,7 @@ interface BookingCardProps {
   onComplete: (id: string) => void;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
+  onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
 }
 
@@ -38,6 +39,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   onComplete,
   onCancel,
   onDecline,
+  onEdit,
   onDetail
 }) => {
   const whatsappDigits = String(booking.whatsapp || '').replace(/\D/g, '');
@@ -88,6 +90,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           config={config}
           onCancel={onCancel}
           onDecline={onDecline}
+          onEdit={onEdit}
           onDetail={onDetail}
         />
         <BookingCustomer booking={booking} />
