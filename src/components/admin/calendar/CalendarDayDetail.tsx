@@ -1,7 +1,8 @@
 import React from 'react';
+import { CalendarX2, Clock3, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { getDailyCapacity } from '../../../data/mockDatabase';
-import { formatDisplayDate } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
 import { BookingCard } from '../bookings/BookingCard';
 
 interface CalendarDayDetailProps {
@@ -10,12 +11,12 @@ interface CalendarDayDetailProps {
   bookings: Booking[];
 }
 
-const CAPACITY_LABEL: Record<string, { label: string; chip: string }> = {
-  available: { label: 'Tersedia', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  moderate: { label: 'Mendekati kuota', chip: 'bg-amber-50 text-amber-700 border-amber-200' },
-  full: { label: 'Kuota penuh', chip: 'bg-red-50 text-red-700 border-red-200' },
-  closed: { label: 'Tutup / libur', chip: 'bg-slate-100 text-slate-600 border-slate-200' },
-  past: { label: 'Sudah lewat', chip: 'bg-slate-100 text-slate-500 border-slate-200' }
+const CAPACITY_LABEL: Record<string, { label: string; chip: string; bar: string; panel: string }> = {
+  available: { label: 'Tersedia', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70', bar: 'bg-emerald-500', panel: 'bg-emerald-50/40 ring-emerald-100/70' },
+  moderate: { label: 'Mendekati kuota', chip: 'bg-amber-50 text-amber-700 ring-amber-200/70', bar: 'bg-amber-500', panel: 'bg-amber-50/50 ring-amber-100/70' },
+  full: { label: 'Kuota penuh', chip: 'bg-red-50 text-red-700 ring-red-200/70', bar: 'bg-red-500', panel: 'bg-red-50/60 ring-red-100/80' },
+  closed: { label: 'Tutup / libur', chip: 'bg-slate-100 text-slate-600 ring-slate-200/70', bar: 'bg-slate-400', panel: 'bg-slate-50/80 ring-slate-200/70' },
+  past: { label: 'Sudah lewat', chip: 'bg-slate-100 text-slate-500 ring-slate-200/70', bar: 'bg-slate-400', panel: 'bg-slate-50/80 ring-slate-200/70' }
 };
 
 export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
@@ -37,31 +38,51 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
   const dayBookings = bookings.filter(b => b.visitDate === selectedDate);
   const activeBookings = dayBookings.filter(b => b.status === 'approved');
   const pendingBookings = dayBookings.filter(b => b.status === 'pending');
+  const completedBookings = dayBookings.filter(b => b.status === 'completed');
+  const declinedBookings = dayBookings.filter(b => b.status === 'declined');
+  const cancelledBookings = dayBookings.filter(b => b.status === 'cancelled');
   const capacity = getDailyCapacity(selectedDate, config, bookings);
   const blocked = config.blockedDates.find(b => b.date === selectedDate);
-  const tone = CAPACITY_LABEL[capacity.status];
+  const tone = CAPACITY_LABEL[capacity.status] || CAPACITY_LABEL.available;
   const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
   const usedPercent = Math.min(100, Math.round((capacity.totalVisitors / maxVisitors) * 100));
   const remaining = Math.max(0, maxVisitors - capacity.totalVisitors);
+  const isToday = selectedDate === todayString();
+  const isPast = selectedDate < todayString();
+  const pendingVisitors = pendingBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const nextActiveBooking = [...activeBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
 
   return (
     <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5">
-      <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
-
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs font-medium text-brand-dark">
-          {formatDisplayDate(selectedDate, config.dateFormat)}
-        </span>
-        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone.chip}`}>
-          {tone.label}
-        </span>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs font-medium text-brand-dark">
+              {formatDisplayDate(selectedDate, config.dateFormat)}
+            </span>
+            {isToday && (
+              <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-semibold text-brand-dark ring-1 ring-brand-primary/20">
+                Hari ini
+              </span>
+            )}
+            {!isToday && isPast && (
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/70">
+                Riwayat
+              </span>
+            )}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${tone.chip}`}>
+              {tone.label}
+            </span>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-100">
+      <div className={`mt-3 rounded-xl p-3 ring-1 ${tone.panel}`}>
         <div className="flex items-end justify-between gap-2">
           <div>
             <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
-              Tamu terjadwal
+              Tamu terjadwal (disetujui)
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-slate-900">
               {capacity.totalVisitors}
@@ -70,13 +91,13 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
           </div>
           <span className="text-right text-[11px] text-slate-500">
             <span className="block font-mono font-semibold text-slate-700">
-              {capacity.isClosedDay ? '—' : `${remaining} slot`}
+              {capacity.isClosedDay ? '—' : remaining}
             </span>
-            tersisa
+            {capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
           </span>
         </div>
         <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/70"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={maxVisitors}
@@ -84,23 +105,67 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
           aria-label="Keterisian kuota harian"
         >
           <div
-            className={`h-full rounded-full transition-[width] duration-300 ${
-              capacity.totalVisitors >= maxVisitors
-                ? 'bg-red-500'
-                : capacity.totalVisitors >= maxVisitors * 0.7
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-500'
-            }`}
+            className={`h-full rounded-full transition-[width] duration-300 ${tone.bar}`}
             style={{ width: `${usedPercent}%` }}
           />
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-          <span>{capacity.totalBookings} reservasi aktif</span>
-          {pendingBookings.length > 0 && (
-            <span className="font-medium text-amber-700">{pendingBookings.length} menunggu persetujuan</span>
-          )}
+        <p className="mt-1.5 text-xs text-slate-600">
+          <span className="font-semibold text-slate-800">{usedPercent}%</span> terisi
+          {capacity.isClosedDay ? ' · hari tidak menerima kunjungan' : ''}
+        </p>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">
+            <Users className="h-3 w-3" aria-hidden="true" />
+            Disetujui
+          </span>
+          <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{activeBookings.length}</span>
+          <span className="text-[11px] text-slate-500">{capacity.totalVisitors} tamu</span>
+        </div>
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">
+            <Clock3 className="h-3 w-3" aria-hidden="true" />
+            Menunggu
+          </span>
+          <span className={`mt-0.5 block font-mono text-base font-semibold tabular-nums ${pendingBookings.length > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{pendingBookings.length}</span>
+          <span className="text-[11px] text-slate-500">{pendingVisitors} tamu</span>
+        </div>
+        <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
+          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Total</span>
+          <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{dayBookings.length}</span>
+          <span className="text-[11px] text-slate-500">reservasi</span>
         </div>
       </div>
+
+      {(completedBookings.length > 0 || declinedBookings.length > 0 || cancelledBookings.length > 0) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {completedBookings.length > 0 && (
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 ring-1 ring-blue-200/70">
+              {completedBookings.length} selesai
+            </span>
+          )}
+          {declinedBookings.length > 0 && (
+            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200/70">
+              {declinedBookings.length} ditolak
+            </span>
+          )}
+          {cancelledBookings.length > 0 && (
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200/70">
+              {cancelledBookings.length} dibatalkan
+            </span>
+          )}
+        </div>
+      )}
+
+      {nextActiveBooking && !capacity.isClosedDay && (
+        <div className="mt-3 rounded-xl bg-white p-2.5 text-xs text-slate-700 ring-1 ring-slate-100">
+          <span className="font-medium text-slate-900">Kunjungan disetujui berikutnya:</span>{' '}
+          <span className="font-mono">{formatDisplayTimeRange(nextActiveBooking.timeSlotStart, nextActiveBooking.timeSlotEnd, config.timeFormat)}</span>
+          {nextActiveBooking.visitorName ? ` · ${nextActiveBooking.visitorName}` : ''}
+        </div>
+      )}
 
       {blocked && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
@@ -108,31 +173,41 @@ export const CalendarDayDetail: React.FC<CalendarDayDetailProps> = ({
         </div>
       )}
 
-      <div className="mt-3 space-y-2.5">
-        {dayBookings.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 p-4 text-center text-sm text-slate-500">
-            Belum ada jadwal kunjungan pada tanggal ini.
-          </p>
-        ) : (
-          dayBookings.map((b) => (
-            <BookingCard
-              key={b.id}
-              booking={b}
-              config={config}
-              isBusy={false}
-              compact
-              showNotes={false}
-              showActions={false}
-              showAccent={false}
-            />
-          ))
-        )}
+      <div className="mt-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h4 className="text-xs font-semibold uppercase tracking-[0.05em] text-slate-500">Daftar Reservasi</h4>
+          {dayBookings.length > 0 && <span className="text-[11px] text-slate-500">{dayBookings.length} entri</span>}
+        </div>
+        <div className="space-y-2.5">
+          {dayBookings.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center">
+              <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
+              <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {capacity.isClosedDay ? 'Tanggal ini tidak menerima kunjungan.' : 'Belum ada jadwal kunjungan pada tanggal ini.'}
+              </p>
+            </div>
+          ) : (
+            dayBookings.map((b) => (
+              <BookingCard
+                key={b.id}
+                booking={b}
+                config={config}
+                isBusy={false}
+                compact
+                showNotes={false}
+                showActions={false}
+                showAccent={false}
+              />
+            ))
+          )}
+        </div>
       </div>
 
       {activeBookings.length > 0 && (
         <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-          {activeBookings.length} kunjungan disetujui ·{' '}
-          {activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0)} tamu
+          Ringkasan: {activeBookings.length} kunjungan disetujui ·{' '}
+          {activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0)} tamu terkonfirmasi
         </p>
       )}
     </div>

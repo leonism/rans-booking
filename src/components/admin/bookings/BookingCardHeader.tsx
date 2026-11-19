@@ -65,16 +65,12 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   };
 
   const menuItems: BookingOverflowMenuItem[] = [
-    ...(booking.status === 'pending' || booking.status === 'approved'
-      ? [
-          {
-            id: 'detail',
-            label: 'Lihat detail',
-            icon: Eye,
-            onSelect: () => onDetail(booking)
-          }
-        ]
-      : []),
+    {
+      id: 'detail',
+      label: 'Lihat detail',
+      icon: Eye,
+      onSelect: () => onDetail(booking)
+    },
     ...(booking.status === 'pending' && config.allowPendingScheduleEdit
       ? [
           {
