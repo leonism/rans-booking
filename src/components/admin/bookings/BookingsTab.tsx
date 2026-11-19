@@ -242,10 +242,17 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
       <div className="space-y-4 sm:space-y-6">
         <section className="rounded-2xl border border-slate-200/90 bg-white xl:hidden">
           <div className="flex items-start gap-2 p-4 sm:p-5">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h2>
-              <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
-            </div>
+            {isLoading ? (
+              <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+                <Skeleton className="h-4 w-32 sm:h-[15px] sm:w-36" />
+                <Skeleton className="h-3 w-52 max-w-full" />
+              </div>
+            ) : (
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h2>
+                <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
+              </div>
+            )}
             <Tooltip placement="top">
               <TooltipTrigger>
                 <button
@@ -254,7 +261,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                   aria-expanded={capacityOpen}
                   aria-controls={capacityMobileId}
                   aria-label={capacityOpen ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  disabled={isLoading}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <ChevronDown className={`h-4 w-4 transition-transform ${capacityOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
@@ -408,10 +416,17 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               />
               <section className="hidden rounded-2xl border border-slate-200/90 bg-white xl:block">
                 <div className="flex items-start gap-2 p-4 sm:p-5">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h3>
-                    <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
-                  </div>
+                  {isLoading ? (
+                    <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+                      <Skeleton className="h-4 w-32 sm:h-[15px] sm:w-36" />
+                      <Skeleton className="h-3 w-52 max-w-full" />
+                    </div>
+                  ) : (
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kapasitas Hari Ini</h3>
+                      <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
+                    </div>
+                  )}
                   <Tooltip placement="top">
                     <TooltipTrigger>
                       <button
@@ -420,7 +435,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                         aria-expanded={capacityOpen}
                         aria-controls={capacityDesktopId}
                         aria-label={capacityOpen ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                        disabled={isLoading}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <ChevronDown className={`h-4 w-4 transition-transform ${capacityOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                       </button>

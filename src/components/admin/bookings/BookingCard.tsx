@@ -17,12 +17,12 @@ interface BookingCardProps {
   showNotes?: boolean;
   showActions?: boolean;
   showAccent?: boolean;
-  onApprove: (id: string) => void;
-  onComplete: (id: string) => void;
-  onCancel: (id: string) => void;
-  onDecline: (booking: Booking) => void;
-  onEdit: (booking: Booking) => void;
-  onDetail: (booking: Booking) => void;
+  onApprove?: (id: string) => void;
+  onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onDecline?: (booking: Booking) => void;
+  onEdit?: (booking: Booking) => void;
+  onDetail?: (booking: Booking) => void;
 }
 
 /** Left rail colour echoes the booking state. */
@@ -34,6 +34,10 @@ const ACCENTS: Record<BookingStatus, string> = {
   cancelled: 'bg-slate-300'
 };
 
+const noop = () => {};
+const noopId = (_id: string) => {};
+const noopBooking = (_booking: Booking) => {};
+
 export const BookingCard: React.FC<BookingCardProps> = ({
   booking,
   config,
@@ -43,12 +47,12 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   showNotes = true,
   showActions = true,
   showAccent = true,
-  onApprove,
-  onComplete,
-  onCancel,
-  onDecline,
-  onEdit,
-  onDetail
+  onApprove = noopId,
+  onComplete = noopId,
+  onCancel = noopId,
+  onDecline = noopBooking,
+  onEdit = noopBooking,
+  onDetail = noopBooking
 }) => {
   const whatsappDigits = String(booking.whatsapp || '').replace(/\D/g, '');
   const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
