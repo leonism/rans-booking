@@ -142,6 +142,8 @@ export interface SystemConfig {
   maxVisitorsPerSlot: number;
   maxVisitorsPerDay: number;
   leadTimeHours: number;
+  /** Maximum number of days in advance visitors can select a visit date (public wizard). */
+  maxBookingAdvanceDays: number;
   googleSheetWebhookUrl: string;
   googleSheetId: string;
   emailNotificationAdmin: boolean;

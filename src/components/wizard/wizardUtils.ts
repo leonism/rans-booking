@@ -104,12 +104,16 @@ export interface NextDayOption {
   monthName: string;
 }
 
-export function getNextDays(t: (path: string, vars?: Record<string, string | number>) => any): NextDayOption[] {
+export function getNextDays(
+  t: (path: string, vars?: Record<string, string | number>) => any,
+  maxDays = 21
+): NextDayOption[] {
   const days: NextDayOption[] = [];
   const base = new Date();
   const dayNames = t('wizard.dayShort') as string[];
   const monthNames = t('wizard.monthShort') as string[];
-  for (let i = 1; i <= 21; i++) {
+  const limit = Math.min(365, Math.max(1, Math.floor(Number(maxDays) || 21)));
+  for (let i = 1; i <= limit; i++) {
     const d = new Date(base);
     d.setDate(base.getDate() + i);
     const dateStr = toLocalDateString(d);

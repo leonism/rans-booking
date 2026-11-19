@@ -145,8 +145,8 @@ export const AvailabilitySection: React.FC<AvailabilitySectionProps> = ({
         hint="Pengaturan yang menentukan kapan slot waktu tersedia dalam hari operasional."
         defaultOpen
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
-          <div className="min-w-0 sm:col-span-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
+          <div className="min-w-0">
             <LabelHint
               label="Durasi Interval Slot Kunjungan"
               hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
@@ -188,6 +188,25 @@ export const AvailabilitySection: React.FC<AvailabilitySectionProps> = ({
               onChange={(e) =>
                 setLocalConfig((prev) => ({ ...prev, operatingHoursEnd: e.target.value }))
               }
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            />
+          </div>
+          <div className="min-w-0">
+            <LabelHint
+              label="Batas Pilih Tanggal (hari ke depan)"
+              hint="Jumlah hari maksimum ke depan yang dapat dipilih pengunjung pada formulir publik (mis. 90 = sekitar 3 bulan)."
+            />
+            <input
+              type="number"
+              min={1}
+              max={365}
+              step={1}
+              value={localConfig.maxBookingAdvanceDays}
+              onChange={(e) => {
+                const raw = Number(e.target.value);
+                const next = Number.isFinite(raw) ? Math.min(365, Math.max(1, Math.floor(raw))) : (localConfig.maxBookingAdvanceDays || 90);
+                setLocalConfig((prev) => ({ ...prev, maxBookingAdvanceDays: next }));
+              }}
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>

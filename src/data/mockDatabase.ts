@@ -71,6 +71,8 @@ export const DEFAULT_CONFIG: SystemConfig = {
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
   leadTimeHours: 12,
+  /** How far in advance visitors can pick a date in the public wizard. */
+  maxBookingAdvanceDays: 90,
   // Deployment pointer is per installation. It must stay empty by default so a
   // fresh browser never sends admin credentials or config saves to a stranger's
   // Apps Script deployment. The admin sets it in Google Sheets settings.

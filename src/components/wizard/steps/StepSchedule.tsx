@@ -113,6 +113,42 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
     return getDailyCapacity(dateStr, config, existingBookings);
   };
 
+  const localizeSlotReason = (reason?: string): string => {
+    const raw = String(reason || '').trim();
+    if (!raw) return '';
+    if (raw === 'Slot Penuh') return t('wizard.reasonSlotFull');
+    if (raw === 'Kapasitas Harian Terpenuhi') return t('wizard.reasonDayFull');
+    if (raw === 'Waktu sudah lewat') return t('wizard.reasonTimePassed');
+    if (raw === 'Tanggal sudah lewat') return t('wizard.reasonDatePast');
+    if (raw === 'Hari ini panti tutup untuk kunjungan publik') return t('wizard.reasonClosedDay');
+    if (raw === 'Tanggal ditutup untuk agenda internal') return t('wizard.reasonDateClosedDefault');
+    if (raw.startsWith('Tanggal ditutup:')) {
+      const suffix = raw.slice('Tanggal ditutup:'.length).trim();
+      return suffix ? `${t('wizard.reasonDateClosedPrefix')} ${suffix}` : t('wizard.reasonDateClosedDefault');
+    }
+    const tooSoon = raw.match(/^Minimal (\d+) jam sebelumnya$/);
+    if (tooSoon) return t('wizard.reasonTooSoon', { hours: tooSoon[1] });
+    return raw;
+  };
+
+  const localizeSlotWarning = (warning?: string): string => {
+    const raw = String(warning || '').trim();
+    if (!raw) return '';
+    const parts = raw.split(' • ').map((part) => {
+      const text = part.trim();
+      if (!text) return '';
+      if (text === 'Melewati batas minimal waktu pemesanan') return t('wizard.warningLeadTime');
+      if (text === 'Melewati kuota harian') return t('wizard.warningDailyCapacity');
+      if (text === 'Melewati kuota per slot') return t('wizard.warningSlotCapacity');
+      if (text.startsWith('Masuk waktu blokir:')) {
+        const suffix = text.slice('Masuk waktu blokir:'.length).trim();
+        return suffix ? `${t('wizard.warningBlockedSlotPrefix')} ${suffix}` : t('wizard.warningBlockedSlotPrefix');
+      }
+      return text;
+    }).filter(Boolean);
+    return parts.join(' • ');
+  };
+
   return (
     <div className="space-y-5">
       <div>
@@ -231,7 +267,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                     {slot.isAvailable ? (
                       slot.warning ? (
                         <span className="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium text-right">
-                          Perlu perhatian
+                          {t('wizard.warningNeedsAttention')}
                         </span>
                       ) : (
                         <span className="text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
@@ -239,11 +275,11 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                         </span>
                       )
                     ) : (
-                      <span className="text-xs text-slate-500 italic">{slot.reason || t('wizard.unavailable')}</span>
+                      <span className="text-xs text-slate-500 italic">{localizeSlotReason(slot.reason) || t('wizard.unavailable')}</span>
                     )}
                   </div>
                   {slot.isAvailable && slot.warning ? (
-                    <span className="text-[11px] text-amber-700 block leading-snug">{slot.warning}</span>
+                    <span className="text-[11px] text-amber-700 block leading-snug">{localizeSlotWarning(slot.warning)}</span>
                   ) : (
                     <span className="text-xs text-slate-500 block">
                       {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
