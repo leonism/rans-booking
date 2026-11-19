@@ -393,9 +393,31 @@ export function useRansApp() {
     void loadPublicData();
   };
 
+  // A failed save must not leave the browser pointing at an unreachable or
+  // unverified deployment; restore the pointer that is known to work.
+  const revertWebhookPointer = (previous: SystemConfig) => {
+    configRef.current = previous;
+    setConfig(previous);
+    persistConfig(previous);
+  };
+
   const handleUpdateConfig = async (newConfig: SystemConfig): Promise<SystemConfig | null> => {
     const previous = configRef.current;
     const stamped: SystemConfig = { ...newConfig, updatedAt: new Date().toISOString() };
+
+    // The webhook URL is a per-browser deployment pointer. When the admin points
+    // the app at a new deployment, the save request must go to that new URL.
+    // Using the previously stored URL kept writing to (and reporting errors from)
+    // the old deployment no matter how often the code was redeployed.
+    const nextUrl = (newConfig.googleSheetWebhookUrl || '').trim();
+    const previousUrl = (previous.googleSheetWebhookUrl || '').trim();
+    const urlChanged = !!nextUrl && nextUrl !== previousUrl;
+    if (urlChanged) {
+      const pointed = normalizeConfig({ ...previous, googleSheetWebhookUrl: nextUrl });
+      configRef.current = pointed;
+      setConfig(pointed);
+      persistConfig(pointed);
+    }
 
     // Local/browser-only mode has no server to call.
     if (!session || session.mode === 'local') {
@@ -406,7 +428,7 @@ export function useRansApp() {
 
     try {
       if (session.mode === 'webhook') {
-        const url = previous.googleSheetWebhookUrl || getWebhookUrl();
+        const url = nextUrl || previousUrl || getWebhookUrl();
         if (!url) {
           setSyncError('URL webhook Google Apps Script belum dikonfigurasi.');
           return null;
@@ -419,6 +441,7 @@ export function useRansApp() {
         // The dashboard may only claim "saved to the spreadsheet" when the
         // server echoed the value it actually read back from the Settings row.
         if (!data.config || typeof data.config !== 'object') {
+          if (urlChanged) revertWebhookPointer(previous);
           setSyncError(
             'Konfigurasi terkirim, tetapi server tidak mengonfirmasi isi yang tersimpan. Periksa apakah deployment Apps Script sudah versi terbaru (aksi save_config harus mengembalikan config), lalu simpan lagi.'
           );
@@ -450,7 +473,13 @@ export function useRansApp() {
     } catch (error) {
       if (isAuthError(error)) {
         handleAuthFailure();
+        if (urlChanged) {
+          setSyncError(
+            'URL webhook baru sudah disimpan di browser ini, tetapi sesi admin berasal dari deployment sebelumnya. Silakan masuk kembali memakai kunci akses deployment baru.'
+          );
+        }
       } else {
+        if (urlChanged) revertWebhookPointer(previous);
         const message = error instanceof Error ? error.message : 'Gagal menyimpan konfigurasi.';
         setSyncError(
           /unknown action|action tidak dikenal/i.test(message)

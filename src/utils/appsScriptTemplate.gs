@@ -1,20 +1,15 @@
-// @gas-file 01-Setup.gs
 /**
  * =========================================================================
  * RUMAH ANAK SURGA (SEMARANG) - GOOGLE APPS SCRIPT DATABASE & WORKSPACE HUB
  * =========================================================================
  *
  * This file is the single source of truth for the Google Apps Script backend.
- * `npm run build:gas` renders it into:
- *   - google-apps-script/Code.gs            (one deployable file), and
- *   - google-apps-script/modules/*.gs       (the same code split per section)
- *
- * Both outputs are interchangeable: every `*.gs` file in one Apps Script
- * project shares the same global scope and one Web App deployment.
+ * `npm run build:gas` renders it into google-apps-script/Code.gs, and the same
+ * text is embedded in the admin dashboard for copy-paste.
  *
  * Deployment:
  * 1. Open Google Sheets -> Extensions -> Apps Script (or script.google.com).
- * 2. Paste either Code.gs or all modules/*.gs files into the project.
+ * 2. Replace the whole contents of Code.gs with the generated source.
  * 3. Run `initialSetup` once and grant permissions.
  * 4. Read the generated admin key from the execution log (`showAdminKey`).
  * 5. Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.
@@ -39,19 +34,40 @@ var SPREADSHEET_ID = %%SPREADSHEET_ID_JSON%%;
 var DEFAULT_CONFIG = %%DEFAULT_CONFIG_JSON%%;
 
 var APP_VERSION = "2.2.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-19.1";
+var SCRIPT_BUILD_ID = "rans-gas-2026-11-19.2";
 /**
- * Capability flags let the dashboard detect a stale deployment: when a flag is
- * missing from the ping response, the live Web App still runs older code even
- * though the editor shows the new source.
+ * Capability flags are computed from the code that is actually running, so the
+ * dashboard can detect a stale, truncated or partially pasted deployment even
+ * when the editor shows the newest source.
  */
-var SCRIPT_CAPABILITIES = {
-  splitConfigStorage: true,
-  pendingScheduleEdit: true,
-  emailTemplateRows: true
-};
+function getScriptCapabilities_() {
+  var saveSource = "";
+  try {
+    saveSource = String(saveSystemConfig_);
+  } catch (e) {
+    saveSource = "";
+  }
+  return {
+    // The split + chunked writer must be present inside saveSystemConfig_ itself,
+    // otherwise pasted output was cut short and still writes one giant cell.
+    splitConfigStorage: saveSource.indexOf("writeSettingValue_") !== -1,
+    chunkedConfigStorage:
+      typeof writeSettingValue_ === "function" &&
+      String(writeSettingValue_).indexOf("SETTINGS_CHUNK_SUFFIX") !== -1,
+    emailTemplateRows: typeof upsertSettingRow_ === "function",
+    pendingScheduleEdit: typeof handleUpdateBookingSchedule_ === "function"
+  };
+}
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
 var SETTINGS_EMAIL_TEMPLATE_PREFIX = "EMAIL_TEMPLATE_";
+/**
+ * A Google Sheets cell holds at most 50,000 characters. Long settings values
+ * are split into `<KEY>__PART2`, `<KEY>__PART3`, ... rows and joined on read, so
+ * no configuration payload can ever fail to save because of that limit.
+ */
+var SETTINGS_CHUNK_SIZE = 40000;
+var SETTINGS_CHUNK_SUFFIX = "__PART";
+var SETTINGS_MAX_CHUNKS = 40;
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
@@ -231,7 +247,6 @@ function getAdminKey_() {
   return key;
 }
 
-// @gas-file 02-Router.gs
 /* ============================== HTTP ROUTES ============================= */
 
 function doGet(e) {
@@ -350,7 +365,7 @@ function handlePing_() {
     spreadsheetName: ss.getName(),
     version: APP_VERSION,
     buildId: SCRIPT_BUILD_ID,
-    capabilities: SCRIPT_CAPABILITIES,
+    capabilities: getScriptCapabilities_(),
     timestamp: new Date().toISOString()
   });
 }
@@ -432,7 +447,7 @@ function handleSaveConfig_(payload) {
     appendErrorLog_("ERROR", "handleSaveConfig_", "", saveErr.toString(), saveErr && saveErr.stack ? saveErr.stack : "");
     return jsonResponse_({
       success: false,
-      error: "Gagal menulis konfigurasi ke sheet Settings: " + saveErr.toString()
+      error: "Gagal menulis konfigurasi ke sheet Settings: " + saveErr.toString() + " [build " + SCRIPT_BUILD_ID + "]"
     });
   }
 
@@ -688,7 +703,6 @@ function authRequired_() {
   });
 }
 
-// @gas-file 03-Config.gs
 /* ============================== CONFIG ================================= */
 
 function upsertSettingRow_(sheet, key, value, description) {
@@ -704,32 +718,101 @@ function upsertSettingRow_(sheet, key, value, description) {
   sheet.appendRow([key, value, description || "", new Date()]);
 }
 
+/**
+ * Reads the Settings sheet into a `key -> { value, lastUpdated }` map.
+ * One sheet read per call keeps the chunked helpers cheap.
+ */
+function readSettingsMap_() {
+  var sheet = getSettingsSheet_();
+  var data = sheet.getDataRange().getValues();
+  var map = {};
+  for (var i = 1; i < data.length; i++) {
+    var key = String(data[i][0] || "");
+    if (!key) continue;
+    var raw = data[i][1];
+    map[key] = {
+      value: raw === null || raw === undefined ? "" : String(raw),
+      lastUpdated: data[i][3] || null
+    };
+  }
+  return map;
+}
+
+/** Joins `<KEY>` with `<KEY>__PART2`, `<KEY>__PART3`, ... written by writeSettingValue_. */
+function readSettingValue_(map, key) {
+  var entry = map[key];
+  if (!entry) return null;
+  var value = entry.value;
+  for (var part = 2; part <= SETTINGS_MAX_CHUNKS; part++) {
+    var chunk = map[key + SETTINGS_CHUNK_SUFFIX + part];
+    if (!chunk) break;
+    value += chunk.value;
+  }
+  return value;
+}
+
+/**
+ * Writes a settings value of any length. Values longer than SETTINGS_CHUNK_SIZE
+ * are spread over consecutive `__PARTn` rows because a single Sheets cell can
+ * hold at most 50,000 characters. `save_config` therefore never fails on size.
+ */
+function writeSettingValue_(sheet, key, value, description) {
+  var text = value === null || value === undefined ? "" : String(value);
+  var parts = [];
+  for (var offset = 0; offset < text.length; offset += SETTINGS_CHUNK_SIZE) {
+    parts.push(text.substring(offset, offset + SETTINGS_CHUNK_SIZE));
+  }
+  if (parts.length === 0) parts.push("");
+
+  upsertSettingRow_(sheet, key, parts[0], description);
+  for (var p = 1; p < parts.length; p++) {
+    upsertSettingRow_(
+      sheet,
+      key + SETTINGS_CHUNK_SUFFIX + (p + 1),
+      parts[p],
+      description + " (bagian " + (p + 1) + ")"
+    );
+  }
+
+  // Remove leftovers when a value shrinks from e.g. 3 chunks to 1.
+  var data = sheet.getDataRange().getValues();
+  var prefix = key + SETTINGS_CHUNK_SUFFIX;
+  for (var i = data.length - 1; i >= 1; i--) {
+    var existing = String(data[i][0] || "");
+    if (existing.indexOf(prefix) !== 0) continue;
+    var index = Number(existing.substring(prefix.length));
+    if (!isFinite(index) || index >= parts.length + 1) sheet.deleteRow(i + 1);
+  }
+}
+
 function getSystemConfig_() {
   var parsed = null;
   var lastUpdated = null;
   try {
-    var sheet = getSettingsSheet_();
-    var data = sheet.getDataRange().getValues();
-    for (var i = 1; i < data.length; i++) {
-      var key = String(data[i][0] || "");
-      if (key === SETTINGS_CONFIG_KEY) {
-        try {
-          parsed = JSON.parse(String(data[i][1] || "{}"));
-        } catch (e) {
-          Logger.log("Konfigurasi tersimpan tidak valid: " + e.toString());
-          parsed = null;
-        }
-        lastUpdated = data[i][3] || null;
-      } else if (key.indexOf(SETTINGS_EMAIL_TEMPLATE_PREFIX) === 0) {
-        var templateKey = key.substring(SETTINGS_EMAIL_TEMPLATE_PREFIX.length);
-        try {
-          var templateValue = JSON.parse(String(data[i][1] || "{}"));
-          if (!parsed) parsed = {};
-          if (!parsed.emailTemplates || typeof parsed.emailTemplates !== "object") parsed.emailTemplates = {};
-          parsed.emailTemplates[templateKey] = templateValue;
-        } catch (tplErr) {
-          Logger.log("Template email tersimpan tidak valid (" + templateKey + "): " + tplErr.toString());
-        }
+    var map = readSettingsMap_();
+    var configRaw = readSettingValue_(map, SETTINGS_CONFIG_KEY);
+    if (configRaw !== null) {
+      try {
+        parsed = JSON.parse(configRaw || "{}");
+      } catch (e) {
+        Logger.log("Konfigurasi tersimpan tidak valid: " + e.toString());
+        parsed = null;
+      }
+      lastUpdated = map[SETTINGS_CONFIG_KEY].lastUpdated;
+    }
+
+    for (var key in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, key)) continue;
+      if (key.indexOf(SETTINGS_EMAIL_TEMPLATE_PREFIX) !== 0) continue;
+      var templateKey = key.substring(SETTINGS_EMAIL_TEMPLATE_PREFIX.length);
+      if (templateKey.indexOf(SETTINGS_CHUNK_SUFFIX) !== -1) continue;
+      try {
+        var templateValue = JSON.parse(readSettingValue_(map, key) || "{}");
+        if (!parsed) parsed = {};
+        if (!parsed.emailTemplates || typeof parsed.emailTemplates !== "object") parsed.emailTemplates = {};
+        parsed.emailTemplates[templateKey] = templateValue;
+      } catch (tplErr) {
+        Logger.log("Template email tersimpan tidak valid (" + templateKey + "): " + tplErr.toString());
       }
     }
   } catch (err) {
@@ -776,33 +859,28 @@ function saveSystemConfig_(config) {
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
-  var serialized = JSON.stringify(storable);
-
-  // One Settings cell holds at most 50,000 characters. Fail loudly with an
-  // actionable message instead of letting setValue throw an opaque error.
-  if (serialized.length > 49000) {
-    throw new Error(
-      "Konfigurasi utama terlalu besar (" + serialized.length + " karakter, batas sel Google Sheets 50.000). " +
-      "Persingkat data konfigurasi lalu simpan lagi."
-    );
-  }
-
   var sheet = getSettingsSheet_();
-  upsertSettingRow_(sheet, SETTINGS_CONFIG_KEY, serialized, "System configuration JSON (without email template bodies)");
+
+  // Chunked write: a payload larger than one cell is spread over __PARTn rows,
+  // so an oversized legacy value can still be replaced successfully.
+  writeSettingValue_(
+    sheet,
+    SETTINGS_CONFIG_KEY,
+    JSON.stringify(storable),
+    "System configuration JSON (without email template bodies)"
+  );
 
   var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "visitReminder", "thankYouNote"];
   var templates = merged.emailTemplates || {};
   for (var i = 0; i < templateKeys.length; i++) {
     var templateKey = templateKeys[i];
     var template = templates[templateKey] || (DEFAULT_CONFIG.emailTemplates && DEFAULT_CONFIG.emailTemplates[templateKey]) || {};
-    var templateSerialized = JSON.stringify(template);
-    if (templateSerialized.length > 49000) {
-      throw new Error(
-        "Template email \"" + templateKey + "\" terlalu besar (" + templateSerialized.length + " karakter, batas sel Google Sheets 50.000). " +
-        "Persingkat HTML template tersebut lalu simpan lagi."
-      );
-    }
-    upsertSettingRow_(sheet, SETTINGS_EMAIL_TEMPLATE_PREFIX + templateKey, templateSerialized, "Email template: " + templateKey);
+    writeSettingValue_(
+      sheet,
+      SETTINGS_EMAIL_TEMPLATE_PREFIX + templateKey,
+      JSON.stringify(template),
+      "Email template: " + templateKey
+    );
   }
 
   return merged;
@@ -891,7 +969,6 @@ function mergeConfig_(base, override) {
   return result;
 }
 
-// @gas-file 04-Bookings.gs
 /* ============================== BOOKINGS =============================== */
 
 function getAllBookings_() {
@@ -1252,7 +1329,6 @@ function getGlobalAvailability_(dateStr, config) {
   return { available: true, reason: "" };
 }
 
-// @gas-file 05-Email.gs
 /* ================================ EMAIL ================================ */
 
 function buildTemplateVars_(b, config) {
@@ -1491,7 +1567,6 @@ function createCalendarEvent_(booking) {
   }
 }
 
-// @gas-file 06-Automations.gs
 /* ============================ AUTOMATIONS ============================== */
 
 function setupDailyTrigger() {
@@ -1562,7 +1637,6 @@ function sendReminderEmail_(booking, config) {
   sendTemplateEmail_("visitReminder", booking, config);
 }
 
-// @gas-file 07-Helpers.gs
 /* =============================== HELPERS =============================== */
 
 function jsonResponse_(data) {
