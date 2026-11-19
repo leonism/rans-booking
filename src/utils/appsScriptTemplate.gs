@@ -309,11 +309,13 @@ function doGet(e) {
   try {
     var config = getPublicConfig_();
     var availability = getPublicAvailability_(config);
+    var bookings = getPublicBookings_();
     return jsonResponse_({
       success: true,
       version: APP_VERSION,
       buildId: SCRIPT_BUILD_ID,
       config: config,
+      bookings: bookings,
       availability: availability
     });
   } catch (err) {
