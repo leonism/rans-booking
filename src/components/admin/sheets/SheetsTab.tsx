@@ -25,7 +25,7 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
   if (isLoading) {
     return (
       <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat pengaturan sheets">
-        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
+        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
           <div className="space-y-2">
             <Skeleton className="h-5 w-60" />
             <Skeleton className="h-3 w-80 max-w-full" />
@@ -46,7 +46,7 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
   }
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 md:space-y-5 md:p-6">
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
         <div>
           <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
             <Database className="h-4 w-4 text-brand-dark" aria-hidden="true" />

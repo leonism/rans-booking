@@ -149,7 +149,7 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
             aria-label={`Aksi lain untuk ${contextLabel}`}
             onKeyDown={handleMenuKeyDown}
             style={{ top: position.top, left: position.left, width: MENU_WIDTH }}
-            className="fixed z-[45] origin-top-right rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl animate-pop motion-reduce:animate-none"
+            className="fixed z-[var(--z-menu)] origin-top-right rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl animate-pop motion-reduce:animate-none"
           >
             {items.map(item => {
               const Icon = item.icon;

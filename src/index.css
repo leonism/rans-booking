@@ -62,6 +62,9 @@
   --size-hero-mobile: 1.75rem;
   --space-fab-offset: 1.25rem;
   --z-above: 1;
+  --z-above-2: 2;
+  --z-menu: 45;
+  --z-toast: 60;
   --outline-offset-tight: -2px;
   --scale-press: 0.98;
   --scale-press-sm: 0.97;
@@ -73,6 +76,18 @@
   --delay-3: 150ms;
   --duration-120: 120ms;
   --duration-220: 220ms;
+
+  /* Elevation (semantic shadows) */
+  --shadow-surface: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-surface-hover: 0 8px 24px -16px rgba(15, 23, 42, 0.18);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 0 0 0.5px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -24px rgba(15, 23, 42, 0.2);
+  --shadow-navbar: 0 1px 6px -2px rgba(15, 23, 42, 0.08);
+  --shadow-bottom-nav: 0 8px 24px -8px rgba(15, 23, 42, 0.18);
+  --shadow-fab: 0 8px 24px -8px rgba(189, 66, 141, 0.55);
+  --shadow-fab-hover: 0 12px 28px -10px rgba(189, 66, 141, 0.6);
+  --shadow-fab-dock: 0 6px 18px -6px rgba(189, 66, 141, 0.65);
+  --shadow-tab-indicator: inset 0 1px 2px rgba(0, 0, 0, 0.12);
 
   /* Motion primitives (all numeric values tokenized; composites decomposed). */
   --ease-expo-1: 0.23;
@@ -225,6 +240,8 @@
   /* UI/base tokens */
   --ui-opacity-full: 1;
   --ui-bp-md: 48rem; /* canonical; @media cannot use var() */
+  --overlay-scrim-rgb: 15, 23, 42;
+  --overlay-scrim-alpha: 0.5;
 
   /* Typeset tokens */
   --typeset-font-body: var(--font-sans);

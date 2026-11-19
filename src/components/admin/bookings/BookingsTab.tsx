@@ -345,7 +345,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           {capacityOpen ? <div id={capacityMobileId} className="px-4 pb-4 sm:px-5 sm:pb-5">{capacityCardContent}</div> : null}
         </section>
 
-        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:ring-1 lg:ring-slate-200/70">
+        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70">
           <BookingToolbar
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}

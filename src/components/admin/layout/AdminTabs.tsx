@@ -151,7 +151,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       <nav
         ref={navRef}
         aria-label="Navigasi admin"
-        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/80 bg-white/96 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.18)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/80 bg-white/96 shadow-bottom-nav backdrop-blur-md md:hidden"
       >
         {isLoading ? (
           <div
@@ -272,7 +272,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     }}
                     aria-label="Tambah reservasi manual"
                     title="Tambah reservasi manual"
-                    className="absolute left-1/2 top-[-0.25rem] inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-primary text-white shadow-[0_6px_18px_-6px_rgba(189,66,141,0.65)] ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="absolute left-1/2 top-[-0.25rem] inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     <Plus className="h-6 w-6" aria-hidden="true" />
                   </button>

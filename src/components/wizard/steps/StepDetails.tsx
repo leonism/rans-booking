@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertCircle, Check, Gift, Heart, Info, Sparkles, Tag, Users } from 'lucide-react';
 import type { BookingPurpose, SystemConfig } from '../../../types/booking';
-import { normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
@@ -11,6 +11,14 @@ const PURPOSE_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   celebration: Sparkles,
   volunteering: Users,
   other: Tag
+};
+
+const PURPOSE_I18N_KEYS: Record<string, { title: string; description: string }> = {
+  silaturahmi: { title: 'wizard.purposeSilaturahmiTitle', description: 'wizard.purposeSilaturahmiDesc' },
+  donation: { title: 'wizard.purposeDonationTitle', description: 'wizard.purposeDonationDesc' },
+  celebration: { title: 'wizard.purposeCelebrationTitle', description: 'wizard.purposeCelebrationDesc' },
+  volunteering: { title: 'wizard.purposeVolunteeringTitle', description: 'wizard.purposeVolunteeringDesc' },
+  other: { title: 'wizard.purposeOtherTitle', description: 'wizard.purposeOtherDesc' }
 };
 
 interface StepDetailsProps {
@@ -58,12 +66,34 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 }) => {
   const { t } = useI18n();
 
-  const purposeOptions = normalizeVisitPurposes(config.visitPurposes).map((item) => ({
-    id: item.id,
-    title: item.label,
-    desc: item.description || '',
-    icon: PURPOSE_ICONS[item.id] || Tag
-  }));
+  const purposeOptions = normalizeVisitPurposes(config.visitPurposes).map((item) => {
+    const defaultMatch = DEFAULT_VISIT_PURPOSES.find((p) => p.id === item.id);
+    const isDefaultUnchanged =
+      !!defaultMatch &&
+      item.label === defaultMatch.label &&
+      (item.description || '') === (defaultMatch.description || '');
+    const i18nKeys = PURPOSE_I18N_KEYS[item.id];
+
+    let title = item.label;
+    let desc = item.description || '';
+
+    if (isDefaultUnchanged && i18nKeys) {
+      const translatedTitle = t(i18nKeys.title);
+      const translatedDesc = t(i18nKeys.description);
+      if (typeof translatedTitle === 'string' && translatedTitle !== i18nKeys.title) title = translatedTitle;
+      if (typeof translatedDesc === 'string' && translatedDesc !== i18nKeys.description) desc = translatedDesc;
+    } else if (isDefaultUnchanged) {
+      const translated = t(`wizard.purpose_${item.id}`);
+      if (typeof translated === 'string' && translated !== `wizard.purpose_${item.id}`) title = translated;
+    }
+
+    return {
+      id: item.id,
+      title,
+      desc,
+      icon: PURPOSE_ICONS[item.id] || Tag
+    };
+  });
 
   return (
     <div className="space-y-5">

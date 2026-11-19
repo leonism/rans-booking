@@ -128,9 +128,11 @@ Status is never communicated by colour alone — every badge carries a text labe
 solid icon circle (clock / check / x / ban) that repeats the status hue.
 
 Booking cards add a 3 px left accent rail that echoes the status (pending amber,
-approved `brand-primary`, completed violet, declined/cancelled neutral slate). The accent
-is decorative; the badge carries the meaning. The schedule panel tint follows the same
-state (pending amber, approved `brand-soft`, completed blue, terminal neutral).
+approved emerald, completed blue, declined/cancelled neutral slate). The accent is
+decorative; the badge carries the meaning. The schedule panel tint follows the same state
+(pending amber, approved emerald-tinted soft panel, completed blue, terminal neutral). Cards
+can hide the accent in compact/read-only contexts (for example Jadwal Terdekat and Rincian
+Harian entries) while keeping the badge and schedule tint.
 
 ### 4.4 Rules
 
@@ -474,6 +476,14 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 - Blocked date marker: a single red dot with a `title`.
 - Legend is mandatory and sits under a `border-t`.
 - Week starts Sunday (`Min … Sab`).
+- **Rincian Harian** (day detail panel) is a rich summary of the selected date: date with
+  *Hari ini* / *Riwayat* context and capacity status chip; a status-toned capacity panel
+  (approved visitors vs quota, remaining/closed state, progress bar, percent filled); stat
+  tiles for disetujui/menunggu/total (including visitor counts) and breakdown chips for
+  selesai/ditolak/dibatalkan when present; next approved visit and blocked-date reason when
+  applicable; and a **Daftar Reservasi** list that renders day entries as compact, read-only
+  `BookingCard`s (no notes, no action row, no left accent, collapsible schedule) with an
+  informative empty state. The panel shows skeleton/preload states while loading.
 
 ### 8.7 Modals
 
@@ -523,29 +533,48 @@ server, so a save confirmation is a statement about system state. It must be tru
 
 ### 8.9 Tables and mobile cards
 
-- Table: `w-full text-left text-xs`, head `bg-slate-50 border-b border-slate-200`, rows
-  `divide-y divide-slate-200`, hover `hover:bg-slate-50/80`. Shows at `lg` and above.
-- First column carries the code (mono, rose) and visitor name; the last column is right-aligned
-  actions. Purpose is printed through `PURPOSE_LABELS` (`src/components/admin/constants.ts`),
-  never the raw enum.
+- Table: `w-full text-left text-xs` in a `font-jakarta` container, head `bg-slate-50 border-b
+  border-slate-200` with uppercase micro-label columns, rows `divide-y divide-slate-200`, hover
+  `hover:bg-slate-50/80`. Shows at `lg` and above.
+- **Kode & Pengunjung:** booking ID is a brand pill (`font-mono`, white on `brand-primary`) with a
+  `CopyBookingIdButton`, followed by a bold tracking-tight visitor name and secondary
+  organisation; contact/calendar shortcuts sit below.
+- **Jadwal & Status:** bold date, mono time range with a lighter `WIB`, and `BookingStatusBadge`.
+- **Jumlah & Tujuan:** bold tabular visitor count, purpose as a neutral pill chip (resolved via
+  `PURPOSE_LABELS` / config, never the raw enum), and truncated donation notes when present. The
+  last column is right-aligned status-aware actions plus **Detail**.
+- **Hasil Reservasi** list: on mobile/tablet the section header (title/description) is hidden and
+  the list is always visible (no show/hide toggle); on `lg`+ the header remains. Loading states
+  use skeleton placeholders for both table and mobile cards.
 - Card list (`BookingMobileCards`) renders below `lg`. Each card is composed of single-purpose
-  pieces inside `Card` (`@container font-jakarta`, with a 3 px left status accent):
-  `BookingCardHeader` (ID pill + icon-circle status badge + overflow/kebab) →
-  `BookingCustomer` (bold name, organisation) → `BookingSchedule` (tinted, state-coloured
-  two-column panel with a hairline divider: date/time left, purpose pill with star + visitor
-  count right) → `BookingNotes` (magenta "Catatan" label with a chevron toggle, two-line clamp)
-  → `BookingActions`.
-- `BookingActions` is a single row: one status-aware primary button followed by icon-only
-  contact shortcuts (WhatsApp, Email) when available. Pending → **Setujui Kunjungan**
+  pieces inside `Card` (`@container font-jakarta`, with an optional 3 px left status accent):
+  `BookingCardHeader` (ID pill + `CopyBookingIdButton` + icon-circle status badge +
+  overflow/kebab) → `BookingCustomer` (bold name, organisation) → `BookingSchedule` (tinted,
+  state-coloured two-column panel with a hairline divider: date/time left, purpose pill with
+  star + visitor count right, collapsible) → `BookingNotes` (when shown) → `BookingActions`
+  (when shown).
+- `BookingCard` is reusable: it supports `compact`, `showNotes`, `showActions`, and `showAccent`
+  plus optional/no-op handlers so the same card typography can be rendered read-only. **Jadwal
+  Terdekat** and **Rincian Harian** use compact cards (`showNotes={false}`, `showActions={false}`,
+  `showAccent={false}`) for consistent entry presentation.
+- `BookingActions` is a single row when shown: one status-aware primary button followed by
+  labelled contact shortcuts (WhatsApp, Email) when available. Pending → **Setujui Kunjungan**
   (primary); approved → **Selesaikan Kunjungan** (primary); terminal → **Lihat Detail**. It
   never invents a new handler — every control calls the existing
   approve/complete/cancel/decline/detail callback and shares the tab's `pendingBookingId`.
 - The overflow menu (`BookingOverflowMenu`) is portalled, fixed-positioned from the trigger
   rect, flips up near the viewport bottom, and closes on outside pointer-down, scroll, resize,
-  Escape or selection. It holds the secondary/state actions moved off the card (Lihat detail
-  for pending/approved, Tolak kunjungan, Batalkan kunjungan) plus contextual actions ("Buka di
-  Google Calendar", "Salin ID reservasi").
-- Never hide a field on mobile that an admin needs to decide — reflow it instead.
+  Escape or selection. It always includes **Lihat detail** for all statuses, plus
+  context-specific actions (ubah jadwal / tolak / batalkan when applicable) and contextual
+  actions ("Buka di Google Calendar", "Salin ID reservasi").
+- **Bookings sidebar panels:** **Jadwal Terdekat** lists upcoming approved visits as compact
+  `BookingCard` entries (collapsible, with skeleton loading) and links to the calendar.
+  **Kapasitas Hari Ini** shows a status-toned occupancy summary (filled/max, status chip,
+  progress bar, disetujui/menunggu/sisa stats, next visit today and blocker summary) with
+  skeleton preloaders while loading.
+- Never hide a field on mobile that an admin needs to decide — reflow it instead. `CopyBookingIdButton`
+  is the shared copy affordance (with in-place feedback) used in table rows, card headers, and
+  the booking detail modal.
 
 ### 8.10 Empty states
 
@@ -721,11 +750,11 @@ tables.
 | Login screen | `src/components/admin/auth/AdminLoginScreen.tsx` |
 | KPI cards | `src/components/admin/dashboard/KpiCards.tsx` |
 | Bookings UI | `src/components/admin/bookings/*` |
-| Booking card pieces (`BookingCard`, header, customer, schedule, notes, actions, overflow menu) | `src/components/admin/bookings/BookingCard*.tsx`, `BookingSchedule.tsx`, `BookingNotes.tsx`, `BookingActions.tsx`, `BookingOverflowMenu.tsx` |
+| Booking card pieces (`BookingCard`, header, customer, schedule, notes, actions, overflow menu, copy ID) | `src/components/admin/bookings/BookingCard*.tsx`, `BookingSchedule.tsx`, `BookingNotes.tsx`, `BookingActions.tsx`, `BookingOverflowMenu.tsx`, `CopyBookingIdButton.tsx`, `UpcomingVisitsPanel.tsx`, `BookingTable.tsx`, `BookingMobileCards.tsx` |
 | Shared UI primitives (`Button`, `Badge`, `Card`, `IconButton`) | `src/components/ui/button.tsx`, `badge.tsx`, `card.tsx`, `icon-button.tsx` |
 | Calendar UI | `src/components/admin/calendar/*` |
 | Email editor | `src/components/admin/emails/*` |
-| Config forms | `src/components/admin/config/*` |
+| Config forms | `src/components/admin/config/*` (subtabs: `AvailabilitySection`, `ReservationQuotaSection`, `IdentityFormSection`, `EmailNotificationsSection`, `FormatSection`) |
 | Sheets integration UI | `src/components/admin/sheets/*` |
 | Status badge | `src/components/admin/shared/BookingStatusBadge.tsx` |
 | Dialog a11y (focus, Escape, trap) | `src/hooks/useDialogA11y.ts` |

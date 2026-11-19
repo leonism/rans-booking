@@ -4,7 +4,8 @@ import type { Booking, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Skeleton } from '../../ui/skeleton';
 import { CalendarGrid } from './CalendarGrid';
-import { CalendarDayDetail } from './CalendarDayDetail';
+import { CalendarDayBookingsCard, CalendarDaySummaryCard } from './CalendarDayDetail';
+import { BookingDetailModal } from '../bookings/modals/BookingDetailModal';
 
 interface CalendarTabProps {
   config: SystemConfig;
@@ -19,9 +20,14 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
   const [monthDirection, setMonthDirection] = useState<'next' | 'prev'>('next');
   // Today is pre-selected so the detail panel is useful on first paint (mobile especially).
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(() => todayString());
+  const [detailBookingId, setDetailBookingId] = useState<string | null>(null);
   const detailRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLDivElement | null>(null);
   const didMountDetailScroll = useRef(false);
+
+  const selectedBookingDetail = detailBookingId
+    ? bookings.find((b) => b.id === detailBookingId) ?? null
+    : null;
 
   // On mobile, bring "Kalender & Kepadatan" into view when the tab opens.
   useEffect(() => {
@@ -84,7 +90,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
 
   return (
     <div className="space-y-3 sm:space-y-6">
-      <div className="space-y-3 rounded-2xl border-0 bg-transparent px-0 pb-4 pt-0 shadow-none sm:space-y-4 sm:pb-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="space-y-3 rounded-2xl border-0 bg-transparent px-0 pb-4 pt-0 shadow-none sm:space-y-4 sm:pb-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-surface">
         <div ref={headingRef} className="scroll-mt-4 pb-2 sm:pb-4">
           <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
             <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
@@ -97,7 +103,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
 
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label="Memuat kalender">
-            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2">
+            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2 lg:row-start-1">
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-8 w-28 rounded-lg" />
                 <Skeleton className="h-5 w-32" />
@@ -114,41 +120,69 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
                 ))}
               </div>
             </div>
-            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
-              <Skeleton className="h-5 w-40" />
-              <Skeleton className="h-4 w-28" />
-              <div className="space-y-2 pt-2">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
-                ))}
+            <div className="space-y-4 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:space-y-5">
+              <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-28" />
+                <div className="space-y-2 pt-2">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-28" />
+                <div className="space-y-2 pt-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
-            <CalendarGrid
-              config={config}
-              bookings={bookings}
-              calYear={calYear}
-              calMonth={calMonth}
-              monthDirection={monthDirection}
-              selectedDate={selectedCalendarDate}
-              onSelectDate={setSelectedCalendarDate}
-              onPrevMonth={handlePrevMonth}
-              onNextMonth={handleNextMonth}
-              onToday={handleToday}
-            />
+            <div className="lg:col-span-2 lg:row-start-1">
+              <CalendarGrid
+                config={config}
+                bookings={bookings}
+                calYear={calYear}
+                calMonth={calMonth}
+                monthDirection={monthDirection}
+                selectedDate={selectedCalendarDate}
+                onSelectDate={setSelectedCalendarDate}
+                onPrevMonth={handlePrevMonth}
+                onNextMonth={handleNextMonth}
+                onToday={handleToday}
+              />
+            </div>
 
-            <div ref={detailRef} className="scroll-mt-28">
-              <CalendarDayDetail
+            <div ref={detailRef} className="scroll-mt-28 space-y-4 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:space-y-5">
+              <CalendarDaySummaryCard
                 selectedDate={selectedCalendarDate}
                 config={config}
                 bookings={bookings}
+              />
+
+              <CalendarDayBookingsCard
+                selectedDate={selectedCalendarDate}
+                config={config}
+                bookings={bookings}
+                onDetail={(booking) => setDetailBookingId(booking.id)}
               />
             </div>
           </div>
         )}
       </div>
+
+      {selectedBookingDetail && (
+        <BookingDetailModal
+          booking={selectedBookingDetail}
+          config={config}
+          onClose={() => setDetailBookingId(null)}
+        />
+      )}
     </div>
   );
 };

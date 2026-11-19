@@ -1,5 +1,5 @@
 import type { Booking, SystemConfig, VisitPurposeOption } from '../../types/booking';
-import { resolvePurposeLabel } from '../../data/mockDatabase';
+import { DEFAULT_VISIT_PURPOSES, resolvePurposeLabel } from '../../data/mockDatabase';
 import { formatDisplayDate, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
 
 export function purposeLabel(
@@ -7,10 +7,21 @@ export function purposeLabel(
   p: string,
   purposes?: VisitPurposeOption[]
 ): string {
-  const resolved = resolvePurposeLabel(p, purposes);
-  if (resolved && resolved !== p) return resolved;
-  const translated = t(`wizard.purpose_${p}`);
-  return typeof translated === 'string' && translated !== `wizard.purpose_${p}` ? translated : resolved || p;
+  const id = String(p || '').trim();
+  const resolved = resolvePurposeLabel(id, purposes);
+  const defaultMatch = DEFAULT_VISIT_PURPOSES.find((item) => item.id === id);
+
+  // For uncustomized default purposes, prefer i18n so the label follows UI language.
+  if (defaultMatch && resolved === defaultMatch.label) {
+    const translated = t(`wizard.purpose_${id}`);
+    if (typeof translated === 'string' && translated !== `wizard.purpose_${id}`) {
+      return translated;
+    }
+  }
+
+  if (resolved && resolved !== id) return resolved;
+  const translated = t(`wizard.purpose_${id}`);
+  return typeof translated === 'string' && translated !== `wizard.purpose_${id}` ? translated : resolved || id;
 }
 
 export function generateGoogleCalendarUrl(
