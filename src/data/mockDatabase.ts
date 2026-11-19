@@ -67,6 +67,8 @@ export const DEFAULT_CONFIG: SystemConfig = {
   timeSlotBlockers: DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b })),
   operatingDays: [0, 1, 2, 3, 4, 5, 6], // Sunday, Tuesday to Saturday (Monday closed for deep clean)
   approvalMode: 'manual', // 'manual' | 'auto_confirm'
+  /** Approved bookings auto-complete after the slot ends + thankYouDelayHours. */
+  completionMode: 'automatic',
   allowPendingScheduleEdit: false,
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,

@@ -137,6 +137,8 @@ export interface SystemConfig {
   timeSlotBlockers?: TimeSlotBlocker[];
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
   approvalMode: 'manual' | 'auto_confirm';
+  /** How approved bookings become completed (and trigger thank-you emails). */
+  completionMode: 'manual' | 'automatic';
   /** Allow admins to edit date/time of bookings that are still pending. */
   allowPendingScheduleEdit: boolean;
   maxVisitorsPerSlot: number;

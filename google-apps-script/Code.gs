@@ -62,6 +62,7 @@ var DEFAULT_CONFIG = {
     6
   ],
   "approvalMode": "manual",
+  "completionMode": "automatic",
   "allowPendingScheduleEdit": false,
   "maxVisitorsPerSlot": 10,
   "maxVisitorsPerDay": 25,
@@ -153,7 +154,7 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.2.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-19.2";
+var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.1";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -174,7 +175,8 @@ function getScriptCapabilities_() {
       typeof writeSettingValue_ === "function" &&
       String(writeSettingValue_).indexOf("SETTINGS_CHUNK_SUFFIX") !== -1,
     emailTemplateRows: typeof upsertSettingRow_ === "function",
-    pendingScheduleEdit: typeof handleUpdateBookingSchedule_ === "function"
+    pendingScheduleEdit: typeof handleUpdateBookingSchedule_ === "function",
+    completionMode: typeof autoCompleteExpiredBookings_ === "function"
   };
 }
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
@@ -606,6 +608,11 @@ function handleAdminLogout_(payload) {
 
 function handleGetAdminData_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  try {
+    autoCompleteExpiredBookings_(getSystemConfig_());
+  } catch (autoErr) {
+    appendErrorLog_("WARN", "handleGetAdminData_:autoComplete", "", autoErr.toString(), autoErr && autoErr.stack ? autoErr.stack : "");
+  }
   return jsonResponse_({
     success: true,
     version: APP_VERSION,
@@ -1088,6 +1095,7 @@ function getSystemConfig_() {
     merged.breakEndTime = primaryBlocker.endTime;
   }
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
+  merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
@@ -1140,6 +1148,13 @@ function compactConfigForStorage_(config) {
     // Keep operationPolicies if comparison fails.
   }
   try {
+    if (normalizeCompletionMode_(storable.completionMode) === normalizeCompletionMode_(DEFAULT_CONFIG.completionMode)) {
+      delete storable.completionMode;
+    }
+  } catch (e) {
+    // Keep completionMode if comparison fails.
+  }
+  try {
     var defaultAdvance = normalizeMaxBookingAdvanceDays_(DEFAULT_CONFIG.maxBookingAdvanceDays);
     if (normalizeMaxBookingAdvanceDays_(storable.maxBookingAdvanceDays) === defaultAdvance) {
       delete storable.maxBookingAdvanceDays;
@@ -1162,6 +1177,7 @@ function saveSystemConfig_(config) {
     merged.breakEndTime = primaryBlocker.endTime;
   }
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
+  merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
   merged.updatedAt = new Date().toISOString();
 
@@ -1237,6 +1253,10 @@ function normalizeMaxBookingAdvanceDays_(value) {
   if (n < 1) n = 1;
   if (n > 365) n = 365;
   return n;
+}
+
+function normalizeCompletionMode_(value) {
+  return String(value || "") === "manual" ? "manual" : "automatic";
 }
 
 function normalizeTimeHHmm_(value) {
@@ -1374,6 +1394,7 @@ function mergeConfig_(base, override) {
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
+  result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
   result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
@@ -2083,6 +2104,50 @@ function createCalendarEvent_(booking) {
 
 /* ============================ AUTOMATIONS ============================== */
 
+function autoCompleteExpiredBookings_(config) {
+  if (normalizeCompletionMode_(config && config.completionMode) !== "automatic") {
+    return { completed: 0 };
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  var now = new Date();
+  var thankYouDelayHours = Math.max(0, Number(config.thankYouDelayHours) || 0);
+  var completedCount = 0;
+
+  for (var i = 1; i < data.length; i++) {
+    if (!data[i][0]) continue;
+
+    var booking = rowToBooking_(data[i]);
+    if (booking.status !== "approved") continue;
+
+    var end = parseDateTime_(booking.visitDate, booking.timeSlotEnd);
+    if (isNaN(end.getTime())) continue;
+    if (end.getTime() + thankYouDelayHours * 60 * 60 * 1000 > now.getTime()) continue;
+
+    sheet.getRange(i + 1, 13).setValue("completed");
+    booking.status = "completed";
+    data[i][12] = "completed";
+
+    if (config.emailNotificationVisitor && !booking.thankYouSent) {
+      try {
+        sendTemplateEmail_("thankYouNote", booking, config);
+        sheet.getRange(i + 1, 17).setValue(true);
+        booking.thankYouSent = true;
+        data[i][16] = true;
+      } catch (notifyErr) {
+        appendErrorLog_("WARN", "autoCompleteExpiredBookings_:thankYou", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+        Logger.log("Auto-complete thank-you warning: " + notifyErr.toString());
+      }
+    }
+
+    appendLog_("STATUS_CHANGE", "Automation", "Booking " + booking.id + " -> completed (auto)", booking.id);
+    completedCount++;
+  }
+
+  return { completed: completedCount };
+}
+
 function setupDailyTrigger() {
   var triggers = ScriptApp.getProjectTriggers();
   for (var i = 0; i < triggers.length; i++) {
@@ -2099,6 +2164,14 @@ function setupDailyTrigger() {
 
 function runDailyAutomations() {
   var config = getSystemConfig_();
+  try {
+    autoCompleteExpiredBookings_(config);
+  } catch (autoErr) {
+    appendErrorLog_("WARN", "runDailyAutomations:autoComplete", "", autoErr.toString(), autoErr && autoErr.stack ? autoErr.stack : "");
+    Logger.log("Auto-complete warning: " + autoErr.toString());
+  }
+
+  // Re-read after auto-completion so reminders/catch-up see the latest states.
   var sheet = getBookingSheet_();
   var data = sheet.getDataRange().getValues();
   var now = new Date();
@@ -2128,9 +2201,10 @@ function runDailyAutomations() {
       }
     }
 
+    // Catch-up: send thank-you for completed bookings if a previous send failed.
     if (
       config.emailNotificationVisitor &&
-      (booking.status === "approved" || booking.status === "completed") &&
+      booking.status === "completed" &&
       !booking.thankYouSent &&
       !isNaN(end.getTime())
     ) {

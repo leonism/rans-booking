@@ -199,7 +199,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
           <div>
             <LabelHint
               label="Terima Kasih Setelah (Jam)"
-              hint="Otomasi mengirim ucapan terima kasih ke pengunjung beberapa jam setelah kunjungan selesai."
+              hint="Jeda setelah waktu kunjungan berakhir. Pada Penyelesaian Otomatis, reservasi disetujui menjadi Selesai dan ucapan terima kasih dikirim setelah jeda ini. Pada Penyelesaian Manual, ucapan terima kasih dikirim saat admin menandai Selesai."
             />
             <NativeSelect
               value={localConfig.thankYouDelayHours}
@@ -214,14 +214,14 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
                 .sort((a, b) => a - b)
                 .map((hours) => (
                   <NativeSelectOption key={hours} value={hours}>
-                    {hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam setelah kunjungan`}
+                    {hours === 0 ? '0 Jam (tepat setelah kunjungan)' : `${hours} Jam setelah kunjungan`}
                   </NativeSelectOption>
                 ))}
             </NativeSelect>
           </div>
         </div>
         <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
-          Pengingat dan ucapan terima kasih dikirim oleh otomasi harian Google Apps Script.
+          Pengingat, penyelesaian otomatis, dan ucapan terima kasih diproses oleh otomasi Google Apps Script (dan saat dasbor dimuat, pada mode webhook).
         </p>
       </CollapsibleCard>
     </div>
