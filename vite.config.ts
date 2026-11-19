@@ -13,24 +13,16 @@ export default defineConfig(() => {
     },
     build: {
       target: 'es2022',
-      minify: 'esbuild',
+      minify: 'esbuild' as const,
       cssMinify: true,
+      cssCodeSplit: false,
       reportCompressedSize: true,
-      chunkSizeWarningLimit: 600,
+      // Single-bundle output is intentionally larger than split chunks.
+      chunkSizeWarningLimit: 2000,
       rollupOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
-              return 'vendor-react';
-            }
-            if (id.includes('node_modules/recharts/')) {
-              return 'vendor-charts';
-            }
-            if (id.includes('node_modules/lucide-react/')) {
-              return 'vendor-icons';
-            }
-          },
-        },
+          codeSplitting: false,
+        } as any,
       },
     },
     server: {
