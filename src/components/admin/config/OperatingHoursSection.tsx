@@ -4,6 +4,7 @@ import type { SystemConfig } from '../../../types/booking';
 import { normalizeOperatingDays } from '../../../data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '../constants';
 import { BlockedDatesSection } from './BlockedDatesSection';
+import { TimeSlotBlockersSection } from './TimeSlotBlockersSection';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
@@ -64,29 +65,8 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <LabelHint label="Mulai Istirahat Balita" hint="Awal rentang istirahat; slot di jam ini tidak tersedia untuk kunjungan." />
-          <input
-            type="time"
-            value={localConfig.breakStartTime}
-            onChange={e =>
-              setLocalConfig({ ...localConfig, breakStartTime: e.target.value })
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
-        </div>
-        <div>
-          <LabelHint label="Selesai Istirahat Balita" hint="Akhir rentang istirahat; slot kembali tersedia setelah waktu ini." />
-          <input
-            type="time"
-            value={localConfig.breakEndTime}
-            onChange={e =>
-              setLocalConfig({ ...localConfig, breakEndTime: e.target.value })
-            }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-          />
-        </div>
+      <div className="border-t border-slate-200/70 pt-4 sm:pt-5">
+        <TimeSlotBlockersSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
       </div>
 
       <div>

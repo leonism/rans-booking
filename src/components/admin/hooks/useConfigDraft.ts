@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 
@@ -10,6 +10,12 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     ? (config as any).emailTemplates
     : {};
 
+  const timeSlotBlockers = normalizeTimeSlotBlockers(
+    config.timeSlotBlockers,
+    config.breakStartTime ?? DEFAULT_CONFIG.breakStartTime,
+    config.breakEndTime ?? DEFAULT_CONFIG.breakEndTime
+  );
+  const primaryBlocker = timeSlotBlockers[0];
   return {
     ...DEFAULT_CONFIG,
     ...config,
@@ -20,6 +26,9 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     allowPendingScheduleEdit:
       (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
+    breakStartTime: primaryBlocker?.startTime || config.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+    breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(config.visitPurposes),
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },

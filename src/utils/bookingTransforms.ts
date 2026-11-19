@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeVisitPurposes } from '../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from './date';
 
@@ -17,6 +17,12 @@ export const normalizeConfig = (raw: any): SystemConfig => {
   const safe = raw && typeof raw === 'object' ? raw : {};
   const rawTpl = safe.emailTemplates && typeof safe.emailTemplates === 'object' ? safe.emailTemplates : {};
   const defTpl = DEFAULT_CONFIG.emailTemplates!;
+  const timeSlotBlockers = normalizeTimeSlotBlockers(
+    safe.timeSlotBlockers,
+    safe.breakStartTime ?? DEFAULT_CONFIG.breakStartTime,
+    safe.breakEndTime ?? DEFAULT_CONFIG.breakEndTime
+  );
+  const primaryBlocker = timeSlotBlockers[0];
   return {
     ...DEFAULT_CONFIG,
     ...safe,
@@ -25,8 +31,9 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
     dateFormat: normalizeDateFormat(safe.dateFormat),
     timeFormat: normalizeTimeFormat(safe.timeFormat),
-    breakStartTime: safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
-    breakEndTime: safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    breakStartTime: primaryBlocker?.startTime || safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+    breakEndTime: primaryBlocker?.endTime || safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    timeSlotBlockers,
     operatingDays: Array.isArray(safe.operatingDays)
       ? normalizeOperatingDays(safe.operatingDays)
       : DEFAULT_CONFIG.operatingDays,
@@ -167,6 +174,22 @@ export function mergeRemoteConfig(
   // when remote does not include them, otherwise use normalized remote value.
   if (!Array.isArray(remote.visitPurposes)) {
     merged.visitPurposes = normalizeVisitPurposes(previous.visitPurposes);
+  }
+
+  // Time slot blockers may be omitted by older payloads; preserve previous
+  // (or derive from legacy break fields when present) instead of resetting.
+  if (!Array.isArray(remote.timeSlotBlockers)) {
+    const blockers = normalizeTimeSlotBlockers(
+      previous.timeSlotBlockers,
+      previous.breakStartTime,
+      previous.breakEndTime
+    );
+    merged.timeSlotBlockers = blockers;
+    const primary = blockers[0];
+    if (primary) {
+      merged.breakStartTime = primary.startTime;
+      merged.breakEndTime = primary.endTime;
+    }
   }
 
   // The public payload strips these, so never let a public refresh wipe them.

@@ -6,6 +6,13 @@ export interface VisitPurposeOption {
   description?: string;
 }
 
+export interface TimeSlotBlocker {
+  id: string;
+  label: string;
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+}
+
 export type BookingStatus =
   | 'pending'
   | 'approved'
@@ -94,8 +101,12 @@ export interface SystemConfig {
   timeFormat: TimeFormat;
   operatingHoursStart: string; // "09:00"
   operatingHoursEnd: string; // "16:30"
+  /** Legacy single break window; kept in sync with the first time slot blocker. */
   breakStartTime: string; // "11:30"
+  /** Legacy single break window; kept in sync with the first time slot blocker. */
   breakEndTime: string; // "13:00"
+  /** Configurable blocked time windows within operating hours (e.g. istirahat balita). */
+  timeSlotBlockers?: TimeSlotBlocker[];
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
   approvalMode: 'manual' | 'auto_confirm';
   /** Allow admins to edit date/time of bookings that are still pending. */

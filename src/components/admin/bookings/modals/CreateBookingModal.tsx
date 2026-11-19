@@ -265,7 +265,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
                   {errors.whatsapp && <p className="mt-1 text-xs text-red-600">{errors.whatsapp}</p>}
                 </div>
                 <div className="sm:col-span-2">
-                  <FieldLabel label="Organisasi / Komunitas" hint="Opsional. Isi jika kunjungan mewakili instansi, sekolah, komunitas, atau kelompok." htmlFor="create-organization" />
+                  <FieldLabel label="Organisasi / Komunitas / Keluarga" hint="Opsional. Isi jika kunjungan mewakili instansi, sekolah, komunitas, atau kelompok." htmlFor="create-organization" />
                   <input id="create-organization" value={organization} onChange={e => setOrganization(e.target.value)} className={inputClass} placeholder="Opsional" />
                 </div>
               </div>
