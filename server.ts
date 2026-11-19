@@ -347,6 +347,7 @@ function mergeEmailTemplates(base: any, override: any) {
   const keys = [
     'pendingRegistration',
     'approvalNotification',
+    'scheduleChange',
     'rejectionNotification',
     'visitReminder',
     'thankYouNote'
