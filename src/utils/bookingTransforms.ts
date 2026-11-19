@@ -23,6 +23,11 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     safe.breakEndTime ?? DEFAULT_CONFIG.breakEndTime
   );
   const primaryBlocker = timeSlotBlockers[0];
+  const maxBookingAdvanceDays = (() => {
+    const rawValue = Number(safe.maxBookingAdvanceDays ?? DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90);
+    if (!Number.isFinite(rawValue)) return DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90;
+    return Math.min(365, Math.max(1, Math.floor(rawValue)));
+  })();
   return {
     ...DEFAULT_CONFIG,
     ...safe,
@@ -43,6 +48,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     operationPolicies: normalizeOperationPolicies(safe.operationPolicies),
+    maxBookingAdvanceDays,
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
       : DEFAULT_CONFIG.googleSheetWebhookUrl,

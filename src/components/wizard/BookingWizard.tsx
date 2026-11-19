@@ -149,12 +149,13 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
 
     // If the selected day becomes closed/past/full, move to the next bookable date.
     const selectedCapacity = getCapacity(selectedDate);
+    const maxAdvanceDays = Math.min(365, Math.max(1, Number(config.maxBookingAdvanceDays) || 90));
     if (
       selectedCapacity.status === 'closed' ||
       selectedCapacity.status === 'past' ||
       selectedCapacity.status === 'full'
     ) {
-      for (let offset = 1; offset <= 21; offset += 1) {
+      for (let offset = 1; offset <= maxAdvanceDays; offset += 1) {
         const candidate = addDays(todayString(), offset);
         const candidateCapacity = getCapacity(candidate);
         if (
@@ -296,7 +297,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     return <WizardSuccess booking={submittedBooking} config={config} onCreateNew={handleCreateNew} />;
   }
 
-  const nextDays = getNextDays(t);
+  const nextDays = getNextDays(t, config.maxBookingAdvanceDays);
 
   return (
     <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">

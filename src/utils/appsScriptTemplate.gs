@@ -334,7 +334,8 @@ function getPublicAvailability_(config) {
   var allBookings = getAllBookings_();
   var result = {};
   var now = new Date();
-  for (var d = 0; d < 60; d++) {
+  var maxDays = normalizeMaxBookingAdvanceDays_(config.maxBookingAdvanceDays);
+  for (var d = 0; d < maxDays; d++) {
     var target = new Date(now.getTime() + d * 24 * 60 * 60 * 1000);
     var dateStr = Utilities.formatDate(target, "Asia/Jakarta", "yyyy-MM-dd");
     var slots = generateSlotsForDate_(dateStr, config, allBookings);
@@ -968,6 +969,7 @@ function getSystemConfig_() {
     merged.breakEndTime = primaryBlocker.endTime;
   }
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
+  merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -1018,6 +1020,14 @@ function compactConfigForStorage_(config) {
   } catch (e) {
     // Keep operationPolicies if comparison fails.
   }
+  try {
+    var defaultAdvance = normalizeMaxBookingAdvanceDays_(DEFAULT_CONFIG.maxBookingAdvanceDays);
+    if (normalizeMaxBookingAdvanceDays_(storable.maxBookingAdvanceDays) === defaultAdvance) {
+      delete storable.maxBookingAdvanceDays;
+    }
+  } catch (e) {
+    // Keep maxBookingAdvanceDays if comparison fails.
+  }
 
   return storable;
 }
@@ -1033,6 +1043,7 @@ function saveSystemConfig_(config) {
     merged.breakEndTime = primaryBlocker.endTime;
   }
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
+  merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
@@ -1097,6 +1108,16 @@ function normalizeTimeFormat_(value) {
 function normalizeBookingCodePrefix_(value) {
   var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   return prefix || "RANS";
+}
+
+function normalizeMaxBookingAdvanceDays_(value) {
+  var n = Number(value);
+  if (!isFinite(n)) n = Number(DEFAULT_CONFIG.maxBookingAdvanceDays);
+  if (!isFinite(n)) n = 90;
+  n = Math.floor(n);
+  if (n < 1) n = 1;
+  if (n > 365) n = 365;
+  return n;
 }
 
 function normalizeTimeHHmm_(value) {
@@ -1234,6 +1255,7 @@ function mergeConfig_(base, override) {
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
+  result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -1348,6 +1370,14 @@ function buildValidatedBooking_(input, options) {
     parsedVisitDate.getDate() !== Number(visitParts[2])
   ) {
     return { ok: false, error: "Tanggal kunjungan tidak valid." };
+  }
+  var maxAdvanceDays = normalizeMaxBookingAdvanceDays_(config.maxBookingAdvanceDays);
+  var todayJakarta = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
+  var todayJakartaParts = todayJakarta.split("-");
+  var todayJakartaDate = new Date(Number(todayJakartaParts[0]), Number(todayJakartaParts[1]) - 1, Number(todayJakartaParts[2]));
+  var diffDays = Math.round((parsedVisitDate.getTime() - todayJakartaDate.getTime()) / 86400000);
+  if (actor === "public" && diffDays > maxAdvanceDays) {
+    return { ok: false, error: "Tanggal kunjungan hanya dapat dipilih hingga " + maxAdvanceDays + " hari ke depan." };
   }
   if (!/^\d{2}:\d{2}$/.test(timeSlotStart) || !/^\d{2}:\d{2}$/.test(timeSlotEnd)) {
     return { ok: false, error: "Slot waktu kunjungan tidak valid." };
