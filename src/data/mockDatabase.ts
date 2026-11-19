@@ -144,6 +144,52 @@ export const DEFAULT_CONFIG: SystemConfig = {
         </div>
       </div>`
     },
+    scheduleChange: {
+      subject: '[RAnS] Perubahan Jadwal Kunjungan - {{bookingId}}',
+      description: 'Dikirim saat pengurus mengubah tanggal/jam reservasi yang masih menunggu konfirmasi.',
+      body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+        <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
+            <h2 style="margin:0;font-size:20px;line-height:1.3;">Perubahan Jadwal Kunjungan</h2>
+          </div>
+          <div style="padding:24px;font-size:14px;line-height:1.7;">
+            <p style="margin:0 0 12px;">Halo <strong>{{visitorName}}</strong>,</p>
+            <p style="margin:0 0 16px;">Jadwal reservasi kunjungan Anda (status: <strong>Menunggu Konfirmasi</strong>) telah diperbarui oleh pengurus. Berikut detail perubahannya:</p>
+            <div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">
+              <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Perubahan Jadwal</p>
+              <ul style="margin:0;padding-left:18px;">
+                <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+                <li><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} · {{previousTimeSlot}} WIB</li>
+                <li><strong>Jadwal Baru:</strong> {{visitDate}} · {{timeSlot}} WIB</li>
+                <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
+                <li><strong>Lokasi:</strong> {{orgAddress}}</li>
+              </ul>
+            </div>
+            <p style="margin:0 0 12px;">Reservasi Anda masih menunggu persetujuan. Jika jadwal baru ini sudah sesuai, Anda tidak perlu melakukan tindakan apa pun. Jika ada pertanyaan atau perlu penyesuaian, silakan hubungi pengurus.</p>
+          </div>
+          <div style="padding:0 24px 24px;font-size:13px;line-height:1.7;color:#334155;">
+            <p style="margin:0 0 10px;white-space:pre-line;">Salam hormat,
+      Pengurus Yayasan Rumah Anak Surga Semarang</p>
+            <p style="margin:0;">Kontak WhatsApp Pengurus: {{orgPhone}}<br/>Alamat Panti: {{orgAddress}}</p>
+            <hr style="border:none;border-top:1px solid #f1c4d6;margin:24px 0 16px;" />
+            <p style="margin:0 0 12px;color:#64748b;">
+              Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.
+            </p>
+            <p style="margin:0 0 14px;">
+              <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
+            </p>
+            <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
+            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
+              {{orgName}}<br/>
+              {{orgAddress}}<br/>
+              WhatsApp: {{orgPhone}}
+            </p>
+          </div>
+        </div>
+      </div>`
+    },
     rejectionNotification: {
       subject: '[RAnS] Informasi Permohonan Kunjungan - {{bookingId}}',
       description: 'Dikirim saat pengurus belum dapat menyetujui jadwal permohonan kunjungan.',

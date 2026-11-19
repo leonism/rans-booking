@@ -870,7 +870,7 @@ function saveSystemConfig_(config) {
     "System configuration JSON (without email template bodies)"
   );
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
   var templates = merged.emailTemplates || {};
   for (var i = 0; i < templateKeys.length; i++) {
     var templateKey = templateKeys[i];
@@ -935,7 +935,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};
@@ -1331,8 +1331,8 @@ function getGlobalAvailability_(dateStr, config) {
 
 /* ================================ EMAIL ================================ */
 
-function buildTemplateVars_(b, config) {
-  return {
+function buildTemplateVars_(b, config, extra) {
+  var vars = {
     visitorName: b.visitorName || "",
     bookingId: b.id || "",
     visitDate: formatDisplayDate_(b.visitDate, config.dateFormat),
@@ -1344,8 +1344,16 @@ function buildTemplateVars_(b, config) {
     orgName: config.organizationName || ORG_NAME,
     orgAddress: config.location || ORG_ADDRESS,
     orgPhone: config.contactPhone || ORG_PHONE,
-    confirmationCode: b.confirmationCode || ""
+    confirmationCode: b.confirmationCode || "",
+    previousVisitDate: "",
+    previousTimeSlot: ""
   };
+  if (extra && typeof extra === "object") {
+    for (var key in extra) {
+      if (Object.prototype.hasOwnProperty.call(extra, key)) vars[key] = extra[key];
+    }
+  }
+  return vars;
 }
 
 function renderTemplate_(template, vars) {
@@ -1354,11 +1362,11 @@ function renderTemplate_(template, vars) {
   });
 }
 
-function sendTemplateEmail_(templateKey, booking, config) {
+function sendTemplateEmail_(templateKey, booking, config, extraVars) {
   if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
   var templates = config.emailTemplates || {};
   var template = templates[templateKey] || {};
-  var vars = buildTemplateVars_(booking, config);
+  var vars = buildTemplateVars_(booking, config, extraVars || null);
   var subject = renderTemplate_(template.subject || "", vars);
   var body = renderTemplate_(template.body || "", vars);
 
@@ -1425,7 +1433,11 @@ function handleSendTestEmail_(payload) {
     status: "pending"
   };
 
-  var vars = buildTemplateVars_(sampleBooking, config);
+  var sampleExtra = {
+    previousVisitDate: formatDisplayDate_("2026-11-10", config.dateFormat),
+    previousTimeSlot: formatTimeForDisplay_("09:00", config.timeFormat) + " - " + formatTimeForDisplay_("10:00", config.timeFormat)
+  };
+  var vars = buildTemplateVars_(sampleBooking, config, sampleExtra);
   var subject = renderTemplate_(subjectTemplate, vars);
   var body = renderTemplate_(bodyTemplate, vars);
 
@@ -1454,43 +1466,11 @@ function sendDeclineEmail_(booking, reason, config) {
 function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config) {
   if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
 
-  var orgName = config.organizationName || ORG_NAME;
-  var orgAddress = config.location || ORG_ADDRESS;
-  var orgPhone = config.contactPhone || ORG_PHONE;
   var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
   var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat);
-  var newDate = formatDisplayDate_(booking.visitDate, config.dateFormat);
-  var newTime = formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat);
-  var subject = "[RAnS] Perubahan Jadwal Kunjungan - " + booking.id;
-
-  var body =
-    '<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">' +
-      '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">' +
-        '<div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">' +
-          '<p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">' + escapeHtml(orgName) + '</p>' +
-          '<h2 style="margin:0;font-size:20px;line-height:1.3;">Perubahan Jadwal Kunjungan</h2>' +
-        '</div>' +
-        '<div style="padding:24px;font-size:14px;line-height:1.7;">' +
-          '<p style="margin:0 0 12px;">Halo <strong>' + escapeHtml(booking.visitorName || "") + '</strong>,</p>' +
-          '<p style="margin:0 0 16px;">Jadwal reservasi kunjungan Anda (status: <strong>Menunggu Konfirmasi</strong>) telah diperbarui oleh pengurus.</p>' +
-          '<div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">' +
-            '<p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Perubahan Jadwal</p>' +
-            '<ul style="margin:0;padding-left:18px;">' +
-              '<li><strong>Kode Booking:</strong> ' + escapeHtml(booking.id || "") + '</li>' +
-              '<li><strong>Jadwal Sebelumnya:</strong> ' + escapeHtml(oldDate) + ' · ' + escapeHtml(oldTime) + ' WIB</li>' +
-              '<li><strong>Jadwal Baru:</strong> ' + escapeHtml(newDate) + ' · ' + escapeHtml(newTime) + ' WIB</li>' +
-              '<li><strong>Jumlah Rombongan:</strong> ' + escapeHtml(String(booking.visitorCount || "")) + ' orang</li>' +
-            '</ul>' +
-          '</div>' +
-          '<p style="margin:0 0 12px;">Reservasi Anda masih menunggu persetujuan. Jika jadwal baru ini sesuai, Anda tidak perlu melakukan tindakan apa pun. Jika ada pertanyaan atau perlu penyesuaian, silakan hubungi pengurus.</p>' +
-          '<p style="margin:0;">Kontak WhatsApp Pengurus: ' + escapeHtml(orgPhone) + '<br/>Alamat: ' + escapeHtml(orgAddress) + '</p>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-
-  GmailApp.sendEmail(booking.email, subject, body, {
-    htmlBody: body,
-    name: orgName
+  sendTemplateEmail_("scheduleChange", booking, config, {
+    previousVisitDate: oldDate,
+    previousTimeSlot: oldTime
   });
 }
 

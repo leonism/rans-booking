@@ -40,6 +40,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
+      scheduleChange: { ...defTpl.scheduleChange, ...(rawTpl.scheduleChange || {}) },
       rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl.rejectionNotification || {}) },
       visitReminder: { ...defTpl.visitReminder, ...(rawTpl.visitReminder || {}) },
       thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }

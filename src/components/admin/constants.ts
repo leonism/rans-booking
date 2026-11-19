@@ -45,18 +45,23 @@ export const EMAIL_TEMPLATE_OPTIONS: Array<{ id: EmailTemplateKey; title: string
     desc: 'Konfirmasi resmi saat admin menyetujui jadwal'
   },
   {
+    id: 'scheduleChange',
+    title: '3. Perubahan Jadwal (Reschedule)',
+    desc: 'Pemberitahuan saat reservasi menunggu diubah oleh pengurus'
+  },
+  {
     id: 'rejectionNotification',
-    title: '3. Jadwal Ditolak (Rejected)',
+    title: '4. Jadwal Ditolak (Rejected)',
     desc: 'Pemberitahuan saat jadwal kunjungan belum dapat disetujui'
   },
   {
     id: 'visitReminder',
-    title: '4. Pengingat (Reminder)',
+    title: '5. Pengingat (Reminder)',
     desc: 'Pengingat otomatis sebelum jadwal kunjungan yang telah disetujui'
   },
   {
     id: 'thankYouNote',
-    title: '5. Terima Kasih (Post-Visit)',
+    title: '6. Terima Kasih (Post-Visit)',
     desc: 'Apresiasi & doa setelah kunjungan selesai'
   }
 ];
@@ -73,8 +78,10 @@ export const PURPOSE_LABELS: Record<BookingPurpose, string> = {
 export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{visitorName}}', desc: 'Nama' },
   { tag: '{{bookingId}}', desc: 'ID' },
-  { tag: '{{visitDate}}', desc: 'Tgl' },
-  { tag: '{{timeSlot}}', desc: 'Jam' },
+  { tag: '{{visitDate}}', desc: 'Tgl Baru' },
+  { tag: '{{timeSlot}}', desc: 'Jam Baru' },
+  { tag: '{{previousVisitDate}}', desc: 'Tgl Lama' },
+  { tag: '{{previousTimeSlot}}', desc: 'Jam Lama' },
   { tag: '{{visitorCount}}', desc: 'Jml' },
   { tag: '{{purpose}}', desc: 'Tujuan' },
   { tag: '{{donationNotes}}', desc: 'Donasi' },

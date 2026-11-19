@@ -12,7 +12,13 @@ export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'config' | 'sheets
 
 export type StatusFilter = string;
 
-export type EmailTemplateKey = 'pendingRegistration' | 'approvalNotification' | 'rejectionNotification' | 'visitReminder' | 'thankYouNote';
+export type EmailTemplateKey =
+  | 'pendingRegistration'
+  | 'approvalNotification'
+  | 'scheduleChange'
+  | 'rejectionNotification'
+  | 'visitReminder'
+  | 'thankYouNote';
 
 export type EmailEditorMode = 'code' | 'preview';
 

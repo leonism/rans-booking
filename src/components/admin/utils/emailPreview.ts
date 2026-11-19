@@ -9,6 +9,8 @@ export function renderEmailPreview(text: string, config: SystemConfig): string {
     .replace(/\{\{bookingId\}\}/g, 'RANS-202611-001')
     .replace(/\{\{visitDate\}\}/g, formatDisplayDate('2026-11-12', normalizeDateFormat(config.dateFormat)))
     .replace(/\{\{timeSlot\}\}/g, formatDisplayTimeRange('10:00', '11:00', normalizeTimeFormat(config.timeFormat)))
+    .replace(/\{\{previousVisitDate\}\}/g, formatDisplayDate('2026-11-10', normalizeDateFormat(config.dateFormat)))
+    .replace(/\{\{previousTimeSlot\}\}/g, formatDisplayTimeRange('09:00', '10:00', normalizeTimeFormat(config.timeFormat)))
     .replace(/\{\{visitorCount\}\}/g, '4')
     .replace(/\{\{purpose\}\}/g, 'Donasi Popok & Susu Formula')
     .replace(/\{\{donationNotes\}\}/g, '5 kardus popok size M dan perlengkapan mandi balita')
