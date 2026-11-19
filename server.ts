@@ -7,6 +7,8 @@ import {
   generateTimeSlots,
   getDailyCapacity,
   BOOKING_STATUSES,
+  isActiveBookingStatus,
+  normalizeOperationPolicies,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes
 } from './src/data/mockDatabase.js';
@@ -118,10 +120,18 @@ interface ValidationResult {
   booking?: Booking;
 }
 
-function validateNewBooking(data: NewBookingInput): ValidationResult {
+function validateNewBooking(
+  data: NewBookingInput,
+  options?: { actor?: 'public' | 'admin'; bookingsList?: Booking[]; config?: SystemConfig }
+): ValidationResult {
   if (!data || typeof data !== 'object') {
     return { ok: false, error: 'Data reservasi tidak valid.' };
   }
+
+  const actor = options?.actor === 'admin' ? 'admin' : 'public';
+  const cfg = options?.config || systemConfig;
+  const allBookings = options?.bookingsList || bookings;
+  const policies = normalizeOperationPolicies(cfg.operationPolicies);
 
   const visitorName = String(data.visitorName || '').trim();
   const email = String(data.email || '').trim().toLowerCase();
@@ -132,7 +142,7 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
   const organization = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
   const donationNotes = String(data.donationNotes || '').trim().slice(0, 1000);
   const visitorCount = Math.floor(Number(data.visitorCount) || 0);
-  const allowedPurposes = normalizeVisitPurposes(systemConfig.visitPurposes).map((p) => p.id);
+  const allowedPurposes = normalizeVisitPurposes(cfg.visitPurposes).map((p) => p.id);
   const requestedPurpose = String(data.purpose || '').trim();
   const purpose = allowedPurposes.includes(requestedPurpose)
     ? requestedPurpose
@@ -155,15 +165,24 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
   if (organization.length > 150) {
     return { ok: false, error: 'Nama organisasi terlalu panjang (maksimal 150 karakter).' };
   }
-  if (visitorCount < 1 || visitorCount > systemConfig.maxVisitorsPerSlot) {
+
+  const maxPerSlot = Number(cfg.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(cfg.maxVisitorsPerDay) || 25;
+  const allowSlotOverMax = actor === 'admin' && policies.slotCapacityOverride.allowAdmin;
+  const allowDayOverMax = actor === 'admin' && policies.dailyCapacityOverride.allowAdmin;
+
+  if (visitorCount < 1) {
+    return { ok: false, error: 'Jumlah pengunjung minimal 1 orang.' };
+  }
+  if (!allowSlotOverMax && visitorCount > maxPerSlot) {
     return {
       ok: false,
-      error: `Jumlah pengunjung harus antara 1 dan ${systemConfig.maxVisitorsPerSlot} orang.`
+      error: `Jumlah pengunjung harus antara 1 dan ${maxPerSlot} orang.`
     };
   }
 
-  const slots = generateTimeSlots(visitDate, systemConfig, bookings);
-  const slot = slots.find(s => s.start === timeSlotStart);
+  const slots = generateTimeSlots(visitDate, cfg, allBookings, new Date(), { actor });
+  const slot = slots.find((s) => s.start === timeSlotStart);
 
   if (!slot) {
     return { ok: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' };
@@ -171,27 +190,38 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
   if (!slot.isAvailable) {
     return { ok: false, error: slot.reason || 'Slot waktu yang dipilih tidak tersedia.' };
   }
-  if (visitorCount > slot.remainingCapacity) {
-    return { ok: false, error: `Sisa kapasitas slot ini hanya ${slot.remainingCapacity} orang.` };
+
+  const blockedSlotApplied = slot.overridesApplied?.blockedSlot === true;
+  const slotUsed = Number(slot.currentBookedVisitors) || 0;
+  const slotCapAllowed =
+    slotUsed + visitorCount <= maxPerSlot ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+    policies.slotCapacityOverride.allowAdmin;
+  if (!slotCapAllowed) {
+    const remaining = Math.max(0, maxPerSlot - slotUsed);
+    return { ok: false, error: `Sisa kapasitas slot ini hanya ${remaining} orang.` };
   }
 
-  // Enforce the per-day quota too: a single slot can have room while the day
-  // as a whole is already (or nearly) full.
-  const activeVisitorsThatDay = bookings
-    .filter(b => b.visitDate === visitDate && (b.status === 'approved' || b.status === 'pending'))
+  // Enforce the per-day quota too (respecting overrides).
+  const activeVisitorsThatDay = allBookings
+    .filter((b) => b.visitDate === visitDate && isActiveBookingStatus(b.status))
     .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
-  const remainingDayCapacity = Math.max(0, systemConfig.maxVisitorsPerDay - activeVisitorsThatDay);
-  if (visitorCount > remainingDayCapacity) {
+  const dayCapAllowed =
+    activeVisitorsThatDay + visitorCount <= maxPerDay ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+    policies.dailyCapacityOverride.allowAdmin;
+  if (!dayCapAllowed) {
+    const remainingDayCapacity = Math.max(0, maxPerDay - activeVisitorsThatDay);
     return { ok: false, error: `Kapasitas harian tersisa hanya ${remainingDayCapacity} orang.` };
   }
 
   const now = new Date();
   const monthPrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const codePrefix = normalizeBookingCodePrefix(systemConfig.bookingCodePrefix);
+  const codePrefix = normalizeBookingCodePrefix(cfg.bookingCodePrefix);
   let bookingId = '';
   for (let attempt = 0; attempt < 25; attempt++) {
     const candidate = `${codePrefix}-${monthPrefix}-${Math.floor(100 + Math.random() * 900)}`;
-    if (!bookings.some(b => b.id === candidate)) {
+    if (!allBookings.some((b) => b.id === candidate)) {
       bookingId = candidate;
       break;
     }
@@ -215,7 +245,7 @@ function validateNewBooking(data: NewBookingInput): ValidationResult {
       visitorCount,
       purpose,
       donationNotes,
-      status: systemConfig.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
+      status: cfg.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
       adminNotes: '',
       reminderSent: false,
       thankYouSent: false,
@@ -266,7 +296,7 @@ app.get('/api/calendar-summary', (req, res) => {
 });
 
 app.post('/api/bookings', (req, res) => {
-  const result = validateNewBooking(req.body);
+  const result = validateNewBooking(req.body, { actor: 'public' });
   if (!result.ok || !result.booking) {
     return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
   }
@@ -286,6 +316,28 @@ app.post('/api/bookings', (req, res) => {
     message: newBooking.status === 'approved'
       ? 'Kunjungan Anda otomatis terkonfirmasi!'
       : 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
+  });
+});
+
+app.post('/api/admin/bookings', requireAuth, (req, res) => {
+  const result = validateNewBooking(req.body, { actor: 'admin' });
+  if (!result.ok || !result.booking) {
+    return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
+  }
+
+  const newBooking = result.booking;
+  bookings.unshift(newBooking);
+  addLog(
+    'BOOKING_CREATE',
+    'Admin',
+    `Manual booking created for ${newBooking.visitorName} on ${newBooking.visitDate} (${newBooking.status})`,
+    newBooking.id
+  );
+
+  res.status(201).json({
+    success: true,
+    booking: newBooking,
+    message: 'Reservasi berhasil ditambahkan.'
   });
 });
 
@@ -391,6 +443,7 @@ app.put('/api/config', requireAuth, (req, res) => {
     breakEndTime: primaryBlocker?.endTime || req.body.breakEndTime || systemConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
+    operationPolicies: normalizeOperationPolicies(req.body.operationPolicies ?? systemConfig.operationPolicies),
     emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
     updatedAt: new Date().toISOString()
   };
@@ -451,7 +504,7 @@ app.patch('/api/bookings/:id/schedule', requireAuth, (req, res) => {
   }
 
   const bookingsExcludingTarget = bookings.filter(b => b.id !== id);
-  const slots = generateTimeSlots(visitDate, systemConfig, bookingsExcludingTarget);
+  const slots = generateTimeSlots(visitDate, systemConfig, bookingsExcludingTarget, new Date(), { actor: 'admin' });
   const selectedSlot = slots.find(s => s.start === timeSlotStart);
 
   if (!selectedSlot) {
@@ -460,8 +513,32 @@ app.patch('/api/bookings/:id/schedule', requireAuth, (req, res) => {
   if (!selectedSlot.isAvailable) {
     return res.status(400).json({ success: false, error: selectedSlot.reason || 'Slot waktu yang dipilih tidak tersedia.' });
   }
-  if (booking.visitorCount > selectedSlot.remainingCapacity) {
-    return res.status(400).json({ success: false, error: `Sisa kapasitas slot ini hanya ${selectedSlot.remainingCapacity} orang.` });
+
+  const policies = normalizeOperationPolicies(systemConfig.operationPolicies);
+  const blockedSlotApplied = selectedSlot.overridesApplied?.blockedSlot === true;
+  const visitorCount = Number(booking.visitorCount) || 1;
+  const maxPerSlot = Number(systemConfig.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(systemConfig.maxVisitorsPerDay) || 25;
+  const slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
+  const dayUsed = bookingsExcludingTarget
+    .filter(b => b.visitDate === visitDate && isActiveBookingStatus(b.status))
+    .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+
+  const slotCapAllowed =
+    slotUsed + visitorCount <= maxPerSlot ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+    policies.slotCapacityOverride.allowAdmin;
+  if (!slotCapAllowed) {
+    const remaining = Math.max(0, maxPerSlot - slotUsed);
+    return res.status(400).json({ success: false, error: `Sisa kapasitas slot ini hanya ${remaining} orang.` });
+  }
+
+  const dayCapAllowed =
+    dayUsed + visitorCount <= maxPerDay ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+    policies.dailyCapacityOverride.allowAdmin;
+  if (!dayCapAllowed) {
+    return res.status(400).json({ success: false, error: 'Kapasitas harian pada tanggal tersebut sudah terpenuhi.' });
   }
 
   const previousVisitDate = booking.visitDate;

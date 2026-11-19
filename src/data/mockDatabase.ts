@@ -1,4 +1,4 @@
-import { Booking, DailyCapacity, SystemConfig, TimeSlotOption, TimeSlotBlocker, VisitPurposeOption } from '../types/booking';
+import { Booking, DailyCapacity, SystemConfig, TimeSlotOption, TimeSlotBlocker, VisitPurposeOption, OperationPolicies } from '../types/booking';
 import { EMAIL_SIGNATURE, EMAIL_SIGNATURE_APPROVAL, EMAIL_SIGNATURE_REJECTION, EMAIL_SIGNATURE_THANK_YOU } from '../utils/emailSignature';
 import { combineDateTime, dayOfWeek, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 
@@ -39,6 +39,18 @@ export const DEFAULT_TIME_SLOT_BLOCKERS: TimeSlotBlocker[] = [
   }
 ];
 
+export const DEFAULT_OPERATION_POLICIES: OperationPolicies = {
+  blockedSlotOverride: {
+    enabled: false,
+    allow: 'admin',
+    enforceSlotCapacity: false,
+    enforceDailyCapacity: false
+  },
+  leadTimeOverride: { allowAdmin: false },
+  slotCapacityOverride: { allowAdmin: false },
+  dailyCapacityOverride: { allowAdmin: false }
+};
+
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga',
   bookingCodePrefix: 'RANS',
@@ -70,6 +82,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   thankYouDelayHours: 4,
   blockedDates: [],
   visitPurposes: DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p })),
+  operationPolicies: JSON.parse(JSON.stringify(DEFAULT_OPERATION_POLICIES)) as OperationPolicies,
   emailTemplates: {
     pendingRegistration: {
       subject: '[RAnS] Registrasi Kunjungan Diterima - {{bookingId}} (Menunggu Konfirmasi)',
@@ -526,6 +539,50 @@ export function normalizeTimeSlotBlockers(
   return DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b }));
 }
 
+function cloneDefaultOperationPolicies(): OperationPolicies {
+  return {
+    blockedSlotOverride: { ...DEFAULT_OPERATION_POLICIES.blockedSlotOverride },
+    leadTimeOverride: { ...DEFAULT_OPERATION_POLICIES.leadTimeOverride },
+    slotCapacityOverride: { ...DEFAULT_OPERATION_POLICIES.slotCapacityOverride },
+    dailyCapacityOverride: { ...DEFAULT_OPERATION_POLICIES.dailyCapacityOverride }
+  };
+}
+
+export function normalizeOperationPolicies(value: unknown): OperationPolicies {
+  const defaults = cloneDefaultOperationPolicies();
+  if (!value || typeof value !== 'object') return defaults;
+  const raw = value as any;
+
+  const b = raw.blockedSlotOverride && typeof raw.blockedSlotOverride === 'object' ? raw.blockedSlotOverride : {};
+  const allowRaw = String(b.allow ?? defaults.blockedSlotOverride.allow);
+  const allow: OperationPolicies['blockedSlotOverride']['allow'] =
+    allowRaw === 'none' || allowRaw === 'public' || allowRaw === 'admin' || allowRaw === 'both'
+      ? allowRaw
+      : defaults.blockedSlotOverride.allow;
+
+  const lead = raw.leadTimeOverride && typeof raw.leadTimeOverride === 'object' ? raw.leadTimeOverride : {};
+  const slotCap = raw.slotCapacityOverride && typeof raw.slotCapacityOverride === 'object' ? raw.slotCapacityOverride : {};
+  const dayCap = raw.dailyCapacityOverride && typeof raw.dailyCapacityOverride === 'object' ? raw.dailyCapacityOverride : {};
+
+  return {
+    blockedSlotOverride: {
+      enabled: b.enabled === true || b.enabled === 'true',
+      allow,
+      enforceSlotCapacity: b.enforceSlotCapacity === true || b.enforceSlotCapacity === 'true',
+      enforceDailyCapacity: b.enforceDailyCapacity === true || b.enforceDailyCapacity === 'true'
+    },
+    leadTimeOverride: {
+      allowAdmin: lead.allowAdmin === true || lead.allowAdmin === 'true'
+    },
+    slotCapacityOverride: {
+      allowAdmin: slotCap.allowAdmin === true || slotCap.allowAdmin === 'true'
+    },
+    dailyCapacityOverride: {
+      allowAdmin: dayCap.allowAdmin === true || dayCap.allowAdmin === 'true'
+    }
+  };
+}
+
 interface GlobalAvailability {
   available: boolean;
   reason: string;
@@ -563,16 +620,20 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
 /**
  * Calculates time slots dynamically based on system configuration.
  *
- * Availability is enforced both here (UI + Express API) and inside the
+ * Availability is enforced both here (UI + Express API/local mode) and inside the
  * Google Apps Script webhook, which is the authoritative store.
  */
 export function generateTimeSlots(
   dateStr: string,
   config: SystemConfig,
   existingBookings: Booking[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  options?: { actor?: 'public' | 'admin' }
 ): TimeSlotOption[] {
   const slots: TimeSlotOption[] = [];
+  const actor = options?.actor === 'admin' ? 'admin' : 'public';
+  const policies = normalizeOperationPolicies(config.operationPolicies);
+  const blockedPolicy = policies.blockedSlotOverride;
 
   const startTotalMinutes = timeToMinutes(config.operatingHoursStart || '09:00');
   const endTotalMinutes = timeToMinutes(config.operatingHoursEnd || '16:30');
@@ -596,7 +657,7 @@ export function generateTimeSlots(
 
   const globalState = getGlobalAvailability(dateStr, config);
   const activeBookingsForDate = existingBookings.filter(
-    b => b.visitDate === dateStr && isActiveBookingStatus(b.status)
+    (b) => b.visitDate === dateStr && isActiveBookingStatus(b.status)
   );
   const totalVisitorsToday = activeBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
@@ -618,7 +679,7 @@ export function generateTimeSlots(
     const endStr = minutesToTime(slotEndMin);
 
     const bookedVisitors = activeBookingsForDate
-      .filter(b => b.timeSlotStart === startStr)
+      .filter((b) => b.timeSlotStart === startStr)
       .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
     const remaining = Math.max(0, maxPerSlot - bookedVisitors);
 
@@ -628,23 +689,72 @@ export function generateTimeSlots(
 
     let isAvailable = true;
     let reason = '';
+    const warnings: string[] = [];
+    const overridesApplied: NonNullable<TimeSlotOption['overridesApplied']> = {};
 
     if (!globalState.available) {
+      // Hard block (past/closed/blocked date) - never overridable.
       isAvailable = false;
       reason = globalState.reason;
-    } else if (overlappingBlocker) {
-      isAvailable = false;
-      reason = overlappingBlocker.label || 'Waktu Tidak Tersedia';
-    } else if (tooSoon) {
-      isAvailable = false;
-      reason = leadHours > 0 ? `Minimal ${leadHours} jam sebelumnya` : 'Waktu sudah lewat';
-    } else if (isDayFull) {
-      isAvailable = false;
-      reason = 'Kapasitas Harian Terpenuhi';
-    } else if (remaining <= 0) {
-      isAvailable = false;
-      reason = 'Slot Penuh';
+    } else {
+      const blockedByBlocker = !!overlappingBlocker;
+      const canUseBlockedSlotOverride =
+        blockedByBlocker &&
+        blockedPolicy.enabled &&
+        ((actor === 'public' && (blockedPolicy.allow === 'public' || blockedPolicy.allow === 'both')) ||
+          (actor === 'admin' && (blockedPolicy.allow === 'admin' || blockedPolicy.allow === 'both')));
+
+      if (blockedByBlocker && !canUseBlockedSlotOverride) {
+        isAvailable = false;
+        reason = overlappingBlocker?.label || 'Waktu Tidak Tersedia';
+      } else {
+        if (blockedByBlocker && canUseBlockedSlotOverride) {
+          overridesApplied.blockedSlot = true;
+          warnings.push(`Masuk waktu blokir: ${overlappingBlocker?.label || 'Waktu blokir'}`);
+        }
+
+        // Lead time (B2.1, admin only)
+        if (tooSoon) {
+          const canOverrideLead = actor === 'admin' && policies.leadTimeOverride.allowAdmin;
+          if (canOverrideLead) {
+            overridesApplied.leadTime = true;
+            warnings.push('Melewati batas minimal waktu pemesanan');
+          } else {
+            isAvailable = false;
+            reason = leadHours > 0 ? `Minimal ${leadHours} jam sebelumnya` : 'Waktu sudah lewat';
+          }
+        }
+
+        // Day capacity (B2.3 / B1.4b)
+        if (isAvailable && isDayFull) {
+          const ignoredByBlockedSlot = overridesApplied.blockedSlot === true && blockedPolicy.enforceDailyCapacity === false;
+          const canOverrideDay = actor === 'admin' && policies.dailyCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlot || canOverrideDay) {
+            overridesApplied.dailyCapacity = true;
+            warnings.push('Melewati kuota harian');
+          } else {
+            isAvailable = false;
+            reason = 'Kapasitas Harian Terpenuhi';
+          }
+        }
+
+        // Slot capacity (B2.2 / B1.4a)
+        if (isAvailable && remaining <= 0) {
+          const ignoredByBlockedSlot = overridesApplied.blockedSlot === true && blockedPolicy.enforceSlotCapacity === false;
+          const canOverrideSlot = actor === 'admin' && policies.slotCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlot || canOverrideSlot) {
+            overridesApplied.slotCapacity = true;
+            warnings.push('Melewati kuota per slot');
+          } else {
+            isAvailable = false;
+            reason = 'Slot Penuh';
+          }
+        }
+      }
     }
+
+    const warning = warnings.length > 0 ? Array.from(new Set(warnings)).join(' • ') : undefined;
+    const hasOverrides = Object.keys(overridesApplied).length > 0;
 
     slots.push({
       start: startStr,
@@ -653,7 +763,9 @@ export function generateTimeSlots(
       currentBookedVisitors: bookedVisitors,
       remainingCapacity: remaining,
       isAvailable,
-      reason
+      reason: isAvailable ? reason : reason,
+      ...(warning ? { warning } : {}),
+      ...(hasOverrides ? { overridesApplied } : {})
     });
 
     currentMin += interval;

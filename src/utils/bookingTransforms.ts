@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeOperationPolicies, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from './date';
 
@@ -42,6 +42,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
       safe.allowPendingScheduleEdit === true || safe.allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
+    operationPolicies: normalizeOperationPolicies(safe.operationPolicies),
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
       : DEFAULT_CONFIG.googleSheetWebhookUrl,
@@ -190,6 +191,11 @@ export function mergeRemoteConfig(
       merged.breakStartTime = primary.startTime;
       merged.breakEndTime = primary.endTime;
     }
+  }
+
+  // Operation policies may be omitted by older/public payloads; preserve previous.
+  if (!isObject(remote.operationPolicies)) {
+    merged.operationPolicies = normalizeOperationPolicies(previous.operationPolicies);
   }
 
   // The public payload strips these, so never let a public refresh wipe them.

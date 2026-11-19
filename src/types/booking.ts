@@ -81,6 +81,34 @@ export interface EmailTemplates {
   thankYouNote: EmailTemplateItem;
 }
 
+export type BlockedSlotOverrideAllow = 'none' | 'public' | 'admin' | 'both';
+
+export interface BlockedSlotOverridePolicy {
+  /** Allow selecting slots that overlap configured time-slot blockers. */
+  enabled: boolean;
+  /** Who may use the override when enabled. */
+  allow: BlockedSlotOverrideAllow;
+  /** Keep per-slot capacity enforcement when a blocked-slot override is used. */
+  enforceSlotCapacity: boolean;
+  /** Keep per-day capacity enforcement when a blocked-slot override is used. */
+  enforceDailyCapacity: boolean;
+}
+
+export interface AdminOverrideToggle {
+  /** Allow authenticated admin (/buna) actions to bypass this constraint. */
+  allowAdmin: boolean;
+}
+
+export interface OperationPolicies {
+  blockedSlotOverride: BlockedSlotOverridePolicy;
+  /** B2.1: bypass minimum booking lead time. */
+  leadTimeOverride: AdminOverrideToggle;
+  /** B2.2: bypass per-slot visitor capacity. */
+  slotCapacityOverride: AdminOverrideToggle;
+  /** B2.3: bypass per-day visitor capacity. */
+  dailyCapacityOverride: AdminOverrideToggle;
+}
+
 export interface SystemConfig {
   /**
    * ISO timestamp of the stored Settings row (`SYSTEM_CONFIG`), written by the
@@ -124,6 +152,8 @@ export interface SystemConfig {
   emailTemplates?: EmailTemplates;
   /** Configurable visit purpose options shown in booking forms. */
   visitPurposes?: VisitPurposeOption[];
+  /** Individual operational policies and override toggles (Mode Operasi). */
+  operationPolicies?: OperationPolicies;
 }
 
 export interface DailyCapacity {
@@ -143,7 +173,17 @@ export interface TimeSlotOption {
   currentBookedVisitors: number;
   remainingCapacity: number;
   isAvailable: boolean;
+  /** Unavailability reason when isAvailable is false, or fallback info. */
   reason?: string;
+  /** Warning shown when slot is selectable due to an allowed override. */
+  warning?: string;
+  /** Which overrides are actually applied for this slot/context. */
+  overridesApplied?: {
+    blockedSlot?: boolean;
+    leadTime?: boolean;
+    slotCapacity?: boolean;
+    dailyCapacity?: boolean;
+  };
 }
 
 /** Where the app is currently reading and writing data from. */

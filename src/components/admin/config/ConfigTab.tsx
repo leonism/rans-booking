@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
-import { DEFAULT_CONFIG, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
+import { DEFAULT_CONFIG, normalizeOperationPolicies, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 
@@ -9,6 +9,7 @@ import { EmailNotificationsSection } from './EmailNotificationsSection';
 import { IdentityNotificationsSection } from './IdentityNotificationsSection';
 import { OperatingHoursSection } from './OperatingHoursSection';
 import { VisitRulesSection } from './VisitRulesSection';
+import { OperationModeSection } from './OperationModeSection';
 import { Tabs } from '../../ui/Tabs';
 
 interface ConfigTabProps {
@@ -20,14 +21,15 @@ interface ConfigTabProps {
   isLoading?: boolean;
 }
 
-type ConfigSubTab = 'rules' | 'hours' | 'identity' | 'emailNotifications' | 'format';
+type ConfigSubTab = 'rules' | 'operationMode' | 'hours' | 'identity' | 'emailNotifications' | 'format';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
-  { id: 'rules', label: 'Aturan Kunjungan', description: 'Slot, kuota, dan alur persetujuan' },
+  { id: 'rules', label: 'Aturan Kunjungan', description: 'Durasi slot, kode reservasi, dan tujuan kunjungan' },
+  { id: 'operationMode', label: 'Mode Operasi', description: 'Alur, batas pemesanan, dan izin override' },
   { id: 'hours', label: 'Hari/Jam Operasional', description: 'Jam buka, istirahat, hari kunjungan, dan tanggal tutup' },
   { id: 'identity', label: 'Identitas & Kontak', description: 'Profil panti dan kontak' },
   { id: 'emailNotifications', label: 'Email Notifikasi', description: 'Pengaturan email pengunjung, notifikasi admin, dan pengingat' },
-  { id: 'format', label: 'Format', description: 'Format tampilan tanggal, jam, dan prefiks kode booking' }
+  { id: 'format', label: 'Format', description: 'Format tampilan tanggal dan jam' }
 ];
 
 export const ConfigTab: React.FC<ConfigTabProps> = ({
@@ -85,6 +87,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       breakStartTime: primaryBlocker?.startTime || localConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
       breakEndTime: primaryBlocker?.endTime || localConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
       timeSlotBlockers,
+      operationPolicies: normalizeOperationPolicies(localConfig.operationPolicies),
       emailTemplates: {
         pendingRegistration: { ...baseTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...baseTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
@@ -113,7 +116,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             <span>Konfigurasi Sistem</span>
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Atur aturan, hari/jam operasional, identitas, format, dan tanggal tutup.
+            Atur aturan, mode operasi, hari/jam operasional, identitas, format, dan tanggal tutup.
           </p>
           {hasUnsavedChanges && saveState !== 'success' && (
             <p className="mt-1.5 text-xs font-medium text-amber-700">
@@ -191,6 +194,9 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
       <div className="pt-1">
         {activeSubTab === 'rules' && <VisitRulesSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'operationMode' && (
+          <OperationModeSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
         {activeSubTab === 'hours' && (
           <OperatingHoursSection
             localConfig={localConfig}

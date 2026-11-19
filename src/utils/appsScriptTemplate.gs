@@ -338,13 +338,15 @@ function getPublicAvailability_(config) {
     var slots = generateSlotsForDate_(dateStr, config, allBookings);
     if (slots.length > 0) {
       result[dateStr] = slots.map(function (s) {
-        return {
+        var item = {
           start: s.start,
           end: s.end,
           remainingCapacity: s.remainingCapacity,
           isAvailable: s.isAvailable,
           reason: s.reason
         };
+        if (s.warning) item.warning = s.warning;
+        return item;
       });
     }
   }
@@ -398,6 +400,7 @@ function doPost(e) {
     if (action === "get_admin_data") return handleGetAdminData_(payload);
     if (action === "save_config") return handleSaveConfig_(payload);
     if (action === "create_booking") return handleCreateBooking_(payload);
+    if (action === "admin_create_booking") return handleAdminCreateBooking_(payload);
     if (action === "update_status") return handleUpdateStatus_(payload);
     if (action === "update_booking_schedule") return handleUpdateBookingSchedule_(payload);
     if (action === "send_test_email") return handleSendTestEmail_(payload);
@@ -532,7 +535,8 @@ function handleSaveConfig_(payload) {
 }
 
 function handleCreateBooking_(payload) {
-  var result = buildValidatedBooking_(payload.booking || {});
+  var config = getSystemConfig_();
+  var result = buildValidatedBooking_(payload.booking || {}, { actor: "public", config: config, bookingsList: getAllBookings_() });
   if (!result.ok) {
     return jsonResponse_({ success: false, error: result.error });
   }
@@ -556,7 +560,6 @@ function handleCreateBooking_(payload) {
   }
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
-  var config = getSystemConfig_();
 
   try {
     if (config.emailNotificationVisitor) {
@@ -584,6 +587,59 @@ function handleCreateBooking_(payload) {
     message: booking.status === "approved"
       ? "Kunjungan Anda otomatis terkonfirmasi."
       : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
+  });
+}
+
+function handleAdminCreateBooking_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var config = getSystemConfig_();
+  var result = buildValidatedBooking_(payload.booking || {}, { actor: "admin", config: config, bookingsList: getAllBookings_() });
+  if (!result.ok) {
+    return jsonResponse_({ success: false, error: result.error });
+  }
+
+  var booking = result.booking;
+  var existing = findBookingById_(booking.id);
+  if (existing) {
+    if (String(existing.email || "").toLowerCase() === String(booking.email || "").toLowerCase()) {
+      var retried = mergeBookingState_(booking, existing);
+      return jsonResponse_({
+        success: true,
+        duplicate: true,
+        booking: retried,
+        message: "Reservasi ini sudah tersimpan sebelumnya."
+      });
+    }
+    booking.id = generateBookingId_(config);
+  }
+
+  getBookingSheet_().appendRow(bookingToRow_(booking));
+
+  try {
+    if (config.emailNotificationVisitor) {
+      if (booking.status === "approved") {
+        sendTemplateEmail_("approvalNotification", booking, config);
+      } else {
+        sendTemplateEmail_("pendingRegistration", booking, config);
+      }
+    }
+    if (config.emailNotificationAdmin) {
+      sendAdminBookingNotification_(booking, config);
+    }
+    if (booking.status === "approved") {
+      createCalendarEvent_(booking);
+    }
+    appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id);
+  } catch (notifyErr) {
+    appendErrorLog_("WARN", "handleAdminCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+    Logger.log("Notification warning (admin booking saved): " + notifyErr.toString());
+  }
+
+  return jsonResponse_({
+    success: true,
+    booking: booking,
+    message: "Reservasi berhasil ditambahkan."
   });
 }
 
@@ -684,7 +740,7 @@ function handleUpdateBookingSchedule_(payload) {
       if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
     }
 
-    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget);
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "admin" });
     var selectedSlot = null;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].start === timeSlotStart) {
@@ -700,8 +756,34 @@ function handleUpdateBookingSchedule_(payload) {
     }
 
     var visitorCount = Number(booking.visitorCount) || 1;
-    if (visitorCount > selectedSlot.remainingCapacity) {
-      return jsonResponse_({ success: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." });
+    var policies = normalizeOperationPolicies_(config.operationPolicies);
+    var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
+    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
+    var dayUsed = 0;
+    for (var du = 0; du < bookingsExcludingTarget.length; du++) {
+      var db = bookingsExcludingTarget[du];
+      if (db.visitDate === visitDate && (db.status === "approved" || db.status === "pending")) {
+        dayUsed += Number(db.visitorCount) || 0;
+      }
+    }
+
+    var slotCapAllowed =
+      slotUsed + visitorCount <= maxPerSlot ||
+      (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+      policies.slotCapacityOverride.allowAdmin;
+    if (!slotCapAllowed) {
+      var remainingSlot = Math.max(0, maxPerSlot - slotUsed);
+      return jsonResponse_({ success: false, error: "Sisa kapasitas slot ini hanya " + remainingSlot + " orang." });
+    }
+
+    var dayCapAllowed =
+      dayUsed + visitorCount <= maxPerDay ||
+      (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+      policies.dailyCapacityOverride.allowAdmin;
+    if (!dayCapAllowed) {
+      return jsonResponse_({ success: false, error: "Kapasitas harian pada tanggal tersebut sudah terpenuhi." });
     }
 
     var previousVisitDate = booking.visitDate;
@@ -883,6 +965,7 @@ function getSystemConfig_() {
     merged.breakStartTime = primaryBlocker.startTime;
     merged.breakEndTime = primaryBlocker.endTime;
   }
+  merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -926,6 +1009,13 @@ function compactConfigForStorage_(config) {
   } catch (e) {
     // Keep timeSlotBlockers if comparison fails.
   }
+  try {
+    if (JSON.stringify(storable.operationPolicies || {}) === JSON.stringify(DEFAULT_CONFIG.operationPolicies || {})) {
+      delete storable.operationPolicies;
+    }
+  } catch (e) {
+    // Keep operationPolicies if comparison fails.
+  }
 
   return storable;
 }
@@ -940,6 +1030,7 @@ function saveSystemConfig_(config) {
     merged.breakStartTime = primaryBlocker.startTime;
     merged.breakEndTime = primaryBlocker.endTime;
   }
+  merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
@@ -1068,6 +1159,39 @@ function normalizeTimeSlotBlockers_(value, legacyStart, legacyEnd) {
   return JSON.parse(JSON.stringify(defaults));
 }
 
+function normalizeOperationPolicies_(value) {
+  var defaults = DEFAULT_CONFIG.operationPolicies || {
+    blockedSlotOverride: { enabled: false, allow: "admin", enforceSlotCapacity: false, enforceDailyCapacity: false },
+    leadTimeOverride: { allowAdmin: false },
+    slotCapacityOverride: { allowAdmin: false },
+    dailyCapacityOverride: { allowAdmin: false }
+  };
+  defaults = JSON.parse(JSON.stringify(defaults));
+  if (!value || typeof value !== "object") return defaults;
+  var raw = value || {};
+  var b = raw.blockedSlotOverride && typeof raw.blockedSlotOverride === "object" ? raw.blockedSlotOverride : {};
+  var allowRaw = String(b.allow != null ? b.allow : defaults.blockedSlotOverride.allow);
+  var allow = (allowRaw === "none" || allowRaw === "public" || allowRaw === "admin" || allowRaw === "both")
+    ? allowRaw
+    : defaults.blockedSlotOverride.allow;
+
+  var lead = raw.leadTimeOverride && typeof raw.leadTimeOverride === "object" ? raw.leadTimeOverride : {};
+  var slotCap = raw.slotCapacityOverride && typeof raw.slotCapacityOverride === "object" ? raw.slotCapacityOverride : {};
+  var dayCap = raw.dailyCapacityOverride && typeof raw.dailyCapacityOverride === "object" ? raw.dailyCapacityOverride : {};
+
+  return {
+    blockedSlotOverride: {
+      enabled: b.enabled === true || b.enabled === "true",
+      allow: allow,
+      enforceSlotCapacity: b.enforceSlotCapacity === true || b.enforceSlotCapacity === "true",
+      enforceDailyCapacity: b.enforceDailyCapacity === true || b.enforceDailyCapacity === "true"
+    },
+    leadTimeOverride: { allowAdmin: lead.allowAdmin === true || lead.allowAdmin === "true" },
+    slotCapacityOverride: { allowAdmin: slotCap.allowAdmin === true || slotCap.allowAdmin === "true" },
+    dailyCapacityOverride: { allowAdmin: dayCap.allowAdmin === true || dayCap.allowAdmin === "true" }
+  };
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -1128,6 +1252,8 @@ function mergeConfig_(base, override) {
     result.breakEndTime = primaryBlocker.endTime;
   }
 
+  result.operationPolicies = normalizeOperationPolicies_(override.operationPolicies || base.operationPolicies);
+
   return result;
 }
 
@@ -1179,7 +1305,13 @@ function mergeBookingState_(submitted, existing) {
   return merged;
 }
 
-function buildValidatedBooking_(input) {
+function buildValidatedBooking_(input, options) {
+  options = options || {};
+  var actor = options.actor === "admin" ? "admin" : "public";
+  var config = options.config || getSystemConfig_();
+  var allBookings = options.bookingsList || getAllBookings_();
+  var policies = normalizeOperationPolicies_(config.operationPolicies);
+
   var b = input || {};
   var name = String(b.visitorName || "").trim();
   var email = String(b.email || "").trim().toLowerCase();
@@ -1225,17 +1357,22 @@ function buildValidatedBooking_(input) {
     donationNotes = donationNotes.substring(0, 1000);
   }
 
-  var config = getSystemConfig_();
   var validPurposes = getValidPurposes_(config);
   if (validPurposes.indexOf(purpose) === -1) {
     purpose = validPurposes.indexOf("other") !== -1 ? "other" : (validPurposes[0] || "other");
   }
+
   var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-  if (visitorCount < 1 || visitorCount > maxPerSlot) {
+  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  var allowSlotOverMax = actor === "admin" && policies.slotCapacityOverride.allowAdmin;
+  if (visitorCount < 1) {
+    return { ok: false, error: "Jumlah pengunjung minimal 1 orang." };
+  }
+  if (!allowSlotOverMax && visitorCount > maxPerSlot) {
     return { ok: false, error: "Jumlah pengunjung harus antara 1 dan " + maxPerSlot + " orang." };
   }
 
-  var slots = generateSlotsForDate_(visitDate, config, getAllBookings_());
+  var slots = generateSlotsForDate_(visitDate, config, allBookings, { actor: actor });
   var selectedSlot = null;
   for (var i = 0; i < slots.length; i++) {
     if (slots[i].start === timeSlotStart) {
@@ -1249,13 +1386,18 @@ function buildValidatedBooking_(input) {
   if (!selectedSlot.isAvailable) {
     return { ok: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." };
   }
-  if (visitorCount > selectedSlot.remainingCapacity) {
-    return { ok: false, error: "Sisa kapasitas slot ini hanya " + selectedSlot.remainingCapacity + " orang." };
+
+  var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
+  var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
+  var slotCapAllowed =
+    slotUsed + visitorCount <= maxPerSlot ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+    (actor === "admin" && policies.slotCapacityOverride.allowAdmin);
+  if (!slotCapAllowed) {
+    var remainingSlot = Math.max(0, maxPerSlot - slotUsed);
+    return { ok: false, error: "Sisa kapasitas slot ini hanya " + remainingSlot + " orang." };
   }
 
-  // Enforce the per-day quota as well: the per-slot check alone would allow a
-  // last slot to exceed the daily maximum.
-  var allBookings = getAllBookings_();
   var activeVisitorsThatDay = 0;
   for (var j = 0; j < allBookings.length; j++) {
     var candidate = allBookings[j];
@@ -1266,11 +1408,15 @@ function buildValidatedBooking_(input) {
       activeVisitorsThatDay += Number(candidate.visitorCount) || 0;
     }
   }
-  var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
-  if (visitorCount > Math.max(0, maxPerDay - activeVisitorsThatDay)) {
+  var dayCapAllowed =
+    activeVisitorsThatDay + visitorCount <= maxPerDay ||
+    (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+    (actor === "admin" && policies.dailyCapacityOverride.allowAdmin);
+  if (!dayCapAllowed) {
+    var remainingDayCapacity = Math.max(0, maxPerDay - activeVisitorsThatDay);
     return {
       ok: false,
-      error: "Kapasitas harian tersisa hanya " + Math.max(0, maxPerDay - activeVisitorsThatDay) + " orang."
+      error: "Kapasitas harian tersisa hanya " + remainingDayCapacity + " orang."
     };
   }
 
@@ -1376,8 +1522,13 @@ function normalizeStatus_(value) {
 
 /* ========================= AVAILABILITY RULES ========================== */
 
-function generateSlotsForDate_(dateStr, config, bookings) {
+function generateSlotsForDate_(dateStr, config, bookings, options) {
   var slots = [];
+  options = options || {};
+  var actor = options.actor === "admin" ? "admin" : "public";
+  var policies = normalizeOperationPolicies_(config.operationPolicies);
+  var blockedPolicy = policies.blockedSlotOverride;
+
   var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
   var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
   var blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
@@ -1401,6 +1552,7 @@ function generateSlotsForDate_(dateStr, config, bookings) {
   for (var j = 0; j < activeForDate.length; j++) {
     totalVisitors += Number(activeForDate[j].visitorCount) || 0;
   }
+  var isDayFull = totalVisitors >= maxPerDay;
 
   var leadHours = Math.max(0, Number(config.leadTimeHours) || 0);
   var now = new Date();
@@ -1436,25 +1588,76 @@ function generateSlotsForDate_(dateStr, config, bookings) {
 
     var isAvailable = true;
     var reason = "";
+    var warnings = [];
+    var overridesApplied = {};
 
     if (!globalState.available) {
       isAvailable = false;
       reason = globalState.reason;
-    } else if (overlappingBlocker) {
-      isAvailable = false;
-      reason = overlappingBlocker.label || "Waktu Tidak Tersedia";
-    } else if (tooSoon) {
-      isAvailable = false;
-      reason = leadHours > 0 ? "Minimal " + leadHours + " jam sebelumnya" : "Waktu sudah lewat";
-    } else if (totalVisitors >= maxPerDay) {
-      isAvailable = false;
-      reason = "Kapasitas Harian Terpenuhi";
-    } else if (remaining <= 0) {
-      isAvailable = false;
-      reason = "Slot Penuh";
+    } else {
+      var blockedByBlocker = !!overlappingBlocker;
+      var canUseBlockedSlotOverride =
+        blockedByBlocker &&
+        blockedPolicy.enabled &&
+        ((actor === "public" && (blockedPolicy.allow === "public" || blockedPolicy.allow === "both")) ||
+          (actor === "admin" && (blockedPolicy.allow === "admin" || blockedPolicy.allow === "both")));
+
+      if (blockedByBlocker && !canUseBlockedSlotOverride) {
+        isAvailable = false;
+        reason = (overlappingBlocker && overlappingBlocker.label) || "Waktu Tidak Tersedia";
+      } else {
+        if (blockedByBlocker && canUseBlockedSlotOverride) {
+          overridesApplied.blockedSlot = true;
+          warnings.push("Masuk waktu blokir: " + ((overlappingBlocker && overlappingBlocker.label) || "Waktu blokir"));
+        }
+
+        if (tooSoon) {
+          var canOverrideLead = actor === "admin" && policies.leadTimeOverride.allowAdmin;
+          if (canOverrideLead) {
+            overridesApplied.leadTime = true;
+            warnings.push("Melewati batas minimal waktu pemesanan");
+          } else {
+            isAvailable = false;
+            reason = leadHours > 0 ? "Minimal " + leadHours + " jam sebelumnya" : "Waktu sudah lewat";
+          }
+        }
+
+        if (isAvailable && isDayFull) {
+          var ignoredByBlockedSlotDay = overridesApplied.blockedSlot === true && blockedPolicy.enforceDailyCapacity === false;
+          var canOverrideDay = actor === "admin" && policies.dailyCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlotDay || canOverrideDay) {
+            overridesApplied.dailyCapacity = true;
+            warnings.push("Melewati kuota harian");
+          } else {
+            isAvailable = false;
+            reason = "Kapasitas Harian Terpenuhi";
+          }
+        }
+
+        if (isAvailable && remaining <= 0) {
+          var ignoredByBlockedSlotSlot = overridesApplied.blockedSlot === true && blockedPolicy.enforceSlotCapacity === false;
+          var canOverrideSlot = actor === "admin" && policies.slotCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlotSlot || canOverrideSlot) {
+            overridesApplied.slotCapacity = true;
+            warnings.push("Melewati kuota per slot");
+          } else {
+            isAvailable = false;
+            reason = "Slot Penuh";
+          }
+        }
+      }
     }
 
-    slots.push({
+    var warningText = "";
+    if (warnings.length > 0) {
+      var uniq = [];
+      for (var wi = 0; wi < warnings.length; wi++) {
+        if (uniq.indexOf(warnings[wi]) === -1) uniq.push(warnings[wi]);
+      }
+      warningText = uniq.join(" • ");
+    }
+
+    var slotObj = {
       start: startStr,
       end: endStr,
       formatted: startStr + " - " + endStr + " WIB",
@@ -1462,7 +1665,13 @@ function generateSlotsForDate_(dateStr, config, bookings) {
       remainingCapacity: remaining,
       isAvailable: isAvailable,
       reason: reason
-    });
+    };
+    if (warningText) slotObj.warning = warningText;
+    if (overridesApplied.blockedSlot || overridesApplied.leadTime || overridesApplied.slotCapacity || overridesApplied.dailyCapacity) {
+      slotObj.overridesApplied = overridesApplied;
+    }
+
+    slots.push(slotObj);
     current += interval;
   }
 

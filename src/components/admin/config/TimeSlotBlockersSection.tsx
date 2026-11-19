@@ -1,5 +1,5 @@
-import React from 'react';
-import { Info, Plus, Trash2 } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, TimeSlotBlocker } from '../../../types/booking';
 import { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
@@ -27,30 +27,30 @@ function slugifyId(value: string): string {
     .slice(0, 40);
 }
 
-const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
-    <span>{label}</span>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={`Info: ${label}`}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
+const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
+  <Tooltip placement="top">
+    <TooltipTrigger>
+      <button
+        type="button"
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+        aria-label={`Info: ${label}`}
+      >
+        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </TooltipTrigger>
+    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+      {hint}
+    </TooltipContent>
+  </Tooltip>
 );
 
 export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = ({
   localConfig,
   setLocalConfig
 }) => {
+  const [open, setOpen] = useState(true);
+  const contentId = useId();
+
   const blockers: TimeSlotBlocker[] = Array.isArray(localConfig.timeSlotBlockers)
     ? localConfig.timeSlotBlockers.map((item, i) => ({
         id: String(item?.id ?? `blocker-${i + 1}`),
@@ -135,93 +135,122 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <LabelHint
-            label="Waktu Blokir Slot Kunjungan"
-            hint="Rentang waktu dalam jam operasional yang tidak tersedia untuk kunjungan (mis. istirahat balita, makan siang, agenda internal). Slot yang bertumpang tindih dengan rentang ini akan ditandai tidak tersedia."
-          />
-          <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
+      <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Waktu Blokir Slot Kunjungan</h3>
+            <InlineInfo
+              label="Waktu Blokir Slot Kunjungan"
+              hint="Rentang waktu dalam jam operasional yang tidak tersedia untuk kunjungan (mis. istirahat balita, makan siang, agenda internal). Slot yang bertumpang tindih dengan rentang ini akan ditandai tidak tersedia."
+            />
+          </div>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Tambah, ubah, atau hapus waktu blokir (contoh: istirahat balita). Bisa lebih dari satu rentang.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Tambah</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Tooltip placement="top">
+            <TooltipTrigger>
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Tambah</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent showArrow>Tambah waktu blokir slot</TooltipContent>
+          </Tooltip>
+          <Tooltip placement="top">
+            <TooltipTrigger>
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-controls={contentId}
+                aria-label={open ? 'Sembunyikan Waktu Blokir Slot Kunjungan' : 'Tampilkan Waktu Blokir Slot Kunjungan'}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
-      {blockers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-sm text-slate-500">
-          Belum ada waktu blokir. Slot kunjungan akan tersedia mengikuti jam operasional (selama kuota dan aturan lain terpenuhi).
-        </div>
-      ) : (
-        <div className="space-y-2.5">
-          {blockers.map((blocker, index) => (
-            <div
-              key={blocker.id || index}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_auto] sm:items-start">
-                <div className="min-w-0">
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Label
-                  </label>
-                  <input
-                    type="text"
-                    value={blocker.label}
-                    onChange={(e) => handleChange(index, { label: e.target.value })}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-                    placeholder="Contoh: Istirahat & Makan Siang Balita"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Mulai
-                  </label>
-                  <input
-                    type="time"
-                    value={blocker.startTime}
-                    onChange={(e) => handleChange(index, { startTime: e.target.value })}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Selesai
-                  </label>
-                  <input
-                    type="time"
-                    value={blocker.endTime}
-                    onChange={(e) => handleChange(index, { endTime: e.target.value })}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
-                  />
-                </div>
-                <div className="flex items-end sm:pt-5">
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(index)}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
-                    aria-label={`Hapus waktu blokir ${blocker.label || blocker.id}`}
-                    title="Hapus waktu blokir"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+      {open ? (
+        <div id={contentId} className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
+          {blockers.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-500">
+              Belum ada waktu blokir. Slot kunjungan akan tersedia mengikuti jam operasional (selama kuota dan aturan lain terpenuhi).
             </div>
-          ))}
-        </div>
-      )}
+          ) : (
+            <div className="space-y-2.5">
+              {blockers.map((blocker, index) => (
+                <div
+                  key={blocker.id || index}
+                  className="rounded-xl border border-slate-200 bg-white p-3"
+                >
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_auto] sm:items-start">
+                    <div className="min-w-0">
+                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                        Label
+                      </label>
+                      <input
+                        type="text"
+                        value={blocker.label}
+                        onChange={(e) => handleChange(index, { label: e.target.value })}
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                        placeholder="Contoh: Istirahat & Makan Siang Balita"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                        Mulai
+                      </label>
+                      <input
+                        type="time"
+                        value={blocker.startTime}
+                        onChange={(e) => handleChange(index, { startTime: e.target.value })}
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                        Selesai
+                      </label>
+                      <input
+                        type="time"
+                        value={blocker.endTime}
+                        onChange={(e) => handleChange(index, { endTime: e.target.value })}
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      />
+                    </div>
+                    <div className="flex items-end sm:pt-5">
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(index)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
+                        aria-label={`Hapus waktu blokir ${blocker.label || blocker.id}`}
+                        title="Hapus waktu blokir"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
-      <p className="text-xs leading-snug text-slate-500">
-        Slot yang tumpang tindih dengan waktu blokir akan ditandai tidak tersedia beserta labelnya. Perubahan berlaku setelah konfigurasi disimpan.
-      </p>
-    </div>
+          <p className="text-xs leading-snug text-slate-500">
+            Slot yang tumpang tindih dengan waktu blokir akan ditandai tidak tersedia beserta labelnya. Perubahan berlaku setelah konfigurasi disimpan.
+          </p>
+        </div>
+      ) : null}
+    </section>
   );
 };

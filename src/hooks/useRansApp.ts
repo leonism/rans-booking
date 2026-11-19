@@ -26,6 +26,7 @@ import {
   normalizeBooking,
   normalizeConfig
 } from '../utils/bookingTransforms';
+import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '../data/mockDatabase';
 import { toWhatsAppNumber } from '../utils/date';
 
 export function useRansApp() {
@@ -595,24 +596,49 @@ export function useRansApp() {
         return { ok: true };
       }
 
-      // Local mode: update in-browser state.
+      // Local mode: update in-browser state (admin context).
       const current = bookings.find(b => b.id === id);
       if (!current) return { ok: false, error: 'Reservasi tidak ditemukan.' };
       if (current.status !== 'pending') {
         return { ok: false, error: 'Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya.' };
       }
-      if (!configRef.current.allowPendingScheduleEdit) {
+      const currentConfig = configRef.current;
+      if (!currentConfig.allowPendingScheduleEdit) {
         return { ok: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' };
       }
-      const { generateTimeSlots } = await import('../data/mockDatabase');
       const bookingsExcluding = bookings.filter(b => b.id !== id);
-      const slots = generateTimeSlots(visitDate, configRef.current, bookingsExcluding);
+      const slots = generateTimeSlots(visitDate, currentConfig, bookingsExcluding, new Date(), { actor: 'admin' });
       const slot = slots.find(s => s.start === timeSlotStart);
       if (!slot) return { ok: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' };
       if (!slot.isAvailable) return { ok: false, error: slot.reason || 'Slot waktu yang dipilih tidak tersedia.' };
-      if ((current.visitorCount || 1) > slot.remainingCapacity) {
-        return { ok: false, error: `Sisa kapasitas slot ini hanya ${slot.remainingCapacity} orang.` };
+
+      const visitorCount = Number(current.visitorCount) || 1;
+      const policies = normalizeOperationPolicies(currentConfig.operationPolicies);
+      const blockedSlotApplied = slot.overridesApplied?.blockedSlot === true;
+      const maxPerSlot = Number(currentConfig.maxVisitorsPerSlot) || 10;
+      const maxPerDay = Number(currentConfig.maxVisitorsPerDay) || 25;
+      const slotUsed = Number(slot.currentBookedVisitors) || 0;
+      const dayUsed = bookingsExcluding
+        .filter(b => b.visitDate === visitDate && isActiveBookingStatus(b.status))
+        .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+
+      const slotCapAllowed =
+        (slotUsed + visitorCount <= maxPerSlot) ||
+        (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+        policies.slotCapacityOverride.allowAdmin;
+      if (!slotCapAllowed) {
+        const remaining = Math.max(0, maxPerSlot - slotUsed);
+        return { ok: false, error: `Sisa kapasitas slot ini hanya ${remaining} orang.` };
       }
+
+      const dayCapAllowed =
+        (dayUsed + visitorCount <= maxPerDay) ||
+        (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+        policies.dailyCapacityOverride.allowAdmin;
+      if (!dayCapAllowed) {
+        return { ok: false, error: 'Kapasitas harian pada tanggal tersebut sudah terpenuhi.' };
+      }
+
       const updatedBooking: Booking = {
         ...current,
         visitDate,
@@ -674,6 +700,90 @@ export function useRansApp() {
         error: error instanceof Error
           ? error.message
           : 'Reservasi gagal dikirim. Silakan periksa koneksi Anda dan coba lagi.'
+      };
+    }
+  };
+
+  const handleAdminCreateBooking = async (data: NewBookingInput): Promise<SubmitBookingResult> => {
+    if (!session) {
+      return { ok: false, error: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
+    }
+
+    const currentConfig = configRef.current;
+    const mode = session.mode;
+    const url = getWebhookUrl();
+
+    try {
+      let booking: Booking;
+
+      if (mode === 'webhook') {
+        const payload = buildLocalBooking(data, currentConfig);
+        const response = await callWebhook(
+          url,
+          { action: 'admin_create_booking', token: session.token, booking: payload },
+          30000
+        );
+        booking = response.booking ? normalizeBooking(response.booking, payload) : payload;
+      } else if (mode === 'api') {
+        const response = await fetchJson('/api/admin/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
+          body: JSON.stringify(data)
+        });
+        if (!response.booking) {
+          throw new ApiError('Server tidak mengembalikan data reservasi.');
+        }
+        booking = normalizeBooking(response.booking);
+      } else {
+        // Local mode: validate with admin context and operation policies.
+        const visitDate = String(data.visitDate || '').trim();
+        const timeSlotStart = String(data.timeSlotStart || '').trim();
+        const visitorCount = Math.floor(Number(data.visitorCount) || 0);
+        const slots = generateTimeSlots(visitDate, currentConfig, bookings, new Date(), { actor: 'admin' });
+        const slot = slots.find((s) => s.start === timeSlotStart);
+        if (!slot) return { ok: false, error: 'Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.' };
+        if (!slot.isAvailable) return { ok: false, error: slot.reason || 'Slot waktu yang dipilih tidak tersedia.' };
+
+        const policies = normalizeOperationPolicies(currentConfig.operationPolicies);
+        const blockedSlotApplied = slot.overridesApplied?.blockedSlot === true;
+        const maxPerSlot = Number(currentConfig.maxVisitorsPerSlot) || 10;
+        const maxPerDay = Number(currentConfig.maxVisitorsPerDay) || 25;
+        const slotUsed = Number(slot.currentBookedVisitors) || 0;
+        const dayUsed = bookings
+          .filter((b) => b.visitDate === visitDate && isActiveBookingStatus(b.status))
+          .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+
+        const slotCapAllowed =
+          (slotUsed + visitorCount <= maxPerSlot) ||
+          (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
+          policies.slotCapacityOverride.allowAdmin;
+        if (!slotCapAllowed) {
+          const remaining = Math.max(0, maxPerSlot - slotUsed);
+          return { ok: false, error: `Sisa kapasitas slot ini hanya ${remaining} orang.` };
+        }
+
+        const dayCapAllowed =
+          (dayUsed + visitorCount <= maxPerDay) ||
+          (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false) ||
+          policies.dailyCapacityOverride.allowAdmin;
+        if (!dayCapAllowed) {
+          return { ok: false, error: 'Kapasitas harian pada tanggal tersebut sudah terpenuhi.' };
+        }
+
+        booking = buildLocalBooking(data, currentConfig);
+      }
+
+      setPublicBookings((prev) => [booking, ...prev.filter((b) => b.id !== booking.id)]);
+      setBookings((prev) => [booking, ...prev.filter((b) => b.id !== booking.id)]);
+      return { ok: true, booking };
+    } catch (error) {
+      if (isAuthError(error)) {
+        handleAuthFailure();
+        return { ok: false, error: 'Sesi admin sudah berakhir. Silakan masuk kembali.' };
+      }
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Gagal menambahkan reservasi. Silakan coba lagi.'
       };
     }
   };
@@ -764,6 +874,7 @@ export function useRansApp() {
     handleUpdateBookingStatus,
     handleUpdateBookingSchedule,
     handleSubmitBooking,
+    handleAdminCreateBooking,
     handleSendTestEmail,
     refreshAdmin
   };
