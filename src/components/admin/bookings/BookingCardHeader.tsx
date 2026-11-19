@@ -3,11 +3,13 @@ import { Ban, CalendarClock, CalendarPlus, Copy, Eye, XCircle } from 'lucide-rea
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { CopyBookingIdButton } from './CopyBookingIdButton';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
 
 interface BookingCardHeaderProps {
   booking: Booking;
   config: SystemConfig;
+  compact?: boolean;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
@@ -40,6 +42,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   booking,
   config,
+  compact = false,
   onCancel,
   onDecline,
   onEdit,
@@ -124,9 +127,14 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
     <header className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
         {/* Booking ID — monospace, small, brand pill */}
-        <span className="max-w-[12rem] truncate rounded-md bg-brand-primary px-2 py-1 font-mono text-[10.5px] font-medium tracking-tight text-white @min-[300px]:px-2.5 @min-[300px]:text-[11px]">
+        <span className={`max-w-[12rem] truncate rounded-md bg-brand-primary font-mono font-medium tracking-tight text-white ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[10.5px] @min-[300px]:px-2.5 @min-[300px]:text-[11px]'}`}>
           {booking.id}
         </span>
+        <CopyBookingIdButton
+          value={booking.id}
+          className={compact ? 'h-5 w-5 shrink-0' : 'h-6 w-6 shrink-0'}
+          iconClassName={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}
+        />
         <span
           aria-live="polite"
           className={`text-[11px] font-medium transition-opacity duration-150 motion-reduce:transition-none ${
@@ -138,7 +146,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
       </div>
 
       <div className="-mr-1 flex shrink-0 items-center gap-1">
-        <BookingStatusBadge status={booking.status} size="md" />
+        <BookingStatusBadge status={booking.status} size={compact ? 'sm' : 'md'} />
         <BookingOverflowMenu
           contextLabel={booking.visitorName || booking.id}
           items={menuItems}

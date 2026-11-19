@@ -8,6 +8,7 @@ interface BlockedDatesSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
+  defaultOpen?: boolean;
 }
 
 const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
@@ -50,9 +51,10 @@ const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) 
 export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   localConfig,
   setLocalConfig,
-  onUpdateConfig
+  onUpdateConfig,
+  defaultOpen = true
 }) => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const [newBlockDate, setNewBlockDate] = useState<string>('');
   const [newBlockReason, setNewBlockReason] = useState<string>('');
