@@ -251,6 +251,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             dataMode={dataMode}
             lastSyncedAt={lastSyncedAt}
             isLoading={!adminDataReady}
+            syncError={syncError}
           />
         ) : (
           <div className="hidden md:block">
@@ -259,6 +260,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               dataMode={dataMode}
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
+              syncError={syncError}
             />
           </div>
         )}

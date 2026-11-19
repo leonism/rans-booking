@@ -299,7 +299,14 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           <p className="text-xs text-slate-700">
             <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
             <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
-            {nextTodayBooking.visitorName ? ` · ${nextTodayBooking.visitorName}` : ''}
+            {nextTodayBooking.visitorName ? (
+              <>
+                {' · '}
+                <span className="rounded-full bg-brand-primary px-1.5 py-0.5 font-medium text-white">
+                  {nextTodayBooking.visitorName}
+                </span>
+              </>
+            ) : null}
           </p>
         ) : (
           <p className="text-xs text-slate-600">Belum ada kunjungan disetujui terjadwal hari ini.</p>
