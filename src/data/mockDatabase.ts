@@ -21,7 +21,10 @@ export const DEFAULT_CONFIG: SystemConfig = {
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
   leadTimeHours: 12,
-  googleSheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbzWLujmJTdr-4kkM6XRsmKrOTim4_wrzuzZUU0nX-KErs2SSzwdyeugkCYR58FnWOoD/exec',
+  // Deployment pointer is per installation. It must stay empty by default so a
+  // fresh browser never sends admin credentials or config saves to a stranger's
+  // Apps Script deployment. The admin sets it in Google Sheets settings.
+  googleSheetWebhookUrl: '',
   googleSheetId: '',
   emailNotificationAdmin: true,
   emailNotificationVisitor: true,

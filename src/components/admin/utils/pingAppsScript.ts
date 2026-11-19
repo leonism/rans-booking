@@ -55,14 +55,15 @@ export async function pingAppsScript(url: string): Promise<PingResult> {
         };
       }
       // Saving the file in the editor does not change the live /exec URL. Only a
-      // new deployment version does. The capability flag proves which code runs.
-      if (!data.capabilities || !data.capabilities.splitConfigStorage) {
+      // new deployment version does. These flags are computed from the code that
+      // actually runs, so a truncated paste is detected too.
+      if (!data.capabilities || !data.capabilities.chunkedConfigStorage) {
         return {
           success: false,
           version: data.version,
           buildId: data.buildId,
           message:
-            'Webhook aktif, tetapi deployment masih menjalankan kode lama: penyimpanan konfigurasi terpisah (EMAIL_TEMPLATE_*) belum tersedia. Menyimpan di editor belum cukup — buka Deploy > Kelola deployment > ikon pensil > Versi: Versi baru > Deploy.'
+            'Webhook aktif, tetapi deployment belum menjalankan penyimpanan konfigurasi terbaru (baris EMAIL_TEMPLATE_* + pemecahan sel >40.000 karakter). Tempel ulang seluruh isi Code.gs (jangan terpotong), lalu Deploy > Kelola deployment > ikon pensil > Versi: Versi baru > Deploy.'
         };
       }
       return {

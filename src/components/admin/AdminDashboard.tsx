@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Plus } from 'lucide-react';
 import { addDays, parseDateString, toLocalDateString, todayString } from '../../utils/date';
 import type { NewBookingInput } from '../../types/booking';
 import type { AdminDashboardProps, AdminTabId } from './types';
@@ -78,7 +78,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Manual booking (FAB, available on every tab)
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [createToast, setCreateToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    setToast({ message, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, tone === 'error' ? 4000 : 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Shared, editable config draft across Config, Emails, and Sheets tabs.
   const { localConfig, setLocalConfig } = useConfigDraft(config);
@@ -92,15 +108,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleCreateBooking = async (data: NewBookingInput) => {
     const result = await onCreateBooking(data);
     if (result.ok) {
-      setCreateToast({ message: 'Reservasi berhasil ditambahkan.', tone: 'success' });
-      window.setTimeout(() => setCreateToast(null), 3000);
+      showToast('Reservasi berhasil ditambahkan.', 'success');
       setActiveTab('bookings');
     } else {
-      setCreateToast({
-        message: result.error || 'Gagal menambahkan reservasi. Silakan coba lagi.',
-        tone: 'error'
-      });
-      window.setTimeout(() => setCreateToast(null), 4000);
+      showToast(result.error || 'Gagal menambahkan reservasi. Silakan coba lagi.', 'error');
+    }
+    return result;
+  };
+
+  const handleUpdateBookingSchedule = async (id: string, visitDate: string, timeSlotStart: string) => {
+    const result = await onUpdateBookingSchedule(id, visitDate, timeSlotStart);
+    if (result.ok) {
+      showToast('Jadwal reservasi berhasil diperbarui.', 'success');
+    } else {
+      showToast(result.error || 'Gagal memperbarui jadwal reservasi.', 'error');
     }
     return result;
   };
@@ -251,29 +272,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <SyncErrorBanner message={syncError} onClose={onClearSyncError} />
         )}
 
-        {/* Collapsible toast row: height animates so content below never jumps. */}
+        {/* Fixed toast: stays visible above modals (e.g. schedule edit). */}
         <div
-          className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
-          style={{
-            gridTemplateRows: createToast ? '1fr' : '0fr'
-          }}
-          aria-hidden={!createToast}
+          className="pointer-events-none fixed left-1/2 top-4 z-[60] w-full max-w-xl -translate-x-1/2 px-4 sm:top-5"
+          aria-hidden={!toast}
         >
-          <div className="overflow-hidden">
-            <div
-              role={createToast ? (createToast.tone === 'error' ? 'alert' : 'status') : undefined}
-              aria-live={createToast?.tone === 'error' ? 'assertive' : 'polite'}
-              className={`rounded-xl px-3.5 py-3 text-sm font-medium shadow-sm ring-1 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
-                createToast
-                  ? 'translate-y-0 opacity-100'
-                  : '-translate-y-1 opacity-0'
-              } ${
-                createToast?.tone === 'error'
-                  ? 'bg-red-50 text-red-800 ring-red-200/70'
-                  : 'bg-emerald-50 text-emerald-800 ring-emerald-200/70'
-              }`}
-            >
-              {createToast?.message || '\u00A0'}
+          <div
+            className={`grid transition-[grid-template-rows,opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+              toast ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+            }`}
+            style={{ gridTemplateRows: toast ? '1fr' : '0fr' }}
+          >
+            <div className="overflow-hidden">
+              <div
+                role={toast ? (toast.tone === 'error' ? 'alert' : 'status') : undefined}
+                aria-live={toast?.tone === 'error' ? 'assertive' : 'polite'}
+                aria-atomic="true"
+                className={`pointer-events-auto flex animate-fade items-start gap-2 rounded-xl p-3 text-sm font-medium shadow-lg ring-1 ${
+                  toast?.tone === 'error'
+                    ? 'bg-red-50 text-red-800 ring-red-200/70'
+                    : 'bg-emerald-50 text-emerald-800 ring-emerald-200/70'
+                }`}
+              >
+                {toast?.tone === 'error' ? (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                )}
+                <span>{toast?.message || '\u00A0'}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -323,7 +350,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               sortBy={bookingSortBy}
               onSortByChange={setBookingSortBy}
               onUpdateBookingStatus={onUpdateBookingStatus}
-              onUpdateBookingSchedule={onUpdateBookingSchedule}
+              onUpdateBookingSchedule={handleUpdateBookingSchedule}
               onOpenCalendar={() => setActiveTab('calendar')}
             />
           )}
