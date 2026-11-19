@@ -50,6 +50,14 @@ export function useRansApp() {
   const [bookings, setBookings] = useState<Booking[]>(initialState.bookings);
   // Sanitized rows used only to calculate remaining capacity for the public wizard.
   const [publicBookings, setPublicBookings] = useState<Booking[]>([]);
+  const [publicAvailability, setPublicAvailability] = useState<Record<string, Array<{
+    start: string;
+    end: string;
+    remainingCapacity: number;
+    isAvailable: boolean;
+    reason?: string;
+    warning?: string;
+  }>>>({});
   const [session, setSession] = useState<AdminSession | null>(initialState.session);
   const [dataMode, setDataMode] = useState<DataMode | null>(null);
   const [syncError, setSyncError] = useState<string>('');
@@ -176,6 +184,14 @@ export function useRansApp() {
       let mode: DataMode = url ? 'webhook' : 'local';
       let remoteConfig: any = null;
       let remoteBookings: Booking[] | null = null;
+      let remoteAvailability: Record<string, Array<{
+        start: string;
+        end: string;
+        remainingCapacity: number;
+        isAvailable: boolean;
+        reason?: string;
+        warning?: string;
+      }>> | null = null;
 
       if (url) {
         try {
@@ -184,6 +200,9 @@ export function useRansApp() {
             if (data.config) remoteConfig = data.config;
             if (Array.isArray(data.bookings)) {
               remoteBookings = data.bookings.map((item: any) => normalizeBooking(item));
+            }
+            if (data.availability && typeof data.availability === 'object' && !Array.isArray(data.availability)) {
+              remoteAvailability = data.availability as typeof remoteAvailability;
             }
           }
         } catch (error) {
@@ -214,8 +233,11 @@ export function useRansApp() {
       if (remoteBookings) {
         setPublicBookings(remoteBookings);
       }
+      if (remoteAvailability) {
+        setPublicAvailability(remoteAvailability);
+      }
       setDataMode(mode);
-      if (remoteConfig || remoteBookings) {
+      if (remoteConfig || remoteBookings || remoteAvailability) {
         setLastSyncedAt(Date.now());
       }
       return mode;
@@ -856,6 +878,7 @@ export function useRansApp() {
     config,
     bookings,
     capacityBookings,
+    publicAvailability,
     session,
     dataMode,
     syncError,

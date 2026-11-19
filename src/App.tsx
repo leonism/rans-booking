@@ -109,6 +109,7 @@ export default function App() {
               <BookingWizard
                 config={app.config}
                 existingBookings={app.capacityBookings}
+                publicAvailability={app.publicAvailability}
                 onSubmitBooking={app.handleSubmitBooking}
                 onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
               />

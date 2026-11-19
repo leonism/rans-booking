@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes } from '../../data/mockDatabase';
+import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, getGlobalAvailability, normalizeVisitPurposes } from '../../data/mockDatabase';
 import { addDays, todayString } from '../../utils/date';
 import { useI18n } from '../../i18n/LanguageContext';
 import { WizardStepper } from './WizardStepper';
@@ -12,16 +12,83 @@ import { StepSchedule } from './steps/StepSchedule';
 import { StepReview } from './steps/StepReview';
 import { getNextDays } from './wizardUtils';
 
+type PublicAvailabilityMap = Record<string, Array<{
+  start: string;
+  end: string;
+  remainingCapacity: number;
+  isAvailable: boolean;
+  reason?: string;
+  warning?: string;
+}>>;
+
 interface BookingWizardProps {
   config: SystemConfig;
   existingBookings: Booking[];
+  publicAvailability?: PublicAvailabilityMap;
   onSubmitBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onOpenGuidelines: () => void;
+}
+
+function slotsFromAvailability(
+  dateStr: string,
+  config: SystemConfig,
+  slots: PublicAvailabilityMap[string]
+): TimeSlotOption[] {
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  return slots.map((slot) => {
+    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
+    return {
+      start: slot.start,
+      end: slot.end,
+      formatted: `${slot.start} - ${slot.end} WIB`,
+      currentBookedVisitors: Math.max(0, maxPerSlot - remaining),
+      remainingCapacity: remaining,
+      isAvailable: !!slot.isAvailable,
+      reason: slot.reason || '',
+      ...(slot.warning ? { warning: slot.warning } : {})
+    };
+  });
+}
+
+function dailyCapacityFromAvailability(
+  dateStr: string,
+  config: SystemConfig,
+  slots: PublicAvailabilityMap[string]
+): DailyCapacity {
+  const globalState = getGlobalAvailability(dateStr, config);
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const totalVisitors = slots.reduce((sum, slot) => {
+    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
+    return sum + Math.max(0, maxPerSlot - remaining);
+  }, 0);
+
+  let status: DailyCapacity['status'] = 'available';
+  if (globalState.isPast) {
+    status = 'past';
+  } else if (globalState.isClosedDay || globalState.isBlocked) {
+    status = 'closed';
+  } else if (totalVisitors >= maxPerDay) {
+    status = 'full';
+  } else if (totalVisitors >= maxPerDay * 0.7) {
+    status = 'moderate';
+  }
+
+  return {
+    date: dateStr,
+    totalVisitors,
+    totalBookings: 0,
+    isBlocked: globalState.isBlocked,
+    isPast: globalState.isPast,
+    isClosedDay: globalState.isClosedDay,
+    status
+  };
 }
 
 export const BookingWizard: React.FC<BookingWizardProps> = ({
   config,
   existingBookings,
+  publicAvailability,
   onSubmitBooking,
   onOpenGuidelines
 }) => {
@@ -64,8 +131,24 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   useEffect(() => {
     if (!selectedDate) return;
 
+    const getCapacity = (dateStr: string): DailyCapacity => {
+      const availabilitySlots = publicAvailability?.[dateStr];
+      if (availabilitySlots && availabilitySlots.length > 0) {
+        return dailyCapacityFromAvailability(dateStr, config, availabilitySlots);
+      }
+      return getDailyCapacity(dateStr, config, existingBookings);
+    };
+
+    const getSlots = (dateStr: string): TimeSlotOption[] => {
+      const availabilitySlots = publicAvailability?.[dateStr];
+      if (availabilitySlots && availabilitySlots.length > 0) {
+        return slotsFromAvailability(dateStr, config, availabilitySlots);
+      }
+      return generateTimeSlots(dateStr, config, existingBookings);
+    };
+
     // If the selected day becomes closed/past/full, move to the next bookable date.
-    const selectedCapacity = getDailyCapacity(selectedDate, config, existingBookings);
+    const selectedCapacity = getCapacity(selectedDate);
     if (
       selectedCapacity.status === 'closed' ||
       selectedCapacity.status === 'past' ||
@@ -73,7 +156,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     ) {
       for (let offset = 1; offset <= 21; offset += 1) {
         const candidate = addDays(todayString(), offset);
-        const candidateCapacity = getDailyCapacity(candidate, config, existingBookings);
+        const candidateCapacity = getCapacity(candidate);
         if (
           candidateCapacity.status !== 'closed' &&
           candidateCapacity.status !== 'past' &&
@@ -86,15 +169,15 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       }
     }
 
-    const slots = generateTimeSlots(selectedDate, config, existingBookings);
+    const slots = getSlots(selectedDate);
     setAvailableSlots(slots);
-    setDateCapacity(getDailyCapacity(selectedDate, config, existingBookings));
+    setDateCapacity(getCapacity(selectedDate));
 
     if (selectedSlot) {
       const stillAvailable = slots.find((s) => s.start === selectedSlot.start && s.isAvailable);
       if (!stillAvailable) setSelectedSlot(null);
     }
-  }, [selectedDate, config, existingBookings]);
+  }, [selectedDate, config, existingBookings, publicAvailability]);
 
   const getStep1Errors = (): Record<string, string> => {
     const errs: Record<string, string> = {};
@@ -266,6 +349,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             <StepSchedule
               config={config}
               existingBookings={existingBookings}
+              publicAvailability={publicAvailability}
               selectedDate={selectedDate}
               selectedSlot={selectedSlot}
               consentChecked={consentChecked}

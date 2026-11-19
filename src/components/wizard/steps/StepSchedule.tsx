@@ -1,16 +1,26 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Info } from 'lucide-react';
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../../../types/booking';
-import { getDailyCapacity } from '../../../data/mockDatabase';
+import { getDailyCapacity, getGlobalAvailability } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { useI18n } from '../../../i18n/LanguageContext';
 import { Skeleton } from '../../ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import type { NextDayOption } from '../wizardUtils';
 
+type PublicAvailabilityMap = Record<string, Array<{
+  start: string;
+  end: string;
+  remainingCapacity: number;
+  isAvailable: boolean;
+  reason?: string;
+  warning?: string;
+}>>;
+
 interface StepScheduleProps {
   config: SystemConfig;
   existingBookings: Booking[];
+  publicAvailability?: PublicAvailabilityMap;
   selectedDate: string;
   selectedSlot: TimeSlotOption | null;
   consentChecked: boolean;
@@ -43,9 +53,45 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: str
   </span>
 );
 
+function dailyCapacityFromAvailability(
+  dateStr: string,
+  config: SystemConfig,
+  slots: PublicAvailabilityMap[string]
+): DailyCapacity {
+  const globalState = getGlobalAvailability(dateStr, config);
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const totalVisitors = slots.reduce((sum, slot) => {
+    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
+    return sum + Math.max(0, maxPerSlot - remaining);
+  }, 0);
+
+  let status: DailyCapacity['status'] = 'available';
+  if (globalState.isPast) {
+    status = 'past';
+  } else if (globalState.isClosedDay || globalState.isBlocked) {
+    status = 'closed';
+  } else if (totalVisitors >= maxPerDay) {
+    status = 'full';
+  } else if (totalVisitors >= maxPerDay * 0.7) {
+    status = 'moderate';
+  }
+
+  return {
+    date: dateStr,
+    totalVisitors,
+    totalBookings: 0,
+    isBlocked: globalState.isBlocked,
+    isPast: globalState.isPast,
+    isClosedDay: globalState.isClosedDay,
+    status
+  };
+}
+
 export const StepSchedule: React.FC<StepScheduleProps> = ({
   config,
   existingBookings,
+  publicAvailability,
   selectedDate,
   selectedSlot,
   consentChecked,
@@ -58,6 +104,14 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
   onConsentChange
 }) => {
   const { t } = useI18n();
+
+  const getDayCapacity = (dateStr: string): DailyCapacity => {
+    const availabilitySlots = publicAvailability?.[dateStr];
+    if (availabilitySlots && availabilitySlots.length > 0) {
+      return dailyCapacityFromAvailability(dateStr, config, availabilitySlots);
+    }
+    return getDailyCapacity(dateStr, config, existingBookings);
+  };
 
   return (
     <div className="space-y-5">
@@ -75,7 +129,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
           {nextDays.map((d) => {
             const isSelected = selectedDate === d.dateStr;
-            const dayCap = getDailyCapacity(d.dateStr, config, existingBookings);
+            const dayCap = getDayCapacity(d.dateStr);
             const isClosed = dayCap.status === 'closed';
             const isFull = dayCap.status === 'full';
 
