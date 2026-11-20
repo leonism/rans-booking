@@ -9,6 +9,7 @@ interface WebhookSettingsProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
+  readOnly?: boolean;
 }
 
 type SaveState = { state: 'idle' | 'saving' } | { state: 'success' | 'error'; message: string };
@@ -36,7 +37,8 @@ const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = (
 export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
   localConfig,
   setLocalConfig,
-  onUpdateConfig
+  onUpdateConfig,
+  readOnly = false
 }) => {
   const [webhookTestStatus, setWebhookTestStatus] = useState<TestStatus>({ testing: false });
   const [saveState, setSaveState] = useState<SaveState>({ state: 'idle' });
@@ -109,7 +111,8 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
         <button
           type="button"
           onClick={handleSaveWebhook}
-          disabled={isSaving || webhookTestStatus.testing}
+          disabled={isSaving || webhookTestStatus.testing || readOnly}
+          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan URL webhook.' : undefined}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? (

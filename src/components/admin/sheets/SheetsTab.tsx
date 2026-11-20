@@ -71,12 +71,14 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
           localConfig={localConfig}
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
+          readOnly={readOnly}
         />
 
         <SpreadsheetIdSection
           localConfig={localConfig}
           setLocalConfig={setLocalConfig}
           onUpdateConfig={onUpdateConfig}
+          readOnly={readOnly}
         />
 
         <AppsScriptCodeBlock

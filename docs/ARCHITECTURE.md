@@ -99,8 +99,8 @@ index.html
 `App.tsx` is deliberately a shell: it passes `app.*` values into two feature trees and owns no
 business logic. `useRansApp.ts` is the root state assembler; runtime concerns are split into
 `src/hooks/rans/*` (`usePublicFeed`, `useAdminSync`, `useAdminSessionActions`,
-`useConfigActions`, `useBookingActions`, `useEmailActions`, `useInitialRansLoad`,
-`useLocalAutoCompletion`, `useCapacitySummary`, etc.). If you need to know *how* something works,
+`useConfigActions`, `useBookingActions`, `useEmailActions`, `useActivityLogs`,
+`useInitialRansLoad`, `useLocalAutoCompletion`, `useCapacitySummary`, etc.). If you need to know *how* something works,
 start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or component.
 
 ### 3.2 State ownership
@@ -115,7 +115,7 @@ start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or c
 | `publicBookings` | `Booking[]` | Sanitised rows used for public capacity math |
 | `publicAvailability` | `PublicAvailabilityMap` | Sanitised per-date slot availability from the public feed (webhook/API when provided), preferred by the wizard for slots/capacity when present |
 | `capacityBookings` | `useMemo` | Union of `publicBookings` + `bookings` by `id`; admin rows win |
-| `session` | `AdminSession \| null` | `{ token, mode }`, mirrored to `sessionStorage` |
+| `session` | `AdminSession \| null` | `{ token, mode, role? }`, mirrored to `sessionStorage` |
 | `dataMode` | `'webhook' \| 'api' \| 'local' \| null` | `null` until the first load resolves |
 | `syncError` | `string` | Banner text; cleared on successful writes |
 | `lastSyncedAt` | `number \| null` | Shown in the admin header |
@@ -418,10 +418,10 @@ byte-identical rendered code.
 **`doGet`** — public read, returns:
 
 ```json
-{ "success": true, "version": "2.2.0", "config": { ... }, "availability": { "YYYY-MM-DD": [ ... ] } }
+{ "success": true, "version": "2.3.0", "config": { ... }, "availability": { "YYYY-MM-DD": [ ... ] } }
 ```
 
-(`version` reflects the deployed generated script; current generated `APP_VERSION` is `2.2.0`.)
+(`version` reflects the deployed generated script; current generated `APP_VERSION` is `2.3.0`.)
 
 `getPublicAvailability_` precomputes 60 days of slot-level availability with only
 `start`, `end`, `remainingCapacity`, `isAvailable`, `reason` — no booking IDs or PII.
@@ -435,6 +435,7 @@ byte-identical rendered code.
 | `admin_login` | admin key | `handleAdminLogin_` | Session token, lockout counter |
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
 | `get_admin_data` | session | `handleGetAdminData_` | Full config + all bookings |
+| `get_logs` | session | `handleGetLogs_` | Newest-first audit rows with filters/pagination (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
 | `save_config` | session | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
 | `update_status` | session | `handleUpdateStatus_` | Update status/notes, trigger side effects |
@@ -449,8 +450,15 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 
 - `ADMIN_KEY` lives in **Script Properties**, created on demand by `ensureAdminKey_`. `showAdminKey`
   logs it; `rotateAdminKey` replaces it and tries to email the new value to `contactEmail`.
-- Sessions are random UUIDs stored in `CacheService` under `rans_admin_session_<token>` with a
-  **6-hour TTL**. There is no server-side user table.
+- An optional `ADMIN_VIEWER_KEY` Script Property enables read-only logins. Session records store
+  `{ role: "owner" | "viewer" }`; legacy `"1"` cache values are treated as owner so upgrades do not
+  log anyone out. Missing/empty viewer key disables viewer logins.
+- Sessions are random UUIDs stored in `CacheService` under `rans_admin_session_<token>`. New
+  sessions use `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). There is no
+  server-side user table.
+- Mutating handlers (`save_config`, `admin_create_booking`, `update_status`,
+  `update_booking_schedule`, `send_test_email`) require owner role and return
+  `code: "FORBIDDEN"` for viewers. Read handlers (`get_admin_data`, `get_logs`) accept both roles.
 - Brute-force protection is **global**, not per-IP (Apps Script has no client IP): 5 failed attempts
   trip a `rans_login_lockout_global` key for 15 minutes and return `code: "LOCKED_OUT"`.
 - Admin-only handlers return `code: "AUTH_REQUIRED"` with HTTP 200; the client maps that to an
@@ -462,10 +470,14 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 
 | Sheet | Contents |
 | --- | --- |
-| `Bookings` | 17 columns: ID, timestamp, name, email, WhatsApp, organisation, visit date, start, end, count, purpose, notes, status, admin notes, confirmation code, reminder flag, thank-you flag |
+| `Bookings` | 18 columns: ID, timestamp, name, email, WhatsApp, organisation, visit date, start, end, count, purpose, notes, status, admin notes, confirmation code, reminder flag, thank-you flag, consent version |
 | `Settings` | Key/value rows; the full config JSON lives under `SYSTEM_CONFIG` |
-| `ActivityLogs` | Append-only audit trail (`BOOKING_CREATE`, `STATUS_CHANGE`, `CONFIG_UPDATE`, auth events, …) |
+| `ActivityLogs` | Append-only audit trail (`BOOKING_CREATE`, `STATUS_CHANGE`, `CONFIG_UPDATE`, `DAILY_DIGEST`, `AUDIT_PRUNE`, auth events, …) |
 | `ErrorLogs` | Severity/action/booking/message/stack for failed or partial operations |
+
+`getOrCreateSheet_` appends headers added by newer releases (e.g. the consent column) to existing
+sheets without reordering or rewriting data rows. `rowToBooking_` still tolerates short rows, so a
+spreadsheet created by an older script keeps working before its header is extended.
 
 `getSystemConfig_` reads `SYSTEM_CONFIG` from `Settings`, falls back to `DEFAULT_CONFIG`, and
 normalises operating days, date format, and booking-code prefix. When the row has no usable
@@ -513,6 +525,11 @@ quota error cannot lose a booking.
   completion mode) auto-completes expired approved bookings after the grace period, sends visit
   reminders inside `reminderLeadHours`, and performs thank-you catch-up for completed bookings that
   were not emailed yet, setting the corresponding sheet flags.
+- When `notificationSettings.adminEvents.dailyDigest` is enabled, the daily trigger also sends one
+  summary email (today's visits + pending requests) to the configured admin recipients. It is off
+  by default, so upgrading installations do not receive extra mail.
+- When `securitySettings.auditRetentionDays > 0`, the same trigger prunes `ActivityLogs` and
+  `ErrorLogs` rows older than the window and writes an `AUDIT_PRUNE` entry. `0` keeps logs forever.
 - `handleGetAdminData_` also runs auto-completion so the admin dashboard reflects completed visits
   within its refresh cycle instead of waiting for the daily trigger.
 - `initialSetup` bootstraps sheets, default config, the admin key, and the daily trigger.
@@ -547,14 +564,16 @@ All state is in memory.
 | `GET /api/bookings` | token | Optional `status`, `date` filters |
 | `PATCH /api/bookings/:id/status` | token | Status + admin notes |
 | `PUT /api/config` | token | Stamps `updatedAt`, normalises |
-| `GET /api/logs` | token | Last 50 audit entries |
+| `GET /api/logs` | token | Audit entries with `limit`/`offset` and `action`/`actor`/`search`/`from`/`to` filters |
 | `GET /api/apps-script/code` | token | Rendered `Code.gs` from canonical GAS modules |
 | `POST /api/sheets/test-webhook` | token | `ping_test` proxy with parsed response |
 | `POST /api/admin/email/test` | token | Returns 501 — email needs Apps Script |
 
 Hardening in place: `express.json({ limit: '256kb' })`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, per-IP lockout after 8 failed logins for 10 minutes, and
-`ADMIN_KEY` from the environment (falling back to the development key `rans2026`).
+`ADMIN_KEY` from the environment (falling back to the development key `rans2026`). An optional
+`ADMIN_VIEWER_KEY` creates read-only sessions; `requireOwner` rejects viewer writes with
+`403 FORBIDDEN`. New session lifetimes follow `securitySettings.sessionTimeoutHours`.
 
 **Not for production data:** restarting the process erases bookings and config, and sessions live
 in a `Map`. Google Sheets is the durable store; the Express mode exists for development and for
@@ -576,7 +595,10 @@ Apps Script ────────► Google Sheets / Gmail / Calendar (script
 What is protected:
 
 - Public endpoints can **create** a booking but cannot read PII, config internals, or the sheet ID.
-- Every write that mutates existing data requires a valid session token.
+- Every write that mutates existing data requires a valid owner session token. Viewer sessions are
+  read-only on both backends; the server, not the UI banner, is the enforcement point.
+- Audit rows are available only to authenticated sessions and can be paginated/filtered/exported;
+  optional retention pruning is controlled by `securitySettings.auditRetentionDays`.
 - Booking state transitions are validated against `VALID_STATUSES`; purposes against
   `VALID_PURPOSES`; visitor counts against live capacity.
 - Brute-force limits exist on both backends (global on Apps Script, per-IP on Express).

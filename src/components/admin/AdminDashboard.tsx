@@ -201,6 +201,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateConfig={onUpdateConfig}
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               isLoading={!adminDataReady}
+              readOnly={adminRole === 'viewer'}
             />
           )}
         </div>

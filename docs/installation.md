@@ -110,6 +110,7 @@ Common variables (see `.env.example` and `README.md` for full context):
 | `PORT` | Server port | default `3000` |
 | `NODE_ENV` | `development` / `production` | affects Vite middleware vs static serving |
 | `ADMIN_KEY` | Admin key for local Express API mode | falls back to dev default `rans2026` if unset (change for real use) |
+| `ADMIN_VIEWER_KEY` | Optional read-only admin key for local Express API mode | unset disables viewer logins; viewer cannot mutate data |
 | `DISABLE_HMR` | Disable Vite HMR/watch | useful in hosted editing environments |
 | `SPREADSHEET_ID` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
 | `ADMIN_EMAIL` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
@@ -117,7 +118,9 @@ Common variables (see `.env.example` and `README.md` for full context):
 
 > In webhook mode, the admin key used by the app is the **Apps Script Script Property** key (not `ADMIN_KEY` from `.env`).
 
-> Runtime configuration (including notifications/calendar/automation, public content, security/session timeout, and consent version) is persisted in backend settings/storage and normalized by the app/GAS. After changing GAS source behavior, rebuild and deploy a new `/exec` version.
+> Runtime configuration (including notifications/calendar/automation, public content, security/session timeout, consent version, and audit retention) is persisted in backend settings/storage and normalized by the app/GAS. Optional daily admin digest is off by default; audit retention `0` keeps logs forever. After changing GAS source behavior, rebuild and deploy a new `/exec` version.
+
+> **Webhook-mode admin roles.** In Apps Script, set an optional Script Property `ADMIN_VIEWER_KEY` to enable a read-only admin login. Leave it unset to keep owner-only access (the pre-upgrade behavior).
 
 ---
 
@@ -187,6 +190,8 @@ This is the durable production architecture described in `README.md` and `ARCHIT
 7. Retrieve the admin key:
    - run `showAdminKey` and read execution logs, or
    - use the configured recovery flow if implemented in your deployment.
+   - Optional: set Script Property `ADMIN_VIEWER_KEY` to a separate read-only key for staff who only
+     need to view bookings, calendar, and logs.
 8. Deploy web app:
    - **Deploy → Manage deployments → Edit → Version: New version → Deploy** (or create first deployment)
    - Use settings appropriate for your environment (commonly execute as script owner; access per your org policy)
@@ -243,15 +248,23 @@ The admin UI uses a shared config draft across Config/Emails/Sheets tabs; saves 
 
 ### 8.2 Key operational settings (admin-managed)
 
-Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs.
+Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs, public-content hero/WhatsApp overrides, session timeout, consent version, audit retention, and the opt-in daily admin digest.
+
+Viewer/baca-saja access is configured outside the config UI (GAS Script Property `ADMIN_VIEWER_KEY`,
+or Express env `ADMIN_VIEWER_KEY`). The admin **Log Aktivitas** tab exposes filtered audit rows and
+CSV export in webhook/API modes; browser-local mode has no server audit trail.
 
 ### 8.3 Data model & storage (webhook backend)
 
 Apps Script manages spreadsheet structures (created/ensured by setup flows), typically including:
 - **Bookings** (reservation records/status/flags)
 - **Settings** (`SYSTEM_CONFIG`)
-- **ActivityLogs** (audit trail)
+- **ActivityLogs** (audit trail; newest-first filtering/pagination via `get_logs`)
 - **ErrorLogs** (failures/partial side-effect issues)
+
+`securitySettings.auditRetentionDays` optionally prunes both log sheets from the daily 08:00
+trigger. The default `0` keeps rows forever. Booking rows include the consent version captured at
+submission.
 
 Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
@@ -263,7 +276,9 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
 - Monitor admin dashboard sync status and recent bookings
 - Verify webhook connectivity if sync errors appear
+- Review **Log Aktivitas** for a filtered audit trail and export CSV when investigating changes
 - Review Apps Script execution logs / spreadsheet logs when investigating issues
+- Check retention settings before archiving: pruning is permanent once the daily trigger runs
 - Test email templates after edits (admin **test send**) before relying on them operationally
 
 ### 9.2 Updating application code

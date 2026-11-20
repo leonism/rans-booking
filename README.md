@@ -22,28 +22,35 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Live availability driven by operating days, blocked dates, lead time, slot capacity,
   daily capacity, and the toddlers' 11:00–13:00 rest window.
 - Success screen with copyable booking code, Google Calendar link, `.ics` download, and a
-  pre-filled WhatsApp confirmation message.
+  pre-filled WhatsApp confirmation message (optionally driven by an admin-defined template).
 - Visit guidelines and donation wish-list modal, plus a location/contact modal.
+- Optional **Public Content** overrides for the wizard hero title/subtitle, maintenance banner,
+  success message, donation link, and info strip.
 
 **Admin (`/buna/`)**
 
-- Key-only login; the key never reaches the browser.
-- Five tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
-  **Konfigurasi Sistem**, **Google Sheets & Script**.
+- Key-only login; the key never reaches the browser. An optional read-only **viewer** key can be
+  provisioned through `ADMIN_VIEWER_KEY` (GAS Script Property / Express env); when unset, only the
+  owner key works.
+- Six tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
+  **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and mobile card layout for bookings, with approve / decline / complete / cancel / schedule actions and detail views.
 - Calendar & capacity view: past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
 - Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
 - Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display) — no code changes required.
-- CSV export of filtered bookings from **Daftar Reservasi** (client-side download).
+- CSV export of filtered bookings from **Daftar Reservasi** and of filtered audit rows from
+  **Log Aktivitas** (client-side downloads).
+- Activity log viewer with search, action/actor/date filters and pagination (webhook and API modes;
+  browser-local mode has no server audit trail).
 
 **Backend automations (Apps Script)**
 
 - Confirmation, approval, decline, reminder, and thank-you emails (configurable per event/recipient where supported).
 - Google Calendar event creation for approved bookings (configurable templates/location/reminder in settings).
-- Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, and automatic completion (configurable automation timing/behavior where supported).
-- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Consent version can be recorded with bookings when available.
+- Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, automatic completion, optional daily admin digest, and audit-log retention pruning.
+- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
 
 ---
 
@@ -100,6 +107,7 @@ src/
 │       │                          # detail/decline/edit/create modals and booking form steps
 │       ├── calendar/              # Calendar grid/tab/day detail (historical performance)
 │       ├── emails/                 # Template selector/editor/preview/toolbar
+│       ├── logs/                  # Activity-log viewer: filters, pagination, CSV export
 │       ├── config/                # ConfigTab + subtab sections, shared/availability/quota modules
 │       ├── sheets/                # Webhook/settings/code/troubleshooting UI
 │       ├── shared/                # BookingStatusBadge
@@ -169,6 +177,11 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed) |
 | Display | `dateFormat`, `timeFormat`, `bookingCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
+| Extended notifications | `notificationSettings` (per-event visitor/admin toggles, recipients, opt-in `adminEvents.dailyDigest`) | all visitor events on, new-booking/SLA admin alerts on, digest off |
+| Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
+| Automation | `automationSettings` (completion grace, reminder/thank-you toggles, skipped statuses) | 4 h; on; on; `cancelled`, `declined` |
+| Public content | `publicContent` (banner, hero overrides, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
+| Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
 | Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
 | Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
@@ -190,13 +203,21 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 - `initialSetup` generates a random 24-character `ADMIN_KEY` stored in Script Properties.
   Run `showAdminKey` in the editor to read it.
 - The key is verified **server-side**; the browser receives only a session token
-  (`CacheService`, 6-hour TTL) and never the key itself.
+  (`CacheService`) and never the key itself. New sessions use
+  `securitySettings.sessionTimeoutHours` (1–168 h, default 6 h).
+- An optional `ADMIN_VIEWER_KEY` Script Property grants a **read-only** role: the session can load
+  the dashboard, calendar, and logs, but every write (`save_config`, `update_status`,
+  `update_booking_schedule`, `admin_create_booking`, `send_test_email`) is rejected with
+  `code: "FORBIDDEN"`. When the property is absent, viewer login is disabled.
 - Brute-force protection is global because Apps Script has no client IP: 5 failed attempts
   lock the endpoint for 15 minutes (`code: "LOCKED_OUT"`).
 - `rotateAdminKey()` writes a new key, logs a `KEY_ROTATION` entry, and emails the new key to
-  the configured admin address. Existing tokens stay valid until their 6-hour TTL expires.
+  the configured admin address. Existing tokens stay valid until their configured session TTL expires.
 - Failed logins, lockouts, config saves, status changes, and booking creation are written to
-  `ActivityLogs`; caught exceptions go to `ErrorLogs` (message + stack).
+  `ActivityLogs`; caught exceptions go to `ErrorLogs` (message + stack). `get_logs` serves the
+  filtered/paginated audit list used by the **Log Aktivitas** tab.
+- `securitySettings.auditRetentionDays` enables pruning of `ActivityLogs`/`ErrorLogs` by the daily
+  trigger. `0` (default) keeps every row, preserving pre-upgrade behavior.
 - Public writes are validated server-side for required fields, ISO date validity, operating
   days, blocked dates, lead time, slot capacity, and daily capacity.
 - Booking creation is idempotent per ID + email: a retry returns the saved row, while a
@@ -205,7 +226,10 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 **Express (self-hosted)**
 
 - `ADMIN_KEY` comes from the environment (`rans2026` when unset) and is verified server-side.
-- Bearer sessions are held in memory for 8 hours.
+- Optional `ADMIN_VIEWER_KEY` creates read-only sessions; viewer calls to mutating routes return
+  `403 FORBIDDEN`.
+- Bearer sessions are held in memory; new sessions honor `securitySettings.sessionTimeoutHours`
+  (8 h fallback).
 - Per-IP lockout: 8 failed attempts → 10-minute `429 RATE_LIMITED`.
 - JSON bodies are capped at 256 KB; `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: same-origin` are set on every response.
@@ -219,7 +243,7 @@ constant and the data never leaves the browser.
 
 | Sheet | Columns |
 | --- | --- |
-| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent |
+| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent, Consent Version |
 | `Settings` | Key, Value, Description, Last Updated |
 | `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Details |
 | `ErrorLogs` | Log ID, Timestamp, Severity, Action, Booking ID, Message, Stack |
@@ -239,12 +263,15 @@ only.
 | `admin_login` | key | Returns a session token |
 | `admin_logout` | token | Removes the session |
 | `get_admin_data` | token | Full config + all bookings |
+| `get_logs` | token | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
 | `save_config` | token | Persists config and returns the value read back from `Settings` |
 | `send_test_email` | token | Sends a test of the provided email template (subject/body) to the configured **Email Pengurus** (`contactEmail`) |
 | `create_booking` | none | Validates and appends a booking, then sends notifications |
 | `update_status` | token | Updates status; sends approval/thank-you/decline email and creates a Calendar event |
 
-`doGet` returns the public config plus sanitized availability and `version`. The current Apps Script `APP_VERSION` is `2.2.0` (see `src/utils/gas/00-header-and-constants.gs` / generated `google-apps-script/Code.gs`).
+`doGet` returns the public config plus sanitized availability and `version`. The current Apps Script
+`APP_VERSION` is `2.3.0` (see `src/utils/gas/00-header-and-constants.gs` / generated
+`google-apps-script/Code.gs`).
 
 Any deployment that answers `ping_test` without a `version` field is treated as stale, and the
 dashboard tells you to redeploy a new version.
