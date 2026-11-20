@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, ChevronDown } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { ScrollArea } from '../../ui/scroll-area';
 import { BookingCard } from './BookingCard';
 
 interface UpcomingVisitsPanelProps {
@@ -102,7 +103,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
               <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <ScrollArea className="space-y-2.5 lg:max-h-[28rem] lg:pr-2">
               {bookings.map((b) => (
                 <BookingCard
                   key={b.id}
@@ -122,7 +123,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                   onDetail={onDetail}
                 />
               ))}
-            </div>
+            </ScrollArea>
           )}
         </div>
       ) : null}

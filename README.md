@@ -31,10 +31,11 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Five tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
   **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
-- Desktop table and mobile card layout for bookings, with approve / decline / complete actions.
+- Desktop table and mobile card layout for bookings, with approve / decline / complete / cancel / schedule actions and detail views.
+- Calendar & capacity view: past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
+- Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
-- Runtime configuration of hours, break, capacity, lead time, date format, notifications,
-  and blocked dates — no code changes required.
+- Runtime configuration (availability, quotas, identity/form, notifications, display) — no code changes required.
 
 **Backend automations (Apps Script)**
 
@@ -61,84 +62,72 @@ Browser (React 19 + Vite)
 
 | Path | Responsibility |
 | --- | --- |
-| `src/App.tsx` | Detects the data mode, restores admin sessions, owns every read/write, and merges remote config by `updatedAt`. |
-| `src/components/wizard/BookingWizard.tsx` | Public four-step booking flow and success state. |
-| `src/components/admin/AdminDashboard.tsx` | 168-line orchestrator: auth gate, KPI calculation, tab routing. |
-| `src/components/admin/*` | Focused admin UI modules (see the tree below). |
-| `src/data/mockDatabase.ts` | Defaults, slot generation, daily capacity, operating-day normalization. |
-| `src/utils/date.ts` | Local-timezone date helpers and the display date-format tokens. |
+| `src/App.tsx` | Thin composition shell; renders public/admin surfaces and delegates orchestration to `useRansApp`. |
+| `src/hooks/useRansApp.ts` | Root state assembler; composes concern modules under `src/hooks/rans/*` (view, public feed, admin sync/session, config/booking/email actions, capacity). |
+| `src/hooks/rans/*` | Runtime mode resolution, public feed/availability, admin data sync, persistence-aware actions, and derived capacity state. |
+| `src/components/wizard/*` | Public four-step booking flow, step UI, availability helpers, and success state. |
+| `src/components/admin/AdminDashboard.tsx` | Admin orchestrator: auth gate, tab routing, shared dashboard state, create-booking modal/FAB. |
+| `src/components/admin/*` | Focused admin UI modules (bookings, calendar, emails, config, sheets, dashboard, layout, shared). |
+| `src/data/*` | Split domain/data layer (defaults, slot/capacity engine, statuses, purposes, blockers, policies, email templates) re-exported by `src/data/mockDatabase.ts`. |
+| `src/i18n/*` | Indonesian/English dictionaries and translation barrel (`translations.ts`). |
+| `src/utils/*` | API client, persistence, booking/config transforms, date helpers, Apps Script rendering/template loaders. |
 | `src/utils/gas/*.gs` | **Canonical** Apps Script source modules, concatenated in filename order (contain `%%...%%` placeholders). Edit these modules, never `google-apps-script/Code.gs`, and do **not** deploy module files individually to Apps Script. |
-| `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from `src/data/mockDatabase.ts` into the template. |
+| `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from the data layer into the GAS template/modules. |
 | `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for manual copy-paste into the Apps Script editor. |
-| `scripts/build-apps-script.ts` | Renders the template into `Code.gs` (`npm run build:gas`). |
-| `server.ts` | Local/self-hosted Express API with in-memory state. |
-| `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs the tests. Never deploys. |
+| `scripts/build-apps-script.ts` | Concatenates GAS modules and renders `Code.gs` (`npm run build:gas`). |
+| `server.ts` | Thin Express entrypoint (Vite middleware in dev, static SPA in prod). |
+| `server/*` | Local/self-hosted API implementation: state, auth, validation, and route modules. |
+| `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs tests. Never deploys. |
 
-### Repository layout
+### Repository layout (high level)
 
 ```
 src/
-├── App.tsx
-├── main.tsx
-├── index.css                      # Design tokens, base layer, typeset (shadcn/typeset)
+├── App.tsx, main.tsx, index.css
 ├── components/
-│   ├── Navbar.tsx
-│   ├── GuidelinesModal.tsx
-│   ├── LocationModal.tsx
-│   ├── wizard/
-│   │   └── BookingWizard.tsx
+│   ├── Navbar.tsx, GuidelinesModal.tsx, LocationModal.tsx
+│   ├── layout/                    # AppFooter, footer content
+│   ├── public/                    # PublicInfoStrip
+│   ├── ui/                        # Shared UI primitives (button/card/tabs/scroll-area/etc.)
+│   ├── wizard/                    # BookingWizard + WizardLayout/Stepper/steps/hooks/utils
 │   └── admin/
-│       ├── AdminDashboard.tsx      # orchestrator
-│       ├── types.ts
-│       ├── constants.ts
-│       ├── auth/AdminLoginScreen.tsx
-│       ├── bookings/
-│       │   ├── BookingsTab.tsx
-│       │   ├── BookingToolbar.tsx
-│       │   ├── BookingTable.tsx
-│       │   ├── BookingMobileCards.tsx
-│       │   ├── UpcomingVisitsPanel.tsx
-│       │   └── modals/{BookingDetailModal,DeclineBookingModal}.tsx
-│       ├── calendar/{CalendarTab,CalendarGrid,CalendarDayDetail}.tsx
-│       ├── config/
-│       │   ├── ConfigTab.tsx
-│       │   ├── VisitRulesSection.tsx
-│       │   ├── OperatingHoursSection.tsx
-│       │   ├── IdentityNotificationsSection.tsx
-│       │   └── BlockedDatesSection.tsx
-│       ├── dashboard/KpiCards.tsx
-│       ├── emails/
-│       │   ├── EmailsTab.tsx
-│       │   ├── EmailTemplateSelector.tsx
-│       │   ├── EmailFormattingToolbar.tsx
-│       │   ├── EmailEditor.tsx
-│       │   └── EmailPreview.tsx
-│       ├── hooks/useConfigDraft.ts
-│       ├── layout/{AdminHeader,AdminTabs,SyncErrorBanner}.tsx
-│       ├── shared/BookingStatusBadge.tsx
-│       ├── sheets/
-│       │   ├── SheetsTab.tsx
-│       │   ├── WebhookSettings.tsx
-│       │   ├── SpreadsheetIdSection.tsx
-│       │   ├── AppsScriptCodeBlock.tsx
-│       │   └── TroubleshootingGuide.tsx
-│       └── utils/{pingAppsScript,emailPreview}.ts
-├── data/mockDatabase.ts
+│       ├── AdminDashboard.tsx, types.ts, constants.ts
+│       ├── auth/                  # AdminLoginScreen
+│       ├── layout/                # AdminHeader, AdminTabs, SyncErrorBanner
+│       ├── dashboard/             # KPI cards/shells, admin toast/fab, dashboard state hooks
+│       ├── bookings/              # Bookings tab/list/table/cards, capacity/upcoming panels,
+│       │                          # detail/decline/edit/create modals and booking form steps
+│       ├── calendar/              # Calendar grid/tab/day detail (historical performance)
+│       ├── emails/                 # Template selector/editor/preview/toolbar
+│       ├── config/                # ConfigTab + subtab sections, shared/availability/quota modules
+│       ├── sheets/                # Webhook/settings/code/troubleshooting UI
+│       ├── shared/                # BookingStatusBadge
+│       ├── hooks/                 # useConfigDraft
+│       └── utils/                 # ping/email preview helpers
+├── hooks/
+│   ├── useRansApp.ts              # Root assembler
+│   └── rans/                      # Split runtime/state/action modules
+├── data/                          # Split domain/data modules + mockDatabase.ts barrel
+├── i18n/                          # id/en dictionaries + translations barrel
 ├── types/booking.ts
-└── utils/
-    ├── date.ts
-    ├── appsScriptRenderer.ts
-    ├── gas/                      # canonical Apps Script source modules
-    ├── appsScriptTemplate.ts
-    └── appsScriptTemplate.server.ts
+└── utils/                         # api/persistence/transforms/date + GAS template render/loaders
 
-scripts/build-apps-script.ts
+server.ts                          # Thin Express entrypoint
+server/                            # state, auth, validation, routes/*
+src/utils/gas/                     # Canonical GAS source modules (*.gs)
+scripts/build-apps-script.ts       # Concatenate/render GAS modules -> Code.gs
 scripts/compress-dist.ts
-google-apps-script/Code.gs
-server.ts
-index.html
-vite.config.ts
+google-apps-script/Code.gs         # Generated, deployable output
+tests/                             # Node test runner suites (*.test.ts)
 ```
+
+Key structure notes:
+- `src/data/mockDatabase.ts` is now a backward-compatible barrel; implementation lives in focused `src/data/*.ts` modules (including `slotEngine.ts` and `defaultConfig.ts`).
+- `src/hooks/useRansApp.ts` is an assembler; runtime concerns live in `src/hooks/rans/*`.
+- Local API server logic is split into `server/state.ts`, `server/auth.ts`, `server/validation.ts`, and `server/routes/*`.
+- Apps Script source is split into `src/utils/gas/*.gs` and concatenated in filename order during build.
+
+See `docs/DIAGRAM.md` for user-flow and journey diagrams.
 
 The Config, Emails, and Sheets tabs deliberately share one draft (`useConfigDraft`), so unsaved
 edits stay in sync and saving from any of them persists the whole configuration.
@@ -153,9 +142,7 @@ edits stay in sync and saving from any of them persists the whole configuration.
 | 2 | **Local API** (`api`) | No webhook URL and `GET /api/health` responds | Express memory (lost on restart) |
 | 3 | **Browser-local** (`local`) | Neither of the above | `localStorage` / `sessionStorage` |
 
-`DEFAULT_CONFIG` ships with a live webhook URL, so a fresh clone runs in webhook mode. Replace
-the URL from the login screen's **Pengaturan Koneksi Google Apps Script** panel or from
-**Google Sheets & Script → URL Webhook**.
+`DEFAULT_CONFIG` ships with an empty `googleSheetWebhookUrl` by default, so a fresh clone without a configured webhook runs in **Local API** mode when `/api/health` is reachable, otherwise in **Browser-local** mode. Set the Apps Script `/exec` URL from the login screen's **Pengaturan Koneksi Google Apps Script** panel or from **Google Sheets & Script → URL Webhook** to use the durable Google Sheets backend. (A specific deployment may intentionally ship a preconfigured webhook URL.)
 
 The Express fallback is only probed when no webhook URL is configured. If a webhook is
 configured but unreachable, the app stays in webhook mode and surfaces a sync error instead of
@@ -181,9 +168,9 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed) |
 | Display | `dateFormat`, `timeFormat`, `bookingCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
-| Integration | `googleSheetWebhookUrl`, `googleSheetId` | preconfigured URL; empty |
+| Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
 | Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
-| Email templates | `pendingRegistration`, `approvalNotification`, `thankYouNote` (`subject`, `body`, `description`) | Indonesian defaults |
+| Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
 
 Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
 `timeFormat` only change display. Date arithmetic uses local time (`src/utils/date.ts`) so UTC+7
@@ -256,8 +243,7 @@ only.
 | `create_booking` | none | Validates and appends a booking, then sends notifications |
 | `update_status` | token | Updates status; sends approval/thank-you/decline email and creates a Calendar event |
 
-`doGet` returns the public config plus sanitized availability and `version`. The app version is
-`2.1.0`.
+`doGet` returns the public config plus sanitized availability and `version`. The current Apps Script `APP_VERSION` is `2.2.0` (see `src/utils/gas/00-header-and-constants.gs` / generated `google-apps-script/Code.gs`).
 
 Any deployment that answers `ping_test` without a `version` field is treated as stale, and the
 dashboard tells you to redeploy a new version.
@@ -427,7 +413,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `preview` | `vite preview` | Preview the Vite build |
 | `clean` | `rm -rf dist server.js` | Remove build output |
 | `lint` | `tsc --noEmit` | Type-check only |
-| `test` | `tsx --test tests/*.test.ts` | Config merge/persistence contract |
+| `test` | `tsx --test tests/*.test.ts` | Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
 
 ### Environment variables
 
@@ -504,5 +490,6 @@ copy changes.
   contracts, security model, and build pipeline.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
   accessibility, and content voice.
+- [`docs/DIAGRAM.md`](./docs/DIAGRAM.md) — user-flow and journey diagrams (public and admin).
 - `google-apps-script/Code.gs` — generated, ready-to-paste backend.
 - `src/utils/gas/*.gs` — canonical backend source modules.

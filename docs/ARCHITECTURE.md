@@ -33,7 +33,7 @@ spreadsheet. An optional Express server exists for local development and self-ho
 ```
                      ┌──────────────────────────────┐
    Visitor ─────────►│  React SPA  (Vite build)     │
-   Pengurus ────────►│  /  and  /buna/              │
+   Pengurus ────────►│  Path "/"  and  "/buna/"     │
                      └──────────────┬───────────────┘
                                     │  mode chosen at runtime
         ┌───────────────────────────┼────────────────────────────┐
@@ -52,7 +52,7 @@ spreadsheet. An optional Express server exists for local development and self-ho
 ## 2. Runtime topology: the three data modes
 
 Mode selection is **not** a build-time flag. It is resolved at runtime in
-`src/hooks/useRansApp.ts` (`loadPublicData`) and cached for the session.
+`src/hooks/rans/usePublicFeed.ts` (`loadPublicData`, composed by `useRansApp`) and cached for the session.
 
 | Order | Mode | Selected when | Durable store | Admin login |
 | --- | --- | --- | --- | --- |
@@ -67,14 +67,17 @@ Resolution details that matter:
   falling back to stale local data.
 - The `/api/health` probe only runs when no webhook is configured, so a local Express instance
   cannot shadow a configured production backend.
-- `loadPublicData()` is memoised through `publicLoadRef`, so overlapping calls (mount, focus,
-  interval) share one in-flight promise instead of stampeding the backend.
+- `loadPublicData()` is memoised through `publicLoadRef` in `usePublicFeed`, so overlapping calls
+  (mount, focus, interval) share one in-flight promise instead of stampeding the backend.
 - The public load timeout is 20 s for the webhook and 3 s for the health probe; `callWebhook`
   defaults to 25 s, and booking submission uses 30 s.
+- In webhook mode the public feed may also carry sanitized `availability` (slot-level availability
+  per date) used by the wizard when present.
 
 **Consequence for operators:** a deployment with a stale `/exec` URL is still "webhook mode". The
 dashboard exposes "set webhook URL" on the login screen (`handleSetWebhookUrl`) so an admin can
-recover without a working session.
+recover without a working session. Note: `DEFAULT_CONFIG` currently ships with an empty webhook URL;
+deployments that want webhook mode by default must provide a configured `/exec` URL.
 
 ---
 
@@ -90,12 +93,15 @@ index.html
                  ├─ <PublicInfoStrip> / <BookingWizard>   when activeView === 'public'
                  ├─ <AdminDashboard>                     when activeView === 'admin'
                  ├─ <AppFooter>, <GuidelinesModal>, <LocationModal>, WhatsApp FAB
-                 └─ useRansApp()        all state, I/O, auth, data-mode resolution
+                 └─ useRansApp()        state assembly + I/O/auth orchestration
 ```
 
 `App.tsx` is deliberately a shell: it passes `app.*` values into two feature trees and owns no
-business logic. If you need to know *how* something works, the answer is almost always in
-`useRansApp.ts` or a component under `src/components/`.
+business logic. `useRansApp.ts` is the root state assembler; runtime concerns are split into
+`src/hooks/rans/*` (`usePublicFeed`, `useAdminSync`, `useAdminSessionActions`,
+`useConfigActions`, `useBookingActions`, `useEmailActions`, `useInitialRansLoad`,
+`useLocalAutoCompletion`, `useCapacitySummary`, etc.). If you need to know *how* something works,
+start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or component.
 
 ### 3.2 State ownership
 
@@ -107,6 +113,7 @@ business logic. If you need to know *how* something works, the answer is almost 
 | `config` | `SystemConfig` | Persisted to `localStorage` on every change |
 | `bookings` | `Booking[]` | Full rows incl. PII. Only meaningful with an admin session or in local mode |
 | `publicBookings` | `Booking[]` | Sanitised rows used for public capacity math |
+| `publicAvailability` | `PublicAvailabilityMap` | Sanitised per-date slot availability from the public feed (webhook/API when provided), preferred by the wizard for slots/capacity when present |
 | `capacityBookings` | `useMemo` | Union of `publicBookings` + `bookings` by `id`; admin rows win |
 | `session` | `AdminSession \| null` | `{ token, mode }`, mirrored to `sessionStorage` |
 | `dataMode` | `'webhook' \| 'api' \| 'local' \| null` | `null` until the first load resolves |
@@ -149,10 +156,11 @@ saved.
 | 3 | `steps/StepSchedule` | Date strip + slot grid + conduct consent |
 | 4 | `steps/StepReview` | Summary, edit links back to earlier steps, submit |
 
-Slot options are computed **client-side** with `generateTimeSlots(date, config, capacityBookings)`
-from `src/data/mockDatabase.ts`. The Apps Script response's `availability` map is currently not
-consumed by the client; the wizard relies on config + the booking rows it already holds. The
-backend re-validates every submission, so a stale client cannot overbook.
+Slot options and daily capacity are computed with the shared slot/capacity engine. The wizard prefers
+sanitized per-date `publicAvailability` from the public feed when available, and falls back to
+client-side `generateTimeSlots(date, config, capacityBookings)` / `getDailyCapacity(...)` from the
+data layer (`src/data/slotEngine.ts`, re-exported via `src/data/mockDatabase.ts`). The backend
+re-validates every submission, so a stale client cannot overbook.
 
 On success the wizard renders `WizardSuccess` with the returned booking (ID and confirmation code).
 The public page also shows `PublicInfoStrip`, `AppFooter`, the guidelines modal, the location modal,
@@ -177,11 +185,14 @@ Tabs:
 
 - **Bookings** — toolbar (search, status tabs, sort), desktop table / mobile cards (Hasil Reservasi),
   **Kapasitas Hari Ini** occupancy summary, **Jadwal Terdekat** upcoming approved visits (compact
-  booking cards), and detail/decline/edit modals.
-- **Calendar** — month grid backed by `getDailyCapacity`, **Rincian Harian** day detail (capacity
-  summary, status breakdowns, and day entries rendered as compact booking cards), and blocked-date
-  context.
-- **Emails** — template selector, rich-ish editor, preview, test send.
+  booking cards, scrollable on desktop at `lg+`), and detail/decline/edit/create modals.
+- **Calendar** — month grid backed by `getDailyCapacity`; past open days render recorded historical
+  occupancy (`x/y`) in muted cells, today/future days show operational capacity context.
+  **Rincian Harian** shows capacity/status summary and, for past open days, a historical
+  performance breakdown (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Day entries
+  are rendered as compact booking cards in **Daftar Reservasi** (scrollable on desktop at `lg+`),
+  with blocked-date context.
+- **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
   diblokir), **Reservasi & Kuota** (alur persetujuan, penyelesaian reservasi manual/otomatis,
@@ -225,14 +236,21 @@ booking advance days, webhook + sheet IDs, notification toggles, reminder/thank-
 period for automatic completion), blocked dates, visit purposes, operation policies, and email
 templates.
 
-Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. Only `pending` and
-`approved` count toward capacity (`isActiveBookingStatus`).
+Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. `isActiveBookingStatus`
+(`pending`/`approved`) defines active bookings for slot blocking and future/today availability.
+`getDailyCapacity` reports recorded daily totals differently by date: past days count `approved` +
+`completed`, today counts `approved` + `pending` + `completed`, and future days count `approved` +
+`pending` (`declined`/`cancelled` excluded). Past dates keep `status: 'past'` for muted calendar
+rendering while their totals reflect historical performance.
 
 ### 4.2 Defaults and normalisation
 
-`DEFAULT_CONFIG` in `src/data/mockDatabase.ts` is the single default source. It is used by the
-client, by `server.ts`, and injected into the Apps Script build, so defaults cannot drift between
-deployments.
+`DEFAULT_CONFIG` is defined in `src/data/defaultConfig.ts` and re-exported via the
+`src/data/mockDatabase.ts` barrel (alongside other split data modules). It is the single default
+source used by the client, by the local Express server, and injected into the Apps Script build, so
+defaults cannot drift between deployments. The data layer is now split into focused modules under
+`src/data/` (`slotEngine`, `bookingStatus`, `operatingDays`, `visitPurposes`, `emailTemplates`,
+`operationPolicies`, `timeSlotBlockers`, etc.) and `src/i18n/` (`id`, `en`, `translations`).
 
 Normalisation is defensive because data can come from `localStorage`, Sheets, or an older
 deployment:
@@ -270,16 +288,18 @@ A slot is unavailable when, in priority order:
 
 Each option carries `isAvailable` and the human-readable `reason` shown in the UI.
 
-`getDailyCapacity` produces the calendar state: `past`, `closed`, `full` (≥ 100 % of daily cap),
-`moderate` (≥ 70 %), or `available`.
+`getDailyCapacity` produces the calendar/day state: `past`, `closed`, `full` (≥ 100 % of daily cap),
+`moderate` (≥ 70 %), or `available`. For past dates it counts recorded visits as `approved` +
+`completed` (today includes `completed`) so historical occupancy/performance can be shown while the
+status remains `past` (muted).
 
 The algorithm lives in two implementations: one shared TypeScript module used by both the UI and the
-Express API, and one JavaScript port inside Apps Script.
+local Express API, and one JavaScript port inside Apps Script.
 
-| Layer | File | Purpose |
+| Layer | File(s) | Purpose |
 | --- | --- | --- |
-| UI | `src/data/mockDatabase.ts` | Render slots, disable impossible choices |
-| Express | `server.ts` (imports the same module) | Validate API submissions |
+| UI / shared TS | `src/data/slotEngine.ts` (re-exported via `src/data/mockDatabase.ts`) | Render slots/capacity, disable impossible choices, calendar performance |
+| Express | `server/routes/*` + `server/validation.ts` importing from `src/data/mockDatabase.js` | Validate API submissions and serve slot/capacity summaries |
 | Apps Script | `src/utils/gas/*.gs` → `generateSlotsForDate_` | Authoritative check before writing |
 
 Client-side availability is a UX optimisation, not a security boundary.
@@ -367,34 +387,37 @@ are never returned unauthenticated.
 ### 6.1 Source pipeline
 
 ```
-src/utils/gas/*.gs        canonical source, %%PLACEHOLDER%% tokens
+src/utils/gas/*.gs                     canonical source modules, %%PLACEHOLDER%% tokens
         │
-        ├─ browser: appsScriptTemplate.ts   imports it with Vite `?raw`
-        ├─ node:    appsScriptTemplate.server.ts   readFileSync
+        ├─ browser: appsScriptTemplate.ts          Vite glob `?raw` (concatenated in filename order)
+        ├─ node:    appsScriptTemplate.server.ts   loads modules via gasTemplateNode.ts
         │
         └─ src/utils/appsScriptRenderer.ts
                 ├─ %%SPREADSHEET_ID_JSON%%
                 ├─ %%ADMIN_EMAIL_JSON%%
-                └─ %%DEFAULT_CONFIG_JSON%%  (from DEFAULT_CONFIG)
+                └─ %%DEFAULT_CONFIG_JSON%%  (from data layer DEFAULT_CONFIG)
                         │
-                        ├─ google-apps-script/Code.gs   generated, committed, pasted by hand
+                        ├─ scripts/build-apps-script.ts  concatenates + renders
+                        ├─ google-apps-script/Code.gs    generated, committed, pasted by hand
                         ├─ Sheets tab code block (browser)
                         └─ GET /api/apps-script/code (Express)
 ```
 
-`google-apps-script/Code.gs` is **generated output**. Never edit it by hand; edit the template and
-run `npm run build:gas`.
+`google-apps-script/Code.gs` is **generated output**. Never edit it by hand; edit the GAS modules
+and run `npm run build:gas`.
 
-The renderer is dependency-free so all three consumers (Vite bundle, Express, build script)
-produce byte-identical code.
+The renderer is dependency-free so all consumers (Vite bundle, Express, build script) produce
+byte-identical rendered code.
 
 ### 6.2 HTTP surface
 
 **`doGet`** — public read, returns:
 
 ```json
-{ "success": true, "version": "2.1.0", "config": { ... }, "availability": { "YYYY-MM-DD": [ ... ] } }
+{ "success": true, "version": "2.2.0", "config": { ... }, "availability": { "YYYY-MM-DD": [ ... ] } }
 ```
+
+(`version` reflects the deployed generated script; current generated `APP_VERSION` is `2.2.0`.)
 
 `getPublicAvailability_` precomputes 60 days of slot-level availability with only
 `start`, `end`, `remainingCapacity`, `isAvailable`, `reason` — no booking IDs or PII.
@@ -495,24 +518,27 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 
 ## 7. Express backend (local development and self-hosting)
 
-`server.ts` is a single Express 4 app on `PORT` (default 3000). In development it mounts Vite as
-middleware (HMR); in production it serves `dist/` with an SPA fallback. All state is in memory.
+`server.ts` is a thin Express 4 entrypoint on `PORT` (default 3000). In development it mounts Vite
+as middleware (HMR); in production it serves `dist/` with an SPA fallback. The implementation is
+split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/auth.ts`,
+`server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
+All state is in memory.
 
 | Route | Auth | Notes |
 | --- | --- | --- |
 | `GET /api/health` | — | Mode probe used only when no webhook is configured |
 | `GET /api/config` | — | Full local config |
 | `GET /api/public/bookings` | — | Sanitised capacity rows |
-| `GET /api/slots?date=` | — | Slots + daily capacity |
+| `GET /api/slots?date=` | — | Slots + daily capacity (shared slot engine) |
 | `GET /api/calendar-summary?year&month` | — | Per-day capacity map |
-| `POST /api/bookings` | — | Validates with the shared slot engine |
+| `POST /api/bookings` | — | Validates with the shared slot engine / server validation |
 | `POST /api/admin/login` | key | Bearer token, 8 h TTL |
 | `POST /api/admin/logout` | token | |
 | `GET /api/bookings` | token | Optional `status`, `date` filters |
 | `PATCH /api/bookings/:id/status` | token | Status + admin notes |
 | `PUT /api/config` | token | Stamps `updatedAt`, normalises |
 | `GET /api/logs` | token | Last 50 audit entries |
-| `GET /api/apps-script/code` | token | Rendered `Code.gs` from the canonical template |
+| `GET /api/apps-script/code` | token | Rendered `Code.gs` from canonical GAS modules |
 | `POST /api/sheets/test-webhook` | token | `ping_test` proxy with parsed response |
 | `POST /api/admin/email/test` | token | Returns 501 — email needs Apps Script |
 
@@ -603,12 +629,12 @@ Key behaviours:
 | Script | Does |
 | --- | --- |
 | `dev` / `start` | `tsx server.ts` — Express + Vite middleware, admin at `/buna/` |
-| `build:gas` | Renders `google-apps-script/Code.gs` from the canonical template |
+| `build:gas` | Concatenates canonical GAS modules and renders `google-apps-script/Code.gs` |
 | `build` | `build:gas` → `vite build` → `compress` |
 | `compress` | Writes `.gz`, `.br`, `.zst` siblings for text assets in `dist/` |
 | `preview` | `vite preview` |
 | `lint` | `tsc --noEmit` (typecheck only — no ESLint/Prettier) |
-| `test` | `tsx --test tests/*.test.ts` — config merge/persistence contract |
+| `test` | `tsx --test tests/*.test.ts` — Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
 | `clean` | Removes `dist/` and `server.js` |
 
 ### Vite
@@ -652,19 +678,18 @@ Script step.
 
 1. `src/types/booking.ts` — add to `Booking`.
 2. `src/utils/bookingTransforms.ts` — `normalizeBooking` + `buildLocalBooking`.
-3. `src/data/mockDatabase.ts` — any default needed for capacity logic.
-4. `src/utils/gas/*.gs` — `BOOKING_HEADERS`, `bookingToRow_`, `rowToBooking_`,
-   `buildValidatedBooking_`.
-5. `server.ts` — `validateNewBooking` and the booking object.
+3. `src/data/*` (and barrel/defaults) — any default or domain logic needed for capacity/validation.
+4. `src/utils/gas/*.gs` — headers/row mapping/validation/handlers as applicable.
+5. `server/validation.ts`, `server/state.ts`, and/or `server/routes/*` — local API validation and persistence shape.
 6. Wizard steps, review, admin detail/table/cards, email template variables.
 7. `npm run build:gas` and commit the regenerated `Code.gs`.
 
 **Add a webhook action**
 
-1. Add a handler to `src/utils/gas/*.gs` and dispatch it in `doPost`.
-2. Gate it with `isValidSession_(getSessionToken_(payload))` unless it is deliberately public.
-3. Call it from `useRansApp` via `callWebhook(url, { action, token, ... })`.
-4. Add the Express equivalent and document it in `README.md`'s webhook table.
+1. Add a handler and dispatch in `src/utils/gas/*.gs` (`doPost`).
+2. Gate it with session checks unless it is deliberately public.
+3. Call it from the relevant `src/hooks/rans/*` action module (composed by `useRansApp`) via `callWebhook(...)` / `fetchJson(...)`.
+4. Add the Express equivalent in `server/routes/*` and document it in `README.md`.
 5. Regenerate `Code.gs` and deploy a **new version**.
 
 **Add an admin tab**
@@ -672,17 +697,17 @@ Script step.
 1. Extend `AdminTabId` in `src/components/admin/types.ts`.
 2. Add the tab to `AdminTabs`.
 3. Render it in `AdminDashboard`, passing `localConfig`/`setLocalConfig` if it edits config.
-4. Keep new server-facing state in `useRansApp` and pass it through `AdminDashboardProps`.
+4. Keep new server-facing state in `useRansApp` / `hooks/rans/*` and pass it through `AdminDashboardProps`.
 
 **Add a config field**
 
-1. `SystemConfig` + `DEFAULT_CONFIG`.
-2. `normalizeConfig` and `normalizeConfigDraft`.
-3. The relevant section component (Config/Emails/Sheets).
-4. `saveSystemConfig_` / `mergeConfig_` in the Apps Script template.
-5. Regenerate `Code.gs`.
-6. Run `npm test`; add the new field to the fixtures in `tests/configMerge.test.ts` if it affects
-   merge/persistence.
+1. `SystemConfig` + defaults in `src/data/defaultConfig.ts` (and related normalizers).
+2. `normalizeConfig` / draft normalization in `src/utils/bookingTransforms.ts` and related helpers.
+3. The relevant config section component(s).
+4. `saveSystemConfig_` / merge logic in `src/utils/gas/*.gs`.
+5. Update local API config handling (`server/routes/adminConfigRoutes.ts`, `server/validation.ts` as needed).
+6. Regenerate `Code.gs`.
+7. Run `npm test`; extend relevant tests (`tests/configMerge.test.ts`, `tests/dataLayer.test.ts`, etc.) when behavior/contracts change.
 
 **Change config loading or `save_config`**
 
@@ -703,8 +728,8 @@ Script step.
 - **`google-apps-script/Code.gs` is generated.** Edit `src/utils/gas/*.gs` only.
 - **Calendar dates are local `YYYY-MM-DD`.** Use `src/utils/date.ts`; never `toISOString()` slicing.
 - **`@` means the repo root**, in both Vite and TypeScript.
-- **`npm run lint` is `tsc --noEmit`; `npm test` covers the config merge contract.** Verify UI
-  changes with `lint` + `build` (+ `build:gas` + a syntax check for backend changes).
+- **`npm run lint` is `tsc --noEmit`; `npm test` runs the Node test suites.** Verify UI/code
+  changes with `lint` + `test` + `build` as appropriate (+ `build:gas` + syntax check for GAS changes).
 - **Capacity is enforced in three places**, with Apps Script authoritative.
 - **Config/Emails/Sheets share one draft**; do not give them independent copies.
 - **`updatedAt` is the server config version**; only the server stamps it, equal versions must be
@@ -727,4 +752,5 @@ Script step.
 
 - [`README.md`](../README.md) — deployment, configuration reference, webhook API, troubleshooting.
 - [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
+- [`DIAGRAM.md`](./DIAGRAM.md) — user-flow and journey diagrams (public and admin).
 - [`AGENTS.md`](../AGENTS.md) — commands, repo conventions, and gotchas.
