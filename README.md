@@ -237,6 +237,44 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 **Browser-local mode** is not a security boundary. The local key is a fixed development
 constant and the data never leaves the browser.
 
+### Read-only viewer key (`ADMIN_VIEWER_KEY`)
+
+Use this when staff need to see bookings, the calendar, and activity logs without changing
+anything. The viewer key is a deployment secret: it is not exposed in the admin config UI and must
+never be committed to the repository.
+
+1. **Generate a strong value** — use a different value from `ADMIN_KEY`:
+
+   ```bash
+   openssl rand -hex 24
+   # or, without OpenSSL:
+   node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+   ```
+
+2. **Webhook mode (Apps Script)** — deploy the current `Code.gs` (`2.3.0` or newer) first, then in
+   the Apps Script editor open **Project Settings → Script Properties → Add script property**:
+   - **Property**: `ADMIN_VIEWER_KEY`
+   - **Value**: the generated key
+
+   Save. Script Property changes take effect immediately; no new deployment is needed after the
+   supporting code is live. If the property is absent or empty, viewer login is disabled.
+
+3. **API/self-hosted mode (Express)** — set the environment variable before starting the server:
+
+   ```bash
+   ADMIN_KEY="owner-secret" ADMIN_VIEWER_KEY="viewer-secret" npm run dev
+   ```
+
+   `server.ts` does not auto-load `.env`, so set it in the shell or in your hosting provider's
+   environment settings.
+
+4. **Log in** at `/buna/` with the viewer key. The dashboard shows **Mode hanya-baca**, and the
+   server rejects writes (`save_config`, status/schedule changes, manual bookings, test email, and
+   Sheets/webhook settings) with `code: "FORBIDDEN"`.
+
+5. **Revoke access** by deleting/emptying the property or environment variable. This blocks new
+   viewer logins; already-issued viewer sessions stay valid until their session TTL expires.
+
 ---
 
 ## Sheets created by `initialSetup`
@@ -328,6 +366,9 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs`, and installs
   the daily 08:00 trigger.
 - Select `showAdminKey` and click **Run**. Copy the `ADMIN_KEY` from the execution log.
+- Optional: add a read-only `ADMIN_VIEWER_KEY` Script Property (see
+  [Read-only viewer key](#read-only-viewer-key-admin_viewer_key)). Generate a separate secret and
+  do not reuse `ADMIN_KEY`.
 
 ### 4. Deploy as a web app
 
@@ -388,7 +429,8 @@ npm run dev
 
 - App: <http://localhost:3000>
 - Admin: <http://localhost:3000/buna/>
-- Default local admin key: `rans2026` (override with `ADMIN_KEY`)
+- Default local admin key: `rans2026` (override with `ADMIN_KEY`; optional read-only key with
+  `ADMIN_VIEWER_KEY`)
 - Vite runs in middleware mode inside Express, so the local API is available.
 
 Production build for the self-hosted mode:
@@ -448,6 +490,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | Variable | Used by | Effect |
 | --- | --- | --- |
 | `ADMIN_KEY` | `server.ts` | Express admin key; falls back to `rans2026` |
+| `ADMIN_VIEWER_KEY` | `server.ts` | Optional read-only admin key; unset disables viewer logins |
 | `PORT` | `server.ts` | HTTP port (default `3000`) |
 | `NODE_ENV` | `server.ts` | `production` serves `dist/` |
 | `SPREADSHEET_ID` | `scripts/build-apps-script.ts` | Bakes the spreadsheet ID into `Code.gs` |
@@ -483,7 +526,8 @@ copy changes.
 - `Action tidak dikenal` / `unknown action` means the deployment predates `admin_login` or
   `save_config`; redeploy.
 - Re-run `showAdminKey` and confirm there are no spaces in the pasted key.
-- Sessions expire after 6 hours (Apps Script) or 8 hours (Express).
+- Sessions expire after `securitySettings.sessionTimeoutHours` (default 6 hours; Express falls
+  back to 8 hours).
 - In browser-local mode the key is `rans2026`, not the Apps Script key.
 
 ### 4. `LOCKED_OUT` / too many attempts
