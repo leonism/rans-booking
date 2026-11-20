@@ -559,15 +559,17 @@ All state is in memory.
 | `GET /api/slots?date=` | — | Slots + daily capacity (shared slot engine) |
 | `GET /api/calendar-summary?year&month` | — | Per-day capacity map |
 | `POST /api/bookings` | — | Validates with the shared slot engine / server validation |
-| `POST /api/admin/login` | key | Bearer token, 8 h TTL |
+| `POST /api/admin/login` | key | Bearer token + role; TTL follows security/session settings |
 | `POST /api/admin/logout` | token | |
 | `GET /api/bookings` | token | Optional `status`, `date` filters |
-| `PATCH /api/bookings/:id/status` | token | Status + admin notes |
-| `PUT /api/config` | token | Stamps `updatedAt`, normalises |
+| `POST /api/admin/bookings` | token (owner) | Manual admin booking |
+| `PATCH /api/bookings/:id/status` | token (owner) | Status + admin notes |
+| `PATCH /api/bookings/:id/schedule` | token (owner) | Reschedule booking |
+| `PUT /api/config` | token (owner) | Stamps `updatedAt`, normalises, read-back semantics apply |
 | `GET /api/logs` | token | Audit entries with `limit`/`offset` and `action`/`actor`/`search`/`from`/`to` filters |
 | `GET /api/apps-script/code` | token | Rendered `Code.gs` from canonical GAS modules |
-| `POST /api/sheets/test-webhook` | token | `ping_test` proxy with parsed response |
-| `POST /api/admin/email/test` | token | Returns 501 — email needs Apps Script |
+| `POST /api/sheets/test-webhook` | token (owner) | `ping_test` proxy with parsed response |
+| `POST /api/admin/email/test` | token (owner) | Returns 501 — email needs Apps Script |
 
 Hardening in place: `express.json({ limit: '256kb' })`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, per-IP lockout after 8 failed logins for 10 minutes, and
@@ -587,8 +589,11 @@ Trust boundaries:
 
 ```
 untrusted browser ──► public actions: doGet, create_booking, POST /api/bookings, /api/slots
-admin browser ──────► token-gated: get_admin_data, save_config, update_status, send_test_email,
-                      /api/bookings (read), PUT /api/config, /api/logs
+admin browser ──────► token-gated reads: get_admin_data, get_logs, /api/bookings, /api/logs, /api/apps-script/code
+                      owner-only writes: save_config, update_status, update_booking_schedule,
+                      admin_create_booking, send_test_email, PUT /api/config, /api/admin/bookings,
+                      PATCH /api/bookings/:id/{status,schedule}, /api/sheets/test-webhook,
+                      /api/admin/email/test
 Apps Script ────────► Google Sheets / Gmail / Calendar (script authorization)
 ```
 

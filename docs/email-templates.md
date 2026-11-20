@@ -1144,13 +1144,3 @@
 </body>
 </html>
 ```
-
-There's a persitence bugs I need you to fix:
-
-- Daftar reservasi: works great, it records and retrieve those records, even once logged out and logged in from another device
-- Kalender & Kepadatan: works great, it records and retrieve those records, even once logged out and logged in from another device
-- Template Email Notifikasi: This is where it get weird, if you logged in, do couple of changes and hit saved, it works perfectly. But once you logged out and logged in from another browser, it didn't display the previous records?
-- Konfigurasi Sistem: Similar problem with the Template Email notifikasi.you logged in, do couple of changes and hit saved, it works perfectly. But once you logged out and logged in from another browser, it didn't display the previous records? 
-- The Google Sheet module works just great. 
-
-I need you to identify what cause them and fix them permanently

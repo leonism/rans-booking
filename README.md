@@ -451,23 +451,25 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ### Local API routes
 
-| Method | Route | Auth |
-| --- | --- | --- |
-| GET | `/api/health` | — |
-| GET | `/api/config` | — |
-| GET | `/api/public/bookings` | — |
-| GET | `/api/slots?date=YYYY-MM-DD` | — |
-| GET | `/api/calendar-summary?year=&month=` | — |
-| POST | `/api/bookings` | — |
-| POST | `/api/admin/login` | key |
-| POST | `/api/admin/logout` | bearer |
-| GET | `/api/bookings` | bearer |
-| PUT | `/api/config` | bearer |
-| PATCH | `/api/bookings/:id/status` | bearer |
-| GET | `/api/logs` | bearer |
-| GET | `/api/apps-script/code` | bearer |
-| POST | `/api/sheets/test-webhook` | bearer |
-| POST | `/api/admin/email/test` | bearer |
+| Method | Route | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/health` | — | Mode probe |
+| GET | `/api/config` | — | Local config |
+| GET | `/api/public/bookings` | — | Sanitised capacity rows |
+| GET | `/api/slots?date=YYYY-MM-DD` | — | Slot/capacity for a date |
+| GET | `/api/calendar-summary?year=&month=` | — | Per-day capacity map |
+| POST | `/api/bookings` | — | Public booking submission |
+| POST | `/api/admin/login` | key | Returns token + role |
+| POST | `/api/admin/logout` | bearer | Ends session |
+| GET | `/api/bookings` | bearer | Full bookings (admin) |
+| POST | `/api/admin/bookings` | bearer (owner) | Manual admin booking |
+| PATCH | `/api/bookings/:id/status` | bearer (owner) | Status/admin notes |
+| PATCH | `/api/bookings/:id/schedule` | bearer (owner) | Reschedule booking |
+| PUT | `/api/config` | bearer (owner) | Save config |
+| GET | `/api/logs` | bearer | Audit logs (filters/pagination) |
+| GET | `/api/apps-script/code` | bearer | Rendered `Code.gs` |
+| POST | `/api/sheets/test-webhook` | bearer (owner) | Webhook ping proxy |
+| POST | `/api/admin/email/test` | bearer (owner) | Not supported in local mode (501) |
 
 ---
 

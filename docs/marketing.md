@@ -60,17 +60,22 @@ Rans Booking menyediakan satu alur terpadu untuk **publik (pengunjung)** dan **a
 - **Validasi aturan kunjungan otomatis**
   - Hari/jam operasional, tanggal diblokir, jeda istirahat, lead time, kuota slot/harian
 - **Layar sukses pasca-submit**
-  - Kode booking/konfirmasi, tambah ke Google Calendar, unduh `.ics`, tautan/pesan WhatsApp bantuan konfirmasi
+  - Kode booking/konfirmasi, tambah ke Google Calendar, unduh `.ics`, serta pesan/tautan WhatsApp konfirmasi yang sudah terisi (dapat disesuaikan template-nya)
+- **Konten publik yang dapat dikelola**
+  - Judul/subjudul halaman reservasi, banner informasi/pemeliharaan, pesan sukses, tautan donasi/peta, serta panduan/FAQ/etika kunjungan sesuai kebutuhan
 - **Informasi pendukung**
   - Panduan kunjungan, lokasi/kontak, informasi penting untuk pengunjung
 
 ### 4.2 Modul Admin (Pengurus/Buna)
+
+Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Konfigurasi Sistem**, dan **Google Sheets & Script**. Selain kunci pemilik (penuh), sistem mendukung **kunci akses baca-saja (viewer)** opsional agar staf tertentu dapat memantau data tanpa mengubah pengaturan atau status reservasi.
 
 #### A. Daftar Reservasi
 - Pencarian, filter status, pengurutan
 - Tampilan tabel (desktop) dan kartu (mobile)
 - Aksi operasional: setujui, tolak (dengan alasan), selesaikan, batalkan, ubah jadwal, lihat detail
 - **Reservasi manual** (input oleh pengurus)
+- Ekspor CSV dari daftar terfilter
 - Panel pendukung: **Kapasitas Hari Ini** dan **Jadwal Terdekat**
 
 #### B. Kalender & Kepadatan
@@ -83,24 +88,33 @@ Rans Booking menyediakan satu alur terpadu untuk **publik (pengunjung)** dan **a
 - Preview dan uji kirim (test email)
 - Personalisasi komunikasi sesuai standar RAnS
 
-#### D. Konfigurasi Sistem
+#### D. Log Aktivitas
+- Jejak audit aktivitas penting (login, perubahan konfigurasi, perubahan status/jadwal, email uji, ringkasan harian, pembersihan log, dll.)
+- Pencarian, filter aksi/aktor/tanggal, paginasi, dan **ekspor CSV**
+- Mendukung transparansi operasional dan penelusuran perubahan
+- Retensi log dapat diatur (opsional) sesuai kebutuhan tata kelola
+
+#### E. Konfigurasi Sistem
 - **Ketersediaan**: jam operasional, hari operasional, slot interval, jeda/blokir, tanggal diblokir
 - **Reservasi & Kuota**: mode persetujuan, mode penyelesaian, kuota per slot/hari, aturan lanjutan
-- **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan
-- **Email & Notifikasi**: toggle notifikasi/pengingat dan pengaturan terkait
+- **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan, kebijakan formulir
+- **Email & Notifikasi**: toggle notifikasi per acara, penerima admin tambahan, template kalender, pengingat/SLA, dan opsi ringkasan harian admin
+- **Konten Publik**: banner, pesan sukses, tautan donasi/peta, pedoman/FAQ/etika, judul/subjudul halaman, dan template pesan WhatsApp konfirmasi
+- **Keamanan & Kepatuhan**: durasi sesi admin, versi persetujuan (consent) yang tercatat pada reservasi, dan retensi log audit
 - **Tampilan**: format tanggal/jam
 
-#### E. Google Sheets & Script
+#### F. Google Sheets & Script
 - Pengaturan dan pengujian koneksi webhook Apps Script
 - Pengelolaan Spreadsheet ID
 - Akses kode Apps Script yang dihasilkan sistem
 - Panduan troubleshooting koneksi/deploy
 
 ### 4.3 Integrasi & automasi (sesuai mode/config)
-- **Google Sheets** sebagai basis data operasional terpusat
-- **Gmail** untuk notifikasi email transaksi
-- **Google Calendar** untuk event kunjungan yang disetujui
-- **WhatsApp (tautan/pesan terisi)** untuk mempermudah tindak lanjut komunikasi
+- **Google Sheets** sebagai basis data operasional terpusat, termasuk pencatatan versi persetujuan (consent) pada reservasi
+- **Gmail** untuk notifikasi email transaksi (per acara, dapat dikonfigurasi) dan opsi ringkasan harian admin
+- **Google Calendar** untuk event kunjungan yang disetujui (template/judul/lokasi/pengingat dapat dikonfigurasi)
+- **WhatsApp (tautan/pesan terisi)** untuk mempermudah tindak lanjut konfirmasi, dengan template pesan yang dapat disesuaikan
+- **Otomasi harian**: pengingat, tindak lanjut/penyelesaian sesuai kebijakan, ringkasan harian opsional, dan pembersihan log audit sesuai retensi (opsional)
 
 ---
 
@@ -124,11 +138,13 @@ Rans Booking menyediakan satu alur terpadu untuk **publik (pengunjung)** dan **a
 ### 5.4 Pengelolaan berbasis data (data-driven)
 - Dashboard admin menyajikan ringkasan operasional (permintaan, jadwal, kapasitas, histori).
 - Kalender & kepadatan memudahkan evaluasi okupansi dan performa kunjungan.
+- **Log aktivitas** membantu penelusuran perubahan penting dan dapat diekspor untuk keperluan evaluasi/internal audit.
 - Data tersimpan rapi di spreadsheet untuk rekap, analisis, dan pelaporan.
 
-### 5.5 Fleksibel dan mudah dikonfigurasi
-- Pengurus dapat mengubah aturan operasional, kuota, tanggal blokir, dan template notifikasi dari panel admin (tanpa mengubah kode aplikasi untuk kebutuhan harian).
-- Dapat menyesuaikan kebijakan persetujuan (manual/otomatis) dan pengaturan penyelesaian kunjungan.
+### 5.5 Fleksibel, aman, dan mudah dikonfigurasi
+- Pengurus dapat mengubah aturan operasional, kuota, tanggal blokir, template komunikasi, konten publik, dan otomatisasi dari panel admin (tanpa mengubah kode aplikasi untuk kebutuhan harian).
+- Dapat menyesuaikan kebijakan persetujuan (manual/otomatis), pengaturan penyelesaian kunjungan, dan notifikasi per acara.
+- Mendukung **akses baca-saja** untuk pemantauan tanpa risiko perubahan data, serta pengaturan sesi/retensi yang membantu tata kelola.
 
 ---
 
@@ -145,7 +161,9 @@ Rans Booking menyediakan satu alur terpadu untuk **publik (pengunjung)** dan **a
 - Mengurangi potensi kekecewaan akibat jadwal bentrok atau informasi tidak sinkron.
 
 ### 6.3 Tata kelola & transparansi data
-- Riwayat reservasi dan status terdokumentasi.
+- Riwayat reservasi dan status terdokumentasi, termasuk versi persetujuan (consent) yang tercatat.
+- Jejak audit aktivitas (dengan filter dan ekspor CSV) meningkatkan akuntabilitas perubahan dan memudahkan investigasi.
+- Akses baca-saja membantu pembagian visibilitas data tanpa memberikan hak ubah kepada semua pihak.
 - Memudahkan evaluasi rutin (mingguan/bulanan) untuk perencanaan kapasitas dan operasional.
 - Mendukung pengambilan keputusan berbasis bukti (data kunjungan aktual).
 
@@ -177,7 +195,7 @@ Rans Booking dirancang agar operasional jangka panjang tetap efisien:
 - Dokumentasi teknis dan alur sistem tersedia (`README`, arsitektur, diagram, panduan instalasi/pengguna).
 - Proses build/validasi/test membantu menjaga kualitas saat ada pembaruan.
 
-> Catatan: meskipun biaya operasional rendah, tetap diperlukan pengelolaan akses, backup data berkala, dan prosedur rilis pembaruan (terutama saat ada perubahan Apps Script backend).
+> Catatan: meskipun biaya operasional rendah, tetap diperlukan pengelolaan akses (termasuk kunci pemilik/viewer), backup data berkala, pengaturan retensi log yang sesuai, dan prosedur rilis pembaruan (terutama saat ada perubahan Apps Script backend yang harus dipublikasikan sebagai versi baru).
 
 ---
 
