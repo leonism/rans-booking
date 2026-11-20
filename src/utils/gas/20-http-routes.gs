@@ -52,15 +52,29 @@ function getPublicAvailability_(config) {
 }
 
 /**
- * Public config excludes deployment internals and email templates. The client
- * already knows its own webhook URL; admin-only calls return the full config.
+ * Public config excludes deployment internals, email templates, and internal
+ * admin-only operational settings. Public UI still receives public content,
+ * calendar display settings, and consent version needed by the booking flow.
  */
 function getPublicConfig_() {
   var config = getSystemConfig_();
   var safe = {};
   for (var key in config) {
     if (!Object.prototype.hasOwnProperty.call(config, key)) continue;
-    if (key === "googleSheetId" || key === "googleSheetWebhookUrl" || key === "emailTemplates") continue;
+    if (
+      key === "googleSheetId" ||
+      key === "googleSheetWebhookUrl" ||
+      key === "emailTemplates" ||
+      key === "notificationSettings" ||
+      key === "automationSettings" ||
+      key === "approvalWorkflow"
+    ) continue;
+    if (key === "securitySettings") {
+      safe.securitySettings = {
+        consentVersion: String((config.securitySettings && config.securitySettings.consentVersion) || "v1")
+      };
+      continue;
+    }
     safe[key] = config[key];
   }
   return safe;
@@ -96,6 +110,7 @@ function doPost(e) {
     if (action === "admin_login") return handleAdminLogin_(payload);
     if (action === "admin_logout") return handleAdminLogout_(payload);
     if (action === "get_admin_data") return handleGetAdminData_(payload);
+    if (action === "get_logs") return handleGetLogs_(payload);
     if (action === "save_config") return handleSaveConfig_(payload);
     if (action === "create_booking") return handleCreateBooking_(payload);
     if (action === "admin_create_booking") return handleAdminCreateBooking_(payload);
@@ -146,7 +161,11 @@ function handleAdminLogin_(payload) {
   var attempts = Number(cache.get(attemptsKey) || "0");
 
   var expected = getAdminKey_();
-  if (!key || key !== expected) {
+  var viewerKey = typeof getViewerKey_ === "function" ? getViewerKey_() : "";
+  var role = "";
+  if (key && key === expected) role = "owner";
+  else if (viewerKey && key === viewerKey) role = "viewer";
+  if (!role) {
     attempts += 1;
     if (attempts >= MAX_LOGIN_ATTEMPTS) {
       cache.put(lockoutKey, "1", LOGIN_LOCKOUT_SECONDS);
@@ -167,9 +186,11 @@ function handleAdminLogin_(payload) {
   // Successful login: reset counter
   cache.remove(attemptsKey);
   cache.remove(lockoutKey);
-  var token = createSession_();
-  appendLog_("ADMIN_LOGIN", "Admin", "Admin login successful", "");
-  return jsonResponse_({ success: true, token: token, expiresInSeconds: SESSION_TTL_SECONDS });
+  var config = getSystemConfig_();
+  var token = createSession_(config, role);
+  var expiresInSeconds = typeof getSessionTtlSeconds_ === "function" ? getSessionTtlSeconds_(config) : SESSION_TTL_SECONDS;
+  appendLog_("ADMIN_LOGIN", role === "owner" ? "Admin" : "Admin (viewer)", "Admin login successful", "");
+  return jsonResponse_({ success: true, token: token, role: role, expiresInSeconds: expiresInSeconds });
 }
 
 function handleAdminLogout_(payload) {
@@ -195,8 +216,28 @@ function handleGetAdminData_(payload) {
   });
 }
 
+function handleGetLogs_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  try {
+    var result = getActivityLogs_({
+      limit: payload.limit,
+      offset: payload.offset,
+      action: payload.actionFilter,
+      actor: payload.actor,
+      search: payload.search,
+      from: payload.from,
+      to: payload.to
+    });
+    return jsonResponse_({ success: true, logs: result.logs, total: result.total });
+  } catch (err) {
+    appendErrorLog_("ERROR", "handleGetLogs_", "", String(err), err && err.stack ? err.stack : "");
+    return jsonResponse_({ success: false, error: "Gagal membaca log aktivitas." });
+  }
+}
+
 function handleSaveConfig_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
   var config = payload.config;
   if (!config || typeof config !== "object") {
     return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
@@ -265,18 +306,14 @@ function handleCreateBooking_(payload) {
   getBookingSheet_().appendRow(bookingToRow_(booking));
 
   try {
-    if (config.emailNotificationVisitor) {
-      if (booking.status === "approved") {
-        sendTemplateEmail_("approvalNotification", booking, config);
-      } else {
-        sendTemplateEmail_("pendingRegistration", booking, config);
-      }
-    }
-    if (config.emailNotificationAdmin) {
-      sendAdminBookingNotification_(booking, config);
-    }
     if (booking.status === "approved") {
-      createCalendarEvent_(booking);
+      sendTemplateEmail_("approvalNotification", booking, config);
+    } else {
+      sendTemplateEmail_("pendingRegistration", booking, config);
+    }
+    sendAdminBookingNotification_(booking, config);
+    if (booking.status === "approved") {
+      createCalendarEvent_(booking, config);
     }
     appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
   } catch (notifyErr) {
@@ -295,6 +332,7 @@ function handleCreateBooking_(payload) {
 
 function handleAdminCreateBooking_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
 
   var config = getSystemConfig_();
   var result = buildValidatedBooking_(payload.booking || {}, { actor: "admin", config: config, bookingsList: getAllBookings_() });
@@ -320,18 +358,14 @@ function handleAdminCreateBooking_(payload) {
   getBookingSheet_().appendRow(bookingToRow_(booking));
 
   try {
-    if (config.emailNotificationVisitor) {
-      if (booking.status === "approved") {
-        sendTemplateEmail_("approvalNotification", booking, config);
-      } else {
-        sendTemplateEmail_("pendingRegistration", booking, config);
-      }
-    }
-    if (config.emailNotificationAdmin) {
-      sendAdminBookingNotification_(booking, config);
-    }
     if (booking.status === "approved") {
-      createCalendarEvent_(booking);
+      sendTemplateEmail_("approvalNotification", booking, config);
+    } else {
+      sendTemplateEmail_("pendingRegistration", booking, config);
+    }
+    sendAdminBookingNotification_(booking, config);
+    if (booking.status === "approved") {
+      createCalendarEvent_(booking, config);
     }
     appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id);
   } catch (notifyErr) {
@@ -348,6 +382,7 @@ function handleAdminCreateBooking_(payload) {
 
 function handleUpdateStatus_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
 
   var targetId = String(payload.bookingId || "").trim();
   var newStatus = String(payload.status || "").trim();
@@ -366,6 +401,15 @@ function handleUpdateStatus_(payload) {
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0]) !== targetId) continue;
 
+    var currentBooking = rowToBooking_(data[i]);
+    var config = getSystemConfig_();
+    if (typeof canTransitionBookingStatus_ === "function") {
+      var transitionCheck = canTransitionBookingStatus_(config, currentBooking.status, newStatus, adminNotes);
+      if (transitionCheck && transitionCheck.ok === false) {
+        return jsonResponse_({ success: false, error: transitionCheck.error || "Perubahan status tidak diizinkan." });
+      }
+    }
+
     sheet.getRange(i + 1, 13).setValue(newStatus);
     if (adminNotes !== undefined) {
       sheet.getRange(i + 1, 14).setValue(adminNotes);
@@ -374,23 +418,25 @@ function handleUpdateStatus_(payload) {
     if (adminNotes !== undefined) data[i][13] = adminNotes;
 
     var updated = rowToBooking_(data[i]);
-    var config = getSystemConfig_();
 
     try {
       if (newStatus === "approved") {
-        if (config.emailNotificationVisitor) sendTemplateEmail_("approvalNotification", updated, config);
-        createCalendarEvent_(updated);
+        var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
+        if (approvalSent) { /* template send already gated; no flag needed */ }
+        createCalendarEvent_(updated, config);
       } else if (newStatus === "completed") {
-        if (config.emailNotificationVisitor) sendTemplateEmail_("thankYouNote", updated, config);
-        if (config.emailNotificationVisitor) {
-          sheet.getRange(i + 1, 17).setValue(true);
-          updated.thankYouSent = true;
+        var canThank = !updated.thankYouSent;
+        if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
+        if (canThank) {
+          var thankSent = sendTemplateEmail_("thankYouNote", updated, config);
+          if (thankSent) {
+            sheet.getRange(i + 1, 17).setValue(true);
+            updated.thankYouSent = true;
+          }
         }
       } else if (newStatus === "declined") {
-        if (config.emailNotificationVisitor) {
-          if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
-          sendTemplateEmail_("rejectionNotification", updated, config);
-        }
+        if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
+        sendTemplateEmail_("rejectionNotification", updated, config);
       }
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -406,6 +452,7 @@ function handleUpdateStatus_(payload) {
 
 function handleUpdateBookingSchedule_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
 
   var config = getSystemConfig_();
   if (config.allowPendingScheduleEdit !== true) {
@@ -503,9 +550,7 @@ function handleUpdateBookingSchedule_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
-      if (config.emailNotificationVisitor) {
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
-      }
+      sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateBookingSchedule_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
       Logger.log("Schedule change notification warning: " + notifyErr.toString());

@@ -24,8 +24,13 @@ export const ContactStep: React.FC<ContactStepProps> = ({ form }) => (
       {form.errors.whatsapp && <p className="mt-1 text-xs text-red-600">{form.errors.whatsapp}</p>}
     </div>
     <div className="sm:col-span-2">
-      <FieldLabel label="Organisasi / Komunitas / Keluarga" hint="Opsional. Isi jika kunjungan mewakili instansi, sekolah, komunitas, atau kelompok." htmlFor="create-organization" />
-      <input id="create-organization" value={form.organization} onChange={e => form.setOrganization(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder="Opsional" />
+      <FieldLabel
+        label={form.organizationRequiredByPurpose ? 'Organisasi / Komunitas / Keluarga *' : 'Organisasi / Komunitas / Keluarga'}
+        hint={form.organizationRequiredByPurpose ? 'Wajib diisi untuk tujuan kunjungan yang dipilih.' : 'Opsional. Isi jika kunjungan mewakili instansi, sekolah, komunitas, atau kelompok.'}
+        htmlFor="create-organization"
+      />
+      <input id="create-organization" value={form.organization} onChange={e => form.setOrganization(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder={form.organizationRequiredByPurpose ? 'Wajib untuk tujuan ini' : 'Opsional'} />
+      {form.errors.organization && <p className="mt-1 text-xs text-red-600">{form.errors.organization}</p>}
     </div>
   </div>
 );

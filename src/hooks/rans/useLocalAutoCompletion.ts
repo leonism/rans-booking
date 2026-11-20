@@ -43,10 +43,14 @@ export function useLocalAutoCompletion({
 
     const tick = () => {
       const now = new Date();
-      const delayHours = configRef.current.thankYouDelayHours ?? 0;
-      setBookings((prev) => completeDue(prev, delayHours, now));
+      const cfg = configRef.current as any;
+      const delayHours =
+        cfg?.automationSettings?.autoCompleteGraceHours ??
+        cfg?.thankYouDelayHours ??
+        0;
+      setBookings((prev) => completeDue(prev, Number(delayHours) || 0, now));
       // Keep public capacity view in sync for the in-browser wizard when applicable.
-      setPublicBookings((prev) => completeDue(prev, delayHours, now));
+      setPublicBookings((prev) => completeDue(prev, Number(delayHours) || 0, now));
     };
 
     tick();

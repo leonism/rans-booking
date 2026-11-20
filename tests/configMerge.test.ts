@@ -161,3 +161,62 @@ test('a genuinely newer server config replaces older local values', () => {
   assert.equal(merged.contactEmail, 'sheet@example.com');
   assert.equal(merged.updatedAt, SERVER_TIME);
 });
+
+test('public/partial refresh preserves new nested config settings when omitted', () => {
+  const previous = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    notificationSettings: {
+      visitorEnabled: false,
+      adminEnabled: true,
+      visitorEvents: { pendingRegistration: false, approval: true, scheduleChange: true, rejection: true, reminder: false, thankYou: true },
+      adminEvents: { newBooking: false, pendingSla: true },
+      adminRecipients: ['ops@example.com']
+    },
+    calendarSettings: {
+      enabled: false,
+      titleTemplate: 'Custom {{bookingId}}',
+      descriptionTemplate: 'Desc {{bookingId}}',
+      location: 'Custom Loc',
+      reminderMinutes: 30
+    },
+    publicContent: {
+      maintenanceBannerEnabled: true,
+      maintenanceBannerMessage: 'Banner',
+      guidelinesText: 'G',
+      faqText: 'F',
+      donationWishlistText: 'W',
+      visitEtiquetteText: 'E',
+      mapUrl: 'https://map.test',
+      contactHoursText: '09-17',
+      successMessage: 'Thanks!',
+      donationLinkUrl: 'https://donate.test'
+    },
+    automationSettings: {
+      autoCompleteGraceHours: 7,
+      reminderEnabled: false,
+      thankYouEnabled: false,
+      thankYouDisabledStatuses: ['cancelled']
+    },
+    securitySettings: { sessionTimeoutHours: 12, consentVersion: 'v9' },
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  } as any);
+
+  const remote = publicPayload() as Record<string, unknown>;
+  delete remote.notificationSettings;
+  delete remote.calendarSettings;
+  delete remote.publicContent;
+  delete remote.automationSettings;
+  delete remote.securitySettings;
+  const merged = mergeRemoteConfig(previous, remote);
+
+  assert.equal(merged.notificationSettings?.visitorEnabled, false);
+  assert.deepEqual(merged.notificationSettings?.adminRecipients, ['ops@example.com']);
+  assert.equal(merged.calendarSettings?.enabled, false);
+  assert.equal(merged.calendarSettings?.titleTemplate, 'Custom {{bookingId}}');
+  assert.equal(merged.publicContent?.maintenanceBannerMessage, 'Banner');
+  assert.equal(merged.publicContent?.successMessage, 'Thanks!');
+  assert.equal(merged.automationSettings?.autoCompleteGraceHours, 7);
+  assert.equal(merged.automationSettings?.thankYouEnabled, false);
+  assert.equal(merged.securitySettings?.sessionTimeoutHours, 12);
+  assert.equal(merged.securitySettings?.consentVersion, 'v9');
+});

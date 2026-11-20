@@ -2,24 +2,25 @@ import type { Express } from 'express';
 import type { BookingStatus } from '../../src/types/booking.js';
 import {
   BOOKING_STATUSES,
+  canTransitionBookingStatus,
   generateTimeSlots,
   isActiveBookingStatus,
   normalizeOperationPolicies
 } from '../../src/data/mockDatabase.js';
 import { isBookingDueForAutoCompletion } from '../../src/utils/bookingCompletion.js';
-import { requireAuth } from '../auth.js';
+import { requireAuth, requireOwner } from '../auth.js';
 import { addLog, bookings, getSystemConfig } from '../state.js';
 import { validateNewBooking } from '../validation.js';
 
 export function registerAdminBookingRoutes(app: Express) {
   app.get('/api/bookings', requireAuth, (req, res) => {
-    const systemConfig = getSystemConfig();
+    const systemConfig = getSystemConfig() as any;
     if (systemConfig.completionMode === 'automatic') {
       const now = new Date();
-      const delay = systemConfig.thankYouDelayHours ?? 0;
+      const delay = systemConfig?.automationSettings?.autoCompleteGraceHours ?? systemConfig.thankYouDelayHours ?? 0;
       for (const booking of bookings) {
         if (booking.status !== 'approved') continue;
-        if (!isBookingDueForAutoCompletion(booking, delay, now)) continue;
+        if (!isBookingDueForAutoCompletion(booking, Number(delay) || 0, now)) continue;
         booking.status = 'completed';
         addLog('STATUS_CHANGE', 'Automation', `Booking ${booking.id} status changed to completed (auto)`, booking.id);
       }
@@ -42,7 +43,7 @@ export function registerAdminBookingRoutes(app: Express) {
     res.json({ success: true, bookings: filtered });
   });
 
-  app.post('/api/admin/bookings', requireAuth, (req, res) => {
+  app.post('/api/admin/bookings', requireOwner, (req, res) => {
     const result = validateNewBooking(req.body, { actor: 'admin' });
     if (!result.ok || !result.booking) {
       return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
@@ -64,7 +65,7 @@ export function registerAdminBookingRoutes(app: Express) {
     });
   });
 
-  app.patch('/api/bookings/:id/status', requireAuth, (req, res) => {
+  app.patch('/api/bookings/:id/status', requireOwner, (req, res) => {
     const { id } = req.params;
     const { status, adminNotes } = req.body || {};
 
@@ -75,6 +76,16 @@ export function registerAdminBookingRoutes(app: Express) {
     const booking = bookings.find(b => b.id === id);
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking tidak ditemukan' });
+    }
+
+    const transition = canTransitionBookingStatus({
+      config: getSystemConfig(),
+      currentStatus: booking.status,
+      nextStatus: status as BookingStatus,
+      adminNotes
+    });
+    if (!transition.ok) {
+      return res.status(400).json({ success: false, error: transition.error });
     }
 
     booking.status = status as BookingStatus;
@@ -92,7 +103,7 @@ export function registerAdminBookingRoutes(app: Express) {
     res.json({ success: true, booking });
   });
 
-  app.patch('/api/bookings/:id/schedule', requireAuth, (req, res) => {
+  app.patch('/api/bookings/:id/schedule', requireOwner, (req, res) => {
     const systemConfig = getSystemConfig();
     if (systemConfig.allowPendingScheduleEdit !== true) {
       return res.status(403).json({ success: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' });

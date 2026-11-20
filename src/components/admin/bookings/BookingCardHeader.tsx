@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Ban, CalendarClock, CalendarPlus, Copy, Eye, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Copy, Eye, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -14,6 +14,7 @@ interface BookingCardHeaderProps {
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -46,7 +47,8 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   onCancel,
   onDecline,
   onEdit,
-  onDetail
+  onDetail,
+  onMarkNoShow
 }) => {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'error'>('idle');
   const timerRef = useRef<number | null>(null);
@@ -94,6 +96,15 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
       : []),
     ...(booking.status === 'approved'
       ? [
+          ...(onMarkNoShow
+            ? [{
+                id: 'no-show',
+                label: 'Tandai tidak hadir',
+                icon: UserX,
+                destructive: true,
+                onSelect: () => onMarkNoShow(booking.id)
+              } as BookingOverflowMenuItem]
+            : []),
           {
             id: 'cancel',
             label: 'Batalkan kunjungan',

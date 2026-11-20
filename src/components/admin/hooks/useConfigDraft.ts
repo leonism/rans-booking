@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_CONFIG,
+  normalizeApprovalWorkflow,
+  normalizeAutomationSettings,
+  normalizeCalendarEventSettings,
+  normalizeNotificationSettings,
   normalizeOperatingDays,
   normalizeOperatingHoursByDay,
   normalizeOperationPolicies,
+  normalizePublicContent,
   normalizeRecurringBlockedDates,
+  normalizeSecuritySettings,
   normalizeTimeSlotBlockers,
-  normalizeVisitPurposes
+  normalizeVisitPurposes,
+  normalizeVisitorFormPolicy
 } from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
@@ -41,6 +48,13 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(config.visitPurposes),
+    visitorFormPolicy: normalizeVisitorFormPolicy((config as any).visitorFormPolicy),
+    approvalWorkflow: normalizeApprovalWorkflow((config as any).approvalWorkflow),
+    notificationSettings: normalizeNotificationSettings((config as any).notificationSettings, config),
+    calendarSettings: normalizeCalendarEventSettings((config as any).calendarSettings, config),
+    publicContent: normalizePublicContent((config as any).publicContent),
+    automationSettings: normalizeAutomationSettings((config as any).automationSettings, config),
+    securitySettings: normalizeSecuritySettings((config as any).securitySettings),
     operationPolicies: normalizeOperationPolicies(config.operationPolicies),
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },

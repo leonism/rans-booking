@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ban, CalendarClock, CalendarPlus, Check, Loader2, Mail, Phone, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Check, Loader2, Mail, Phone, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
@@ -18,6 +18,7 @@ interface BookingTableProps {
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
 }
 
 export const BookingTable: React.FC<BookingTableProps> = ({
@@ -29,7 +30,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   onCancel,
   onDecline,
   onEdit,
-  onDetail
+  onDetail,
+  onMarkNoShow
 }) => {
   return (
     <div className="hidden flex-1 overflow-x-auto font-jakarta lg:block">
@@ -236,6 +238,27 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                             </TooltipTrigger>
                             <TooltipContent showArrow>Tandai selesai hadir</TooltipContent>
                           </Tooltip>
+                          {onMarkNoShow && (
+                            <Tooltip placement="top">
+                              <TooltipTrigger>
+                                <button
+                                  type="button"
+                                  onClick={() => onMarkNoShow(b.id)}
+                                  disabled={isPending}
+                                  aria-label={`Tandai tidak hadir ${b.visitorName}`}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-700 transition-colors hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                                >
+                                  {isPending ? (
+                                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                                  ) : (
+                                    <UserX className="h-3 w-3" aria-hidden="true" />
+                                  )}
+                                  Tidak Hadir
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent showArrow>Tandai pengunjung tidak hadir</TooltipContent>
+                            </Tooltip>
+                          )}
                           <Tooltip placement="top">
                             <TooltipTrigger>
                               <button

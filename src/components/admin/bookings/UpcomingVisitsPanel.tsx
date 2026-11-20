@@ -16,6 +16,7 @@ interface UpcomingVisitsPanelProps {
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
   pendingBookingId?: string | null;
   pendingAction?: BookingStatus | null;
   isLoading?: boolean;
@@ -31,6 +32,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   onCancel,
   onDecline,
   onEdit,
+  onMarkNoShow,
   pendingBookingId = null,
   pendingAction = null,
   isLoading = false
@@ -121,6 +123,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                   onDecline={onDecline}
                   onEdit={onEdit}
                   onDetail={onDetail}
+                  onMarkNoShow={onMarkNoShow}
                 />
               ))}
             </ScrollArea>

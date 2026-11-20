@@ -1,8 +1,23 @@
 /* ================================ AUTH ================================= */
 
-function createSession_() {
+function getSessionTtlSeconds_(config) {
+  try {
+    var cfg = config || getSystemConfig_();
+    var sec = cfg && cfg.securitySettings ? normalizeSecuritySettings_(cfg.securitySettings) : null;
+    var hours = sec && Number(sec.sessionTimeoutHours);
+    if (isFinite(hours) && hours > 0) return Math.min(168, Math.max(1, Math.floor(hours))) * 60 * 60;
+  } catch (e) {}
+  return SESSION_TTL_SECONDS;
+}
+
+function createSession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
-  CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + token, "1", SESSION_TTL_SECONDS);
+  var ttl = getSessionTtlSeconds_(config);
+  CacheService.getScriptCache().put(
+    SESSION_CACHE_PREFIX + token,
+    JSON.stringify({ role: role === "viewer" ? "viewer" : "owner" }),
+    ttl
+  );
   return token;
 }
 
@@ -11,9 +26,37 @@ function getSessionToken_(payload) {
   return String(payload.token || payload.sessionToken || "");
 }
 
+/**
+ * Legacy sessions stored the literal "1"; treat them as full owners so an
+ * upgrade does not log anybody out.
+ */
+function getSessionRole_(token) {
+  if (!token) return "";
+  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
+  if (!raw) return "";
+  if (raw === "1") return "owner";
+  try {
+    var parsed = JSON.parse(raw);
+    return parsed && parsed.role === "viewer" ? "viewer" : "owner";
+  } catch (e) {
+    return "owner";
+  }
+}
+
 function isValidSession_(token) {
-  if (!token) return false;
-  return CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token) === "1";
+  return getSessionRole_(token) !== "";
+}
+
+function hasWriteAccess_(token) {
+  return getSessionRole_(token) === "owner";
+}
+
+function writeAccessRequired_() {
+  return jsonResponse_({
+    success: false,
+    code: "FORBIDDEN",
+    error: "Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan."
+  });
 }
 
 function authRequired_() {
@@ -142,6 +185,17 @@ function getSystemConfig_() {
 
   var merged = mergeConfig_(DEFAULT_CONFIG, parsed || {});
   merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
+  merged.visitorFormPolicy = normalizeVisitorFormPolicy_(merged.visitorFormPolicy);
+  merged.approvalWorkflow = normalizeApprovalWorkflow_(merged.approvalWorkflow);
+  merged.notificationSettings = normalizeNotificationSettings_(merged.notificationSettings, merged);
+  merged.calendarSettings = normalizeCalendarEventSettings_(merged.calendarSettings, merged);
+  merged.publicContent = normalizePublicContent_(merged.publicContent);
+  merged.automationSettings = normalizeAutomationSettings_(merged.automationSettings, merged);
+  merged.securitySettings = normalizeSecuritySettings_(merged.securitySettings);
+  if (merged.notificationSettings) {
+    merged.emailNotificationVisitor = merged.notificationSettings.visitorEnabled !== false;
+    merged.emailNotificationAdmin = merged.notificationSettings.adminEnabled !== false;
+  }
   merged.timeSlotBlockers = normalizeTimeSlotBlockers_(merged.timeSlotBlockers, merged.breakStartTime, merged.breakEndTime);
   var primaryBlocker = merged.timeSlotBlockers[0];
   if (primaryBlocker) {
@@ -211,6 +265,25 @@ function compactConfigForStorage_(config) {
     // Keep recurringBlockedDates if comparison fails.
   }
   try {
+    if (JSON.stringify(storable.visitorFormPolicy || {}) === JSON.stringify(DEFAULT_CONFIG.visitorFormPolicy || {})) {
+      delete storable.visitorFormPolicy;
+    }
+  } catch (e) {
+    // Keep visitorFormPolicy if comparison fails.
+  }
+  try {
+    if (JSON.stringify(storable.approvalWorkflow || {}) === JSON.stringify(DEFAULT_CONFIG.approvalWorkflow || {})) {
+      delete storable.approvalWorkflow;
+    }
+  } catch (e) {
+    // Keep approvalWorkflow if comparison fails.
+  }
+  try { if (JSON.stringify(storable.notificationSettings || {}) === JSON.stringify(DEFAULT_CONFIG.notificationSettings || {})) delete storable.notificationSettings; } catch (e) {}
+  try { if (JSON.stringify(storable.calendarSettings || {}) === JSON.stringify(DEFAULT_CONFIG.calendarSettings || {})) delete storable.calendarSettings; } catch (e) {}
+  try { if (JSON.stringify(storable.publicContent || {}) === JSON.stringify(DEFAULT_CONFIG.publicContent || {})) delete storable.publicContent; } catch (e) {}
+  try { if (JSON.stringify(storable.automationSettings || {}) === JSON.stringify(DEFAULT_CONFIG.automationSettings || {})) delete storable.automationSettings; } catch (e) {}
+  try { if (JSON.stringify(storable.securitySettings || {}) === JSON.stringify(DEFAULT_CONFIG.securitySettings || {})) delete storable.securitySettings; } catch (e) {}
+  try {
     if (JSON.stringify(storable.operationPolicies || {}) === JSON.stringify(DEFAULT_CONFIG.operationPolicies || {})) {
       delete storable.operationPolicies;
     }
@@ -240,6 +313,13 @@ function saveSystemConfig_(config) {
   var merged = mergeConfig_(DEFAULT_CONFIG, config || {});
   merged.operatingDays = normalizeOperatingDays_(merged.operatingDays);
   merged.visitPurposes = normalizeVisitPurposes_(merged.visitPurposes);
+  merged.visitorFormPolicy = normalizeVisitorFormPolicy_(merged.visitorFormPolicy);
+  merged.approvalWorkflow = normalizeApprovalWorkflow_(merged.approvalWorkflow);
+  merged.notificationSettings = normalizeNotificationSettings_(merged.notificationSettings, merged);
+  merged.calendarSettings = normalizeCalendarEventSettings_(merged.calendarSettings, merged);
+  merged.publicContent = normalizePublicContent_(merged.publicContent);
+  merged.automationSettings = normalizeAutomationSettings_(merged.automationSettings, merged);
+  merged.securitySettings = normalizeSecuritySettings_(merged.securitySettings);
   merged.timeSlotBlockers = normalizeTimeSlotBlockers_(merged.timeSlotBlockers, merged.breakStartTime, merged.breakEndTime);
   var primaryBlocker = merged.timeSlotBlockers[0];
   if (primaryBlocker) {
@@ -424,6 +504,164 @@ function normalizeOperationPolicies_(value) {
   };
 }
 
+function normalizeVisitorFormPolicy_(value) {
+  var defaults = (DEFAULT_CONFIG && DEFAULT_CONFIG.visitorFormPolicy) || {
+    organization: "optional",
+    donationNotes: "optional",
+    preventDuplicateSubmissions: true,
+    duplicateSubmissionScope: "email_date"
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return JSON.parse(JSON.stringify(defaults));
+  }
+  var raw = value || {};
+  function normReq(v, fb) {
+    var s = String(v == null ? "" : v).trim();
+    return (s === "required" || s === "optional" || s === "hidden") ? s : fb;
+  }
+  function normScope(v) {
+    var s = String(v == null ? "" : v).trim();
+    return (s === "email_slot" || s === "whatsapp_date") ? s : "email_date";
+  }
+  var prevent = defaults.preventDuplicateSubmissions;
+  if (raw.preventDuplicateSubmissions !== undefined) {
+    prevent = raw.preventDuplicateSubmissions === true || raw.preventDuplicateSubmissions === "true";
+  }
+  return {
+    organization: normReq(raw.organization, defaults.organization || "optional"),
+    donationNotes: normReq(raw.donationNotes, defaults.donationNotes || "optional"),
+    preventDuplicateSubmissions: prevent,
+    duplicateSubmissionScope: normScope(raw.duplicateSubmissionScope || defaults.duplicateSubmissionScope)
+  };
+}
+
+function normalizeApprovalWorkflow_(value) {
+  var defaults = (DEFAULT_CONFIG && DEFAULT_CONFIG.approvalWorkflow) || {
+    autoApproveConditions: { enabled: false, allowedPurposeIds: [], allowedDays: [] },
+    requireDeclineReason: false,
+    requireCancelReason: false,
+    allowCancelApproved: true,
+    pendingSlaNotifyHours: 0
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return JSON.parse(JSON.stringify(defaults));
+  }
+  var raw = value || {};
+  var condRaw = raw.autoApproveConditions && typeof raw.autoApproveConditions === "object" && !Array.isArray(raw.autoApproveConditions)
+    ? raw.autoApproveConditions
+    : {};
+
+  var maxVisitorCount;
+  if (condRaw.maxVisitorCount !== null && condRaw.maxVisitorCount !== undefined && condRaw.maxVisitorCount !== "") {
+    var mv = Math.floor(Number(condRaw.maxVisitorCount));
+    if (isFinite(mv) && mv > 0) maxVisitorCount = Math.min(100000, mv);
+  }
+
+  var allowedPurposeIds = [];
+  if (Array.isArray(condRaw.allowedPurposeIds)) {
+    var seenP = {};
+    for (var pi = 0; pi < condRaw.allowedPurposeIds.length; pi++) {
+      var pid = String(condRaw.allowedPurposeIds[pi] || "").trim();
+      if (pid && !seenP[pid]) { seenP[pid] = true; allowedPurposeIds.push(pid); }
+    }
+  }
+
+  var allowedDays = [];
+  if (Array.isArray(condRaw.allowedDays)) {
+    var seenD = {};
+    for (var di = 0; di < condRaw.allowedDays.length; di++) {
+      var dv = Math.floor(Number(condRaw.allowedDays[di]));
+      if (isFinite(dv) && dv >= 0 && dv <= 6 && !seenD[dv]) { seenD[dv] = true; allowedDays.push(dv); }
+    }
+    allowedDays.sort(function (a, b) { return a - b; });
+  }
+
+  var pendingSla = 0;
+  if (raw.pendingSlaNotifyHours !== null && raw.pendingSlaNotifyHours !== undefined && raw.pendingSlaNotifyHours !== "") {
+    var sla = Math.floor(Number(raw.pendingSlaNotifyHours));
+    if (isFinite(sla) && sla >= 0) pendingSla = Math.min(100000, sla);
+  }
+
+  var cond = {
+    enabled: condRaw.enabled === true || condRaw.enabled === "true",
+    allowedPurposeIds: allowedPurposeIds,
+    allowedDays: allowedDays
+  };
+  if (maxVisitorCount !== undefined) cond.maxVisitorCount = maxVisitorCount;
+
+  return {
+    autoApproveConditions: cond,
+    requireDeclineReason: raw.requireDeclineReason === true || raw.requireDeclineReason === "true",
+    requireCancelReason: raw.requireCancelReason === true || raw.requireCancelReason === "true",
+    allowCancelApproved: raw.allowCancelApproved === undefined ? (defaults.allowCancelApproved !== false) : (raw.allowCancelApproved === true || raw.allowCancelApproved === "true"),
+    pendingSlaNotifyHours: pendingSla
+  };
+}
+
+function getEffectiveBaseApprovalMode_(config, purposeId) {
+  var purposes = normalizeVisitPurposes_(config.visitPurposes);
+  var selected = null;
+  for (var i = 0; i < purposes.length; i++) {
+    if (purposes[i].id === String(purposeId || "").trim()) { selected = purposes[i]; break; }
+  }
+  var mode = selected ? String(selected.approvalMode || "").trim() : "";
+  if (mode === "manual" || mode === "auto_confirm") return mode;
+  return String(config.approvalMode || "manual") === "auto_confirm" ? "auto_confirm" : "manual";
+}
+
+function matchesAutoApproveConditions_(config, input) {
+  var workflow = normalizeApprovalWorkflow_(config.approvalWorkflow);
+  var cond = workflow.autoApproveConditions || {};
+  if (!cond.enabled) return false;
+
+  if (cond.maxVisitorCount !== undefined && cond.maxVisitorCount > 0) {
+    if ((Number(input.visitorCount) || 0) > cond.maxVisitorCount) return false;
+  }
+  if (cond.allowedPurposeIds && cond.allowedPurposeIds.length > 0) {
+    var pid = String(input.purpose || "").trim();
+    var okPurpose = false;
+    for (var i = 0; i < cond.allowedPurposeIds.length; i++) {
+      if (cond.allowedPurposeIds[i] === pid) { okPurpose = true; break; }
+    }
+    if (!okPurpose) return false;
+  }
+  if (cond.allowedDays && cond.allowedDays.length > 0) {
+    var parts = String(input.visitDate || "").split("-");
+    if (parts.length !== 3) return false;
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return false;
+    var dow = d.getDay();
+    var okDay = false;
+    for (var j = 0; j < cond.allowedDays.length; j++) {
+      if (Number(cond.allowedDays[j]) === dow) { okDay = true; break; }
+    }
+    if (!okDay) return false;
+  }
+  return true;
+}
+
+function resolveInitialBookingStatus_(config, input) {
+  if (matchesAutoApproveConditions_(config, input)) return "approved";
+  var base = getEffectiveBaseApprovalMode_(config, input.purpose);
+  return base === "auto_confirm" ? "approved" : "pending";
+}
+
+function canTransitionBookingStatus_(config, currentStatus, nextStatus, adminNotes) {
+  var notes = String(adminNotes == null ? "" : adminNotes).trim();
+  if (String(currentStatus || "") === String(nextStatus || "")) return { ok: true };
+  var workflow = normalizeApprovalWorkflow_(config.approvalWorkflow);
+  if (nextStatus === "declined" && workflow.requireDeclineReason && !notes) {
+    return { ok: false, error: "Catatan/alasan wajib diisi saat menolak reservasi." };
+  }
+  if (nextStatus === "cancelled" && workflow.requireCancelReason && !notes) {
+    return { ok: false, error: "Catatan/alasan wajib diisi saat membatalkan reservasi." };
+  }
+  if (currentStatus === "approved" && nextStatus === "cancelled" && workflow.allowCancelApproved === false) {
+    return { ok: false, error: "Reservasi yang sudah disetujui tidak dapat dibatalkan berdasarkan kebijakan saat ini." };
+  }
+  return { ok: true };
+}
+
 function normalizeOperatingHoursByDay_(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   var result = {};
@@ -563,6 +801,189 @@ function findRecurringBlockedDate_(dateStr, rules) {
   return null;
 }
 
+function normalizeNotificationSettings_(value, config) {
+  var baseConfig = config || {};
+  var defaults = {
+    visitorEnabled: baseConfig.emailNotificationVisitor !== false,
+    adminEnabled: baseConfig.emailNotificationAdmin !== false,
+    visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, rejection: true, reminder: true, thankYou: true },
+    adminEvents: { newBooking: true, pendingSla: true, dailyDigest: false },
+    adminRecipients: []
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
+  var raw = value || {};
+  function boolVal(v, fb) { return v === undefined ? fb : (v === true || v === "true"); }
+  function normEmailList(list) {
+    var out = [];
+    var seen = {};
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length; i++) {
+      var email = String(list[i] || "").trim().toLowerCase();
+      if (!email || email.indexOf("@") === -1 || seen[email]) continue;
+      seen[email] = true;
+      out.push(email);
+      if (out.length >= 20) break;
+    }
+    return out;
+  }
+  var veRaw = raw.visitorEvents && typeof raw.visitorEvents === "object" ? raw.visitorEvents : {};
+  var aeRaw = raw.adminEvents && typeof raw.adminEvents === "object" ? raw.adminEvents : {};
+  return {
+    visitorEnabled: boolVal(raw.visitorEnabled, defaults.visitorEnabled),
+    adminEnabled: boolVal(raw.adminEnabled, defaults.adminEnabled),
+    visitorEvents: {
+      pendingRegistration: boolVal(veRaw.pendingRegistration, true),
+      approval: boolVal(veRaw.approval, true),
+      scheduleChange: boolVal(veRaw.scheduleChange, true),
+      rejection: boolVal(veRaw.rejection, true),
+      reminder: boolVal(veRaw.reminder, true),
+      thankYou: boolVal(veRaw.thankYou, true)
+    },
+    adminEvents: {
+      newBooking: boolVal(aeRaw.newBooking, true),
+      pendingSla: boolVal(aeRaw.pendingSla, true),
+      dailyDigest: boolVal(aeRaw.dailyDigest, false)
+    },
+    adminRecipients: normEmailList(raw.adminRecipients)
+  };
+}
+
+function normalizeCalendarEventSettings_(value, config) {
+  var baseConfig = config || {};
+  var defaults = {
+    enabled: true,
+    titleTemplate: "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)",
+    descriptionTemplate: "RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}",
+    location: String(baseConfig.location || ""),
+    reminderMinutes: 0
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
+  var raw = value || {};
+  var reminder = Number(raw.reminderMinutes);
+  return {
+    enabled: raw.enabled === undefined ? defaults.enabled : (raw.enabled === true || raw.enabled === "true"),
+    titleTemplate: String(raw.titleTemplate == null ? defaults.titleTemplate : raw.titleTemplate).trim() || defaults.titleTemplate,
+    descriptionTemplate: String(raw.descriptionTemplate == null ? defaults.descriptionTemplate : raw.descriptionTemplate).trim() || defaults.descriptionTemplate,
+    location: String(raw.location == null ? defaults.location : raw.location).trim(),
+    reminderMinutes: isFinite(reminder) ? Math.min(10080, Math.max(0, Math.floor(reminder))) : defaults.reminderMinutes
+  };
+}
+
+function normalizePublicContent_(value) {
+  var defaults = {
+    maintenanceBannerEnabled: false,
+    maintenanceBannerMessage: "",
+    heroTitle: "",
+    heroSubtitle: "",
+    guidelinesText: "",
+    faqText: "",
+    donationWishlistText: "",
+    visitEtiquetteText: "",
+    mapUrl: "",
+    contactHoursText: "",
+    successMessage: "",
+    donationLinkUrl: "",
+    whatsappShareTemplate: ""
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
+  var raw = value || {};
+  function str(v, max) { return String(v == null ? "" : v).trim().slice(0, max); }
+  return {
+    maintenanceBannerEnabled: raw.maintenanceBannerEnabled === true || raw.maintenanceBannerEnabled === "true",
+    maintenanceBannerMessage: str(raw.maintenanceBannerMessage, 500),
+    heroTitle: str(raw.heroTitle, 160),
+    heroSubtitle: str(raw.heroSubtitle, 500),
+    guidelinesText: str(raw.guidelinesText, 4000),
+    faqText: str(raw.faqText, 4000),
+    donationWishlistText: str(raw.donationWishlistText, 4000),
+    visitEtiquetteText: str(raw.visitEtiquetteText, 4000),
+    mapUrl: str(raw.mapUrl, 500),
+    contactHoursText: str(raw.contactHoursText, 1000),
+    successMessage: str(raw.successMessage, 2000),
+    donationLinkUrl: str(raw.donationLinkUrl, 500),
+    whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000)
+  };
+}
+
+function normalizeAutomationSettings_(value, config) {
+  var baseConfig = config || {};
+  var legacyThankYou = Math.max(0, Number(baseConfig.thankYouDelayHours || 4) || 0);
+  var defaults = {
+    autoCompleteGraceHours: legacyThankYou,
+    reminderEnabled: (Number(baseConfig.reminderLeadHours || 24) || 0) > 0,
+    thankYouEnabled: true,
+    thankYouDisabledStatuses: ["declined", "cancelled", "no_show"]
+  };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
+  var raw = value || {};
+  var grace = Number(raw.autoCompleteGraceHours);
+  var disabled = defaults.thankYouDisabledStatuses.slice();
+  if (Array.isArray(raw.thankYouDisabledStatuses)) {
+    var allowed = { pending:1, approved:1, declined:1, completed:1, cancelled:1, no_show:1 };
+    var seen = {};
+    disabled = [];
+    for (var i = 0; i < raw.thankYouDisabledStatuses.length; i++) {
+      var st = String(raw.thankYouDisabledStatuses[i] || "").trim();
+      if (allowed[st] && !seen[st]) { seen[st] = true; disabled.push(st); }
+    }
+  }
+  return {
+    autoCompleteGraceHours: (raw.autoCompleteGraceHours === undefined || !isFinite(grace)) ? legacyThankYou : Math.min(720, Math.max(0, Math.floor(grace))),
+    reminderEnabled: raw.reminderEnabled === undefined ? defaults.reminderEnabled : (raw.reminderEnabled === true || raw.reminderEnabled === "true"),
+    thankYouEnabled: raw.thankYouEnabled === undefined ? defaults.thankYouEnabled : (raw.thankYouEnabled === true || raw.thankYouEnabled === "true"),
+    thankYouDisabledStatuses: disabled
+  };
+}
+
+function normalizeSecuritySettings_(value) {
+  var defaults = { sessionTimeoutHours: 6, consentVersion: "v1", auditRetentionDays: 0 };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
+  var raw = value || {};
+  var timeout = Number(raw.sessionTimeoutHours);
+  var retention = Number(raw.auditRetentionDays);
+  return {
+    sessionTimeoutHours: (raw.sessionTimeoutHours === undefined || !isFinite(timeout)) ? defaults.sessionTimeoutHours : Math.min(168, Math.max(1, Math.floor(timeout))),
+    consentVersion: String(raw.consentVersion == null ? defaults.consentVersion : raw.consentVersion).trim().slice(0, 40) || defaults.consentVersion,
+    auditRetentionDays: (raw.auditRetentionDays === undefined || !isFinite(retention)) ? defaults.auditRetentionDays : Math.min(3650, Math.max(0, Math.floor(retention)))
+  };
+}
+
+function getAdminRecipientEmails_(config) {
+  var ns = normalizeNotificationSettings_(config.notificationSettings, config);
+  var out = [];
+  var seen = {};
+  var primary = String(config.contactEmail || "").trim().toLowerCase();
+  if (primary && primary.indexOf("@") !== -1) { out.push(primary); seen[primary] = true; }
+  var extras = ns.adminRecipients || [];
+  for (var i = 0; i < extras.length; i++) {
+    var e = String(extras[i] || "").trim().toLowerCase();
+    if (e && e.indexOf("@") !== -1 && !seen[e]) { seen[e] = true; out.push(e); }
+  }
+  return out;
+}
+
+function isVisitorEventEnabled_(config, eventKey) {
+  var ns = normalizeNotificationSettings_(config.notificationSettings, config);
+  if (!ns.visitorEnabled) return false;
+  return ns.visitorEvents && ns.visitorEvents[eventKey] !== false;
+}
+
+function isAdminEventEnabled_(config, eventKey) {
+  var ns = normalizeNotificationSettings_(config.notificationSettings, config);
+  if (!ns.adminEnabled) return false;
+  return ns.adminEvents && ns.adminEvents[eventKey] !== false;
+}
+
+function shouldSendThankYou_(config, status) {
+  var as = normalizeAutomationSettings_(config.automationSettings, config);
+  if (!as.thankYouEnabled) return false;
+  var disabled = as.thankYouDisabledStatuses || [];
+  for (var i = 0; i < disabled.length; i++) {
+    if (String(disabled[i]) === String(status)) return false;
+  }
+  return true;
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -621,6 +1042,53 @@ function mergeConfig_(base, override) {
   result.visitPurposes = Array.isArray(override.visitPurposes)
     ? normalizeVisitPurposes_(override.visitPurposes)
     : (Array.isArray(base.visitPurposes) ? normalizeVisitPurposes_(base.visitPurposes) : normalizeVisitPurposes_([]));
+  var overrideHasFormPolicy = override.visitorFormPolicy && typeof override.visitorFormPolicy === "object" && !Array.isArray(override.visitorFormPolicy);
+  var baseHasFormPolicy = base.visitorFormPolicy && typeof base.visitorFormPolicy === "object" && !Array.isArray(base.visitorFormPolicy);
+  result.visitorFormPolicy = normalizeVisitorFormPolicy_(
+    overrideHasFormPolicy ? override.visitorFormPolicy : (baseHasFormPolicy ? base.visitorFormPolicy : {})
+  );
+  var overrideHasWorkflow = override.approvalWorkflow && typeof override.approvalWorkflow === "object" && !Array.isArray(override.approvalWorkflow);
+  var baseHasWorkflow = base.approvalWorkflow && typeof base.approvalWorkflow === "object" && !Array.isArray(base.approvalWorkflow);
+  result.approvalWorkflow = normalizeApprovalWorkflow_(
+    overrideHasWorkflow ? override.approvalWorkflow : (baseHasWorkflow ? base.approvalWorkflow : {})
+  );
+  var overrideHasNotif = override.notificationSettings && typeof override.notificationSettings === "object" && !Array.isArray(override.notificationSettings);
+  var baseHasNotif = base.notificationSettings && typeof base.notificationSettings === "object" && !Array.isArray(base.notificationSettings);
+  result.notificationSettings = normalizeNotificationSettings_(
+    overrideHasNotif ? override.notificationSettings : (baseHasNotif ? base.notificationSettings : {}),
+    result
+  );
+  // Keep legacy flags in sync for backward compatibility.
+  if (result.notificationSettings) {
+    result.emailNotificationVisitor = result.notificationSettings.visitorEnabled !== false;
+    result.emailNotificationAdmin = result.notificationSettings.adminEnabled !== false;
+  }
+  var overrideHasCal = override.calendarSettings && typeof override.calendarSettings === "object" && !Array.isArray(override.calendarSettings);
+  var baseHasCal = base.calendarSettings && typeof base.calendarSettings === "object" && !Array.isArray(base.calendarSettings);
+  result.calendarSettings = normalizeCalendarEventSettings_(
+    overrideHasCal ? override.calendarSettings : (baseHasCal ? base.calendarSettings : {}),
+    result
+  );
+  var overrideHasPublic = override.publicContent && typeof override.publicContent === "object" && !Array.isArray(override.publicContent);
+  var baseHasPublic = base.publicContent && typeof base.publicContent === "object" && !Array.isArray(base.publicContent);
+  result.publicContent = normalizePublicContent_(
+    overrideHasPublic ? override.publicContent : (baseHasPublic ? base.publicContent : {})
+  );
+  var overrideHasAuto = override.automationSettings && typeof override.automationSettings === "object" && !Array.isArray(override.automationSettings);
+  var baseHasAuto = base.automationSettings && typeof base.automationSettings === "object" && !Array.isArray(base.automationSettings);
+  result.automationSettings = normalizeAutomationSettings_(
+    overrideHasAuto ? override.automationSettings : (baseHasAuto ? base.automationSettings : {}),
+    result
+  );
+  // Keep legacy reminder toggle in sync where possible (lead hours semantics preserved separately).
+  if (result.automationSettings && result.automationSettings.reminderEnabled === false) {
+    // preserve numeric lead hours value for UI/history; reminderEnabled gate handled by automation logic
+  }
+  var overrideHasSec = override.securitySettings && typeof override.securitySettings === "object" && !Array.isArray(override.securitySettings);
+  var baseHasSec = base.securitySettings && typeof base.securitySettings === "object" && !Array.isArray(base.securitySettings);
+  result.securitySettings = normalizeSecuritySettings_(
+    overrideHasSec ? override.securitySettings : (baseHasSec ? base.securitySettings : {})
+  );
   if (Array.isArray(override.timeSlotBlockers)) {
     result.timeSlotBlockers = normalizeTimeSlotBlockers_(override.timeSlotBlockers);
   } else {

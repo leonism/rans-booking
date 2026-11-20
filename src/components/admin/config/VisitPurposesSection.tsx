@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, VisitPurposeOption } from '../../../types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface VisitPurposesSectionProps {
@@ -87,11 +88,11 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Tujuan Utama Kunjungan</h3>
             <InlineInfo
               label="Tujuan Utama Kunjungan"
-              hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Label dan deskripsi dapat diubah sesuai kebutuhan."
+              hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
             />
           </div>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Atur pilihan tujuan kunjungan yang tampil di form publik. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.
+            Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -175,12 +176,89 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     </button>
                   </div>
                 </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">Min. Pengunjung</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={purpose.minVisitors ?? ''}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                      }}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      placeholder="Opsional"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">Maks. Pengunjung</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={purpose.maxVisitors ?? ''}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                      }}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      placeholder="Opsional"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-slate-700">Mode Persetujuan Tujuan</label>
+                    <NativeSelect
+                      value={purpose.approvalMode || 'inherit'}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
+                      }}
+                      className="min-h-10 h-10 rounded-xl border-slate-200 text-sm shadow-none"
+                    >
+                      <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
+                      <NativeSelectOption value="manual">Manual (wajib disetujui admin)</NativeSelectOption>
+                      <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
+                    </NativeSelect>
+                    <p className="mt-1 text-[11px] leading-snug text-slate-500">Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
+                  </div>
+                  <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-700 sm:mt-5">
+                    <input
+                      type="checkbox"
+                      checked={purpose.requiresOrganization === true}
+                      onChange={(e) => handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
+                    />
+                    <span>Wajib isi organisasi/komunitas</span>
+                  </label>
+                  <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-700 sm:mt-5">
+                    <input
+                      type="checkbox"
+                      checked={purpose.requiresDonationNotes === true}
+                      onChange={(e) => handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
+                    />
+                    <span>Wajib isi catatan/donasi</span>
+                  </label>
+                  <div className="sm:col-span-2 lg:col-span-4">
+                    <label className="mb-1 block text-xs font-medium text-slate-700">Instruksi khusus tujuan (opsional)</label>
+                    <textarea
+                      rows={2}
+                      value={purpose.extraInstructions || ''}
+                      onChange={(e) => handleChange(index, { extraInstructions: e.target.value || undefined })}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      placeholder="Contoh: Untuk syukuran, mohon cantumkan jumlah anak & rencana kegiatan singkat."
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
           <p className="text-xs leading-snug text-slate-500">
-            Perubahan ini berlaku untuk formulir publik (<span className="font-mono">/</span>) dan form tambah reservasi manual admin setelah konfigurasi disimpan.
+            Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.
           </p>
         </div>
       ) : null}

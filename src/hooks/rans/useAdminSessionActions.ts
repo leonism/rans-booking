@@ -48,7 +48,11 @@ export function useAdminSessionActions({
         if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
         const data = await callWebhook(url, { action: 'admin_login', key });
         if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
-        const activeSession: AdminSession = { token: String(data.token), mode: 'webhook' };
+        const activeSession: AdminSession = {
+          token: String(data.token),
+          mode: 'webhook',
+          role: data.role === 'viewer' ? 'viewer' : 'owner'
+        };
         setSession(activeSession);
         persistSession(activeSession);
         const result = await refreshAdminData(activeSession, { authoritative: true });
@@ -66,7 +70,11 @@ export function useAdminSessionActions({
           body: JSON.stringify({ key })
         });
         if (!data?.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
-        const activeSession: AdminSession = { token: String(data.token), mode: 'api' };
+        const activeSession: AdminSession = {
+          token: String(data.token),
+          mode: 'api',
+          role: data.role === 'viewer' ? 'viewer' : 'owner'
+        };
         setSession(activeSession);
         persistSession(activeSession);
         const result = await refreshAdminData(activeSession, { authoritative: true });
@@ -79,7 +87,7 @@ export function useAdminSessionActions({
 
       // Fully local mode: the data never leaves this browser.
       if (key === LOCAL_ADMIN_KEY) {
-        const activeSession: AdminSession = { token: 'local', mode: 'local' };
+        const activeSession: AdminSession = { token: 'local', mode: 'local', role: 'owner' };
         setSession(activeSession);
         persistSession(activeSession);
         setBookings(readStoredBookings());

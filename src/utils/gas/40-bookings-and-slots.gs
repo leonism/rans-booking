@@ -52,6 +52,9 @@ function buildValidatedBooking_(input, options) {
   var config = options.config || getSystemConfig_();
   var allBookings = options.bookingsList || getAllBookings_();
   var policies = normalizeOperationPolicies_(config.operationPolicies);
+  var formPolicy = typeof normalizeVisitorFormPolicy_ === "function"
+    ? normalizeVisitorFormPolicy_(config.visitorFormPolicy)
+    : { organization: "optional", donationNotes: "optional", preventDuplicateSubmissions: true, duplicateSubmissionScope: "email_date" };
 
   var b = input || {};
   var name = String(b.visitorName || "").trim();
@@ -106,19 +109,81 @@ function buildValidatedBooking_(input, options) {
     donationNotes = donationNotes.substring(0, 1000);
   }
 
-  var validPurposes = getValidPurposes_(config);
+  if (actor === "public" && formPolicy.organization === "hidden") organization = "";
+  if (actor === "public" && formPolicy.donationNotes === "hidden") donationNotes = "";
+
+  var purposeOptions = normalizeVisitPurposes_(config.visitPurposes);
+  var validPurposes = [];
+  var selectedPurpose = null;
+  for (var pi = 0; pi < purposeOptions.length; pi++) validPurposes.push(purposeOptions[pi].id);
   if (validPurposes.indexOf(purpose) === -1) {
     purpose = validPurposes.indexOf("other") !== -1 ? "other" : (validPurposes[0] || "other");
   }
+  for (var pj = 0; pj < purposeOptions.length; pj++) {
+    if (purposeOptions[pj].id === purpose) { selectedPurpose = purposeOptions[pj]; break; }
+  }
 
-  var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  if (actor === "public" && formPolicy.organization === "required" && !organization) {
+    return { ok: false, error: "Nama organisasi/komunitas wajib diisi." };
+  }
+  if (actor === "public" && formPolicy.donationNotes === "required" && !donationNotes) {
+    return { ok: false, error: "Catatan/donasi wajib diisi." };
+  }
+  if (selectedPurpose && selectedPurpose.requiresOrganization && !organization) {
+    return { ok: false, error: "Nama organisasi/komunitas wajib diisi untuk tujuan kunjungan ini." };
+  }
+  if (selectedPurpose && selectedPurpose.requiresDonationNotes && !donationNotes) {
+    return { ok: false, error: "Catatan/donasi wajib diisi untuk tujuan kunjungan ini." };
+  }
+
+  var requestedId = String(b.id || "").trim();
+  if (actor === "public" && formPolicy.preventDuplicateSubmissions) {
+    var dupScope = String(formPolicy.duplicateSubmissionScope || "email_date");
+    for (var di = 0; di < allBookings.length; di++) {
+      var db = allBookings[di];
+      if (!db) continue;
+      if (requestedId && db.id === requestedId) continue; // allow idempotent same-request retry
+      if (db.status !== "approved" && db.status !== "pending") continue;
+      if (String(db.visitDate || "") !== visitDate) continue;
+      var isDup = false;
+      if (dupScope === "email_slot") {
+        isDup = String(db.email || "").trim().toLowerCase() === email && String(db.timeSlotStart || "") === timeSlotStart;
+      } else if (dupScope === "whatsapp_date") {
+        var dbPhone = String(db.whatsapp || "").replace(/\D/g, "");
+        isDup = dbPhone && dbPhone === phoneDigits;
+      } else {
+        isDup = String(db.email || "").trim().toLowerCase() === email;
+      }
+      if (isDup) {
+        var dupMsg = "Anda sudah memiliki reservasi aktif pada tanggal tersebut. Hubungi pengurus jika perlu perubahan.";
+        if (dupScope === "email_slot") dupMsg = "Anda sudah memiliki reservasi aktif untuk email dan slot waktu ini.";
+        if (dupScope === "whatsapp_date") dupMsg = "Nomor WhatsApp ini sudah memiliki reservasi aktif pada tanggal tersebut.";
+        return { ok: false, error: dupMsg };
+      }
+    }
+  }
+
+  var globalMaxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
   var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
   var allowSlotOverMax = actor === "admin" && policies.slotCapacityOverride.allowAdmin;
+  var purposeMin = (selectedPurpose && Number(selectedPurpose.minVisitors) > 0) ? Math.floor(Number(selectedPurpose.minVisitors)) : 1;
+  if (purposeMin < 1) purposeMin = 1;
+  var purposeMax = (selectedPurpose && Number(selectedPurpose.maxVisitors) > 0) ? Math.floor(Number(selectedPurpose.maxVisitors)) : globalMaxPerSlot;
+  if (purposeMax < purposeMin) purposeMax = purposeMin;
+  var effectiveMaxPerSlot = Math.min(globalMaxPerSlot, purposeMax);
+  if (effectiveMaxPerSlot < purposeMin) effectiveMaxPerSlot = purposeMin;
+
   if (visitorCount < 1) {
     return { ok: false, error: "Jumlah pengunjung minimal 1 orang." };
   }
-  if (!allowSlotOverMax && visitorCount > maxPerSlot) {
-    return { ok: false, error: "Jumlah pengunjung harus antara 1 dan " + maxPerSlot + " orang." };
+  if (visitorCount < purposeMin) {
+    return { ok: false, error: "Jumlah pengunjung untuk tujuan ini minimal " + purposeMin + " orang." };
+  }
+  if (!allowSlotOverMax && visitorCount > effectiveMaxPerSlot) {
+    var purposeMaxMsg = (effectiveMaxPerSlot === purposeMin)
+      ? ("Jumlah pengunjung untuk tujuan ini harus " + effectiveMaxPerSlot + " orang.")
+      : ("Jumlah pengunjung untuk tujuan ini harus antara " + purposeMin + " dan " + effectiveMaxPerSlot + " orang.");
+    return { ok: false, error: purposeMaxMsg };
   }
 
   var slots = generateSlotsForDate_(visitDate, config, allBookings, { actor: actor });
@@ -139,11 +204,11 @@ function buildValidatedBooking_(input, options) {
   var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
   var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
   var slotCapAllowed =
-    slotUsed + visitorCount <= maxPerSlot ||
+    slotUsed + visitorCount <= globalMaxPerSlot ||
     (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
     (actor === "admin" && policies.slotCapacityOverride.allowAdmin);
   if (!slotCapAllowed) {
-    var remainingSlot = Math.max(0, maxPerSlot - slotUsed);
+    var remainingSlot = Math.max(0, globalMaxPerSlot - slotUsed);
     return { ok: false, error: "Sisa kapasitas slot ini hanya " + remainingSlot + " orang." };
   }
 
@@ -169,13 +234,22 @@ function buildValidatedBooking_(input, options) {
     };
   }
 
-  var requestedId = String(b.id || "").trim();
   var prefix = normalizeBookingCodePrefix_(config.bookingCodePrefix);
   var prefixPattern = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-[A-Za-z0-9-]{4,48}$");
   var legacyPattern = /^RANS-[A-Za-z0-9-]{4,48}$/;
   var bookingId = (prefixPattern.test(requestedId) || legacyPattern.test(requestedId))
     ? requestedId
     : generateBookingId_(config);
+
+  var initialStatus = "pending";
+  if (typeof resolveInitialBookingStatus_ === "function") {
+    initialStatus = resolveInitialBookingStatus_(config, { purpose: purpose, visitorCount: visitorCount, visitDate: visitDate });
+  } else {
+    initialStatus = config.approvalMode === "auto_confirm" ? "approved" : "pending";
+  }
+
+  var secSettings = typeof normalizeSecuritySettings_ === "function" ? normalizeSecuritySettings_(config.securitySettings) : { consentVersion: "v1", sessionTimeoutHours: 6 };
+  var consentVersion = String(b.consentVersion || secSettings.consentVersion || "v1").trim().slice(0, 40) || "v1";
 
   return {
     ok: true,
@@ -192,11 +266,12 @@ function buildValidatedBooking_(input, options) {
       visitorCount: visitorCount,
       purpose: purpose,
       donationNotes: donationNotes,
-      status: config.approvalMode === "auto_confirm" ? "approved" : "pending",
+      status: initialStatus,
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000))
+      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000)),
+      consentVersion: consentVersion
     }
   };
 }
@@ -233,12 +308,13 @@ function bookingToRow_(b) {
     b.adminNotes || "",
     b.confirmationCode,
     Boolean(b.reminderSent),
-    Boolean(b.thankYouSent)
+    Boolean(b.thankYouSent),
+    b.consentVersion ? String(b.consentVersion) : ""
   ];
 }
 
 function rowToBooking_(row) {
-  return {
+  var booking = {
     id: String(row[0] || ""),
     createdAt: toIsoString_(row[1]),
     visitorName: String(row[2] || ""),
@@ -257,6 +333,9 @@ function rowToBooking_(row) {
     reminderSent: isTruthy_(row[15]),
     thankYouSent: isTruthy_(row[16])
   };
+  var consentVersion = row.length > 17 ? String(row[17] || "").trim() : "";
+  if (consentVersion) booking.consentVersion = consentVersion;
+  return booking;
 }
 
 function normalizePurpose_(value) {

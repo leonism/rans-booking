@@ -1,4 +1,6 @@
 import type { Booking, SystemConfig } from '../types/booking';
+import { normalizeCalendarEventSettings, resolvePurposeLabel } from '../data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange } from './date';
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -36,6 +38,29 @@ function foldIcsLine(line: string): string {
   return out;
 }
 
+function renderCalendarTemplate(template: string, vars: Record<string, string>): string {
+  return String(template || '').replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_m, key) =>
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : ''
+  );
+}
+
+function buildCalendarVars(booking: Booking, config: SystemConfig): Record<string, string> {
+  const purpose = resolvePurposeLabel(booking.purpose, config.visitPurposes) || booking.purpose || '';
+  return {
+    visitorName: booking.visitorName || '',
+    bookingId: booking.id || '',
+    visitDate: formatDisplayDate(booking.visitDate, config.dateFormat),
+    timeSlot: formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat),
+    visitorCount: String(booking.visitorCount || ''),
+    purpose,
+    donationNotes: booking.donationNotes || '-',
+    adminNotes: booking.adminNotes || '-',
+    orgName: config.organizationName || 'Rumah Anak Surga',
+    orgAddress: config.location || '',
+    orgPhone: config.contactPhone || ''
+  };
+}
+
 export function buildBookingIcs(booking: Booking, config: SystemConfig): string | null {
   const { visitDate, timeSlotStart, timeSlotEnd } = booking;
   if (!visitDate || !timeSlotStart || !timeSlotEnd) return null;
@@ -47,19 +72,25 @@ export function buildBookingIcs(booking: Booking, config: SystemConfig): string 
 
   const uid = `${booking.id || 'booking'}@rumah-anak-surga`;
   const now = new Date();
-  const summary = `Kunjungan ${config.organizationName || 'Rumah Anak Surga'} - ${booking.visitorName || booking.id || 'Reservasi'}`;
-  const location = [config.organizationName, config.location].filter(Boolean).join(' - ');
-  const description = [
-    `Kode Booking: ${booking.id || '-'}`,
-    booking.visitorName ? `Nama: ${booking.visitorName}` : '',
-    booking.visitorCount ? `Jumlah: ${booking.visitorCount} orang` : '',
-    booking.organization ? `Instansi/Komunitas: ${booking.organization}` : '',
-    booking.purpose ? `Tujuan: ${booking.purpose}` : '',
-    booking.whatsapp ? `WhatsApp: ${booking.whatsapp}` : '',
-    booking.email ? `Email: ${booking.email}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const cal = normalizeCalendarEventSettings(config.calendarSettings, config);
+  const vars = buildCalendarVars(booking, config);
+  const summary =
+    renderCalendarTemplate(cal.titleTemplate, vars) ||
+    `Kunjungan ${config.organizationName || 'Rumah Anak Surga'} - ${booking.visitorName || booking.id || 'Reservasi'}`;
+  const location = String(cal.location || config.location || '');
+  const description =
+    renderCalendarTemplate(cal.descriptionTemplate, vars) ||
+    [
+      `Kode Booking: ${booking.id || '-'}`,
+      booking.visitorName ? `Nama: ${booking.visitorName}` : '',
+      booking.visitorCount ? `Jumlah: ${booking.visitorCount} orang` : '',
+      booking.organization ? `Instansi/Komunitas: ${booking.organization}` : '',
+      vars.purpose ? `Tujuan: ${vars.purpose}` : '',
+      booking.whatsapp ? `WhatsApp: ${booking.whatsapp}` : '',
+      booking.email ? `Email: ${booking.email}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -107,19 +138,25 @@ export function openBookingGoogleCalendar(booking: Booking, config: SystemConfig
   const end = new Date(`${visitDate}T${timeSlotEnd}:00+07:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
 
-  const summary = `Kunjungan ${config.organizationName || 'Rumah Anak Surga'} - ${booking.visitorName || booking.id || 'Reservasi'}`;
-  const location = [config.organizationName, config.location].filter(Boolean).join(' - ');
-  const description = [
-    `Kode Booking: ${booking.id || '-'}`,
-    booking.visitorName ? `Nama: ${booking.visitorName}` : '',
-    booking.visitorCount ? `Jumlah: ${booking.visitorCount} orang` : '',
-    booking.organization ? `Instansi/Komunitas: ${booking.organization}` : '',
-    booking.purpose ? `Tujuan: ${booking.purpose}` : '',
-    booking.whatsapp ? `WhatsApp: ${booking.whatsapp}` : '',
-    booking.email ? `Email: ${booking.email}` : ''
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const cal = normalizeCalendarEventSettings(config.calendarSettings, config);
+  const vars = buildCalendarVars(booking, config);
+  const summary =
+    renderCalendarTemplate(cal.titleTemplate, vars) ||
+    `Kunjungan ${config.organizationName || 'Rumah Anak Surga'} - ${booking.visitorName || booking.id || 'Reservasi'}`;
+  const location = String(cal.location || config.location || '');
+  const description =
+    renderCalendarTemplate(cal.descriptionTemplate, vars) ||
+    [
+      `Kode Booking: ${booking.id || '-'}`,
+      booking.visitorName ? `Nama: ${booking.visitorName}` : '',
+      booking.visitorCount ? `Jumlah: ${booking.visitorCount} orang` : '',
+      booking.organization ? `Instansi/Komunitas: ${booking.organization}` : '',
+      vars.purpose ? `Tujuan: ${vars.purpose}` : '',
+      booking.whatsapp ? `WhatsApp: ${booking.whatsapp}` : '',
+      booking.email ? `Email: ${booking.email}` : ''
+    ]
+      .filter(Boolean)
+      .join('\n');
 
   const params = new URLSearchParams({
     action: 'TEMPLATE',

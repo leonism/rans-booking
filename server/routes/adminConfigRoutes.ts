@@ -1,15 +1,22 @@
 import type { Express } from 'express';
 import {
   DEFAULT_CONFIG,
+  normalizeApprovalWorkflow,
+  normalizeAutomationSettings,
+  normalizeCalendarEventSettings,
+  normalizeNotificationSettings,
   normalizeOperatingHoursByDay,
   normalizeOperationPolicies,
+  normalizePublicContent,
   normalizeRecurringBlockedDates,
+  normalizeSecuritySettings,
   normalizeTimeSlotBlockers,
-  normalizeVisitPurposes
+  normalizeVisitPurposes,
+  normalizeVisitorFormPolicy
 } from '../../src/data/mockDatabase.js';
 import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
-import { requireAuth } from '../auth.js';
-import { activityLogs, addLog, getSystemConfig, normalizeBookingCodePrefix, setSystemConfig } from '../state.js';
+import { requireAuth, requireOwner } from '../auth.js';
+import { addLog, getSystemConfig, normalizeBookingCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
 
 function mergeEmailTemplates(base: any, override: any) {
   const keys = [
@@ -33,7 +40,7 @@ function mergeEmailTemplates(base: any, override: any) {
 }
 
 export function registerAdminConfigRoutes(app: Express) {
-  app.put('/api/config', requireAuth, (req, res) => {
+  app.put('/api/config', requireOwner, (req, res) => {
     if (!req.body || typeof req.body !== 'object') {
       return res.status(400).json({ success: false, error: 'Payload konfigurasi tidak valid.' });
     }
@@ -58,6 +65,13 @@ export function registerAdminConfigRoutes(app: Express) {
       operatingHoursByDay: normalizeOperatingHoursByDay(req.body.operatingHoursByDay ?? systemConfig.operatingHoursByDay),
       recurringBlockedDates: normalizeRecurringBlockedDates(req.body.recurringBlockedDates ?? systemConfig.recurringBlockedDates),
       visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
+      visitorFormPolicy: normalizeVisitorFormPolicy(req.body.visitorFormPolicy ?? systemConfig.visitorFormPolicy),
+      approvalWorkflow: normalizeApprovalWorkflow(req.body.approvalWorkflow ?? systemConfig.approvalWorkflow),
+      notificationSettings: normalizeNotificationSettings(req.body.notificationSettings ?? systemConfig.notificationSettings, { ...systemConfig, ...req.body }),
+      calendarSettings: normalizeCalendarEventSettings(req.body.calendarSettings ?? systemConfig.calendarSettings, { ...systemConfig, ...req.body }),
+      publicContent: normalizePublicContent(req.body.publicContent ?? systemConfig.publicContent),
+      automationSettings: normalizeAutomationSettings(req.body.automationSettings ?? systemConfig.automationSettings, { ...systemConfig, ...req.body }),
+      securitySettings: normalizeSecuritySettings(req.body.securitySettings ?? systemConfig.securitySettings),
       operationPolicies: normalizeOperationPolicies(req.body.operationPolicies ?? systemConfig.operationPolicies),
       emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
       updatedAt: new Date().toISOString()
@@ -67,8 +81,17 @@ export function registerAdminConfigRoutes(app: Express) {
     res.json({ success: true, config: nextConfig });
   });
 
-  app.get('/api/logs', requireAuth, (_req, res) => {
-    res.json({ success: true, logs: activityLogs.slice(0, 50) });
+  app.get('/api/logs', requireAuth, (req, res) => {
+    const result = queryActivityLogs({
+      limit: Number(req.query.limit) || 100,
+      offset: Number(req.query.offset) || 0,
+      action: typeof req.query.action === 'string' ? req.query.action : '',
+      actor: typeof req.query.actor === 'string' ? req.query.actor : '',
+      search: typeof req.query.search === 'string' ? req.query.search : '',
+      from: typeof req.query.from === 'string' ? req.query.from : '',
+      to: typeof req.query.to === 'string' ? req.query.to : ''
+    });
+    res.json({ success: true, logs: result.logs, total: result.total });
   });
 
   app.get('/api/apps-script/code', requireAuth, (_req, res) => {
@@ -79,7 +102,7 @@ export function registerAdminConfigRoutes(app: Express) {
     });
   });
 
-  app.post('/api/sheets/test-webhook', requireAuth, async (req, res) => {
+  app.post('/api/sheets/test-webhook', requireOwner, async (req, res) => {
     const systemConfig = getSystemConfig();
     const targetUrl = String(req.body?.webhookUrl || systemConfig.googleSheetWebhookUrl || '').trim();
     if (!targetUrl) {
@@ -127,7 +150,7 @@ export function registerAdminConfigRoutes(app: Express) {
     }
   });
 
-  app.post('/api/admin/email/test', requireAuth, (_req, res) => {
+  app.post('/api/admin/email/test', requireOwner, (_req, res) => {
     return res.status(501).json({
       success: false,
       error: 'Pengujian email tidak tersedia di mode server lokal/API. Gunakan mode Google Apps Script webhook untuk mengirim email uji coba.'

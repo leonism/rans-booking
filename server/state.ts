@@ -1,4 +1,4 @@
-import type { Booking, SystemConfig } from '../src/types/booking.js';
+import type { ActivityLogEntry, AdminRole, Booking, SystemConfig } from '../src/types/booking.js';
 import { DEFAULT_CONFIG } from '../src/data/mockDatabase.js';
 
 /**
@@ -7,7 +7,11 @@ import { DEFAULT_CONFIG } from '../src/data/mockDatabase.js';
  */
 let systemConfig: SystemConfig = { ...DEFAULT_CONFIG, blockedDates: [] };
 export const bookings: Booking[] = [];
-export const sessions = new Map<string, number>();
+export interface ServerSession {
+  expiresAt: number;
+  role: AdminRole;
+}
+export const sessions = new Map<string, ServerSession>();
 export const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 /**
@@ -18,7 +22,18 @@ export const loginAttempts = new Map<string, { count: number; resetAt: number }>
  * so `npm run dev` works out of the box on a developer machine.
  */
 export const ADMIN_KEY = process.env.ADMIN_KEY || 'rans2026';
+/** Optional read-only key. When unset, only the owner key can log in. */
+export const ADMIN_VIEWER_KEY = String(process.env.ADMIN_VIEWER_KEY || '').trim();
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+
+/** Session lifetime honors `securitySettings.sessionTimeoutHours` for new logins. */
+export function getSessionTtlMs(): number {
+  const hours = Number(getSystemConfig()?.securitySettings?.sessionTimeoutHours);
+  if (Number.isFinite(hours) && hours > 0) {
+    return Math.min(168, Math.max(1, Math.floor(hours))) * 60 * 60 * 1000;
+  }
+  return SESSION_TTL_MS;
+}
 
 export function getSystemConfig(): SystemConfig {
   return systemConfig;
@@ -33,14 +48,7 @@ export function normalizeBookingCodePrefix(value: unknown): string {
   return raw || DEFAULT_CONFIG.bookingCodePrefix || 'RANS';
 }
 
-export interface AuditLog {
-  id: string;
-  timestamp: string;
-  action: string;
-  bookingId?: string;
-  actor: string;
-  details: string;
-}
+export type AuditLog = ActivityLogEntry;
 
 export const activityLogs: AuditLog[] = [];
 
@@ -54,6 +62,58 @@ export function addLog(action: string, actor: string, details: string, bookingId
     bookingId
   });
   if (activityLogs.length > 500) activityLogs.length = 500;
+  pruneActivityLogs();
+}
+
+/** Drops audit rows older than the configured retention window (0 = keep). */
+export function pruneActivityLogs() {
+  const days = Math.max(0, Number(getSystemConfig()?.securitySettings?.auditRetentionDays) || 0);
+  if (days <= 0) return 0;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  let removed = 0;
+  for (let i = activityLogs.length - 1; i >= 0; i--) {
+    const ts = new Date(activityLogs[i].timestamp).getTime();
+    if (Number.isFinite(ts) && ts < cutoff) {
+      activityLogs.splice(i, 1);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+export interface ActivityLogFilters {
+  limit?: number;
+  offset?: number;
+  action?: string;
+  actor?: string;
+  search?: string;
+  from?: string;
+  to?: string;
+}
+
+export function queryActivityLogs(filters: ActivityLogFilters = {}) {
+  const limit = Math.min(200, Math.max(1, Math.floor(Number(filters.limit) || 100)));
+  const offset = Math.max(0, Math.floor(Number(filters.offset) || 0));
+  const action = String(filters.action || '').trim().toUpperCase();
+  const actor = String(filters.actor || '').trim().toLowerCase();
+  const search = String(filters.search || '').trim().toLowerCase();
+  const from = String(filters.from || '').trim();
+  const to = String(filters.to || '').trim();
+
+  const filtered = activityLogs.filter((log) => {
+    const day = String(log.timestamp || '').slice(0, 10);
+    if (action && log.action.toUpperCase() !== action) return false;
+    if (actor && log.actor.toLowerCase().indexOf(actor) === -1) return false;
+    if (from && day && day < from) return false;
+    if (to && day && day > to) return false;
+    if (search) {
+      const haystack = `${log.action} ${log.actor} ${log.details} ${log.bookingId || ''}`.toLowerCase();
+      if (haystack.indexOf(search) === -1) return false;
+    }
+    return true;
+  });
+
+  return { logs: filtered.slice(offset, offset + limit), total: filtered.length };
 }
 
 export function sanitizeBooking(b: Booking) {

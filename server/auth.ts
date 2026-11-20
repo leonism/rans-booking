@@ -7,16 +7,21 @@ export function getBearerToken(req: Request): string {
   return match ? match[1].trim() : '';
 }
 
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const token = getBearerToken(req);
-  const expiresAt = token ? sessions.get(token) : undefined;
+function readSession(token: string) {
+  const session = token ? sessions.get(token) : undefined;
   const now = Date.now();
 
-  for (const [key, expiry] of sessions) {
-    if (expiry <= now) sessions.delete(key);
+  for (const [key, entry] of sessions) {
+    if (entry.expiresAt <= now) sessions.delete(key);
   }
 
-  if (!token || !expiresAt || expiresAt <= now) {
+  if (!token || !session || session.expiresAt <= now) return null;
+  return session;
+}
+
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const session = readSession(getBearerToken(req));
+  if (!session) {
     return res.status(401).json({
       success: false,
       code: 'AUTH_REQUIRED',
@@ -24,5 +29,27 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
     });
   }
 
+  res.locals.adminRole = session.role;
+  next();
+}
+
+/** Rejects read-only viewer sessions on mutating endpoints. */
+export function requireOwner(req: Request, res: Response, next: NextFunction) {
+  const session = readSession(getBearerToken(req));
+  if (!session) {
+    return res.status(401).json({
+      success: false,
+      code: 'AUTH_REQUIRED',
+      error: 'Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali.'
+    });
+  }
+  res.locals.adminRole = session.role;
+  if (session.role !== 'owner') {
+    return res.status(403).json({
+      success: false,
+      code: 'FORBIDDEN',
+      error: 'Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan.'
+    });
+  }
   next();
 }

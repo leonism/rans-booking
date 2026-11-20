@@ -7,9 +7,20 @@ import { Typeset } from './ui/Typeset';
 interface GuidelinesModalProps {
   isOpen: boolean;
   onClose: () => void;
+  guidelinesText?: string;
+  donationWishlistText?: string;
+  visitEtiquetteText?: string;
+  faqText?: string;
 }
 
-export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClose }) => {
+export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({
+  isOpen,
+  onClose,
+  guidelinesText,
+  donationWishlistText,
+  visitEtiquetteText,
+  faqText
+}) => {
   const { t } = useI18n();
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(isOpen, onClose);
 
@@ -55,12 +66,16 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
               {t('guidelines.protocolTitle')}
             </h4>
             <Typeset preset="compact" className="text-slate-700">
-              <ul>
-                <li>{t('guidelines.protocol1')}</li>
-                <li>{t('guidelines.protocol2')}</li>
-                <li>{t('guidelines.protocol3')}</li>
-                <li>{t('guidelines.protocol4')}</li>
-              </ul>
+              {guidelinesText?.trim() || visitEtiquetteText?.trim() ? (
+                <p className="whitespace-pre-line">{(guidelinesText?.trim() || visitEtiquetteText?.trim() || '')}</p>
+              ) : (
+                <ul>
+                  <li>{t('guidelines.protocol1')}</li>
+                  <li>{t('guidelines.protocol2')}</li>
+                  <li>{t('guidelines.protocol3')}</li>
+                  <li>{t('guidelines.protocol4')}</li>
+                </ul>
+              )}
             </Typeset>
           </div>
 
@@ -69,25 +84,38 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({ isOpen, onClos
               <PackageCheck className="w-4 h-4 text-emerald-600" />
               {t('guidelines.needsTitle')}
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need1Title')}</span>
-                <p className="text-slate-600">{t('guidelines.need1Desc')}</p>
+            {donationWishlistText?.trim() ? (
+              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 text-xs">
+                <p className="text-slate-700 whitespace-pre-line leading-relaxed">{donationWishlistText}</p>
               </div>
-              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need2Title')}</span>
-                <p className="text-slate-600">{t('guidelines.need2Desc')}</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need1Title')}</span>
+                  <p className="text-slate-600">{t('guidelines.need1Desc')}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need2Title')}</span>
+                  <p className="text-slate-600">{t('guidelines.need2Desc')}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need3Title')}</span>
+                  <p className="text-slate-600">{t('guidelines.need3Desc')}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need4Title')}</span>
+                  <p className="text-slate-600">{t('guidelines.need4Desc')}</p>
+                </div>
               </div>
-              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need3Title')}</span>
-                <p className="text-slate-600">{t('guidelines.need3Desc')}</p>
-              </div>
-              <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                <span className="font-semibold text-slate-900 block mb-1">{t('guidelines.need4Title')}</span>
-                <p className="text-slate-600">{t('guidelines.need4Desc')}</p>
-              </div>
-            </div>
+            )}
           </div>
+
+          {faqText?.trim() ? (
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+              <h4 className="font-semibold text-slate-900 mb-1.5 text-xs tracking-wider uppercase">FAQ</h4>
+              <p className="whitespace-pre-line leading-relaxed">{faqText}</p>
+            </div>
+          ) : null}
 
           <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />

@@ -10,39 +10,55 @@ interface DetailsStepProps {
   config: SystemConfig;
 }
 
-export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => (
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-    <div>
-      <FieldLabel label="Tanggal Kunjungan *" hint="Tanggal rencana kunjungan. Slot waktu yang tersedia akan menyesuaikan tanggal ini." htmlFor="create-visit-date" />
-      <input id="create-visit-date" type="date" value={form.visitDate} min={todayString()} onChange={e => form.setVisitDate(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} />
-      {form.errors.visitDate && <p className="mt-1 text-xs text-red-600">{form.errors.visitDate}</p>}
+export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
+  const countMin = Math.max(1, form.effectiveVisitorMin || 1);
+  const countMax = Math.max(countMin, Math.min(config.maxVisitorsPerSlot, form.effectiveVisitorMax || config.maxVisitorsPerSlot));
+  const countOptions = Array.from({ length: countMax - countMin + 1 }, (_, i) => i + countMin);
+
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <FieldLabel label="Tanggal Kunjungan *" hint="Tanggal rencana kunjungan. Slot waktu yang tersedia akan menyesuaikan tanggal ini." htmlFor="create-visit-date" />
+        <input id="create-visit-date" type="date" value={form.visitDate} min={todayString()} onChange={e => form.setVisitDate(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} />
+        {form.errors.visitDate && <p className="mt-1 text-xs text-red-600">{form.errors.visitDate}</p>}
+      </div>
+      <div>
+        <FieldLabel label="Jumlah Pengunjung *" hint={`Batas tujuan ini ${countMin}-${countMax} orang (maks. sistem ${config.maxVisitorsPerSlot} per slot).`} htmlFor="create-visitor-count" />
+        <NativeSelect
+          id="create-visitor-count"
+          value={form.visitorCount}
+          onChange={e => form.setVisitorCount(e.target.value)}
+        >
+          {countOptions.map((count) => (
+            <NativeSelectOption key={count} value={count}>
+              {count} orang
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        {form.errors.visitorCount && <p className="mt-1 text-xs text-red-600">{form.errors.visitorCount}</p>}
+      </div>
+      <div className="sm:col-span-2">
+        <FieldLabel label="Tujuan Kunjungan *" hint="Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai." htmlFor="create-purpose" />
+        <NativeSelect id="create-purpose" value={form.purpose} onChange={e => form.setPurpose(e.target.value as BookingPurpose)}>
+          {form.purposeOptions.map(opt => (
+            <NativeSelectOption key={opt.id} value={opt.id}>{opt.label}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+        {form.selectedPurpose?.extraInstructions ? (
+          <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs text-blue-900 whitespace-pre-wrap">
+            {form.selectedPurpose.extraInstructions}
+          </p>
+        ) : null}
+      </div>
+      <div className="sm:col-span-2">
+        <FieldLabel
+          label={form.donationNotesRequiredByPurpose ? 'Catatan / Donasi *' : 'Catatan / Donasi'}
+          hint={form.donationNotesRequiredByPurpose ? 'Wajib diisi untuk tujuan kunjungan yang dipilih.' : 'Opsional. Tambahkan catatan khusus, rencana donasi, atau informasi lain yang perlu diketahui pengurus.'}
+          htmlFor="create-notes"
+        />
+        <textarea id="create-notes" rows={3} value={form.donationNotes} onChange={e => form.setDonationNotes(e.target.value)} className={`${CREATE_BOOKING_INPUT_CLASS} h-auto min-h-[84px]`} placeholder={form.donationNotesRequiredByPurpose ? 'Wajib untuk tujuan ini' : 'Opsional'} />
+        {form.errors.donationNotes && <p className="mt-1 text-xs text-red-600">{form.errors.donationNotes}</p>}
+      </div>
     </div>
-    <div>
-      <FieldLabel label="Jumlah Pengunjung *" hint={`Total orang yang akan hadir. Maksimal ${config.maxVisitorsPerSlot} orang per slot.`} htmlFor="create-visitor-count" />
-      <NativeSelect
-        id="create-visitor-count"
-        value={form.visitorCount}
-        onChange={e => form.setVisitorCount(e.target.value)}
-      >
-        {Array.from({ length: Math.max(1, config.maxVisitorsPerSlot) }, (_, i) => i + 1).map((count) => (
-          <NativeSelectOption key={count} value={count}>
-            {count} orang
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {form.errors.visitorCount && <p className="mt-1 text-xs text-red-600">{form.errors.visitorCount}</p>}
-    </div>
-    <div className="sm:col-span-2">
-      <FieldLabel label="Tujuan Kunjungan *" hint="Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai." htmlFor="create-purpose" />
-      <NativeSelect id="create-purpose" value={form.purpose} onChange={e => form.setPurpose(e.target.value as BookingPurpose)}>
-        {form.purposeOptions.map(opt => (
-          <NativeSelectOption key={opt.id} value={opt.id}>{opt.label}</NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </div>
-    <div className="sm:col-span-2">
-      <FieldLabel label="Catatan / Donasi" hint="Opsional. Tambahkan catatan khusus, rencana donasi, atau informasi lain yang perlu diketahui pengurus." htmlFor="create-notes" />
-      <textarea id="create-notes" rows={3} value={form.donationNotes} onChange={e => form.setDonationNotes(e.target.value)} className={`${CREATE_BOOKING_INPUT_CLASS} h-auto min-h-[84px]`} placeholder="Opsional" />
-    </div>
-  </div>
-);
+  );
+};

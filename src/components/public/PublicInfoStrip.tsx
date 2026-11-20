@@ -8,6 +8,9 @@ interface PublicInfoStripProps {
   whatsappNumber: string;
   onOpenLocation: () => void;
   onOpenGuidelines: () => void;
+  mapUrl?: string;
+  donationLinkUrl?: string;
+  contactHoursText?: string;
 }
 
 export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
@@ -15,44 +18,87 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
   contactPhone,
   whatsappNumber,
   onOpenLocation,
-  onOpenGuidelines
+  onOpenGuidelines,
+  mapUrl,
+  donationLinkUrl,
+  contactHoursText
 }) => {
   const { t } = useI18n();
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 mt-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white rounded-2xl shadow-sm border border-slate-200 shadow-2xs overflow-hidden">
-        <button
-          type="button"
-          onClick={onOpenLocation}
-          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
-        >
-          <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
-          <span className="min-w-0">
-            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
-              {t('publicInfo.locationLabel')}
+        {mapUrl ? (
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
+                {t('publicInfo.locationLabel')}
+              </span>
+              <span className="block text-xs text-slate-600 leading-relaxed mt-1">
+                {location}
+              </span>
+              <span className="block text-xs font-semibold text-brand-dark mt-1">Buka peta</span>
             </span>
-            <span className="block text-xs text-slate-600 leading-relaxed mt-1">
-              {location}
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenLocation}
+            className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
+                {t('publicInfo.locationLabel')}
+              </span>
+              <span className="block text-xs text-slate-600 leading-relaxed mt-1">
+                {location}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={onOpenGuidelines}
-          className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
-        >
-          <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
-          <span className="min-w-0">
-            <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
-              {t('publicInfo.donationLabel')}
+        {donationLinkUrl ? (
+          <a
+            href={donationLinkUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
+                {t('publicInfo.donationLabel')}
+              </span>
+              <span className="block text-xs text-slate-600 leading-relaxed mt-1">
+                {t('publicInfo.donationText')}
+              </span>
+              <span className="block text-xs font-semibold text-brand-dark mt-1">Lihat info donasi</span>
             </span>
-            <span className="block text-xs text-slate-600 leading-relaxed mt-1">
-              {t('publicInfo.donationText')}
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenGuidelines}
+            className="group flex items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            <HeartHandshake className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-2xs font-semibold uppercase tracking-wider text-slate-500">
+                {t('publicInfo.donationLabel')}
+              </span>
+              <span className="block text-xs text-slate-600 leading-relaxed mt-1">
+                {t('publicInfo.donationText')}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        )}
 
         <div className="flex items-start gap-3 p-4">
           <Phone className="w-4 h-4 mt-0.5 shrink-0 text-brand-dark" aria-hidden="true" />
@@ -74,7 +120,7 @@ export const PublicInfoStrip: React.FC<PublicInfoStripProps> = ({
               <span className="block text-xs text-slate-500 mt-1">{t('common.notSet')}</span>
             )}
             <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
-              {t('publicInfo.whatsappHint')}
+              {contactHoursText?.trim() || t('publicInfo.whatsappHint')}
             </span>
           </div>
         </div>

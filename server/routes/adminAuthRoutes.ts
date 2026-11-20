@@ -1,7 +1,15 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
+import type { AdminRole } from '../../src/types/booking.js';
 import { getBearerToken, requireAuth } from '../auth.js';
-import { ADMIN_KEY, SESSION_TTL_MS, addLog, loginAttempts, sessions } from '../state.js';
+import {
+  ADMIN_KEY,
+  ADMIN_VIEWER_KEY,
+  addLog,
+  getSessionTtlMs,
+  loginAttempts,
+  sessions
+} from '../state.js';
 
 export function registerAdminAuthRoutes(app: Express) {
   app.post('/api/admin/login', (req, res) => {
@@ -18,7 +26,11 @@ export function registerAdminAuthRoutes(app: Express) {
     }
 
     const key = String(req.body?.key || '').trim();
-    if (!key || key !== ADMIN_KEY) {
+    let role: AdminRole | null = null;
+    if (key && key === ADMIN_KEY) role = 'owner';
+    else if (ADMIN_VIEWER_KEY && key === ADMIN_VIEWER_KEY) role = 'viewer';
+
+    if (!role) {
       const next = attempt && attempt.resetAt > now
         ? { count: attempt.count + 1, resetAt: attempt.resetAt }
         : { count: 1, resetAt: now + 10 * 60 * 1000 };
@@ -32,10 +44,11 @@ export function registerAdminAuthRoutes(app: Express) {
 
     loginAttempts.delete(ip);
     const token = randomUUID().replace(/-/g, '');
-    sessions.set(token, now + SESSION_TTL_MS);
-    addLog('ADMIN_LOGIN', 'Admin', 'Admin logged in to the local API', '');
+    const ttlMs = getSessionTtlMs();
+    sessions.set(token, { expiresAt: now + ttlMs, role });
+    addLog('ADMIN_LOGIN', role === 'owner' ? 'Admin' : 'Admin (viewer)', 'Admin logged in to the local API', '');
 
-    res.json({ success: true, token, expiresInSeconds: Math.floor(SESSION_TTL_MS / 1000) });
+    res.json({ success: true, token, role, expiresInSeconds: Math.floor(ttlMs / 1000) });
   });
 
   app.post('/api/admin/logout', requireAuth, (req, res) => {

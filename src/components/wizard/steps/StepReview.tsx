@@ -16,6 +16,8 @@ interface StepReviewProps {
   visitorCount: number;
   purpose: BookingPurpose;
   donationNotes: string;
+  organizationHidden?: boolean;
+  donationNotesHidden?: boolean;
   onEditStep: (step: number) => void;
 }
 
@@ -30,6 +32,8 @@ export const StepReview: React.FC<StepReviewProps> = ({
   visitorCount,
   purpose,
   donationNotes,
+  organizationHidden = false,
+  donationNotesHidden = false,
   onEditStep
 }) => {
   const { t } = useI18n();
@@ -57,10 +61,12 @@ export const StepReview: React.FC<StepReviewProps> = ({
             <span className="text-slate-500 block">{t('wizard.fullName')}:</span>
             <span className="font-semibold text-slate-900">{visitorName}</span>
           </div>
-          <div>
-            <span className="text-slate-500 block">{t('wizard.organizationLabel')}</span>
-            <span className="font-semibold text-slate-900">{organization || '-'}</span>
-          </div>
+          {!organizationHidden && (
+            <div>
+              <span className="text-slate-500 block">{t('wizard.organizationLabel')}</span>
+              <span className="font-semibold text-slate-900">{organization || '-'}</span>
+            </div>
+          )}
           <div>
             <span className="text-slate-500 block">{t('wizard.confirmEmailLabel')}</span>
             <span className="font-semibold text-slate-900">{email}</span>
@@ -106,7 +112,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
           </div>
         </div>
 
-        {donationNotes && (
+        {!donationNotesHidden && donationNotes && (
           <div className="pt-2 text-xs">
             <span className="text-slate-500 block mb-0.5">{t('wizard.donationNotesSummary')}</span>
             <p className="text-slate-700 italic bg-white p-2.5 rounded-lg border border-slate-200">"{donationNotes}"</p>

@@ -1,4 +1,4 @@
-import type { VisitPurposeOption } from '../types/booking';
+import type { VisitPurposeApprovalMode, VisitPurposeOption } from '../types/booking';
 
 export const DEFAULT_VISIT_PURPOSES: VisitPurposeOption[] = [
   {
@@ -27,6 +27,22 @@ export const DEFAULT_VISIT_PURPOSES: VisitPurposeOption[] = [
     description: 'Tujuan kunjungan lainnya.'
   }
 ];
+
+function toOptionalPositiveInt(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return undefined;
+  const i = Math.floor(n);
+  if (i < 1) return undefined;
+  return Math.min(1000, i);
+}
+
+function normalizeVisitPurposeApprovalMode(value: unknown): VisitPurposeApprovalMode | undefined {
+  const v = String(value ?? '').trim();
+  if (v === 'manual' || v === 'auto_confirm') return v;
+  if (v === 'inherit') return 'inherit';
+  return undefined;
+}
 
 function slugifyPurposeId(value: string): string {
   return String(value || '')
@@ -60,10 +76,23 @@ export function normalizeVisitPurposes(value: unknown): VisitPurposeOption[] {
     let n = 2;
     while (seen.has(uniqueId)) uniqueId = `${id}-${n++}`;
     seen.add(uniqueId);
+    const minVisitors = toOptionalPositiveInt(raw.minVisitors);
+    let maxVisitors = toOptionalPositiveInt(raw.maxVisitors);
+    if (minVisitors !== undefined && maxVisitors !== undefined && maxVisitors < minVisitors) {
+      maxVisitors = minVisitors;
+    }
+    const extraInstructions = String(raw.extraInstructions ?? '').trim().slice(0, 500);
+    const approvalMode = normalizeVisitPurposeApprovalMode(raw.approvalMode);
     normalized.push({
       id: uniqueId,
       label: label || uniqueId,
-      description: String(raw.description ?? '').trim()
+      description: String(raw.description ?? '').trim(),
+      ...(minVisitors !== undefined ? { minVisitors } : {}),
+      ...(maxVisitors !== undefined ? { maxVisitors } : {}),
+      ...(raw.requiresOrganization === true || raw.requiresOrganization === 'true' ? { requiresOrganization: true } : {}),
+      ...(raw.requiresDonationNotes === true || raw.requiresDonationNotes === 'true' ? { requiresDonationNotes: true } : {}),
+      ...(extraInstructions ? { extraInstructions } : {}),
+      ...(approvalMode && approvalMode !== 'inherit' ? { approvalMode } : {})
     });
   }
   return normalized.length > 0 ? normalized : DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p }));

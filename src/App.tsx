@@ -106,6 +106,20 @@ export default function App() {
         {app.activeView === 'public' ? (
           app.publicDataReady ? (
             <div>
+              {app.config.publicContent?.maintenanceBannerEnabled && app.config.publicContent?.maintenanceBannerMessage ? (
+                <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6">
+                  <div
+                    role="status"
+                    className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-2xs"
+                  >
+                    <p className="font-semibold text-amber-900">Informasi</p>
+                    <p className="mt-1 whitespace-pre-line text-amber-800 leading-relaxed">
+                      {app.config.publicContent.maintenanceBannerMessage}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
               <BookingWizard
                 config={app.config}
                 existingBookings={app.capacityBookings}
@@ -120,6 +134,9 @@ export default function App() {
                 whatsappNumber={app.whatsappNumber}
                 onOpenLocation={() => app.setIsLocationOpen(true)}
                 onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
+                mapUrl={app.config.publicContent?.mapUrl}
+                donationLinkUrl={app.config.publicContent?.donationLinkUrl}
+                contactHoursText={app.config.publicContent?.contactHoursText}
               />
             </div>
           ) : (
@@ -153,7 +170,9 @@ export default function App() {
               onUpdateBookingSchedule={app.handleUpdateBookingSchedule}
               onCreateBooking={app.handleAdminCreateBooking}
               onSendTestEmail={app.handleSendTestEmail}
+              onFetchActivityLogs={app.fetchActivityLogs}
               isAuthenticated={app.isAuthenticated}
+              adminRole={app.adminRole}
               onLogin={app.handleAdminLogin}
               onSetWebhookUrl={app.handleSetWebhookUrl}
               onRefresh={app.refreshAdmin}
@@ -181,10 +200,19 @@ export default function App() {
       <GuidelinesModal
         isOpen={app.isGuidelinesOpen}
         onClose={() => app.setIsGuidelinesOpen(false)}
+        guidelinesText={app.config.publicContent?.guidelinesText}
+        donationWishlistText={app.config.publicContent?.donationWishlistText}
+        visitEtiquetteText={app.config.publicContent?.visitEtiquetteText}
+        faqText={app.config.publicContent?.faqText}
       />
       <LocationModal
         isOpen={app.isLocationOpen}
         onClose={() => app.setIsLocationOpen(false)}
+        address={app.config.location}
+        contactPhone={app.config.contactPhone}
+        contactEmail={app.config.contactEmail}
+        mapUrl={app.config.publicContent?.mapUrl}
+        contactHoursText={app.config.publicContent?.contactHoursText}
       />
 
       {app.activeView === 'public' &&

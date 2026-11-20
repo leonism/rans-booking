@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Ban, Loader2, Mail, Phone } from 'lucide-react';
+import { Ban, Loader2, Mail, Phone, UserX } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
 import { resolvePurposeLabel } from '../../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
@@ -16,6 +16,7 @@ interface BookingDetailModalProps {
   onComplete?: (id: string) => void;
   onCancel?: (id: string) => void;
   onDecline?: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
   onClose: () => void;
 }
 
@@ -27,6 +28,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   onComplete,
   onCancel,
   onDecline,
+  onMarkNoShow,
   onClose
 }) => {
   const { panelRef, overlayRef, dragging, closing, dismiss, dragHandlers } = useBottomSheet({
@@ -211,6 +213,21 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   >
                     {isBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                     Selesai
+                  </button>
+                )}
+                {onMarkNoShow && (
+                  <button
+                    type="button"
+                    onClick={() => onMarkNoShow(booking.id)}
+                    disabled={isBusy}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-orange-50 px-4 py-2.5 text-sm font-semibold text-orange-700 ring-1 ring-orange-200/70 transition-colors hover:bg-orange-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <UserX className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    Tidak Hadir
                   </button>
                 )}
                 {onCancel && (

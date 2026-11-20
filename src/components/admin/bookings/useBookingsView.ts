@@ -143,6 +143,14 @@ export function useBookingsView({
     void runStatusUpdate(id, 'completed');
   };
 
+  const handleMarkNoShow = (id: string) => {
+    if (typeof window !== 'undefined') {
+      const confirmed = window.confirm('Tandai reservasi ini sebagai tidak hadir?');
+      if (!confirmed) return;
+    }
+    void runStatusUpdate(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)');
+  };
+
   const handleCancel = (id: string) => {
     if (typeof window !== 'undefined') {
       const confirmed = window.confirm('Batalkan kunjungan ini? Slot akan tersedia kembali.');
@@ -245,6 +253,7 @@ export function useBookingsView({
     blockerSummary,
     handleApprove,
     handleComplete,
+    handleMarkNoShow,
     handleCancel,
     handleConfirmDecline,
     handleSaveSchedule,

@@ -1,11 +1,19 @@
 import {
   DEFAULT_CONFIG,
+  normalizeApprovalWorkflow,
+  normalizeAutomationSettings,
+  normalizeCalendarEventSettings,
+  normalizeNotificationSettings,
   normalizeOperatingDays,
   normalizeOperatingHoursByDay,
   normalizeOperationPolicies,
+  normalizePublicContent,
   normalizeRecurringBlockedDates,
+  normalizeSecuritySettings,
   normalizeTimeSlotBlockers,
-  normalizeVisitPurposes
+  normalizeVisitPurposes,
+  normalizeVisitorFormPolicy,
+  resolveInitialBookingStatus
 } from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from './date';
@@ -58,6 +66,13 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     recurringBlockedDates: normalizeRecurringBlockedDates(safe.recurringBlockedDates),
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
+    visitorFormPolicy: normalizeVisitorFormPolicy(safe.visitorFormPolicy),
+    approvalWorkflow: normalizeApprovalWorkflow(safe.approvalWorkflow),
+    notificationSettings: normalizeNotificationSettings(safe.notificationSettings, safe),
+    calendarSettings: normalizeCalendarEventSettings(safe.calendarSettings, safe),
+    publicContent: normalizePublicContent(safe.publicContent),
+    automationSettings: normalizeAutomationSettings(safe.automationSettings, safe),
+    securitySettings: normalizeSecuritySettings(safe.securitySettings),
     operationPolicies: normalizeOperationPolicies(safe.operationPolicies),
     maxBookingAdvanceDays,
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
@@ -84,6 +99,7 @@ export function normalizeTimeValue(value: unknown): string {
 
 export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking => {
   const b = raw && typeof raw === 'object' ? raw : {};
+  const consentVersion = String(b.consentVersion ?? existing?.consentVersion ?? '').trim();
   return {
     id: String(b.id || existing?.id || `RANS-LOCAL-${Date.now()}`),
     createdAt: String(b.createdAt || existing?.createdAt || new Date().toISOString()),
@@ -101,7 +117,8 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
     adminNotes: String(b.adminNotes ?? existing?.adminNotes ?? ''),
     reminderSent: Boolean(b.reminderSent ?? existing?.reminderSent),
     thankYouSent: Boolean(b.thankYouSent ?? existing?.thankYouSent),
-    confirmationCode: String(b.confirmationCode ?? existing?.confirmationCode ?? '')
+    confirmationCode: String(b.confirmationCode ?? existing?.confirmationCode ?? ''),
+    ...(consentVersion ? { consentVersion } : {})
   };
 };
 
@@ -217,6 +234,27 @@ export function mergeRemoteConfig(
   if (!Array.isArray(remote.recurringBlockedDates)) {
     merged.recurringBlockedDates = normalizeRecurringBlockedDates(previous.recurringBlockedDates);
   }
+  if (!isObject(remote.visitorFormPolicy)) {
+    merged.visitorFormPolicy = normalizeVisitorFormPolicy(previous.visitorFormPolicy);
+  }
+  if (!isObject(remote.approvalWorkflow)) {
+    merged.approvalWorkflow = normalizeApprovalWorkflow(previous.approvalWorkflow);
+  }
+  if (!isObject(remote.notificationSettings)) {
+    merged.notificationSettings = normalizeNotificationSettings(previous.notificationSettings, previous);
+  }
+  if (!isObject(remote.calendarSettings)) {
+    merged.calendarSettings = normalizeCalendarEventSettings(previous.calendarSettings, previous);
+  }
+  if (!isObject(remote.publicContent)) {
+    merged.publicContent = normalizePublicContent(previous.publicContent);
+  }
+  if (!isObject(remote.automationSettings)) {
+    merged.automationSettings = normalizeAutomationSettings(previous.automationSettings, previous);
+  }
+  if (!isObject(remote.securitySettings)) {
+    merged.securitySettings = normalizeSecuritySettings(previous.securitySettings);
+  }
 
   // Operation policies may be omitted by older/public payloads; preserve previous.
   if (!isObject(remote.operationPolicies)) {
@@ -238,6 +276,8 @@ export function buildLocalBooking(data: NewBookingInput, config: SystemConfig): 
   const monthPrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
   const randomSuffix = Math.floor(100 + Math.random() * 900);
   const codePrefix = normalizeBookingCodePrefix(config.bookingCodePrefix);
+  const securitySettings = normalizeSecuritySettings((config as any).securitySettings);
+  const consentVersion = String((data as any).consentVersion || securitySettings.consentVersion || 'v1').trim().slice(0, 40) || 'v1';
   return {
     id: `${codePrefix}-${monthPrefix}-${randomSuffix}-${String(Date.now()).slice(-3)}`,
     createdAt: now.toISOString(),
@@ -251,10 +291,15 @@ export function buildLocalBooking(data: NewBookingInput, config: SystemConfig): 
     visitorCount: data.visitorCount,
     purpose: data.purpose,
     donationNotes: data.donationNotes.trim(),
-    status: config.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
+    status: resolveInitialBookingStatus(config, {
+      purpose: data.purpose,
+      visitorCount: data.visitorCount,
+      visitDate: data.visitDate
+    }),
     adminNotes: '',
     reminderSent: false,
     thankYouSent: false,
-    confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
+    confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`,
+    consentVersion
   };
 }

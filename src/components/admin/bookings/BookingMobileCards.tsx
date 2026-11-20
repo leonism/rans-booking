@@ -14,6 +14,7 @@ interface BookingMobileCardsProps {
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
+  onMarkNoShow: (id: string) => void;
 }
 
 /**
@@ -31,7 +32,8 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onCancel,
   onDecline,
   onEdit,
-  onDetail
+  onDetail,
+  onMarkNoShow
 }) => {
   return (
     <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:hidden">
@@ -57,6 +59,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
             onDecline={onDecline}
             onEdit={onEdit}
             onDetail={onDetail}
+            onMarkNoShow={onMarkNoShow}
           />
         ))
       )}

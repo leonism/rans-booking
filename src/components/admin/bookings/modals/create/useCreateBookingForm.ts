@@ -46,6 +46,19 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
   const visitorCountNum = Number.parseInt(visitorCount, 10);
   const isLastStep = step === CREATE_BOOKING_STEPS.length - 1;
 
+  const selectedPurpose = useMemo(
+    () => purposeOptions.find((opt) => opt.id === purpose) || purposeOptions[0],
+    [purposeOptions, purpose]
+  );
+  const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
+  const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
+    ? Math.floor(Number(selectedPurpose?.maxVisitors))
+    : config.maxVisitorsPerSlot;
+  const effectiveVisitorMin = purposeMinVisitors;
+  const effectiveVisitorMax = Math.max(purposeMinVisitors, Math.min(config.maxVisitorsPerSlot, purposeMaxVisitors));
+  const organizationRequiredByPurpose = selectedPurpose?.requiresOrganization === true;
+  const donationNotesRequiredByPurpose = selectedPurpose?.requiresDonationNotes === true;
+
   const slots = useMemo(
     () => (visitDate ? generateTimeSlots(visitDate, config, bookings, new Date(), { actor: 'admin' }) : []),
     [visitDate, config, bookings]
@@ -60,6 +73,15 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
       setPurpose(purposeOptions[0]?.id || 'silaturahmi');
     }
   }, [purpose, purposeOptions]);
+
+  useEffect(() => {
+    setVisitorCount((prev) => {
+      const n = Number.parseInt(prev, 10);
+      const base = Number.isFinite(n) ? n : effectiveVisitorMin;
+      const next = Math.min(effectiveVisitorMax, Math.max(effectiveVisitorMin, base));
+      return String(next);
+    });
+  }, [effectiveVisitorMin, effectiveVisitorMax]);
 
   useEffect(() => {
     const el = formScrollRef.current;
@@ -82,6 +104,9 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
       if (!phoneClean || phoneClean.length < 9 || phoneClean.length > 15) {
         errs.whatsapp = 'Nomor WhatsApp tidak valid.';
       }
+      if (organizationRequiredByPurpose && !organization.trim()) {
+        errs.organization = 'Nama organisasi/komunitas wajib diisi untuk tujuan ini.';
+      }
     }
 
     if (s === 1) {
@@ -90,8 +115,15 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
       }
       if (!Number.isFinite(visitorCountNum) || visitorCountNum < 1) {
         errs.visitorCount = 'Jumlah pengunjung minimal 1 orang.';
-      } else if (visitorCountNum > config.maxVisitorsPerSlot) {
-        errs.visitorCount = `Maksimal ${config.maxVisitorsPerSlot} orang per slot.`;
+      } else if (visitorCountNum < effectiveVisitorMin) {
+        errs.visitorCount = `Jumlah pengunjung minimal ${effectiveVisitorMin} orang untuk tujuan ini.`;
+      } else if (visitorCountNum > effectiveVisitorMax) {
+        errs.visitorCount = effectiveVisitorMin === effectiveVisitorMax
+          ? `Jumlah pengunjung untuk tujuan ini harus ${effectiveVisitorMax} orang.`
+          : `Jumlah pengunjung untuk tujuan ini harus ${effectiveVisitorMin}-${effectiveVisitorMax} orang.`;
+      }
+      if (donationNotesRequiredByPurpose && !donationNotes.trim()) {
+        errs.donationNotes = 'Catatan/donasi wajib diisi untuk tujuan ini.';
       }
     }
 
@@ -104,8 +136,8 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
       }
       if (!Number.isFinite(visitorCountNum) || visitorCountNum < 1) {
         errs.visitorCount = 'Jumlah pengunjung minimal 1 orang.';
-      } else if (visitorCountNum > config.maxVisitorsPerSlot) {
-        errs.visitorCount = `Maksimal ${config.maxVisitorsPerSlot} orang per slot.`;
+      } else if (visitorCountNum < effectiveVisitorMin || visitorCountNum > effectiveVisitorMax) {
+        errs.visitorCount = `Jumlah pengunjung untuk tujuan ini harus ${effectiveVisitorMin}-${effectiveVisitorMax} orang.`;
       }
     }
 
@@ -165,6 +197,11 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
     step,
     purposeOptions,
     purposeLabel,
+    selectedPurpose,
+    effectiveVisitorMin,
+    effectiveVisitorMax,
+    organizationRequiredByPurpose,
+    donationNotesRequiredByPurpose,
     visitorName,
     setVisitorName,
     email,

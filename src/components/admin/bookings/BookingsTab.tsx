@@ -9,6 +9,68 @@ import { useBookingsView } from './useBookingsView';
 import { BookingDetailModal } from './modals/BookingDetailModal';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
 import { EditBookingScheduleModal } from './modals/EditBookingScheduleModal';
+import { resolvePurposeLabel } from '../../../data/mockDatabase';
+
+function escapeCsvCell(value: unknown): string {
+  const text = String(value ?? '');
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+function downloadBookingsCsv(bookings: Booking[], config: SystemConfig) {
+  const headers = [
+    'ID',
+    'Dibuat',
+    'Nama',
+    'Email',
+    'WhatsApp',
+    'Organisasi',
+    'Tanggal Kunjungan',
+    'Mulai',
+    'Selesai',
+    'Jumlah',
+    'Tujuan',
+    'Status',
+    'Catatan/Donasi',
+    'Catatan Admin',
+    'Kode Konfirmasi',
+    'Reminder Terkirim',
+    'Terima Kasih Terkirim',
+    'Consent Version'
+  ];
+  const rows = bookings.map((b) => [
+    b.id,
+    b.createdAt,
+    b.visitorName,
+    b.email,
+    b.whatsapp,
+    b.organization || '',
+    b.visitDate,
+    b.timeSlotStart,
+    b.timeSlotEnd,
+    b.visitorCount,
+    resolvePurposeLabel(b.purpose, config.visitPurposes),
+    b.status,
+    b.donationNotes || '',
+    b.adminNotes || '',
+    b.confirmationCode || '',
+    b.reminderSent ? 'yes' : 'no',
+    b.thankYouSent ? 'yes' : 'no',
+    b.consentVersion || ''
+  ]);
+
+  const csv = '\ufeff' + [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `reservasi-rans-${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 interface BookingsTabProps {
   config: SystemConfig;
@@ -85,6 +147,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             onSortByChange={onSortByChange}
             statusCounts={view.statusCounts}
             isLoading={isLoading}
+            onExportCsv={() => downloadBookingsCsv(view.filteredBookings, config)}
+            exportDisabled={isLoading || view.filteredBookings.length === 0}
+            exportCount={view.filteredBookings.length}
           />
 
           {view.actionError && (
@@ -110,6 +175,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               onDecline={view.setDeclineTarget}
               onEdit={view.setEditTarget}
               onDetail={view.openDetail}
+              onMarkNoShow={view.handleMarkNoShow}
               filteredCount={view.filteredBookings.length}
               page={view.page}
               totalPages={view.totalPages}
@@ -128,6 +194,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 onCancel={view.handleCancel}
                 onDecline={view.setDeclineTarget}
                 onEdit={view.setEditTarget}
+                onMarkNoShow={view.handleMarkNoShow}
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
@@ -153,6 +220,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           onComplete={view.handleComplete}
           onCancel={view.handleCancel}
           onDecline={view.setDeclineTarget}
+          onMarkNoShow={view.handleMarkNoShow}
           onClose={() => view.setSelectedBookingId(null)}
         />
       )}

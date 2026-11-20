@@ -35,14 +35,15 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Calendar & capacity view: past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
 - Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
-- Runtime configuration (availability, quotas, identity/form, notifications, display) — no code changes required.
+- Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display) — no code changes required.
+- CSV export of filtered bookings from **Daftar Reservasi** (client-side download).
 
 **Backend automations (Apps Script)**
 
-- Confirmation, approval, decline, reminder, and thank-you emails.
-- Google Calendar event created when a booking is approved.
-- Daily trigger at 08:00 for reminders and post-visit thank-you notes.
-- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets.
+- Confirmation, approval, decline, reminder, and thank-you emails (configurable per event/recipient where supported).
+- Google Calendar event creation for approved bookings (configurable templates/location/reminder in settings).
+- Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, and automatic completion (configurable automation timing/behavior where supported).
+- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Consent version can be recorded with bookings when available.
 
 ---
 

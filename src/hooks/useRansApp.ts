@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AdminSession, Booking, SystemConfig } from '../types/booking';
+import type { AdminRole, AdminSession, Booking, SystemConfig } from '../types/booking';
 import { STORAGE_KEYS } from '../utils/appConstants';
 import {
   loadInitialState,
@@ -17,6 +17,7 @@ import { useConfigActions } from './rans/useConfigActions';
 import { useBookingActions } from './rans/useBookingActions';
 import { useEmailActions } from './rans/useEmailActions';
 import { useCapacitySummary } from './rans/useCapacitySummary';
+import { useActivityLogs } from './rans/useActivityLogs';
 
 /**
  * Root application state. Each concern lives in `hooks/rans/*`, while this
@@ -169,7 +170,14 @@ export function useRansApp() {
     config
   });
 
+  const { fetchActivityLogs } = useActivityLogs({
+    session,
+    getWebhookUrl,
+    handleAuthFailure
+  });
+
   const isAuthenticated = !!session;
+  const adminRole: AdminRole = session?.role === 'viewer' ? 'viewer' : 'owner';
 
   return {
     // view & UI state
@@ -192,9 +200,11 @@ export function useRansApp() {
     adminDataReady,
     publicDataReady: feed.publicDataReady,
     isAuthenticated,
+    adminRole,
     pendingCount,
     whatsappNumber,
     // actions
+    fetchActivityLogs,
     handleAdminLogin,
     handleAdminLogout,
     handleSetWebhookUrl,
