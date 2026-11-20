@@ -127,14 +127,14 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{tab.label}</span>
                       {tab.id === 'bookings' && pendingCount > 0 && (
-                        <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums shadow-sm">
+                        <span className="relative -translate-y-0.5 min-w-[1rem] rounded-full bg-brand-primary px-1 py-px text-center text-[10px] font-bold leading-none text-white tabular-nums shadow-sm">
                           {pendingCount}
                         </span>
                       )}
                       {tab.id === 'bookings' && pendingCount === 0 && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
-                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-slate-100 text-slate-600'
+                          className={`relative -translate-y-0.5 min-w-[1rem] rounded-full px-1 py-px text-center text-[10px] font-bold leading-none tabular-nums shadow-sm ${
+                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-brand-primary text-white'
                           }`}
                         >
                           {bookingsCount}
