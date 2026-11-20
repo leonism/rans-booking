@@ -106,7 +106,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
 
       <div className="space-y-1.5 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
         {nextTodayBooking ? (
-          <p className="text-xs text-slate-700">
+          <p className="text-xs/6 text-slate-700">
             <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
             <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
             {nextTodayBooking.visitorName ? (
