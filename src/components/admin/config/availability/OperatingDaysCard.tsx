@@ -1,6 +1,6 @@
 import React from 'react';
 import type { SystemConfig } from '../../../../types/booking';
-import { normalizeOperatingDays } from '../../../../data/mockDatabase';
+import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '../../../../data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '../../constants';
 import { SectionCard } from '../shared/SectionCard';
 
@@ -9,43 +9,197 @@ interface OperatingDaysCardProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
+const DAY_FULL_LABELS: Record<number, string> = {
+  0: 'Minggu',
+  1: 'Senin',
+  2: 'Selasa',
+  3: 'Rabu',
+  4: 'Kamis',
+  5: 'Jumat',
+  6: 'Sabtu'
+};
+
+function normalizeHHmmLocal(value: unknown): string {
+  const text = String(value ?? '').trim();
+  const match = text.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return '';
+  const hh = Math.min(23, Math.max(0, Number(match[1])));
+  const mm = Math.min(59, Math.max(0, Number(match[2])));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
 export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
   const safeDays = normalizeOperatingDays(localConfig.operatingDays);
+  const byDay = normalizeOperatingHoursByDay(localConfig.operatingHoursByDay);
+  const globalStart = String(localConfig.operatingHoursStart || '09:00');
+  const globalEnd = String(localConfig.operatingHoursEnd || '16:30');
+
+  const toggleDay = (dayId: number, isChecked: boolean) => {
+    const updatedDays = isChecked
+      ? safeDays.filter((d) => d !== dayId)
+      : [...safeDays, dayId].sort((a, b) => a - b);
+    setLocalConfig((prev) => {
+      const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
+      const nextByDay = { ...prevByDay };
+      if (isChecked) {
+        // Removing day: keep override data is harmless, but clean it up.
+        delete nextByDay[String(dayId)];
+      }
+      return { ...prev, operatingDays: updatedDays, operatingHoursByDay: nextByDay };
+    });
+  };
+
+  const updateDayHours = (dayId: number, patch: { start?: string; end?: string }) => {
+    setLocalConfig((prev) => {
+      const key = String(dayId);
+      const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
+      const current = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
+      const next = {
+        start: patch.start !== undefined ? patch.start : current.start,
+        end: patch.end !== undefined ? patch.end : current.end
+      };
+      return {
+        ...prev,
+        operatingHoursByDay: {
+          ...prevByDay,
+          [key]: next
+        }
+      };
+    });
+  };
+
+  const resetDayToDefault = (dayId: number) => {
+    setLocalConfig((prev) => {
+      const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
+      const nextByDay = { ...prevByDay };
+      delete nextByDay[String(dayId)];
+      return { ...prev, operatingHoursByDay: nextByDay };
+    });
+  };
+
+  const applyGlobalToAllOpenDays = () => {
+    setLocalConfig((prev) => {
+      const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
+      const nextByDay = { ...prevByDay };
+      for (const d of normalizeOperatingDays(prev.operatingDays)) {
+        delete nextByDay[String(d)];
+      }
+      return { ...prev, operatingHoursByDay: nextByDay };
+    });
+  };
 
   return (
     <SectionCard
-      title="Hari Operasional"
-      description="Pilih hari ketika kunjungan publik dibuka."
-      hint="Hari-hari dalam seminggu yang dibuka untuk jadwal kunjungan. Hari nonaktif otomatis tertutup di formulir."
+      title="Hari & Jam Operasional per Hari"
+      description="Pilih hari buka dan atur jam operasional khusus per hari (opsional)."
+      hint="Hari yang tidak aktif tertutup untuk kunjungan publik. Jika jam per hari tidak diisi khusus, sistem memakai jam operasional default."
       defaultOpen={false}
     >
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-        {OPERATING_DAY_OPTIONS.map((day) => {
-          const isChecked = safeDays.includes(day.id);
-          return (
+      <div className="space-y-4">
+        <div>
+          <p className="mb-2 text-xs font-medium text-slate-700">Hari buka kunjungan</p>
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+            {OPERATING_DAY_OPTIONS.map((day) => {
+              const isChecked = safeDays.includes(day.id);
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  onClick={() => toggleDay(day.id, isChecked)}
+                  className={`min-h-11 rounded-lg text-xs font-semibold transition-colors sm:min-h-10 ${
+                    isChecked
+                      ? 'bg-brand-primary text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {day.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Hari yang tidak aktif akan tertutup di formulir publik.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">Jam operasional per hari (opsional)</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Default saat ini: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa pengaturan khusus akan mengikuti jam default.
+              </p>
+            </div>
             <button
-              key={day.id}
               type="button"
-              onClick={() => {
-                const updated = isChecked
-                  ? safeDays.filter((d) => d !== day.id)
-                  : [...safeDays, day.id];
-                setLocalConfig((prev) => ({ ...prev, operatingDays: updated }));
-              }}
-              className={`min-h-11 rounded-lg text-xs font-semibold transition-colors sm:min-h-10 ${
-                isChecked
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+              onClick={applyGlobalToAllOpenDays}
+              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
-              {day.label}
+              Reset semua ke jam default
             </button>
-          );
-        })}
+          </div>
+
+          {safeDays.length === 0 ? (
+            <p className="text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</p>
+          ) : (
+            <div className="space-y-2">
+              {OPERATING_DAY_OPTIONS.filter((d) => safeDays.includes(d.id)).map((day) => {
+                const key = String(day.id);
+                const custom = byDay[key];
+                const effectiveStart = custom?.start || globalStart;
+                const effectiveEnd = custom?.end || globalEnd;
+                const isCustom = Boolean(custom);
+                return (
+                  <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900">{DAY_FULL_LABELS[day.id]}</p>
+                        <p className="text-xs text-slate-500">
+                          {isCustom ? 'Jam khusus untuk hari ini' : 'Mengikuti jam default'}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_10rem_auto] sm:items-end">
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-slate-700">Jam buka</label>
+                          <input
+                            type="time"
+                            value={normalizeHHmmLocal(effectiveStart) || effectiveStart}
+                            onChange={(e) => updateDayHours(day.id, { start: e.target.value })}
+                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-slate-700">Jam selesai</label>
+                          <input
+                            type="time"
+                            value={normalizeHHmmLocal(effectiveEnd) || effectiveEnd}
+                            onChange={(e) => updateDayHours(day.id, { end: e.target.value })}
+                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                          />
+                        </div>
+                        <div className="sm:pb-0.5">
+                          <button
+                            type="button"
+                            onClick={() => resetDayToDefault(day.id)}
+                            disabled={!isCustom}
+                            className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                            title="Hapus jam khusus dan gunakan jam default"
+                          >
+                            Pakai default
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    {!isCustom ? (
+                      <p className="mt-2 text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
-      <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-        Hari yang tidak aktif akan tertutup di formulir publik.
-      </p>
     </SectionCard>
   );
 };

@@ -11,9 +11,9 @@ interface OperatingHoursCardProps {
 
 export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localConfig, setLocalConfig }) => (
   <SectionCard
-    title="Interval Slot & Jam Operasional"
-    description="Atur durasi sesi kunjungan serta jam buka dan tutup."
-    hint="Pengaturan yang menentukan kapan slot waktu tersedia dalam hari operasional."
+    title="Interval Slot & Jam Operasional Default"
+    description="Atur durasi sesi kunjungan serta jam buka/tutup default untuk hari operasional."
+    hint="Jam default digunakan ketika hari tersebut tidak memiliki jam khusus. Atur jam khusus per hari di bagian Hari & Jam Operasional per Hari."
     defaultOpen
   >
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
@@ -36,8 +36,8 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
       </div>
       <div className="min-w-0">
         <LabelHint
-          label="Jam Buka Kunjungan"
-          hint="Waktu mulai operasional kunjungan publik pada hari buka."
+          label="Jam Buka (Default)"
+          hint="Waktu mulai operasional default pada hari buka. Bisa dioverride per hari."
         />
         <input
           type="time"
@@ -50,8 +50,8 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
       </div>
       <div className="min-w-0">
         <LabelHint
-          label="Jam Selesai Kunjungan"
-          hint="Waktu berakhirnya operasional kunjungan publik pada hari buka."
+          label="Jam Selesai (Default)"
+          hint="Waktu selesai operasional default pada hari buka. Bisa dioverride per hari."
         />
         <input
           type="time"

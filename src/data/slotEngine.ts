@@ -2,6 +2,8 @@ import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../ty
 import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '../utils/date';
 import { isActiveBookingStatus } from './bookingStatus';
 import { normalizeOperatingDays } from './operatingDays';
+import { getEffectiveOperatingHoursForDay } from './operatingHours';
+import { findRecurringBlockedDate } from './recurringBlockedDates';
 import { normalizeOperationPolicies } from './operationPolicies';
 import { normalizeTimeSlotBlockers } from './timeSlotBlockers';
 
@@ -25,16 +27,50 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
   const dow = dayOfWeek(dateStr);
   const isClosedDay = dow < 0 || !safeOperatingDays.includes(dow);
   const blocked = safeBlockedDates.find(b => b.date === dateStr);
+  const recurringBlocked = !isClosedDay ? findRecurringBlockedDate(dateStr, config.recurringBlockedDates) : null;
   const isPast = dateStr < today;
 
   if (isPast) {
-    return { available: false, reason: 'Tanggal sudah lewat', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+    return {
+      available: false,
+      reason: 'Tanggal sudah lewat',
+      isPast,
+      isClosedDay,
+      isBlocked: !!blocked || !!recurringBlocked,
+      blockedReason: blocked?.reason || recurringBlocked?.reason
+    };
   }
   if (isClosedDay) {
-    return { available: false, reason: 'Hari ini panti tutup untuk kunjungan publik', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+    return {
+      available: false,
+      reason: 'Hari ini panti tutup untuk kunjungan publik',
+      isPast,
+      isClosedDay,
+      isBlocked: !!blocked,
+      blockedReason: blocked?.reason
+    };
   }
   if (blocked) {
-    return { available: false, reason: blocked.reason ? `Tanggal ditutup: ${blocked.reason}` : 'Tanggal ditutup untuk agenda internal', isPast, isClosedDay, isBlocked: true, blockedReason: blocked.reason };
+    return {
+      available: false,
+      reason: blocked.reason ? `Tanggal ditutup: ${blocked.reason}` : 'Tanggal ditutup untuk agenda internal',
+      isPast,
+      isClosedDay,
+      isBlocked: true,
+      blockedReason: blocked.reason
+    };
+  }
+  if (recurringBlocked) {
+    return {
+      available: false,
+      reason: recurringBlocked.reason
+        ? `Tanggal ditutup: ${recurringBlocked.reason}`
+        : 'Tanggal ditutup untuk agenda internal',
+      isPast,
+      isClosedDay,
+      isBlocked: true,
+      blockedReason: recurringBlocked.reason
+    };
   }
   return { available: true, reason: '', isPast, isClosedDay, isBlocked: false };
 }
@@ -57,8 +93,12 @@ export function generateTimeSlots(
   const policies = normalizeOperationPolicies(config.operationPolicies);
   const blockedPolicy = policies.blockedSlotOverride;
 
-  const startTotalMinutes = timeToMinutes(config.operatingHoursStart || '09:00');
-  const endTotalMinutes = timeToMinutes(config.operatingHoursEnd || '16:30');
+  const dow = dayOfWeek(dateStr);
+  const effectiveHours = dow >= 0
+    ? getEffectiveOperatingHoursForDay(dow, config)
+    : { start: config.operatingHoursStart || '09:00', end: config.operatingHoursEnd || '16:30' };
+  const startTotalMinutes = timeToMinutes(effectiveHours.start || config.operatingHoursStart || '09:00');
+  const endTotalMinutes = timeToMinutes(effectiveHours.end || config.operatingHoursEnd || '16:30');
   const blockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
     .map((b) => ({
       ...b,

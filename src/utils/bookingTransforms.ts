@@ -1,4 +1,12 @@
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeOperationPolicies, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../data/mockDatabase';
+import {
+  DEFAULT_CONFIG,
+  normalizeOperatingDays,
+  normalizeOperatingHoursByDay,
+  normalizeOperationPolicies,
+  normalizeRecurringBlockedDates,
+  normalizeTimeSlotBlockers,
+  normalizeVisitPurposes
+} from '../data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from './date';
 
@@ -42,11 +50,13 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     operatingDays: Array.isArray(safe.operatingDays)
       ? normalizeOperatingDays(safe.operatingDays)
       : DEFAULT_CONFIG.operatingDays,
+    operatingHoursByDay: normalizeOperatingHoursByDay(safe.operatingHoursByDay),
     approvalMode: safe.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
     completionMode: safe.completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       safe.allowPendingScheduleEdit === true || safe.allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
+    recurringBlockedDates: normalizeRecurringBlockedDates(safe.recurringBlockedDates),
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     operationPolicies: normalizeOperationPolicies(safe.operationPolicies),
     maxBookingAdvanceDays,
@@ -198,6 +208,14 @@ export function mergeRemoteConfig(
       merged.breakStartTime = primary.startTime;
       merged.breakEndTime = primary.endTime;
     }
+  }
+
+  // Per-day hours / recurring closures may be omitted by older/public payloads; preserve previous.
+  if (!isObject(remote.operatingHoursByDay)) {
+    merged.operatingHoursByDay = normalizeOperatingHoursByDay(previous.operatingHoursByDay);
+  }
+  if (!Array.isArray(remote.recurringBlockedDates)) {
+    merged.recurringBlockedDates = normalizeRecurringBlockedDates(previous.recurringBlockedDates);
   }
 
   // Operation policies may be omitted by older/public payloads; preserve previous.

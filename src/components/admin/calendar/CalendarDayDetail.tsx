@@ -1,7 +1,7 @@
 import React from 'react';
 import { CalendarX2, Clock3, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { getDailyCapacity } from '../../../data/mockDatabase';
+import { findRecurringBlockedDate, getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
 import { ScrollArea } from '../../ui/scroll-area';
 import { BookingCard } from '../bookings/BookingCard';
@@ -46,7 +46,9 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   const declinedBookings = dayBookings.filter(b => b.status === 'declined');
   const cancelledBookings = dayBookings.filter(b => b.status === 'cancelled');
   const capacity = getDailyCapacity(selectedDate, config, bookings);
-  const blocked = config.blockedDates.find(b => b.date === selectedDate);
+  const explicitBlocked = config.blockedDates.find(b => b.date === selectedDate);
+  const recurringBlocked = !explicitBlocked ? findRecurringBlockedDate(selectedDate, config.recurringBlockedDates) : null;
+  const blocked = explicitBlocked || (recurringBlocked ? { id: recurringBlocked.id, date: selectedDate, reason: recurringBlocked.reason } : undefined);
   const tone = CAPACITY_LABEL[capacity.status] || CAPACITY_LABEL.available;
   const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
   const usedPercent = Math.min(100, Math.round((capacity.totalVisitors / maxVisitors) * 100));
@@ -206,6 +208,9 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
       {blocked && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
           <strong className="font-semibold">Tanggal Diblokir:</strong> {blocked.reason}
+          {recurringBlocked && !explicitBlocked ? (
+            <span className="ml-1 text-xs font-medium text-red-700">(pola berulang)</span>
+          ) : null}
         </div>
       )}
 

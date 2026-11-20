@@ -66,6 +66,37 @@ export interface BlockedDate {
   reason: string;
 }
 
+export interface DayOperatingHours {
+  start: string; // HH:mm
+  end: string; // HH:mm
+}
+
+/** Per-day operating hours override keyed by weekday "0" (Sun) - "6" (Sat). */
+export type OperatingHoursByDay = Partial<Record<string, DayOperatingHours>>;
+
+interface RecurringBlockedDateBase {
+  id: string;
+  reason: string;
+  /** 1-12. Omit or empty = applies every month. */
+  months?: number[];
+}
+
+export interface RecurringBlockedDayOfMonth extends RecurringBlockedDateBase {
+  type: 'day_of_month';
+  /** Day of month (1-31). Rules that don't exist in a month are ignored. */
+  day: number;
+}
+
+export interface RecurringBlockedNthWeekday extends RecurringBlockedDateBase {
+  type: 'nth_weekday';
+  /** 0 = Sunday ... 6 = Saturday */
+  weekday: number;
+  /** 1-4/5 for nth occurrence, -1 for last occurrence in the month. */
+  nth: 1 | 2 | 3 | 4 | 5 | -1;
+}
+
+export type RecurringBlockedDate = RecurringBlockedDayOfMonth | RecurringBlockedNthWeekday;
+
 export interface EmailTemplateItem {
   subject: string;
   body: string;
@@ -136,6 +167,8 @@ export interface SystemConfig {
   /** Configurable blocked time windows within operating hours (e.g. istirahat balita). */
   timeSlotBlockers?: TimeSlotBlocker[];
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  /** Optional per-day operating hours override (weekday "0"-"6"). Falls back to global operating hours. */
+  operatingHoursByDay?: OperatingHoursByDay;
   approvalMode: 'manual' | 'auto_confirm';
   /** How approved bookings become completed (and trigger thank-you emails). */
   completionMode: 'manual' | 'automatic';
@@ -153,6 +186,8 @@ export interface SystemConfig {
   reminderLeadHours: number;
   thankYouDelayHours: number;
   blockedDates: BlockedDate[];
+  /** Recurring closure rules (e.g. every 1st Monday, every 25th of month). */
+  recurringBlockedDates?: RecurringBlockedDate[];
   emailTemplates?: EmailTemplates;
   /** Configurable visit purpose options shown in booking forms. */
   visitPurposes?: VisitPurposeOption[];
