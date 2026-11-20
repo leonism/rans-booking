@@ -85,7 +85,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Tujuan Utama Kunjungan</h3>
+            <h3>Tujuan Utama Kunjungan</h3>
             <InlineInfo
               label="Tujuan Utama Kunjungan"
               hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."

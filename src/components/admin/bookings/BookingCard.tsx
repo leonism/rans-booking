@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, MessageCircle } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
+import { buildWhatsAppLink } from '../../../utils/phone';
 import { Card } from '../../ui/card';
 import { BookingActions } from './BookingActions';
 import { BookingCardHeader } from './BookingCardHeader';
@@ -57,8 +58,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   onDetail = noopBooking,
   onMarkNoShow = noopId
 }) => {
-  const whatsappDigits = String(booking.whatsapp || '').replace(/\D/g, '');
-  const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
+  const whatsappLink = buildWhatsAppLink(booking.whatsapp);
   const hasContacts = Boolean(whatsappLink || booking.email);
 
   /**

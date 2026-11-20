@@ -111,7 +111,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Tanggal Diblokir / Ditutup</h3>
+            <h3>Tanggal Diblokir / Ditutup</h3>
             <InlineInfo
               label="Tanggal Diblokir / Ditutup"
               hint="Kelola tanggal yang tidak menerima kunjungan karena libur atau agenda internal. Perubahan tanggal blokir disimpan langsung."

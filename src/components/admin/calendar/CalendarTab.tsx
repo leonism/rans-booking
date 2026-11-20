@@ -92,7 +92,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({ config, bookings, isLo
     <div className="space-y-3 sm:space-y-6">
       <div className="space-y-3 rounded-2xl border-0 bg-transparent px-0 pb-4 pt-0 shadow-none sm:space-y-4 sm:pb-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-surface">
         <div ref={headingRef} className="scroll-mt-4 pb-2 sm:pb-4">
-          <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-base md:font-semibold md:leading-tight md:tracking-tight">
+          <h2 className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Kalender & Kepadatan</span>
           </h2>

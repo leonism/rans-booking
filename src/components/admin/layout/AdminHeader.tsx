@@ -90,7 +90,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <h1 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[1.35rem] md:font-semibold md:leading-tight md:tracking-tight">
+            <h1>
               Dashboard Pengurus
             </h1>
             <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">

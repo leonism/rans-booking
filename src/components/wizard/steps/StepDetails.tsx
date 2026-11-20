@@ -109,7 +109,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step2Title')}</h2>
+        <h2 className="mb-1">{t('wizard.step2Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step2Desc')}</p>
       </div>
 

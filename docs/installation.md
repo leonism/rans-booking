@@ -264,7 +264,8 @@ Apps Script manages spreadsheet structures (created/ensured by setup flows), typ
 
 `securitySettings.auditRetentionDays` optionally prunes both log sheets from the daily 08:00
 trigger. The default `0` keeps rows forever. Booking rows include the consent version captured at
-submission.
+submission. WhatsApp numbers are normalized to canonical digits and stored as text (to prevent
+Sheets numeric coercion from dropping a leading `0`); legacy mangled values are repaired on read.
 
 Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
@@ -334,6 +335,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 | --- | --- | --- |
 | Admin says "action tidak dikenal" / missing newer action | Apps Script code pasted but **new deployment version not published** | Publish new web app version for existing `/exec` deployment |
 | "Log Aktivitas" shows `Action tidak dikenal: get_logs` | Live `/exec` deployment predates audit-log support (v2.3.0) | Deploy the latest generated `Code.gs`, publish a **New version**, then test ping (expect `2.3.0`) and refresh the tab |
+| WhatsApp button doesn't open the right chat / visitor number missing leading digits | Legacy/stale deployment stored numbers without canonical normalization, or Sheets stripped a leading `0` | Deploy the latest frontend and publish a new Apps Script version from regenerated `Code.gs` (stores WhatsApp as canonical text and repairs mangled `8…` values on read), then refresh data |
 | App stuck in webhook mode with sync errors | Webhook URL configured but unreachable/invalid deployment | Verify `/exec` URL, deployment access, script permissions; use login recovery panel |
 | Saves appear successful but data not persisted across devices | Unverified save or wrong mode/destination | Check save message destination, backend response/read-back, logs; retry after fixing backend |
 | CI fails on `Code.gs` stale diff | Canonical GAS modules/defaults changed but generated file not committed | Run `npm run build:gas`, commit `google-apps-script/Code.gs` |

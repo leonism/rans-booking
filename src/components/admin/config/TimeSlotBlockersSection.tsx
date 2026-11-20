@@ -141,7 +141,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Waktu Blokir Slot Kunjungan</h3>
+            <h3>Waktu Blokir Slot Kunjungan</h3>
             <InlineInfo
               label="Waktu Blokir Slot Kunjungan"
               hint="Rentang waktu dalam jam operasional yang tidak tersedia untuk kunjungan (mis. istirahat balita, makan siang, agenda internal). Slot yang bertumpang tindih dengan rentang ini akan ditandai tidak tersedia."

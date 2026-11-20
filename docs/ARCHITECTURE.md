@@ -442,9 +442,12 @@ byte-identical rendered code.
 | `send_test_email` | session | `handleSendTestEmail_` | Send one admin-authored email |
 
 Validation for `create_booking` (`buildValidatedBooking_`) mirrors the client: name 3–120, email
-format, WhatsApp 9–15 digits, `YYYY-MM-DD` date that round-trips, `HH:mm` slots, group size within
-per-slot cap, selected slot available with enough remaining capacity, and the day's remaining
-quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 1000 chars.
+format, WhatsApp 9–15 digits (accepted as local/international input and normalized to canonical
+digits — Indonesian `08…`/`+62…`/`62…` and Sheets-mangled `8…` values become `628…`), `YYYY-MM-DD`
+date that round-trips, `HH:mm` slots, group size within per-slot cap, selected slot available with
+enough remaining capacity, and the day's remaining quota not exceeded. When
+`visitorFormPolicy.duplicateSubmissionScope` is `whatsapp_date`, duplicates are compared using the
+canonical WhatsApp number. Unknown purposes fall back to `other`; notes are trimmed to 1000 chars.
 
 ### 6.3 Auth, sessions, and lockout
 
@@ -476,8 +479,11 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 | `ErrorLogs` | Severity/action/booking/message/stack for failed or partial operations |
 
 `getOrCreateSheet_` appends headers added by newer releases (e.g. the consent column) to existing
-sheets without reordering or rewriting data rows. `rowToBooking_` still tolerates short rows, so a
-spreadsheet created by an older script keeps working before its header is extended.
+sheets without reordering or rewriting data rows. The `Bookings` WhatsApp column is kept as plain
+text and values are stored in canonical form; `rowToBooking_` repairs legacy Sheets-mangled numbers
+(e.g. leading `0` stripped to `8…`) on read so `wa.me` links and comparisons remain correct.
+`rowToBooking_` still tolerates short rows, so a spreadsheet created by an older script keeps
+working before its header is extended.
 
 `getSystemConfig_` reads `SYSTEM_CONFIG` from `Settings`, falls back to `DEFAULT_CONFIG`, and
 normalises operating days, date format, and booking-code prefix. When the row has no usable

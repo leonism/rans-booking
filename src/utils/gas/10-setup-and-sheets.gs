@@ -16,6 +16,25 @@ function getSpreadsheet() {
   );
 }
 
+function normalizeWhatsAppNumber_(phone) {
+  var raw = String(phone == null ? "" : phone).trim();
+  if (!raw) return "";
+  var digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+
+  if (digits.charAt(0) === "0") {
+    return "62" + digits.substring(1);
+  }
+  if (digits.indexOf("62") === 0) {
+    return digits;
+  }
+  // Repair mangled Indonesian mobiles where Sheets stripped the leading 0 (8xxxxxxxxx).
+  if (digits.charAt(0) === "8" && digits.length >= 9 && digits.length <= 13) {
+    return "62" + digits;
+  }
+  return digits;
+}
+
 function getOrCreateSheet_(name, headers) {
   var ss = getSpreadsheet();
   var sheet = ss.getSheetByName(name);
@@ -45,6 +64,16 @@ function getOrCreateSheet_(name, headers) {
         .setBackground("#FCE4EC");
     }
   }
+
+  // Keep booking WhatsApp values as text to prevent Sheets from stripping leading zeros.
+  if (name === BOOKING_SHEET_NAME) {
+    try {
+      sheet.getRange(1, 5, sheet.getMaxRows(), 1).setNumberFormat("@");
+    } catch (formatErr) {
+      // Non-fatal: normalization/read-repair still keeps links working.
+    }
+  }
+
   return sheet;
 }
 

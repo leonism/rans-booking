@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink, Mail, MapPin, Navigation, Phone, X } from 'lucide-react';
 import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
 import { useI18n } from '../i18n/LanguageContext';
+import { buildWhatsAppLink } from '../utils/phone';
 
 interface LocationModalProps {
   isOpen: boolean;
@@ -55,7 +56,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="location-modal-title" className="text-lg font-bold text-slate-900">{t('locationModal.title')}</h3>
+            <h3 id="location-modal-title">{t('locationModal.title')}</h3>
             <p className="text-xs text-slate-500">{t('locationModal.subtitle')}</p>
           </div>
         </div>
@@ -76,27 +77,21 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
               <div>
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.whatsappLabel')}</span>
-                {contactPhone?.trim() ? (
-                  <a
-                    href={`https://wa.me/${String(contactPhone).replace(/\D/g, '').replace(/^0/, '62')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={t('locationModal.whatsappLabel')}
-                    className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
-                  >
-                    {contactPhone} <ExternalLink className="w-3 h-3" />
-                  </a>
-                ) : (
-                  <a
-                    href="https://wa.me/6281226057151"
-                    target="_blank"
-                    rel="noreferrer"
-                    title={t('locationModal.whatsappLabel')}
-                    className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
-                  >
-                    0812-2605-7151 <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                {(() => {
+                  const waLink = buildWhatsAppLink(contactPhone) || 'https://wa.me/6281226057151';
+                  const label = contactPhone?.trim() || '0812-2605-7151';
+                  return (
+                    <a
+                      href={waLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={t('locationModal.whatsappLabel')}
+                      className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
+                    >
+                      {label} <ExternalLink className="w-3 h-3" />
+                    </a>
+                  );
+                })()}
               </div>
             </div>
 

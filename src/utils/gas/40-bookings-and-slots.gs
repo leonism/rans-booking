@@ -60,7 +60,10 @@ function buildValidatedBooking_(input, options) {
   var name = String(b.visitorName || "").trim();
   var email = String(b.email || "").trim().toLowerCase();
   var whatsapp = String(b.whatsapp || "").trim();
-  var phoneDigits = whatsapp.replace(/\D/g, "");
+  var canonicalWhatsApp = typeof normalizeWhatsAppNumber_ === "function"
+    ? normalizeWhatsAppNumber_(whatsapp)
+    : whatsapp.replace(/\D/g, "");
+  var phoneDigits = canonicalWhatsApp.replace(/\D/g, "");
   var visitDate = String(b.visitDate || "").trim();
   var timeSlotStart = String(b.timeSlotStart || "").trim();
   var timeSlotEnd = String(b.timeSlotEnd || "").trim();
@@ -149,7 +152,9 @@ function buildValidatedBooking_(input, options) {
       if (dupScope === "email_slot") {
         isDup = String(db.email || "").trim().toLowerCase() === email && String(db.timeSlotStart || "") === timeSlotStart;
       } else if (dupScope === "whatsapp_date") {
-        var dbPhone = String(db.whatsapp || "").replace(/\D/g, "");
+        var dbPhone = typeof normalizeWhatsAppNumber_ === "function"
+          ? normalizeWhatsAppNumber_(db.whatsapp)
+          : String(db.whatsapp || "").replace(/\D/g, "");
         isDup = dbPhone && dbPhone === phoneDigits;
       } else {
         isDup = String(db.email || "").trim().toLowerCase() === email;
@@ -258,7 +263,7 @@ function buildValidatedBooking_(input, options) {
       createdAt: new Date().toISOString(),
       visitorName: name,
       email: email,
-      whatsapp: whatsapp,
+      whatsapp: canonicalWhatsApp || whatsapp,
       organization: organization,
       visitDate: visitDate,
       timeSlotStart: selectedSlot.start,
@@ -314,12 +319,13 @@ function bookingToRow_(b) {
 }
 
 function rowToBooking_(row) {
+  var rawWhatsApp = String(row[4] || "");
   var booking = {
     id: String(row[0] || ""),
     createdAt: toIsoString_(row[1]),
     visitorName: String(row[2] || ""),
     email: String(row[3] || ""),
-    whatsapp: String(row[4] || ""),
+    whatsapp: typeof normalizeWhatsAppNumber_ === "function" ? normalizeWhatsAppNumber_(rawWhatsApp) || rawWhatsApp.trim() : rawWhatsApp,
     organization: String(row[5] || ""),
     visitDate: formatDateString(row[6]),
     timeSlotStart: formatTimeString(row[7]),

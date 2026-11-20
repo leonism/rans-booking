@@ -152,7 +152,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step3Title')}</h2>
+        <h2 className="mb-1">{t('wizard.step3Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
       </div>
 

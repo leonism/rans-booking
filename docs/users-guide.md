@@ -58,6 +58,7 @@ Wizard publik terdiri dari 4 langkah:
 
 1. **Identitas Diri**
    - Isi nama lengkap, email, nomor WhatsApp, dan organisasi/komunitas (jika ada).
+   - Nomor WhatsApp dapat ditulis dalam format lokal (`08…`) maupun internasional (`+62…`/`62…`); sistem menormalkan nomor agar tombol/tautan WhatsApp tetap berfungsi.
    - Pastikan kontak aktif agar pengurus/pemberitahuan sistem dapat menghubungi Anda.
 
 2. **Rencana Kunjungan**
@@ -308,6 +309,9 @@ A: Aksi bergantung pada status reservasi (mis. ubah jadwal hanya untuk pending; 
 
 **Q: Email test gagal.**  
 A: Pastikan backend email (Apps Script/Gmail) terkonfigurasi dan memiliki izin yang diperlukan. Pada mode server lokal non-Apps Script, pengiriman email test dapat tidak didukung.
+
+**Q: Tombol WhatsApp pengunjung membuka nomor yang salah atau tidak bisa dihubungi.**  
+A: Biasanya karena data lama/tercatat tanpa format internasional (mis. angka `0` depan hilang saat tersimpan di spreadsheet) atau aplikasi/backend masih versi lama. Perbarui dan publikasikan Apps Script versi terbaru serta deploy frontend terbaru; sistem akan menormalkan/memperbaiki nomor WhatsApp lama saat dibaca sehingga tautan `wa.me` kembali benar.
 
 **Q: Mengapa tombol simpan/ubah status tidak bisa ditekan?**  
 A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik sistem bila Anda memerlukan akses ubah. Server juga akan menolak permintaan ubah dari sesi viewer.

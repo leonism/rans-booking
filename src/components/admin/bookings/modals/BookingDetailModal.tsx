@@ -3,6 +3,7 @@ import { Ban, Loader2, Mail, Phone, UserX } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
 import { resolvePurposeLabel } from '../../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
+import { buildWhatsAppLink } from '../../../../utils/phone';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
@@ -45,7 +46,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     [dialogRef, panelRef]
   );
 
-  const waLink = booking.whatsapp ? `https://wa.me/${String(booking.whatsapp).replace(/\D/g, '')}` : null;
+  const waLink = buildWhatsAppLink(booking.whatsapp);
 
   return (
     <div
@@ -81,7 +82,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           </div>
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
             <div className="min-w-0">
-              <h3 id="booking-detail-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <h3 id="booking-detail-title" className="tracking-tight sm:tracking-tight">
                 Rincian Reservasi
               </h3>
               <div className="mt-0.5 flex items-center gap-1">

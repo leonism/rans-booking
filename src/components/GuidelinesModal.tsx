@@ -54,7 +54,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({
             <HeartHandshake className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">{t('guidelines.title')}</h3>
+            <h3 id="guidelines-modal-title">{t('guidelines.title')}</h3>
             <p className="text-xs text-slate-500">{t('guidelines.subtitle')}</p>
           </div>
         </div>

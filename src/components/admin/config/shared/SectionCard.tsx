@@ -29,7 +29,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">{title}</h3>
+            <h3>{title}</h3>
             {hint ? <InlineInfo label={title} hint={hint} /> : null}
           </div>
           {description ? (

@@ -58,7 +58,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kebijakan Formulir Kunjungan</h3>
+            <h3>Kebijakan Formulir Kunjungan</h3>
             <InlineInfo
               label="Kebijakan Formulir Kunjungan"
               hint="Mengatur field organisasi/catatan donasi dan pencegahan duplikasi pada formulir reservasi publik. Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."

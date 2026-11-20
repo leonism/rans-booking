@@ -287,9 +287,9 @@
   --typeset-h1-leading: 1.3;
   --typeset-h2-size: 1.25em;
   --typeset-h2-leading: 1.4;
-  --typeset-h3-size: 1.125em;
+  --typeset-h3-size: 1em;
   --typeset-h3-leading: 1.45;
-  --typeset-h4-size: 1em;
+  --typeset-h4-size: 0.9em;
   --typeset-h4-leading: 1.5;
   --typeset-h5-size: 0.875em;
   --typeset-h5-leading: 1.5;
@@ -406,21 +406,21 @@
   }
 
   h1 {
-    font-size: 1.875rem; /* 30px */
+    font-size: 1.5rem; /* 24px mobile */
     line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
 
   h2 {
-    font-size: 1.25rem; /* 20px */
+    font-size: 1.25rem; /* 20px mobile */
     line-height: 1.25;
     font-weight: 700;
     letter-spacing: -0.015em;
   }
 
   h3 {
-    font-size: 1.125rem; /* 18px */
+    font-size: 1.125rem; /* 18px mobile */
     line-height: 1.3;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -445,6 +445,32 @@
     line-height: 1.4;
     font-weight: 600;
     letter-spacing: 0;
+  }
+
+  @media (min-width: 48rem) {
+    h1 {
+      font-size: 1.875rem; /* 30px desktop */
+    }
+
+    h2 {
+      font-size: 1.5rem; /* 24px desktop */
+    }
+
+    h3 {
+      font-size: 1.25rem; /* 20px desktop */
+    }
+
+    h4 {
+      font-size: 1.125rem; /* 18px desktop */
+    }
+
+    h5 {
+      font-size: 1rem; /* 16px desktop */
+    }
+
+    h6 {
+      font-size: 0.875rem; /* 14px desktop */
+    }
   }
 
   p {

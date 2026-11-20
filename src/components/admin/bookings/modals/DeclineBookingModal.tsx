@@ -43,7 +43,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
           <span className="h-1 w-10 rounded-full bg-slate-200" />
         </div>
         <div className="p-4 sm:p-6">
-          <h3 id="decline-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+          <h3 id="decline-booking-title" className="tracking-tight">
             Tolak Reservasi
           </h3>
           <p className="mt-1 text-sm leading-snug text-slate-500">
