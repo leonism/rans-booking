@@ -1,0 +1,91 @@
+import React from 'react';
+import type { SystemConfig } from '../../../../types/booking';
+import { Switch } from '../../../ui/switch';
+import { InlineInfo } from '../shared/InlineInfo';
+import { LabelHint } from '../shared/LabelHint';
+import { SectionCard } from '../shared/SectionCard';
+
+interface ApprovalFlowCardProps {
+  localConfig: SystemConfig;
+  setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+}
+
+export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig, setLocalConfig }) => (
+  <SectionCard
+    title="Alur Persetujuan & Perubahan Jadwal"
+    description="Tentukan cara reservasi disetujui dan apakah jadwal pending dapat diubah."
+    hint="Pengaturan alur persetujuan reservasi dan izin ubah jadwal reservasi yang masih menunggu."
+    defaultOpen
+  >
+    <div>
+      <LabelHint
+        label="Alur Persetujuan Reservasi"
+        hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota masih tersedia."
+      />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setLocalConfig((prev) => ({ ...prev, approvalMode: 'manual' }))}
+          className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
+            localConfig.approvalMode === 'manual'
+              ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
+              : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          <span className="flex items-center gap-1.5 text-sm font-semibold">
+            <span>Persetujuan Manual</span>
+            <InlineInfo label="Persetujuan Manual" hint="Setiap reservasi baru berstatus menunggu dan harus disetujui/ditolak oleh admin." />
+          </span>
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus klik Setujui</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setLocalConfig((prev) => ({ ...prev, approvalMode: 'auto_confirm' }))}
+          className={`min-h-[4.5rem] rounded-xl border p-3 text-left transition-colors ${
+            localConfig.approvalMode === 'auto_confirm'
+              ? 'border-brand-primary/40 bg-rose-50/60 text-brand-dark ring-1 ring-brand-primary/20'
+              : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          <span className="flex items-center gap-1.5 text-sm font-semibold">
+            <span>Konfirmasi Otomatis</span>
+            <InlineInfo label="Konfirmasi Otomatis" hint="Reservasi langsung disetujui secara otomatis selama slot/kuota dan aturan lainnya terpenuhi." />
+          </span>
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500">Langsung approved jika kuota ada</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+        setLocalConfig((prev) => ({
+          ...prev,
+          allowPendingScheduleEdit: !prev.allowPendingScheduleEdit
+        }));
+      }}
+    >
+      <span className="min-w-0">
+        <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+          <span>Izin Ubah Jadwal saat Pending</span>
+          <InlineInfo
+            label="Izin Ubah Jadwal saat Pending"
+            hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi yang masih berstatus Menunggu sebelum disetujui. Pendaftar akan menerima email pemberitahuan perubahan jadwal."
+          />
+        </span>
+        <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Izinkan admin mengubah tanggal &amp; waktu booking berstatus Menunggu (sebelum disetujui).
+        </span>
+      </span>
+      <Switch
+        checked={!!localConfig.allowPendingScheduleEdit}
+        onCheckedChange={(checked) =>
+          setLocalConfig((prev) => ({ ...prev, allowPendingScheduleEdit: checked }))
+        }
+        aria-label="Izinkan edit jadwal reservasi menunggu"
+        className="mt-0.5"
+      />
+    </div>
+  </SectionCard>
+);

@@ -772,7 +772,7 @@ tables.
 2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, and header/modals
    have press feedback and focus-visible treatment; extend the same treatment to remaining form
    and utility controls for full consistency.
-3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/appsScriptTemplate.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
+3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/gas/*.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
 4. **Table density** — the desktop booking table now gets full width until `xl` and fits at 1024 px;
    long visitor notes still truncate by design (they open in the detail modal).
 5. **Motion polish** — modal exit and entrances are in place; consider subtle, purposeful

@@ -1,0 +1,70 @@
+import type { DailyCapacity, SystemConfig, TimeSlotOption } from '../../types/booking';
+import { getGlobalAvailability } from '../../data/mockDatabase';
+
+export type PublicAvailabilityMap = Record<
+  string,
+  Array<{
+    start: string;
+    end: string;
+    remainingCapacity: number;
+    isAvailable: boolean;
+    reason?: string;
+    warning?: string;
+  }>
+>;
+
+export function slotsFromAvailability(
+  _dateStr: string,
+  config: SystemConfig,
+  slots: PublicAvailabilityMap[string]
+): TimeSlotOption[] {
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  return slots.map((slot) => {
+    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
+    return {
+      start: slot.start,
+      end: slot.end,
+      formatted: `${slot.start} - ${slot.end} WIB`,
+      currentBookedVisitors: Math.max(0, maxPerSlot - remaining),
+      remainingCapacity: remaining,
+      isAvailable: !!slot.isAvailable,
+      reason: slot.reason || '',
+      ...(slot.warning ? { warning: slot.warning } : {})
+    };
+  });
+}
+
+export function dailyCapacityFromAvailability(
+  dateStr: string,
+  config: SystemConfig,
+  slots: PublicAvailabilityMap[string]
+): DailyCapacity {
+  const globalState = getGlobalAvailability(dateStr, config);
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const totalVisitors = slots.reduce((sum, slot) => {
+    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
+    return sum + Math.max(0, maxPerSlot - remaining);
+  }, 0);
+
+  let status: DailyCapacity['status'] = 'available';
+  if (globalState.isPast) {
+    status = 'past';
+  } else if (globalState.isClosedDay || globalState.isBlocked) {
+    status = 'closed';
+  } else if (totalVisitors >= maxPerDay) {
+    status = 'full';
+  } else if (totalVisitors >= maxPerDay * 0.7) {
+    status = 'moderate';
+  }
+
+  return {
+    date: dateStr,
+    totalVisitors,
+    totalBookings: 0,
+    isBlocked: globalState.isBlocked,
+    isPast: globalState.isPast,
+    isClosedDay: globalState.isClosedDay,
+    status
+  };
+}

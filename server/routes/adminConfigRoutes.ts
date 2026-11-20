@@ -1,0 +1,132 @@
+import type { Express } from 'express';
+import {
+  DEFAULT_CONFIG,
+  normalizeOperationPolicies,
+  normalizeTimeSlotBlockers,
+  normalizeVisitPurposes
+} from '../../src/data/mockDatabase.js';
+import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
+import { requireAuth } from '../auth.js';
+import { activityLogs, addLog, getSystemConfig, normalizeBookingCodePrefix, setSystemConfig } from '../state.js';
+
+function mergeEmailTemplates(base: any, override: any) {
+  const keys = [
+    'pendingRegistration',
+    'approvalNotification',
+    'scheduleChange',
+    'rejectionNotification',
+    'visitReminder',
+    'thankYouNote'
+  ] as const;
+  const result: any = {};
+  const baseTpl = base && typeof base === 'object' ? base : {};
+  const overrideTpl = override && typeof override === 'object' ? override : {};
+  for (const key of keys) {
+    result[key] = {
+      ...(baseTpl[key] || {}),
+      ...(overrideTpl[key] || {})
+    };
+  }
+  return result;
+}
+
+export function registerAdminConfigRoutes(app: Express) {
+  app.put('/api/config', requireAuth, (req, res) => {
+    if (!req.body || typeof req.body !== 'object') {
+      return res.status(400).json({ success: false, error: 'Payload konfigurasi tidak valid.' });
+    }
+    const systemConfig = getSystemConfig();
+    const timeSlotBlockers = normalizeTimeSlotBlockers(
+      req.body.timeSlotBlockers ?? systemConfig.timeSlotBlockers,
+      req.body.breakStartTime ?? systemConfig.breakStartTime,
+      req.body.breakEndTime ?? systemConfig.breakEndTime
+    );
+    const primaryBlocker = timeSlotBlockers[0];
+    const nextConfig = {
+      ...systemConfig,
+      ...req.body,
+      bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
+      approvalMode: req.body.approvalMode === 'auto_confirm' ? 'auto_confirm' : systemConfig.approvalMode,
+      completionMode: req.body.completionMode === 'manual' ? 'manual' : 'automatic',
+      allowPendingScheduleEdit:
+        req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
+      breakStartTime: primaryBlocker?.startTime || req.body.breakStartTime || systemConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
+      breakEndTime: primaryBlocker?.endTime || req.body.breakEndTime || systemConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+      timeSlotBlockers,
+      visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
+      operationPolicies: normalizeOperationPolicies(req.body.operationPolicies ?? systemConfig.operationPolicies),
+      emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),
+      updatedAt: new Date().toISOString()
+    };
+    setSystemConfig(nextConfig);
+    addLog('CONFIG_UPDATE', 'Admin', 'Configuration updated via local API', '');
+    res.json({ success: true, config: nextConfig });
+  });
+
+  app.get('/api/logs', requireAuth, (_req, res) => {
+    res.json({ success: true, logs: activityLogs.slice(0, 50) });
+  });
+
+  app.get('/api/apps-script/code', requireAuth, (_req, res) => {
+    const systemConfig = getSystemConfig();
+    res.json({
+      success: true,
+      code: generateAppsScriptCode(systemConfig.googleSheetId, systemConfig.contactEmail)
+    });
+  });
+
+  app.post('/api/sheets/test-webhook', requireAuth, async (req, res) => {
+    const systemConfig = getSystemConfig();
+    const targetUrl = String(req.body?.webhookUrl || systemConfig.googleSheetWebhookUrl || '').trim();
+    if (!targetUrl) {
+      return res.status(400).json({ success: false, error: 'URL Webhook Google Apps Script belum dimasukkan.' });
+    }
+
+    try {
+      const response = await fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          action: 'ping_test',
+          timestamp: new Date().toISOString()
+        })
+      });
+      const text = await response.text();
+      let data: unknown;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { raw: text.slice(0, 300) };
+      }
+
+      const payload = data as { success?: boolean; error?: string };
+      if (payload && payload.success === false) {
+        return res.status(502).json({
+          success: false,
+          error: payload.error || 'Webhook merespons, tetapi menolak ping test.'
+        });
+      }
+
+      addLog('WEBHOOK_TEST', 'Admin', `Tested webhook: ${targetUrl.slice(0, 40)}...`, '');
+      res.json({
+        success: true,
+        statusCode: response.status,
+        response: data,
+        message: 'Koneksi ke Google Apps Script berhasil diuji!'
+      });
+    } catch (err: any) {
+      res.status(502).json({
+        success: false,
+        error: 'Gagal terhubung ke Google Apps Script: ' + (err?.message || String(err))
+      });
+    }
+  });
+
+  app.post('/api/admin/email/test', requireAuth, (_req, res) => {
+    return res.status(501).json({
+      success: false,
+      error: 'Pengujian email tidak tersedia di mode server lokal/API. Gunakan mode Google Apps Script webhook untuk mengirim email uji coba.'
+    });
+  });
+}

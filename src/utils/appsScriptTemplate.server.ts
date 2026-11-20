@@ -1,13 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { DEFAULT_CONFIG } from '../data/mockDatabase';
 import { renderAppsScriptSource } from './appsScriptRenderer';
+import { loadGasTemplateSource } from './gasTemplateNode';
 
-const source = readFileSync(fileURLToPath(new URL('./appsScriptTemplate.gs', import.meta.url)), 'utf8');
+const source = loadGasTemplateSource();
 
 /**
- * Node-side variant used by `server.ts`. The browser variant imports the
- * template through Vite's `?raw` loader instead.
+ * Node-side variant used by `server.ts`. The browser variant assembles the
+ * same template from `src/utils/gas/*.gs` modules.
  */
 export function generateAppsScriptCode(sheetId: string = '', adminEmail: string = ''): string {
   return renderAppsScriptSource(source, {
