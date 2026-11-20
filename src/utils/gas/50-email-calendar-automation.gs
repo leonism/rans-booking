@@ -542,6 +542,13 @@ function formatLocalDate_(date) {
   return String(y) + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
 }
 
+/** Local calendar day for a Date or timestamp string, so date filters match the UI. */
+function localDayFromValue_(value) {
+  var date = value instanceof Date ? value : new Date(value);
+  if (isNaN(date.getTime())) return String(value || "").slice(0, 10);
+  return formatLocalDate_(date);
+}
+
 /**
  * Returns newest-first audit logs with optional filters, capped for payload
  * size. Used by the admin activity-log tab in webhook mode.
@@ -562,7 +569,7 @@ function getActivityLogs_(filters) {
     if (!data[i][0] && !data[i][2]) continue;
     var timestampRaw = data[i][1];
     var timestamp = timestampRaw instanceof Date ? timestampRaw.toISOString() : String(timestampRaw || "");
-    var day = timestamp.slice(0, 10);
+    var day = localDayFromValue_(timestampRaw);
     var rowAction = String(data[i][2] || "");
     var rowActor = String(data[i][4] || "");
     var details = String(data[i][5] || "");

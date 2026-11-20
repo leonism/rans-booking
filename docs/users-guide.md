@@ -41,8 +41,10 @@ Lihat alur visual di [`DIAGRAM.md`](./DIAGRAM.md).
 | --- | --- | --- |
 | Pengunjung (publik) | `/` | Formulir/wizard pemesanan kunjungan |
 | Pengurus/Buna (admin) | `/buna/` | Portal admin (memerlukan kunci admin) |
+| Pengurus baca-saja (viewer) | `/buna/` | Opsional; memakai kunci viewer terpisah bila dikonfigurasi backend |
 
 Catatan:
+- Kunci viewer hanya aktif jika backend menyediakan `ADMIN_VIEWER_KEY` (Script Property Apps Script atau variabel lingkungan Express). Tanpa itu, hanya kunci pemilik yang bisa masuk.
 - Tampilan dan fitur mengikuti konfigurasi yang aktif (jam operasional, kuota, mode persetujuan, template email, dll.).
 - Ketersediaan slot dihitung dari aturan sistem dan data reservasi yang berlaku; sistem backend tetap memvalidasi ulang saat pengajuan.
 
@@ -121,6 +123,7 @@ Setelah login, dashboard menampilkan:
   - Daftar Reservasi
   - Kalender & Kepadatan
   - Template Email Notifikasi
+  - Log Aktivitas
   - Konfigurasi Sistem
   - Google Sheets & Script
 
@@ -128,6 +131,8 @@ Aksi umum di shell admin:
 - **Segarkan/Refresh** data dari server/sumber aktif.
 - **Keluar/Logout** untuk mengakhiri sesi.
 - **Tambah reservasi manual** (FAB/modal) untuk input reservasi oleh pengurus.
+
+Jika masuk dengan akun **viewer** (baca-saja), dashboard menampilkan banner *Mode hanya-baca*. Data, kalender, dan log tetap dapat dilihat, tetapi tombol simpan, ubah status/jadwal, tambah reservasi, dan email uji dinonaktifkan; server juga menolak perubahan tersebut.
 
 ### 4.3 Status reservasi dan tindakan
 
@@ -193,12 +198,26 @@ Fungsi utama (disusun dalam sub-bagian/subtab):
 - **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
 - **Reservasi & Kuota**: mode persetujuan, mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
 - **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan (visit purposes), pengaturan identitas/form yang relevan.
-- **Email & Notifikasi**: toggle notifikasi/pengingat, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
+- **Email & Notifikasi**: toggle notifikasi/pengingat per acara (pengunjung dan admin), penerima admin tambahan, ringkasan harian opsional, template kalender, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
+- **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, override judul & subjudul hero, serta template pesan WhatsApp setelah reservasi.
+- **Keamanan**: durasi sesi admin, versi teks persetujuan (consent), dan retensi log audit. Isi retensi `0` untuk menyimpan log selamanya.
 - **Tampilan**: format tanggal/jam dan preferensi tampilan terkait.
 
 Semua perubahan disimpan melalui mekanisme simpan konfigurasi terverifikasi.
 
-### 5.5 Google Sheets & Script
+### 5.5 Log Aktivitas
+
+Fungsi utama:
+- Melihat jejak audit terbaru: login admin, perubahan konfigurasi, pembuatan/perubahan status reservasi, email uji, pengingat SLA, ringkasan harian, dan pembersihan log.
+- Memfilter berdasarkan kata kunci, jenis aksi, aktor, serta rentang tanggal.
+- Berpindah halaman (paginasi) dan menyegarkan data.
+- **Ekspor CSV** dari hasil filter (dibatasi 200 baris terbaru per ekspor).
+
+Catatan:
+- Log aktivitas hanya tersedia pada mode **webhook** (Google Apps Script) dan **API** (Express). Pada mode lokal browser tidak ada jejak audit server, sehingga tab menampilkan pesan bahwa log tidak didukung.
+- Retensi/pembersihan log diatur di **Konfigurasi Sistem → Keamanan** dan dijalankan oleh otomasi harian.
+
+### 5.6 Google Sheets & Script
 
 Fungsi utama:
 - Mengatur/menguji **URL Webhook Apps Script**.
@@ -286,6 +305,12 @@ A: Aksi bergantung pada status reservasi (mis. ubah jadwal hanya untuk pending; 
 
 **Q: Email test gagal.**  
 A: Pastikan backend email (Apps Script/Gmail) terkonfigurasi dan memiliki izin yang diperlukan. Pada mode server lokal non-Apps Script, pengiriman email test dapat tidak didukung.
+
+**Q: Mengapa tombol simpan/ubah status tidak bisa ditekan?**  
+A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik sistem bila Anda memerlukan akses ubah. Server juga akan menolak permintaan ubah dari sesi viewer.
+
+**Q: Mengapa tab Log Aktivitas kosong atau menyatakan tidak didukung?**  
+A: Mode lokal browser tidak menyimpan audit server. Gunakan mode webhook/API. Pada mode tersebut, kosongkan filter atau perluas rentang tanggal bila log lama tidak muncul; log juga dapat dibersihkan otomatis sesuai pengaturan retensi.
 
 ---
 

@@ -169,7 +169,7 @@ test('public/partial refresh preserves new nested config settings when omitted',
       visitorEnabled: false,
       adminEnabled: true,
       visitorEvents: { pendingRegistration: false, approval: true, scheduleChange: true, rejection: true, reminder: false, thankYou: true },
-      adminEvents: { newBooking: false, pendingSla: true },
+      adminEvents: { newBooking: false, pendingSla: true, dailyDigest: true },
       adminRecipients: ['ops@example.com']
     },
     calendarSettings: {
@@ -182,6 +182,8 @@ test('public/partial refresh preserves new nested config settings when omitted',
     publicContent: {
       maintenanceBannerEnabled: true,
       maintenanceBannerMessage: 'Banner',
+      heroTitle: 'Hero kustom',
+      heroSubtitle: 'Subjudul kustom',
       guidelinesText: 'G',
       faqText: 'F',
       donationWishlistText: 'W',
@@ -189,7 +191,8 @@ test('public/partial refresh preserves new nested config settings when omitted',
       mapUrl: 'https://map.test',
       contactHoursText: '09-17',
       successMessage: 'Thanks!',
-      donationLinkUrl: 'https://donate.test'
+      donationLinkUrl: 'https://donate.test',
+      whatsappShareTemplate: 'Halo {{orgName}}, reservasi {{bookingId}}'
     },
     automationSettings: {
       autoCompleteGraceHours: 7,
@@ -197,7 +200,7 @@ test('public/partial refresh preserves new nested config settings when omitted',
       thankYouEnabled: false,
       thankYouDisabledStatuses: ['cancelled']
     },
-    securitySettings: { sessionTimeoutHours: 12, consentVersion: 'v9' },
+    securitySettings: { sessionTimeoutHours: 12, consentVersion: 'v9', auditRetentionDays: 90 },
     updatedAt: '2026-01-01T00:00:00.000Z'
   } as any);
 
@@ -211,12 +214,55 @@ test('public/partial refresh preserves new nested config settings when omitted',
 
   assert.equal(merged.notificationSettings?.visitorEnabled, false);
   assert.deepEqual(merged.notificationSettings?.adminRecipients, ['ops@example.com']);
+  assert.equal(merged.notificationSettings?.adminEvents.dailyDigest, true);
   assert.equal(merged.calendarSettings?.enabled, false);
   assert.equal(merged.calendarSettings?.titleTemplate, 'Custom {{bookingId}}');
   assert.equal(merged.publicContent?.maintenanceBannerMessage, 'Banner');
   assert.equal(merged.publicContent?.successMessage, 'Thanks!');
+  assert.equal(merged.publicContent?.heroTitle, 'Hero kustom');
+  assert.equal(merged.publicContent?.heroSubtitle, 'Subjudul kustom');
+  assert.equal(
+    merged.publicContent?.whatsappShareTemplate,
+    'Halo {{orgName}}, reservasi {{bookingId}}'
+  );
   assert.equal(merged.automationSettings?.autoCompleteGraceHours, 7);
   assert.equal(merged.automationSettings?.thankYouEnabled, false);
   assert.equal(merged.securitySettings?.sessionTimeoutHours, 12);
   assert.equal(merged.securitySettings?.consentVersion, 'v9');
+  assert.equal(merged.securitySettings?.auditRetentionDays, 90);
+});
+
+test('public config refresh keeps admin-only nested settings it does not expose', () => {
+  const previous = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    notificationSettings: {
+      visitorEnabled: true,
+      adminEnabled: true,
+      visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, rejection: true, reminder: true, thankYou: true },
+      adminEvents: { newBooking: true, pendingSla: true, dailyDigest: true },
+      adminRecipients: ['ops@example.com']
+    },
+    publicContent: {
+      ...DEFAULT_CONFIG.publicContent!,
+      heroTitle: 'Hero kustom',
+      whatsappShareTemplate: 'Halo {{bookingId}}'
+    },
+    securitySettings: { sessionTimeoutHours: 6, consentVersion: 'v2', auditRetentionDays: 30 },
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  });
+
+  // Public payloads only expose selected fields; the rest must not be reset.
+  const remote = publicPayload() as Record<string, unknown>;
+  delete remote.notificationSettings;
+  delete remote.publicContent;
+  delete remote.securitySettings;
+
+  const merged = mergeRemoteConfig(previous, remote);
+
+  assert.equal(merged.notificationSettings?.adminEvents.dailyDigest, true);
+  assert.deepEqual(merged.notificationSettings?.adminRecipients, ['ops@example.com']);
+  assert.equal(merged.publicContent?.heroTitle, 'Hero kustom');
+  assert.equal(merged.publicContent?.whatsappShareTemplate, 'Halo {{bookingId}}');
+  assert.equal(merged.securitySettings?.consentVersion, 'v2');
+  assert.equal(merged.securitySettings?.auditRetentionDays, 30);
 });

@@ -33,8 +33,8 @@ var SPREADSHEET_ID = %%SPREADSHEET_ID_JSON%%;
  */
 var DEFAULT_CONFIG = %%DEFAULT_CONFIG_JSON%%;
 
-var APP_VERSION = "2.2.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.1";
+var APP_VERSION = "2.3.0";
+var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.2";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -56,7 +56,11 @@ function getScriptCapabilities_() {
       String(writeSettingValue_).indexOf("SETTINGS_CHUNK_SUFFIX") !== -1,
     emailTemplateRows: typeof upsertSettingRow_ === "function",
     pendingScheduleEdit: typeof handleUpdateBookingSchedule_ === "function",
-    completionMode: typeof autoCompleteExpiredBookings_ === "function"
+    completionMode: typeof autoCompleteExpiredBookings_ === "function",
+    activityLogs: typeof handleGetLogs_ === "function",
+    auditRetention: typeof pruneAuditLogs_ === "function",
+    dailyDigest: typeof sendDailyDigest_ === "function",
+    adminRoles: typeof getSessionRole_ === "function"
   };
 }
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
@@ -85,7 +89,8 @@ var BOOKING_HEADERS = [
   "Booking ID", "Timestamp", "Nama Pengunjung", "Email", "WhatsApp",
   "Organisasi / Komunitas", "Tanggal Kunjungan", "Jam Mulai", "Jam Selesai",
   "Jumlah Pengunjung", "Tujuan Kunjungan", "Catatan / Donasi", "Status",
-  "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent"
+  "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent",
+  "Consent Version"
 ];
 var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled", "no_show"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];

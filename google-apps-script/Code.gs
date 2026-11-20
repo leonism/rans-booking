@@ -227,8 +227,8 @@ var DEFAULT_CONFIG = {
   }
 };
 
-var APP_VERSION = "2.2.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.1";
+var APP_VERSION = "2.3.0";
+var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.2";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -250,7 +250,11 @@ function getScriptCapabilities_() {
       String(writeSettingValue_).indexOf("SETTINGS_CHUNK_SUFFIX") !== -1,
     emailTemplateRows: typeof upsertSettingRow_ === "function",
     pendingScheduleEdit: typeof handleUpdateBookingSchedule_ === "function",
-    completionMode: typeof autoCompleteExpiredBookings_ === "function"
+    completionMode: typeof autoCompleteExpiredBookings_ === "function",
+    activityLogs: typeof handleGetLogs_ === "function",
+    auditRetention: typeof pruneAuditLogs_ === "function",
+    dailyDigest: typeof sendDailyDigest_ === "function",
+    adminRoles: typeof getSessionRole_ === "function"
   };
 }
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
@@ -279,7 +283,8 @@ var BOOKING_HEADERS = [
   "Booking ID", "Timestamp", "Nama Pengunjung", "Email", "WhatsApp",
   "Organisasi / Komunitas", "Tanggal Kunjungan", "Jam Mulai", "Jam Selesai",
   "Jumlah Pengunjung", "Tujuan Kunjungan", "Catatan / Donasi", "Status",
-  "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent"
+  "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent",
+  "Consent Version"
 ];
 var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled", "no_show"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -406,6 +411,26 @@ function getOrCreateSheet_(name, headers) {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#FCE4EC");
     sheet.setFrozenRows(1);
+  } else {
+    // Fill headers added by newer versions (e.g. Consent Version) without
+    // reordering columns or touching data rows. Existing non-empty header
+    // labels are preserved.
+    var lastColumn = Math.max(sheet.getLastColumn(), headers.length);
+    var existing = sheet.getRange(1, 1, 1, lastColumn).getValues()[0];
+    var nextHeaders = [];
+    var needsWrite = false;
+    for (var i = 0; i < headers.length; i++) {
+      var label = String(existing[i] == null ? "" : existing[i]).trim();
+      if (!label) needsWrite = true;
+      nextHeaders.push(label || headers[i]);
+    }
+    if (needsWrite) {
+      sheet
+        .getRange(1, 1, 1, headers.length)
+        .setValues([nextHeaders])
+        .setFontWeight("bold")
+        .setBackground("#FCE4EC");
+    }
   }
   return sheet;
 }
@@ -3317,6 +3342,13 @@ function formatLocalDate_(date) {
   return String(y) + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
 }
 
+/** Local calendar day for a Date or timestamp string, so date filters match the UI. */
+function localDayFromValue_(value) {
+  var date = value instanceof Date ? value : new Date(value);
+  if (isNaN(date.getTime())) return String(value || "").slice(0, 10);
+  return formatLocalDate_(date);
+}
+
 /**
  * Returns newest-first audit logs with optional filters, capped for payload
  * size. Used by the admin activity-log tab in webhook mode.
@@ -3337,7 +3369,7 @@ function getActivityLogs_(filters) {
     if (!data[i][0] && !data[i][2]) continue;
     var timestampRaw = data[i][1];
     var timestamp = timestampRaw instanceof Date ? timestampRaw.toISOString() : String(timestampRaw || "");
-    var day = timestamp.slice(0, 10);
+    var day = localDayFromValue_(timestampRaw);
     var rowAction = String(data[i][2] || "");
     var rowActor = String(data[i][4] || "");
     var details = String(data[i][5] || "");

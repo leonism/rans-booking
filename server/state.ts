@@ -91,6 +91,15 @@ export interface ActivityLogFilters {
   to?: string;
 }
 
+function localDay(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value || '').slice(0, 10);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function queryActivityLogs(filters: ActivityLogFilters = {}) {
   const limit = Math.min(200, Math.max(1, Math.floor(Number(filters.limit) || 100)));
   const offset = Math.max(0, Math.floor(Number(filters.offset) || 0));
@@ -101,7 +110,7 @@ export function queryActivityLogs(filters: ActivityLogFilters = {}) {
   const to = String(filters.to || '').trim();
 
   const filtered = activityLogs.filter((log) => {
-    const day = String(log.timestamp || '').slice(0, 10);
+    const day = localDay(log.timestamp);
     if (action && log.action.toUpperCase() !== action) return false;
     if (actor && log.actor.toLowerCase().indexOf(actor) === -1) return false;
     if (from && day && day < from) return false;

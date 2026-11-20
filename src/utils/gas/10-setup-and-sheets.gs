@@ -24,6 +24,26 @@ function getOrCreateSheet_(name, headers) {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#FCE4EC");
     sheet.setFrozenRows(1);
+  } else {
+    // Fill headers added by newer versions (e.g. Consent Version) without
+    // reordering columns or touching data rows. Existing non-empty header
+    // labels are preserved.
+    var lastColumn = Math.max(sheet.getLastColumn(), headers.length);
+    var existing = sheet.getRange(1, 1, 1, lastColumn).getValues()[0];
+    var nextHeaders = [];
+    var needsWrite = false;
+    for (var i = 0; i < headers.length; i++) {
+      var label = String(existing[i] == null ? "" : existing[i]).trim();
+      if (!label) needsWrite = true;
+      nextHeaders.push(label || headers[i]);
+    }
+    if (needsWrite) {
+      sheet
+        .getRange(1, 1, 1, headers.length)
+        .setValues([nextHeaders])
+        .setFontWeight("bold")
+        .setBackground("#FCE4EC");
+    }
   }
   return sheet;
 }

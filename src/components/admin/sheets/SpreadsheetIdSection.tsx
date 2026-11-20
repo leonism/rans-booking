@@ -7,6 +7,7 @@ interface SpreadsheetIdSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
+  readOnly?: boolean;
 }
 
 type SaveState = 'idle' | 'saving' | 'success' | 'error';
@@ -14,7 +15,8 @@ type SaveState = 'idle' | 'saving' | 'success' | 'error';
 export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
   localConfig,
   setLocalConfig,
-  onUpdateConfig
+  onUpdateConfig,
+  readOnly = false
 }) => {
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
@@ -81,7 +83,8 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
         <button
           type="button"
           onClick={handleSaveSheetId}
-          disabled={saveState === 'saving'}
+          disabled={saveState === 'saving' || readOnly}
+          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan Spreadsheet ID.' : undefined}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveState === 'saving' ? (
