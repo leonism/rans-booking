@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { getDailyCapacity } from '../../../data/mockDatabase';
+import { todayString } from '../../../utils/date';
 import { CALENDAR_WEEKDAYS, MONTH_NAMES } from '../constants';
 
 interface CalendarGridProps {
@@ -58,19 +59,21 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onNextMonth,
   onToday
 }) => {
-  const todayStr = `${new Date().getFullYear()}-${(new Date().getMonth() + 1)
-    .toString()
-    .padStart(2, '0')}-${new Date().getDate().toString().padStart(2, '0')}`;
+  const todayStr = todayString();
   const monthPrefix = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}`;
+  const now = new Date();
+  const isPastMonth =
+    calYear < now.getFullYear() || (calYear === now.getFullYear() && calMonth < now.getMonth());
 
   // Month summary: enough context to read the grid without opening each day.
   const monthStats = bookings.reduce(
     (acc, booking) => {
       if (!(booking.visitDate || '').startsWith(monthPrefix)) return acc;
-      if (booking.status === 'approved') {
+      const countsAsRecorded = booking.status === 'approved' || booking.status === 'completed';
+      if (isPastMonth ? countsAsRecorded : booking.status === 'approved') {
         acc.visits += 1;
         acc.visitors += Number(booking.visitorCount) || 0;
-      } else if (booking.status === 'pending') {
+      } else if (!isPastMonth && booking.status === 'pending') {
         acc.pending += 1;
       }
       return acc;
@@ -99,8 +102,22 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       const dayCapacity = getDailyCapacity(dateStr, config, bookings);
       const isSelected = selectedDate === dateStr;
       const tone = DAY_TONES[dayCapacity.status];
-
       const isToday = dateStr === todayStr;
+      const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
+      const isHistoricalOpenDay = dayCapacity.isPast && !dayCapacity.isClosedDay && !dayCapacity.isBlocked;
+      const mobileLabel = dayCapacity.isClosedDay
+        ? 'Tutup'
+        : isHistoricalOpenDay
+          ? `${dayCapacity.totalVisitors}/${maxVisitors}`
+          : String(dayCapacity.totalVisitors);
+      const smLabel = dayCapacity.isClosedDay
+        ? 'Tutup'
+        : `${dayCapacity.totalVisitors}/${maxVisitors}`;
+      const ariaOccupancy = dayCapacity.isClosedDay
+        ? 'tutup atau libur'
+        : isHistoricalOpenDay
+          ? `performa historis ${dayCapacity.totalVisitors} dari ${maxVisitors} tamu`
+          : `${dayCapacity.totalVisitors} dari ${maxVisitors} kuota terisi`;
 
       grid.push(
         <button
@@ -108,11 +125,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           type="button"
           onClick={() => onSelectDate(dateStr)}
           aria-pressed={isSelected}
-          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}${isToday ? ', hari ini' : ''}, ${
-            dayCapacity.isClosedDay
-              ? 'tutup atau libur'
-              : `${dayCapacity.totalVisitors} dari ${config.maxVisitorsPerDay} kuota terisi`
-          }${dayCapacity.isBlocked ? ', diblokir' : ''}`}
+          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}${isToday ? ', hari ini' : ''}, ${ariaOccupancy}${dayCapacity.isBlocked ? ', diblokir' : ''}`}
           className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 sm:h-16 sm:rounded-xl sm:p-2 lg:h-20 ${tone.cell} ${
             isSelected
               ? 'border-brand-primary ring-2 ring-brand-primary/30'
@@ -136,18 +149,16 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             )}
           </span>
 
-          {/* Phone: just the visitor count — the cell tint carries the status. */}
+          {/* Phone: visitor count, or historical performance on past open days — the cell tint carries the status. */}
           <span className="block truncate font-mono text-[11px] font-semibold leading-none sm:hidden">
-            {dayCapacity.isClosedDay ? 'Tutup' : dayCapacity.totalVisitors}
+            {mobileLabel}
           </span>
 
-          {/* sm+: full "visitors / quota" badge. */}
+          {/* sm+: full "visitors / quota" or historical performance badge. */}
           <span
             className={`hidden truncate rounded-md px-1.5 py-0.5 text-[11px] font-mono font-medium sm:block ${tone.badge}`}
           >
-            {dayCapacity.isClosedDay
-              ? 'Tutup'
-              : `${dayCapacity.totalVisitors}/${config.maxVisitorsPerDay}`}
+            {smLabel}
           </span>
         </button>
       );
@@ -173,10 +184,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             <span className="font-semibold tabular-nums text-slate-700">{monthStats.visitors}</span>{' '}
-            tamu · {monthStats.visits} disetujui
-            {monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
+            tamu · {monthStats.visits} {isPastMonth ? 'tercatat' : 'disetujui'}
+            {!isPastMonth && monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">Angka = jumlah tamu terdaftar</p>
+          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">Riwayat = tamu tercatat / kuota</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button

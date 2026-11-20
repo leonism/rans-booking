@@ -205,10 +205,17 @@ export function getDailyCapacity(
   existingBookings: Booking[]
 ): DailyCapacity {
   const globalState = getGlobalAvailability(dateStr, config);
+  const today = todayString();
+  const isPast = dateStr < today;
+  const isToday = dateStr === today;
 
-  const dayBookings = existingBookings.filter(
-    b => b.visitDate === dateStr && isActiveBookingStatus(b.status)
-  );
+  const dayBookings = existingBookings.filter((b) => {
+    if (b.visitDate !== dateStr) return false;
+    if (b.status === 'declined' || b.status === 'cancelled') return false;
+    if (isPast) return b.status === 'approved' || b.status === 'completed';
+    if (isToday) return b.status === 'approved' || b.status === 'pending' || b.status === 'completed';
+    return b.status === 'approved' || b.status === 'pending';
+  });
 
   const totalVisitors = dayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const totalBookings = dayBookings.length;

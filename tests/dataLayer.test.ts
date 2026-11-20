@@ -158,6 +158,25 @@ test('getDailyCapacity reports availability status', () => {
   assert.ok(now.getTime() < new Date(2099, 0, 2).getTime());
 });
 
+test('getDailyCapacity reports historical performance for past dates', () => {
+  const empty = getDailyCapacity('2000-01-05', DEFAULT_CONFIG, []);
+  assert.equal(empty.status, 'past');
+  assert.equal(empty.totalVisitors, 0);
+  assert.equal(empty.totalBookings, 0);
+
+  const historical = getDailyCapacity('2000-01-05', DEFAULT_CONFIG, [
+    { visitDate: '2000-01-05', visitorCount: 40, status: 'completed' },
+    { visitDate: '2000-01-05', visitorCount: 20, status: 'approved' },
+    { visitDate: '2000-01-05', visitorCount: 5, status: 'pending' },
+    { visitDate: '2000-01-05', visitorCount: 10, status: 'declined' },
+    { visitDate: '2000-01-05', visitorCount: 10, status: 'cancelled' }
+  ] as any);
+
+  assert.equal(historical.status, 'past');
+  assert.equal(historical.totalVisitors, 60);
+  assert.equal(historical.totalBookings, 2);
+});
+
 test('id and en dictionaries expose the same namespaces and keys', () => {
   assert.deepEqual(Object.keys(translations.id).sort(), Object.keys(translations.en).sort());
   for (const namespace of Object.keys(translations.id) as Array<keyof typeof translations.id>) {
