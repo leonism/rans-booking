@@ -51,8 +51,9 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   const usedPercent = Math.min(100, Math.round((capacity.totalVisitors / maxVisitors) * 100));
   const remaining = Math.max(0, maxVisitors - capacity.totalVisitors);
   const isToday = selectedDate === todayString();
-  const isPast = selectedDate < todayString();
+  const isPast = capacity.isPast;
   const pendingVisitors = pendingBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const approvedVisitors = activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const nextActiveBooking = [...activeBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
 
   return (
@@ -85,7 +86,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         <div className="flex items-end justify-between gap-2">
           <div>
             <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
-              Tamu terjadwal (disetujui)
+              {isPast ? 'Tamu tercatat (riwayat)' : 'Tamu terjadwal (disetujui)'}
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-slate-900">
               {capacity.totalVisitors}
@@ -94,9 +95,9 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           </div>
           <span className="text-right text-[11px] text-slate-500">
             <span className="block font-mono font-semibold text-slate-700">
-              {capacity.isClosedDay ? '—' : remaining}
+              {isPast ? maxVisitors : capacity.isClosedDay ? '—' : remaining}
             </span>
-            {capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
+            {isPast ? 'kuota harian' : capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
           </span>
         </div>
         <div
@@ -105,15 +106,15 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           aria-valuemin={0}
           aria-valuemax={maxVisitors}
           aria-valuenow={capacity.totalVisitors}
-          aria-label="Keterisian kuota harian"
+          aria-label={isPast ? 'Performa okupansi historis' : 'Keterisian kuota harian'}
         >
           <div
-            className={`h-full rounded-full transition-[width] duration-300 ${tone.bar}`}
+            className={`h-full rounded-full transition-[width] duration-300 ${isPast ? 'bg-slate-400' : tone.bar}`}
             style={{ width: `${usedPercent}%` }}
           />
         </div>
         <p className="mt-1.5 text-xs text-slate-600">
-          <span className="font-semibold text-slate-800">{usedPercent}%</span> terisi
+          <span className="font-semibold text-slate-800">{usedPercent}%</span> {isPast ? 'okupansi' : 'terisi'}
           {capacity.isClosedDay ? ' · hari tidak menerima kunjungan' : ''}
         </p>
       </div>
@@ -125,7 +126,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             Disetujui
           </span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{activeBookings.length}</span>
-          <span className="text-[11px] text-slate-500">{capacity.totalVisitors} tamu</span>
+          <span className="text-[11px] text-slate-500">{approvedVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
           <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">
@@ -142,7 +143,31 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         </div>
       </div>
 
-      {(completedBookings.length > 0 || declinedBookings.length > 0 || cancelledBookings.length > 0) && (
+      {isPast && !capacity.isClosedDay && (
+        <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
+          <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Performa historis</p>
+          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-800">
+            {capacity.totalVisitors}/{maxVisitors}
+            <span className="ml-1.5 font-sans text-xs font-medium text-slate-500">· {usedPercent}% okupansi</span>
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700 ring-1 ring-blue-200/70">
+              {completedBookings.length} selesai
+            </span>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200/70">
+              {activeBookings.length} disetujui
+            </span>
+            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200/70">
+              {declinedBookings.length} ditolak
+            </span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200/70">
+              {cancelledBookings.length} dibatalkan
+            </span>
+          </div>
+        </div>
+      )}
+
+      {!isPast && (completedBookings.length > 0 || declinedBookings.length > 0 || cancelledBookings.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {completedBookings.length > 0 && (
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 ring-1 ring-blue-200/70">
@@ -162,7 +187,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         </div>
       )}
 
-      {nextActiveBooking && !capacity.isClosedDay && (
+      {!isPast && nextActiveBooking && !capacity.isClosedDay && (
         <div className="mt-3 rounded-xl bg-white p-2.5 text-xs text-slate-700 ring-1 ring-slate-100">
           <span className="font-medium text-slate-900">Kunjungan disetujui berikutnya:</span>{' '}
           <span className="font-mono">{formatDisplayTimeRange(nextActiveBooking.timeSlotStart, nextActiveBooking.timeSlotEnd, config.timeFormat)}</span>
@@ -183,10 +208,10 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         </div>
       )}
 
-      {activeBookings.length > 0 && (
+      {!isPast && activeBookings.length > 0 && (
         <p className="mt-3 text-xs text-slate-500">
           Ringkasan: {activeBookings.length} kunjungan disetujui ·{' '}
-          {activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0)} tamu terkonfirmasi
+          {approvedVisitors} tamu terkonfirmasi
         </p>
       )}
     </div>
@@ -206,8 +231,8 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   const capacity = getDailyCapacity(selectedDate, config, bookings);
 
   return (
-    <div className={`rounded-none border-0 bg-transparent p-4 sm:p-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`}>
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <div className={`rounded-none border-0 bg-transparent px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
+      <div className="mb-2 flex items-center justify-between gap-2 px-4 sm:px-5 md:px-0">
         <h4 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Daftar Reservasi</h4>
         {dayBookings.length > 0 && (
           <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
@@ -217,11 +242,15 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
       </div>
       <div className="space-y-2.5">
         {dayBookings.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center">
+          <div className="mx-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center sm:mx-5 md:mx-0">
             <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
             <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
             <p className="mt-0.5 text-xs text-slate-500">
-              {capacity.isClosedDay ? 'Tanggal ini tidak menerima kunjungan.' : 'Belum ada jadwal kunjungan pada tanggal ini.'}
+              {capacity.isClosedDay
+                ? 'Tanggal ini tidak menerima kunjungan.'
+                : capacity.isPast
+                  ? 'Tidak ada kunjungan tercatat pada tanggal ini.'
+                  : 'Belum ada jadwal kunjungan pada tanggal ini.'}
             </p>
           </div>
         ) : (
