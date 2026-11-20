@@ -48,7 +48,7 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-base md:font-semibold md:leading-tight md:tracking-tight">
+          <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-base md:font-semibold md:leading-tight md:tracking-tight">
             <Database className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Google Sheets & Apps Script</span>
           </h2>

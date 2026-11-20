@@ -30,7 +30,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   if (!selectedDate) {
     return (
       <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
-        <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
+        <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
         <p className="py-8 text-center text-sm text-slate-500">
           Pilih tanggal pada kalender untuk melihat rincian kunjungan.
         </p>
@@ -59,7 +59,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
     <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
+          <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Rincian Harian</h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-medium text-brand-dark">
               {formatDisplayDate(selectedDate, config.dateFormat)}
@@ -206,9 +206,9 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   const capacity = getDailyCapacity(selectedDate, config, bookings);
 
   return (
-    <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
+    <div className={`rounded-none border-0 bg-transparent p-4 sm:p-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h4 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:font-sans md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Daftar Reservasi</h4>
+        <h4 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">Daftar Reservasi</h4>
         {dayBookings.length > 0 && (
           <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
             {dayBookings.length} entri

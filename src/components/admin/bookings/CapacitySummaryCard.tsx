@@ -158,9 +158,9 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <Heading className="font-jakarta text-sm font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 sm:text-[15px] md:font-sans md:font-semibold md:leading-tight md:tracking-tight">
+            <h2 className="font-jakarta text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-base md:font-semibold md:leading-tight md:tracking-tight">
               Kapasitas Hari Ini
-            </Heading>
+            </h2>
             <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
           </div>
         )}
