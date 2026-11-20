@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, normalizeOperatingDays, normalizeOperationPolicies, normalizeTimeSlotBlockers, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import {
+  DEFAULT_CONFIG,
+  normalizeOperatingDays,
+  normalizeOperatingHoursByDay,
+  normalizeOperationPolicies,
+  normalizeRecurringBlockedDates,
+  normalizeTimeSlotBlockers,
+  normalizeVisitPurposes
+} from '../../../data/mockDatabase';
 import type { SystemConfig } from '../../../types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 
@@ -22,11 +30,13 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     dateFormat: normalizeDateFormat(config.dateFormat),
     timeFormat: normalizeTimeFormat(config.timeFormat),
     operatingDays: normalizeOperatingDays(config.operatingDays),
+    operatingHoursByDay: normalizeOperatingHoursByDay((config as any).operatingHoursByDay),
     approvalMode: config.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
     completionMode: (config as any).completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
+    recurringBlockedDates: normalizeRecurringBlockedDates((config as any).recurringBlockedDates),
     breakStartTime: primaryBlocker?.startTime || config.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,

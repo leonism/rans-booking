@@ -278,8 +278,17 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var policies = normalizeOperationPolicies_(config.operationPolicies);
   var blockedPolicy = policies.blockedSlotOverride;
 
-  var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
-  var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
+  var partsForDow = String(dateStr || "").split("-");
+  var dowForHours = -1;
+  if (partsForDow.length === 3) {
+    var dForHours = new Date(Number(partsForDow[0]), Number(partsForDow[1]) - 1, Number(partsForDow[2]));
+    if (!isNaN(dForHours.getTime())) dowForHours = dForHours.getDay();
+  }
+  var effectiveHours = dowForHours >= 0
+    ? getEffectiveOperatingHoursForDay_(dowForHours, config)
+    : { start: config.operatingHoursStart || "09:00", end: config.operatingHoursEnd || "16:30" };
+  var startMinutes = timeToMinutes_(effectiveHours.start || config.operatingHoursStart || "09:00");
+  var endMinutes = timeToMinutes_(effectiveHours.end || config.operatingHoursEnd || "16:30");
   var blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
   var interval = Number(config.slotIntervalMinutes) || 60;
   if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
@@ -449,12 +458,23 @@ function getGlobalAvailability_(dateStr, config) {
     }
   }
 
+  var recurringBlocked = null;
+  if (!isClosedDay) {
+    recurringBlocked = findRecurringBlockedDate_(dateStr, config.recurringBlockedDates);
+  }
+
   if (isPast) return { available: false, reason: "Tanggal sudah lewat" };
   if (isClosedDay) return { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
   if (blocked) {
     return {
       available: false,
       reason: blocked.reason ? "Tanggal ditutup: " + blocked.reason : "Tanggal ditutup untuk agenda internal"
+    };
+  }
+  if (recurringBlocked) {
+    return {
+      available: false,
+      reason: recurringBlocked.reason ? "Tanggal ditutup: " + recurringBlocked.reason : "Tanggal ditutup untuk agenda internal"
     };
   }
   return { available: true, reason: "" };

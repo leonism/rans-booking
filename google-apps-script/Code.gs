@@ -61,6 +61,7 @@ var DEFAULT_CONFIG = {
     5,
     6
   ],
+  "operatingHoursByDay": {},
   "approvalMode": "manual",
   "completionMode": "automatic",
   "allowPendingScheduleEdit": false,
@@ -75,6 +76,7 @@ var DEFAULT_CONFIG = {
   "reminderLeadHours": 24,
   "thankYouDelayHours": 4,
   "blockedDates": [],
+  "recurringBlockedDates": [],
   "visitPurposes": [
     {
       "id": "silaturahmi",
@@ -1094,6 +1096,8 @@ function getSystemConfig_() {
     merged.breakStartTime = primaryBlocker.startTime;
     merged.breakEndTime = primaryBlocker.endTime;
   }
+  merged.operatingHoursByDay = normalizeOperatingHoursByDay_(merged.operatingHoursByDay);
+  merged.recurringBlockedDates = normalizeRecurringBlockedDates_(merged.recurringBlockedDates);
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
@@ -1139,6 +1143,20 @@ function compactConfigForStorage_(config) {
     }
   } catch (e) {
     // Keep timeSlotBlockers if comparison fails.
+  }
+  try {
+    if (JSON.stringify(storable.operatingHoursByDay || {}) === JSON.stringify(DEFAULT_CONFIG.operatingHoursByDay || {})) {
+      delete storable.operatingHoursByDay;
+    }
+  } catch (e) {
+    // Keep operatingHoursByDay if comparison fails.
+  }
+  try {
+    if (JSON.stringify(storable.recurringBlockedDates || []) === JSON.stringify(DEFAULT_CONFIG.recurringBlockedDates || [])) {
+      delete storable.recurringBlockedDates;
+    }
+  } catch (e) {
+    // Keep recurringBlockedDates if comparison fails.
   }
   try {
     if (JSON.stringify(storable.operationPolicies || {}) === JSON.stringify(DEFAULT_CONFIG.operationPolicies || {})) {
@@ -1354,6 +1372,145 @@ function normalizeOperationPolicies_(value) {
   };
 }
 
+function normalizeOperatingHoursByDay_(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  var result = {};
+  for (var day = 0; day <= 6; day++) {
+    var key = String(day);
+    var entry = value[key];
+    if (!entry || typeof entry !== "object") continue;
+    var start = normalizeTimeHHmm_(entry.start);
+    var end = normalizeTimeHHmm_(entry.end);
+    if (!start || !end) continue;
+    if (timeToMinutes_(start) >= timeToMinutes_(end)) continue;
+    result[key] = { start: start, end: end };
+  }
+  return result;
+}
+
+function getEffectiveOperatingHoursForDay_(dayOfWeek, config) {
+  var globalStart = normalizeTimeHHmm_(config.operatingHoursStart) || "09:00";
+  var globalEnd = normalizeTimeHHmm_(config.operatingHoursEnd) || "16:30";
+  var byDay = config.operatingHoursByDay && typeof config.operatingHoursByDay === "object"
+    ? config.operatingHoursByDay
+    : {};
+  var override = byDay[String(dayOfWeek)];
+  if (override && typeof override === "object") {
+    var start = normalizeTimeHHmm_(override.start);
+    var end = normalizeTimeHHmm_(override.end);
+    if (start && end && timeToMinutes_(start) < timeToMinutes_(end)) {
+      return { start: start, end: end };
+    }
+  }
+  return { start: globalStart, end: globalEnd };
+}
+
+function normalizeRecurringBlockedDates_(value) {
+  if (!Array.isArray(value)) return [];
+  var seen = {};
+  var result = [];
+  for (var i = 0; i < value.length; i++) {
+    var raw = value[i];
+    if (!raw || typeof raw !== "object") continue;
+    var type = String(raw.type || "").trim();
+    var id = String(raw.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || ("recurring-" + (i + 1));
+    var baseId = id;
+    var n = 2;
+    while (seen[id]) id = baseId + "-" + (n++);
+    var reason = String(raw.reason || "").trim().slice(0, 120) || "Agenda internal berulang";
+    var months;
+    if (Array.isArray(raw.months) && raw.months.length > 0) {
+      var mset = {};
+      var mlist = [];
+      for (var mi = 0; mi < raw.months.length; mi++) {
+        var mv = Math.floor(Number(raw.months[mi]));
+        if (isFinite(mv) && mv >= 1 && mv <= 12 && !mset[mv]) {
+          mset[mv] = true;
+          mlist.push(mv);
+        }
+      }
+      mlist.sort(function (a, b) { return a - b; });
+      if (mlist.length > 0) months = mlist;
+    }
+
+    if (type === "day_of_month") {
+      var day = Math.floor(Number(raw.day));
+      if (!isFinite(day) || day < 1 || day > 31) continue;
+      seen[id] = true;
+      var ruleDom = { id: id, type: "day_of_month", day: day, reason: reason };
+      if (months) ruleDom.months = months;
+      result.push(ruleDom);
+      continue;
+    }
+
+    if (type === "nth_weekday") {
+      var weekday = Math.floor(Number(raw.weekday));
+      var nth = Math.floor(Number(raw.nth));
+      if (!isFinite(weekday) || weekday < 0 || weekday > 6) continue;
+      if (!isFinite(nth) || nth === 0 || nth < -1 || nth > 5) continue;
+      seen[id] = true;
+      var ruleNth = { id: id, type: "nth_weekday", weekday: weekday, nth: nth, reason: reason };
+      if (months) ruleNth.months = months;
+      result.push(ruleNth);
+    }
+  }
+  return result;
+}
+
+function nthWeekdayOfMonth_(year, monthIndex, weekday, nth) {
+  if (nth === -1) {
+    var last = new Date(year, monthIndex + 1, 0);
+    var lastDow = last.getDay();
+    var diff = (lastDow - weekday + 7) % 7;
+    return last.getDate() - diff;
+  }
+  var first = new Date(year, monthIndex, 1);
+  var firstDow = first.getDay();
+  var offset = (weekday - firstDow + 7) % 7;
+  var day = 1 + offset + (nth - 1) * 7;
+  var daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  return day <= daysInMonth ? day : null;
+}
+
+function matchesRecurringBlockedDate_(dateStr, rule) {
+  var parts = String(dateStr || "").split("-");
+  if (parts.length !== 3) return false;
+  var year = Number(parts[0]);
+  var monthIndex = Number(parts[1]) - 1;
+  var dayOfMonth = Number(parts[2]);
+  if (!isFinite(year) || !isFinite(monthIndex) || !isFinite(dayOfMonth)) return false;
+  var d = new Date(year, monthIndex, dayOfMonth);
+  if (isNaN(d.getTime())) return false;
+  var month1 = monthIndex + 1;
+  var weekday = d.getDay();
+
+  if (rule.months && rule.months.length > 0) {
+    var monthOk = false;
+    for (var i = 0; i < rule.months.length; i++) {
+      if (Number(rule.months[i]) === month1) { monthOk = true; break; }
+    }
+    if (!monthOk) return false;
+  }
+
+  if (rule.type === "day_of_month") {
+    return dayOfMonth === Number(rule.day);
+  }
+  if (rule.type === "nth_weekday") {
+    if (weekday !== Number(rule.weekday)) return false;
+    var targetDay = nthWeekdayOfMonth_(year, monthIndex, Number(rule.weekday), Number(rule.nth));
+    return targetDay === dayOfMonth;
+  }
+  return false;
+}
+
+function findRecurringBlockedDate_(dateStr, rules) {
+  var normalized = normalizeRecurringBlockedDates_(rules);
+  for (var i = 0; i < normalized.length; i++) {
+    if (matchesRecurringBlockedDate_(dateStr, normalized[i])) return normalized[i];
+  }
+  return null;
+}
+
 function mergeConfig_(base, override) {
   var result = {};
   var key;
@@ -1399,6 +1556,16 @@ function mergeConfig_(base, override) {
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
+  var overrideHasByDay = override.operatingHoursByDay && typeof override.operatingHoursByDay === "object" && !Array.isArray(override.operatingHoursByDay);
+  var baseHasByDay = base.operatingHoursByDay && typeof base.operatingHoursByDay === "object" && !Array.isArray(base.operatingHoursByDay);
+  result.operatingHoursByDay = normalizeOperatingHoursByDay_(
+    overrideHasByDay ? override.operatingHoursByDay : (baseHasByDay ? base.operatingHoursByDay : {})
+  );
+  var overrideHasRecurring = Array.isArray(override.recurringBlockedDates);
+  var baseHasRecurring = Array.isArray(base.recurringBlockedDates);
+  result.recurringBlockedDates = normalizeRecurringBlockedDates_(
+    overrideHasRecurring ? override.recurringBlockedDates : (baseHasRecurring ? base.recurringBlockedDates : [])
+  );
   result.visitPurposes = Array.isArray(override.visitPurposes)
     ? normalizeVisitPurposes_(override.visitPurposes)
     : (Array.isArray(base.visitPurposes) ? normalizeVisitPurposes_(base.visitPurposes) : normalizeVisitPurposes_([]));
@@ -1701,8 +1868,17 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var policies = normalizeOperationPolicies_(config.operationPolicies);
   var blockedPolicy = policies.blockedSlotOverride;
 
-  var startMinutes = timeToMinutes_(config.operatingHoursStart || "09:00");
-  var endMinutes = timeToMinutes_(config.operatingHoursEnd || "16:30");
+  var partsForDow = String(dateStr || "").split("-");
+  var dowForHours = -1;
+  if (partsForDow.length === 3) {
+    var dForHours = new Date(Number(partsForDow[0]), Number(partsForDow[1]) - 1, Number(partsForDow[2]));
+    if (!isNaN(dForHours.getTime())) dowForHours = dForHours.getDay();
+  }
+  var effectiveHours = dowForHours >= 0
+    ? getEffectiveOperatingHoursForDay_(dowForHours, config)
+    : { start: config.operatingHoursStart || "09:00", end: config.operatingHoursEnd || "16:30" };
+  var startMinutes = timeToMinutes_(effectiveHours.start || config.operatingHoursStart || "09:00");
+  var endMinutes = timeToMinutes_(effectiveHours.end || config.operatingHoursEnd || "16:30");
   var blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
   var interval = Number(config.slotIntervalMinutes) || 60;
   if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
@@ -1872,12 +2048,23 @@ function getGlobalAvailability_(dateStr, config) {
     }
   }
 
+  var recurringBlocked = null;
+  if (!isClosedDay) {
+    recurringBlocked = findRecurringBlockedDate_(dateStr, config.recurringBlockedDates);
+  }
+
   if (isPast) return { available: false, reason: "Tanggal sudah lewat" };
   if (isClosedDay) return { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
   if (blocked) {
     return {
       available: false,
       reason: blocked.reason ? "Tanggal ditutup: " + blocked.reason : "Tanggal ditutup untuk agenda internal"
+    };
+  }
+  if (recurringBlocked) {
+    return {
+      available: false,
+      reason: recurringBlocked.reason ? "Tanggal ditutup: " + recurringBlocked.reason : "Tanggal ditutup untuk agenda internal"
     };
   }
   return { available: true, reason: "" };

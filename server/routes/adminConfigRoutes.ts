@@ -1,7 +1,9 @@
 import type { Express } from 'express';
 import {
   DEFAULT_CONFIG,
+  normalizeOperatingHoursByDay,
   normalizeOperationPolicies,
+  normalizeRecurringBlockedDates,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes
 } from '../../src/data/mockDatabase.js';
@@ -53,6 +55,8 @@ export function registerAdminConfigRoutes(app: Express) {
       breakStartTime: primaryBlocker?.startTime || req.body.breakStartTime || systemConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
       breakEndTime: primaryBlocker?.endTime || req.body.breakEndTime || systemConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
       timeSlotBlockers,
+      operatingHoursByDay: normalizeOperatingHoursByDay(req.body.operatingHoursByDay ?? systemConfig.operatingHoursByDay),
+      recurringBlockedDates: normalizeRecurringBlockedDates(req.body.recurringBlockedDates ?? systemConfig.recurringBlockedDates),
       visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
       operationPolicies: normalizeOperationPolicies(req.body.operationPolicies ?? systemConfig.operationPolicies),
       emailTemplates: mergeEmailTemplates(systemConfig.emailTemplates, req.body.emailTemplates),

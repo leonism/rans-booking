@@ -11,6 +11,19 @@ export { DEFAULT_EMAIL_TEMPLATES } from './emailTemplates';
 export { DEFAULT_OPERATION_POLICIES, normalizeOperationPolicies } from './operationPolicies';
 export { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from './timeSlotBlockers';
 export {
+  DEFAULT_OPERATING_HOURS_BY_DAY,
+  getEffectiveOperatingHoursForDay,
+  isSameOperatingHours,
+  normalizeOperatingHoursByDay
+} from './operatingHours';
+export {
+  DEFAULT_RECURRING_BLOCKED_DATES,
+  findRecurringBlockedDate,
+  matchesRecurringBlockedDate,
+  normalizeRecurringBlockedDates,
+  recurringRuleToBlockedDateLike
+} from './recurringBlockedDates';
+export {
   DEFAULT_VISIT_PURPOSES,
   getDefaultVisitPurposeId,
   normalizeVisitPurposes,

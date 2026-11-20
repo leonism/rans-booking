@@ -1,7 +1,9 @@
 import type { OperationPolicies, SystemConfig } from '../types/booking';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../utils/date';
 import { DEFAULT_EMAIL_TEMPLATES } from './emailTemplates';
+import { DEFAULT_OPERATING_HOURS_BY_DAY } from './operatingHours';
 import { DEFAULT_OPERATION_POLICIES } from './operationPolicies';
+import { DEFAULT_RECURRING_BLOCKED_DATES } from './recurringBlockedDates';
 import { DEFAULT_TIME_SLOT_BLOCKERS } from './timeSlotBlockers';
 import { DEFAULT_VISIT_PURPOSES } from './visitPurposes';
 
@@ -25,6 +27,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   breakEndTime: '13:00',
   timeSlotBlockers: DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b })),
   operatingDays: [0, 1, 2, 3, 4, 5, 6], // Sunday, Tuesday to Saturday (Monday closed for deep clean)
+  operatingHoursByDay: { ...DEFAULT_OPERATING_HOURS_BY_DAY },
   approvalMode: 'manual', // 'manual' | 'auto_confirm'
   /** Approved bookings auto-complete after the slot ends + thankYouDelayHours. */
   completionMode: 'automatic',
@@ -44,6 +47,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   reminderLeadHours: 24,
   thankYouDelayHours: 4,
   blockedDates: [],
+  recurringBlockedDates: DEFAULT_RECURRING_BLOCKED_DATES.map((r) => ({ ...r })),
   visitPurposes: DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p })),
   operationPolicies: JSON.parse(JSON.stringify(DEFAULT_OPERATION_POLICIES)) as OperationPolicies,
   emailTemplates: DEFAULT_EMAIL_TEMPLATES
