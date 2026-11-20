@@ -347,9 +347,9 @@ exception and always carry a tooltip + `aria-label`.
 - Destructive actions never sit flush against the primary action without `gap-2` and a
   secondary style.
 
-**Create-booking action.** "Tambah reservasi" is a single action rendered in two places:
+**Create-booking action.** "Tambah reservasi" is a single owner action rendered in two places:
 
-- **Phones (< `md`)**: a 56 px rose circle docked at the right edge of the bottom navigation
+- **Phones (< `md`)**: a 56 px rose circle docked in the center of the bottom navigation
   (`AdminTabs`), 48 px below 360 px. It is part of the nav bar, not an overlay, so it can never
   cover card actions or pagination. Tap target stays ≥ 48 px.
 - **Tablets and desktop (≥ `md`)**: the classic floating action button in `AdminDashboard`
@@ -362,6 +362,8 @@ Rules shared by both:
   `CreateBookingModal` and, on success, switches to the bookings tab and shows the inline toast.
 - Shape: circle with a single `Plus` icon — no label. `aria-label` / `title` must make the
   action unmistakable ("Tambah reservasi manual").
+- **Read-only/viewer sessions hide this action** (and the server rejects mutating requests); the UI
+  shows a "Mode hanya-baca" banner instead.
 - Layer: `z-30` (desktop FAB) or the nav bar's own layer (`z-40`); modals stay at `z-50` and
   cover both. Never raise the create action above a modal.
 - The dashboard container keeps `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md` and
@@ -428,7 +430,7 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 ### 8.5 Tabs and stepper
 
-**Admin tabs** — `role="tablist"`/`tab`, `px-3 py-2 text-xs font-semibold rounded-lg`:
+**Admin tabs** — desktop/tablet shows the full tablist (`role="tablist"`/`tab`, `px-3 py-2 text-xs font-semibold rounded-lg`): **Reservasi, Kalender, Email, Log Aktivitas, Config, Sheets**.
 
 - active: `text-brand-dark bg-brand-light`
 - inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
@@ -438,13 +440,12 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 - Container: `fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95
   backdrop-blur-md`, padding `env(safe-area-inset-bottom)`.
-- Five destinations only — Reservasi, Kalender, Email, Config, Sheets — each a `min-h-[54px]`
-  column with a 20 px icon and an 11 px label. Labels stay on one line at 320 px (10 px with
-  tightened tracking below 360 px).
+- Primary row: **Reservasi** and **Kalender** as direct destinations, a centered **create-booking**
+  action (owner sessions only, see §8.1), and a **More** toggle that expands **Email, Log, Config,
+  Sheets** (plus **Keluar** when available). Each item is a `min-h-[54px]` column with a 20 px icon
+  and an 11 px label; labels stay on one line at 320 px (10 px with tightened tracking below 360 px).
 - Active state: rose label plus a 2 px indicator at the top edge of the cell; the icon sits in a
   `bg-brand-light/80` pill. The pending count badge rides the Reservasi icon.
-- The create-booking circle is docked at the right of the same bar (see §8.1), so the bar's
-  height never changes between tabs.
 - Content containers reserve `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md`.
 
 **Public stepper** — 36 px circles on a 2 px track:

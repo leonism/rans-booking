@@ -333,6 +333,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
 | Admin says "action tidak dikenal" / missing newer action | Apps Script code pasted but **new deployment version not published** | Publish new web app version for existing `/exec` deployment |
+| "Log Aktivitas" shows `Action tidak dikenal: get_logs` | Live `/exec` deployment predates audit-log support (v2.3.0) | Deploy the latest generated `Code.gs`, publish a **New version**, then test ping (expect `2.3.0`) and refresh the tab |
 | App stuck in webhook mode with sync errors | Webhook URL configured but unreachable/invalid deployment | Verify `/exec` URL, deployment access, script permissions; use login recovery panel |
 | Saves appear successful but data not persisted across devices | Unverified save or wrong mode/destination | Check save message destination, backend response/read-back, logs; retry after fixing backend |
 | CI fails on `Code.gs` stale diff | Canonical GAS modules/defaults changed but generated file not committed | Run `npm run build:gas`, commit `google-apps-script/Code.gs` |

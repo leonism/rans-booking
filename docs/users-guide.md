@@ -82,7 +82,7 @@ Layar sukses akan menampilkan informasi penting (termasuk kode booking/konfirmas
 
 - **Menyalin kode booking** (untuk referensi komunikasi).
 - **Menambahkan ke Google Calendar** atau **mengunduh file `.ics`**.
-- **Mengirim konfirmasi via WhatsApp** (pesan terisi awal, jika tersedia).
+- **Mengirim konfirmasi via WhatsApp** (pesan terisi awal ke nomor kontak RAnS; isi pesannya dapat disesuaikan oleh admin).
 - Menerima **email notifikasi** (jika fitur notifikasi email aktif dan alamat email valid).
 
 ### 3.3 Status awal reservasi
@@ -199,7 +199,10 @@ Fungsi utama (disusun dalam sub-bagian/subtab):
 - **Reservasi & Kuota**: mode persetujuan, mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
 - **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan (visit purposes), pengaturan identitas/form yang relevan.
 - **Email & Notifikasi**: toggle notifikasi/pengingat per acara (pengunjung dan admin), penerima admin tambahan, ringkasan harian opsional, template kalender, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
-- **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, override judul & subjudul hero, serta template pesan WhatsApp setelah reservasi.
+- **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, serta **Judul & Pesan WhatsApp**:
+  - *Judul/subjudul hero publik*: mengganti teks utama di bagian atas halaman reservasi (`/`). Kosongkan untuk memakai teks bawaan.
+  - *Template pesan WhatsApp*: pesan yang otomatis terisi pada layar sukses ketika pengunjung menekan tombol konfirmasi/bagikan via WhatsApp (mengarah ke nomor kontak organisasi). Kosongkan untuk memakai teks bawaan. Token yang dapat dipakai: `{{bookingId}}`, `{{visitorName}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`, `{{orgPhone}}`.
+  Contoh singkat template: `Halo {{orgName}}, saya {{visitorName}} konfirmasi reservasi {{bookingId}} pada {{visitDate}} {{timeSlot}} untuk {{visitorCount}} orang.`
 - **Keamanan**: durasi sesi admin, versi teks persetujuan (consent), dan retensi log audit. Isi retensi `0` untuk menyimpan log selamanya.
 - **Tampilan**: format tanggal/jam dan preferensi tampilan terkait.
 
