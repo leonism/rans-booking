@@ -1,11 +1,24 @@
 import React from 'react';
-import { Ban, CalendarClock, CalendarPlus, Check, Loader2, Mail, Phone, UserX, XCircle } from 'lucide-react';
+import {
+  Ban,
+  CalendarClock,
+  CalendarPlus,
+  Check,
+  CheckCircle2,
+  Eye,
+  Loader2,
+  Mail,
+  Phone,
+  UserX,
+  XCircle
+} from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
+import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
 import { CopyBookingIdButton } from './CopyBookingIdButton';
 
 interface BookingTableProps {
@@ -41,7 +54,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
             <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.04em]">Kode & Pengunjung</th>
             <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.04em]">Jadwal & Status</th>
             <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.04em]">Jumlah & Tujuan</th>
-            <th className="w-[var(--size-col-action)] whitespace-nowrap px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">Aksi Tindakan</th>
+            <th className="w-14 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">Aksi</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 text-slate-700">
@@ -52,10 +65,65 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               </td>
             </tr>
           ) : (
-            bookings.map(b => {
+            bookings.map((b) => {
               const isPending = pendingBookingId === b.id;
               const whatsappDigits = String(b.whatsapp || '').replace(/\D/g, '');
               const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
+
+              const menuItems: BookingOverflowMenuItem[] = [];
+              if (b.status === 'pending') {
+                menuItems.push({
+                  id: 'approve',
+                  label: 'Setujui kunjungan',
+                  icon: Check,
+                  onSelect: () => onApprove(b.id)
+                });
+                if (config.allowPendingScheduleEdit) {
+                  menuItems.push({
+                    id: 'edit-schedule',
+                    label: 'Ubah jadwal',
+                    icon: CalendarClock,
+                    onSelect: () => onEdit(b)
+                  });
+                }
+                menuItems.push({
+                  id: 'decline',
+                  label: 'Tolak kunjungan',
+                  icon: XCircle,
+                  destructive: true,
+                  onSelect: () => onDecline(b)
+                });
+              } else if (b.status === 'approved') {
+                menuItems.push({
+                  id: 'complete',
+                  label: 'Tandai selesai hadir',
+                  icon: CheckCircle2,
+                  onSelect: () => onComplete(b.id)
+                });
+                if (onMarkNoShow) {
+                  menuItems.push({
+                    id: 'no-show',
+                    label: 'Tandai tidak hadir',
+                    icon: UserX,
+                    destructive: true,
+                    onSelect: () => onMarkNoShow(b.id)
+                  });
+                }
+                menuItems.push({
+                  id: 'cancel',
+                  label: 'Batalkan kunjungan',
+                  icon: Ban,
+                  destructive: true,
+                  onSelect: () => onCancel(b.id)
+                });
+              }
+              menuItems.push({
+                id: 'detail',
+                label: 'Lihat detail',
+                icon: Eye,
+                onSelect: () => onDetail(b)
+              });
+
               return (
                 <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
                   <td className="px-3 py-3.5 align-top">
@@ -167,127 +235,22 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     )}
                   </td>
 
-                  <td className="whitespace-nowrap px-3 py-3.5 align-top text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {b.status === 'pending' && (
-                        <>
-                          {config.allowPendingScheduleEdit && (
-                            <Tooltip placement="top">
-                              <TooltipTrigger>
-                                <button
-                                  type="button"
-                                  onClick={() => onEdit(b)}
-                                  disabled={isPending}
-                                  aria-label={`Ubah jadwal kunjungan ${b.visitorName}`}
-                                  className="rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                                >
-                                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent showArrow>Ubah jadwal (status Menunggu)</TooltipContent>
-                            </Tooltip>
-                          )}
-                          <Tooltip placement="top">
-                            <TooltipTrigger>
-                              <button
-                                type="button"
-                                onClick={() => onApprove(b.id)}
-                                disabled={isPending}
-                                aria-label={`Setujui kunjungan ${b.visitorName}`}
-                                className="rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                              >
-                                {isPending ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                                ) : (
-                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent showArrow>Setujui kunjungan</TooltipContent>
-                          </Tooltip>
-                          <Tooltip placement="top">
-                            <TooltipTrigger>
-                              <button
-                                type="button"
-                                onClick={() => onDecline(b)}
-                                disabled={isPending}
-                                aria-label={`Tolak kunjungan ${b.visitorName}`}
-                                className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 active:scale-[var(--scale-press-sm)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                              >
-                                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent showArrow>Tolak kunjungan</TooltipContent>
-                          </Tooltip>
-                        </>
+                  <td className="px-2 py-3.5 align-top">
+                    <div className="flex justify-end">
+                      {isPending ? (
+                        <span
+                          role="status"
+                          aria-label="Memproses tindakan"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-primary"
+                        >
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        <BookingOverflowMenu
+                          contextLabel={b.visitorName || b.id}
+                          items={menuItems}
+                        />
                       )}
-                      {b.status === 'approved' && (
-                        <>
-                          <Tooltip placement="top">
-                            <TooltipTrigger>
-                              <button
-                                type="button"
-                                onClick={() => onComplete(b.id)}
-                                disabled={isPending}
-                                aria-label={`Tandai selesai hadir ${b.visitorName}`}
-                                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                              >
-                                {isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
-                                Selesai
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent showArrow>Tandai selesai hadir</TooltipContent>
-                          </Tooltip>
-                          {onMarkNoShow && (
-                            <Tooltip placement="top">
-                              <TooltipTrigger>
-                                <button
-                                  type="button"
-                                  onClick={() => onMarkNoShow(b.id)}
-                                  disabled={isPending}
-                                  aria-label={`Tandai tidak hadir ${b.visitorName}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-700 transition-colors hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                                >
-                                  {isPending ? (
-                                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                                  ) : (
-                                    <UserX className="h-3 w-3" aria-hidden="true" />
-                                  )}
-                                  Tidak Hadir
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent showArrow>Tandai pengunjung tidak hadir</TooltipContent>
-                            </Tooltip>
-                          )}
-                          <Tooltip placement="top">
-                            <TooltipTrigger>
-                              <button
-                                type="button"
-                                onClick={() => onCancel(b.id)}
-                                disabled={isPending}
-                                aria-label={`Batalkan kunjungan ${b.visitorName}`}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 active:scale-[var(--scale-press)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-                              >
-                                {isPending ? (
-                                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                                ) : (
-                                  <Ban className="h-3 w-3" aria-hidden="true" />
-                                )}
-                                Batalkan
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent showArrow>Batalkan kunjungan (slot tersedia kembali)</TooltipContent>
-                          </Tooltip>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onDetail(b)}
-                        aria-label={`Lihat detail ${b.visitorName}`}
-                        className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 active:scale-[var(--scale-press)]"
-                      >
-                        Detail
-                      </button>
                     </div>
                   </td>
                 </tr>

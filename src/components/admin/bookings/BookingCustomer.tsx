@@ -20,7 +20,7 @@ export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking, compa
 
   return (
     <div className="min-w-0">
-      <h3 className={`break-words font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 ${compact ? 'text-[14px]' : 'text-[17px] sm:text-[18px]'}`}>
+      <h3 className={`break-words font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 ${compact ? 'text-[15px]' : 'text-[15px] sm:text-[18px]'}`}>
         {booking.visitorName}
       </h3>
       {booking.organization && (
