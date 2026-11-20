@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
@@ -15,7 +15,14 @@ import { renderAppsScriptSource } from '../src/utils/appsScriptRenderer';
  * throwing, and join them back on read.
  */
 
-const TEMPLATE_PATH = fileURLToPath(new URL('../src/utils/appsScriptTemplate.gs', import.meta.url));
+const GAS_DIR = fileURLToPath(new URL('../src/utils/gas', import.meta.url));
+
+function loadGasTemplateSource(): string {
+  const files = readdirSync(GAS_DIR)
+    .filter((name) => name.endsWith('.gs'))
+    .sort();
+  return files.map((name) => readFileSync(`${GAS_DIR}/${name}`, 'utf8')).join('');
+}
 
 class FakeSheet {
   rows: unknown[][] = [['Key', 'Value', 'Description', 'Last Updated']];
@@ -49,7 +56,7 @@ class FakeSheet {
 }
 
 function loadScript() {
-  const source = readFileSync(TEMPLATE_PATH, 'utf8');
+  const source = loadGasTemplateSource();
   const rendered = renderAppsScriptSource(source, {
     sheetId: '',
     adminEmail: DEFAULT_CONFIG.contactEmail,

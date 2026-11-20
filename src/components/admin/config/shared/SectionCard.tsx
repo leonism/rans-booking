@@ -1,0 +1,62 @@
+import React, { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip';
+import { InlineInfo } from './InlineInfo';
+
+interface SectionCardProps {
+  title: string;
+  description?: string;
+  hint?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Collapsible settings card used by the configuration subtabs.
+ */
+export const SectionCard: React.FC<SectionCardProps> = ({
+  title,
+  description,
+  hint,
+  defaultOpen = true,
+  children
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const contentId = useId();
+
+  return (
+    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
+      <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">{title}</h3>
+            {hint ? <InlineInfo label={title} hint={hint} /> : null}
+          </div>
+          {description ? (
+            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">{description}</p>
+          ) : null}
+        </div>
+        <Tooltip placement="top">
+          <TooltipTrigger>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls={contentId}
+              aria-label={open ? `Sembunyikan ${title}` : `Tampilkan ${title}`}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+            >
+              <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
+        </Tooltip>
+      </div>
+      {open ? (
+        <div id={contentId} className="space-y-4 px-4 pb-4 sm:space-y-5 sm:px-5 sm:pb-5">
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
+};

@@ -280,7 +280,7 @@ Express API, and one JavaScript port inside Apps Script.
 | --- | --- | --- |
 | UI | `src/data/mockDatabase.ts` | Render slots, disable impossible choices |
 | Express | `server.ts` (imports the same module) | Validate API submissions |
-| Apps Script | `appsScriptTemplate.gs` → `generateSlotsForDate_` | Authoritative check before writing |
+| Apps Script | `src/utils/gas/*.gs` → `generateSlotsForDate_` | Authoritative check before writing |
 
 Client-side availability is a UX optimisation, not a security boundary.
 
@@ -367,7 +367,7 @@ are never returned unauthenticated.
 ### 6.1 Source pipeline
 
 ```
-src/utils/appsScriptTemplate.gs        canonical source, %%PLACEHOLDER%% tokens
+src/utils/gas/*.gs        canonical source, %%PLACEHOLDER%% tokens
         │
         ├─ browser: appsScriptTemplate.ts   imports it with Vite `?raw`
         ├─ node:    appsScriptTemplate.server.ts   readFileSync
@@ -653,7 +653,7 @@ Script step.
 1. `src/types/booking.ts` — add to `Booking`.
 2. `src/utils/bookingTransforms.ts` — `normalizeBooking` + `buildLocalBooking`.
 3. `src/data/mockDatabase.ts` — any default needed for capacity logic.
-4. `appsScriptTemplate.gs` — `BOOKING_HEADERS`, `bookingToRow_`, `rowToBooking_`,
+4. `src/utils/gas/*.gs` — `BOOKING_HEADERS`, `bookingToRow_`, `rowToBooking_`,
    `buildValidatedBooking_`.
 5. `server.ts` — `validateNewBooking` and the booking object.
 6. Wizard steps, review, admin detail/table/cards, email template variables.
@@ -661,7 +661,7 @@ Script step.
 
 **Add a webhook action**
 
-1. Add a handler to `appsScriptTemplate.gs` and dispatch it in `doPost`.
+1. Add a handler to `src/utils/gas/*.gs` and dispatch it in `doPost`.
 2. Gate it with `isValidSession_(getSessionToken_(payload))` unless it is deliberately public.
 3. Call it from `useRansApp` via `callWebhook(url, { action, token, ... })`.
 4. Add the Express equivalent and document it in `README.md`'s webhook table.
@@ -694,13 +694,13 @@ Script step.
 3. Extend `tests/configMerge.test.ts` with the scenario that would have failed.
 4. `npm run lint && npm test`.
 5. If the backend contract changed (payload/response shape, verification), update
-   `appsScriptTemplate.gs`, run `npm run build:gas`, then deploy a **new Apps Script version**.
+   `src/utils/gas/*.gs`, run `npm run build:gas`, then deploy a **new Apps Script version**.
 
 ---
 
 ## 12. Invariants and known constraints
 
-- **`google-apps-script/Code.gs` is generated.** Edit `src/utils/appsScriptTemplate.gs` only.
+- **`google-apps-script/Code.gs` is generated.** Edit `src/utils/gas/*.gs` only.
 - **Calendar dates are local `YYYY-MM-DD`.** Use `src/utils/date.ts`; never `toISOString()` slicing.
 - **`@` means the repo root**, in both Vite and TypeScript.
 - **`npm run lint` is `tsc --noEmit`; `npm test` covers the config merge contract.** Verify UI

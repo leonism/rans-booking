@@ -67,7 +67,7 @@ Browser (React 19 + Vite)
 | `src/components/admin/*` | Focused admin UI modules (see the tree below). |
 | `src/data/mockDatabase.ts` | Defaults, slot generation, daily capacity, operating-day normalization. |
 | `src/utils/date.ts` | Local-timezone date helpers and the display date-format tokens. |
-| `src/utils/appsScriptTemplate.gs` | **Canonical** Apps Script source/template (contains `%%...%%` placeholders). Edit this file, never `google-apps-script/Code.gs`, and do **not** deploy this template file directly to Apps Script. |
+| `src/utils/gas/*.gs` | **Canonical** Apps Script source modules, concatenated in filename order (contain `%%...%%` placeholders). Edit these modules, never `google-apps-script/Code.gs`, and do **not** deploy module files individually to Apps Script. |
 | `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from `src/data/mockDatabase.ts` into the template. |
 | `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for manual copy-paste into the Apps Script editor. |
 | `scripts/build-apps-script.ts` | Renders the template into `Code.gs` (`npm run build:gas`). |
@@ -128,7 +128,7 @@ src/
 └── utils/
     ├── date.ts
     ├── appsScriptRenderer.ts
-    ├── appsScriptTemplate.gs
+    ├── gas/                      # canonical Apps Script source modules
     ├── appsScriptTemplate.ts
     └── appsScriptTemplate.server.ts
 
@@ -266,7 +266,7 @@ dashboard tells you to redeploy a new version.
 
 ## Generating `Code.gs`
 
-`src/utils/appsScriptTemplate.gs` is the **single source of truth** for the Apps Script backend. It includes build-time placeholders (e.g. `%%ADMIN_EMAIL_JSON%%`, `%%SPREADSHEET_ID_JSON%%`, `%%DEFAULT_CONFIG_JSON%%`) and is **not** valid/runnable Apps Script on its own.
+`src/utils/gas/*.gs` modules are the **single source of truth** for the Apps Script backend. They include build-time placeholders (e.g. `%%ADMIN_EMAIL_JSON%%`, `%%SPREADSHEET_ID_JSON%%`, `%%DEFAULT_CONFIG_JSON%%`) and are **not** valid/runnable Apps Script on their own until concatenated/rendered.
 
 `google-apps-script/Code.gs` is the **rendered, deployable** output. Always edit the template (and related canonical sources such as `src/data/mockDatabase.ts` / `src/utils/emailSignature.ts` when needed), then regenerate:
 
@@ -277,7 +277,7 @@ node --check < google-apps-script/Code.gs
 ```
 
 - **Do not edit** `google-apps-script/Code.gs` directly (your changes will be overwritten).
-- **Do not deploy** `src/utils/appsScriptTemplate.gs` directly to Apps Script.
+- **Do not deploy** raw `src/utils/gas/*.gs` module files directly to Apps Script.
 - Deploy `google-apps-script/Code.gs` by pasting it into the Apps Script editor (see
   [Deployment](#deployment-google-apps-script) below).
 
@@ -302,7 +302,7 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 
 - In this app open **Portal Pengurus (Buna) → Google Sheets & Script**, or open the generated
   `google-apps-script/Code.gs`.
-- Click **Salin Seluruh Kode** (or copy the file contents of the **generated** `Code.gs`, not `src/utils/appsScriptTemplate.gs`).
+- Click **Salin Seluruh Kode** (or copy the file contents of the **generated** `Code.gs`, not raw `src/utils/gas/*.gs` modules).
 - Replace everything in the Apps Script editor, then press **Ctrl+S** / **Cmd+S**.
 - For a standalone script created at `script.google.com`, set `SPREADSHEET_ID` in the canonical
   template and regenerate (or regenerate with the env var above) so the deployed `Code.gs` contains the correct value.
@@ -505,4 +505,4 @@ copy changes.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
   accessibility, and content voice.
 - `google-apps-script/Code.gs` — generated, ready-to-paste backend.
-- `src/utils/appsScriptTemplate.gs` — canonical backend source.
+- `src/utils/gas/*.gs` — canonical backend source modules.

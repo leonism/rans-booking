@@ -1,13 +1,23 @@
-import source from './appsScriptTemplate.gs?raw';
 import { DEFAULT_CONFIG } from '../data/mockDatabase';
 import { renderAppsScriptSource } from './appsScriptRenderer';
+
+const modules = import.meta.glob('./gas/*.gs', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+}) as Record<string, string>;
+
+const source = Object.keys(modules)
+  .sort()
+  .map((path) => modules[path])
+  .join('');
 
 /**
  * Generates the ready-to-deploy Google Apps Script source for the dashboard.
  *
- * The canonical code lives in `appsScriptTemplate.gs`; `google-apps-script/Code.gs`
- * is generated from the same file by `npm run build:gas`, so the preview, the
- * copied code and the CI-deployed script can never drift apart.
+ * The canonical backend lives in `src/utils/gas/*.gs` (concatenated in filename
+ * order). `google-apps-script/Code.gs` is generated from the same modules by
+ * `npm run build:gas`, so preview, copied code and deployed script stay in sync.
  */
 export function generateAppsScriptCode(sheetId: string = '', adminEmail: string = ''): string {
   return renderAppsScriptSource(source, {

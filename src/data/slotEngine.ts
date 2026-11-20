@@ -1,0 +1,237 @@
+import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../types/booking';
+import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '../utils/date';
+import { isActiveBookingStatus } from './bookingStatus';
+import { normalizeOperatingDays } from './operatingDays';
+import { normalizeOperationPolicies } from './operationPolicies';
+import { normalizeTimeSlotBlockers } from './timeSlotBlockers';
+
+interface GlobalAvailability {
+  available: boolean;
+  reason: string;
+  isPast: boolean;
+  isClosedDay: boolean;
+  isBlocked: boolean;
+  blockedReason?: string;
+}
+
+/**
+ * Evaluates rules that affect every slot on a given date.
+ */
+export function getGlobalAvailability(dateStr: string, config: SystemConfig): GlobalAvailability {
+  const today = todayString();
+  const safeOperatingDays = normalizeOperatingDays(config.operatingDays);
+  const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+
+  const dow = dayOfWeek(dateStr);
+  const isClosedDay = dow < 0 || !safeOperatingDays.includes(dow);
+  const blocked = safeBlockedDates.find(b => b.date === dateStr);
+  const isPast = dateStr < today;
+
+  if (isPast) {
+    return { available: false, reason: 'Tanggal sudah lewat', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+  }
+  if (isClosedDay) {
+    return { available: false, reason: 'Hari ini panti tutup untuk kunjungan publik', isPast, isClosedDay, isBlocked: !!blocked, blockedReason: blocked?.reason };
+  }
+  if (blocked) {
+    return { available: false, reason: blocked.reason ? `Tanggal ditutup: ${blocked.reason}` : 'Tanggal ditutup untuk agenda internal', isPast, isClosedDay, isBlocked: true, blockedReason: blocked.reason };
+  }
+  return { available: true, reason: '', isPast, isClosedDay, isBlocked: false };
+}
+
+/**
+ * Calculates time slots dynamically based on system configuration.
+ *
+ * Availability is enforced both here (UI + Express API/local mode) and inside the
+ * Google Apps Script webhook, which is the authoritative store.
+ */
+export function generateTimeSlots(
+  dateStr: string,
+  config: SystemConfig,
+  existingBookings: Booking[],
+  now: Date = new Date(),
+  options?: { actor?: 'public' | 'admin' }
+): TimeSlotOption[] {
+  const slots: TimeSlotOption[] = [];
+  const actor = options?.actor === 'admin' ? 'admin' : 'public';
+  const policies = normalizeOperationPolicies(config.operationPolicies);
+  const blockedPolicy = policies.blockedSlotOverride;
+
+  const startTotalMinutes = timeToMinutes(config.operatingHoursStart || '09:00');
+  const endTotalMinutes = timeToMinutes(config.operatingHoursEnd || '16:30');
+  const blockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
+    .map((b) => ({
+      ...b,
+      startMinutes: timeToMinutes(b.startTime),
+      endMinutes: timeToMinutes(b.endTime)
+    }))
+    .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
+  const interval = Number(config.slotIntervalMinutes) || 60;
+
+  if (
+    Number.isNaN(startTotalMinutes) ||
+    Number.isNaN(endTotalMinutes) ||
+    interval <= 0 ||
+    startTotalMinutes >= endTotalMinutes
+  ) {
+    return slots;
+  }
+
+  const globalState = getGlobalAvailability(dateStr, config);
+  const activeBookingsForDate = existingBookings.filter(
+    (b) => b.visitDate === dateStr && isActiveBookingStatus(b.status)
+  );
+  const totalVisitorsToday = activeBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const leadTimeMs = Math.max(0, Number(config.leadTimeHours) || 0) * 60 * 60 * 1000;
+  const isDayFull = totalVisitorsToday >= maxPerDay;
+
+  let currentMin = startTotalMinutes;
+  while (currentMin + interval <= endTotalMinutes) {
+    const slotStartMin = currentMin;
+    const slotEndMin = currentMin + interval;
+
+    // A slot is unavailable when it overlaps any configured blocked time window.
+    const overlappingBlocker = blockers.find(
+      (b) => slotStartMin < b.endMinutes && slotEndMin > b.startMinutes
+    );
+
+    const startStr = minutesToTime(slotStartMin);
+    const endStr = minutesToTime(slotEndMin);
+
+    const bookedVisitors = activeBookingsForDate
+      .filter((b) => b.timeSlotStart === startStr)
+      .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+    const remaining = Math.max(0, maxPerSlot - bookedVisitors);
+
+    const slotStartDate = combineDateTime(dateStr, startStr);
+    const tooSoon = !Number.isNaN(slotStartDate.getTime()) && slotStartDate.getTime() - now.getTime() < leadTimeMs;
+    const leadHours = Math.max(0, Number(config.leadTimeHours) || 0);
+
+    let isAvailable = true;
+    let reason = '';
+    const warnings: string[] = [];
+    const overridesApplied: NonNullable<TimeSlotOption['overridesApplied']> = {};
+
+    if (!globalState.available) {
+      // Hard block (past/closed/blocked date) - never overridable.
+      isAvailable = false;
+      reason = globalState.reason;
+    } else {
+      const blockedByBlocker = !!overlappingBlocker;
+      const canUseBlockedSlotOverride =
+        blockedByBlocker &&
+        blockedPolicy.enabled &&
+        ((actor === 'public' && (blockedPolicy.allow === 'public' || blockedPolicy.allow === 'both')) ||
+          (actor === 'admin' && (blockedPolicy.allow === 'admin' || blockedPolicy.allow === 'both')));
+
+      if (blockedByBlocker && !canUseBlockedSlotOverride) {
+        isAvailable = false;
+        reason = overlappingBlocker?.label || 'Waktu Tidak Tersedia';
+      } else {
+        if (blockedByBlocker && canUseBlockedSlotOverride) {
+          overridesApplied.blockedSlot = true;
+          warnings.push(`Masuk waktu blokir: ${overlappingBlocker?.label || 'Waktu blokir'}`);
+        }
+
+        // Lead time (B2.1, admin only)
+        if (tooSoon) {
+          const canOverrideLead = actor === 'admin' && policies.leadTimeOverride.allowAdmin;
+          if (canOverrideLead) {
+            overridesApplied.leadTime = true;
+            warnings.push('Melewati batas minimal waktu pemesanan');
+          } else {
+            isAvailable = false;
+            reason = leadHours > 0 ? `Minimal ${leadHours} jam sebelumnya` : 'Waktu sudah lewat';
+          }
+        }
+
+        // Day capacity (B2.3 / B1.4b)
+        if (isAvailable && isDayFull) {
+          const ignoredByBlockedSlot = overridesApplied.blockedSlot === true && blockedPolicy.enforceDailyCapacity === false;
+          const canOverrideDay = actor === 'admin' && policies.dailyCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlot || canOverrideDay) {
+            overridesApplied.dailyCapacity = true;
+            warnings.push('Melewati kuota harian');
+          } else {
+            isAvailable = false;
+            reason = 'Kapasitas Harian Terpenuhi';
+          }
+        }
+
+        // Slot capacity (B2.2 / B1.4a)
+        if (isAvailable && remaining <= 0) {
+          const ignoredByBlockedSlot = overridesApplied.blockedSlot === true && blockedPolicy.enforceSlotCapacity === false;
+          const canOverrideSlot = actor === 'admin' && policies.slotCapacityOverride.allowAdmin;
+          if (ignoredByBlockedSlot || canOverrideSlot) {
+            overridesApplied.slotCapacity = true;
+            warnings.push('Melewati kuota per slot');
+          } else {
+            isAvailable = false;
+            reason = 'Slot Penuh';
+          }
+        }
+      }
+    }
+
+    const warning = warnings.length > 0 ? Array.from(new Set(warnings)).join(' • ') : undefined;
+    const hasOverrides = Object.keys(overridesApplied).length > 0;
+
+    slots.push({
+      start: startStr,
+      end: endStr,
+      formatted: `${startStr} - ${endStr} WIB`,
+      currentBookedVisitors: bookedVisitors,
+      remainingCapacity: remaining,
+      isAvailable,
+      reason: isAvailable ? reason : reason,
+      ...(warning ? { warning } : {}),
+      ...(hasOverrides ? { overridesApplied } : {})
+    });
+
+    currentMin += interval;
+  }
+
+  return slots;
+}
+
+/**
+ * Calculates daily capacity for calendar view.
+ */
+export function getDailyCapacity(
+  dateStr: string,
+  config: SystemConfig,
+  existingBookings: Booking[]
+): DailyCapacity {
+  const globalState = getGlobalAvailability(dateStr, config);
+
+  const dayBookings = existingBookings.filter(
+    b => b.visitDate === dateStr && isActiveBookingStatus(b.status)
+  );
+
+  const totalVisitors = dayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const totalBookings = dayBookings.length;
+  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+
+  let status: DailyCapacity['status'] = 'available';
+  if (globalState.isPast) {
+    status = 'past';
+  } else if (globalState.isClosedDay || globalState.isBlocked) {
+    status = 'closed';
+  } else if (totalVisitors >= maxPerDay) {
+    status = 'full';
+  } else if (totalVisitors >= maxPerDay * 0.7) {
+    status = 'moderate';
+  }
+
+  return {
+    date: dateStr,
+    totalVisitors,
+    totalBookings,
+    isBlocked: globalState.isBlocked,
+    isPast: globalState.isPast,
+    isClosedDay: globalState.isClosedDay,
+    status
+  };
+}

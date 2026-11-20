@@ -1,0 +1,72 @@
+import type { Express } from 'express';
+import type { DailyCapacity } from '../../src/types/booking.js';
+import { generateTimeSlots, getDailyCapacity } from '../../src/data/mockDatabase.js';
+import { addLog, bookings, getSystemConfig, sanitizeBooking } from '../state.js';
+import { validateNewBooking } from '../validation.js';
+
+export function registerPublicRoutes(app: Express) {
+  app.get('/api/health', (_req, res) => {
+    res.json({ success: true, mode: 'api', uptime: process.uptime() });
+  });
+
+  app.get('/api/config', (_req, res) => {
+    res.json({ success: true, config: getSystemConfig() });
+  });
+
+  app.get('/api/public/bookings', (_req, res) => {
+    res.json({ success: true, bookings: bookings.map(sanitizeBooking) });
+  });
+
+  app.get('/api/slots', (req, res) => {
+    const { date } = req.query;
+    if (!date || typeof date !== 'string') {
+      return res.status(400).json({ success: false, error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
+    }
+    const config = getSystemConfig();
+    res.json({
+      success: true,
+      date,
+      capacity: getDailyCapacity(date, config, bookings),
+      slots: generateTimeSlots(date, config, bookings)
+    });
+  });
+
+  app.get('/api/calendar-summary', (req, res) => {
+    const year = Number(req.query.year) || new Date().getFullYear();
+    const month = Number(req.query.month) || new Date().getMonth() + 1;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const summary: Record<string, DailyCapacity> = {};
+    const config = getSystemConfig();
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      summary[dateStr] = getDailyCapacity(dateStr, config, bookings);
+    }
+
+    res.json({ success: true, year, month, days: summary });
+  });
+
+  app.post('/api/bookings', (req, res) => {
+    const result = validateNewBooking(req.body, { actor: 'public' });
+    if (!result.ok || !result.booking) {
+      return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
+    }
+
+    const newBooking = result.booking;
+    bookings.unshift(newBooking);
+    addLog(
+      'BOOKING_CREATE',
+      'Public',
+      `New booking from ${newBooking.visitorName} for ${newBooking.visitDate} (${newBooking.status})`,
+      newBooking.id
+    );
+
+    res.status(201).json({
+      success: true,
+      booking: newBooking,
+      message: newBooking.status === 'approved'
+        ? 'Kunjungan Anda otomatis terkonfirmasi!'
+        : 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
+    });
+  });
+}

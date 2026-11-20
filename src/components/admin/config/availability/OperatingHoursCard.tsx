@@ -1,0 +1,89 @@
+import React from 'react';
+import type { SystemConfig } from '../../../../types/booking';
+import { NativeSelect, NativeSelectOption } from '../../../ui/native-select';
+import { LabelHint } from '../shared/LabelHint';
+import { SectionCard } from '../shared/SectionCard';
+
+interface OperatingHoursCardProps {
+  localConfig: SystemConfig;
+  setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+}
+
+export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localConfig, setLocalConfig }) => (
+  <SectionCard
+    title="Interval Slot & Jam Operasional"
+    description="Atur durasi sesi kunjungan serta jam buka dan tutup."
+    hint="Pengaturan yang menentukan kapan slot waktu tersedia dalam hari operasional."
+    defaultOpen
+  >
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
+      <div className="min-w-0">
+        <LabelHint
+          label="Durasi Interval Slot Kunjungan"
+          hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
+        />
+        <NativeSelect
+          value={localConfig.slotIntervalMinutes}
+          onChange={(e) =>
+            setLocalConfig((prev) => ({ ...prev, slotIntervalMinutes: Number(e.target.value) }))
+          }
+        >
+          <NativeSelectOption value={30}>30 Menit per sesi</NativeSelectOption>
+          <NativeSelectOption value={45}>45 Menit per sesi</NativeSelectOption>
+          <NativeSelectOption value={60}>60 Menit (1 jam) per sesi</NativeSelectOption>
+          <NativeSelectOption value={90}>90 Menit (1,5 jam) per sesi</NativeSelectOption>
+        </NativeSelect>
+      </div>
+      <div className="min-w-0">
+        <LabelHint
+          label="Jam Buka Kunjungan"
+          hint="Waktu mulai operasional kunjungan publik pada hari buka."
+        />
+        <input
+          type="time"
+          value={localConfig.operatingHoursStart}
+          onChange={(e) =>
+            setLocalConfig((prev) => ({ ...prev, operatingHoursStart: e.target.value }))
+          }
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+        />
+      </div>
+      <div className="min-w-0">
+        <LabelHint
+          label="Jam Selesai Kunjungan"
+          hint="Waktu berakhirnya operasional kunjungan publik pada hari buka."
+        />
+        <input
+          type="time"
+          value={localConfig.operatingHoursEnd}
+          onChange={(e) =>
+            setLocalConfig((prev) => ({ ...prev, operatingHoursEnd: e.target.value }))
+          }
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+        />
+      </div>
+      <div className="min-w-0">
+        <LabelHint
+          label="Batas Pilih Tanggal (hari ke depan)"
+          hint="Jumlah hari maksimum ke depan yang dapat dipilih pengunjung pada formulir publik (mis. 90 = sekitar 3 bulan)."
+        />
+        <input
+          type="number"
+          min={1}
+          max={365}
+          step={1}
+          value={localConfig.maxBookingAdvanceDays}
+          onChange={(e) => {
+            const raw = Number(e.target.value);
+            const next = Number.isFinite(raw) ? Math.min(365, Math.max(1, Math.floor(raw))) : (localConfig.maxBookingAdvanceDays || 90);
+            setLocalConfig((prev) => ({ ...prev, maxBookingAdvanceDays: next }));
+          }}
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+        />
+      </div>
+    </div>
+    <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+      Interval slot menentukan opsi waktu yang ditampilkan di formulir booking publik.
+    </p>
+  </SectionCard>
+);
