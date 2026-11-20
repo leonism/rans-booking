@@ -201,9 +201,3 @@ export function monthName(monthIndex: number): string {
   return MONTH_NAMES_ID[monthIndex] || '';
 }
 
-export function toWhatsAppNumber(phone: string): string {
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-  return digits;
-}

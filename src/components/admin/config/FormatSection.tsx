@@ -69,7 +69,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Format Tampilan</h3>
+              <h3>Format Tampilan</h3>
               <InlineInfo
                 label="Format Tampilan"
                 hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."

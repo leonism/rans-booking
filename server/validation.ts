@@ -8,6 +8,7 @@ import {
   resolveInitialBookingStatus
 } from '../src/data/mockDatabase.js';
 import { isValidDateString } from '../src/utils/date.js';
+import { normalizeWhatsAppNumber } from '../src/utils/phone.js';
 import { bookings, getSystemConfig, normalizeBookingCodePrefix } from './state.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,7 +39,8 @@ export function validateNewBooking(
 
   const visitorName = String(data.visitorName || '').trim();
   const email = String(data.email || '').trim().toLowerCase();
-  const whatsapp = String(data.whatsapp || '').trim();
+  const whatsappRaw = String(data.whatsapp || '').trim();
+  const whatsapp = normalizeWhatsAppNumber(whatsappRaw);
   const phoneDigits = whatsapp.replace(/\D/g, '');
   const visitDate = String(data.visitDate || '').trim();
   const timeSlotStart = String(data.timeSlotStart || '').trim();
@@ -96,7 +98,7 @@ export function validateNewBooking(
         return String(b.email || '').trim().toLowerCase() === email && String(b.timeSlotStart || '') === timeSlotStart;
       }
       if (scope === 'whatsapp_date') {
-        return String(b.whatsapp || '').replace(/\D/g, '') === phoneDigits;
+        return normalizeWhatsAppNumber(b.whatsapp) === whatsapp && !!whatsapp;
       }
       return String(b.email || '').trim().toLowerCase() === email;
     });
@@ -196,7 +198,7 @@ export function validateNewBooking(
       createdAt: new Date().toISOString(),
       visitorName,
       email,
-      whatsapp,
+      whatsapp: whatsapp || whatsappRaw,
       organization: organization || undefined,
       visitDate,
       timeSlotStart: slot.start,

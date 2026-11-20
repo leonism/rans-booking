@@ -111,9 +111,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             alt="Logo Rumah Anak Surga"
             className="mx-auto mb-4 h-16 w-auto sm:h-20"
           />
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">
-            Portal Pengurus
-          </h2>
+          <h2>Portal Pengurus</h2>
           <p className="mt-1.5 text-sm leading-snug text-slate-500">
             Akses khusus pengurus Rumah Anak Surga Semarang untuk verifikasi dan kelola kunjungan.
           </p>

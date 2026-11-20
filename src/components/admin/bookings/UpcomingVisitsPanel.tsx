@@ -50,7 +50,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">
+            <h3>
               Jadwal Terdekat
             </h3>
             <p className="mt-0.5 text-xs leading-snug text-slate-500">

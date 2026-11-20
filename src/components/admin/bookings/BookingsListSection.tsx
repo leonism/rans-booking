@@ -62,7 +62,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
         </div>
       ) : (
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Hasil Reservasi</h2>
+          <h2>Hasil Reservasi</h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500">
             Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
           </p>

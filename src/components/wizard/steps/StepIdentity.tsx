@@ -55,7 +55,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 mb-0.1">{t('wizard.step1Title')}</h2>
+        <h2 className="mb-1">{t('wizard.step1Title')}</h2>
         <p className="text-xs text-slate-500">{t('wizard.step1Desc')}</p>
       </div>
 

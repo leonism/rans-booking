@@ -159,8 +159,8 @@ Harian entries) while keeping the badge and schedule tint.
 
 **Heading defaults (base layer, `src/index.css`)**
 
-- `h1`–`h6` use `font-family: var(--font-jakarta)`, `color: var(--color-slate-900)`, and `text-wrap: balance`.
-- Base sizes/weights (component utilities may override responsively): `h1` 1.875rem/700, `h2` 1.25rem/700, `h3` 1.125rem/600, `h4` 1rem/600, `h5` 0.9375rem/600, `h6` 0.875rem/600, with tuned line-heights and letter-spacing.
+- `h1`–`h6` use `font-family: var(--font-jakarta)` (Plus Jakarta Sans), `color: var(--color-slate-900)`, and `text-wrap: balance`.
+- Responsive hierarchy (mobile-first, `md`/48rem+ scales up): `h1` 1.5rem → 1.875rem (700), `h2` 1.25rem → 1.5rem (700), `h3` 1.125rem → 1.25rem (600), `h4` 1rem → 1.125rem (600), `h5` 0.9375rem → 1rem (600), `h6` 0.875rem (600), with tuned line-heights and letter-spacing. Component utilities may override for specific contexts (e.g. hero/display headings, micro-label card headers), but should preserve the Jakarta family and a clear h1–h6 hierarchy.
 
 | Role | Typical treatment | Notes |
 | --- | --- | --- |

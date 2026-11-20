@@ -26,7 +26,7 @@ const SectionCard: React.FC<{ title: string; description?: string; defaultOpen?:
     <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">{title}</h3>
+          <h3>{title}</h3>
           {description ? <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">{description}</p> : null}
         </div>
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={contentId} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50">

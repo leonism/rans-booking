@@ -16,6 +16,7 @@ import type { Booking, SystemConfig } from '../../../types/booking';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
+import { buildWhatsAppLink } from '../../../utils/phone';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
@@ -67,8 +68,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
           ) : (
             bookings.map((b) => {
               const isPending = pendingBookingId === b.id;
-              const whatsappDigits = String(b.whatsapp || '').replace(/\D/g, '');
-              const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
+              const whatsappLink = buildWhatsAppLink(b.whatsapp);
 
               const menuItems: BookingOverflowMenuItem[] = [];
               if (b.status === 'pending') {
@@ -133,7 +133,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       </span>
                       <CopyBookingIdButton value={b.id} className="h-5 w-5 shrink-0" iconClassName="h-3 w-3" />
                     </div>
-                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[13px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[14px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
                       {b.visitorName}
                     </span>
                     {b.organization && (

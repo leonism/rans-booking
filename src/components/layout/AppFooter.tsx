@@ -163,7 +163,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <h3 className="mb-3 flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-brand-dark" aria-hidden="true" />
                   <span>{t('footer.addressContact')}</span>
                 </h3>
@@ -199,7 +199,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <h3 className="mb-3 flex items-center gap-2">
                   <FileText className="w-4 h-4 text-brand-dark" aria-hidden="true" />
                   <span>{t('footer.legality')}</span>
                 </h3>

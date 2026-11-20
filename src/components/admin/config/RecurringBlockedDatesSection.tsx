@@ -128,7 +128,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Penutupan Berulang (Recurring)</h3>
+            <h3>Penutupan Berulang (Recurring)</h3>
             <InlineInfo
               label="Penutupan Berulang"
               hint="Atur pola tanggal tutup yang berulang (mis. setiap tanggal 25, setiap Senin pertama, atau Jumat terakhir setiap bulan) tanpa menambah satu per satu di tanggal diblokir."

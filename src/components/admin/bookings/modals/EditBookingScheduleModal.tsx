@@ -106,7 +106,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             />
           </div>
           <div className="border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
-            <h3 id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            <h3 id="edit-schedule-title" className="flex items-center gap-2 tracking-tight">
               <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Ubah Jadwal Reservasi</span>
             </h3>
