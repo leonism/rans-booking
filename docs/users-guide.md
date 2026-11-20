@@ -1,0 +1,298 @@
+# Panduan Pengguna — Rans Booking
+
+Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kelompok pengguna:
+
+- **Pengunjung/publik** — keluarga, komunitas, donatur, atau rombongan yang ingin menjadwalkan kunjungan ke Rumah Anak Surga (RAnS) Semarang.
+- **Pengurus/Buna (admin)** — tim yang mengelola permohonan kunjungan, kapasitas, komunikasi, dan pengaturan sistem.
+
+> Istilah di aplikasi sebagian besar menggunakan Bahasa Indonesia (mis. *Daftar Reservasi*, *Kalender & Kepadatan*, *Pengurus Bertugas*). Panduan ini mengikuti istilah tersebut.
+
+---
+
+## Daftar isi
+
+1. [Gambaran singkat](#1-gambaran-singkat)
+2. [Akses aplikasi](#2-akses-aplikasi)
+3. [Panduan pengunjung (publik)](#3-panduan-pengunjung-publik)
+4. [Panduan admin/pengurus (Buna)](#4-panduan-adminpengurus-buna)
+5. [Modul & fungsi admin](#5-modul--fungsi-admin)
+6. [Skenario penggunaan umum](#6-skenario-penggunaan-umum)
+7. [FAQ & pemecahan masalah pengguna](#7-faq--pemecahan-masalah-pengguna)
+8. [Referensi dokumen terkait](#8-referensi-dokumen-tertantang)
+
+---
+
+## 1. Gambaran singkat
+
+Rans Booking membantu RAnS menerima dan mengelola reservasi kunjungan secara tertib agar:
+
+- pengunjung mudah memilih jadwal yang tersedia,
+- kapasitas dan aturan kunjungan (jam operasional, jeda istirahat balita, kuota, batas waktu) tetap terjaga,
+- pengurus dapat meninjau, menyetujui/menolak, menjadwalkan ulang, dan berkomunikasi dengan pengunjung,
+- data tersimpan terpusat (umumnya di Google Sheets melalui Apps Script) dan dapat dipantau secara data-driven.
+
+Lihat alur visual di [`DIAGRAM.md`](./DIAGRAM.md).
+
+---
+
+## 2. Akses aplikasi
+
+| Peran | URL | Keterangan |
+| --- | --- | --- |
+| Pengunjung (publik) | `/` | Formulir/wizard pemesanan kunjungan |
+| Pengurus/Buna (admin) | `/buna/` | Portal admin (memerlukan kunci admin) |
+
+Catatan:
+- Tampilan dan fitur mengikuti konfigurasi yang aktif (jam operasional, kuota, mode persetujuan, template email, dll.).
+- Ketersediaan slot dihitung dari aturan sistem dan data reservasi yang berlaku; sistem backend tetap memvalidasi ulang saat pengajuan.
+
+---
+
+## 3. Panduan pengunjung (publik)
+
+### 3.1 Alur pemesanan kunjungan
+
+Wizard publik terdiri dari 4 langkah:
+
+1. **Identitas Diri**
+   - Isi nama lengkap, email, nomor WhatsApp, dan organisasi/komunitas (jika ada).
+   - Pastikan kontak aktif agar pengurus/pemberitahuan sistem dapat menghubungi Anda.
+
+2. **Rencana Kunjungan**
+   - Pilih tujuan kunjungan (sesuai opsi yang tersedia).
+   - Isi jumlah pengunjung/rombongan.
+   - Tambahkan catatan donasi atau informasi pendukung bila relevan.
+
+3. **Jadwal & Slot**
+   - Pilih tanggal yang tersedia.
+   - Pilih slot waktu yang tersedia.
+   - Slot dapat tidak tersedia karena: hari/tanggal tutup atau diblokir, kuota slot/harian penuh, waktu istirahat/jeda, aturan lead time (batas waktu pemesanan sebelum kunjungan), atau tanggal sudah lewat.
+   - Centang persetujuan/pedoman kunjungan yang diwajibkan.
+
+4. **Konfirmasi**
+   - Tinjau ringkasan data dan jadwal.
+   - Jika perlu, kembali ke langkah sebelumnya untuk mengubah data.
+   - Kirim permohonan reservasi.
+
+### 3.2 Setelah berhasil mengirim
+
+Layar sukses akan menampilkan informasi penting (termasuk kode booking/konfirmasi, sesuai hasil pemrosesan). Dari layar ini Anda biasanya dapat:
+
+- **Menyalin kode booking** (untuk referensi komunikasi).
+- **Menambahkan ke Google Calendar** atau **mengunduh file `.ics`**.
+- **Mengirim konfirmasi via WhatsApp** (pesan terisi awal, jika tersedia).
+- Menerima **email notifikasi** (jika fitur notifikasi email aktif dan alamat email valid).
+
+### 3.3 Status awal reservasi
+
+Status awal tergantung mode persetujuan sistem:
+- **Manual**: reservasi masuk sebagai *Menunggu/Pending* hingga ditinjau pengurus.
+- **Otomatis (auto-confirm)**: reservasi dapat langsung *Disetujui/Approved* (beserta efek samping seperti email/kalender, sesuai konfigurasi).
+
+### 3.4 Tips untuk pengunjung
+
+- Ajukan jadwal lebih awal (memperhatikan lead time dan ketersediaan kuota).
+- Periksa kembali tanggal, jam, dan jumlah rombongan sebelum kirim.
+- Simpan kode booking untuk memudahkan konfirmasi ulang dengan pengurus.
+- Jika slot penuh/tidak tersedia, coba tanggal atau jam lain.
+
+---
+
+## 4. Panduan admin/pengurus (Buna)
+
+### 4.1 Masuk ke portal admin
+
+1. Buka `/buna/`.
+2. Masukkan **kunci admin**.
+3. Jika koneksi backend (webhook Google Apps Script) belum terpasang atau bermasalah, gunakan panel **Pengaturan Koneksi Google Apps Script** di layar login untuk mengatur/memperbaiki URL webhook (pemulihan akses).
+4. Setelah login berhasil, sistem memuat data admin (konfigurasi dan reservasi) sesuai sesi.
+
+Catatan keamanan/perilaku:
+- Kunci admin tidak ditampilkan sebagai data yang dapat dibaca kembali dari browser; autentikasi dilakukan ke backend yang sesuai mode data.
+- Sesi dapat berakhir; jika sesi kedaluwarsa, lakukan login ulang.
+- Data PII reservasi hanya dimuat untuk sesi admin yang valid (atau mode lokal tertentu), bukan pada akses publik.
+
+### 4.2 Navigasi utama dashboard
+
+Setelah login, dashboard menampilkan:
+- **Kartu KPI** (mis. permintaan menunggu, terjadwal, pengunjung hari ini, mode persetujuan) yang dapat membantu pemantauan cepat/filter konteks.
+- **Status sinkronisasi / mode data** dan indikator pemuatan/refresh.
+- **Tab modul admin**:
+  - Daftar Reservasi
+  - Kalender & Kepadatan
+  - Template Email Notifikasi
+  - Konfigurasi Sistem
+  - Google Sheets & Script
+
+Aksi umum di shell admin:
+- **Segarkan/Refresh** data dari server/sumber aktif.
+- **Keluar/Logout** untuk mengakhiri sesi.
+- **Tambah reservasi manual** (FAB/modal) untuk input reservasi oleh pengurus.
+
+### 4.3 Status reservasi dan tindakan
+
+Status umum: `pending` (Menunggu), `approved` (Disetujui), `declined` (Ditolak), `completed` (Selesai), `cancelled` (Dibatalkan).
+
+Tindakan yang tersedia bergantung status dan konteks:
+- **Setujui** (pending → approved)
+- **Tolak** (pending → declined, dengan alasan/catatan admin)
+- **Selesaikan** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
+- **Batalkan** (pending/approved → cancelled)
+- **Ubah jadwal** (untuk reservasi pending, dengan validasi slot/kapasitas/aturan)
+- **Lihat detail** reservasi
+
+Efek samping (tergantung mode/config): email persetujuan/penolakan/terima kasih, pembuatan event kalender saat disetujui, pengingat otomatis, pembaruan log/sheet.
+
+### 4.4 Menyimpan konfigurasi (penting)
+
+Tab **Konfigurasi Sistem**, **Template Email Notifikasi**, dan **Google Sheets & Script** berbagi *draft* konfigurasi yang sama.
+
+Saat menyimpan:
+- Sistem mengirim perubahan ke backend dan **memverifikasi hasil simpan (read-back)** sebelum menganggap konfigurasi benar-benar tersimpan.
+- Pesan sukses harus menyebut tujuan penyimpanan (mis. Google Spreadsheet/server lokal/browser lokal).
+- Jika simpan tidak terverifikasi, jangan anggap perubahan sudah persisten; perbaiki penyebabnya lalu simpan ulang.
+
+> Perubahan pada backend Google Apps Script (kode/script) memerlukan deploy versi web app baru agar `/exec` yang ada memakai versi terbaru. Menempel kode saja tidak otomatis memperbarui deployment aktif.
+
+---
+
+## 5. Modul & fungsi admin
+
+### 5.1 Daftar Reservasi
+
+Fungsi utama:
+- Mencari, memfilter status, dan mengurutkan reservasi.
+- Melihat daftar dalam tampilan tabel (desktop) atau kartu (mobile).
+- Melihat ringkasan **Kapasitas Hari Ini**.
+- Melihat **Jadwal Terdekat** (kunjungan yang akan datang, kartu ringkas; dapat di-scroll pada desktop untuk daftar panjang).
+- Membuka detail reservasi, menyetujui/menolak/menyelesaikan/membatalkan, dan mengubah jadwal (sesuai status).
+- Membuat reservasi manual dari modal/FAB.
+
+### 5.2 Kalender & Kepadatan
+
+Fungsi utama:
+- Melihat kalender bulanan dengan indikator kapasitas/ketersediaan per tanggal.
+- **Tanggal lampau (hari operasional terbuka)** ditampilkan sebagai data historis/rekaman okupansi (`x/y`) dengan gaya muted, bukan ketersediaan aktif.
+- **Rincian Harian** menampilkan ringkasan kapasitas/status untuk tanggal terpilih:
+  - untuk tanggal historis: metrik performa/rekaman (mis. tamu tercatat `x/y`, okupansi, breakdown selesai/disetujui/ditolak/dibatalkan),
+  - untuk hari ini/mendatang: konteks operasional (sisa slot, pending, kunjungan disetujui berikutnya, dll. sesuai data).
+- **Daftar Reservasi** pada panel harian menampilkan kartu reservasi ringkas (read-only); pada desktop daftar panjang dapat di-scroll.
+- Menampilkan konteks tanggal diblokir/tutup bila berlaku.
+
+### 5.3 Template Email Notifikasi
+
+Fungsi utama:
+- Memilih dan mengedit template email transaksi (mis. pendaftaran pending, persetujuan, perubahan jadwal, penolakan, pengingat, ucapan terima kasih — sesuai template yang tersedia di sistem).
+- Pratinjau (preview) isi email dan variabel.
+- Mengirim email uji coba (test send) untuk memastikan format/isi.
+- Menyimpan template sebagai bagian dari konfigurasi bersama (dengan verifikasi simpan).
+
+### 5.4 Konfigurasi Sistem
+
+Fungsi utama (disusun dalam sub-bagian/subtab):
+- **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
+- **Reservasi & Kuota**: mode persetujuan, mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
+- **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan (visit purposes), pengaturan identitas/form yang relevan.
+- **Email & Notifikasi**: toggle notifikasi/pengingat, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
+- **Tampilan**: format tanggal/jam dan preferensi tampilan terkait.
+
+Semua perubahan disimpan melalui mekanisme simpan konfigurasi terverifikasi.
+
+### 5.5 Google Sheets & Script
+
+Fungsi utama:
+- Mengatur/menguji **URL Webhook Apps Script**.
+- Mengelola/melihat **Spreadsheet ID** dan informasi koneksi.
+- Menyalin kode **Apps Script** yang dihasilkan aplikasi (hasil build/generate dari source kanonik di repo).
+- Akses panduan pemecahan masalah koneksi/deploy.
+
+---
+
+## 6. Skenario penggunaan umum
+
+### 6.1 Pengunjung mengajukan kunjungan
+1. Buka `/`.
+2. Isi 4 langkah wizard dengan data valid.
+3. Pilih tanggal/slot yang tersedia dan setujui ketentuan.
+4. Kirim dan simpan kode booking dari layar sukses.
+
+### 6.2 Pengurus menyetujui permohonan pending
+1. Login ke `/buna/`.
+2. Buka **Daftar Reservasi** → filter *Menunggu/Pending*.
+3. Buka detail bila perlu, lalu klik **Setujui**.
+4. Sistem memperbarui status dan menjalankan efek samping yang dikonfigurasi (email/kalender).
+
+### 6.3 Pengurus menolak permohonan dengan alasan
+1. Dari reservasi pending, pilih **Tolak**.
+2. Isi alasan/catatan admin.
+3. Konfirmasi penolakan agar pengunjung menerima informasi yang jelas (sesuai template email).
+
+### 6.4 Pengurus mengubah jadwal reservasi pending
+1. Buka reservasi pending → **Ubah jadwal**.
+2. Pilih tanggal/slot baru yang valid.
+3. Simpan; sistem memvalidasi kapasitas/aturan sebelum menyimpan.
+
+### 6.5 Pengurus membuat reservasi manual
+1. Klik aksi **Tambah reservasi** (FAB).
+2. Isi data pengunjung dan jadwal pada modal/form.
+3. Simpan; gunakan untuk kasus walk-in/koordinasi langsung/offline yang perlu tercatat di sistem.
+
+### 6.6 Pengurus menutup tanggal atau mengubah kuota/jam operasional
+1. Buka **Konfigurasi Sistem**.
+2. Atur di bagian **Ketersediaan** / **Reservasi & Kuota** sesuai kebutuhan.
+3. Klik **Simpan** dan pastikan pesan sukses menyatakan tujuan simpan yang benar.
+4. Verifikasi dampaknya di wizard publik dan kalender admin.
+
+### 6.7 Pengurus memperbarui template email
+1. Buka **Template Email Notifikasi**.
+2. Pilih template, ubah subjek/isi/variabel yang didukung.
+3. Gunakan **preview** dan **test email**.
+4. Simpan konfigurasi (terverifikasi).
+
+---
+
+## 7. FAQ & pemecahan masalah pengguna
+
+### Untuk pengunjung
+
+**Q: Kenapa tanggal/slot tidak bisa dipilih?**  
+A: Slot bisa tidak tersedia karena tanggal lewat, hari tutup, tanggal diblokir, kuota slot/harian penuh, waktu jeda/istirahat, atau belum memenuhi batas waktu pemesanan (lead time). Coba tanggal/jam lain.
+
+**Q: Saya sudah kirim formulir, apa artinya status saya?**  
+A: Jika mode persetujuan manual, permintaan biasanya berstatus *menunggu* hingga ditinjau pengurus. Jika auto-confirm aktif, bisa langsung disetujui. Cek email/konfirmasi yang ditampilkan setelah submit.
+
+**Q: Saya tidak menerima email.**  
+A: Pastikan alamat email benar, cek folder spam/promosi, dan tunggu beberapa saat. Pengiriman email bergantung pada konfigurasi backend/notifikasi yang aktif.
+
+**Q: Bisakah saya mengubah jadwal setelah mengirim?**  
+A: Hubungi pengurus RAnS (WhatsApp/kontak resmi) dengan menyebutkan kode booking agar mereka dapat membantu perubahan sesuai ketersediaan dan kebijakan.
+
+### Untuk admin/pengurus
+
+**Q: Tidak bisa login / sesi habis terus.**  
+A: Pastikan kunci admin benar, koneksi webhook/backend aktif, dan sesi belum kedaluwarsa. Jika URL webhook salah, perbaiki dari layar login lalu coba lagi.
+
+**Q: Data tidak sinkron atau muncul pesan error sinkronisasi.**  
+A: Klik **Segarkan**. Jika mode webhook, periksa URL `/exec`, status deployment Apps Script, izin script, dan konektivitas. Mode webhook tidak otomatis jatuh ke mode lokal untuk mencegah data usang.
+
+**Q: Sudah klik simpan konfigurasi tapi perubahan tidak terlihat di perangkat lain.**  
+A: Pastikan pesan simpan menyatakan tersimpan ke tujuan yang benar (mis. Google Spreadsheet) dan bukan peringatan "belum terverifikasi". Simpan ulang setelah masalah koneksi/deploy diperbaiki. Perlu diingat, perubahan kode Apps Script mengharuskan deploy versi baru.
+
+**Q: Kalender menampilkan angka pada tanggal lampau, apakah itu kuota tersedia?**  
+A: Untuk hari operasional yang sudah lewat, kalender menampilkan **rekaman okupansi historis** (`x/y`) dengan gaya muted untuk evaluasi performa, bukan slot yang masih bisa dipesan.
+
+**Q: Tombol/aksi tertentu tidak muncul pada reservasi.**  
+A: Aksi bergantung pada status reservasi (mis. ubah jadwal hanya untuk pending; setujui/tolak sesuai alur status). Buka detail reservasi untuk konteks lengkap.
+
+**Q: Email test gagal.**  
+A: Pastikan backend email (Apps Script/Gmail) terkonfigurasi dan memiliki izin yang diperlukan. Pada mode server lokal non-Apps Script, pengiriman email test dapat tidak didukung.
+
+---
+
+## 8. Referensi dokumen terkait
+
+- [`README.md`](../README.md) — operasi, deployment, konfigurasi, troubleshooting teknis
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — arsitektur sistem dan alur data
+- [`DIAGRAM.md`](./DIAGRAM.md) — diagram alur/journey publik dan admin
+- [`DESIGN.md`](./DESIGN.md) — panduan desain/UI
+- [`email-templates.md`](./email-templates.md) — referensi materi template email

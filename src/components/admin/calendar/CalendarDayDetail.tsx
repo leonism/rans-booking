@@ -3,6 +3,7 @@ import { CalendarX2, Clock3, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
+import { ScrollArea } from '../../ui/scroll-area';
 import { BookingCard } from '../bookings/BookingCard';
 
 interface CalendarDayDetailProps {
@@ -240,21 +241,21 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
           </span>
         )}
       </div>
-      <div className="space-y-2.5">
-        {dayBookings.length === 0 ? (
-          <div className="mx-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center sm:mx-5 md:mx-0">
-            <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
-            <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {capacity.isClosedDay
-                ? 'Tanggal ini tidak menerima kunjungan.'
-                : capacity.isPast
-                  ? 'Tidak ada kunjungan tercatat pada tanggal ini.'
-                  : 'Belum ada jadwal kunjungan pada tanggal ini.'}
-            </p>
-          </div>
-        ) : (
-          dayBookings.map((b) => (
+      {dayBookings.length === 0 ? (
+        <div className="mx-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center sm:mx-5 md:mx-0">
+          <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {capacity.isClosedDay
+              ? 'Tanggal ini tidak menerima kunjungan.'
+              : capacity.isPast
+                ? 'Tidak ada kunjungan tercatat pada tanggal ini.'
+                : 'Belum ada jadwal kunjungan pada tanggal ini.'}
+          </p>
+        </div>
+      ) : (
+        <ScrollArea className="space-y-2.5 lg:max-h-[28rem] lg:pr-2">
+          {dayBookings.map((b) => (
             <BookingCard
               key={b.id}
               booking={b}
@@ -266,9 +267,9 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
               showAccent={false}
               onDetail={onDetail}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </ScrollArea>
+      )}
     </div>
   );
 };

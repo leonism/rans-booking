@@ -146,37 +146,25 @@ Harian entries) while keeping the badge and schedule tint.
 
 ## 5. Typography
 
-**Families** — three, each with one job. Loaded from Google Fonts in `index.html` and exposed as
-theme tokens in `src/index.css`:
+**Families** — loaded from Google Fonts in `index.html` and exposed as theme tokens in `src/index.css`:
 
-| Token | Family | Job |
+| Token | Family | Primary role |
 | --- | --- | --- |
-| `--font-sans` | Instrument Sans 400–700 | All UI: body, labels, buttons, tables, admin |
-| `--font-display` | Instrument Serif 400 | Public display headings only (wizard hero, success title, wordmark) |
+| `--font-sans` | Instrument Sans 400–700 | Body/UI text, labels, buttons, tables, admin UI |
+| `--font-jakarta` | Plus Jakarta Sans 400–800 | Default heading family (`h1`–`h6`) via base styles; available as `font-jakarta` |
+| `--font-display` | Instrument Serif 400 | Display serif token available in theme (not the default for base headings) |
 | `--font-mono` | JetBrains Mono 400–700 | Booking codes, phone numbers, counters, tabular data |
 
-`body` resolves to `--font-sans`. Never write a font stack inline — `font-['Plus_Jakarta_Sans']`
-and similar arbitrary families are gone.
+`body` resolves to `--font-sans`. Prefer token utilities/classes over inline font stacks.
 
-**Display rules**
+**Heading defaults (base layer, `src/index.css`)**
 
-- The serif is a public-face voice. It appears on exactly three surfaces: the wizard `h1`, the
-  success `h2`, and the shared header wordmark (which is brand chrome, present on both views).
-  It never enters admin content — no dashboard title, KPI, table, or form label uses it.
-- Instrument Serif ships weight 400 only. Never put `font-bold` on `.font-display` — the base
-  layer sets `font-synthesis-weight: none` so the browser cannot fake it.
-- No italic accent. Emphasis comes from size and colour, not from a slanted serif.
-- Display tracking never goes below `-0.04em`; the public headings use `tracking-tight`.
-- Display sizes: `text-4xl sm:text-5xl` (wizard hero), `text-3xl sm:text-4xl` (success),
-  `text-xl` (wordmark).
+- `h1`–`h6` use `font-family: var(--font-jakarta)`, `color: var(--color-slate-900)`, and `text-wrap: balance`.
+- Base sizes/weights (component utilities may override responsively): `h1` 1.875rem/700, `h2` 1.25rem/700, `h3` 1.125rem/600, `h4` 1rem/600, `h5` 0.9375rem/600, `h6` 0.875rem/600, with tuned line-heights and letter-spacing.
 
-| Role | Classes | Notes |
+| Role | Typical treatment | Notes |
 | --- | --- | --- |
-| Public hero | `font-display text-4xl sm:text-5xl tracking-tight text-slate-900` | one per page |
-| Public success title | `font-display text-3xl sm:text-4xl tracking-tight text-slate-900` | |
-| Admin page title | `text-xl font-bold tracking-tight text-slate-900` | sans; with a status dot |
-| Section / step title | `text-lg font-bold text-slate-900` | public; `text-base` in admin |
-| Card title | `text-sm font-semibold` / `text-base font-bold` | |
+| Page/section/card headings | `h1`–`h6` base styles + component utilities | Jakarta Sans by default across viewports |
 | Body | `text-sm text-slate-600 leading-relaxed` | public |
 | Compact body | `text-xs text-slate-600 leading-relaxed` | admin |
 | Metadata | `text-xs text-slate-500` | 12 px; 11 px only for uppercase micro labels |
@@ -188,11 +176,10 @@ and similar arbitrary families are gone.
 
 Guidelines:
 
-- Headings use `tracking-tight`; body text uses default tracking. `h1–h3` get `text-wrap: balance`
-  and `p` gets `text-wrap: pretty` from the base layer.
+- `h1`–`h3` get `text-wrap: balance` and `p` gets `text-wrap: pretty` from the base layer.
 - No kicker or eyebrow above a heading. The heading carries its own weight.
 - Uppercase is reserved for 11 px legend labels. Never uppercase a sentence.
-- `text-3xs` (10 px) is retired. `text-2xs` (11 px) is the floor, and only for uppercase micro labels. Use the `text-2xs`/`text-3xs` utilities (tokenized in `src/index.css`) instead of arbitrary pixel font-size classes.
+- `text-3xs` (10 px) is retired. `text-2xs` (11 px) is the floor, and only for uppercase micro labels. Use tokenized `text-2xs`/`text-3xs` utilities instead of arbitrary pixel font-size classes.
 - Use `tabular-nums` for any number that updates (counters, capacity).
 - Keep line length comfortable: public copy is constrained to `max-w-xl` / `max-w-lg`.
 - Monetary values do not appear in the UI.
@@ -311,13 +298,13 @@ Key responsive patterns:
 - **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
   rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
   / Ubah" hint labels there; the whole card is the tap target.
-- **Dashboard content split**: `xl:grid-cols-3` for bookings + upcoming visits (the bookings list
-  spans two columns).
-- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2). Phones get a compact calendar:
-  `h-12` cells with a tinted background, the day number and the visitor count; the full
-  "tamu / kuota" badge starts at `sm` (`hidden sm:block`). Month totals and the legend wrap, and
-  today is pre-selected so the detail panel is never empty. The detail panel shows
-  used/quota with a progress bar, remaining slots, pending count and each visitor.
+- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2). Phones get compact cells (`h-12`).
+  Past **open** days show recorded historical occupancy as `x/y` in muted styling (mobile and `sm+`);
+  today/future open days show operational visitor/quota context; closed/blocked days show **Tutup**.
+  Month totals and the legend wrap, and today is pre-selected so the detail panel is useful on load.
+  Selecting a day opens **Rincian Harian** (and on smaller screens scrolls it into view).
+- **Scrollable card lists (desktop)**: calendar **Daftar Reservasi** and bookings **Jadwal Terdekat**
+  use `ScrollArea` on `lg+` (`max-height` constrained) so long lists scroll within the panel.
 - **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped. The
   status filter row follows the same rule (`min-w-max` + `overflow-x-auto`).
 - **Date strip**: horizontal scroll, 70 px minimum chips.
@@ -470,20 +457,17 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 ### 8.6 Calendar
 
-- Cell: `h-20 p-2 rounded-xl border text-left flex flex-col justify-between`.
-- Selected: `border-brand-primary bg-rose-50/50 ring-2 ring-brand-primary/30`.
-- Capacity badge: emerald (available), amber (≥70%), red (full), slate (closed).
-- Blocked date marker: a single red dot with a `title`.
+- Grid cells are compact and responsive (smaller on phones, larger at `sm/lg`), with tinted/muted states by status.
+- Selected: `border-brand-primary` with brand ring; today is visually marked.
+- Status tones: emerald (available), amber (moderate), red (full), slate (closed/past-muted).
+- **Past open days** show recorded historical occupancy as `x/y` (muted), not live availability colors; closed/blocked days show **Tutup**.
+- Blocked date marker: a red dot (`title`/aria context).
 - Legend is mandatory and sits under a `border-t`.
 - Week starts Sunday (`Min … Sab`).
-- **Rincian Harian** (day detail panel) is a rich summary of the selected date: date with
-  *Hari ini* / *Riwayat* context and capacity status chip; a status-toned capacity panel
-  (approved visitors vs quota, remaining/closed state, progress bar, percent filled); stat
-  tiles for disetujui/menunggu/total (including visitor counts) and breakdown chips for
-  selesai/ditolak/dibatalkan when present; next approved visit and blocked-date reason when
-  applicable; and a **Daftar Reservasi** list that renders day entries as compact, read-only
-  `BookingCard`s (no notes, no action row, no left accent, collapsible schedule) with an
-  informative empty state. The panel shows skeleton/preload states while loading.
+- **Rincian Harian**: summary of the selected date (date, *Hari ini*/*Riwayat*, status chip), capacity panel (progress/percent, remaining or quota context), stat tiles and status breakdowns.
+  - For **past open days**, it emphasizes recorded performance: "Tamu tercatat (riwayat)" `x/y`, muted progress, and a **Performa historis** strip (`x/y · % okupansi`, counts for selesai/disetujui/ditolak/dibatalkan).
+  - For non-historical days, it keeps the operational view (e.g. remaining slots / next approved visit when applicable).
+- **Daftar Reservasi** (day entries) renders compact, read-only `BookingCard`s with an informative empty state; on desktop (`lg+`) the list is wrapped in `ScrollArea` with a max height for long days. The panel shows skeleton/preload states while loading.
 
 ### 8.7 Modals
 
@@ -568,7 +552,8 @@ server, so a save confirmation is a statement about system state. It must be tru
   context-specific actions (ubah jadwal / tolak / batalkan when applicable) and contextual
   actions ("Buka di Google Calendar", "Salin ID reservasi").
 - **Bookings sidebar panels:** **Jadwal Terdekat** lists upcoming approved visits as compact
-  `BookingCard` entries (collapsible, with skeleton loading) and links to the calendar.
+  `BookingCard` entries (collapsible, with skeleton loading) and links to the calendar; on desktop
+  (`lg+`) the list is wrapped in `ScrollArea` with a max height.
   **Kapasitas Hari Ini** shows a status-toned occupancy summary (filled/max, status chip,
   progress bar, disetujui/menunggu/sisa stats, next visit today and blocker summary) with
   skeleton preloaders while loading.
@@ -737,30 +722,31 @@ tables.
 
 ## 15. File map
 
-| Concern | File |
+| Concern | File(s) |
 | --- | --- |
 | Design tokens, base layer, typeset (`src/index.css` §1–§4) | `src/index.css` |
 | Typeset wrapper component | `src/components/ui/Typeset.tsx` |
 | Font, base body classes, metadata | `index.html` |
-| App shell, footer, page background | `src/App.tsx` |
+| App shell, footer, page background | `src/App.tsx`, `src/components/layout/*` |
 | Navigation | `src/components/Navbar.tsx` |
-| Public wizard | `src/components/wizard/BookingWizard.tsx` |
-| Public modals | `src/components/GuidelinesModal.tsx`, `LocationModal.tsx` |
-| Admin shell/tabs/header | `src/components/admin/layout/*` |
-| Login screen | `src/components/admin/auth/AdminLoginScreen.tsx` |
-| KPI cards | `src/components/admin/dashboard/KpiCards.tsx` |
-| Bookings UI | `src/components/admin/bookings/*` |
-| Booking card pieces (`BookingCard`, header, customer, schedule, notes, actions, overflow menu, copy ID) | `src/components/admin/bookings/BookingCard*.tsx`, `BookingSchedule.tsx`, `BookingNotes.tsx`, `BookingActions.tsx`, `BookingOverflowMenu.tsx`, `CopyBookingIdButton.tsx`, `UpcomingVisitsPanel.tsx`, `BookingTable.tsx`, `BookingMobileCards.tsx` |
-| Shared UI primitives (`Button`, `Badge`, `Card`, `IconButton`) | `src/components/ui/button.tsx`, `badge.tsx`, `card.tsx`, `icon-button.tsx` |
-| Calendar UI | `src/components/admin/calendar/*` |
-| Email editor | `src/components/admin/emails/*` |
-| Config forms | `src/components/admin/config/*` (subtabs: `AvailabilitySection`, `ReservationQuotaSection`, `IdentityFormSection`, `EmailNotificationsSection`, `FormatSection`) |
+| Public wizard & flow | `src/components/wizard/BookingWizard.tsx`, `WizardLayout.tsx`, `WizardStepper.tsx`, `WizardSuccess.tsx`, `steps/*`, `useBookingWizard.ts`, `availability.ts`, `wizardUtils.ts` |
+| Public info/modals | `src/components/public/PublicInfoStrip.tsx`, `src/components/GuidelinesModal.tsx`, `src/components/LocationModal.tsx` |
+| Root app state & runtime modules | `src/hooks/useRansApp.ts`, `src/hooks/rans/*` |
+| Admin shell/tabs/header/sync UI | `src/components/admin/AdminDashboard.tsx`, `layout/*`, `hooks/useConfigDraft.ts` |
+| Login/auth UI | `src/components/admin/auth/AdminLoginScreen.tsx` |
+| Dashboard/KPI UI | `src/components/admin/dashboard/*` (KPI components, toast/fab, state hooks) |
+| Bookings UI & modals | `src/components/admin/bookings/*` (toolbar/list/table/cards/panels, detail/decline/edit/create modals and create form steps) |
+| Calendar UI | `src/components/admin/calendar/*` (grid, tab, day summary/bookings with historical performance and desktop scroll) |
+| Email editor UI | `src/components/admin/emails/*` |
+| Config forms | `src/components/admin/config/*` (ConfigTab, subtabs, `shared/*`, `availability/*`, `quota/*`) |
 | Sheets integration UI | `src/components/admin/sheets/*` |
-| Status badge | `src/components/admin/shared/BookingStatusBadge.tsx` |
-| Dialog a11y (focus, Escape, trap) | `src/hooks/useDialogA11y.ts` |
-| Dialog presence + exit motion | `src/hooks/useAnimatedDialog.ts` |
-| Date formatting | `src/utils/date.ts` |
-| Email preview variables | `src/components/admin/utils/emailPreview.ts` |
+| Shared admin/UI primitives | `src/components/admin/shared/BookingStatusBadge.tsx`, `src/components/ui/*` (`scroll-area.tsx`, `button.tsx`, `card.tsx`, etc.) |
+| Dialog a11y/presence hooks | `src/hooks/useDialogA11y.ts`, `src/hooks/useAnimatedDialog.ts` |
+| Domain/data layer (split) | `src/data/*` (`mockDatabase.ts` barrel, `slotEngine.ts`, `defaultConfig.ts`, etc.) |
+| i18n | `src/i18n/*`, `src/i18n/translations.ts` |
+| Utilities | `src/utils/date.ts`, `src/utils/bookingTransforms.ts`, `src/utils/apiClient.ts`, `src/utils/appPersistence.ts`, GAS template render/loaders in `src/utils/*` |
+| Local API server (split) | `server.ts`, `server/{state,auth,validation}.ts`, `server/routes/*` |
+| Canonical GAS source & build | `src/utils/gas/*.gs`, `scripts/build-apps-script.ts`, generated `google-apps-script/Code.gs` |
 
 ---
 

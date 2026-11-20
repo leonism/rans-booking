@@ -1,0 +1,254 @@
+# Diagrams — Rans Booking
+
+Visual guide to the main user flows and journeys in Rans Booking, for both **public visitors** and **pengurus/admin (Buna)**. Diagrams reflect the current codebase behavior (runtime data modes, slot/capacity rules, admin auth, and config persistence).
+
+> Rendering: GitHub, VS Code (with Mermaid support), and most Markdown viewers render Mermaid blocks natively.
+
+---
+
+## 1. System context & runtime data modes
+
+How the SPA chooses where data lives at runtime (no build-time mode flag).
+
+```mermaid
+flowchart LR
+  V[Visitor /] --> SPA[React SPA]
+  A[Pengurus /buna/] --> SPA
+
+  SPA --> M{googleSheetWebhookUrl set?}
+  M -- Yes --> W[Webhook mode\nApps Script /exec]
+  M -- No --> H{GET /api/health ok?\n3s probe}
+  H -- Yes --> API[API mode\nExpress server.ts]
+  H -- No --> L[Local mode\nBrowser storage]
+
+  W --> GS[(Google Sheets)]
+  W --> GM[Gmail]
+  W --> GC[Google Calendar]
+
+  API --> MEM[(In-memory state\nnon-durable)]
+  L --> LS[(localStorage / sessionStorage)]
+```
+
+Notes:
+- Webhook is preferred even if temporarily unreachable; the app stays in webhook mode and surfaces sync errors instead of silently falling back.
+- Public read is sanitized (capacity/availability data only). Full booking PII is available only via authenticated admin calls or local mode.
+
+---
+
+## 2. Public visitor journey (end-to-end)
+
+```mermaid
+journey
+  title Public visitor journey — booking a visit
+  section Discover
+    Open landing page (/): 5: Visitor
+    Read info strip, guidelines, location/contact: 4: Visitor
+  section Plan visit
+    Start booking wizard: 5: Visitor
+    Enter identity (name, email, WhatsApp, organization): 4: Visitor
+    Enter visit details (purpose, group size, donation notes): 4: Visitor
+  section Choose schedule
+    Pick available date: 4: Visitor, System
+    Pick available time slot (capacity/lead-time/rules enforced): 3: Visitor, System
+    Review unavailable reasons if slot/date blocked: 3: Visitor, System
+    Accept conduct/visit consent: 4: Visitor
+  section Confirm & submit
+    Review summary and edit if needed: 4: Visitor
+    Submit booking request: 4: Visitor, Backend
+    Receive result (pending or auto-confirmed): 5: Visitor, Backend
+  section After success
+    Copy booking ID / confirmation info: 5: Visitor
+    Add to Google Calendar / download .ics: 4: Visitor
+    Send WhatsApp confirmation (pre-filled): 4: Visitor
+    Receive email notifications (if enabled): 4: Backend
+```
+
+---
+
+## 3. Public booking flow (wizard & validation)
+
+```mermaid
+flowchart TD
+  A[Open / public page] --> B[Load public config + sanitized bookings/availability]
+  B --> C[BookingWizard Step 1: Identitas]
+  C -->|valid| D[Step 2: Rencana Kunjungan]
+  D -->|valid| E[Step 3: Jadwal & Slot]
+  E --> F[Client computes slots/capacity\n(generateTimeSlots/getDailyCapacity)\nuses publicAvailability when provided]
+  F --> G{Date/slot available?}
+  G -- No --> E
+  G -- Yes + consent --> H[Step 4: Konfirmasi]
+  H --> I{Submit}
+  I -->|validation error / rejected| J[Show actionable error\nkeep entered values]
+  J --> E
+  I -->|accepted| K{Approval mode}
+  K -- manual --> L[Status: pending\npending registration email/admin notify]
+  K -- auto_confirm --> M[Status: approved\napproval email + calendar event]
+  L --> N[Wizard success screen]
+  M --> N
+  N --> O[Copy code / Google Calendar / .ics / WhatsApp]
+```
+
+Key rules:
+- Backend re-validates every submission (authoritative capacity/rules), so stale client availability cannot overbook.
+- Slots consider operating days/hours, blockers/breaks, blocked dates, lead time, per-slot/day caps, and admin override policies (server/admin context where applicable).
+
+---
+
+## 4. Booking lifecycle & status transitions
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: Public submit\n(approvalMode = manual)
+  [*] --> approved: Public submit\n(approvalMode = auto_confirm)\nor admin create (approved)
+
+  pending --> approved: Admin approve
+  pending --> declined: Admin decline\n(reason/admin notes)
+  pending --> cancelled: Admin cancel
+
+  approved --> completed: Admin mark complete\nor automatic completion
+  approved --> cancelled: Admin cancel
+
+  declined --> [*]
+  cancelled --> [*]
+  completed --> [*]
+
+  note right of pending
+    Counts toward capacity
+    (active: pending/approved)
+  end note
+  note right of approved
+    Calendar event on approval
+    Reminder/thank-you automations apply
+  end note
+  note right of completed
+    Thank-you email (per mode/timing)
+    Historical calendar performance includes
+    approved + completed for past days
+  end note
+```
+
+---
+
+## 5. Admin journey (login to daily operations)
+
+```mermaid
+journey
+  title Admin (Pengurus/Buna) journey
+  section Access
+    Open /buna/: 5: Admin
+    Set webhook URL if needed (recovery on login screen): 3: Admin
+    Enter admin key and login: 4: Admin, Backend
+    Restore session / refresh admin data: 4: Admin, System
+  section Monitor
+    View KPI cards and sync status: 5: Admin
+    Review Bookings tab (filters/sort/table or cards): 5: Admin
+    Check Kapasitas Hari Ini and Jadwal Terdekat: 5: Admin
+    Open Calendar & Kepadatan (historical x/y, Rincian Harian): 5: Admin
+  section Act
+    Open booking detail: 4: Admin
+    Approve / decline / complete / cancel / edit schedule: 4: Admin, Backend
+    Create manual reservation (FAB/modal): 4: Admin, Backend
+  section Configure & communicate
+    Edit email templates and send test email: 4: Admin, Backend
+    Update system config (shared draft across tabs): 4: Admin
+    Save config and verify server read-back: 4: Admin, Backend
+    Manage Sheets/Apps Script connection and troubleshooting: 3: Admin
+  section End
+    Refresh or continue periodic sync: 4: Admin, System
+    Logout (clears session/PII cache per rules): 4: Admin
+```
+
+---
+
+## 6. Admin booking operations flow
+
+```mermaid
+flowchart TD
+  A[Authenticated admin dashboard] --> B[Bookings tab]
+  B --> C[Search / filter status / sort]
+  C --> D{Select booking action}
+
+  D -->|View detail| E[Booking detail modal]
+  D -->|Approve pending| F[update_status -> approved]
+  D -->|Decline pending| G[Decline modal + reason]
+  G --> H[update_status -> declined]
+  D -->|Complete approved| I[update_status -> completed]
+  D -->|Cancel pending/approved| J[update_status -> cancelled]
+  D -->|Edit schedule pending| K[Edit schedule modal]
+  K --> L[Validate slot/capacity/rules]
+  L -->|ok| M[Persist schedule update]
+  L -->|fail| K
+  D -->|Create manual booking| N[CreateBookingModal]
+  N --> O[Validate & submit]
+  O -->|ok| P[Booking created -> refresh/sync]
+  O -->|fail| N
+
+  F --> Q[Side effects: approval email, calendar event]
+  H --> R[Side effects: rejection email]
+  I --> S[Side effects: thank-you email per mode/timing]
+  J --> T[Sheet/log update]
+  M --> P
+  P --> U[UI updates from refreshed/admin state]
+  Q --> U
+  R --> U
+  S --> U
+  T --> U
+```
+
+---
+
+## 7. Calendar & capacity interpretation flow
+
+```mermaid
+flowchart TD
+  A[Open Kalender & Kepadatan] --> B[Render month grid\n(getDailyCapacity per day)]
+  B --> C{Day type}
+  C -->|Past open day| D[Muted cell\nShow recorded occupancy x/y\n(historical performance)]
+  C -->|Today/Future open day| E[Status-toned availability context\nShow registered visitors/quota]
+  C -->|Closed/Blocked| F[Show Tutup/blocked state]
+
+  D --> G[Select date]
+  E --> G
+  F --> G
+  G --> H[Rincian Harian]
+  H --> I[Capacity summary + progress + stats]
+  H --> J{Historical date?}
+  J -- Yes --> K[Performa historis strip\nx/y, okupansi %, selesai/disetujui/ditolak/dibatalkan]
+  J -- No --> L[Operational view\nremaining/pending/next approved visit]
+  H --> M[Daftar Reservasi cards\n(desktop: scrollable list)]
+```
+
+---
+
+## 8. Admin config save flow (authoritative persistence)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Admin as Admin UI
+  participant Draft as useConfigDraft (shared)
+  participant Hook as useRansApp/useConfigActions
+  participant BE as Backend (Apps Script / Express)
+  participant Store as Settings store
+
+  Admin->>Draft: Edit config/emails/sheets fields
+  Draft-->>Admin: Show unsaved changes
+  Admin->>Hook: Save config
+  Hook->>BE: save_config / PUT /api/config
+  BE->>Store: Normalize + stamp server updatedAt + persist
+  BE->>Store: Read back stored config (verification)
+  Store-->>BE: Stored config
+  BE-->>Hook: success + canonical stored config (or verified error)
+  alt Verified save
+    Hook->>Hook: apply canonical config, clear sync error
+    Hook-->>Draft: adopt saved canonical config
+    Draft-->>Admin: Success message names destination\nunsaved hint cleared
+  else Unverified / failed save
+    Hook-->>Draft: keep draft values
+    Draft-->>Admin: Warning/error (no false persistence claim)
+  end
+```
+
+Notes:
+- `updatedAt` is server-owned; equal/authoritative server snapshots must be handled correctly to avoid stale-browser regressions.
+- A successful HTTP action without a verified read-back config must not be presented as persisted.
