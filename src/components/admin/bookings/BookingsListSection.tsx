@@ -20,6 +20,7 @@ interface BookingsListSectionProps {
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
+  onMarkNoShow: (id: string) => void;
   filteredCount: number;
   page: number;
   totalPages: number;
@@ -43,6 +44,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   onDecline,
   onEdit,
   onDetail,
+  onMarkNoShow,
   filteredCount,
   page,
   totalPages,
@@ -83,6 +85,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
             onDecline={onDecline}
             onEdit={onEdit}
             onDetail={onDetail}
+            onMarkNoShow={onMarkNoShow}
           />
           <BookingMobileCards
             bookings={pagedBookings}
@@ -95,6 +98,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
             onDecline={onDecline}
             onEdit={onEdit}
             onDetail={onDetail}
+            onMarkNoShow={onMarkNoShow}
           />
           {filteredCount > 0 && (
             <Pagination

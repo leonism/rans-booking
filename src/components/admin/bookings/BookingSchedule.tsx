@@ -41,6 +41,12 @@ const TINTS: Record<BookingStatus, { panel: string; divider: string; date: strin
     divider: 'bg-slate-300/60',
     date: 'text-slate-700',
     pill: 'bg-slate-100 text-slate-600'
+  },
+  no_show: {
+    panel: 'bg-orange-50/80 ring-orange-500/15',
+    divider: 'bg-orange-500/20',
+    date: 'text-orange-900',
+    pill: 'bg-orange-100 text-orange-800'
   }
 };
 

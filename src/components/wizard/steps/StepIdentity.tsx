@@ -9,6 +9,8 @@ interface StepIdentityProps {
   whatsapp: string;
   organization: string;
   errors: Record<string, string>;
+  organizationRequired?: boolean;
+  organizationHidden?: boolean;
   onVisitorNameChange: (v: string) => void;
   onEmailChange: (v: string) => void;
   onWhatsappChange: (v: string) => void;
@@ -41,6 +43,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
   whatsapp,
   organization,
   errors,
+  organizationRequired = false,
+  organizationHidden = false,
   onVisitorNameChange,
   onEmailChange,
   onWhatsappChange,
@@ -127,25 +131,39 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
           </div>
         </div>
 
-        <div>
-          <LabelHint
-            label={<>{t('wizard.organization')} <span className="text-slate-500 font-normal">{t('wizard.optional')}</span></>}
-            hint={t('wizard.hintOrganization')}
-            infoLabel={t('common.info')}
-          />
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-              <Building className="w-4 h-4" />
-            </div>
-            <input
-              type="text"
-              value={organization}
-              onChange={(e) => onOrganizationChange(e.target.value)}
-              placeholder={t('wizard.organizationPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors"
+        {!organizationHidden && (
+          <div>
+            <LabelHint
+              label={
+                <>
+                  {t('wizard.organization')}{' '}
+                  {organizationRequired ? (
+                    <span className="text-brand-primary">*</span>
+                  ) : (
+                    <span className="text-slate-500 font-normal">{t('wizard.optional')}</span>
+                  )}
+                </>
+              }
+              hint={t('wizard.hintOrganization')}
+              infoLabel={t('common.info')}
             />
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <Building className="w-4 h-4" />
+              </div>
+              <input
+                type="text"
+                value={organization}
+                onChange={(e) => onOrganizationChange(e.target.value)}
+                placeholder={t('wizard.organizationPlaceholder')}
+                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+                  errors.organization ? 'border-red-500' : 'border-slate-200'
+                }`}
+              />
+            </div>
+            {errors.organization && <p className="text-xs text-red-500 mt-1">{errors.organization}</p>}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

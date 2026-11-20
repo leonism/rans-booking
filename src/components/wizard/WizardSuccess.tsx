@@ -42,12 +42,12 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
           {t('wizard.successThanks', { name: booking.visitorName || '' })}
         </h2>
         <p
-          className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed animate-rise-in"
+          className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed animate-rise-in whitespace-pre-line"
           style={{ animationDelay: 'var(--delay-2)' }}
         >
-          {String(t('wizard.successDesc', { email: '' })).split('{email}')[0]}
-          {String(t('wizard.successDesc', { email: '' })).split('{email}')[1] || ''}{' '}
-          {t('wizard.successSpamNote')} {t('wizard.successContactNote')}
+          {config.publicContent?.successMessage?.trim()
+            ? config.publicContent.successMessage
+            : `${String(t('wizard.successDesc', { email: '' })).split('{email}')[0]}${String(t('wizard.successDesc', { email: '' })).split('{email}')[1] || ''} ${t('wizard.successSpamNote')} ${t('wizard.successContactNote')}`}
         </p>
 
         <div
@@ -142,6 +142,18 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               <span>{t('wizard.sendProofWhatsapp')}</span>
             </a>
           </div>
+
+          {config.publicContent?.donationLinkUrl ? (
+            <a
+              href={config.publicContent.donationLinkUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full py-2.5 px-4 text-xs font-semibold text-brand-dark bg-brand-light hover:bg-rose-100 border border-rose-200 rounded-xl flex items-center justify-center gap-2 transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Dukung / Info Donasi</span>
+            </a>
+          ) : null}
 
           <button
             onClick={onCreateNew}

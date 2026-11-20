@@ -1,9 +1,33 @@
 export type BookingPurpose = string;
 
+export type VisitPurposeApprovalMode = 'inherit' | 'manual' | 'auto_confirm';
+
 export interface VisitPurposeOption {
   id: string;
   label: string;
   description?: string;
+  /** Optional per-purpose minimum visitors (inclusive). */
+  minVisitors?: number;
+  /** Optional per-purpose maximum visitors (inclusive, still capped by slot/day policy). */
+  maxVisitors?: number;
+  /** Require organization/community field when this purpose is selected. */
+  requiresOrganization?: boolean;
+  /** Require donation/notes field when this purpose is selected. */
+  requiresDonationNotes?: boolean;
+  /** Extra instructions shown to visitors when this purpose is selected. */
+  extraInstructions?: string;
+  /** Per-purpose approval behavior. 'inherit' uses the global approval mode. */
+  approvalMode?: VisitPurposeApprovalMode;
+}
+
+export type FieldRequirement = 'required' | 'optional' | 'hidden';
+
+export interface VisitorFormPolicy {
+  organization: FieldRequirement;
+  donationNotes: FieldRequirement;
+  /** Prevent duplicate public submissions for the same contact in the same scope. */
+  preventDuplicateSubmissions: boolean;
+  duplicateSubmissionScope: 'email_date' | 'email_slot' | 'whatsapp_date';
 }
 
 export interface TimeSlotBlocker {
@@ -18,7 +42,8 @@ export type BookingStatus =
   | 'approved'
   | 'declined'
   | 'completed'
-  | 'cancelled';
+  | 'cancelled'
+  | 'no_show';
 
 /**
  * Display-only date patterns. Stored booking dates stay ISO `YYYY-MM-DD`.
@@ -58,6 +83,8 @@ export interface Booking {
   reminderSent: boolean;
   thankYouSent: boolean;
   confirmationCode: string;
+  /** Consent text/version identifier accepted at submission time (if recorded). */
+  consentVersion?: string;
 }
 
 export interface BlockedDate {
@@ -112,6 +139,88 @@ export interface EmailTemplates {
   thankYouNote: EmailTemplateItem;
 }
 
+export interface VisitorNotificationEvents {
+  pendingRegistration: boolean;
+  approval: boolean;
+  scheduleChange: boolean;
+  rejection: boolean;
+  reminder: boolean;
+  thankYou: boolean;
+}
+
+export interface AdminNotificationEvents {
+  newBooking: boolean;
+  pendingSla: boolean;
+  /** Send a once-a-day summary of today's visits and pending requests. */
+  dailyDigest: boolean;
+}
+
+export interface NotificationSettings {
+  /** Master toggle for visitor emails (legacy-compatible). */
+  visitorEnabled: boolean;
+  /** Master toggle for admin emails (legacy-compatible). */
+  adminEnabled: boolean;
+  visitorEvents: VisitorNotificationEvents;
+  adminEvents: AdminNotificationEvents;
+  /** Additional admin recipient emails (contactEmail remains primary). */
+  adminRecipients: string[];
+}
+
+export interface CalendarEventSettings {
+  enabled: boolean;
+  /** Template tokens supported: {{visitorName}}, {{bookingId}}, {{visitorCount}}, {{purpose}}, {{orgName}} */
+  titleTemplate: string;
+  /** Template tokens supported: {{visitorName}}, {{bookingId}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{donationNotes}}, {{adminNotes}}, {{orgName}}, {{orgAddress}}, {{orgPhone}} */
+  descriptionTemplate: string;
+  /** Override event location; empty uses organization address. */
+  location: string;
+  /** Popup reminder minutes before event start. 0 disables popup reminder. */
+  reminderMinutes: number;
+}
+
+export interface PublicContentSettings {
+  maintenanceBannerEnabled: boolean;
+  maintenanceBannerMessage: string;
+  /** Optional override for the public wizard hero heading. */
+  heroTitle: string;
+  /** Optional override for the public wizard hero subtitle. */
+  heroSubtitle: string;
+  guidelinesText: string;
+  faqText: string;
+  donationWishlistText: string;
+  visitEtiquetteText: string;
+  mapUrl: string;
+  contactHoursText: string;
+  successMessage: string;
+  donationLinkUrl: string;
+  /**
+   * Optional WhatsApp share message template used after a booking is created.
+   * Tokens: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}},
+   * {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}.
+   */
+  whatsappShareTemplate: string;
+}
+
+export interface AutomationSettings {
+  /** Hours after visit end before auto-completing approved bookings (automatic completion mode). */
+  autoCompleteGraceHours: number;
+  /** Send visit reminder emails when enabled and lead time matches. */
+  reminderEnabled: boolean;
+  /** Send thank-you/follow-up emails when enabled. */
+  thankYouEnabled: boolean;
+  /** Do not send thank-you emails for these outcomes/statuses. */
+  thankYouDisabledStatuses: BookingStatus[];
+}
+
+export interface SecuritySettings {
+  /** Admin session TTL in hours (applies to new sessions where supported). */
+  sessionTimeoutHours: number;
+  /** Consent text version identifier stored with booking context where supported. */
+  consentVersion: string;
+  /** Purge audit/activity logs older than this many days. 0 keeps them forever. */
+  auditRetentionDays: number;
+}
+
 export type BlockedSlotOverrideAllow = 'none' | 'public' | 'admin' | 'both';
 
 export interface BlockedSlotOverridePolicy {
@@ -128,6 +237,33 @@ export interface BlockedSlotOverridePolicy {
 export interface AdminOverrideToggle {
   /** Allow authenticated admin (/buna) actions to bypass this constraint. */
   allowAdmin: boolean;
+}
+
+export interface AutoApprovalConditions {
+  /** When enabled, matching bookings can be auto-approved according to conditions/base rules. */
+  enabled: boolean;
+  /** If set, only groups with visitorCount <= this value qualify. */
+  maxVisitorCount?: number;
+  /** If non-empty, only these purpose IDs qualify. */
+  allowedPurposeIds?: string[];
+  /** If non-empty, only visits on these weekdays (0=Sun..6=Sat) qualify. */
+  allowedDays?: number[];
+}
+
+export interface ApprovalWorkflowPolicy {
+  /**
+   * Optional conditions that auto-approve qualifying reservations.
+   * When enabled, a booking that meets all configured constraints is approved on creation.
+   */
+  autoApproveConditions: AutoApprovalConditions;
+  /** Require admin notes/reason when declining a booking. */
+  requireDeclineReason: boolean;
+  /** Require admin notes/reason when cancelling a booking. */
+  requireCancelReason: boolean;
+  /** Allow admins to cancel bookings that are already approved. */
+  allowCancelApproved: boolean;
+  /** Notify admin (contact email) when a pending booking exceeds this age in hours. 0 = disabled. */
+  pendingSlaNotifyHours: number;
 }
 
 export interface OperationPolicies {
@@ -191,6 +327,20 @@ export interface SystemConfig {
   emailTemplates?: EmailTemplates;
   /** Configurable visit purpose options shown in booking forms. */
   visitPurposes?: VisitPurposeOption[];
+  /** Public booking form field/policy behavior. */
+  visitorFormPolicy?: VisitorFormPolicy;
+  /** Approval/status workflow rules and automation controls. */
+  approvalWorkflow?: ApprovalWorkflowPolicy;
+  /** Notification routing and event toggles. */
+  notificationSettings?: NotificationSettings;
+  /** Calendar integration settings for approved bookings. */
+  calendarSettings?: CalendarEventSettings;
+  /** Admin-editable public-facing content and messaging. */
+  publicContent?: PublicContentSettings;
+  /** Automation timing/behavior controls. */
+  automationSettings?: AutomationSettings;
+  /** Session/security/compliance-related settings. */
+  securitySettings?: SecuritySettings;
   /** Individual operational policies and override toggles (Mode Operasi). */
   operationPolicies?: OperationPolicies;
 }
@@ -228,9 +378,43 @@ export interface TimeSlotOption {
 /** Where the app is currently reading and writing data from. */
 export type DataMode = 'api' | 'webhook' | 'local';
 
+/** Coarse admin permission level: viewers can read but never write. */
+export type AdminRole = 'owner' | 'viewer';
+
 export interface AdminSession {
   token: string;
   mode: DataMode;
+  /** Defaults to owner for legacy sessions that predate role support. */
+  role?: AdminRole;
+}
+
+/** One row from the backend ActivityLogs sheet / local audit trail. */
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  action: string;
+  actor: string;
+  details: string;
+  bookingId?: string;
+}
+
+export interface ActivityLogQuery {
+  limit?: number;
+  offset?: number;
+  action?: string;
+  actor?: string;
+  search?: string;
+  /** ISO date (YYYY-MM-DD), inclusive. */
+  from?: string;
+  /** ISO date (YYYY-MM-DD), inclusive. */
+  to?: string;
+}
+
+export interface ActivityLogResult {
+  logs: ActivityLogEntry[];
+  total: number;
+  /** True when the active data mode cannot expose server-side audit logs. */
+  unsupported?: boolean;
 }
 
 /** Payload accepted by the public booking endpoint. */
@@ -245,6 +429,8 @@ export interface NewBookingInput {
   visitorCount: number;
   purpose: BookingPurpose;
   donationNotes: string;
+  /** Consent text/version identifier accepted at submission time (if recorded). */
+  consentVersion?: string;
 }
 
 export interface SubmitBookingResult {

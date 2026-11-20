@@ -15,6 +15,7 @@ import { CalendarTab } from './calendar/CalendarTab';
 import { EmailsTab } from './emails/EmailsTab';
 import { ConfigTab } from './config/ConfigTab';
 import { SheetsTab } from './sheets/SheetsTab';
+import { ActivityLogsTab } from './logs/ActivityLogsTab';
 
 export type { AdminDashboardProps } from './types';
 
@@ -29,6 +30,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   lastSyncedAt = null,
   adminDataReady = false,
   isAuthenticated,
+  adminRole = 'owner',
   onLogin,
   onSetWebhookUrl,
   onUpdateConfig,
@@ -36,6 +38,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateBookingSchedule,
   onCreateBooking,
   onSendTestEmail,
+  onFetchActivityLogs,
   onRefresh,
   onLogout,
   syncError,
@@ -91,6 +94,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {syncError && <SyncErrorBanner message={syncError} onClose={onClearSyncError} />}
 
+        {adminRole === 'viewer' && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 sm:text-[13px]"
+          >
+            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-bold text-white">
+              i
+            </span>
+            <span className="leading-relaxed">
+              <strong className="font-semibold">Mode hanya-baca.</strong> Akun ini dapat melihat data, kalender,
+              dan log aktivitas, tetapi semua perubahan (status, jadwal, konfigurasi, email uji) ditolak oleh server.
+            </span>
+          </div>
+        )}
+
         <AdminToast toast={state.toast} />
 
         {activeTab === 'bookings' && (
@@ -118,7 +136,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             bookingsCount={bookings.length}
             pendingCount={pendingCount}
             onSelect={setActiveTab}
-            onCreateBooking={() => state.setIsCreateOpen(true)}
+            onCreateBooking={adminRole === 'viewer' ? undefined : () => state.setIsCreateOpen(true)}
             onRefresh={onRefresh}
             onLogout={onLogout}
             isLoading={!adminDataReady}
@@ -156,7 +174,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               dataMode={dataMode}
               isLoading={!adminDataReady}
+              readOnly={adminRole === 'viewer'}
             />
+          )}
+
+          {activeTab === 'logs' && onFetchActivityLogs && (
+            <ActivityLogsTab onFetchLogs={onFetchActivityLogs} />
           )}
 
           {activeTab === 'config' && (
@@ -167,6 +190,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               dataMode={dataMode}
               isLoading={!adminDataReady}
+              readOnly={adminRole === 'viewer'}
             />
           )}
 
@@ -183,7 +207,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
-      <AdminFab ready={adminDataReady} onClick={() => state.setIsCreateOpen(true)} />
+      {adminRole !== 'viewer' && (
+        <AdminFab ready={adminDataReady} onClick={() => state.setIsCreateOpen(true)} />
+      )}
 
       {state.isCreateOpen && (
         <CreateBookingModal

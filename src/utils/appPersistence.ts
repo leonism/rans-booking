@@ -19,7 +19,11 @@ export function readStoredSession(): AdminSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.token === 'string' && parsed.mode) {
-      return { token: parsed.token, mode: parsed.mode as DataMode };
+      return {
+        token: parsed.token,
+        mode: parsed.mode as DataMode,
+        role: parsed.role === 'viewer' ? 'viewer' : 'owner'
+      };
     }
   } catch {
     // ignore

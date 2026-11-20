@@ -131,6 +131,19 @@ function ensureAdminKey_() {
   return key;
 }
 
+/**
+ * Optional read-only key. Absent/empty disables viewer logins entirely, which
+ * keeps deployments that only have an ADMIN_KEY unchanged.
+ */
+function getViewerKey_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    return String(props.getProperty(ADMIN_VIEWER_KEY_PROPERTY) || "").trim();
+  } catch (e) {
+    return "";
+  }
+}
+
 function getAdminKey_() {
   var props = PropertiesService.getScriptProperties();
   var key = props.getProperty(ADMIN_KEY_PROPERTY);

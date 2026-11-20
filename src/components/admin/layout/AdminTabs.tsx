@@ -3,6 +3,7 @@ import {
   Calendar as CalendarIcon,
   CalendarCheck,
   Database,
+  History,
   LogOut,
   Mail,
   MoreHorizontal,
@@ -35,11 +36,12 @@ const TABS: Array<{
   { id: 'bookings', label: 'Daftar Reservasi', shortLabel: 'Reservasi', icon: CalendarIcon },
   { id: 'calendar', label: 'Kalender & Kepadatan', shortLabel: 'Kalender', icon: CalendarCheck },
   { id: 'emails', label: 'Template Email Notifikasi', shortLabel: 'Email', icon: Mail },
+  { id: 'logs', label: 'Log Aktivitas', shortLabel: 'Log', icon: History },
   { id: 'config', label: 'Konfigurasi Sistem', shortLabel: 'Config', icon: Settings },
   { id: 'sheets', label: 'Google Sheets & Script', shortLabel: 'Sheets', icon: Database }
 ];
 
-const MORE_TABS = TABS.filter(tab => tab.id === 'emails' || tab.id === 'config' || tab.id === 'sheets');
+const MORE_TABS = TABS.filter(tab => tab.id !== 'bookings' && tab.id !== 'calendar');
 
 export const AdminTabs: React.FC<AdminTabsProps> = ({
   activeTab,
@@ -171,30 +173,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
         ) : (
           <div className="mx-auto flex max-w-lg flex-col px-1 pt-1 pb-1">
             {moreOpen && (
-              <div className="mb-1 flex items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
-                {MORE_TABS.filter(tab => tab.id === 'emails' || tab.id === 'config').map(tab => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        onSelect(tab.id);
-                        setMoreOpen(false);
-                      }}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
-                    >
-                      <span className={mobileIconWrap(isActive)}>
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="max-w-full truncate px-0">{tab.shortLabel}</span>
-                    </button>
-                  );
-                })}
-                <span className="min-w-0 flex-1" aria-hidden="true" />
-                {MORE_TABS.filter(tab => tab.id === 'sheets').map(tab => {
+              <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
+                {MORE_TABS.map(tab => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
                   return (

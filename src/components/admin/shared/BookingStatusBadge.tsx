@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ban, Check, Clock, X, type LucideIcon } from 'lucide-react';
+import { Ban, Check, Clock, UserX, X, type LucideIcon } from 'lucide-react';
 import type { BookingStatus } from '../../../types/booking';
 
 interface BookingStatusBadgeProps {
@@ -46,6 +46,12 @@ const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
     classes: 'bg-red-100 text-red-800',
     dot: 'bg-red-500',
     icon: Ban
+  },
+  no_show: {
+    label: 'Tidak Hadir',
+    classes: 'bg-orange-100 text-orange-900',
+    dot: 'bg-orange-500',
+    icon: UserX
   }
 };
 

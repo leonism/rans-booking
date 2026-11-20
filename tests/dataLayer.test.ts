@@ -6,11 +6,20 @@ import {
   DEFAULT_TIME_SLOT_BLOCKERS,
   DEFAULT_VISIT_PURPOSES,
   generateTimeSlots,
+  getAdminRecipientEmails,
   getDailyCapacity,
+  isAdminEventEnabled,
+  isVisitorEventEnabled,
+  normalizeAutomationSettings,
+  normalizeCalendarEventSettings,
+  normalizeNotificationSettings,
   normalizeOperatingDays,
   normalizeOperationPolicies,
+  normalizePublicContent,
+  normalizeSecuritySettings,
   normalizeTimeSlotBlockers,
-  normalizeVisitPurposes
+  normalizeVisitPurposes,
+  shouldSendThankYou
 } from '../src/data/mockDatabase';
 import { DEFAULT_EMAIL_TEMPLATES } from '../src/data/emailTemplates';
 import { translations } from '../src/i18n/translations';
@@ -41,7 +50,7 @@ test('default config still exposes every email template', () => {
 });
 
 test('booking status helpers keep legacy behaviour', () => {
-  assert.deepEqual(BOOKING_STATUSES, ['pending', 'approved', 'declined', 'completed', 'cancelled']);
+  assert.deepEqual(BOOKING_STATUSES, ['pending', 'approved', 'declined', 'completed', 'cancelled', 'no_show']);
 });
 
 test('normalizeVisitPurposes dedupes ids and falls back to defaults', () => {
@@ -188,4 +197,76 @@ test('id and en dictionaries expose the same namespaces and keys', () => {
   }
   assert.equal(translations.id.wizard.dayShort.length, 7);
   assert.equal(translations.en.wizard.monthShort.length, 12);
+});
+
+test('new config settings normalize with backward-compatible defaults', () => {
+  const notif = normalizeNotificationSettings(undefined, { emailNotificationVisitor: false, emailNotificationAdmin: true } as any);
+  assert.equal(notif.visitorEnabled, false);
+  assert.equal(notif.adminEnabled, true);
+  assert.equal(notif.visitorEvents.approval, true);
+  assert.equal(notif.adminEvents.dailyDigest, false);
+  assert.deepEqual(notif.adminRecipients, []);
+
+  const digest = normalizeNotificationSettings({ adminEvents: { dailyDigest: true } }, {} as any);
+  assert.equal(digest.adminEvents.dailyDigest, true);
+  assert.equal(digest.adminEvents.newBooking, true);
+
+  const cal = normalizeCalendarEventSettings({ enabled: 'false', reminderMinutes: 999999 }, { location: 'Loc A' } as any);
+  assert.equal(cal.enabled, false);
+  assert.equal(cal.location, 'Loc A');
+  assert.equal(cal.reminderMinutes, 10080);
+
+  const pub = normalizePublicContent({ maintenanceBannerEnabled: true, maintenanceBannerMessage: 'Hi' });
+  assert.equal(pub.maintenanceBannerEnabled, true);
+  assert.equal(pub.maintenanceBannerMessage, 'Hi');
+  assert.equal(pub.faqText, '');
+  assert.equal(pub.heroTitle, '');
+  assert.equal(pub.whatsappShareTemplate, '');
+  const pubCustom = normalizePublicContent({
+    heroTitle: '  Hero  ',
+    heroSubtitle: 'Sub',
+    whatsappShareTemplate: 'Halo {{bookingId}}'
+  });
+  assert.equal(pubCustom.heroTitle, 'Hero');
+  assert.equal(pubCustom.heroSubtitle, 'Sub');
+  assert.equal(pubCustom.whatsappShareTemplate, 'Halo {{bookingId}}');
+
+  const auto = normalizeAutomationSettings({ thankYouDisabledStatuses: ['no_show', 'bogus', 'cancelled'] }, { thankYouDelayHours: 3, reminderLeadHours: 0 } as any);
+  assert.equal(auto.autoCompleteGraceHours, 3);
+  assert.equal(auto.reminderEnabled, false);
+  assert.deepEqual(auto.thankYouDisabledStatuses, ['no_show', 'cancelled']);
+
+  const sec = normalizeSecuritySettings({ sessionTimeoutHours: 999, consentVersion: '  v2  ' });
+  assert.equal(sec.sessionTimeoutHours, 168);
+  assert.equal(sec.consentVersion, 'v2');
+  assert.equal(sec.auditRetentionDays, 0);
+  assert.equal(normalizeSecuritySettings({ auditRetentionDays: 99999 }).auditRetentionDays, 3650);
+  assert.equal(normalizeSecuritySettings({ auditRetentionDays: -5 }).auditRetentionDays, 0);
+});
+
+test('notification/automation helpers respect toggles and recipients', () => {
+  const config = {
+    ...DEFAULT_CONFIG,
+    contactEmail: 'primary@example.com',
+    notificationSettings: {
+      visitorEnabled: false,
+      adminEnabled: true,
+      visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, rejection: true, reminder: true, thankYou: true },
+      adminEvents: { newBooking: true, pendingSla: false },
+      adminRecipients: ['extra@example.com', 'primary@example.com', 'bad-email']
+    },
+    automationSettings: {
+      autoCompleteGraceHours: 2,
+      reminderEnabled: true,
+      thankYouEnabled: true,
+      thankYouDisabledStatuses: ['no_show']
+    }
+  } as any;
+
+  assert.equal(isVisitorEventEnabled(config, 'approval'), false);
+  assert.equal(isAdminEventEnabled(config, 'newBooking'), true);
+  assert.equal(isAdminEventEnabled(config, 'pendingSla'), false);
+  assert.deepEqual(getAdminRecipientEmails(config), ['primary@example.com', 'extra@example.com']);
+  assert.equal(shouldSendThankYou(config, 'completed'), true);
+  assert.equal(shouldSendThankYou(config, 'no_show'), false);
 });

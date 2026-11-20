@@ -4,13 +4,34 @@ import { generateTimeSlots, getDailyCapacity } from '../../src/data/mockDatabase
 import { addLog, bookings, getSystemConfig, sanitizeBooking } from '../state.js';
 import { validateNewBooking } from '../validation.js';
 
+function getPublicSystemConfig() {
+  const config = getSystemConfig() as any;
+  const safe: any = {};
+  for (const key of Object.keys(config || {})) {
+    if (
+      key === 'googleSheetId' ||
+      key === 'googleSheetWebhookUrl' ||
+      key === 'emailTemplates' ||
+      key === 'notificationSettings' ||
+      key === 'automationSettings' ||
+      key === 'approvalWorkflow'
+    ) continue;
+    if (key === 'securitySettings') {
+      safe.securitySettings = { consentVersion: String(config?.securitySettings?.consentVersion || 'v1') };
+      continue;
+    }
+    safe[key] = config[key];
+  }
+  return safe;
+}
+
 export function registerPublicRoutes(app: Express) {
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, mode: 'api', uptime: process.uptime() });
   });
 
   app.get('/api/config', (_req, res) => {
-    res.json({ success: true, config: getSystemConfig() });
+    res.json({ success: true, config: getPublicSystemConfig() });
   });
 
   app.get('/api/public/bookings', (_req, res) => {

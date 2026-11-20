@@ -3,6 +3,7 @@ import { ChevronDown, Info } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { VisitPurposesSection } from './VisitPurposesSection';
+import { VisitorFormPolicySection } from './VisitorFormPolicySection';
 
 interface IdentityFormSectionProps {
   localConfig: SystemConfig;
@@ -170,6 +171,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
         </div>
       </SectionCard>
 
+      <VisitorFormPolicySection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
       <VisitPurposesSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
     </div>
   );

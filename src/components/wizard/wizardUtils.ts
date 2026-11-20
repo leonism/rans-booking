@@ -1,6 +1,6 @@
 import type { Booking, SystemConfig, VisitPurposeOption } from '../../types/booking';
-import { DEFAULT_VISIT_PURPOSES, resolvePurposeLabel } from '../../data/mockDatabase';
-import { formatDisplayDate, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
+import { DEFAULT_VISIT_PURPOSES, normalizeCalendarEventSettings, resolvePurposeLabel } from '../../data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
 
 export function purposeLabel(
   t: (path: string, vars?: Record<string, string | number>) => any,
@@ -24,6 +24,33 @@ export function purposeLabel(
   return typeof translated === 'string' && translated !== `wizard.purpose_${id}` ? translated : resolved || id;
 }
 
+function renderCalendarTemplate(template: string, vars: Record<string, string>): string {
+  return String(template || '').replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_m, key) =>
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : ''
+  );
+}
+
+function buildCalendarVars(
+  b: Booking,
+  config: SystemConfig,
+  t: (path: string, vars?: Record<string, string | number>) => any
+): Record<string, string> {
+  const purpose = purposeLabel(t, b.purpose, config.visitPurposes);
+  return {
+    visitorName: b.visitorName || '',
+    bookingId: b.id || '',
+    visitDate: formatDisplayDate(b.visitDate, config.dateFormat),
+    timeSlot: formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat),
+    visitorCount: String(b.visitorCount || ''),
+    purpose,
+    donationNotes: b.donationNotes || '-',
+    adminNotes: b.adminNotes || '-',
+    orgName: config.organizationName || 'Rumah Anak Surga',
+    orgAddress: config.location || '',
+    orgPhone: config.contactPhone || ''
+  };
+}
+
 export function generateGoogleCalendarUrl(
   b: Booking,
   config: SystemConfig,
@@ -31,16 +58,23 @@ export function generateGoogleCalendarUrl(
 ): string {
   const startIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
   const endIso = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
-  const title = encodeURIComponent(t('wizard.calendarTitle', { name: b.visitorName || '' }));
-  const details = encodeURIComponent(
-    t('wizard.calendarDetails', {
-      id: b.id,
-      count: b.visitorCount,
-      purpose: purposeLabel(t, b.purpose, config.visitPurposes),
-      notes: b.donationNotes || '-'
-    })
+  const cal = normalizeCalendarEventSettings(config.calendarSettings, config);
+  const vars = buildCalendarVars(b, config, t);
+  const title = encodeURIComponent(
+    renderCalendarTemplate(cal.titleTemplate, vars) || String(t('wizard.calendarTitle', { name: b.visitorName || '' }))
   );
-  const location = encodeURIComponent(config.location);
+  const details = encodeURIComponent(
+    renderCalendarTemplate(cal.descriptionTemplate, vars) ||
+      String(
+        t('wizard.calendarDetails', {
+          id: b.id,
+          count: b.visitorCount,
+          purpose: purposeLabel(t, b.purpose, config.visitPurposes),
+          notes: b.donationNotes || '-'
+        })
+      )
+  );
+  const location = encodeURIComponent(String(cal.location || config.location || ''));
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${location}`;
 }
 
@@ -49,18 +83,22 @@ export function getWhatsAppShareUrl(
   config: SystemConfig,
   t: (path: string, vars?: Record<string, string | number>) => any
 ): string {
-  const text = encodeURIComponent(
-    t('wizard.waShareText', {
-      id: b.id,
-      name: b.visitorName || '',
-      date: formatDisplayDate(b.visitDate, config.dateFormat),
-      start: b.timeSlotStart,
-      end: b.timeSlotEnd,
-      count: b.visitorCount,
-      purpose: purposeLabel(t, b.purpose, config.visitPurposes)
-    })
-  );
-  return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${text}`;
+  const customTemplate = String(config.publicContent?.whatsappShareTemplate || '').trim();
+  const message = customTemplate
+    ? renderCalendarTemplate(customTemplate, buildCalendarVars(b, config, t))
+    : String(
+        t('wizard.waShareText', {
+          id: b.id,
+          name: b.visitorName || '',
+          date: formatDisplayDate(b.visitDate, config.dateFormat),
+          start: b.timeSlotStart,
+          end: b.timeSlotEnd,
+          count: b.visitorCount,
+          purpose: purposeLabel(t, b.purpose, config.visitPurposes)
+        })
+      );
+
+  return `https://wa.me/${toWhatsAppNumber(config.contactPhone)}?text=${encodeURIComponent(message)}`;
 }
 
 export function downloadIcsFile(
@@ -70,7 +108,15 @@ export function downloadIcsFile(
 ): void {
   const startStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotStart || '').replace(':', '')}00`;
   const endStr = `${(b.visitDate || '').replace(/-/g, '')}T${(b.timeSlotEnd || '').replace(':', '')}00`;
+  const cal = normalizeCalendarEventSettings(config.calendarSettings, config);
+  const vars = buildCalendarVars(b, config, t);
   const purposeText = purposeLabel(t, b.purpose, config.visitPurposes);
+  const summary = renderCalendarTemplate(cal.titleTemplate, vars) || String(t('wizard.icsSummary'));
+  const descriptionRaw =
+    renderCalendarTemplate(cal.descriptionTemplate, vars) ||
+    String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone, purpose: purposeText }));
+  const description = descriptionRaw.replace(/\n/g, '\\n');
+  const location = String(cal.location || config.location || '');
   const icsContent = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -80,9 +126,9 @@ export function downloadIcsFile(
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
     `DTSTART:${startStr}`,
     `DTEND:${endStr}`,
-    `SUMMARY:${t('wizard.icsSummary')}`,
-    `DESCRIPTION:${String(t('wizard.icsDescription', { id: b.id, count: b.visitorCount, phone: config.contactPhone, purpose: purposeText })).replace(/\n/g, '\\n')}`,
-    `LOCATION:${config.location}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${description}`,
+    `LOCATION:${location}`,
     'STATUS:CONFIRMED',
     'END:VEVENT',
     'END:VCALENDAR'

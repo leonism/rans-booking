@@ -1,9 +1,11 @@
-import type { Booking, NewBookingInput, SystemConfig } from '../src/types/booking.js';
+import type { Booking, NewBookingInput, SystemConfig, VisitPurposeOption } from '../src/types/booking.js';
 import {
   generateTimeSlots,
   isActiveBookingStatus,
   normalizeOperationPolicies,
-  normalizeVisitPurposes
+  normalizeVisitPurposes,
+  normalizeVisitorFormPolicy,
+  resolveInitialBookingStatus
 } from '../src/data/mockDatabase.js';
 import { isValidDateString } from '../src/utils/date.js';
 import { bookings, getSystemConfig, normalizeBookingCodePrefix } from './state.js';
@@ -32,6 +34,7 @@ export function validateNewBooking(
   const cfg = options?.config || getSystemConfig();
   const allBookings = options?.bookingsList || bookings;
   const policies = normalizeOperationPolicies(cfg.operationPolicies);
+  const formPolicy = normalizeVisitorFormPolicy(cfg.visitorFormPolicy);
 
   const visitorName = String(data.visitorName || '').trim();
   const email = String(data.email || '').trim().toLowerCase();
@@ -39,16 +42,21 @@ export function validateNewBooking(
   const phoneDigits = whatsapp.replace(/\D/g, '');
   const visitDate = String(data.visitDate || '').trim();
   const timeSlotStart = String(data.timeSlotStart || '').trim();
-  const organization = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
-  const donationNotes = String(data.donationNotes || '').trim().slice(0, 1000);
+  const organizationRaw = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
+  const donationNotesRaw = String(data.donationNotes || '').trim().slice(0, 1000);
   const visitorCount = Math.floor(Number(data.visitorCount) || 0);
-  const allowedPurposes = normalizeVisitPurposes(cfg.visitPurposes).map((p) => p.id);
+  const purposeOptions = normalizeVisitPurposes(cfg.visitPurposes);
+  const allowedPurposes = purposeOptions.map((p) => p.id);
   const requestedPurpose = String(data.purpose || '').trim();
   const purpose = allowedPurposes.includes(requestedPurpose)
     ? requestedPurpose
     : allowedPurposes.includes('other')
     ? 'other'
     : allowedPurposes[0] || 'other';
+  const selectedPurpose: VisitPurposeOption | undefined = purposeOptions.find((p) => p.id === purpose);
+
+  const organization = actor === 'public' && formPolicy.organization === 'hidden' ? '' : organizationRaw;
+  const donationNotes = actor === 'public' && formPolicy.donationNotes === 'hidden' ? '' : donationNotesRaw;
 
   if (visitorName.length < 3 || visitorName.length > 120) {
     return { ok: false, error: 'Nama lengkap wajib diisi (3-120 karakter).' };
@@ -66,18 +74,67 @@ export function validateNewBooking(
     return { ok: false, error: 'Nama organisasi terlalu panjang (maksimal 150 karakter).' };
   }
 
-  const maxPerSlot = Number(cfg.maxVisitorsPerSlot) || 10;
+  if (actor === 'public' && formPolicy.organization === 'required' && !organization) {
+    return { ok: false, error: 'Nama organisasi/komunitas wajib diisi.' };
+  }
+  if (actor === 'public' && formPolicy.donationNotes === 'required' && !donationNotes) {
+    return { ok: false, error: 'Catatan/donasi wajib diisi.' };
+  }
+  if (selectedPurpose?.requiresOrganization && !organization) {
+    return { ok: false, error: 'Nama organisasi/komunitas wajib diisi untuk tujuan kunjungan ini.' };
+  }
+  if (selectedPurpose?.requiresDonationNotes && !donationNotes) {
+    return { ok: false, error: 'Catatan/donasi wajib diisi untuk tujuan kunjungan ini.' };
+  }
+
+  if (actor === 'public' && formPolicy.preventDuplicateSubmissions) {
+    const scope = formPolicy.duplicateSubmissionScope || 'email_date';
+    const duplicate = allBookings.some((b) => {
+      if (!isActiveBookingStatus(b.status)) return false;
+      if (String(b.visitDate || '') !== visitDate) return false;
+      if (scope === 'email_slot') {
+        return String(b.email || '').trim().toLowerCase() === email && String(b.timeSlotStart || '') === timeSlotStart;
+      }
+      if (scope === 'whatsapp_date') {
+        return String(b.whatsapp || '').replace(/\D/g, '') === phoneDigits;
+      }
+      return String(b.email || '').trim().toLowerCase() === email;
+    });
+    if (duplicate) {
+      return {
+        ok: false,
+        error:
+          scope === 'email_slot'
+            ? 'Anda sudah memiliki reservasi aktif untuk email dan slot waktu ini.'
+            : scope === 'whatsapp_date'
+              ? 'Nomor WhatsApp ini sudah memiliki reservasi aktif pada tanggal tersebut.'
+              : 'Anda sudah memiliki reservasi aktif pada tanggal tersebut. Hubungi pengurus jika perlu perubahan.'
+      };
+    }
+  }
+
+  const globalMaxPerSlot = Number(cfg.maxVisitorsPerSlot) || 10;
   const maxPerDay = Number(cfg.maxVisitorsPerDay) || 25;
   const allowSlotOverMax = actor === 'admin' && policies.slotCapacityOverride.allowAdmin;
   const allowDayOverMax = actor === 'admin' && policies.dailyCapacityOverride.allowAdmin;
+  const purposeMin = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
+  const purposeMaxRaw = Number(selectedPurpose?.maxVisitors);
+  const purposeMax = Number.isFinite(purposeMaxRaw) && purposeMaxRaw > 0 ? Math.floor(purposeMaxRaw) : globalMaxPerSlot;
+  const effectiveMaxPerSlot = Math.max(purposeMin, Math.min(globalMaxPerSlot, purposeMax));
 
   if (visitorCount < 1) {
     return { ok: false, error: 'Jumlah pengunjung minimal 1 orang.' };
   }
-  if (!allowSlotOverMax && visitorCount > maxPerSlot) {
+  if (visitorCount < purposeMin) {
+    return { ok: false, error: `Jumlah pengunjung untuk tujuan ini minimal ${purposeMin} orang.` };
+  }
+  if (!allowSlotOverMax && visitorCount > effectiveMaxPerSlot) {
     return {
       ok: false,
-      error: `Jumlah pengunjung harus antara 1 dan ${maxPerSlot} orang.`
+      error:
+        effectiveMaxPerSlot === purposeMin
+          ? `Jumlah pengunjung untuk tujuan ini harus ${effectiveMaxPerSlot} orang.`
+          : `Jumlah pengunjung untuk tujuan ini harus antara ${purposeMin} dan ${effectiveMaxPerSlot} orang.`
     };
   }
 
@@ -94,11 +151,11 @@ export function validateNewBooking(
   const blockedSlotApplied = slot.overridesApplied?.blockedSlot === true;
   const slotUsed = Number(slot.currentBookedVisitors) || 0;
   const slotCapAllowed =
-    slotUsed + visitorCount <= maxPerSlot ||
+    slotUsed + visitorCount <= globalMaxPerSlot ||
     (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false) ||
     policies.slotCapacityOverride.allowAdmin;
   if (!slotCapAllowed) {
-    const remaining = Math.max(0, maxPerSlot - slotUsed);
+    const remaining = Math.max(0, globalMaxPerSlot - slotUsed);
     return { ok: false, error: `Sisa kapasitas slot ini hanya ${remaining} orang.` };
   }
 
@@ -130,6 +187,8 @@ export function validateNewBooking(
     bookingId = `${codePrefix}-${monthPrefix}-${String(Date.now()).slice(-6)}`;
   }
 
+  const consentVersion = String((data as any).consentVersion || (cfg as any).securitySettings?.consentVersion || 'v1').trim().slice(0, 40) || 'v1';
+
   return {
     ok: true,
     booking: {
@@ -145,11 +204,12 @@ export function validateNewBooking(
       visitorCount,
       purpose,
       donationNotes,
-      status: cfg.approvalMode === 'auto_confirm' ? 'approved' : 'pending',
+      status: resolveInitialBookingStatus(cfg, { purpose, visitorCount, visitDate }),
       adminNotes: '',
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`
+      confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`,
+      consentVersion
     }
   };
 }

@@ -2,9 +2,16 @@ import type { OperationPolicies, SystemConfig } from '../types/booking';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../utils/date';
 import { DEFAULT_EMAIL_TEMPLATES } from './emailTemplates';
 import { DEFAULT_OPERATING_HOURS_BY_DAY } from './operatingHours';
+import { DEFAULT_APPROVAL_WORKFLOW } from './approvalWorkflow';
+import { getDefaultAutomationSettings } from './automationSettings';
+import { DEFAULT_CALENDAR_EVENT_SETTINGS } from './calendarSettings';
+import { getDefaultNotificationSettings } from './notificationSettings';
 import { DEFAULT_OPERATION_POLICIES } from './operationPolicies';
+import { DEFAULT_PUBLIC_CONTENT } from './publicContent';
 import { DEFAULT_RECURRING_BLOCKED_DATES } from './recurringBlockedDates';
+import { DEFAULT_SECURITY_SETTINGS } from './securitySettings';
 import { DEFAULT_TIME_SLOT_BLOCKERS } from './timeSlotBlockers';
+import { DEFAULT_VISITOR_FORM_POLICY } from './visitorFormPolicy';
 import { DEFAULT_VISIT_PURPOSES } from './visitPurposes';
 
 /**
@@ -49,6 +56,13 @@ export const DEFAULT_CONFIG: SystemConfig = {
   blockedDates: [],
   recurringBlockedDates: DEFAULT_RECURRING_BLOCKED_DATES.map((r) => ({ ...r })),
   visitPurposes: DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p })),
+  visitorFormPolicy: { ...DEFAULT_VISITOR_FORM_POLICY },
+  approvalWorkflow: JSON.parse(JSON.stringify(DEFAULT_APPROVAL_WORKFLOW)),
+  notificationSettings: getDefaultNotificationSettings({ emailNotificationVisitor: true, emailNotificationAdmin: true }),
+  calendarSettings: { ...DEFAULT_CALENDAR_EVENT_SETTINGS },
+  publicContent: { ...DEFAULT_PUBLIC_CONTENT },
+  automationSettings: getDefaultAutomationSettings({ thankYouDelayHours: 4, reminderLeadHours: 24 }),
+  securitySettings: { ...DEFAULT_SECURITY_SETTINGS },
   operationPolicies: JSON.parse(JSON.stringify(DEFAULT_OPERATION_POLICIES)) as OperationPolicies,
   emailTemplates: DEFAULT_EMAIL_TEMPLATES
 };

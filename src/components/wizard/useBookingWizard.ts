@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes } from '../../data/mockDatabase';
+import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '../../data/mockDatabase';
 import { addDays, todayString } from '../../utils/date';
 import { useI18n } from '../../i18n/LanguageContext';
 import { getNextDays } from './wizardUtils';
@@ -35,6 +35,9 @@ export function useBookingWizard({
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
   const [submitError, setSubmitError] = useState('');
 
+  const visitorFormPolicy = useMemo(() => normalizeVisitorFormPolicy(config.visitorFormPolicy), [config.visitorFormPolicy]);
+  const purposeOptions = useMemo(() => normalizeVisitPurposes(config.visitPurposes), [config.visitPurposes]);
+
   // Step 1: identity
   const [visitorName, setVisitorName] = useState('');
   const [email, setEmail] = useState('');
@@ -47,11 +50,35 @@ export function useBookingWizard({
   const [donationNotes, setDonationNotes] = useState('');
 
   useEffect(() => {
-    const purposes = normalizeVisitPurposes(config.visitPurposes);
-    if (!purposes.some((p) => p.id === purpose)) {
-      setPurpose(purposes[0]?.id || 'silaturahmi');
+    if (!purposeOptions.some((p) => p.id === purpose)) {
+      setPurpose(purposeOptions[0]?.id || 'silaturahmi');
     }
-  }, [config.visitPurposes, purpose]);
+  }, [purposeOptions, purpose]);
+
+  const selectedPurpose = useMemo(
+    () => purposeOptions.find((p) => p.id === purpose) || purposeOptions[0],
+    [purposeOptions, purpose]
+  );
+
+  const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
+  const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
+    ? Math.floor(Number(selectedPurpose?.maxVisitors))
+    : config.maxVisitorsPerSlot;
+  const effectiveVisitorMin = purposeMinVisitors;
+  const effectiveVisitorMax = Math.max(purposeMinVisitors, Math.min(config.maxVisitorsPerSlot, purposeMaxVisitors));
+
+  const organizationRequired = visitorFormPolicy.organization === 'required' || selectedPurpose?.requiresOrganization === true;
+  const organizationHidden = visitorFormPolicy.organization === 'hidden' && selectedPurpose?.requiresOrganization !== true;
+  const donationNotesRequired = visitorFormPolicy.donationNotes === 'required' || selectedPurpose?.requiresDonationNotes === true;
+  const donationNotesHidden = visitorFormPolicy.donationNotes === 'hidden' && selectedPurpose?.requiresDonationNotes !== true;
+
+  useEffect(() => {
+    setVisitorCount((prev) => {
+      if (prev < effectiveVisitorMin) return effectiveVisitorMin;
+      if (prev > effectiveVisitorMax) return effectiveVisitorMax;
+      return prev;
+    });
+  }, [effectiveVisitorMin, effectiveVisitorMax]);
 
   // Step 3: schedule (tomorrow as default, local time)
   const [selectedDate, setSelectedDate] = useState<string>(() => addDays(todayString(), 1));
@@ -128,14 +155,28 @@ export function useBookingWizard({
     if (!phoneClean || phoneClean.length < 9 || phoneClean.length > 15) {
       errs.whatsapp = t('wizard.errWhatsapp');
     }
+    if (!organizationHidden && organizationRequired && !organization.trim()) {
+      errs.organization = 'Nama organisasi/komunitas wajib diisi.';
+    }
+    if (organization.trim().length > 150) {
+      errs.organization = 'Nama organisasi terlalu panjang (maksimal 150 karakter).';
+    }
     return errs;
   };
 
   const getStep2Errors = (): Record<string, string> => {
     const errs: Record<string, string> = {};
-    if (visitorCount < 1) errs.visitorCount = t('wizard.errVisitorMin');
-    if (visitorCount > config.maxVisitorsPerSlot) {
-      errs.visitorCount = t('wizard.errVisitorMax', { count: config.maxVisitorsPerSlot });
+    if (visitorCount < effectiveVisitorMin) {
+      errs.visitorCount = effectiveVisitorMin === 1
+        ? t('wizard.errVisitorMin')
+        : `Jumlah pengunjung minimal ${effectiveVisitorMin} orang untuk tujuan ini.`;
+    } else if (visitorCount > effectiveVisitorMax) {
+      errs.visitorCount = effectiveVisitorMax === effectiveVisitorMin
+        ? `Jumlah pengunjung untuk tujuan ini harus ${effectiveVisitorMax} orang.`
+        : `Jumlah pengunjung harus antara ${effectiveVisitorMin} dan ${effectiveVisitorMax} orang untuk tujuan ini.`;
+    }
+    if (!donationNotesHidden && donationNotesRequired && !donationNotes.trim()) {
+      errs.donationNotes = 'Catatan/donasi wajib diisi untuk pilihan ini.';
     }
     return errs;
   };
@@ -154,7 +195,7 @@ export function useBookingWizard({
     return Object.keys(errs).length === 0;
   };
 
-  // Re-translate visible validation errors when language changes
+  // Re-translate/recompute visible validation errors when language or policy inputs change
   useEffect(() => {
     setErrors((prev) => {
       if (Object.keys(prev).length === 0) return prev;
@@ -167,7 +208,7 @@ export function useBookingWizard({
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, currentStep]);
+  }, [language, currentStep, organization, donationNotes, visitorCount, purpose, organizationHidden, organizationRequired, donationNotesHidden, donationNotesRequired, effectiveVisitorMin, effectiveVisitorMax]);
 
   const goToStep = (step: number) => {
     setStepDirection(step < currentStep ? 'backward' : 'forward');
@@ -193,13 +234,14 @@ export function useBookingWizard({
         visitorName: visitorName.trim(),
         email: email.trim(),
         whatsapp: whatsapp.trim(),
-        organization: organization.trim() || undefined,
+        organization: organizationHidden ? undefined : (organization.trim() || undefined),
         visitDate: selectedDate,
         timeSlotStart: selectedSlot.start,
         timeSlotEnd: selectedSlot.end,
         visitorCount,
         purpose,
-        donationNotes: donationNotes.trim()
+        donationNotes: donationNotesHidden ? '' : donationNotes.trim(),
+        consentVersion: String((config as any).securitySettings?.consentVersion || 'v1')
       });
       if (result.ok && result.booking) {
         setSubmittedBooking(result.booking);
@@ -237,6 +279,14 @@ export function useBookingWizard({
     isSubmitting,
     submittedBooking,
     submitError,
+    visitorFormPolicy,
+    selectedPurpose,
+    effectiveVisitorMin,
+    effectiveVisitorMax,
+    organizationRequired,
+    organizationHidden,
+    donationNotesRequired,
+    donationNotesHidden,
     visitorName,
     setVisitorName,
     email,

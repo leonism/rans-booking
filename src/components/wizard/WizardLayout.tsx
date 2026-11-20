@@ -8,6 +8,8 @@ interface WizardLayoutProps {
   stepDirection: 'forward' | 'backward';
   submitError: string;
   isSubmitting: boolean;
+  heroTitle?: string;
+  heroSubtitle?: string;
   onStepClick: (step: number) => void;
   onBack: () => void;
   onNext: () => void;
@@ -24,6 +26,8 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
   stepDirection,
   submitError,
   isSubmitting,
+  heroTitle,
+  heroSubtitle,
   onStepClick,
   onBack,
   onNext,
@@ -36,9 +40,11 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
     <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
       <div className="text-center mb-6 sm:mb-8">
         <h1 className="font-jakarta font-bold text-[var(--size-hero-mobile)] leading-tight sm:text-4xl md:text-5xl text-slate-900 tracking-tight mb-2 sm:mb-3">
-          {t('wizard.heroTitle')}
+          {heroTitle?.trim() || t('wizard.heroTitle')}
         </h1>
-        <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">{t('wizard.heroSubtitle')}</p>
+        <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+          {heroSubtitle?.trim() || t('wizard.heroSubtitle')}
+        </p>
       </div>
 
       <WizardStepper currentStep={currentStep} onStepClick={onStepClick} />

@@ -27,6 +27,11 @@ interface StepDetailsProps {
   donationNotes: string;
   config: SystemConfig;
   errors: Record<string, string>;
+  minVisitors?: number;
+  maxVisitors?: number;
+  donationNotesRequired?: boolean;
+  donationNotesHidden?: boolean;
+  purposeInstructions?: string;
   onPurposeChange: (p: BookingPurpose) => void;
   onVisitorCountChange: (n: number) => void;
   onDonationNotesChange: (v: string) => void;
@@ -59,12 +64,18 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   donationNotes,
   config,
   errors,
+  minVisitors = 1,
+  maxVisitors,
+  donationNotesRequired = false,
+  donationNotesHidden = false,
+  purposeInstructions,
   onPurposeChange,
   onVisitorCountChange,
   onDonationNotesChange,
   onOpenGuidelines
 }) => {
   const { t } = useI18n();
+  const effectiveMax = Math.max(minVisitors, Math.min(config.maxVisitorsPerSlot, maxVisitors ?? config.maxVisitorsPerSlot));
 
   const purposeOptions = normalizeVisitPurposes(config.visitPurposes).map((item) => {
     const defaultMatch = DEFAULT_VISIT_PURPOSES.find((p) => p.id === item.id);
@@ -147,32 +158,45 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
         </div>
       </div>
 
+      {purposeInstructions ? (
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-900">
+          <p className="font-semibold mb-0.5">Catatan tujuan kunjungan</p>
+          <p className="leading-relaxed whitespace-pre-wrap">{purposeInstructions}</p>
+        </div>
+      ) : null}
+
       <div>
         <LabelHint
           label={<>{t('wizard.visitorCountLabel')} <span className="text-brand-primary">*</span></>}
-          hint={t('wizard.hintVisitorCount', { count: config.maxVisitorsPerSlot })}
+          hint={`Pilih jumlah pengunjung sesuai tujuan (${minVisitors}-${effectiveMax} orang, batas sistem ${config.maxVisitorsPerSlot}/slot).`}
           infoLabel={t('common.info')}
         />
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
             <button
               type="button"
-              onClick={() => onVisitorCountChange(Math.max(1, visitorCount - 1))}
+              onClick={() => onVisitorCountChange(Math.max(minVisitors, visitorCount - 1))}
               className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
+              aria-label="Kurangi jumlah pengunjung"
             >
               -
             </button>
             <span className="w-12 text-center text-sm font-bold text-slate-900 font-mono">{visitorCount}</span>
             <button
               type="button"
-              onClick={() => onVisitorCountChange(Math.min(config.maxVisitorsPerSlot, visitorCount + 1))}
+              onClick={() => onVisitorCountChange(Math.min(effectiveMax, visitorCount + 1))}
               className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
+              aria-label="Tambah jumlah pengunjung"
             >
               +
             </button>
           </div>
 
-          <span className="text-xs text-slate-500">{t('wizard.maxPerSlot', { count: config.maxVisitorsPerSlot })}</span>
+          <span className="text-xs text-slate-500">
+            {minVisitors === effectiveMax
+              ? `Jumlah wajib ${effectiveMax} orang untuk tujuan ini`
+              : `Batas tujuan: ${minVisitors}-${effectiveMax} orang`}
+          </span>
         </div>
         {errors.visitorCount && <p className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>}
         {visitorCount >= 6 && (
@@ -183,30 +207,40 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
         )}
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-1 gap-2">
-          <LabelHint
-            label={t('wizard.donationNotesLabel')}
-            hint={t('wizard.hintDonationNotes')}
-            infoLabel={t('common.info')}
+      {!donationNotesHidden && (
+        <div>
+          <div className="flex items-center justify-between mb-1 gap-2">
+            <LabelHint
+              label={
+                <>
+                  {t('wizard.donationNotesLabel')}{' '}
+                  {donationNotesRequired ? <span className="text-brand-primary">*</span> : null}
+                </>
+              }
+              hint={t('wizard.hintDonationNotes')}
+              infoLabel={t('common.info')}
+            />
+            <button
+              type="button"
+              onClick={onOpenGuidelines}
+              className="text-xs text-brand-dark hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <Gift className="w-3 h-3" />
+              {t('wizard.viewNeeds')}
+            </button>
+          </div>
+          <textarea
+            value={donationNotes}
+            onChange={(e) => onDonationNotesChange(e.target.value)}
+            rows={3}
+            placeholder={t('wizard.donationNotesPlaceholder')}
+            className={`w-full p-3 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+              errors.donationNotes ? 'border-red-500' : 'border-slate-200'
+            }`}
           />
-          <button
-            type="button"
-            onClick={onOpenGuidelines}
-            className="text-xs text-brand-dark hover:underline inline-flex items-center gap-1 shrink-0"
-          >
-            <Gift className="w-3 h-3" />
-            {t('wizard.viewNeeds')}
-          </button>
+          {errors.donationNotes && <p className="text-xs text-red-500 mt-1">{errors.donationNotes}</p>}
         </div>
-        <textarea
-          value={donationNotes}
-          onChange={(e) => onDonationNotesChange(e.target.value)}
-          rows={3}
-          placeholder={t('wizard.donationNotesPlaceholder')}
-          className="w-full p-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors"
-        />
-      </div>
+      )}
     </div>
   );
 };

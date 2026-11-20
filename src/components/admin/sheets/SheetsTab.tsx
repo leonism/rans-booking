@@ -13,6 +13,7 @@ interface SheetsTabProps {
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   hasUnsavedChanges?: boolean;
   isLoading?: boolean;
+  readOnly?: boolean;
 }
 
 export const SheetsTab: React.FC<SheetsTabProps> = ({
@@ -20,7 +21,8 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
   setLocalConfig,
   onUpdateConfig,
   hasUnsavedChanges = false,
-  isLoading = false
+  isLoading = false,
+  readOnly = false
 }) => {
   if (isLoading) {
     return (
@@ -55,7 +57,12 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Hubungkan Spreadsheet sebagai basis data dan Apps Script untuk notifikasi otomatis.
           </p>
-          {hasUnsavedChanges && (
+          {readOnly && (
+            <p className="mt-1.5 text-xs font-medium text-sky-700">
+              Mode hanya-baca: pengaturan koneksi tidak dapat disimpan.
+            </p>
+          )}
+          {!readOnly && hasUnsavedChanges && (
             <p className="mt-1.5 text-xs font-medium text-amber-700">Ada perubahan koneksi yang belum disimpan.</p>
           )}
         </div>

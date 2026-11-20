@@ -8,6 +8,15 @@
 
 export { DEFAULT_CONFIG } from './defaultConfig';
 export { DEFAULT_EMAIL_TEMPLATES } from './emailTemplates';
+export {
+  DEFAULT_APPROVAL_WORKFLOW,
+  canTransitionBookingStatus,
+  getEffectiveBaseApprovalMode,
+  matchesAutoApproveConditions,
+  normalizeApprovalWorkflow,
+  normalizeVisitPurposeApprovalMode,
+  resolveInitialBookingStatus
+} from './approvalWorkflow';
 export { DEFAULT_OPERATION_POLICIES, normalizeOperationPolicies } from './operationPolicies';
 export { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from './timeSlotBlockers';
 export {
@@ -29,6 +38,22 @@ export {
   normalizeVisitPurposes,
   resolvePurposeLabel
 } from './visitPurposes';
+export { DEFAULT_VISITOR_FORM_POLICY, normalizeVisitorFormPolicy } from './visitorFormPolicy';
+export {
+  getAdminRecipientEmails,
+  getDefaultNotificationSettings,
+  isAdminEventEnabled,
+  isVisitorEventEnabled,
+  normalizeNotificationSettings
+} from './notificationSettings';
+export { DEFAULT_CALENDAR_EVENT_SETTINGS, normalizeCalendarEventSettings } from './calendarSettings';
+export { DEFAULT_PUBLIC_CONTENT, normalizePublicContent } from './publicContent';
+export {
+  getDefaultAutomationSettings,
+  normalizeAutomationSettings,
+  shouldSendThankYou
+} from './automationSettings';
+export { DEFAULT_SECURITY_SETTINGS, normalizeSecuritySettings } from './securitySettings';
 export type { BookingPurposeValue, BookingStatusValue } from './bookingStatus';
 export {
   BOOKING_PURPOSES,

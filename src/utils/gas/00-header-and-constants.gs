@@ -70,6 +70,7 @@ var SETTINGS_CHUNK_SIZE = 40000;
 var SETTINGS_CHUNK_SUFFIX = "__PART";
 var SETTINGS_MAX_CHUNKS = 40;
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
+var ADMIN_VIEWER_KEY_PROPERTY = "ADMIN_VIEWER_KEY";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
@@ -86,7 +87,7 @@ var BOOKING_HEADERS = [
   "Jumlah Pengunjung", "Tujuan Kunjungan", "Catatan / Donasi", "Status",
   "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent"
 ];
-var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled"];
+var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled", "no_show"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var SHORT_MONTH_NAMES_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 var DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -134,11 +135,36 @@ function normalizeVisitPurposes_(value) {
     var n = 2;
     while (seen[id]) id = baseId + "-" + (n++);
     seen[id] = true;
-    normalized.push({
+
+    var minVisitors;
+    var maxVisitors;
+    if (item.minVisitors !== null && item.minVisitors !== undefined && item.minVisitors !== "") {
+      var minN = Math.floor(Number(item.minVisitors));
+      if (isFinite(minN) && minN >= 1) minVisitors = Math.min(1000, minN);
+    }
+    if (item.maxVisitors !== null && item.maxVisitors !== undefined && item.maxVisitors !== "") {
+      var maxN = Math.floor(Number(item.maxVisitors));
+      if (isFinite(maxN) && maxN >= 1) maxVisitors = Math.min(1000, maxN);
+    }
+    if (minVisitors !== undefined && maxVisitors !== undefined && maxVisitors < minVisitors) {
+      maxVisitors = minVisitors;
+    }
+    var extraInstructions = String(item.extraInstructions || "").trim().slice(0, 500);
+    var approvalMode = String(item.approvalMode == null ? "" : item.approvalMode).trim();
+    if (approvalMode !== "manual" && approvalMode !== "auto_confirm") approvalMode = "";
+
+    var out = {
       id: id,
       label: label || id,
       description: String(item.description || "").trim()
-    });
+    };
+    if (minVisitors !== undefined) out.minVisitors = minVisitors;
+    if (maxVisitors !== undefined) out.maxVisitors = maxVisitors;
+    if (item.requiresOrganization === true || item.requiresOrganization === "true") out.requiresOrganization = true;
+    if (item.requiresDonationNotes === true || item.requiresDonationNotes === "true") out.requiresDonationNotes = true;
+    if (extraInstructions) out.extraInstructions = extraInstructions;
+    if (approvalMode) out.approvalMode = approvalMode;
+    normalized.push(out);
   }
   return normalized.length ? normalized : JSON.parse(JSON.stringify(defaults));
 }

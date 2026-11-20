@@ -11,7 +11,8 @@ export const BOOKING_STATUSES: BookingStatusValue[] = [
   'approved',
   'declined',
   'completed',
-  'cancelled'
+  'cancelled',
+  'no_show'
 ];
 
 export function isActiveBookingStatus(status: BookingStatusValue | string): boolean {

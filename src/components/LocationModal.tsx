@@ -6,9 +6,22 @@ import { useI18n } from '../i18n/LanguageContext';
 interface LocationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  address?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  mapUrl?: string;
+  contactHoursText?: string;
 }
 
-export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose }) => {
+export const LocationModal: React.FC<LocationModalProps> = ({
+  isOpen,
+  onClose,
+  address,
+  contactPhone,
+  contactEmail,
+  mapUrl,
+  contactHoursText
+}) => {
   const { t } = useI18n();
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(isOpen, onClose);
 
@@ -54,7 +67,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
               <div>
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.addressLabel')}</span>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  {t('locationModal.addressValue')}
+                  {address?.trim() || t('locationModal.addressValue')}
                 </p>
               </div>
             </div>
@@ -63,15 +76,27 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
               <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
               <div>
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.whatsappLabel')}</span>
-                <a
-                  href="https://wa.me/6281226057151"
-                  target="_blank"
-                  rel="noreferrer"
-                  title={t('locationModal.whatsappLabel')}
-                  className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
-                >
-                  0812-2605-7151 <ExternalLink className="w-3 h-3" />
-                </a>
+                {contactPhone?.trim() ? (
+                  <a
+                    href={`https://wa.me/${String(contactPhone).replace(/\D/g, '').replace(/^0/, '62')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={t('locationModal.whatsappLabel')}
+                    className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
+                  >
+                    {contactPhone} <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <a
+                    href="https://wa.me/6281226057151"
+                    target="_blank"
+                    rel="noreferrer"
+                    title={t('locationModal.whatsappLabel')}
+                    className="text-xs text-emerald-700 hover:underline font-mono inline-flex items-center gap-1"
+                  >
+                    0812-2605-7151 <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
               </div>
             </div>
 
@@ -80,11 +105,11 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
               <div>
                 <span className="font-semibold text-xs text-slate-900 block">{t('locationModal.emailLabel')}</span>
                 <a
-                  href="mailto:rans@rumahanaksurga.com"
+                  href={`mailto:${contactEmail?.trim() || 'rans@rumahanaksurga.com'}`}
                   title={t('locationModal.emailLabel')}
                   className="text-xs text-sky-700 hover:underline font-mono"
                 >
-                  rans@rumahanaksurga.com
+                  {contactEmail?.trim() || 'rans@rumahanaksurga.com'}
                 </a>
               </div>
             </div>
@@ -92,13 +117,13 @@ export const LocationModal: React.FC<LocationModalProps> = ({ isOpen, onClose })
 
           <div className="p-3 bg-rose-50/50 border border-rose-100 rounded-xl text-xs text-slate-600">
             <span className="font-semibold text-brand-dark block mb-1">{t('locationModal.directionsTitle')}</span>
-            <p>{t('locationModal.directionsText')}</p>
+            <p>{contactHoursText?.trim() || t('locationModal.directionsText')}</p>
           </div>
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <a
-            href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan"
+            href={mapUrl?.trim() || "https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan"}
             target="_blank"
             rel="noreferrer"
             title={t('locationModal.openMaps')}

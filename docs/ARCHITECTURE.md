@@ -226,15 +226,19 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 { id, createdAt, visitorName, email, whatsapp, organization?,
   visitDate /* YYYY-MM-DD */, timeSlotStart /* HH:mm */, timeSlotEnd,
   visitorCount, purpose, donationNotes, status, adminNotes?,
-  reminderSent, thankYouSent, confirmationCode }
+  reminderSent, thankYouSent, confirmationCode, consentVersion? }
 ```
 
 `SystemConfig` is the full rule set: identity/contact, slot interval, operating hours, break
 window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), completion mode
 (`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, lead time, max
-booking advance days, webhook + sheet IDs, notification toggles, reminder/thank-you delay (grace
-period for automatic completion), blocked dates, visit purposes, operation policies, and email
-templates.
+booking advance days, webhook + sheet IDs, blocked dates, visit purposes, operation/visitor/approval
+policies, and email templates, plus configurable domains for:
+- `notificationSettings` (visitor/admin event toggles, admin recipients; legacy notification flags kept in sync),
+- `calendarSettings` (backend calendar event enable/templates/location/reminder),
+- `automationSettings` (auto-complete grace, reminder/thank-you enablement and outcome rules),
+- `publicContent` (banner/success/links and managed public text fields),
+- `securitySettings` (admin session timeout for new sessions where supported, consent version).
 
 Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. `isActiveBookingStatus`
 (`pending`/`approved`) defines active bookings for slot blocking and future/today availability.
@@ -482,17 +486,23 @@ missing). Guard rails:
 
 Email and calendar work is best-effort and never blocks the write:
 
-- **New booking** — `pendingRegistration` (pending) or `approvalNotification` (auto-confirmed);
-  admin notification if enabled; calendar event if already approved.
-- **Status → approved** — approval email + calendar event.
-- **Status → completed** (manual/early admin action) — thank-you email and `thankYouSent = true`
-  when visitor notifications are enabled.
+- **New booking** — `pendingRegistration` (pending) or `approvalNotification` (auto-confirmed)
+  when the corresponding visitor event is enabled; admin new-booking notification to configured
+  recipients when enabled; calendar event if already approved and calendar integration is enabled.
+- **Status → approved** — approval email (if enabled) + calendar event (if enabled).
+- **Status → completed** (manual/early admin action or auto-completion) — thank-you/follow-up email
+  only when automation/notification event policy allows for the outcome/status; `thankYouSent` is set
+  when sent.
 - **Automatic completion** (`completionMode: "automatic"`, triggered by daily automation and on
-  `get_admin_data`) — only `approved` bookings whose visit end time plus `thankYouDelayHours` has
-  passed become `completed`; the thank-you email is sent and `thankYouSent` set at that point
-  (pending/declined/cancelled bookings are never auto-completed).
-- **Status → declined** — rejection email including `adminNotes`.
+  `get_admin_data`) — only `approved` bookings whose visit end time plus
+  `automationSettings.autoCompleteGraceHours` (fallback: legacy `thankYouDelayHours`) has passed become
+  `completed`.
+- **Status → declined** — rejection email (if enabled), including `adminNotes` when required/configured.
 - **Status → cancelled** — sheet update and log only.
+
+Daily automations may also send pending-SLA admin reminders (if configured/enabled) and respect
+reminder/thank-you event and automation toggles. Notification/calendar behavior in local/API/browser
+modes is limited compared to the Apps Script webhook deployment.
 
 Notification work sits inside a `try/catch` that writes an `ErrorLogs` row on failure, so a Gmail
 quota error cannot lose a booking.

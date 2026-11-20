@@ -117,6 +117,8 @@ Common variables (see `.env.example` and `README.md` for full context):
 
 > In webhook mode, the admin key used by the app is the **Apps Script Script Property** key (not `ADMIN_KEY` from `.env`).
 
+> Runtime configuration (including notifications/calendar/automation, public content, security/session timeout, and consent version) is persisted in backend settings/storage and normalized by the app/GAS. After changing GAS source behavior, rebuild and deploy a new `/exec` version.
+
 ---
 
 ## 6. Build, test, and validation

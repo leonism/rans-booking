@@ -23,6 +23,7 @@ interface BookingCardProps {
   onDecline?: (booking: Booking) => void;
   onEdit?: (booking: Booking) => void;
   onDetail?: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
 }
 
 /** Left rail colour echoes the booking state. */
@@ -31,7 +32,8 @@ const ACCENTS: Record<BookingStatus, string> = {
   approved: 'bg-emerald-500',
   completed: 'bg-blue-400',
   declined: 'bg-slate-300',
-  cancelled: 'bg-slate-300'
+  cancelled: 'bg-slate-300',
+  no_show: 'bg-orange-400'
 };
 
 const noop = () => {};
@@ -52,7 +54,8 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   onCancel = noopId,
   onDecline = noopBooking,
   onEdit = noopBooking,
-  onDetail = noopBooking
+  onDetail = noopBooking,
+  onMarkNoShow = noopId
 }) => {
   const whatsappDigits = String(booking.whatsapp || '').replace(/\D/g, '');
   const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
@@ -115,6 +118,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           onDecline={onDecline}
           onEdit={onEdit}
           onDetail={onDetail}
+          onMarkNoShow={onMarkNoShow}
         />
         <BookingCustomer booking={booking} compact={compact} />
         <BookingSchedule booking={booking} config={config} compact={compact} />

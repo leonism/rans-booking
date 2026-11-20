@@ -17,6 +17,7 @@ interface EmailsTabProps {
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
+  readOnly?: boolean;
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
@@ -26,7 +27,8 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   onSendTestEmail,
   hasUnsavedChanges = false,
   dataMode = null,
-  isLoading = false
+  isLoading = false,
+  readOnly = false
 }) => {
   const [selectedEmailTab, setSelectedEmailTab] = useState<EmailTemplateKey>('pendingRegistration');
   const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
@@ -207,7 +209,10 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
               Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.
             </p>
-            {hasUnsavedChanges && saveState !== 'success' && (
+            {readOnly && (
+              <p className="mt-1.5 text-xs font-medium text-sky-700">Mode hanya-baca: template tidak dapat disimpan.</p>
+            )}
+            {!readOnly && hasUnsavedChanges && saveState !== 'success' && (
               <p className="mt-1.5 text-xs font-medium text-amber-700">Ada perubahan template yang belum disimpan.</p>
             )}
           </div>
@@ -215,7 +220,8 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           <button
             type="button"
             onClick={handleSaveEmailTemplates}
-            disabled={saveState === 'saving'}
+            disabled={saveState === 'saving' || readOnly}
+            title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined}
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
           >
             {saveState === 'saving' ? (

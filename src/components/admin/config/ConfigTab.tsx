@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Save, Settings } from 'lucide-react';
-import { DEFAULT_CONFIG, normalizeOperationPolicies, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
+import {
+  DEFAULT_CONFIG,
+  normalizeAutomationSettings,
+  normalizeCalendarEventSettings,
+  normalizeNotificationSettings,
+  normalizeOperationPolicies,
+  normalizePublicContent,
+  normalizeSecuritySettings,
+  normalizeTimeSlotBlockers
+} from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 
@@ -9,6 +18,8 @@ import { ReservationQuotaSection } from './ReservationQuotaSection';
 import { IdentityFormSection } from './IdentityFormSection';
 import { EmailNotificationsSection } from './EmailNotificationsSection';
 import { FormatSection } from './FormatSection';
+import { PublicContentSection } from './PublicContentSection';
+import { SecuritySettingsSection } from './SecuritySettingsSection';
 import { Tabs } from '../../ui/Tabs';
 
 interface ConfigTabProps {
@@ -18,9 +29,10 @@ interface ConfigTabProps {
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
+  readOnly?: boolean;
 }
 
-type ConfigSubTab = 'availability' | 'reservation' | 'identity' | 'email' | 'display';
+type ConfigSubTab = 'availability' | 'reservation' | 'identity' | 'email' | 'public' | 'security' | 'display';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   {
@@ -41,7 +53,17 @@ const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   {
     id: 'email',
     label: 'Email & Notifikasi',
-    description: 'Email pengunjung/admin, pengingat, dan ucapan terima kasih'
+    description: 'Email pengunjung/admin, pengingat, kalender, dan otomasi'
+  },
+  {
+    id: 'public',
+    label: 'Konten Publik',
+    description: 'Banner, pesan sukses, tautan, dan konten informasi publik'
+  },
+  {
+    id: 'security',
+    label: 'Keamanan',
+    description: 'Sesi admin dan fondasi persetujuan/keamanan'
   },
   {
     id: 'display',
@@ -56,7 +78,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   onUpdateConfig,
   hasUnsavedChanges = false,
   dataMode = null,
-  isLoading = false
+  isLoading = false,
+  readOnly = false
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('availability');
@@ -106,6 +129,11 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       breakEndTime: primaryBlocker?.endTime || localConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
       timeSlotBlockers,
       operationPolicies: normalizeOperationPolicies(localConfig.operationPolicies),
+      notificationSettings: normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
+      calendarSettings: normalizeCalendarEventSettings(localConfig.calendarSettings, localConfig),
+      publicContent: normalizePublicContent(localConfig.publicContent),
+      automationSettings: normalizeAutomationSettings(localConfig.automationSettings, localConfig),
+      securitySettings: normalizeSecuritySettings(localConfig.securitySettings),
       emailTemplates: {
         pendingRegistration: { ...baseTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...baseTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
@@ -136,7 +164,12 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
             Atur ketersediaan, reservasi &amp; kuota, identitas, notifikasi email, dan tampilan.
           </p>
-          {hasUnsavedChanges && saveState !== 'success' && (
+          {readOnly && (
+            <p className="mt-1.5 text-xs font-medium text-sky-700">
+              Mode hanya-baca: perubahan tidak dapat disimpan.
+            </p>
+          )}
+          {!readOnly && hasUnsavedChanges && saveState !== 'success' && (
             <p className="mt-1.5 text-xs font-medium text-amber-700">
               Ada perubahan yang belum disimpan.
             </p>
@@ -145,7 +178,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         <button
           type="button"
           onClick={handleSaveConfig}
-          disabled={saveState === 'saving'}
+          disabled={saveState === 'saving' || readOnly}
+          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
         >
           {saveState === 'saving' ? (
@@ -226,6 +260,12 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         )}
         {activeSubTab === 'email' && (
           <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'public' && (
+          <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'security' && (
+          <SecuritySettingsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
         {activeSubTab === 'display' && (
           <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />

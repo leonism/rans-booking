@@ -2,6 +2,7 @@ import React from 'react';
 import type { OperationPolicies, SystemConfig } from '../../../types/booking';
 import { normalizeOperationPolicies } from '../../../data/mockDatabase';
 import { ApprovalFlowCard } from './quota/ApprovalFlowCard';
+import { ApprovalWorkflowCard } from './quota/ApprovalWorkflowCard';
 import { BookingCodeCard } from './quota/BookingCodeCard';
 import { CompletionModeCard } from './quota/CompletionModeCard';
 import { QuotaLimitsCard } from './quota/QuotaLimitsCard';
@@ -53,6 +54,7 @@ export const ReservationQuotaSection: React.FC<ReservationQuotaSectionProps> = (
   return (
     <div className="space-y-4 sm:space-y-5">
       <ApprovalFlowCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
+      <ApprovalWorkflowCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
       <CompletionModeCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
       <QuotaLimitsCard
         localConfig={localConfig}

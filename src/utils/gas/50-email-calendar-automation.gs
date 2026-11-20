@@ -31,8 +31,29 @@ function renderTemplate_(template, vars) {
   });
 }
 
-function sendTemplateEmail_(templateKey, booking, config, extraVars) {
-  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
+function visitorEventKeyForTemplate_(templateKey) {
+  var map = {
+    pendingRegistration: "pendingRegistration",
+    approvalNotification: "approval",
+    scheduleChange: "scheduleChange",
+    rejectionNotification: "rejection",
+    visitReminder: "reminder",
+    thankYouNote: "thankYou"
+  };
+  return map[String(templateKey || "")] || "";
+}
+
+function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
+  options = options || {};
+  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return false;
+  var eventKey = visitorEventKeyForTemplate_(templateKey);
+  if (!options.bypassVisitorEventCheck && eventKey) {
+    if (typeof isVisitorEventEnabled_ === "function" && !isVisitorEventEnabled_(config, eventKey)) return false;
+    if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false) return false;
+  } else if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false && !options.bypassVisitorEventCheck) {
+    return false;
+  }
+
   var templates = config.emailTemplates || {};
   var template = templates[templateKey] || {};
   var vars = buildTemplateVars_(booking, config, extraVars || null);
@@ -46,9 +67,18 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars) {
     htmlBody: bodyToHtml_(body),
     name: config.organizationName || ORG_NAME
   });
+  return true;
 }
 
 function sendAdminBookingNotification_(booking, config) {
+  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return false;
+  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return false;
+
+  var recipients = typeof getAdminRecipientEmails_ === "function"
+    ? getAdminRecipientEmails_(config)
+    : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
+  if (!recipients.length) return false;
+
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + formatDisplayDate_(booking.visitDate, config.dateFormat) + ")";
   var body =
     "Ada reservasi kunjungan baru:\n\n" +
@@ -65,13 +95,19 @@ function sendAdminBookingNotification_(booking, config) {
     "Status: " + booking.status + "\n\n" +
     "Buka Dashboard Admin untuk memverifikasi reservasi ini.";
 
-  GmailApp.sendEmail(config.contactEmail || ADMIN_EMAIL, subject, body, {
-    name: "RAnS Booking Bot"
-  });
+  for (var i = 0; i < recipients.length; i++) {
+    try {
+      GmailApp.sendEmail(recipients[i], subject, body, { name: "RAnS Booking Bot" });
+    } catch (e) {
+      // continue to other recipients
+    }
+  }
+  return true;
 }
 
 function handleSendTestEmail_(payload) {
   if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
 
   var config = getSystemConfig_();
   var toEmail = String(config.contactEmail || "").trim();
@@ -184,8 +220,14 @@ function escapeHtml(text) {
 
 /* ============================== CALENDAR =============================== */
 
-function createCalendarEvent_(booking) {
+function createCalendarEvent_(booking, config) {
   if (!booking || !booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return;
+  var cfg = config || getSystemConfig_();
+  var calSettings = typeof normalizeCalendarEventSettings_ === "function"
+    ? normalizeCalendarEventSettings_(cfg.calendarSettings, cfg)
+    : { enabled: true, titleTemplate: "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)", descriptionTemplate: "RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}", location: String(cfg.location || ORG_ADDRESS), reminderMinutes: 0 };
+  if (calSettings.enabled === false) return;
+
   // Booking times are local to the orphanage (WIB, UTC+7). Build explicit
   // offset-aware instants so invites are correct regardless of script timezone.
   var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00+07:00");
@@ -199,21 +241,28 @@ function createCalendarEvent_(booking) {
     if (String(existingEvents[i].getDescription() || "").indexOf(marker) !== -1) return;
   }
 
-  var title = "Kunjungan RAnS: " + booking.visitorName + " (" + booking.visitorCount + " org)";
-  var config = getSystemConfig_();
-  var description =
-    marker + "\n" +
-    "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
-    "WhatsApp: " + (booking.whatsapp || "-") + "\n" +
-    "Donasi/Catatan: " + (booking.donationNotes || "-");
+  var vars = buildTemplateVars_(booking, cfg);
+  var title = renderTemplate_(calSettings.titleTemplate || "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)", vars);
+  if (!title) title = "Kunjungan RAnS: " + booking.visitorName + " (" + booking.visitorCount + " org)";
+  var description = renderTemplate_(calSettings.descriptionTemplate || ("RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}"), vars);
+  if (description.indexOf(marker) === -1) description = marker + "\n" + description;
+  var location = String(calSettings.location || cfg.location || ORG_ADDRESS);
 
   var event = calendar.createEvent(title, startDateTime, endDateTime, {
     description: description,
-    location: ORG_ADDRESS
+    location: location
   });
 
+  try {
+    var reminderMin = Number(calSettings.reminderMinutes) || 0;
+    if (reminderMin > 0) {
+      event.removeAllReminders();
+      event.addPopupReminder(Math.min(10080, Math.max(0, Math.floor(reminderMin))));
+    }
+  } catch (remErr) {}
+
   if (booking.email && booking.email.indexOf("@") !== -1) {
-    event.addGuest(booking.email);
+    try { event.addGuest(booking.email); } catch (guestErr) {}
   }
 }
 
@@ -227,7 +276,10 @@ function autoCompleteExpiredBookings_(config) {
   var sheet = getBookingSheet_();
   var data = sheet.getDataRange().getValues();
   var now = new Date();
-  var thankYouDelayHours = Math.max(0, Number(config.thankYouDelayHours) || 0);
+  var autoSettings = typeof normalizeAutomationSettings_ === "function"
+    ? normalizeAutomationSettings_(config.automationSettings, config)
+    : { autoCompleteGraceHours: Math.max(0, Number(config.thankYouDelayHours) || 0), reminderEnabled: (Number(config.reminderLeadHours) || 0) > 0, thankYouEnabled: true, thankYouDisabledStatuses: ["declined", "cancelled", "no_show"] };
+  var graceHours = Math.max(0, Number(autoSettings.autoCompleteGraceHours != null ? autoSettings.autoCompleteGraceHours : config.thankYouDelayHours) || 0);
   var completedCount = 0;
 
   for (var i = 1; i < data.length; i++) {
@@ -238,18 +290,22 @@ function autoCompleteExpiredBookings_(config) {
 
     var end = parseDateTime_(booking.visitDate, booking.timeSlotEnd);
     if (isNaN(end.getTime())) continue;
-    if (end.getTime() + thankYouDelayHours * 60 * 60 * 1000 > now.getTime()) continue;
+    if (end.getTime() + graceHours * 60 * 60 * 1000 > now.getTime()) continue;
 
     sheet.getRange(i + 1, 13).setValue("completed");
     booking.status = "completed";
     data[i][12] = "completed";
 
-    if (config.emailNotificationVisitor && !booking.thankYouSent) {
+    var canSendThankYou = !booking.thankYouSent;
+    if (canSendThankYou && typeof shouldSendThankYou_ === "function") canSendThankYou = shouldSendThankYou_(config, booking.status);
+    if (canSendThankYou) {
       try {
-        sendTemplateEmail_("thankYouNote", booking, config);
-        sheet.getRange(i + 1, 17).setValue(true);
-        booking.thankYouSent = true;
-        data[i][16] = true;
+        var sent = sendTemplateEmail_("thankYouNote", booking, config);
+        if (sent) {
+          sheet.getRange(i + 1, 17).setValue(true);
+          booking.thankYouSent = true;
+          data[i][16] = true;
+        }
       } catch (notifyErr) {
         appendErrorLog_("WARN", "autoCompleteExpiredBookings_:thankYou", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
         Logger.log("Auto-complete thank-you warning: " + notifyErr.toString());
@@ -280,6 +336,11 @@ function setupDailyTrigger() {
 function runDailyAutomations() {
   var config = getSystemConfig_();
   try {
+    pruneAuditLogs_(config);
+  } catch (pruneErr) {
+    Logger.log("Audit retention warning: " + pruneErr.toString());
+  }
+  try {
     autoCompleteExpiredBookings_(config);
   } catch (autoErr) {
     appendErrorLog_("WARN", "runDailyAutomations:autoComplete", "", autoErr.toString(), autoErr && autoErr.stack ? autoErr.stack : "");
@@ -291,7 +352,14 @@ function runDailyAutomations() {
   var data = sheet.getDataRange().getValues();
   var now = new Date();
   var reminderHours = Math.max(0, Number(config.reminderLeadHours) || 0);
+  var autoSettings = typeof normalizeAutomationSettings_ === "function"
+    ? normalizeAutomationSettings_(config.automationSettings, config)
+    : { autoCompleteGraceHours: Math.max(0, Number(config.thankYouDelayHours) || 0), reminderEnabled: reminderHours > 0, thankYouEnabled: true, thankYouDisabledStatuses: ["declined", "cancelled", "no_show"] };
+  var reminderEnabled = autoSettings.reminderEnabled !== false && reminderHours > 0;
   var thankYouDelayHours = Math.max(0, Number(config.thankYouDelayHours) || 0);
+  var workflow = typeof normalizeApprovalWorkflow_ === "function" ? normalizeApprovalWorkflow_(config.approvalWorkflow) : null;
+  var pendingSlaHours = workflow ? Math.max(0, Number(workflow.pendingSlaNotifyHours) || 0) : 0;
+  var slaNotifiedCount = 0;
 
   for (var i = 1; i < data.length; i++) {
     if (!data[i][0]) continue;
@@ -299,8 +367,48 @@ function runDailyAutomations() {
     var start = parseDateTime_(booking.visitDate, booking.timeSlotStart);
     var end = parseDateTime_(booking.visitDate, booking.timeSlotEnd);
 
+    if (pendingSlaHours > 0 && booking.status === "pending" && slaNotifiedCount < 20) {
+      var created = new Date(booking.createdAt || "");
+      if (!isNaN(created.getTime())) {
+        var ageHours = (now.getTime() - created.getTime()) / (60 * 60 * 1000);
+        // Daily automation: notify roughly once when the booking first crosses the SLA threshold.
+        if (ageHours >= pendingSlaHours && ageHours < pendingSlaHours + 24) {
+          try {
+            var canSendSla = true;
+            if (typeof isAdminEventEnabled_ === "function") canSendSla = isAdminEventEnabled_(config, "pendingSla");
+            else canSendSla = config.emailNotificationAdmin !== false;
+            if (canSendSla) {
+              var recipients = typeof getAdminRecipientEmails_ === "function"
+                ? getAdminRecipientEmails_(config)
+                : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
+              if (recipients.length) {
+                var slaSubject = "[RAnS] SLA: Reservasi menunggu > " + pendingSlaHours + " jam - " + booking.id;
+                var slaBody =
+                  "Reservasi berikut masih berstatus Menunggu dan telah melewati ambang SLA.\n\n" +
+                  "ID: " + booking.id + "\n" +
+                  "Nama: " + (booking.visitorName || "-") + "\n" +
+                  "Tanggal Kunjungan: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
+                  "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
+                  "Jumlah: " + (booking.visitorCount || "-") + " orang\n" +
+                  "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
+                  "Dibuat: " + (booking.createdAt || "-") + "\n\n" +
+                  "Mohon tinjau reservasi ini di dasbor admin.";
+                for (var r = 0; r < recipients.length; r++) {
+                  try { GmailApp.sendEmail(recipients[r], slaSubject, slaBody, { name: (config.organizationName || ORG_NAME) + " (SLA)" }); } catch (e) {}
+                }
+                appendLog_("SLA_REMINDER", "Automation", "Pending SLA reminder sent for " + booking.id, booking.id);
+                slaNotifiedCount++;
+              }
+            }
+          } catch (slaErr) {
+            Logger.log("SLA reminder warning: " + slaErr.toString());
+          }
+        }
+      }
+    }
+
     if (
-      config.emailNotificationVisitor &&
+      reminderEnabled &&
       booking.status === "approved" &&
       !booking.reminderSent &&
       !isNaN(start.getTime())
@@ -308,8 +416,8 @@ function runDailyAutomations() {
       var untilStart = start.getTime() - now.getTime();
       if (untilStart > 0 && untilStart <= reminderHours * 60 * 60 * 1000) {
         try {
-          sendTemplateEmail_("visitReminder", booking, config);
-          sheet.getRange(i + 1, 16).setValue(true);
+          var reminderSent = sendTemplateEmail_("visitReminder", booking, config);
+          if (reminderSent) sheet.getRange(i + 1, 16).setValue(true);
         } catch (reminderErr) {
           Logger.log("Reminder warning: " + reminderErr.toString());
         }
@@ -318,21 +426,166 @@ function runDailyAutomations() {
 
     // Catch-up: send thank-you for completed bookings if a previous send failed.
     if (
-      config.emailNotificationVisitor &&
       booking.status === "completed" &&
       !booking.thankYouSent &&
       !isNaN(end.getTime())
     ) {
-      if (end.getTime() + thankYouDelayHours * 60 * 60 * 1000 <= now.getTime()) {
+      var canSendThankYouCatchup = true;
+      if (typeof shouldSendThankYou_ === "function") canSendThankYouCatchup = shouldSendThankYou_(config, booking.status);
+      if (canSendThankYouCatchup && end.getTime() + thankYouDelayHours * 60 * 60 * 1000 <= now.getTime()) {
         try {
-          sendTemplateEmail_("thankYouNote", booking, config);
-          sheet.getRange(i + 1, 17).setValue(true);
+          var thankYouSent = sendTemplateEmail_("thankYouNote", booking, config);
+          if (thankYouSent) sheet.getRange(i + 1, 17).setValue(true);
         } catch (thankYouErr) {
           Logger.log("Thank-you warning: " + thankYouErr.toString());
         }
       }
     }
   }
+
+  try {
+    sendDailyDigest_(config);
+  } catch (digestErr) {
+    Logger.log("Daily digest warning: " + digestErr.toString());
+  }
+}
+
+/**
+ * Optional once-a-day summary for admins. Disabled by default so existing
+ * installations keep their previous notification volume after upgrading.
+ */
+function sendDailyDigest_(config) {
+  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "dailyDigest")) return false;
+  if (typeof isAdminEventEnabled_ !== "function" && (!config.notificationSettings || !config.notificationSettings.adminEvents || config.notificationSettings.adminEvents.dailyDigest !== true)) return false;
+
+  var recipients = typeof getAdminRecipientEmails_ === "function"
+    ? getAdminRecipientEmails_(config)
+    : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
+  if (!recipients.length) return false;
+
+  var today = formatLocalDate_(new Date());
+  var bookings = getAllBookings_();
+  var todaysVisits = [];
+  var pending = [];
+  for (var i = 0; i < bookings.length; i++) {
+    var b = bookings[i];
+    if (b.visitDate === today && (b.status === "approved" || b.status === "pending")) todaysVisits.push(b);
+    if (b.status === "pending") pending.push(b);
+  }
+
+  function lineFor(b) {
+    return "- " + b.id + " · " + (b.visitorName || "-") + " · " +
+      formatDisplayDate_(b.visitDate, config.dateFormat) + " " +
+      formatTimeForDisplay_(b.timeSlotStart, config.timeFormat) + "-" +
+      formatTimeForDisplay_(b.timeSlotEnd, config.timeFormat) + " · " +
+      (b.visitorCount || 0) + " orang · " + b.status;
+  }
+
+  var lines = [];
+  lines.push("Ringkasan harian RAnS Booking — " + formatDisplayDate_(today, config.dateFormat));
+  lines.push("");
+  lines.push("Kunjungan hari ini: " + todaysVisits.length);
+  for (var v = 0; v < todaysVisits.length && v < 15; v++) lines.push(lineFor(todaysVisits[v]));
+  if (todaysVisits.length > 15) lines.push("- … dan " + (todaysVisits.length - 15) + " kunjungan lain");
+  lines.push("");
+  lines.push("Reservasi menunggu tindakan: " + pending.length);
+  for (var p = 0; p < pending.length && p < 15; p++) lines.push(lineFor(pending[p]));
+  if (pending.length > 15) lines.push("- … dan " + (pending.length - 15) + " reservasi lain");
+  lines.push("");
+  lines.push("Buka dashboard admin untuk melihat detail lengkap.");
+
+  var subject = "[RAnS] Ringkasan Harian - " + formatDisplayDate_(today, config.dateFormat);
+  var body = lines.join("\n");
+  var sent = 0;
+  for (var r = 0; r < recipients.length; r++) {
+    try {
+      GmailApp.sendEmail(recipients[r], subject, body, { name: (config.organizationName || ORG_NAME) + " (Ringkasan)" });
+      sent++;
+    } catch (e) {
+      // continue to other recipients
+    }
+  }
+  if (sent > 0) appendLog_("DAILY_DIGEST", "Automation", "Daily digest sent to " + sent + " recipient(s)", "");
+  return sent > 0;
+}
+
+/** Removes audit/error log rows older than `securitySettings.auditRetentionDays`. */
+function pruneAuditLogs_(config) {
+  var sec = typeof normalizeSecuritySettings_ === "function"
+    ? normalizeSecuritySettings_(config.securitySettings)
+    : { auditRetentionDays: 0 };
+  var days = Math.max(0, Number(sec.auditRetentionDays) || 0);
+  if (days <= 0) return 0;
+  var cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  var removed = pruneLogSheet_(getLogsSheet_(), cutoff) + pruneLogSheet_(getErrorLogsSheet_(), cutoff);
+  if (removed > 0) appendLog_("AUDIT_PRUNE", "Automation", "Removed " + removed + " log row(s) older than " + days + " days", "");
+  return removed;
+}
+
+function pruneLogSheet_(sheet, cutoffMs) {
+  var data = sheet.getDataRange().getValues();
+  var removed = 0;
+  for (var i = data.length - 1; i >= 1; i--) {
+    var value = data[i][1];
+    var date = value instanceof Date ? value : new Date(value);
+    if (isNaN(date.getTime()) || date.getTime() >= cutoffMs) continue;
+    sheet.deleteRow(i + 1);
+    removed++;
+  }
+  return removed;
+}
+
+function formatLocalDate_(date) {
+  var y = date.getFullYear();
+  var m = date.getMonth() + 1;
+  var d = date.getDate();
+  return String(y) + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+}
+
+/**
+ * Returns newest-first audit logs with optional filters, capped for payload
+ * size. Used by the admin activity-log tab in webhook mode.
+ */
+function getActivityLogs_(filters) {
+  filters = filters || {};
+  var limit = Math.min(200, Math.max(1, Math.floor(Number(filters.limit) || 100)));
+  var offset = Math.max(0, Math.floor(Number(filters.offset) || 0));
+  var action = String(filters.action || "").trim().toUpperCase();
+  var actor = String(filters.actor || "").trim().toLowerCase();
+  var search = String(filters.search || "").trim().toLowerCase();
+  var from = String(filters.from || "").trim();
+  var to = String(filters.to || "").trim();
+
+  var data = getLogsSheet_().getDataRange().getValues();
+  var rows = [];
+  for (var i = 1; i < data.length; i++) {
+    if (!data[i][0] && !data[i][2]) continue;
+    var timestampRaw = data[i][1];
+    var timestamp = timestampRaw instanceof Date ? timestampRaw.toISOString() : String(timestampRaw || "");
+    var day = timestamp.slice(0, 10);
+    var rowAction = String(data[i][2] || "");
+    var rowActor = String(data[i][4] || "");
+    var details = String(data[i][5] || "");
+    var bookingId = String(data[i][3] || "");
+    if (action && rowAction.toUpperCase() !== action) continue;
+    if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
+    if (from && day && day < from) continue;
+    if (to && day && day > to) continue;
+    if (search) {
+      var haystack = (rowAction + " " + rowActor + " " + details + " " + bookingId).toLowerCase();
+      if (haystack.indexOf(search) === -1) continue;
+    }
+    rows.push({
+      id: String(data[i][0] || ""),
+      timestamp: timestamp,
+      action: rowAction,
+      actor: rowActor,
+      details: details,
+      bookingId: bookingId
+    });
+  }
+  rows.reverse();
+  return { logs: rows.slice(offset, offset + limit), total: rows.length };
 }
 
 // Backward-compatible helper: reminder emails now use the visitReminder template.

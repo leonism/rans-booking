@@ -1,5 +1,8 @@
 import type {
+  ActivityLogQuery,
+  ActivityLogResult,
   AdminLoginResult,
+  AdminRole,
   Booking,
   BookingStatus,
   DataMode,
@@ -8,7 +11,7 @@ import type {
   SystemConfig
 } from '../../types/booking';
 
-export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'config' | 'sheets';
+export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'logs' | 'config' | 'sheets';
 
 export type StatusFilter = string;
 
@@ -29,6 +32,8 @@ export interface AdminDashboardProps {
   lastSyncedAt?: number | null;
   adminDataReady?: boolean;
   isAuthenticated: boolean;
+  /** Owner can write; viewer is read-only (enforced by the backend too). */
+  adminRole?: AdminRole;
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
@@ -36,6 +41,7 @@ export interface AdminDashboardProps {
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
+  onFetchActivityLogs?: (query: ActivityLogQuery) => Promise<ActivityLogResult>;
   onRefresh?: () => Promise<void> | void;
   onLogout?: () => void;
   syncError: string;
