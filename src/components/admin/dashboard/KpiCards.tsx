@@ -50,6 +50,13 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   const { order, draggingId, overId, dragHandle, handlePendingCardClick } = useKpiCardOrder(onShowPending);
 
   if (isLoading) return <KpiCardsSkeleton />;
+=======
+  const gridClassName = 'grid grid-cols-1 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4';
+
+  if (isLoading) {
+    return <KpiCardsSkeleton />;
+  }
+>>>>>>> dev
 
   const renderCard = (id: KpiCardId) => {
     const dragging = draggingId === id;
@@ -105,7 +112,11 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
   };
 
   return (
+<<<<<<< HEAD
     <div className="grid grid-cols-2 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4">
+=======
+    <div className={gridClassName}>
+>>>>>>> dev
       {order.map(renderCard)}
     </div>
   );

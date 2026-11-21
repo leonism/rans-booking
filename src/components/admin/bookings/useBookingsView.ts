@@ -33,6 +33,8 @@ export function useBookingsView({
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
   const [editTarget, setEditTarget] = useState<Booking | null>(null);
+  const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
+  const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
@@ -144,19 +146,25 @@ export function useBookingsView({
   };
 
   const handleMarkNoShow = (id: string) => {
-    if (typeof window !== 'undefined') {
-      const confirmed = window.confirm('Tandai reservasi ini sebagai tidak hadir?');
-      if (!confirmed) return;
-    }
-    void runStatusUpdate(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)');
+    if (pendingBookingId) return;
+    setNoShowTargetId(id);
   };
 
   const handleCancel = (id: string) => {
-    if (typeof window !== 'undefined') {
-      const confirmed = window.confirm('Batalkan kunjungan ini? Slot akan tersedia kembali.');
-      if (!confirmed) return;
-    }
-    void runStatusUpdate(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)');
+    if (pendingBookingId) return;
+    setCancelTargetId(id);
+  };
+
+  const handleConfirmNoShow = () => {
+    const id = noShowTargetId;
+    setNoShowTargetId(null);
+    if (id) void runStatusUpdate(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)');
+  };
+
+  const handleConfirmCancel = () => {
+    const id = cancelTargetId;
+    setCancelTargetId(null);
+    if (id) void runStatusUpdate(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)');
   };
 
   const handleConfirmDecline = (reason: string) => {
@@ -230,6 +238,10 @@ export function useBookingsView({
     setDeclineTarget,
     editTarget,
     setEditTarget,
+    noShowTargetId,
+    setNoShowTargetId,
+    cancelTargetId,
+    setCancelTargetId,
     pendingBookingId,
     pendingAction,
     actionError,
@@ -255,6 +267,8 @@ export function useBookingsView({
     handleComplete,
     handleMarkNoShow,
     handleCancel,
+    handleConfirmNoShow,
+    handleConfirmCancel,
     handleConfirmDecline,
     handleSaveSchedule,
     handlePageChange,

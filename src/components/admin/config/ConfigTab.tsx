@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Save, Settings } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, CheckCircle2, Loader2, Save, Settings } from 'lucide-react';
 import {
   DEFAULT_CONFIG,
   normalizeAutomationSettings,
@@ -83,6 +83,15 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('availability');
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   if (isLoading) {
     return (
@@ -114,6 +123,10 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   }
 
   const handleSaveConfig = async () => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
     setSaveState('saving');
     const baseTemplates = (DEFAULT_CONFIG.emailTemplates || {}) as NonNullable<SystemConfig['emailTemplates']>;
     const currentTemplates = localConfig.emailTemplates || baseTemplates;
@@ -147,7 +160,10 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
     setSaveState(saved ? 'success' : 'error');
     if (saved) {
       setLocalConfig(saved);
-      window.setTimeout(() => setSaveState('idle'), 3000);
+      resetTimerRef.current = window.setTimeout(() => {
+        setSaveState('idle');
+        resetTimerRef.current = null;
+      }, 3000);
     }
   };
 
@@ -179,15 +195,28 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           type="button"
           onClick={handleSaveConfig}
           disabled={saveState === 'saving' || readOnly}
+          aria-busy={saveState === 'saving' || undefined}
           title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
+          className={`inline-flex min-h-11 min-w-[11.75rem] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+            saveState === 'success'
+              ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700'
+              : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary'
+          }`}
         >
           {saveState === 'saving' ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+          ) : saveState === 'success' ? (
+            <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" />
           ) : (
-            <Save className="h-4 w-4" aria-hidden="true" />
+            <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
-          <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan Perubahan'}</span>
+          <span>
+            {saveState === 'saving'
+              ? 'Menyimpan…'
+              : saveState === 'success'
+                ? 'Tersimpan'
+                : 'Simpan Perubahan'}
+          </span>
         </button>
       </div>
 
@@ -244,7 +273,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
       {activeMeta && <p className="-mt-1 text-xs leading-snug text-slate-500">{activeMeta.description}</p>}
 
-      <div className="pt-1">
+      <div key={activeSubTab} className="animate-enter pt-1">
         {activeSubTab === 'availability' && (
           <AvailabilitySection
             localConfig={localConfig}

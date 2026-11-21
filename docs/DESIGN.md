@@ -434,7 +434,7 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 - active: `text-brand-dark bg-brand-light`
 - inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
-- counts: rose pill for pending, `bg-slate-100 text-slate-600` for totals.
+- counts: compact badges on the bookings tab (pending count when > 0, otherwise total). Pending and inactive-total badges use `bg-brand-primary text-white`; when the bookings tab is active and showing the total (no pending), the badge uses `bg-white/80 text-brand-dark`. Other tabs have no count badge.
 
 **Admin bottom navigation (phones)** — `AdminTabs` renders a fixed bar below `md`:
 
@@ -622,7 +622,7 @@ Rules:
 - Never animate layout properties (`width`, `height`, `top`) except the stepper progress bar.
 - No parallax, scroll-jacking, or looping background motion. Nothing bounces indefinitely.
 - Do not animate data tables or list reordering.
-- `prefers-reduced-motion: reduce` removes movement for the authored entrance/exit/ripple animations while keeping `animate-spin` and colour transitions, so the state change still reads.
+- `prefers-reduced-motion: reduce` removes movement for the authored motion animations (entrance, fade, pop, exit, and ripple) while keeping `animate-spin` and colour transitions, so the state change still reads.
 - Do not reintroduce `animate-in` / `fade-in` / `zoom-in-95` — those utilities need a plugin that is not installed and compile to nothing.
 
 ---
@@ -762,5 +762,6 @@ tables.
 3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/gas/*.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
 4. **Table density** — the desktop booking table now gets full width until `xl` and fits at 1024 px;
    long visitor notes still truncate by design (they open in the detail modal).
-5. **Motion polish** — modal exit and entrances are in place; consider subtle, purposeful
-   micro-interactions only where they aid feedback (no decorative motion).
+5. **Motion polish** — modal exit/entrances and some purposeful feedback micro-interactions are in
+   place (e.g. save/copy confirmations and panel reveals); continue extending subtle, feedback-only
+   motion where it aids clarity (no decorative motion).
