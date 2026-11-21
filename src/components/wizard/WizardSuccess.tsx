@@ -189,21 +189,24 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
             </a>
           ) : null}
 
-          {onManageBooking && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {onManageBooking && (
+              <button
+                type="button"
+                onClick={onManageBooking}
+                className="inline-flex items-center justify-center rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark"
+              >
+                {t('wizard.manageBooking')}
+              </button>
+            )}
             <button
-              onClick={onManageBooking}
-              className="mt-2 text-xs text-brand-dark hover:text-brand-primary underline font-medium transition-colors"
+              type="button"
+              onClick={onCreateNew}
+              className="inline-flex items-center justify-center rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark"
             >
-              {t('wizard.manageBooking')}
+              {t('wizard.createNew')}
             </button>
-          )}
-
-          <button
-            onClick={onCreateNew}
-            className="mt-4 text-xs text-slate-500 hover:text-slate-800 underline font-medium transition-colors"
-          >
-            {t('wizard.createNew')}
-          </button>
+          </div>
         </div>
       </div>
     </div>
