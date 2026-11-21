@@ -73,7 +73,11 @@ export const CopyBookingIdButton: React.FC<CopyBookingIdButtonProps> = ({
             copied === 'done' ? 'text-emerald-600 hover:text-emerald-700' : ''
           } ${copied === 'error' ? 'text-red-600 hover:text-red-700' : ''} ${className}`}
         >
-          <Icon className={iconClassName} aria-hidden="true" />
+          <Icon
+            key={copied}
+            className={`${iconClassName} ${copied === 'idle' ? '' : 'animate-pop'}`}
+            aria-hidden="true"
+          />
         </button>
       </TooltipTrigger>
       <TooltipContent showArrow>{tooltipText}</TooltipContent>

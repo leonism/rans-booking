@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, TimeSlotBlocker } from '../../../types/booking';
 import { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface TimeSlotBlockersSectionProps {
@@ -52,6 +53,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
+  const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
 
   const blockers: TimeSlotBlocker[] = Array.isArray(localConfig.timeSlotBlockers)
     ? localConfig.timeSlotBlockers.map((item, i) => ({
@@ -135,6 +137,12 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       };
     });
   };
+
+  const requestRemove = (index: number) => {
+    setConfirmRemoveIndex(index);
+  };
+
+  const confirmRemoveTarget = confirmRemoveIndex !== null ? blockers[confirmRemoveIndex] ?? null : null;
 
   return (
     <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -234,7 +242,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                     <div className="flex items-end sm:pt-5">
                       <button
                         type="button"
-                        onClick={() => handleRemove(index)}
+                        onClick={() => requestRemove(index)}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
                         aria-label={`Hapus waktu blokir ${blocker.label || blocker.id}`}
                         title="Hapus waktu blokir"
@@ -253,6 +261,29 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           </p>
         </div>
       ) : null}
+
+      {confirmRemoveTarget && confirmRemoveIndex !== null && (
+        <ConfirmDialog
+          title="Hapus Waktu Blokir"
+          description={
+            <>
+              Hapus waktu blokir <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>
+              {confirmRemoveTarget.startTime && confirmRemoveTarget.endTime
+                ? <> ({confirmRemoveTarget.startTime}–{confirmRemoveTarget.endTime})</>
+                : null}
+              ? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi.
+            </>
+          }
+          confirmLabel="Hapus"
+          tone="danger"
+          onCancel={() => setConfirmRemoveIndex(null)}
+          onConfirm={() => {
+            const index = confirmRemoveIndex;
+            setConfirmRemoveIndex(null);
+            handleRemove(index);
+          }}
+        />
+      )}
     </section>
   );
 };

@@ -2,7 +2,15 @@ import React from 'react';
 import { Skeleton } from '../../../ui/skeleton';
 
 export const KpiCardsSkeleton: React.FC = () => (
+<<<<<<< HEAD
   <div className="grid grid-cols-2 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4" aria-busy="true" aria-label="Memuat ringkasan">
+=======
+  <div
+    className="grid grid-cols-1 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4"
+    aria-busy="true"
+    aria-label="Memuat ringkasan"
+  >
+>>>>>>> dev
     {Array.from({ length: 4 }).map((_, i) => (
       <div
         key={i}

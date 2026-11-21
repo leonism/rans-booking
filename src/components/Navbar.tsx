@@ -180,7 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <Tabs.Tab
                       id="id"
-                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
+                      className={`inline-flex h-7 min-w-[2.75rem] items-center justify-center px-3 text-xs font-semibold leading-none rounded-full text-center transition-colors duration-150 ${
                         language === 'id' ? 'text-brand-dark' : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
@@ -188,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </Tabs.Tab>
                     <Tabs.Tab
                       id="en"
-                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors duration-150 ${
+                      className={`inline-flex h-7 min-w-[2.75rem] items-center justify-center px-3 text-xs font-semibold leading-none rounded-full text-center transition-colors duration-150 ${
                         language === 'en' ? 'text-brand-dark' : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >

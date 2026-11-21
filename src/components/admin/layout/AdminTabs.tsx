@@ -127,14 +127,14 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{tab.label}</span>
                       {tab.id === 'bookings' && pendingCount > 0 && (
-                        <span className="min-w-[1.25rem] rounded-full bg-brand-primary px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white tabular-nums shadow-sm">
+                        <span className="relative -translate-y-0.5 min-w-[1rem] rounded-full bg-brand-primary px-1 py-px text-center text-[10px] font-bold leading-none text-white tabular-nums shadow-sm">
                           {pendingCount}
                         </span>
                       )}
                       {tab.id === 'bookings' && pendingCount === 0 && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
-                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-slate-100 text-slate-600'
+                          className={`relative -translate-y-0.5 min-w-[1rem] rounded-full px-1 py-px text-center text-[10px] font-bold leading-none tabular-nums shadow-sm ${
+                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-brand-primary text-white'
                           }`}
                         >
                           {bookingsCount}
@@ -242,7 +242,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 );
               })}
 
-              <div className="relative flex min-h-[54px] min-w-0 flex-1 justify-center">
+              <div className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center">
                 {onCreateBooking ? (
                   <button
                     type="button"
@@ -252,7 +252,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     }}
                     aria-label="Tambah reservasi manual"
                     title="Tambah reservasi manual"
-                    className="absolute left-1/2 top-[-0.25rem] inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     <Plus className="h-6 w-6" aria-hidden="true" />
                   </button>

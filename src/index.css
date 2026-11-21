@@ -1034,8 +1034,10 @@
   .animate-calendar-prev,
   .animate-rise-in,
   .animate-pop,
+  .animate-fade,
   .animate-exit,
   .animate-pop-out,
+  .animate-fade-out,
   .animate-whatsapp-ripple {
     animation: none;
   }

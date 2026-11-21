@@ -91,7 +91,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
       </div>
 
       {open ? (
-        <div id={contentId} className="p-4 sm:p-5">
+        <div id={contentId} className="animate-enter p-4 sm:p-5">
           {isLoading ? (
             <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
               {Array.from({ length: 3 }).map((_, i) => (

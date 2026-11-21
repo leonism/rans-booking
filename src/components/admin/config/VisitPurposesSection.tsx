@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, VisitPurposeOption } from '../../../types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
@@ -43,6 +44,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
+  const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
 
   const updatePurposes = (next: VisitPurposeOption[]) => {
@@ -79,6 +81,13 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
       return { ...prev, visitPurposes: current.filter((_, i) => i !== index) };
     });
   };
+
+  const requestRemove = (index: number) => {
+    if (purposes.length <= 1) return;
+    setConfirmRemoveIndex(index);
+  };
+
+  const confirmRemoveTarget = confirmRemoveIndex !== null ? purposes[confirmRemoveIndex] ?? null : null;
 
   return (
     <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -166,7 +175,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                   <div className="flex items-end sm:pt-5">
                     <button
                       type="button"
-                      onClick={() => handleRemove(index)}
+                      onClick={() => requestRemove(index)}
                       disabled={purposes.length <= 1}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
                       aria-label={`Hapus tujuan ${purpose.label || purpose.id}`}
@@ -262,6 +271,25 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           </p>
         </div>
       ) : null}
+
+      {confirmRemoveTarget && confirmRemoveIndex !== null && (
+        <ConfirmDialog
+          title="Hapus Tujuan Kunjungan"
+          description={
+            <>
+              Hapus tujuan <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi. Reservasi lama tetap terbaca berdasarkan ID tujuan yang tersimpan.
+            </>
+          }
+          confirmLabel="Hapus Tujuan"
+          tone="danger"
+          onCancel={() => setConfirmRemoveIndex(null)}
+          onConfirm={() => {
+            const index = confirmRemoveIndex;
+            setConfirmRemoveIndex(null);
+            handleRemove(index);
+          }}
+        />
+      )}
     </section>
   );
 };

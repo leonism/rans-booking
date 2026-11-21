@@ -6,6 +6,7 @@ import { BookingsListSection } from './BookingsListSection';
 import { CapacitySummarySection } from './CapacitySummaryCard';
 import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
 import { useBookingsView } from './useBookingsView';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { BookingDetailModal } from './modals/BookingDetailModal';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
 import { EditBookingScheduleModal } from './modals/EditBookingScheduleModal';
@@ -113,6 +114,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   const capacityMobileId = useId();
   const capacityDesktopId = useId();
 
+  const noShowTarget = view.noShowTargetId
+    ? bookings.find((b) => b.id === view.noShowTargetId) ?? null
+    : null;
+  const cancelTarget = view.cancelTargetId
+    ? bookings.find((b) => b.id === view.cancelTargetId) ?? null
+    : null;
+
   const capacityProps = {
     isLoading,
     todayVisitors: view.todayVisitors,
@@ -182,8 +190,15 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               onPageChange={view.handlePageChange}
             />
 
-            {/* Right Column: Upcoming visits + capacity */}
+            {/* Right Column: capacity + upcoming visits */}
             <div className="space-y-4 xl:col-span-1">
+              <CapacitySummarySection
+                variant="desktop"
+                contentId={capacityDesktopId}
+                open={view.capacityOpen}
+                onToggle={() => view.setCapacityOpen((v) => !v)}
+                {...capacityProps}
+              />
               <UpcomingVisitsPanel
                 bookings={view.upcomingApprovedBookings}
                 config={config}
@@ -198,13 +213,6 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
-              />
-              <CapacitySummarySection
-                variant="desktop"
-                contentId={capacityDesktopId}
-                open={view.capacityOpen}
-                onToggle={() => view.setCapacityOpen((v) => !v)}
-                {...capacityProps}
               />
             </div>
           </div>
@@ -230,6 +238,38 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           booking={view.declineTarget}
           onCancel={() => view.setDeclineTarget(null)}
           onConfirm={view.handleConfirmDecline}
+        />
+      )}
+
+      {noShowTarget && (
+        <ConfirmDialog
+          title="Tandai Tidak Hadir"
+          description={
+            <>
+              Tandai reservasi <strong>{noShowTarget.visitorName || noShowTarget.id}</strong> sebagai tidak hadir?
+            </>
+          }
+          confirmLabel="Tandai Tidak Hadir"
+          tone="warning"
+          busy={view.pendingBookingId === noShowTarget.id}
+          onCancel={() => view.setNoShowTargetId(null)}
+          onConfirm={view.handleConfirmNoShow}
+        />
+      )}
+
+      {cancelTarget && (
+        <ConfirmDialog
+          title="Batalkan Kunjungan"
+          description={
+            <>
+              Batalkan kunjungan <strong>{cancelTarget.visitorName || cancelTarget.id}</strong>? Slot akan tersedia kembali.
+            </>
+          }
+          confirmLabel="Batalkan Kunjungan"
+          tone="danger"
+          busy={view.pendingBookingId === cancelTarget.id}
+          onCancel={() => view.setCancelTargetId(null)}
+          onConfirm={view.handleConfirmCancel}
         />
       )}
 
