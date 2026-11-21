@@ -242,7 +242,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 );
               })}
 
-              <div className="relative flex min-h-[54px] min-w-0 flex-1 justify-center">
+              <div className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center">
                 {onCreateBooking ? (
                   <button
                     type="button"
@@ -252,7 +252,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     }}
                     aria-label="Tambah reservasi manual"
                     title="Tambah reservasi manual"
-                    className="absolute left-1/2 top-[-0.25rem] inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     <Plus className="h-6 w-6" aria-hidden="true" />
                   </button>

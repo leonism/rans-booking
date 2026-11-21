@@ -3,6 +3,7 @@ import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { EmailEditor } from './EmailEditor';
 import { EmailPreview } from './EmailPreview';
@@ -34,6 +35,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
+  const [resetConfirmTemplate, setResetConfirmTemplate] = useState<EmailTemplateKey | null>(null);
 
   if (isLoading) {
     return (
@@ -171,12 +173,13 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   };
 
   // Reset Email Template to Default (replaces editor content and saves)
-  const handleResetEmailTemplate = async (templateKey: EmailTemplateKey) => {
+  const handleResetEmailTemplate = (templateKey: EmailTemplateKey) => {
+    if (!DEFAULT_CONFIG.emailTemplates || readOnly) return;
+    setResetConfirmTemplate(templateKey);
+  };
+
+  const confirmResetEmailTemplate = async (templateKey: EmailTemplateKey) => {
     if (!DEFAULT_CONFIG.emailTemplates) return;
-    const confirmed = window.confirm(
-      'Kembalikan template ini ke bawaan dan simpan perubahan? Isi template saat ini akan diganti.'
-    );
-    if (!confirmed) return;
 
     const defaultTpl = DEFAULT_CONFIG.emailTemplates[templateKey];
     const base = buildSaveConfig();
@@ -289,6 +292,22 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           />
         </div>
       </div>
+
+      {resetConfirmTemplate && (
+        <ConfirmDialog
+          title="Kembalikan Template ke Bawaan"
+          description="Kembalikan template ini ke bawaan dan simpan perubahan? Isi template saat ini akan diganti."
+          confirmLabel="Kembalikan & Simpan"
+          tone="danger"
+          busy={saveState === 'saving'}
+          onCancel={() => setResetConfirmTemplate(null)}
+          onConfirm={() => {
+            const key = resetConfirmTemplate;
+            setResetConfirmTemplate(null);
+            if (key) void confirmResetEmailTemplate(key);
+          }}
+        />
+      )}
     </div>
   );
 };

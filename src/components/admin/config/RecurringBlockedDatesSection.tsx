@@ -2,6 +2,7 @@ import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { RecurringBlockedDate, SystemConfig } from '../../../types/booking';
 import { normalizeRecurringBlockedDates } from '../../../data/mockDatabase';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface RecurringBlockedDatesSectionProps {
@@ -87,6 +88,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
   const [reason, setReason] = useState('');
   const [allMonths, setAllMonths] = useState(true);
   const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const updateRules = (next: RecurringBlockedDate[]) => {
     setLocalConfig((prev) => ({ ...prev, recurringBlockedDates: next }));
@@ -122,6 +124,12 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
   const handleRemove = (id: string) => {
     updateRules(rules.filter((r) => r.id !== id));
   };
+
+  const requestRemove = (id: string) => {
+    setConfirmRemoveId(id);
+  };
+
+  const confirmRemoveTarget = confirmRemoveId ? rules.find((r) => r.id === confirmRemoveId) ?? null : null;
 
   return (
     <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -292,7 +300,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleRemove(rule.id)}
+                    onClick={() => requestRemove(rule.id)}
                     aria-label={`Hapus pola ${rule.reason}`}
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
                   >
@@ -304,6 +312,25 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           </div>
         </div>
       ) : null}
+
+      {confirmRemoveTarget && (
+        <ConfirmDialog
+          title="Hapus Pola Penutupan Berulang"
+          description={
+            <>
+              Hapus pola <strong>{confirmRemoveTarget.reason}</strong> ({ruleSummary(confirmRemoveTarget)})? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi.
+            </>
+          }
+          confirmLabel="Hapus Pola"
+          tone="danger"
+          onCancel={() => setConfirmRemoveId(null)}
+          onConfirm={() => {
+            const id = confirmRemoveTarget.id;
+            setConfirmRemoveId(null);
+            handleRemove(id);
+          }}
+        />
+      )}
     </section>
   );
 };

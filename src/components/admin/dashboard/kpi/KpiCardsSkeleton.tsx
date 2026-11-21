@@ -1,13 +1,9 @@
 import React from 'react';
 import { Skeleton } from '../../../ui/skeleton';
 
-interface KpiCardsSkeletonProps {
-  mobileColumns?: 1 | 2;
-}
-
-export const KpiCardsSkeleton: React.FC<KpiCardsSkeletonProps> = ({ mobileColumns = 2 }) => (
+export const KpiCardsSkeleton: React.FC = () => (
   <div
-    className={`grid gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4 ${mobileColumns === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
+    className="grid grid-cols-1 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4"
     aria-busy="true"
     aria-label="Memuat ringkasan"
   >
