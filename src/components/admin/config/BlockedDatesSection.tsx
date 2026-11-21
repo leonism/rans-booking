@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { BlockedDate, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate } from '../../../utils/date';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface BlockedDatesSectionProps {
@@ -59,6 +60,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   const [newBlockDate, setNewBlockDate] = useState<string>('');
   const [newBlockReason, setNewBlockReason] = useState<string>('');
   const [pendingAction, setPendingAction] = useState<'add' | string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string>('');
 
   const handleAddBlockedDate = async () => {
@@ -103,6 +105,15 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
       setActionError('Tanggal libur gagal diperbarui. Coba lagi.');
     }
   };
+
+  const requestRemoveBlockedDate = (id: string) => {
+    if (pendingAction) return;
+    setConfirmRemoveId(id);
+  };
+
+  const confirmRemoveTarget = confirmRemoveId
+    ? (localConfig.blockedDates || []).find((b) => b.id === confirmRemoveId) ?? null
+    : null;
 
   const isAdding = pendingAction === 'add';
 
@@ -209,7 +220,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleRemoveBlockedDate(b.id)}
+                    onClick={() => requestRemoveBlockedDate(b.id)}
                     disabled={pendingAction !== null}
                     aria-label={`Hapus blokir tanggal ${formatDisplayDate(b.date, localConfig.dateFormat)}`}
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
@@ -226,6 +237,27 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
           </div>
         </div>
       ) : null}
+
+      {confirmRemoveTarget && (
+        <ConfirmDialog
+          title="Hapus Tanggal Libur"
+          description={
+            <>
+              Hapus tanggal libur <strong>{formatDisplayDate(confirmRemoveTarget.date, localConfig.dateFormat)}</strong>
+              {confirmRemoveTarget.reason ? <> ({confirmRemoveTarget.reason})</> : null}? Perubahan akan langsung disimpan.
+            </>
+          }
+          confirmLabel="Hapus"
+          tone="danger"
+          busy={pendingAction === confirmRemoveTarget.id}
+          onCancel={() => setConfirmRemoveId(null)}
+          onConfirm={() => {
+            const id = confirmRemoveTarget.id;
+            setConfirmRemoveId(null);
+            void handleRemoveBlockedDate(id);
+          }}
+        />
+      )}
     </section>
   );
 };
