@@ -14,11 +14,16 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
 1. [Gambaran singkat](#1-gambaran-singkat)
 2. [Akses aplikasi](#2-akses-aplikasi)
 3. [Panduan pengunjung (publik)](#3-panduan-pengunjung-publik)
+   - [3.1 Alur pemesanan kunjungan](#31-alur-pemesanan-kunjungan)
+   - [3.2 Setelah berhasil mengirim](#32-setelah-berhasil-mengirim)
+   - [3.3 Status awal reservasi](#33-status-awal-reservasi)
+   - [3.4 Tips untuk pengunjung](#34-tips-untuk-pengunjung)
+   - [3.5 Kelola reservasi mandiri (self-service)](#35-kelola-reservasi-mandiri-self-service)
 4. [Panduan admin/pengurus (Buna)](#4-panduan-adminpengurus-buna)
 5. [Modul & fungsi admin](#5-modul--fungsi-admin)
 6. [Skenario penggunaan umum](#6-skenario-penggunaan-umum)
 7. [FAQ & pemecahan masalah pengguna](#7-faq--pemecahan-masalah-pengguna)
-8. [Referensi dokumen terkait](#8-referensi-dokumen-tertantang)
+8. [Referensi dokumen terkait](#8-referensi-dokumen-terkait)
 
 ---
 
@@ -78,12 +83,13 @@ Wizard publik terdiri dari 4 langkah:
 
 ### 3.2 Setelah berhasil mengirim
 
-Layar sukses akan menampilkan informasi penting (termasuk kode booking/konfirmasi, sesuai hasil pemrosesan). Dari layar ini Anda biasanya dapat:
+Layar sukses akan menampilkan informasi penting, termasuk **Kode Registrasi Kunjungan** (ID booking) dan **Kode Konfirmasi**. Dari layar ini Anda biasanya dapat:
 
-- **Menyalin kode booking** (untuk referensi komunikasi).
+- **Menyalin kode booking** dan **kode konfirmasi** (simpan kode konfirmasi untuk kelola/batalkan/ubah jadwal mandiri, jika fitur aktif).
 - **Menambahkan ke Google Calendar** atau **mengunduh file `.ics`**.
 - **Mengirim konfirmasi via WhatsApp** (pesan terisi awal ke nomor kontak RAnS; isi pesannya dapat disesuaikan oleh admin).
-- Menerima **email notifikasi** (jika fitur notifikasi email aktif dan alamat email valid).
+- **Kelola / Batalkan Reservasi** (jika layanan mandiri publik diaktifkan oleh admin).
+- Menerima **email notifikasi** (jika fitur notifikasi email aktif dan alamat email valid). Email registrasi pending juga dapat memuat kode konfirmasi sesuai template.
 
 ### 3.3 Status awal reservasi
 
@@ -95,8 +101,23 @@ Status awal tergantung mode persetujuan sistem:
 
 - Ajukan jadwal lebih awal (memperhatikan lead time dan ketersediaan kuota).
 - Periksa kembali tanggal, jam, dan jumlah rombongan sebelum kirim.
-- Simpan kode booking untuk memudahkan konfirmasi ulang dengan pengurus.
+- Simpan **kode booking** dan **kode konfirmasi** untuk memudahkan konfirmasi ulang atau layanan mandiri.
 - Jika slot penuh/tidak tersedia, coba tanggal atau jam lain.
+
+### 3.5 Kelola reservasi mandiri (self-service)
+
+Jika admin mengaktifkan **Layanan Mandiri Publik**, pengunjung dapat mengelola reservasi sendiri tanpa login:
+
+1. Buka halaman publik `/` dan klik **“Sudah punya reservasi? Kelola di sini”**, atau dari layar sukses klik **“Kelola / Batalkan Reservasi”**.
+2. Masukkan **ID Reservasi** dan **Kode Konfirmasi**.
+3. Setelah ditemukan, sistem menampilkan status/jadwal dan aksi yang diizinkan:
+   - **Ubah Jadwal**: pilih tanggal dan slot baru yang tersedia (validasi kapasitas/aturan publik tetap berlaku).
+   - **Batalkan Reservasi**: batalkan reservasi sesuai kebijakan (mis. pembatalan reservasi disetujui dapat dibatasi oleh kebijakan approval).
+
+Catatan:
+- Fitur ini hanya muncul jika `approvalWorkflow.publicSelfServiceEnabled` aktif.
+- Izin ubah jadwal/batal publik bergantung pada toggle `publicRescheduleEnabled`/`publicCancelEnabled` dan status reservasi.
+- Perubahan jadwal/pembatalan publik akan memicu pembaruan terkait (email/log/sinkron kalender) sesuai mode dan konfigurasi backend.
 
 ---
 
@@ -143,10 +164,11 @@ Tindakan yang tersedia bergantung status dan konteks:
 - **Tolak** (pending → declined, dengan alasan/catatan admin)
 - **Selesaikan** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
 - **Batalkan** (pending/approved → cancelled)
-- **Ubah jadwal** (untuk reservasi pending, dengan validasi slot/kapasitas/aturan)
+- **Ubah jadwal** (pending, dan approved jika `allowApprovedScheduleEdit` aktif; dengan validasi slot/kapasitas/aturan)
+- **Resync Kalender** (di detail reservasi; sinkronisasi manual event Google Calendar, terutama berguna di mode webhook GAS)
 - **Lihat detail** reservasi
 
-Efek samping (tergantung mode/config): email persetujuan/penolakan/terima kasih, pembuatan event kalender saat disetujui, pengingat otomatis, pembaruan log/sheet.
+Efek samping (tergantung mode/config): email persetujuan/penolakan/perubahan jadwal/terima kasih, pembuatan/update/hapus event kalender sesuai lifecycle status, pengingat otomatis, pembaruan log/sheet.
 
 ### 4.4 Menyimpan konfigurasi (penting)
 
@@ -170,7 +192,8 @@ Fungsi utama:
 - Melihat daftar dalam tampilan tabel (desktop) atau kartu (mobile).
 - Melihat ringkasan **Kapasitas Hari Ini**.
 - Melihat **Jadwal Terdekat** (kunjungan yang akan datang, kartu ringkas; dapat di-scroll pada desktop untuk daftar panjang).
-- Membuka detail reservasi, menyetujui/menolak/menyelesaikan/membatalkan, dan mengubah jadwal (sesuai status).
+- Membuka detail reservasi, menyetujui/menolak/menyelesaikan/membatalkan, dan mengubah jadwal (sesuai status/kebijakan).
+- Melihat status sinkron Google Calendar pada detail booking dan menjalankan **Resync Kalender** manual (mode webhook GAS).
 - Membuat reservasi manual dari modal/FAB.
 
 ### 5.2 Kalender & Kepadatan
@@ -196,7 +219,7 @@ Fungsi utama:
 
 Fungsi utama (disusun dalam sub-bagian/subtab):
 - **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
-- **Reservasi & Kuota**: mode persetujuan, mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
+- **Reservasi & Kuota**: mode persetujuan, izin ubah jadwal saat pending/disetujui, layanan mandiri publik (aktif/nonaktif, izin batal publik, izin ubah jadwal publik), mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
 - **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan (visit purposes), pengaturan identitas/form yang relevan.
 - **Email & Notifikasi**: toggle notifikasi/pengingat per acara (pengunjung dan admin), penerima admin tambahan, ringkasan harian opsional, template kalender, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
 - **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, serta **Judul & Pesan WhatsApp**:
@@ -287,7 +310,7 @@ A: Jika mode persetujuan manual, permintaan biasanya berstatus *menunggu* hingga
 A: Pastikan alamat email benar, cek folder spam/promosi, dan tunggu beberapa saat. Pengiriman email bergantung pada konfigurasi backend/notifikasi yang aktif.
 
 **Q: Bisakah saya mengubah jadwal setelah mengirim?**  
-A: Hubungi pengurus RAnS (WhatsApp/kontak resmi) dengan menyebutkan kode booking agar mereka dapat membantu perubahan sesuai ketersediaan dan kebijakan.
+A: Jika **Layanan Mandiri Publik** diaktifkan admin, Anda bisa membuka **Kelola Reservasi** di halaman publik/layar sukses lalu masukkan **ID Reservasi** dan **Kode Konfirmasi** untuk membatalkan atau mengubah jadwal (sesuai kebijakan). Jika tidak aktif atau tidak memenuhi syarat, hubungi pengurus RAnS (WhatsApp/kontak resmi) dengan menyebutkan kode booking.
 
 ### Untuk admin/pengurus
 

@@ -10,6 +10,27 @@ disagree, the code wins — then update this file.
 
 ---
 
+## Daftar isi
+
+1. [Product context](#1-product-context)
+2. [Design principles](#2-design-principles)
+3. [Brand](#3-brand)
+4. [Color](#4-color)
+5. [Typography](#5-typography)
+6. [Space, radius, elevation](#6-space-radius-elevation)
+7. [Layout & responsive](#7-layout--responsive)
+8. [Components](#8-components)
+9. [Forms and validation](#9-forms-and-validation)
+10. [Motion](#10-motion)
+11. [Accessibility](#11-accessibility)
+12. [Content and voice](#12-content-and-voice)
+13. [Public vs admin](#13-public-vs-admin)
+14. [Do / Don't](#14-do--dont)
+15. [File map](#15-file-map)
+16. [Known gaps and next steps](#16-known-gaps-and-next-steps)
+
+---
+
 ## 1. Product context
 
 | | |
@@ -83,7 +104,7 @@ Defined as Tailwind v4 theme variables in `src/index.css`:
 | Token | Hex | Use | Contrast |
 | --- | --- | --- | --- |
 | `brand-primary` | `#D81B60` | Primary buttons, active tab, selected date/slot, focus ring base, required asterisk | ≈4.9:1 on white — passes AA for normal text |
-| `brand-dark` | `#C2185B` | Hover/pressed states, emphasised links, booking codes | ≈5.9:1 on white |
+| `brand-dark` | `#C2185B` | Hover/pressed states, emphasised links, booking IDs | ≈5.9:1 on white |
 | `brand-darker` | `#A01349` | Deeper hover state for select rose text accents | decorative/contextual |
 | `brand-light` | `#FCE4EC` | Icon tiles, soft section backgrounds, sheet header fill | decorative |
 | `brand-soft` | `#FFF0F5` | Email template callout backgrounds | decorative |
@@ -171,7 +192,7 @@ Harian entries) while keeping the badge and schedule tint.
 | Micro label | `text-2xs uppercase tracking-wider font-semibold text-slate-500` | legend labels, never above a heading |
 | Label | `text-xs font-semibold text-slate-800` | form labels, always above the field |
 | Button | `text-xs font-semibold` / `font-bold` | |
-| Code / identifiers | `font-mono text-brand-dark` or `text-slate-800` | booking IDs, slots, dates |
+| Code / identifiers | `font-mono text-brand-dark`/`text-brand-primary` or `text-slate-800` | booking IDs, confirmation codes, slots, dates |
 | KPI number | `text-2xl font-bold font-mono tabular-nums` | prevents width jitter |
 
 Guidelines:
@@ -730,13 +751,13 @@ tables.
 | Font, base body classes, metadata | `index.html` |
 | App shell, footer, page background | `src/App.tsx`, `src/components/layout/*` |
 | Navigation | `src/components/Navbar.tsx` |
-| Public wizard & flow | `src/components/wizard/BookingWizard.tsx`, `WizardLayout.tsx`, `WizardStepper.tsx`, `WizardSuccess.tsx`, `steps/*`, `useBookingWizard.ts`, `availability.ts`, `wizardUtils.ts` |
+| Public wizard & flow | `src/components/wizard/BookingWizard.tsx`, `WizardLayout.tsx`, `WizardStepper.tsx`, `WizardSuccess.tsx`, `ManageBookingModal.tsx`, `steps/*`, `useBookingWizard.ts`, `availability.ts`, `wizardUtils.ts` |
 | Public info/modals | `src/components/public/PublicInfoStrip.tsx`, `src/components/GuidelinesModal.tsx`, `src/components/LocationModal.tsx` |
 | Root app state & runtime modules | `src/hooks/useRansApp.ts`, `src/hooks/rans/*` |
 | Admin shell/tabs/header/sync UI | `src/components/admin/AdminDashboard.tsx`, `layout/*`, `hooks/useConfigDraft.ts` |
 | Login/auth UI | `src/components/admin/auth/AdminLoginScreen.tsx` |
 | Dashboard/KPI UI | `src/components/admin/dashboard/*` (KPI components, toast/fab, state hooks) |
-| Bookings UI & modals | `src/components/admin/bookings/*` (toolbar/list/table/cards/panels, detail/decline/edit/create modals and create form steps) |
+| Bookings UI & modals | `src/components/admin/bookings/*` (toolbar/list/table/cards/panels, detail/decline/edit/create modals and create form steps); detail modal includes Google Calendar sync status + manual resync |
 | Calendar UI | `src/components/admin/calendar/*` (grid, tab, day summary/bookings with historical performance and desktop scroll) |
 | Email editor UI | `src/components/admin/emails/*` |
 | Config forms | `src/components/admin/config/*` (ConfigTab, subtabs, `shared/*`, `availability/*`, `quota/*`) |

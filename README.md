@@ -21,8 +21,9 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Four-step wizard: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
 - Live availability driven by operating days, blocked dates, lead time, slot capacity,
   daily capacity, and the toddlers' 11:00–13:00 rest window.
-- Success screen with copyable booking code, Google Calendar link, `.ics` download, and a
+- Success screen with copyable booking code + confirmation code, Google Calendar link, `.ics` download, and a
   pre-filled WhatsApp confirmation message (optionally driven by an admin-defined template).
+- Optional **public self-service** (if enabled): visitors can look up/cancel/reschedule their booking with booking ID + confirmation code.
 - Visit guidelines and donation wish-list modal, plus a location/contact modal.
 - Optional **Public Content** overrides for the wizard hero title/subtitle, maintenance banner,
   success message, donation link, and info strip.
@@ -36,10 +37,12 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
   **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and mobile card layout for bookings, with approve / decline / complete / cancel / schedule actions and detail views.
+- Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events.
+- Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
 - Calendar & capacity view: past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
 - Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
-- Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display) — no code changes required.
+- Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display, public self-service) — no code changes required.
 - CSV export of filtered bookings from **Daftar Reservasi** and of filtered audit rows from
   **Log Aktivitas** (client-side downloads).
 - Activity log viewer with search, action/actor/date filters and pagination (webhook and API modes;
@@ -302,10 +305,17 @@ only.
 | `admin_logout` | token | Removes the session |
 | `get_admin_data` | token | Full config + all bookings |
 | `get_logs` | token | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
-| `save_config` | token | Persists config and returns the value read back from `Settings` |
-| `send_test_email` | token | Sends a test of the provided email template (subject/body) to the configured **Email Pengurus** (`contactEmail`) |
+| `save_config` | token (owner) | Persists config and returns the value read back from `Settings` |
+| `send_test_email` | token (owner) | Sends a test of the provided email template (subject/body) to the configured **Email Pengurus** (`contactEmail`) |
+| `test_calendar_connection` | token | Tests configured/default Google Calendar connectivity |
+| `sync_booking_calendar` | token (owner) | Manual calendar lifecycle sync/resync for a booking |
 | `create_booking` | none | Validates and appends a booking, then sends notifications |
-| `update_status` | token | Updates status; sends approval/thank-you/decline email and creates a Calendar event |
+| `admin_create_booking` | token (owner) | Creates a booking from admin dashboard |
+| `update_status` | token (owner) | Updates status; sends relevant email and performs calendar lifecycle sync |
+| `update_booking_schedule` | token (owner) | Reschedules pending/approved booking (approved requires `allowApprovedScheduleEdit`), validates slot/capacity, notifies, syncs calendar |
+| `lookup_public_booking` | booking ID + confirmation code | Public self-service lookup; returns sanitized booking + permissions |
+| `public_cancel_booking` | booking ID + confirmation code | Public self-service cancel (policy-gated), calendar sync/log |
+| `public_reschedule_booking` | booking ID + confirmation code | Public self-service reschedule (policy-gated), validates public slot/capacity, notifies/syncs/logs |
 
 `doGet` returns the public config plus sanitized availability and `version`. The current Apps Script
 `APP_VERSION` is `2.3.0` (see `src/utils/gas/00-header-and-constants.gs` / generated
@@ -495,6 +505,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `ADMIN_VIEWER_KEY` | `server.ts` | Optional read-only admin key; unset disables viewer logins |
 | `PORT` | `server.ts` | HTTP port (default `3000`) |
 | `NODE_ENV` | `server.ts` | `production` serves `dist/` |
+| `VITE_WEBHOOK_URL` | `src/utils/appPersistence.ts` (Vite build) | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito; redeploy required after changing |
 | `SPREADSHEET_ID` | `scripts/build-apps-script.ts` | Bakes the spreadsheet ID into `Code.gs` |
 | `ADMIN_EMAIL` | `scripts/build-apps-script.ts` | Bakes the admin notification address |
 | `DISABLE_HMR` | `vite.config.ts` | Set `true` to disable HMR and file watching |

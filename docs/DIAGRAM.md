@@ -6,6 +6,20 @@ Visual guide to the main user flows and journeys in Rans Booking, for both **pub
 
 ---
 
+## Daftar isi
+
+1. [System context & runtime data modes](#1-system-context--runtime-data-modes)
+2. [Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
+3. [Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
+   - [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage--cancel--reschedule)
+4. [Booking lifecycle & status transitions](#4-booking-lifecycle--status-transitions)
+5. [Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
+6. [Admin booking operations flow](#6-admin-booking-operations-flow)
+7. [Calendar & capacity interpretation flow](#7-calendar--capacity-interpretation-flow)
+8. [Admin config save flow (authoritative persistence)](#8-admin-config-save-flow-authoritative-persistence)
+
+---
+
 ## 1. System context & runtime data modes
 
 How the SPA chooses where data lives at runtime (no build-time mode flag).
@@ -57,9 +71,10 @@ journey
     Submit booking request: 4: Visitor, Backend
     Receive result (pending or auto-confirmed): 5: Visitor, Backend
   section After success
-    Copy booking ID / confirmation info: 5: Visitor
+    Copy booking ID / confirmation code: 5: Visitor
     Add to Google Calendar / download .ics: 4: Visitor
     Send WhatsApp confirmation (pre-filled): 4: Visitor
+    Manage/cancel/reschedule booking with confirmation code (if enabled): 4: Visitor, Backend
     Receive email notifications (if enabled): 4: Backend
 ```
 
@@ -85,7 +100,7 @@ flowchart TD
   K -- auto_confirm --> M[Status: approved\napproval email + calendar event]
   L --> N[Wizard success screen]
   M --> N
-  N --> O[Copy code / Google Calendar / .ics / WhatsApp]
+  N --> O[Copy booking/confirmation code / Calendar / .ics / WhatsApp / Kelola Reservasi*]
 ```
 
 Key rules:
@@ -93,6 +108,27 @@ Key rules:
 - Slots consider operating days/hours, blockers/breaks, blocked dates, lead time, per-slot/day caps, and admin override policies (server/admin context where applicable).
 
 ---
+
+## 3b. Public self-service (manage / cancel / reschedule)
+
+```mermaid
+flowchart TD
+  A[Public page / success screen] --> B{Layanan Mandiri Publik aktif?}
+  B -- No --> Z[Tidak ditampilkan]
+  B -- Yes --> C[Kelola Reservasi modal]
+  C --> D[Masukkan ID Reservasi + Kode Konfirmasi]
+  D --> E[lookup_public_booking]
+  E -->|not found / mismatch| D
+  E -->|found| F[Tampilkan booking + permissions]
+  F --> G{Aksi}
+  G -->|Cancel & canCancel| H[public_cancel_booking]
+  G -->|Reschedule & canReschedule| I[Pilih tanggal/slot baru]
+  I --> J[public_reschedule_booking]
+  H --> K[Update status/log/calendar sync]
+  J --> L[Validasi slot/kapasitas publik]
+  L -->|ok| M[Update jadwal + email perubahan + calendar sync/log]
+  L -->|fail| I
+```
 
 ## 4. Booking lifecycle & status transitions
 
@@ -146,7 +182,7 @@ journey
     Open Calendar & Kepadatan (historical x/y, Rincian Harian): 5: Admin
   section Act
     Open booking detail: 4: Admin
-    Approve / decline / complete / cancel / edit schedule: 4: Admin, Backend
+    Approve / decline / complete / cancel / edit/resync schedule: 4: Admin, Backend
     Create manual reservation (FAB/modal): 4: Admin, Backend
   section Configure & communicate
     Edit email templates and send test email: 4: Admin, Backend
@@ -174,10 +210,11 @@ flowchart TD
   G --> H[update_status -> declined]
   D -->|Complete approved| I[update_status -> completed]
   D -->|Cancel pending/approved| J[update_status -> cancelled]
-  D -->|Edit schedule pending| K[Edit schedule modal]
+  D -->|Edit schedule pending/approved*| K[Edit schedule modal]
   K --> L[Validate slot/capacity/rules]
-  L -->|ok| M[Persist schedule update]
+  L -->|ok| M[Persist schedule update + notify + calendar sync]
   L -->|fail| K
+  D -->|Resync calendar| RC[sync_booking_calendar]
   D -->|Create manual booking| N[CreateBookingModal]
   N --> O[Validate & submit]
   O -->|ok| P[Booking created -> refresh/sync]
@@ -186,8 +223,9 @@ flowchart TD
   F --> Q[Side effects: approval email, calendar event]
   H --> R[Side effects: rejection email]
   I --> S[Side effects: thank-you email per mode/timing]
-  J --> T[Sheet/log update]
+  J --> T[Sheet/log update + calendar sync]
   M --> P
+  RC --> P
   P --> U[UI updates from refreshed/admin state]
   Q --> U
   R --> U

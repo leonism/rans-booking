@@ -104,7 +104,7 @@ export const en = {
       peopleShort: 'ppl',
       maxPerSlot: 'Maximum {count} people per visit session',
       largeGroupNote: 'For groups of ≥ 6 people, caregivers will arrange a special room so children are not startled/overstimulated.',
-      donationNotesLabel: 'Special Notes / Planned Donations',
+      donationNotesLabel: 'Special Notes / Donations (Optional)',
       viewNeeds: 'View Baby Needs List',
       donationNotesPlaceholder: 'e.g. Bringing 0-6 mo formula, 3 packs of M diapers, and toddler biscuits...',
       hintPurpose: 'Choose the main purpose of your visit so the team can prepare the right activities and arrangements.',

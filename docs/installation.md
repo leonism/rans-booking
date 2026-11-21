@@ -6,6 +6,22 @@ This document is a developer handover guide for **Rans Booking**: how to set up,
 
 ---
 
+## Daftar isi
+
+1. [System overview](#1-system-overview)
+2. [Prerequisites](#2-prerequisites)
+3. [Getting the code and installing dependencies](#3-getting-the-code-and-installing-dependencies)
+4. [Project structure (handover-relevant)](#4-project-structure-handover-relevant)
+5. [Local development](#5-local-development)
+6. [Build, test, and validation](#6-build-test-and-validation)
+7. [Deployment options](#7-deployment-options)
+8. [Configuration & data management](#8-configuration--data-management)
+9. [Maintenance procedures](#9-maintenance-procedures)
+10. [Troubleshooting (developer/operator)](#10-troubleshooting-developeroperator)
+11. [Handover checklist](#11-handover-checklist)
+
+---
+
 ## 1. System overview
 
 Rans Booking is a React + Vite single-page application for Rumah Anak Surga (RAnS) Semarang with:
@@ -112,6 +128,7 @@ Common variables (see `.env.example` and `README.md` for full context):
 | `ADMIN_KEY` | Admin key for local Express API mode | falls back to dev default `rans2026` if unset (change for real use) |
 | `ADMIN_VIEWER_KEY` | Optional read-only admin key for local Express API mode | unset disables viewer logins; viewer cannot mutate data |
 | `DISABLE_HMR` | Disable Vite HMR/watch | useful in hosted editing environments |
+| `VITE_WEBHOOK_URL` | Build-time fallback Apps Script `/exec` URL | useful for staging/production so fresh browsers/incognito load public config without setting webhook in `/buna`; Vite env is build-time, redeploy required after changes |
 | `SPREADSHEET_ID` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
 | `ADMIN_EMAIL` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
 | `GEMINI_API_KEY`, `APP_URL` | AI Studio/template-related envs (if applicable to your deployment workflow) | see `.env.example` |
@@ -205,6 +222,7 @@ This is the durable production architecture described in `README.md` and `ARCHIT
   - Login screen recovery panel: **Pengaturan Koneksi Google Apps Script**, or
   - **Google Sheets & Script** tab → webhook URL field
 - Save configuration (verified save). The app prefers webhook mode when a webhook URL is configured.
+- For static deployments where fresh browsers/incognito should work without manual setup, set build-time `VITE_WEBHOOK_URL` to the same `/exec` URL and redeploy the frontend. The webhook URL is otherwise stored in browser localStorage.
 
 #### C. Deploy frontend (static hosting)
 
