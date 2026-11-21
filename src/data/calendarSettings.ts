@@ -9,7 +9,9 @@ export const DEFAULT_CALENDAR_EVENT_SETTINGS: CalendarEventSettings = {
     'Catatan/Donasi: {{donationNotes}}\n' +
     'Catatan Admin: {{adminNotes}}',
   location: '',
-  reminderMinutes: 0
+  reminderMinutes: 0,
+  /** Empty = use Apps Script account default calendar (GAS webhook mode only). */
+  calendarId: ''
 };
 
 export function normalizeCalendarEventSettings(value: unknown, config?: Partial<SystemConfig>): CalendarEventSettings {
@@ -25,6 +27,7 @@ export function normalizeCalendarEventSettings(value: unknown, config?: Partial<
     titleTemplate: String(raw.titleTemplate ?? defaults.titleTemplate).trim() || defaults.titleTemplate,
     descriptionTemplate: String(raw.descriptionTemplate ?? defaults.descriptionTemplate).trim() || defaults.descriptionTemplate,
     location: String(raw.location ?? defaults.location).trim(),
-    reminderMinutes: Number.isFinite(reminder) ? Math.min(10080, Math.max(0, Math.floor(reminder))) : defaults.reminderMinutes
+    reminderMinutes: Number.isFinite(reminder) ? Math.min(10080, Math.max(0, Math.floor(reminder))) : defaults.reminderMinutes,
+    calendarId: String(raw.calendarId ?? defaults.calendarId ?? '').trim()
   };
 }

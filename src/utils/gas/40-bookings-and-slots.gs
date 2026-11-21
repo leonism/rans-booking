@@ -43,6 +43,13 @@ function mergeBookingState_(submitted, existing) {
   merged.createdAt = existing.createdAt;
   merged.reminderSent = existing.reminderSent;
   merged.thankYouSent = existing.thankYouSent;
+  // Preserve server-owned calendar sync metadata on idempotent retries.
+  if (existing.calendarEventId) merged.calendarEventId = existing.calendarEventId;
+  else delete merged.calendarEventId;
+  if (existing.calendarSyncedAt) merged.calendarSyncedAt = existing.calendarSyncedAt;
+  else delete merged.calendarSyncedAt;
+  if (existing.calendarId) merged.calendarId = existing.calendarId;
+  else delete merged.calendarId;
   return merged;
 }
 
@@ -309,7 +316,10 @@ function bookingToRow_(b) {
     b.confirmationCode,
     Boolean(b.reminderSent),
     Boolean(b.thankYouSent),
-    b.consentVersion ? String(b.consentVersion) : ""
+    b.consentVersion ? String(b.consentVersion) : "",
+    b.calendarEventId ? String(b.calendarEventId) : "",
+    b.calendarSyncedAt ? String(b.calendarSyncedAt) : "",
+    b.calendarId ? String(b.calendarId) : ""
   ];
 }
 
@@ -335,7 +345,39 @@ function rowToBooking_(row) {
   };
   var consentVersion = row.length > 17 ? String(row[17] || "").trim() : "";
   if (consentVersion) booking.consentVersion = consentVersion;
+  var calendarEventId = row.length > 18 ? String(row[18] || "").trim() : "";
+  if (calendarEventId) booking.calendarEventId = calendarEventId;
+  var calendarSyncedAt = row.length > 19 ? String(row[19] || "").trim() : "";
+  if (calendarSyncedAt) booking.calendarSyncedAt = calendarSyncedAt;
+  var calendarId = row.length > 20 ? String(row[20] || "").trim() : "";
+  if (calendarId) booking.calendarId = calendarId;
   return booking;
+}
+
+function persistBookingCalendarFields_(bookingId, fields) {
+  var id = String(bookingId || "").trim();
+  if (!id) return null;
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== id) continue;
+    var rowIndex = i + 1;
+    var eventId = fields && fields.calendarEventId ? String(fields.calendarEventId).trim() : "";
+    var syncedAt = fields && fields.calendarSyncedAt ? String(fields.calendarSyncedAt).trim() : "";
+    var calendarId = fields && fields.calendarId ? String(fields.calendarId).trim() : "";
+    sheet.getRange(rowIndex, 19).setValue(eventId);
+    sheet.getRange(rowIndex, 20).setValue(syncedAt);
+    sheet.getRange(rowIndex, 21).setValue(calendarId);
+    var booking = rowToBooking_(data[i]);
+    if (eventId) booking.calendarEventId = eventId;
+    else delete booking.calendarEventId;
+    if (syncedAt) booking.calendarSyncedAt = syncedAt;
+    else delete booking.calendarSyncedAt;
+    if (calendarId) booking.calendarId = calendarId;
+    else delete booking.calendarId;
+    return booking;
+  }
+  return null;
 }
 
 function normalizePurpose_(value) {

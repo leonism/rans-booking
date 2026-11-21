@@ -63,6 +63,8 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     completionMode: safe.completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       safe.allowPendingScheduleEdit === true || safe.allowPendingScheduleEdit === 'true',
+    allowApprovedScheduleEdit:
+      safe.allowApprovedScheduleEdit === true || safe.allowApprovedScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     recurringBlockedDates: normalizeRecurringBlockedDates(safe.recurringBlockedDates),
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
@@ -100,6 +102,9 @@ export function normalizeTimeValue(value: unknown): string {
 export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking => {
   const b = raw && typeof raw === 'object' ? raw : {};
   const consentVersion = String(b.consentVersion ?? existing?.consentVersion ?? '').trim();
+  const calendarEventId = String(b.calendarEventId ?? existing?.calendarEventId ?? '').trim();
+  const calendarSyncedAt = String(b.calendarSyncedAt ?? existing?.calendarSyncedAt ?? '').trim();
+  const calendarId = String(b.calendarId ?? existing?.calendarId ?? '').trim();
   return {
     id: String(b.id || existing?.id || `RANS-LOCAL-${Date.now()}`),
     createdAt: String(b.createdAt || existing?.createdAt || new Date().toISOString()),
@@ -118,7 +123,10 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
     reminderSent: Boolean(b.reminderSent ?? existing?.reminderSent),
     thankYouSent: Boolean(b.thankYouSent ?? existing?.thankYouSent),
     confirmationCode: String(b.confirmationCode ?? existing?.confirmationCode ?? ''),
-    ...(consentVersion ? { consentVersion } : {})
+    ...(consentVersion ? { consentVersion } : {}),
+    ...(calendarEventId ? { calendarEventId } : {}),
+    ...(calendarSyncedAt ? { calendarSyncedAt } : {}),
+    ...(calendarId ? { calendarId } : {})
   };
 };
 
@@ -239,12 +247,36 @@ export function mergeRemoteConfig(
   }
   if (!isObject(remote.approvalWorkflow)) {
     merged.approvalWorkflow = normalizeApprovalWorkflow(previous.approvalWorkflow);
+  } else {
+    const prevWf = normalizeApprovalWorkflow(previous.approvalWorkflow);
+    const remoteWf = remote.approvalWorkflow as Record<string, unknown>;
+    const hasAdminOnlyKeys =
+      remoteWf.autoApproveConditions !== undefined ||
+      remoteWf.requireDeclineReason !== undefined ||
+      remoteWf.requireCancelReason !== undefined ||
+      remoteWf.allowCancelApproved !== undefined ||
+      remoteWf.pendingSlaNotifyHours !== undefined;
+    if (!hasAdminOnlyKeys) {
+      // Public payload may expose only public self-service flags.
+      merged.approvalWorkflow = normalizeApprovalWorkflow({
+        ...prevWf,
+        publicSelfServiceEnabled: remoteWf.publicSelfServiceEnabled,
+        publicCancelEnabled: remoteWf.publicCancelEnabled,
+        publicRescheduleEnabled: remoteWf.publicRescheduleEnabled
+      });
+    }
   }
   if (!isObject(remote.notificationSettings)) {
     merged.notificationSettings = normalizeNotificationSettings(previous.notificationSettings, previous);
   }
   if (!isObject(remote.calendarSettings)) {
     merged.calendarSettings = normalizeCalendarEventSettings(previous.calendarSettings, previous);
+  } else if (remote.calendarSettings.calendarId === undefined) {
+    // Public payloads omit calendarId; preserve the admin-configured target calendar.
+    merged.calendarSettings = {
+      ...(merged.calendarSettings ?? normalizeCalendarEventSettings(previous.calendarSettings, previous)),
+      calendarId: String(previous.calendarSettings?.calendarId ?? '').trim()
+    };
   }
   if (!isObject(remote.publicContent)) {
     merged.publicContent = normalizePublicContent(previous.publicContent);

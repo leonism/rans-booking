@@ -87,5 +87,93 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
         className="mt-0.5"
       />
     </div>
+
+    <div
+      className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+        setLocalConfig((prev) => ({
+          ...prev,
+          allowApprovedScheduleEdit: !prev.allowApprovedScheduleEdit
+        }));
+      }}
+    >
+      <span className="min-w-0">
+        <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+          <span>Izin Ubah Jadwal saat Disetujui</span>
+          <InlineInfo
+            label="Izin Ubah Jadwal saat Disetujui"
+            hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi yang sudah Disetujui. Pendaftar akan menerima email perubahan jadwal, dan event Google Calendar akan diperbarui otomatis jika sinkronisasi aktif."
+          />
+        </span>
+        <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+          Izinkan admin mengubah jadwal booking berstatus Disetujui; kalender tersinkron akan diperbarui.
+        </span>
+      </span>
+      <Switch
+        checked={!!localConfig.allowApprovedScheduleEdit}
+        onCheckedChange={(checked) =>
+          setLocalConfig((prev) => ({ ...prev, allowApprovedScheduleEdit: checked }))
+        }
+        aria-label="Izinkan edit jadwal reservasi disetujui"
+        className="mt-0.5"
+      />
+    </div>
+
+    <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3">
+      <div className="flex min-w-0 items-start justify-between gap-4">
+        <span className="min-w-0">
+          <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+            <span>Layanan Mandiri Publik</span>
+            <InlineInfo
+              label="Layanan Mandiri Publik"
+              hint="Jika aktif, pengunjung dapat mengecek/membatalkan/mengubah jadwal reservasi sendiri menggunakan ID reservasi + kode konfirmasi."
+            />
+          </span>
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+            Izinkan pengunjung mengelola reservasi sendiri dengan kode konfirmasi.
+          </span>
+        </span>
+        <Switch
+          checked={!!localConfig.approvalWorkflow?.publicSelfServiceEnabled}
+          onCheckedChange={(checked) =>
+            setLocalConfig((prev) => ({
+              ...prev,
+              approvalWorkflow: { ...prev.approvalWorkflow, publicSelfServiceEnabled: checked } as SystemConfig['approvalWorkflow']
+            }))
+          }
+          aria-label="Aktifkan layanan mandiri publik"
+          className="mt-0.5"
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 pl-1">
+        <span className="text-xs text-slate-700">Izinkan pembatalan publik</span>
+        <Switch
+          checked={!!localConfig.approvalWorkflow?.publicCancelEnabled}
+          onCheckedChange={(checked) =>
+            setLocalConfig((prev) => ({
+              ...prev,
+              approvalWorkflow: { ...prev.approvalWorkflow, publicCancelEnabled: checked } as SystemConfig['approvalWorkflow']
+            }))
+          }
+          aria-label="Izinkan pembatalan publik"
+          disabled={!localConfig.approvalWorkflow?.publicSelfServiceEnabled}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 pl-1">
+        <span className="text-xs text-slate-700">Izinkan ubah jadwal publik</span>
+        <Switch
+          checked={!!localConfig.approvalWorkflow?.publicRescheduleEnabled}
+          onCheckedChange={(checked) =>
+            setLocalConfig((prev) => ({
+              ...prev,
+              approvalWorkflow: { ...prev.approvalWorkflow, publicRescheduleEnabled: checked } as SystemConfig['approvalWorkflow']
+            }))
+          }
+          aria-label="Izinkan ubah jadwal publik"
+          disabled={!localConfig.approvalWorkflow?.publicSelfServiceEnabled}
+        />
+      </div>
+    </div>
   </SectionCard>
 );

@@ -19,9 +19,9 @@ interface ConfirmDialogProps {
 
 const CONFIRM_BUTTON_CLASSES: Record<ConfirmDialogTone, string> = {
   danger:
-    'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
+    'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary',
   warning:
-    'bg-amber-600 text-white hover:bg-amber-700 focus-visible:outline-amber-600',
+    'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary',
   default:
     'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary'
 };

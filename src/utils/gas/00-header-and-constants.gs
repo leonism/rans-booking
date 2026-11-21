@@ -90,7 +90,7 @@ var BOOKING_HEADERS = [
   "Organisasi / Komunitas", "Tanggal Kunjungan", "Jam Mulai", "Jam Selesai",
   "Jumlah Pengunjung", "Tujuan Kunjungan", "Catatan / Donasi", "Status",
   "Admin Notes", "Kode Konfirmasi", "Reminder Sent", "Thank You Sent",
-  "Consent Version"
+  "Consent Version", "Calendar Event ID", "Calendar Synced At", "Calendar ID"
 ];
 var VALID_STATUSES = ["pending", "approved", "declined", "completed", "cancelled", "no_show"];
 var MONTH_NAMES_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];

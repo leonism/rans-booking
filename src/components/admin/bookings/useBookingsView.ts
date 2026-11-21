@@ -15,6 +15,7 @@ interface UseBookingsViewArgs {
   sortBy: BookingSortId;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
 }
 
 /**
@@ -28,7 +29,8 @@ export function useBookingsView({
   statusFilter,
   sortBy,
   onUpdateBookingStatus,
-  onUpdateBookingSchedule
+  onUpdateBookingSchedule,
+  onSyncBookingCalendar
 }: UseBookingsViewArgs) {
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);

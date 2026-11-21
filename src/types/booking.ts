@@ -85,6 +85,12 @@ export interface Booking {
   confirmationCode: string;
   /** Consent text/version identifier accepted at submission time (if recorded). */
   consentVersion?: string;
+  /** Google Calendar event ID created by GAS webhook auto-sync (approved lifecycle). */
+  calendarEventId?: string;
+  /** ISO timestamp of the last successful GAS calendar sync for this booking. */
+  calendarSyncedAt?: string;
+  /** Google Calendar ID where this booking was last synced. */
+  calendarId?: string;
 }
 
 export interface BlockedDate {
@@ -176,6 +182,11 @@ export interface CalendarEventSettings {
   location: string;
   /** Popup reminder minutes before event start. 0 disables popup reminder. */
   reminderMinutes: number;
+  /**
+   * Target Google Calendar ID for GAS webhook auto-sync. Empty uses the Apps Script
+   * account's default calendar. Ignored in local/browser mode (manual ICS only).
+   */
+  calendarId?: string;
 }
 
 export interface PublicContentSettings {
@@ -264,6 +275,12 @@ export interface ApprovalWorkflowPolicy {
   allowCancelApproved: boolean;
   /** Notify admin (contact email) when a pending booking exceeds this age in hours. 0 = disabled. */
   pendingSlaNotifyHours: number;
+  /** Allow visitors to manage their own booking using booking ID + confirmation code. */
+  publicSelfServiceEnabled: boolean;
+  /** Allow visitors to cancel their own booking via public self-service. */
+  publicCancelEnabled: boolean;
+  /** Allow visitors to reschedule their own booking via public self-service. */
+  publicRescheduleEnabled: boolean;
 }
 
 export interface OperationPolicies {
@@ -310,6 +327,8 @@ export interface SystemConfig {
   completionMode: 'manual' | 'automatic';
   /** Allow admins to edit date/time of bookings that are still pending. */
   allowPendingScheduleEdit: boolean;
+  /** Allow admins to edit date/time of bookings that are already approved (calendar resynced). */
+  allowApprovedScheduleEdit: boolean;
   maxVisitorsPerSlot: number;
   maxVisitorsPerDay: number;
   leadTimeHours: number;

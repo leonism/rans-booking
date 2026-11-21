@@ -38,6 +38,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateBookingSchedule,
   onCreateBooking,
   onSendTestEmail,
+  onTestCalendarConnection,
+  onSyncBookingCalendar,
   onFetchActivityLogs,
   onRefresh,
   onLogout,
@@ -157,6 +159,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onSortByChange={state.setBookingSortBy}
               onUpdateBookingStatus={onUpdateBookingStatus}
               onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
+              onSyncBookingCalendar={onSyncBookingCalendar}
               onOpenCalendar={() => setActiveTab('calendar')}
             />
           )}
@@ -187,6 +190,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               localConfig={state.localConfig}
               setLocalConfig={state.setLocalConfig}
               onUpdateConfig={onUpdateConfig}
+              onTestCalendarConnection={onTestCalendarConnection}
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               dataMode={dataMode}
               isLoading={!adminDataReady}

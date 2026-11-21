@@ -220,49 +220,314 @@ function escapeHtml(text) {
 
 /* ============================== CALENDAR =============================== */
 
-function createCalendarEvent_(booking, config) {
-  if (!booking || !booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return;
+function getCalendarSettings_(config) {
   var cfg = config || getSystemConfig_();
-  var calSettings = typeof normalizeCalendarEventSettings_ === "function"
-    ? normalizeCalendarEventSettings_(cfg.calendarSettings, cfg)
-    : { enabled: true, titleTemplate: "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)", descriptionTemplate: "RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}", location: String(cfg.location || ORG_ADDRESS), reminderMinutes: 0 };
-  if (calSettings.enabled === false) return;
+  if (typeof normalizeCalendarEventSettings_ === "function") {
+    return normalizeCalendarEventSettings_(cfg.calendarSettings, cfg);
+  }
+  return {
+    enabled: true,
+    titleTemplate: "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)",
+    descriptionTemplate: "RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}",
+    location: String(cfg.location || ORG_ADDRESS),
+    reminderMinutes: 0,
+    calendarId: ""
+  };
+}
 
-  // Booking times are local to the orphanage (WIB, UTC+7). Build explicit
-  // offset-aware instants so invites are correct regardless of script timezone.
+function resolveBookingCalendar_(config) {
+  var calSettings = getCalendarSettings_(config);
+  var calendarId = String(calSettings.calendarId || "").trim();
+  if (calendarId) {
+    var byId = CalendarApp.getCalendarById(calendarId);
+    if (!byId) {
+      throw new Error("Kalender tidak ditemukan atau tidak dapat diakses: " + calendarId);
+    }
+    return { calendar: byId, calendarId: calendarId, calSettings: calSettings };
+  }
+  var def = CalendarApp.getDefaultCalendar();
+  if (!def) throw new Error("Kalender default Apps Script tidak tersedia.");
+  var defId = "";
+  try { defId = String(def.getId() || "").trim(); } catch (e) {}
+  return { calendar: def, calendarId: defId, calSettings: calSettings };
+}
+
+function buildBookingCalendarPayload_(booking, config) {
+  var cfg = config || getSystemConfig_();
+  var calSettings = getCalendarSettings_(cfg);
   var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00+07:00");
   var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00+07:00");
-  if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime()) || endDateTime <= startDateTime) return;
-
-  var calendar = CalendarApp.getDefaultCalendar();
   var marker = "RAnS Booking ID: " + booking.id;
-  var existingEvents = calendar.getEventsForDay(startDateTime);
-  for (var i = 0; i < existingEvents.length; i++) {
-    if (String(existingEvents[i].getDescription() || "").indexOf(marker) !== -1) return;
-  }
-
   var vars = buildTemplateVars_(booking, cfg);
   var title = renderTemplate_(calSettings.titleTemplate || "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)", vars);
   if (!title) title = "Kunjungan RAnS: " + booking.visitorName + " (" + booking.visitorCount + " org)";
   var description = renderTemplate_(calSettings.descriptionTemplate || ("RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}"), vars);
   if (description.indexOf(marker) === -1) description = marker + "\n" + description;
   var location = String(calSettings.location || cfg.location || ORG_ADDRESS);
-
-  var event = calendar.createEvent(title, startDateTime, endDateTime, {
+  var reminderMinutes = Math.min(10080, Math.max(0, Math.floor(Number(calSettings.reminderMinutes) || 0)));
+  return {
+    calSettings: calSettings,
+    startDateTime: startDateTime,
+    endDateTime: endDateTime,
+    marker: marker,
+    title: title,
     description: description,
-    location: location
-  });
+    location: location,
+    reminderMinutes: reminderMinutes
+  };
+}
 
+function findBookingCalendarEvent_(calendar, booking, payload) {
+  var eventId = String(booking.calendarEventId || "").trim();
+  if (eventId) {
+    try {
+      var byId = CalendarApp.getEventById(eventId);
+      if (byId) return byId;
+    } catch (e) {}
+  }
+  if (!calendar || !payload || isNaN(payload.startDateTime.getTime())) return null;
   try {
-    var reminderMin = Number(calSettings.reminderMinutes) || 0;
-    if (reminderMin > 0) {
-      event.removeAllReminders();
-      event.addPopupReminder(Math.min(10080, Math.max(0, Math.floor(reminderMin))));
+    var events = calendar.getEventsForDay(payload.startDateTime);
+    for (var i = 0; i < events.length; i++) {
+      if (String(events[i].getDescription() || "").indexOf(payload.marker) !== -1) return events[i];
     }
-  } catch (remErr) {}
+  } catch (scanErr) {}
+  return null;
+}
 
+function applyCalendarEventFields_(event, booking, payload) {
+  event.setTitle(payload.title);
+  event.setDescription(payload.description);
+  try { event.setLocation(payload.location); } catch (e) {}
+  try { event.setTime(payload.startDateTime, payload.endDateTime); } catch (timeErr) {
+    // Fallback for rare cases: recreate by deleting and letting caller create a new one.
+    throw timeErr;
+  }
+  try {
+    event.removeAllReminders();
+    if (payload.reminderMinutes > 0) event.addPopupReminder(payload.reminderMinutes);
+  } catch (remErr) {}
   if (booking.email && booking.email.indexOf("@") !== -1) {
     try { event.addGuest(booking.email); } catch (guestErr) {}
+  }
+}
+
+function upsertApprovedBookingCalendarEvent_(booking, config) {
+  if (!booking || !booking.id) return booking;
+  if (String(booking.status || "") !== "approved") return booking;
+  if (!booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return booking;
+
+  var cfg = config || getSystemConfig_();
+  var calSettings = getCalendarSettings_(cfg);
+  if (calSettings.enabled === false) return booking;
+
+  var payload = buildBookingCalendarPayload_(booking, cfg);
+  if (isNaN(payload.startDateTime.getTime()) || isNaN(payload.endDateTime.getTime()) || payload.endDateTime <= payload.startDateTime) {
+    return booking;
+  }
+
+  var resolved = resolveBookingCalendar_(cfg);
+  var calendar = resolved.calendar;
+  var calendarId = resolved.calendarId;
+  var event = findBookingCalendarEvent_(calendar, booking, payload);
+
+  if (event) {
+    try {
+      applyCalendarEventFields_(event, booking, payload);
+    } catch (updateErr) {
+      // If updating fails (e.g. moved between calendars / invalid event), recreate.
+      try { event.deleteEvent(); } catch (delErr) {}
+      event = null;
+    }
+  }
+
+  if (!event) {
+    event = calendar.createEvent(payload.title, payload.startDateTime, payload.endDateTime, {
+      description: payload.description,
+      location: payload.location
+    });
+    try {
+      event.removeAllReminders();
+      if (payload.reminderMinutes > 0) event.addPopupReminder(payload.reminderMinutes);
+    } catch (remErr) {}
+    if (booking.email && booking.email.indexOf("@") !== -1) {
+      try { event.addGuest(booking.email); } catch (guestErr) {}
+    }
+  }
+
+  var eventId = "";
+  try { eventId = String(event.getId() || "").trim(); } catch (idErr) {}
+  var syncedAt = new Date().toISOString();
+  var persisted = persistBookingCalendarFields_(booking.id, {
+    calendarEventId: eventId,
+    calendarSyncedAt: syncedAt,
+    calendarId: calendarId
+  });
+  if (persisted) return persisted;
+  booking.calendarEventId = eventId;
+  booking.calendarSyncedAt = syncedAt;
+  booking.calendarId = calendarId;
+  return booking;
+}
+
+function removeBookingCalendarEvent_(booking, config) {
+  if (!booking || !booking.id) return booking;
+  var cfg = config || getSystemConfig_();
+  var calSettings = getCalendarSettings_(cfg);
+  var hadSync = !!(booking.calendarEventId || booking.calendarSyncedAt || booking.calendarId);
+  // If sync is disabled and this booking was never synced, nothing to clean up.
+  if (calSettings.enabled === false && !hadSync) return booking;
+
+  var payload = null;
+  try {
+    if (booking.visitDate && booking.timeSlotStart && booking.timeSlotEnd) {
+      payload = buildBookingCalendarPayload_(booking, cfg);
+    }
+  } catch (e) {}
+
+  var calendar = null;
+  try {
+    calendar = resolveBookingCalendar_(cfg).calendar;
+  } catch (resolveErr) {
+    calendar = null;
+  }
+
+  var event = null;
+  var eventId = String(booking.calendarEventId || "").trim();
+  if (eventId) {
+    try { event = CalendarApp.getEventById(eventId); } catch (e) {}
+  }
+  if (!event && calendar && payload) {
+    event = findBookingCalendarEvent_(calendar, booking, payload);
+  }
+  if (event) {
+    try { event.deleteEvent(); } catch (delErr) {
+      appendErrorLog_("WARN", "removeBookingCalendarEvent_", booking.id, String(delErr), delErr && delErr.stack ? delErr.stack : "");
+    }
+  }
+
+  if (hadSync || event) {
+    var persisted = persistBookingCalendarFields_(booking.id, {
+      calendarEventId: "",
+      calendarSyncedAt: "",
+      calendarId: ""
+    });
+    if (persisted) return persisted;
+    delete booking.calendarEventId;
+    delete booking.calendarSyncedAt;
+    delete booking.calendarId;
+  }
+  return booking;
+}
+
+function syncBookingCalendarLifecycle_(booking, config, previousStatus) {
+  if (!booking) return booking;
+  var cfg = config || getSystemConfig_();
+  var status = String(booking.status || "");
+  var prev = String(previousStatus == null ? "" : previousStatus);
+  try {
+    if (status === "approved") {
+      return upsertApprovedBookingCalendarEvent_(booking, cfg);
+    }
+    if (status === "declined" || status === "cancelled" || status === "no_show") {
+      return removeBookingCalendarEvent_(booking, cfg);
+    }
+    // pending/completed: keep completed events, no event for pending. Clean up if pending has stale sync.
+    if (status === "pending" && (booking.calendarEventId || booking.calendarSyncedAt)) {
+      return removeBookingCalendarEvent_(booking, cfg);
+    }
+    // completed keeps event per approved lifecycle; do not remove.
+    return booking;
+  } catch (err) {
+    appendErrorLog_("WARN", "syncBookingCalendarLifecycle_", booking.id, String(err), err && err.stack ? err.stack : "");
+    Logger.log("Calendar sync warning (" + booking.id + ", " + prev + "->" + status + "): " + err.toString());
+    return booking;
+  }
+}
+
+// Backward-compatible alias used by older internal callers.
+function createCalendarEvent_(booking, config) {
+  return syncBookingCalendarLifecycle_(booking, config, "");
+}
+
+function handleTestCalendarConnection_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+
+  var config = getSystemConfig_();
+  var requestedId = String(payload.calendarId == null ? "" : payload.calendarId).trim();
+  var testConfig = config;
+  if (requestedId || (payload.calendarId !== undefined && payload.calendarId !== null)) {
+    testConfig = {};
+    for (var k in config) {
+      if (Object.prototype.hasOwnProperty.call(config, k)) testConfig[k] = config[k];
+    }
+    testConfig.calendarSettings = normalizeCalendarEventSettings_(
+      Object.assign({}, config.calendarSettings || {}, { calendarId: requestedId }),
+      config
+    );
+  }
+
+  try {
+    var resolved = resolveBookingCalendar_(testConfig);
+    var cal = resolved.calendar;
+    var calendarName = "";
+    var calendarId = resolved.calendarId || "";
+    try { calendarName = String(cal.getName() || "").trim(); } catch (nameErr) {}
+    if (!calendarId) {
+      try { calendarId = String(cal.getId() || "").trim(); } catch (idErr) {}
+    }
+    appendLog_("CALENDAR_TEST", "Admin", "Calendar connection OK: " + (calendarName || calendarId || "default"), "");
+    return jsonResponse_({
+      success: true,
+      calendarName: calendarName,
+      calendarId: calendarId,
+      message: calendarName
+        ? "Koneksi kalender berhasil: " + calendarName + (calendarId ? " (" + calendarId + ")" : "")
+        : "Koneksi kalender berhasil."
+    });
+  } catch (err) {
+    appendErrorLog_("WARN", "handleTestCalendarConnection_", "", String(err), err && err.stack ? err.stack : "");
+    return jsonResponse_({
+      success: false,
+      error: "Gagal terhubung ke kalender: " + String(err && err.message ? err.message : err)
+    });
+  }
+}
+
+function handleSyncBookingCalendar_(payload) {
+  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+
+  var bookingId = String(payload.bookingId || "").trim();
+  if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+
+  var booking = findBookingById_(bookingId);
+  if (!booking) return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan." });
+
+  var config = getSystemConfig_();
+  var calSettings = getCalendarSettings_(config);
+  if (calSettings.enabled === false) {
+    return jsonResponse_({ success: false, error: "Sinkronisasi kalender dinonaktifkan di konfigurasi." });
+  }
+
+  try {
+    var updated = booking;
+    if (booking.status === "approved" || (booking.status === "completed" && booking.calendarEventId)) {
+      // Completed bookings keep their event; allow manual refresh of details.
+      var previousStatus = booking.status;
+      updated = upsertApprovedBookingCalendarEvent_(Object.assign({}, booking, { status: "approved" }), config);
+      // Preserve actual booking status in memory/returned object if it was completed.
+      if (previousStatus === "completed") {
+        updated.status = "completed";
+      }
+    } else {
+      updated = syncBookingCalendarLifecycle_(booking, config, booking.status);
+    }
+    appendLog_("CALENDAR_SYNC", "Admin", "Manual calendar sync for " + bookingId + " (" + booking.status + ")", bookingId);
+    return jsonResponse_({ success: true, booking: updated });
+  } catch (err) {
+    appendErrorLog_("WARN", "handleSyncBookingCalendar_", bookingId, String(err), err && err.stack ? err.stack : "");
+    return jsonResponse_({ success: false, error: "Gagal menyinkronkan kalender: " + String(err && err.message ? err.message : err) });
   }
 }
 

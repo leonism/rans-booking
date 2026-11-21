@@ -56,5 +56,51 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
     }
   };
 
-  return { handleSendTestEmail };
+  const handleTestCalendarConnection = async (
+    calendarId?: string
+  ): Promise<{ ok: boolean; message: string; calendarName?: string }> => {
+    if (!session) {
+      return { ok: false, message: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
+    }
+
+    try {
+      if (session.mode === 'webhook') {
+        const url = getWebhookUrl();
+        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
+        const data = await callWebhook(url, {
+          action: 'test_calendar_connection',
+          token: session.token,
+          calendarId: String(calendarId || '').trim()
+        });
+        return {
+          ok: true,
+          message: data?.message || 'Koneksi kalender berhasil.',
+          calendarName: typeof data?.calendarName === 'string' ? data.calendarName : undefined
+        };
+      }
+
+      if (session.mode === 'api') {
+        return {
+          ok: false,
+          message: 'Tes koneksi Google Calendar otomatis saat ini tersedia di mode Google Apps Script webhook.'
+        };
+      }
+
+      return {
+        ok: false,
+        message: 'Tes koneksi Google Calendar otomatis tidak tersedia di mode lokal browser. Mode lokal tetap mendukung Google Calendar/ICS manual.'
+      };
+    } catch (error) {
+      if (isAuthError(error)) {
+        handleAuthFailure();
+        return { ok: false, message: 'Sesi admin sudah berakhir. Silakan masuk kembali.' };
+      }
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Gagal menguji koneksi kalender.'
+      };
+    }
+  };
+
+  return { handleSendTestEmail, handleTestCalendarConnection };
 }

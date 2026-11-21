@@ -11,7 +11,10 @@ export const DEFAULT_APPROVAL_WORKFLOW: ApprovalWorkflowPolicy = {
   requireDeclineReason: false,
   requireCancelReason: false,
   allowCancelApproved: true,
-  pendingSlaNotifyHours: 0
+  pendingSlaNotifyHours: 0,
+  publicSelfServiceEnabled: false,
+  publicCancelEnabled: true,
+  publicRescheduleEnabled: true
 };
 
 function toOptionalNonNegativeInt(value: unknown): number | undefined {
@@ -59,7 +62,10 @@ export function normalizeApprovalWorkflow(value: unknown): ApprovalWorkflowPolic
       requireDeclineReason: defaults.requireDeclineReason,
       requireCancelReason: defaults.requireCancelReason,
       allowCancelApproved: defaults.allowCancelApproved,
-      pendingSlaNotifyHours: defaults.pendingSlaNotifyHours
+      pendingSlaNotifyHours: defaults.pendingSlaNotifyHours,
+      publicSelfServiceEnabled: defaults.publicSelfServiceEnabled,
+      publicCancelEnabled: defaults.publicCancelEnabled,
+      publicRescheduleEnabled: defaults.publicRescheduleEnabled
     };
   }
   const raw = value as any;
@@ -83,7 +89,19 @@ export function normalizeApprovalWorkflow(value: unknown): ApprovalWorkflowPolic
       raw.allowCancelApproved === undefined
         ? defaults.allowCancelApproved
         : raw.allowCancelApproved === true || raw.allowCancelApproved === 'true',
-    pendingSlaNotifyHours: pendingSla ?? 0
+    pendingSlaNotifyHours: pendingSla ?? 0,
+    publicSelfServiceEnabled:
+      raw.publicSelfServiceEnabled === undefined
+        ? defaults.publicSelfServiceEnabled
+        : raw.publicSelfServiceEnabled === true || raw.publicSelfServiceEnabled === 'true',
+    publicCancelEnabled:
+      raw.publicCancelEnabled === undefined
+        ? defaults.publicCancelEnabled
+        : raw.publicCancelEnabled === true || raw.publicCancelEnabled === 'true',
+    publicRescheduleEnabled:
+      raw.publicRescheduleEnabled === undefined
+        ? defaults.publicRescheduleEnabled
+        : raw.publicRescheduleEnabled === true || raw.publicRescheduleEnabled === 'true'
   };
 }
 

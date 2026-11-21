@@ -14,6 +14,7 @@ interface WizardLayoutProps {
   onBack: () => void;
   onNext: () => void;
   onSubmit: () => void;
+  onManageBooking?: () => void;
   children: React.ReactNode;
 }
 
@@ -32,6 +33,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
   onBack,
   onNext,
   onSubmit,
+  onManageBooking,
   children
 }) => {
   const { t } = useI18n();
@@ -45,6 +47,15 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
         <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
           {heroSubtitle?.trim() || t('wizard.heroSubtitle')}
         </p>
+        {onManageBooking && (
+          <button
+            type="button"
+            onClick={onManageBooking}
+            className="mt-3 text-xs font-semibold text-brand-dark underline underline-offset-2 hover:text-brand-primary transition-colors"
+          >
+            {t('wizard.manageBookingLink')}
+          </button>
+        )}
       </div>
 
       <WizardStepper currentStep={currentStep} onStepClick={onStepClick} />

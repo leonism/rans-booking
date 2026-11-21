@@ -73,7 +73,8 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
       icon: Eye,
       onSelect: () => onDetail(booking)
     },
-    ...(booking.status === 'pending' && config.allowPendingScheduleEdit
+    ...(((booking.status === 'pending' && config.allowPendingScheduleEdit) ||
+      (booking.status === 'approved' && config.allowApprovedScheduleEdit))
       ? [
           {
             id: 'edit-schedule',

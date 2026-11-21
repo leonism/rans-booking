@@ -66,13 +66,29 @@ function getPublicConfig_() {
       key === "googleSheetWebhookUrl" ||
       key === "emailTemplates" ||
       key === "notificationSettings" ||
-      key === "automationSettings" ||
-      key === "approvalWorkflow"
+      key === "automationSettings"
     ) continue;
+    if (key === "approvalWorkflow" && config.approvalWorkflow && typeof config.approvalWorkflow === "object") {
+      safe.approvalWorkflow = {
+        publicSelfServiceEnabled: config.approvalWorkflow.publicSelfServiceEnabled === true,
+        publicCancelEnabled: config.approvalWorkflow.publicCancelEnabled !== false,
+        publicRescheduleEnabled: config.approvalWorkflow.publicRescheduleEnabled !== false
+      };
+      continue;
+    }
     if (key === "securitySettings") {
       safe.securitySettings = {
         consentVersion: String((config.securitySettings && config.securitySettings.consentVersion) || "v1")
       };
+      continue;
+    }
+    if (key === "calendarSettings" && config.calendarSettings && typeof config.calendarSettings === "object") {
+      safe.calendarSettings = {};
+      for (var ck in config.calendarSettings) {
+        if (!Object.prototype.hasOwnProperty.call(config.calendarSettings, ck)) continue;
+        if (ck === "calendarId") continue;
+        safe.calendarSettings[ck] = config.calendarSettings[ck];
+      }
       continue;
     }
     safe[key] = config[key];
@@ -117,6 +133,11 @@ function doPost(e) {
     if (action === "update_status") return handleUpdateStatus_(payload);
     if (action === "update_booking_schedule") return handleUpdateBookingSchedule_(payload);
     if (action === "send_test_email") return handleSendTestEmail_(payload);
+    if (action === "test_calendar_connection") return handleTestCalendarConnection_(payload);
+    if (action === "sync_booking_calendar") return handleSyncBookingCalendar_(payload);
+    if (action === "lookup_public_booking") return handleLookupPublicBooking_(payload);
+    if (action === "public_cancel_booking") return handlePublicCancelBooking_(payload);
+    if (action === "public_reschedule_booking") return handlePublicRescheduleBooking_(payload);
 
     return jsonResponse_({ success: false, error: "Action tidak dikenal: " + action });
   } catch (err) {
@@ -312,9 +333,7 @@ function handleCreateBooking_(payload) {
       sendTemplateEmail_("pendingRegistration", booking, config);
     }
     sendAdminBookingNotification_(booking, config);
-    if (booking.status === "approved") {
-      createCalendarEvent_(booking, config);
-    }
+    booking = syncBookingCalendarLifecycle_(booking, config, "");
     appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
   } catch (notifyErr) {
     appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -364,9 +383,7 @@ function handleAdminCreateBooking_(payload) {
       sendTemplateEmail_("pendingRegistration", booking, config);
     }
     sendAdminBookingNotification_(booking, config);
-    if (booking.status === "approved") {
-      createCalendarEvent_(booking, config);
-    }
+    booking = syncBookingCalendarLifecycle_(booking, config, "");
     appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id);
   } catch (notifyErr) {
     appendErrorLog_("WARN", "handleAdminCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -423,7 +440,6 @@ function handleUpdateStatus_(payload) {
       if (newStatus === "approved") {
         var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
         if (approvalSent) { /* template send already gated; no flag needed */ }
-        createCalendarEvent_(updated, config);
       } else if (newStatus === "completed") {
         var canThank = !updated.thankYouSent;
         if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
@@ -438,6 +454,7 @@ function handleUpdateStatus_(payload) {
         if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
         sendTemplateEmail_("rejectionNotification", updated, config);
       }
+      updated = syncBookingCalendarLifecycle_(updated, config, currentBooking.status);
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateStatus_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
       Logger.log("Notification warning (status updated): " + notifyErr.toString());
@@ -455,9 +472,6 @@ function handleUpdateBookingSchedule_(payload) {
   if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
 
   var config = getSystemConfig_();
-  if (config.allowPendingScheduleEdit !== true) {
-    return jsonResponse_({ success: false, error: "Pengubahan jadwal reservasi menunggu tidak diaktifkan." });
-  }
 
   var targetId = String(payload.bookingId || "").trim();
   var visitDate = String(payload.visitDate || "").trim();
@@ -480,8 +494,16 @@ function handleUpdateBookingSchedule_(payload) {
     if (String(data[i][0]) !== targetId) continue;
 
     var booking = rowToBooking_(data[i]);
-    if (booking.status !== "pending") {
-      return jsonResponse_({ success: false, error: "Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya." });
+    var canEditPending = booking.status === "pending" && config.allowPendingScheduleEdit === true;
+    var canEditApproved = booking.status === "approved" && config.allowApprovedScheduleEdit === true;
+    if (!canEditPending && !canEditApproved) {
+      if (booking.status === "pending") {
+        return jsonResponse_({ success: false, error: "Pengubahan jadwal reservasi menunggu tidak diaktifkan." });
+      }
+      if (booking.status === "approved") {
+        return jsonResponse_({ success: false, error: "Pengubahan jadwal reservasi yang sudah disetujui tidak diaktifkan." });
+      }
+      return jsonResponse_({ success: false, error: "Hanya reservasi berstatus Menunggu atau Disetujui yang dapat diubah jadwalnya." });
     }
 
     var allBookings = getAllBookings_();
@@ -551,6 +573,7 @@ function handleUpdateBookingSchedule_(payload) {
 
     try {
       sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateBookingSchedule_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
       Logger.log("Schedule change notification warning: " + notifyErr.toString());
@@ -563,3 +586,219 @@ function handleUpdateBookingSchedule_(payload) {
   return jsonResponse_({ success: false, error: "ID Booking tidak ditemukan di spreadsheet." });
 }
 
+
+/* ========================= PUBLIC SELF-SERVICE ========================== */
+
+function getPublicManageableBooking_(payload, config) {
+  var cfg = config || getSystemConfig_();
+  var workflow = typeof normalizeApprovalWorkflow_ === "function"
+    ? normalizeApprovalWorkflow_(cfg.approvalWorkflow)
+    : (cfg.approvalWorkflow || {});
+  if (workflow.publicSelfServiceEnabled !== true) {
+    return { ok: false, error: "Layanan mandiri publik tidak tersedia." };
+  }
+
+  var bookingId = String(payload.bookingId || "").trim();
+  var confirmationCode = String(payload.confirmationCode || "").trim();
+  if (!bookingId || !confirmationCode) {
+    return { ok: false, error: "ID reservasi dan kode konfirmasi wajib diisi." };
+  }
+
+  var booking = findBookingById_(bookingId);
+  if (!booking || String(booking.confirmationCode || "").trim() !== confirmationCode) {
+    return { ok: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." };
+  }
+
+  return { ok: true, booking: booking, config: cfg, workflow: workflow };
+}
+
+function sanitizePublicManagedBooking_(booking) {
+  if (!booking) return null;
+  return {
+    id: booking.id,
+    createdAt: booking.createdAt,
+    visitorName: booking.visitorName,
+    organization: booking.organization || "",
+    visitDate: booking.visitDate,
+    timeSlotStart: booking.timeSlotStart,
+    timeSlotEnd: booking.timeSlotEnd,
+    visitorCount: booking.visitorCount,
+    purpose: booking.purpose,
+    donationNotes: booking.donationNotes || "",
+    status: booking.status
+  };
+}
+
+function handleLookupPublicBooking_(payload) {
+  var result = getPublicManageableBooking_(payload);
+  if (!result.ok) return jsonResponse_({ success: false, error: result.error });
+  var booking = result.booking;
+  var workflow = result.workflow;
+  var canCancel = workflow.publicCancelEnabled === true &&
+    (booking.status === "pending" || (booking.status === "approved" && workflow.allowCancelApproved !== false));
+  var canReschedule = workflow.publicRescheduleEnabled === true &&
+    (booking.status === "pending" || booking.status === "approved");
+  return jsonResponse_({
+    success: true,
+    booking: sanitizePublicManagedBooking_(booking),
+    permissions: {
+      canCancel: canCancel,
+      canReschedule: canReschedule
+    }
+  });
+}
+
+function handlePublicCancelBooking_(payload) {
+  var lookup = getPublicManageableBooking_(payload);
+  if (!lookup.ok) return jsonResponse_({ success: false, error: lookup.error });
+
+  var workflow = lookup.workflow;
+  var config = lookup.config;
+  if (workflow.publicCancelEnabled !== true) {
+    return jsonResponse_({ success: false, error: "Pembatalan publik tidak diaktifkan." });
+  }
+
+  var targetId = String(lookup.booking.id || "").trim();
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+    var current = rowToBooking_(data[i]);
+    // Re-verify confirmation code against current row.
+    if (String(current.confirmationCode || "").trim() !== String(payload.confirmationCode || "").trim()) {
+      return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." });
+    }
+    if (current.status === "cancelled") {
+      return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(current), message: "Reservasi sudah dibatalkan." });
+    }
+    if (current.status !== "pending" && !(current.status === "approved" && workflow.allowCancelApproved !== false)) {
+      return jsonResponse_({ success: false, error: "Reservasi ini tidak dapat dibatalkan melalui layanan mandiri." });
+    }
+
+    var reason = String(payload.reason || "").trim();
+    if (workflow.requireCancelReason === true && !reason) {
+      return jsonResponse_({ success: false, error: "Alasan pembatalan wajib diisi." });
+    }
+    var nextNotes = reason ? reason : (current.adminNotes || "");
+
+    sheet.getRange(i + 1, 13).setValue("cancelled");
+    if (nextNotes !== (current.adminNotes || "")) {
+      sheet.getRange(i + 1, 14).setValue(nextNotes);
+    }
+    data[i][12] = "cancelled";
+    if (nextNotes !== (current.adminNotes || "")) data[i][13] = nextNotes;
+
+    var updated = rowToBooking_(data[i]);
+    try {
+      updated = syncBookingCalendarLifecycle_(updated, config, current.status);
+    } catch (syncErr) {
+      appendErrorLog_("WARN", "handlePublicCancelBooking_:sync", targetId, String(syncErr), syncErr && syncErr.stack ? syncErr.stack : "");
+    }
+    appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
+    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: "Reservasi berhasil dibatalkan." });
+  }
+
+  return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan." });
+}
+
+function handlePublicRescheduleBooking_(payload) {
+  var lookup = getPublicManageableBooking_(payload);
+  if (!lookup.ok) return jsonResponse_({ success: false, error: lookup.error });
+
+  var workflow = lookup.workflow;
+  var config = lookup.config;
+  if (workflow.publicRescheduleEnabled !== true) {
+    return jsonResponse_({ success: false, error: "Perubahan jadwal publik tidak diaktifkan." });
+  }
+
+  var targetId = String(lookup.booking.id || "").trim();
+  var visitDate = String(payload.visitDate || "").trim();
+  var timeSlotStart = String(payload.timeSlotStart || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
+    return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) {
+    return jsonResponse_({ success: false, error: "Slot waktu kunjungan tidak valid." });
+  }
+
+  var sheet = getBookingSheet_();
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== targetId) continue;
+    var booking = rowToBooking_(data[i]);
+    if (String(booking.confirmationCode || "").trim() !== String(payload.confirmationCode || "").trim()) {
+      return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." });
+    }
+    if (booking.status !== "pending" && booking.status !== "approved") {
+      return jsonResponse_({ success: false, error: "Reservasi ini tidak dapat diubah jadwalnya melalui layanan mandiri." });
+    }
+
+    var allBookings = getAllBookings_();
+    var bookingsExcludingTarget = [];
+    for (var j = 0; j < allBookings.length; j++) {
+      if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
+    }
+
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "public" });
+    var selectedSlot = null;
+    for (var k = 0; k < slots.length; k++) {
+      if (slots[k].start === timeSlotStart) { selectedSlot = slots[k]; break; }
+    }
+    if (!selectedSlot) {
+      return jsonResponse_({ success: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." });
+    }
+    if (!selectedSlot.isAvailable) {
+      return jsonResponse_({ success: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." });
+    }
+
+    var visitorCount = Number(booking.visitorCount) || 1;
+    var policies = normalizeOperationPolicies_(config.operationPolicies);
+    var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
+    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
+    var dayUsed = 0;
+    for (var du = 0; du < bookingsExcludingTarget.length; du++) {
+      var db = bookingsExcludingTarget[du];
+      if (db.visitDate === visitDate && (db.status === "approved" || db.status === "pending")) {
+        dayUsed += Number(db.visitorCount) || 0;
+      }
+    }
+    var slotCapAllowed =
+      slotUsed + visitorCount <= maxPerSlot ||
+      (blockedSlotApplied && policies.blockedSlotOverride.enforceSlotCapacity === false);
+    if (!slotCapAllowed) {
+      var remainingSlot = Math.max(0, maxPerSlot - slotUsed);
+      return jsonResponse_({ success: false, error: "Sisa kapasitas slot ini hanya " + remainingSlot + " orang." });
+    }
+    var dayCapAllowed =
+      dayUsed + visitorCount <= maxPerDay ||
+      (blockedSlotApplied && policies.blockedSlotOverride.enforceDailyCapacity === false);
+    if (!dayCapAllowed) {
+      return jsonResponse_({ success: false, error: "Kapasitas harian pada tanggal tersebut sudah terpenuhi." });
+    }
+
+    var previousVisitDate = booking.visitDate;
+    var previousStart = booking.timeSlotStart;
+    var previousEnd = booking.timeSlotEnd;
+
+    sheet.getRange(i + 1, 7).setValue(visitDate);
+    sheet.getRange(i + 1, 8).setValue(selectedSlot.start);
+    sheet.getRange(i + 1, 9).setValue(selectedSlot.end);
+    data[i][6] = visitDate;
+    data[i][7] = selectedSlot.start;
+    data[i][8] = selectedSlot.end;
+
+    var updated = rowToBooking_(data[i]);
+    try {
+      sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
+    } catch (notifyErr) {
+      appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+    }
+    appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
+    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: "Jadwal reservasi berhasil diperbarui." });
+  }
+
+  return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan." });
+}

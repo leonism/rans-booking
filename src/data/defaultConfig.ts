@@ -39,6 +39,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   /** Approved bookings auto-complete after the slot ends + thankYouDelayHours. */
   completionMode: 'automatic',
   allowPendingScheduleEdit: false,
+  allowApprovedScheduleEdit: false,
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
   leadTimeHours: 12,

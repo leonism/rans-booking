@@ -85,6 +85,7 @@ interface BookingsTabProps {
   onSortByChange: (value: BookingSortId) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   onOpenCalendar: () => void;
 }
 
@@ -100,6 +101,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   onSortByChange,
   onUpdateBookingStatus,
   onUpdateBookingSchedule,
+  onSyncBookingCalendar,
   onOpenCalendar
 }) => {
   const view = useBookingsView({
@@ -109,7 +111,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     statusFilter,
     sortBy,
     onUpdateBookingStatus,
-    onUpdateBookingSchedule
+    onUpdateBookingSchedule,
+    onSyncBookingCalendar
   });
   const capacityMobileId = useId();
   const capacityDesktopId = useId();
@@ -229,6 +232,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           onCancel={view.handleCancel}
           onDecline={view.setDeclineTarget}
           onMarkNoShow={view.handleMarkNoShow}
+          onSyncCalendar={onSyncBookingCalendar}
           onClose={() => view.setSelectedBookingId(null)}
         />
       )}

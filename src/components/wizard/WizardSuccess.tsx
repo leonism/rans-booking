@@ -9,16 +9,24 @@ interface WizardSuccessProps {
   booking: Booking;
   config: SystemConfig;
   onCreateNew: () => void;
+  onManageBooking?: () => void;
 }
 
-export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, onCreateNew }) => {
+export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, onCreateNew, onManageBooking }) => {
   const { t } = useI18n();
   const [copiedBookingId, setCopiedBookingId] = useState(false);
+  const [copiedConfirmationCode, setCopiedConfirmationCode] = useState(false);
 
   const handleCopyBookingId = (id: string) => {
     navigator.clipboard.writeText(id);
     setCopiedBookingId(true);
     setTimeout(() => setCopiedBookingId(false), 3000);
+  };
+
+  const handleCopyConfirmationCode = (code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedConfirmationCode(true);
+    setTimeout(() => setCopiedConfirmationCode(false), 3000);
   };
 
   return (
@@ -77,6 +85,32 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               )}
             </button>
           </div>
+          {booking.confirmationCode && (
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
+              <div>
+                <span className="text-xs text-slate-500 block font-medium">{t('wizard.confirmationCode')}</span>
+                <span className="text-base font-semibold text-brand-primary font-mono">{booking.confirmationCode}</span>
+                <span className="mt-0.5 block text-[11px] text-slate-500">{t('wizard.confirmationCodeHint')}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyConfirmationCode(booking.confirmationCode)}
+                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              >
+                {copiedConfirmationCode ? (
+                  <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                    <span className="text-emerald-700">{t('wizard.copied')}</span>
+                  </span>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <span>{t('wizard.copyCode')}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <span className="text-slate-500 block">{t('wizard.visitDateLabel')}</span>
@@ -154,6 +188,15 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               <span>Dukung / Info Donasi</span>
             </a>
           ) : null}
+
+          {onManageBooking && (
+            <button
+              onClick={onManageBooking}
+              className="mt-2 text-xs text-brand-dark hover:text-brand-primary underline font-medium transition-colors"
+            >
+              {t('wizard.manageBooking')}
+            </button>
+          )}
 
           <button
             onClick={onCreateNew}

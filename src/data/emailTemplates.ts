@@ -21,6 +21,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Jadwal Kunjungan Anda</p>
               <ul style="margin:0;padding-left:18px;">
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+                <li><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                 <li><strong>Tanggal:</strong> {{visitDate}}</li>
                 <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>

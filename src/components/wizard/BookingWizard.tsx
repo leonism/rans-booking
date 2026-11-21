@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Booking, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../types/booking';
 import { WizardSuccess } from './WizardSuccess';
 import { WizardLayout } from './WizardLayout';
@@ -8,6 +8,8 @@ import { StepSchedule } from './steps/StepSchedule';
 import { StepReview } from './steps/StepReview';
 import type { PublicAvailabilityMap } from './availability';
 import { useBookingWizard } from './useBookingWizard';
+import { ManageBookingModal } from './ManageBookingModal';
+import type { PublicBookingPermissions, PublicManagedBooking } from '../../hooks/rans/usePublicBookingActions';
 
 interface BookingWizardProps {
   config: SystemConfig;
@@ -15,6 +17,9 @@ interface BookingWizardProps {
   publicAvailability?: PublicAvailabilityMap;
   onSubmitBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onOpenGuidelines: () => void;
+  onLookupPublicBooking?: (bookingId: string, confirmationCode: string) => Promise<{ ok: boolean; booking?: PublicManagedBooking; permissions?: PublicBookingPermissions; error?: string }>;
+  onPublicCancelBooking?: (bookingId: string, confirmationCode: string, reason?: string) => Promise<{ ok: boolean; booking?: PublicManagedBooking; error?: string; message?: string }>;
+  onPublicRescheduleBooking?: (bookingId: string, confirmationCode: string, visitDate: string, timeSlotStart: string) => Promise<{ ok: boolean; booking?: PublicManagedBooking; error?: string; message?: string }>;
 }
 
 /**
@@ -26,7 +31,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   existingBookings,
   publicAvailability,
   onSubmitBooking,
-  onOpenGuidelines
+  onOpenGuidelines,
+  onLookupPublicBooking,
+  onPublicCancelBooking,
+  onPublicRescheduleBooking
 }) => {
   const wizard = useBookingWizard({
     config,
@@ -34,19 +42,38 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     publicAvailability,
     onSubmitBooking
   });
+  const [manageOpen, setManageOpen] = useState(false);
+
+  const canManage =
+    !!(onLookupPublicBooking && onPublicCancelBooking && onPublicRescheduleBooking) &&
+    config.approvalWorkflow?.publicSelfServiceEnabled === true;
 
   if (wizard.submittedBooking) {
     return (
-      <WizardSuccess
-        booking={wizard.submittedBooking}
-        config={config}
-        onCreateNew={wizard.handleCreateNew}
-      />
+      <>
+        <WizardSuccess
+          booking={wizard.submittedBooking}
+          config={config}
+          onCreateNew={wizard.handleCreateNew}
+          onManageBooking={canManage ? () => setManageOpen(true) : undefined}
+        />
+        {manageOpen && canManage && (
+          <ManageBookingModal
+            config={config}
+            existingBookings={existingBookings}
+            onClose={() => setManageOpen(false)}
+            onLookup={onLookupPublicBooking!}
+            onCancel={onPublicCancelBooking!}
+            onReschedule={onPublicRescheduleBooking!}
+          />
+        )}
+      </>
     );
   }
 
   return (
-    <WizardLayout
+    <>
+      <WizardLayout
       currentStep={wizard.currentStep}
       stepDirection={wizard.stepDirection}
       submitError={wizard.submitError}
@@ -57,6 +84,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       onBack={wizard.handleBack}
       onNext={wizard.handleNext}
       onSubmit={wizard.handleSubmit}
+      onManageBooking={canManage ? () => setManageOpen(true) : undefined}
     >
       {wizard.currentStep === 1 && (
         <StepIdentity
@@ -132,5 +160,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         />
       )}
     </WizardLayout>
+      {manageOpen && canManage && (
+        <ManageBookingModal
+          config={config}
+          existingBookings={existingBookings}
+          onClose={() => setManageOpen(false)}
+          onLookup={onLookupPublicBooking!}
+          onCancel={onPublicCancelBooking!}
+          onReschedule={onPublicRescheduleBooking!}
+        />
+      )}
+    </>
   );
 };
