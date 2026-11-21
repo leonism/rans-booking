@@ -244,8 +244,8 @@ export const SlideToConfirm: React.FC<SlideToConfirmProps> = ({
       onKeyDown={onKeyDown}
       className={`relative flex h-11 min-h-11 w-full min-w-0 select-none items-center overflow-hidden rounded-xl p-1 ring-1 ring-inset transition-colors sm:h-12 ${
         showActive
-          ? 'bg-emerald-600 ring-emerald-500/40'
-          : 'bg-brand-primary ring-brand-primary/20'
+          ? 'bg-brand-primary ring-brand-dark-500/40'
+          : 'bg-brand-primary ring-brand-primary'
       } ${isInactive && !busy ? 'opacity-70' : ''} ${dragging ? 'cursor-grabbing' : isInactive ? 'cursor-default' : 'cursor-grab'} touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${className}`}
     >
       <div
@@ -263,8 +263,8 @@ export const SlideToConfirm: React.FC<SlideToConfirmProps> = ({
       <div
         ref={handleRef}
         aria-hidden="true"
-        className={`relative z-[1] flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-black/5 sm:h-10 sm:w-10 ${
-          showActive ? 'text-emerald-600' : 'text-brand-primary'
+        className={`relative z-[1] flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-brand-primary sm:h-10 sm:w-10 ${
+          showActive ? 'text-brand-primary' : 'text-brand-primary'
         } ${showActive && !showBusy && !prefersReducedMotion() ? 'animate-pop' : ''}`}
       >
         {showBusy ? (
