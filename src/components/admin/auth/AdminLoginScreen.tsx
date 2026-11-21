@@ -3,6 +3,7 @@ import { Eye, EyeOff, Info } from 'lucide-react';
 import type { AdminLoginResult, DataMode } from '../../../types/booking';
 import type { TestStatus } from '../types';
 import { pingAppsScript } from '../utils/pingAppsScript';
+import { SlideToConfirm } from '../../ui/SlideToConfirm';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 interface AdminLoginScreenProps {
@@ -51,8 +52,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
     setWebhookInput(webhookUrl || '');
   }, [webhookUrl]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async () => {
     if (!keyInput.trim()) {
       setAuthError('Masukkan kunci akses admin terlebih dahulu.');
       return;
@@ -76,6 +76,11 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
     } finally {
       setIsLoggingIn(false);
     }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin();
   };
 
   // Save the webhook URL from the login screen, then ping it so the admin can
@@ -163,13 +168,16 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={isLoggingIn}
-            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoggingIn ? 'Memverifikasi kunci…' : 'Masuk Dashboard Pengurus'}
-          </button>
+          <SlideToConfirm
+            onConfirm={() => void performLogin()}
+            label="Geser"
+            busyLabel="Memverifikasi kunci…"
+            successLabel="Terverifikasi"
+            ariaLabel="Geser untuk masuk dashboard pengurus"
+            disabled={isLoggingIn || !keyInput.trim()}
+            busy={isLoggingIn}
+            className="w-full"
+          />
         </form>
 
         <details className="mt-5 rounded-2xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 sm:p-4">
@@ -217,7 +225,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           </div>
         </details>
 
-        <div className="mt-6 border-t border-slate-100 pt-4 text-center">
+        <div className="mt-4 pt-1 text-center">
           <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
             {dataMode === 'local'
               ? 'Mode lokal aktif: kunci default hanya berlaku di browser ini.'
