@@ -1,4 +1,5 @@
 import React from 'react';
+import { ClipboardList } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { Pagination } from '../../ui/Pagination';
 import { Skeleton } from '../../ui/skeleton';
@@ -62,7 +63,10 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
         </div>
       ) : (
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Hasil Reservasi</h2>
+          <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+            <ClipboardList className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+            <span>Hasil Reservasi</span>
+          </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500">
             Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
           </p>
@@ -74,7 +78,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
       {isLoading ? (
         <BookingsListSkeleton />
       ) : (
-        <>
+        <div key="bookings-loaded" className="animate-enter motion-reduce:animate-none">
           <BookingTable
             bookings={pagedBookings}
             config={config}
@@ -109,7 +113,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
               pageSize={BOOKINGS_PAGE_SIZE}
             />
           )}
-        </>
+        </div>
       )}
     </div>
   </section>

@@ -15,6 +15,13 @@ import type { AdminTabId } from '../types';
 import { Skeleton } from '../../ui/skeleton';
 import { Tabs } from '../../ui/Tabs';
 
+const MORE_PANEL_EXIT_MS = 180;
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 interface AdminTabsProps {
   activeTab: AdminTabId;
   bookingsCount: number;
@@ -54,8 +61,52 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   isLoading = false
 }) => {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [moreRendered, setMoreRendered] = useState(false);
+  const [moreClosing, setMoreClosing] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
+  const moreCloseTimerRef = useRef<number | null>(null);
+  const moreOpenRef = useRef(moreOpen);
+
+  useEffect(() => {
+    moreOpenRef.current = moreOpen;
+  }, [moreOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (moreCloseTimerRef.current) {
+        window.clearTimeout(moreCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (moreOpen) {
+      if (moreCloseTimerRef.current) {
+        window.clearTimeout(moreCloseTimerRef.current);
+        moreCloseTimerRef.current = null;
+      }
+      setMoreRendered(true);
+      setMoreClosing(false);
+      return;
+    }
+
+    if (!moreRendered || moreClosing) return;
+
+    if (prefersReducedMotion()) {
+      setMoreRendered(false);
+      setMoreClosing(false);
+      return;
+    }
+
+    setMoreClosing(true);
+    moreCloseTimerRef.current = window.setTimeout(() => {
+      if (moreOpenRef.current) return;
+      setMoreRendered(false);
+      setMoreClosing(false);
+      moreCloseTimerRef.current = null;
+    }, MORE_PANEL_EXIT_MS);
+  }, [moreOpen, moreRendered, moreClosing]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -172,44 +223,56 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
           </div>
         ) : (
           <div className="mx-auto flex max-w-lg flex-col px-1 pt-1 pb-1">
-            {moreOpen && (
-              <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
-                {MORE_TABS.map(tab => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        onSelect(tab.id);
-                        setMoreOpen(false);
-                      }}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
-                    >
-                      <span className={mobileIconWrap(isActive)}>
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="max-w-full truncate px-0">{tab.shortLabel}</span>
-                    </button>
-                  );
-                })}
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      onLogout();
-                    }}
-                    className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
-                  >
-                    <span className="relative inline-flex h-8 w-11 items-center justify-center rounded-full">
-                      <LogOut className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="max-w-full truncate px-0">Keluar</span>
-                  </button>
-                )}
+            {moreRendered && (
+              <div
+                className={`grid transition-[grid-template-rows,opacity,transform] duration-[180ms] ease-out motion-reduce:transition-none ${
+                  moreOpen && !moreClosing ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
+                } ${moreClosing ? 'pointer-events-none' : ''}`}
+                style={{ gridTemplateRows: moreOpen && !moreClosing ? '1fr' : '0fr' }}
+                aria-hidden={!moreOpen || moreClosing}
+              >
+                <div className="overflow-hidden">
+                  <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
+                    {MORE_TABS.map(tab => {
+                      const Icon = tab.icon;
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          tabIndex={moreOpen && !moreClosing ? 0 : -1}
+                          onClick={() => {
+                            onSelect(tab.id);
+                            setMoreOpen(false);
+                          }}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
+                        >
+                          <span className={mobileIconWrap(isActive)}>
+                            <Icon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <span className="max-w-full truncate px-0">{tab.shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                    {onLogout && (
+                      <button
+                        type="button"
+                        tabIndex={moreOpen && !moreClosing ? 0 : -1}
+                        onClick={() => {
+                          setMoreOpen(false);
+                          onLogout();
+                        }}
+                        className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
+                      >
+                        <span className="relative inline-flex h-8 w-11 items-center justify-center rounded-full">
+                          <LogOut className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className="max-w-full truncate px-0">Keluar</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 
