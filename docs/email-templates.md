@@ -114,6 +114,7 @@
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Jadwal Kunjungan Anda</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
                   <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
@@ -308,6 +309,7 @@
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Jadwal Kunjungan Anda</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
                   <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
@@ -502,6 +504,7 @@
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Detail Perubahan Jadwal</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} &middot; {{previousTimeSlot}} WIB</li>
                   <li style="margin-bottom: 4px;"><strong>Jadwal Baru:</strong> {{visitDate}} &middot; {{timeSlot}} WIB</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
@@ -686,6 +689,7 @@
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Rincian Permohonan</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
                   <li style="margin-bottom: 4px;"><strong>Waktu:</strong> {{timeSlot}} WIB</li>
                   <li><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
@@ -874,6 +878,7 @@
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Detail Kunjungan Anda</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
                   <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>

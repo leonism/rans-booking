@@ -91,7 +91,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
             </button>
             <button
               onClick={handleConfirm}
-              className="min-h-11 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 active:scale-[0.99]"
+              className="min-h-11 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99]"
             >
               Konfirmasi Tolak
             </button>

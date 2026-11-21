@@ -42,6 +42,8 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     completionMode: (config as any).completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit:
       (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
+    allowApprovedScheduleEdit:
+      (config as any).allowApprovedScheduleEdit === true || (config as any).allowApprovedScheduleEdit === 'true',
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
     recurringBlockedDates: normalizeRecurringBlockedDates((config as any).recurringBlockedDates),
     breakStartTime: primaryBlocker?.startTime || config.breakStartTime || DEFAULT_CONFIG.breakStartTime,

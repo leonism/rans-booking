@@ -22,6 +22,7 @@ import {
   shouldSendThankYou
 } from '../src/data/mockDatabase';
 import { DEFAULT_EMAIL_TEMPLATES } from '../src/data/emailTemplates';
+import { normalizeBooking } from '../src/utils/bookingTransforms';
 import { translations } from '../src/i18n/translations';
 
 /**
@@ -269,4 +270,24 @@ test('notification/automation helpers respect toggles and recipients', () => {
   assert.deepEqual(getAdminRecipientEmails(config), ['primary@example.com', 'extra@example.com']);
   assert.equal(shouldSendThankYou(config, 'completed'), true);
   assert.equal(shouldSendThankYou(config, 'no_show'), false);
+});
+
+test('calendar settings normalize calendarId and booking normalization preserves calendar sync fields', () => {
+  const cal = normalizeCalendarEventSettings({
+    enabled: true,
+    calendarId: '  team@group.calendar.google.com  ',
+    reminderMinutes: 15
+  });
+  assert.equal(cal.calendarId, 'team@group.calendar.google.com');
+  assert.equal(cal.reminderMinutes, 15);
+
+  const booking = normalizeBooking({
+    id: 'RANS-202611-001',
+    calendarEventId: 'evt_123',
+    calendarSyncedAt: '2026-11-21T10:00:00.000Z',
+    calendarId: 'team@group.calendar.google.com'
+  });
+  assert.equal(booking.calendarEventId, 'evt_123');
+  assert.equal(booking.calendarSyncedAt, '2026-11-21T10:00:00.000Z');
+  assert.equal(booking.calendarId, 'team@group.calendar.google.com');
 });

@@ -594,7 +594,10 @@ function normalizeApprovalWorkflow_(value) {
     requireDeclineReason: raw.requireDeclineReason === true || raw.requireDeclineReason === "true",
     requireCancelReason: raw.requireCancelReason === true || raw.requireCancelReason === "true",
     allowCancelApproved: raw.allowCancelApproved === undefined ? (defaults.allowCancelApproved !== false) : (raw.allowCancelApproved === true || raw.allowCancelApproved === "true"),
-    pendingSlaNotifyHours: pendingSla
+    pendingSlaNotifyHours: pendingSla,
+    publicSelfServiceEnabled: raw.publicSelfServiceEnabled === undefined ? (defaults.publicSelfServiceEnabled === true) : (raw.publicSelfServiceEnabled === true || raw.publicSelfServiceEnabled === "true"),
+    publicCancelEnabled: raw.publicCancelEnabled === undefined ? (defaults.publicCancelEnabled !== false) : (raw.publicCancelEnabled === true || raw.publicCancelEnabled === "true"),
+    publicRescheduleEnabled: raw.publicRescheduleEnabled === undefined ? (defaults.publicRescheduleEnabled !== false) : (raw.publicRescheduleEnabled === true || raw.publicRescheduleEnabled === "true")
   };
 }
 
@@ -855,7 +858,8 @@ function normalizeCalendarEventSettings_(value, config) {
     titleTemplate: "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)",
     descriptionTemplate: "RAnS Booking ID: {{bookingId}}\nTujuan: {{purpose}}\nCatatan/Donasi: {{donationNotes}}\nCatatan Admin: {{adminNotes}}",
     location: String(baseConfig.location || ""),
-    reminderMinutes: 0
+    reminderMinutes: 0,
+    calendarId: ""
   };
   if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
   var raw = value || {};
@@ -865,7 +869,8 @@ function normalizeCalendarEventSettings_(value, config) {
     titleTemplate: String(raw.titleTemplate == null ? defaults.titleTemplate : raw.titleTemplate).trim() || defaults.titleTemplate,
     descriptionTemplate: String(raw.descriptionTemplate == null ? defaults.descriptionTemplate : raw.descriptionTemplate).trim() || defaults.descriptionTemplate,
     location: String(raw.location == null ? defaults.location : raw.location).trim(),
-    reminderMinutes: isFinite(reminder) ? Math.min(10080, Math.max(0, Math.floor(reminder))) : defaults.reminderMinutes
+    reminderMinutes: isFinite(reminder) ? Math.min(10080, Math.max(0, Math.floor(reminder))) : defaults.reminderMinutes,
+    calendarId: String(raw.calendarId == null ? defaults.calendarId : raw.calendarId).trim()
   };
 }
 
@@ -1024,6 +1029,7 @@ function mergeConfig_(base, override) {
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
+  result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
   result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
   result.blockedDates = Array.isArray(override.blockedDates)

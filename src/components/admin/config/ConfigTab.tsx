@@ -26,6 +26,7 @@ interface ConfigTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
+  onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
@@ -76,6 +77,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   localConfig,
   setLocalConfig,
   onUpdateConfig,
+  onTestCalendarConnection,
   hasUnsavedChanges = false,
   dataMode = null,
   isLoading = false,
@@ -288,7 +290,11 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
         {activeSubTab === 'email' && (
-          <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+          <EmailNotificationsSection
+            localConfig={localConfig}
+            setLocalConfig={setLocalConfig}
+            onTestCalendarConnection={onTestCalendarConnection}
+          />
         )}
         {activeSubTab === 'public' && (
           <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />

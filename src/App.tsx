@@ -126,6 +126,9 @@ export default function App() {
                 publicAvailability={app.publicAvailability}
                 onSubmitBooking={app.handleSubmitBooking}
                 onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
+                onLookupPublicBooking={app.lookupPublicBooking}
+                onPublicCancelBooking={app.publicCancelBooking}
+                onPublicRescheduleBooking={app.publicRescheduleBooking}
               />
 
               <PublicInfoStrip
@@ -170,6 +173,8 @@ export default function App() {
               onUpdateBookingSchedule={app.handleUpdateBookingSchedule}
               onCreateBooking={app.handleAdminCreateBooking}
               onSendTestEmail={app.handleSendTestEmail}
+              onTestCalendarConnection={app.handleTestCalendarConnection}
+              onSyncBookingCalendar={app.handleSyncBookingCalendar}
               onFetchActivityLogs={app.fetchActivityLogs}
               isAuthenticated={app.isAuthenticated}
               adminRole={app.adminRole}

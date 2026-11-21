@@ -177,7 +177,8 @@ test('public/partial refresh preserves new nested config settings when omitted',
       titleTemplate: 'Custom {{bookingId}}',
       descriptionTemplate: 'Desc {{bookingId}}',
       location: 'Custom Loc',
-      reminderMinutes: 30
+      reminderMinutes: 30,
+      calendarId: 'rans-calendar@group.calendar.google.com'
     },
     publicContent: {
       maintenanceBannerEnabled: true,
@@ -217,6 +218,7 @@ test('public/partial refresh preserves new nested config settings when omitted',
   assert.equal(merged.notificationSettings?.adminEvents.dailyDigest, true);
   assert.equal(merged.calendarSettings?.enabled, false);
   assert.equal(merged.calendarSettings?.titleTemplate, 'Custom {{bookingId}}');
+  assert.equal(merged.calendarSettings?.calendarId, 'rans-calendar@group.calendar.google.com');
   assert.equal(merged.publicContent?.maintenanceBannerMessage, 'Banner');
   assert.equal(merged.publicContent?.successMessage, 'Thanks!');
   assert.equal(merged.publicContent?.heroTitle, 'Hero kustom');
@@ -230,6 +232,36 @@ test('public/partial refresh preserves new nested config settings when omitted',
   assert.equal(merged.securitySettings?.sessionTimeoutHours, 12);
   assert.equal(merged.securitySettings?.consentVersion, 'v9');
   assert.equal(merged.securitySettings?.auditRetentionDays, 90);
+});
+
+test('public refresh preserves calendarId when calendarSettings omits it', () => {
+  const previous = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    calendarSettings: {
+      enabled: true,
+      titleTemplate: 'Custom {{bookingId}}',
+      descriptionTemplate: 'Desc {{bookingId}}',
+      location: 'Custom Loc',
+      reminderMinutes: 15,
+      calendarId: 'rans-calendar@group.calendar.google.com'
+    },
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  } as any);
+
+  // Simulates the public GET payload after calendarId is stripped from public config.
+  const remote = publicPayload() as Record<string, unknown>;
+  remote.calendarSettings = {
+    enabled: false,
+    titleTemplate: 'Public {{bookingId}}',
+    descriptionTemplate: 'Public Desc {{bookingId}}',
+    location: 'Public Loc',
+    reminderMinutes: 5
+  };
+
+  const merged = mergeRemoteConfig(previous, remote);
+  assert.equal(merged.calendarSettings?.calendarId, 'rans-calendar@group.calendar.google.com');
+  assert.equal(merged.calendarSettings?.enabled, false);
+  assert.equal(merged.calendarSettings?.titleTemplate, 'Public {{bookingId}}');
 });
 
 test('public config refresh keeps admin-only nested settings it does not expose', () => {

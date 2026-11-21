@@ -148,12 +148,17 @@ export function useBookingActions({
       // Local mode: update in-browser state (admin context).
       const current = bookings.find(b => b.id === id);
       if (!current) return { ok: false, error: 'Reservasi tidak ditemukan.' };
-      if (current.status !== 'pending') {
-        return { ok: false, error: 'Hanya reservasi berstatus Menunggu yang dapat diubah jadwalnya.' };
-      }
       const currentConfig = configRef.current;
-      if (!currentConfig.allowPendingScheduleEdit) {
-        return { ok: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' };
+      const canEditPending = current.status === 'pending' && currentConfig.allowPendingScheduleEdit === true;
+      const canEditApproved = current.status === 'approved' && currentConfig.allowApprovedScheduleEdit === true;
+      if (!canEditPending && !canEditApproved) {
+        if (current.status === 'pending') {
+          return { ok: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' };
+        }
+        if (current.status === 'approved') {
+          return { ok: false, error: 'Pengubahan jadwal reservasi yang sudah disetujui tidak diaktifkan.' };
+        }
+        return { ok: false, error: 'Hanya reservasi berstatus Menunggu atau Disetujui yang dapat diubah jadwalnya.' };
       }
       const bookingsExcluding = bookings.filter(b => b.id !== id);
       const slots = generateTimeSlots(visitDate, currentConfig, bookingsExcluding, new Date(), { actor: 'admin' });
@@ -337,10 +342,51 @@ export function useBookingActions({
     }
   };
 
+  const handleSyncBookingCalendar = async (
+    id: string
+  ): Promise<{ ok: boolean; message?: string; booking?: Booking }> => {
+    if (!session) {
+      return { ok: false, message: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
+    }
+
+    try {
+      if (session.mode === 'webhook') {
+        const data = await callWebhook(getWebhookUrl(), {
+          action: 'sync_booking_calendar',
+          token: session.token,
+          bookingId: id
+        });
+        if (data.booking) {
+          const updated = normalizeBooking(data.booking);
+          setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          return { ok: true, booking: updated, message: data.message || 'Sinkronisasi kalender berhasil.' };
+        }
+        return { ok: true, message: data.message || 'Sinkronisasi kalender berhasil.' };
+      }
+
+      if (session.mode === 'api') {
+        return { ok: false, message: 'Sinkronisasi kalender otomatis saat ini tersedia di mode Google Apps Script webhook.' };
+      }
+
+      return { ok: false, message: 'Sinkronisasi kalender otomatis tidak tersedia di mode lokal browser.' };
+    } catch (error) {
+      if (isAuthError(error)) {
+        handleAuthFailure();
+        return { ok: false, message: 'Sesi admin sudah berakhir. Silakan masuk kembali.' };
+      }
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Gagal menyinkronkan kalender.'
+      };
+    }
+  };
+
   return {
     handleUpdateBookingStatus,
     handleUpdateBookingSchedule,
     handleSubmitBooking,
-    handleAdminCreateBooking
+    handleAdminCreateBooking,
+    handleSyncBookingCalendar
   };
 }

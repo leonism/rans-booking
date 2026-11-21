@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
-import { ChevronDown, Info, Plus, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Info, Loader2, PlugZap, Plus, X } from 'lucide-react';
 import type { SystemConfig } from '../../../types/booking';
 import { getDefaultAutomationSettings, normalizeAutomationSettings, normalizeCalendarEventSettings, normalizeNotificationSettings } from '../../../data/mockDatabase';
 import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
@@ -86,6 +86,7 @@ const CollapsibleCard: React.FC<{
 interface EmailNotificationsSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
 }
 
 const visitorEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificationSettings']>['visitorEvents']; label: string; desc: string }> = [
@@ -103,7 +104,11 @@ const adminEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificatio
   { key: 'dailyDigest', label: 'Ringkasan harian', desc: 'Satu email ringkasan kunjungan hari ini dan reservasi menunggu (dikirim oleh otomasi harian).' }
 ];
 
-export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps> = ({ localConfig, setLocalConfig }) => {
+export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps> = ({
+  localConfig,
+  setLocalConfig,
+  onTestCalendarConnection
+}) => {
   const notificationSettings = useMemo(
     () => normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
     [localConfig.notificationSettings, localConfig.emailNotificationVisitor, localConfig.emailNotificationAdmin]
@@ -114,6 +119,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
     [localConfig.automationSettings, localConfig.thankYouDelayHours, localConfig.reminderLeadHours]
   );
   const [recipientDraft, setRecipientDraft] = useState('');
+  const [calendarTest, setCalendarTest] = useState<{ testing: boolean; ok?: boolean; message?: string }>({ testing: false });
 
   const updateNotification = (patch: Partial<typeof notificationSettings>) => {
     setLocalConfig((prev) => {
@@ -141,6 +147,28 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       const current = normalizeCalendarEventSettings(prev.calendarSettings, prev);
       return { ...prev, calendarSettings: normalizeCalendarEventSettings({ ...current, ...patch }, prev) };
     });
+  };
+
+  const handleTestCalendarConnection = async () => {
+    if (!onTestCalendarConnection) {
+      setCalendarTest({
+        testing: false,
+        ok: false,
+        message: 'Tes koneksi kalender tersedia saat admin terhubung ke Google Apps Script webhook.'
+      });
+      return;
+    }
+    setCalendarTest({ testing: true });
+    try {
+      const result = await onTestCalendarConnection(calendarSettings.calendarId);
+      setCalendarTest({ testing: false, ok: result.ok, message: result.message });
+    } catch (err) {
+      setCalendarTest({
+        testing: false,
+        ok: false,
+        message: err instanceof Error ? err.message : 'Gagal menguji koneksi kalender.'
+      });
+    }
   };
 
   const addRecipient = () => {
@@ -381,18 +409,50 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
 
       <CollapsibleCard
         title="Pengaturan Kalender"
-        description="Atur pembuatan event kalender untuk reservasi yang disetujui."
-        hint="Berlaku pada integrasi kalender backend (Google Calendar di Apps Script)."
+        description="Sinkronkan reservasi yang disetujui ke Google Calendar secara otomatis."
+        hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."
         defaultOpen={false}
       >
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3">
           <label className="flex items-start justify-between gap-3">
             <span>
-              <span className="block text-sm font-medium text-slate-900">Aktifkan event kalender</span>
-              <span className="block text-xs text-slate-500">Buat event saat reservasi disetujui (mode backend yang mendukung).</span>
+              <span className="block text-sm font-medium text-slate-900">Aktifkan sinkronisasi kalender</span>
+              <span className="block text-xs text-slate-500">Siklus disetujui: buat/perbarui saat disetujui atau dijadwal ulang; hapus saat ditolak/dibatalkan/tidak hadir. Status selesai tetap menyimpan event.</span>
             </span>
-            <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan event kalender" />
+            <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
           </label>
+
+          <div>
+            <LabelHint label="ID Google Calendar (opsional)" hint="Kosongkan untuk kalender default akun Apps Script. Cara cari ID: Google Calendar > Settings > pilih kalender > Integrate calendar/Integrasikan kalender > salin Calendar ID (biasanya berakhiran @group.calendar.google.com atau email)." />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                value={calendarSettings.calendarId || ''}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
+                placeholder="contoh: abc123@group.calendar.google.com"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+              />
+              <button
+                type="button"
+                onClick={handleTestCalendarConnection}
+                disabled={calendarTest.testing}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {calendarTest.testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <PlugZap className="h-3.5 w-3.5" aria-hidden="true" />}
+                Tes Koneksi
+              </button>
+            </div>
+            {calendarTest.message ? (
+              <p className={`mt-2 flex items-start gap-1.5 text-xs ${calendarTest.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                {calendarTest.ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                <span>{calendarTest.message}</span>
+              </p>
+            ) : (
+              <p className="mt-2 text-xs text-slate-500">
+                Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar &gt; Settings &gt; kalender terkait &gt; Integrasikan kalender &gt; Calendar ID.
+              </p>
+            )}
+          </div>
           <div>
             <LabelHint label="Judul event" hint="Token: {{visitorName}}, {{bookingId}}, {{visitorCount}}, {{purpose}}, {{orgName}}" />
             <input

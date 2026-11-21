@@ -16,6 +16,7 @@ import { useAdminSessionActions } from './rans/useAdminSessionActions';
 import { useConfigActions } from './rans/useConfigActions';
 import { useBookingActions } from './rans/useBookingActions';
 import { useEmailActions } from './rans/useEmailActions';
+import { usePublicBookingActions } from './rans/usePublicBookingActions';
 import { useCapacitySummary } from './rans/useCapacitySummary';
 import { useActivityLogs } from './rans/useActivityLogs';
 
@@ -143,7 +144,8 @@ export function useRansApp() {
     handleUpdateBookingStatus,
     handleUpdateBookingSchedule,
     handleSubmitBooking,
-    handleAdminCreateBooking
+    handleAdminCreateBooking,
+    handleSyncBookingCalendar
   } = useBookingActions({
     bookings,
     session,
@@ -157,11 +159,21 @@ export function useRansApp() {
     handleAuthFailure
   });
 
-  const { handleSendTestEmail } = useEmailActions({
+  const { handleSendTestEmail, handleTestCalendarConnection } = useEmailActions({
     session,
     getWebhookUrl,
     setSyncError,
     handleAuthFailure
+  });
+
+  const { lookupPublicBooking, publicCancelBooking, publicRescheduleBooking } = usePublicBookingActions({
+    dataMode: feed.dataMode,
+    configRef,
+    bookings,
+    setBookings,
+    setPublicBookings: feed.setPublicBookings,
+    getWebhookUrl,
+    loadPublicData: feed.loadPublicData
   });
 
   const { capacityBookings, pendingCount, whatsappNumber } = useCapacitySummary({
@@ -213,7 +225,12 @@ export function useRansApp() {
     handleUpdateBookingSchedule,
     handleSubmitBooking,
     handleAdminCreateBooking,
+    handleSyncBookingCalendar,
     handleSendTestEmail,
+    handleTestCalendarConnection,
+    lookupPublicBooking,
+    publicCancelBooking,
+    publicRescheduleBooking,
     refreshAdmin
   };
 }

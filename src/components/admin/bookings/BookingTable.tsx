@@ -100,6 +100,14 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   icon: CheckCircle2,
                   onSelect: () => onComplete(b.id)
                 });
+                if (config.allowApprovedScheduleEdit) {
+                  menuItems.push({
+                    id: 'edit-schedule',
+                    label: 'Ubah jadwal',
+                    icon: CalendarClock,
+                    onSelect: () => onEdit(b)
+                  });
+                }
                 if (onMarkNoShow) {
                   menuItems.push({
                     id: 'no-show',
