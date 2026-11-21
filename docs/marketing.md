@@ -5,6 +5,23 @@
 
 ---
 
+## Daftar isi
+
+1. [Ringkasan eksekutif](#1-ringkasan-eksekutif)
+2. [Latar belakang masalah & pain points](#2-latar-belakang-masalah--pain-points)
+3. [Solusi yang ditawarkan Rans Booking](#3-solusi-yang-ditawarkan-rans-booking)
+4. [Modul & fitur utama](#4-modul--fitur-utama)
+5. [Keunggulan utama (value proposition)](#5-keunggulan-utama-value-proposition)
+6. [Dampak produktivitas & operasional](#6-dampak-produktivitas--operasional)
+7. [Biaya pemeliharaan rendah & efisiensi implementasi](#7-biaya-pemeliharaan-rendah--efisiensi-implementasi)
+8. [Skalabilitas & potensi pengembangan (expandability)](#8-skalabilitas--potensi-pengembangan-expandability)
+9. [Kesesuaian untuk Rumah Anak Surga (RAnS)](#9-kesesuaian-untuk-rumah-anak-surga-rans)
+10. [Rekomendasi implementasi (untuk dewan/pimpinan)](#10-rekomendasi-implementasi-untuk-dewanpimpinan)
+11. [Penutup](#11-penutup)
+12. [Lampiran referensi (teknis & operasional)](#lampiran-referensi-teknis--operasional)
+
+---
+
 ## 1. Ringkasan eksekutif
 
 **Rans Booking** adalah aplikasi reservasi kunjungan untuk Rumah Anak Surga Semarang yang membantu mengatur jadwal kunjungan tamu/donatur/komunitas secara tertib, transparan, dan ramah terhadap rutinitas adik-adik bayi dan balita.
@@ -60,7 +77,9 @@ Rans Booking menyediakan satu alur terpadu untuk **publik (pengunjung)** dan **a
 - **Validasi aturan kunjungan otomatis**
   - Hari/jam operasional, tanggal diblokir, jeda istirahat, lead time, kuota slot/harian
 - **Layar sukses pasca-submit**
-  - Kode booking/konfirmasi, tambah ke Google Calendar, unduh `.ics`, serta pesan/tautan WhatsApp konfirmasi yang sudah terisi (dapat disesuaikan template-nya)
+  - Kode booking + kode konfirmasi, salin kode, tambah ke Google Calendar, unduh `.ics`, serta pesan/tautan WhatsApp konfirmasi yang sudah terisi (dapat disesuaikan template-nya)
+- **Kelola reservasi mandiri (opsional)**
+  - Pengunjung dapat mengecek/mengubah jadwal/membatalkan reservasi dengan **ID Reservasi + Kode Konfirmasi** jika layanan mandiri publik diaktifkan admin
 - **Konten publik yang dapat dikelola**
   - Judul/subjudul halaman reservasi, banner informasi/pemeliharaan, pesan sukses, tautan donasi/peta, serta panduan/FAQ/etika kunjungan sesuai kebutuhan
 - **Informasi pendukung**
@@ -73,7 +92,8 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 #### A. Daftar Reservasi
 - Pencarian, filter status, pengurutan
 - Tampilan tabel (desktop) dan kartu (mobile)
-- Aksi operasional: setujui, tolak (dengan alasan), selesaikan, batalkan, ubah jadwal, lihat detail
+- Aksi operasional: setujui, tolak (dengan alasan), selesaikan, batalkan, ubah jadwal (pending/approved sesuai kebijakan), lihat detail
+- **Resync Kalender** manual dari detail booking (mode webhook GAS) dan indikator status sinkron kalender
 - **Reservasi manual** (input oleh pengurus)
 - Ekspor CSV dari daftar terfilter
 - Panel pendukung: **Kapasitas Hari Ini** dan **Jadwal Terdekat**
@@ -96,7 +116,7 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 
 #### E. Konfigurasi Sistem
 - **Ketersediaan**: jam operasional, hari operasional, slot interval, jeda/blokir, tanggal diblokir
-- **Reservasi & Kuota**: mode persetujuan, mode penyelesaian, kuota per slot/hari, aturan lanjutan
+- **Reservasi & Kuota**: mode persetujuan, izin ubah jadwal pending/disetujui, layanan mandiri publik (cek/ubah/batal dengan kode konfirmasi), mode penyelesaian, kuota per slot/hari, aturan lanjutan
 - **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan, kebijakan formulir
 - **Email & Notifikasi**: toggle notifikasi per acara, penerima admin tambahan, template kalender, pengingat/SLA, dan opsi ringkasan harian admin
 - **Konten Publik**: banner, pesan sukses, tautan donasi/peta, pedoman/FAQ/etika, judul/subjudul halaman, dan template pesan WhatsApp konfirmasi
@@ -112,8 +132,9 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 ### 4.3 Integrasi & automasi (sesuai mode/config)
 - **Google Sheets** sebagai basis data operasional terpusat, termasuk pencatatan versi persetujuan (consent) pada reservasi
 - **Gmail** untuk notifikasi email transaksi (per acara, dapat dikonfigurasi) dan opsi ringkasan harian admin
-- **Google Calendar** untuk event kunjungan yang disetujui (template/judul/lokasi/pengingat dapat dikonfigurasi)
+- **Google Calendar** untuk event kunjungan yang disetujui (template/judul/lokasi/pengingat dapat dikonfigurasi), termasuk pembaruan/hapus event saat jadwal/status berubah dan **Resync Kalender** manual dari admin (mode webhook GAS)
 - **WhatsApp (tautan/pesan terisi)** untuk mempermudah tindak lanjut konfirmasi, dengan template pesan yang dapat disesuaikan
+- **Layanan mandiri publik (opsional)**: pengunjung dapat cek/ubah jadwal/batalkan reservasi dengan ID booking + kode konfirmasi sesuai kebijakan admin
 - **Otomasi harian**: pengingat, tindak lanjut/penyelesaian sesuai kebijakan, ringkasan harian opsional, dan pembersihan log audit sesuai retensi (opsional)
 
 ---

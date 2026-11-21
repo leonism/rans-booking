@@ -104,7 +104,7 @@ export const id = {
       peopleShort: 'org',
       maxPerSlot: 'Maksimal {count} orang per sesi kunjungan',
       largeGroupNote: 'Untuk rombongan ≥ 6 orang, pengurus akan mengatur ruangan khusus agar anak-anak tidak kaget/overstimulated.',
-      donationNotesLabel: 'Catatan Khusus / Rencana Barang Donasi',
+      donationNotesLabel: 'Catatan Khusus / Donasi (Opsional)',
       viewNeeds: 'Lihat Daftar Kebutuhan Bayi',
       donationNotesPlaceholder: 'Contoh: Rencana membawa susu formula 0-6 bln, 3 bungkus popok size M, dan biskuit balita...',
       hintPurpose: 'Pilih tujuan utama kunjungan agar tim dapat mempersiapkan kebutuhan dan alur kunjungan dengan baik.',

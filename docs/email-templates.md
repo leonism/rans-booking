@@ -1,4 +1,17 @@
-- Registrasi Masuk (Pending)
+# Email Templates — Rans Booking
+
+## Daftar isi
+
+1. [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
+2. [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)
+3. [Perubahan Jadwal (Reschedule)](#perubahan-jadwal-reschedule)
+4. [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
+5. [Pengingat (Reminder)](#pengingat-reminder)
+6. [Terima kasih (post visit)](#terima-kasih-post-visit)
+
+---
+
+## Registrasi Masuk (Pending)
 
 ```html```
 <!DOCTYPE html>
@@ -198,7 +211,7 @@
 </html>
 ```
 
-- Jadwal Disetujui (Approval)
+## Jadwal Disetujui (Approval)
 
 <!DOCTYPE html>
 <html lang="id" xmlns="http://www.w3.org/1999/xhtml">
@@ -392,7 +405,7 @@
 </html>
 
 
-- Perubahan Jadwal (Reschedule)
+## Perubahan Jadwal (Reschedule)
 
 ```html```
 <!DOCTYPE html>
@@ -577,7 +590,7 @@
 </html>
 ```
 
-- Jadwal Ditolak (Rejected)
+## Jadwal Ditolak (Rejected)
 
 ```html``
 <!DOCTYPE html>
@@ -766,7 +779,7 @@
 ```
 
 
-- Pengingat (Reminder)
+## Pengingat (Reminder)
 
 ```html```
 <!DOCTYPE html>
@@ -962,7 +975,7 @@
 ```
 
 
-- Terima kasih (post visit)
+## Terima kasih (post visit)
 
 ```html```
 <!DOCTYPE html>

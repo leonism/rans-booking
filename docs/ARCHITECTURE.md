@@ -163,8 +163,10 @@ data layer (`src/data/slotEngine.ts`, re-exported via `src/data/mockDatabase.ts`
 re-validates every submission, so a stale client cannot overbook.
 
 On success the wizard renders `WizardSuccess` with the returned booking (ID and confirmation code).
-The public page also shows `PublicInfoStrip`, `AppFooter`, the guidelines modal, the location modal,
-and a WhatsApp FAB driven by `config.contactPhone`.
+When public self-service is enabled (`approvalWorkflow.publicSelfServiceEnabled`), the wizard also
+exposes **Kelola Reservasi** (`ManageBookingModal`) for booking lookup/cancel/reschedule using
+booking ID + confirmation code. The public page also shows `PublicInfoStrip`, `AppFooter`, the
+guidelines modal, the location modal, and a WhatsApp FAB driven by `config.contactPhone`.
 
 ### 3.5 Admin surface
 
@@ -185,7 +187,8 @@ Tabs:
 
 - **Bookings** — toolbar (search, status tabs, sort), desktop table / mobile cards (Hasil Reservasi),
   **Kapasitas Hari Ini** occupancy summary, **Jadwal Terdekat** upcoming approved visits (compact
-  booking cards, scrollable on desktop at `lg+`), and detail/decline/edit/create modals.
+  booking cards, scrollable on desktop at `lg+`), and detail/decline/edit/create modals. Booking detail
+  includes Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
 - **Calendar** — month grid backed by `getDailyCapacity`; past open days render recorded historical
   occupancy (`x/y`) in muted cells, today/future days show operational capacity context.
   **Rincian Harian** shows capacity/status summary and, for past open days, a historical
@@ -233,12 +236,14 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), completion mode
 (`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, lead time, max
 booking advance days, webhook + sheet IDs, blocked dates, visit purposes, operation/visitor/approval
-policies, and email templates, plus configurable domains for:
+policies, schedule edit flags (`allowPendingScheduleEdit`, `allowApprovedScheduleEdit`), and email
+templates, plus configurable domains for:
 - `notificationSettings` (visitor/admin event toggles, admin recipients; legacy notification flags kept in sync),
-- `calendarSettings` (backend calendar event enable/templates/location/reminder),
+- `calendarSettings` (backend calendar event enable/templates/location/reminder, including `calendarId` for GAS calendar target),
 - `automationSettings` (auto-complete grace, reminder/thank-you enablement and outcome rules),
 - `publicContent` (banner/success/links and managed public text fields),
 - `securitySettings` (admin session timeout for new sessions where supported, consent version).
+- `approvalWorkflow` also includes public self-service policy: `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled` (public config exposes only these flags).
 
 Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. `isActiveBookingStatus`
 (`pending`/`approved`) defines active bookings for slot blocking and future/today availability.
@@ -376,8 +381,9 @@ draft is clean), not by dropping the server payload.
 
 | Surface | Exposed fields |
 | --- | --- |
-| `GET` webhook (`doGet`) | `config` minus `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`; plus slot availability |
+| `GET` webhook (`doGet`) | Sanitized config (no `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, `automationSettings`; `securitySettings.consentVersion` only; `calendarSettings` without `calendarId`; `approvalWorkflow` public self-service flags only) plus slot availability |
 | `GET /api/public/bookings` | `id`, `visitDate`, `timeSlotStart`, `timeSlotEnd`, `visitorCount`, `status` |
+| Public self-service lookup | Booking ID + confirmation code required; returns sanitized booking fields and permissions only |
 | Admin webhook (`get_admin_data`) | Full rows, session required |
 | `GET /api/bookings` (Express) | Full rows, `requireAuth` |
 
@@ -423,6 +429,8 @@ byte-identical rendered code.
 
 (`version` reflects the deployed generated script; current generated `APP_VERSION` is `2.3.0`.)
 
+`sanitizePublicConfig_()` returns a sanitized public config: it omits `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, and `automationSettings`; exposes only `securitySettings.consentVersion`; exposes `calendarSettings` without `calendarId`; and exposes only public self-service flags in `approvalWorkflow` (`publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`).
+
 `getPublicAvailability_` precomputes 60 days of slot-level availability with only
 `start`, `end`, `remainingCapacity`, `isAvailable`, `reason` — no booking IDs or PII.
 
@@ -436,10 +444,17 @@ byte-identical rendered code.
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
 | `get_admin_data` | session | `handleGetAdminData_` | Full config + all bookings |
 | `get_logs` | session | `handleGetLogs_` | Newest-first audit rows with filters/pagination (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
-| `save_config` | session | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
+| `save_config` | session (owner) | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
-| `update_status` | session | `handleUpdateStatus_` | Update status/notes, trigger side effects |
-| `send_test_email` | session | `handleSendTestEmail_` | Send one admin-authored email |
+| `admin_create_booking` | session (owner) | `handleAdminCreateBooking_` | Admin-created booking with admin validation/context |
+| `update_status` | session (owner) | `handleUpdateStatus_` | Update status/notes, trigger side effects |
+| `update_booking_schedule` | session (owner) | `handleUpdateBookingSchedule_` | Reschedule pending/approved booking (approved requires `allowApprovedScheduleEdit`), validate slot/capacity, notify, calendar sync |
+| `send_test_email` | session (owner) | `handleSendTestEmail_` | Send one admin-authored email |
+| `test_calendar_connection` | session | `handleTestCalendarConnection_` | Test configured/default Google Calendar connectivity |
+| `sync_booking_calendar` | session (owner) | `handleSyncBookingCalendar_` | Manual booking calendar lifecycle sync/resync |
+| `lookup_public_booking` | none (booking ID + confirmation code) | `handleLookupPublicBooking_` | Public self-service lookup; returns sanitized booking + permissions |
+| `public_cancel_booking` | none (booking ID + confirmation code) | `handlePublicCancelBooking_` | Public self-service cancel (policy-gated), calendar sync/log |
+| `public_reschedule_booking` | none (booking ID + confirmation code) | `handlePublicRescheduleBooking_` | Public self-service reschedule (policy-gated), validate public slot/capacity, notify/calendar sync/log |
 
 Validation for `create_booking` (`buildValidatedBooking_`) mirrors the client: name 3–120, email
 format, WhatsApp 9–15 digits, `YYYY-MM-DD` date that round-trips, `HH:mm` slots, group size within
