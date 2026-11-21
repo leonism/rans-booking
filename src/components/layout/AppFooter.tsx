@@ -77,10 +77,10 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
   return (
     <footer className={`bg-white border-t border-slate-200 ${visibilityClass}`}>
-      <div className="max-w-8xl mx-auto px-10 sm:px-6 lg:px-30 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {isLoading ? (
           <div aria-busy="true" aria-label="Memuat footer">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16 lg:gap-20 md:mx-auto md:max-w-6xl">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-16 lg:gap-20">
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Skeleton className="w-7 h-7 rounded" />
@@ -132,7 +132,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-15 md:gap-30 lg:gap-35 md:mx-auto md:max-w-5xl">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-16 lg:gap-20">
               <div>
                 <div className="mb-3 flex items-center gap-2">
                   <img
