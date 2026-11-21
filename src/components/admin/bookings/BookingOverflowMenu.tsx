@@ -20,6 +20,12 @@ interface BookingOverflowMenuProps {
 const MENU_WIDTH = 232;
 const VIEWPORT_MARGIN = 8;
 const ITEM_HEIGHT = 44;
+const EXIT_MS = 150;
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 /**
  * Small contextual action menu for a booking card.
@@ -33,15 +39,40 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
   items
 }) => {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
-  const close = useCallback((restoreFocus = false) => {
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
+
+  const finishClose = useCallback((restoreFocus = false) => {
+    clearCloseTimer();
+    setClosing(false);
     setOpen(false);
     setPosition(null);
     if (restoreFocus) triggerRef.current?.focus();
-  }, []);
+  }, [clearCloseTimer]);
+
+  const close = useCallback((restoreFocus = false) => {
+    if (!open || closing) return;
+    if (prefersReducedMotion()) {
+      finishClose(restoreFocus);
+      return;
+    }
+    setOpen(false);
+    setClosing(true);
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => finishClose(restoreFocus), EXIT_MS);
+  }, [open, closing, finishClose, clearCloseTimer]);
 
   const place = useCallback(() => {
     const trigger = triggerRef.current;
@@ -57,13 +88,23 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
     setPosition({ top, left });
   }, [items.length]);
 
+  const openMenu = useCallback(() => {
+    clearCloseTimer();
+    setClosing(false);
+    place();
+    setOpen(true);
+  }, [clearCloseTimer, place]);
+
   const toggle = () => {
     if (open) {
       close();
       return;
     }
-    place();
-    setOpen(true);
+    if (closing) {
+      openMenu();
+      return;
+    }
+    openMenu();
   };
 
   useEffect(() => {
@@ -125,6 +166,8 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
     }
   };
 
+  const rendered = open || closing;
+
   return (
     <>
       <IconButton
@@ -139,7 +182,7 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
         <MoreVertical className="h-[18px] w-[18px]" aria-hidden="true" />
       </IconButton>
 
-      {open &&
+      {rendered &&
         position &&
         typeof document !== 'undefined' &&
         createPortal(
@@ -149,7 +192,9 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
             aria-label={`Aksi lain untuk ${contextLabel}`}
             onKeyDown={handleMenuKeyDown}
             style={{ top: position.top, left: position.left, width: MENU_WIDTH }}
-            className="fixed z-[var(--z-menu)] origin-top-right rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl animate-pop motion-reduce:animate-none"
+            className={`fixed z-[var(--z-menu)] origin-top-right rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl motion-reduce:animate-none ${
+              closing ? 'animate-pop-out' : 'animate-pop'
+            }`}
           >
             {items.map(item => {
               const Icon = item.icon;

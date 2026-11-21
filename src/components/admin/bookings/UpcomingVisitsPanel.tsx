@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ArrowRight, CalendarCheck, ChevronDown } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CalendarClock, ChevronDown } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
@@ -50,8 +50,9 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <h3 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[15px] md:font-semibold md:leading-tight md:tracking-tight">
-              Jadwal Terdekat
+            <h3 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+              <CalendarClock className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+              <span>Jadwal Terdekat</span>
             </h3>
             <p className="mt-0.5 text-xs leading-snug text-slate-500">
               Kunjungan terkonfirmasi mendatang.

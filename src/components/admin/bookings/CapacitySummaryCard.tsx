@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Users } from 'lucide-react';
 import type { Booking } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
@@ -158,8 +158,9 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <h2 className="font-jakarta text-[17px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-base md:font-semibold md:leading-tight md:tracking-tight">
-              Kapasitas Hari Ini
+            <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+              <Users className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+              <span>Kapasitas Hari Ini</span>
             </h2>
             <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
           </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { LayoutDashboard } from 'lucide-react';
 import type { DataMode } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 
@@ -90,8 +91,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <h1 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:text-[1.35rem] md:font-semibold md:leading-tight md:tracking-tight">
-              Dashboard Pengurus
+            <h1 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+              <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
+              <span>Dashboard Pengurus</span>
             </h1>
             <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
               Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
