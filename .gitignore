@@ -13,3 +13,4 @@ AGENTS.md
 .clasp.json
 .clasprc.json
 google-apps-script/.clasp.json
+.env
