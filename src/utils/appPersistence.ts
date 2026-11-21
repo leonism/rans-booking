@@ -3,12 +3,23 @@ import type { AdminSession, Booking, DataMode, SystemConfig } from '../types/boo
 import { STORAGE_KEYS } from './appConstants';
 import { normalizeBooking, normalizeConfig } from './bookingTransforms';
 
+const ENV_WEBHOOK_URL = String(import.meta.env.VITE_WEBHOOK_URL || '').trim();
+
 export function readStoredConfig(): SystemConfig {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.config);
-    if (saved) return normalizeConfig(JSON.parse(saved));
+    if (saved) {
+      const config = normalizeConfig(JSON.parse(saved));
+      if (!config.googleSheetWebhookUrl && ENV_WEBHOOK_URL) {
+        return { ...config, googleSheetWebhookUrl: ENV_WEBHOOK_URL };
+      }
+      return config;
+    }
   } catch {
     // ignore malformed local data
+  }
+  if (ENV_WEBHOOK_URL) {
+    return normalizeConfig({ ...DEFAULT_CONFIG, googleSheetWebhookUrl: ENV_WEBHOOK_URL });
   }
   return DEFAULT_CONFIG;
 }
