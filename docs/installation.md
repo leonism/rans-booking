@@ -6,7 +6,7 @@ This document is a developer handover guide for **Rans Booking**: how to set up,
 
 ---
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [System overview](#1-system-overview)
 2. [Prerequisites](#2-prerequisites)

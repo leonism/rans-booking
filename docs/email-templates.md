@@ -1,6 +1,6 @@
 # Email Templates — Rans Booking
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
 2. [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)

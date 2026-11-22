@@ -5,7 +5,7 @@
 
 ---
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [Ringkasan eksekutif](#1-ringkasan-eksekutif)
 2. [Latar belakang masalah & pain points](#2-latar-belakang-masalah--pain-points)

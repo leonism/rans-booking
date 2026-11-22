@@ -9,7 +9,7 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
 
 ---
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [Gambaran singkat](#1-gambaran-singkat)
 2. [Akses aplikasi](#2-akses-aplikasi)

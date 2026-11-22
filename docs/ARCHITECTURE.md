@@ -818,6 +818,7 @@ Script step.
 ## 13. Related documentation
 
 - [`README.md`](../README.md) — deployment, configuration reference, webhook API, troubleshooting.
+- [`API.md`](./API.md) — developer API reference (webhook actions, local Express endpoints, auth, errors, examples).
 - [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
 - [`DIAGRAM.md`](./DIAGRAM.md) — user-flow and journey diagrams (public and admin).
 - [`AGENTS.md`](../AGENTS.md) — commands, repo conventions, and gotchas.

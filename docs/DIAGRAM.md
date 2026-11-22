@@ -6,7 +6,7 @@ Visual guide to the main user flows and journeys in Rans Booking, for both **pub
 
 ---
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [System context & runtime data modes](#1-system-context--runtime-data-modes)
 2. [Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
