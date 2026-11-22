@@ -14,6 +14,8 @@ function buildTemplateVars_(b, config, extra) {
     orgAddress: config.location || ORG_ADDRESS,
     orgPhone: config.contactPhone || ORG_PHONE,
     confirmationCode: b.confirmationCode || "",
+    bookingURL: (config.publicContent && config.publicContent.bookingUrl) ? String(config.publicContent.bookingUrl) : "",
+    bookingUrl: (config.publicContent && config.publicContent.bookingUrl) ? String(config.publicContent.bookingUrl) : "",
     previousVisitDate: "",
     previousTimeSlot: ""
   };

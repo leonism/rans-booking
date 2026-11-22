@@ -13,6 +13,7 @@ export const DEFAULT_PUBLIC_CONTENT: PublicContentSettings = {
   contactHoursText: '',
   successMessage: '',
   donationLinkUrl: '',
+  bookingUrl: '',
   whatsappShareTemplate: ''
 };
 
@@ -36,6 +37,7 @@ export function normalizePublicContent(value: unknown): PublicContentSettings {
     contactHoursText: str(raw.contactHoursText, 1000),
     successMessage: str(raw.successMessage, 2000),
     donationLinkUrl: str(raw.donationLinkUrl, 500),
+    bookingUrl: str(raw.bookingUrl, 500),
     whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000)
   };
 }

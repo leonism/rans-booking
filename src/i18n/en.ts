@@ -181,7 +181,7 @@ export const en = {
       manageBooking: 'Manage / Cancel Reservation',
       manageBookingLink: 'Already have a reservation? Manage it here',
       manageBookingTitle: 'Manage Reservation',
-      manageBookingDesc: 'Enter your booking ID and confirmation code to cancel or reschedule.',
+      manageBookingDesc: 'Enter your booking ID and confirmation code from the email we sent to your Inbox to cancel or reschedule.',
       bookingIdLabel: 'Booking ID',
       search: 'Search',
       rescheduleAction: 'Reschedule',

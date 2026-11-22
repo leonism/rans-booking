@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Ban, CalendarCheck2, Loader2, Mail, Phone, RefreshCw, UserX } from 'lucide-react';
+import { Ban, CalendarCheck2, Loader2, Mail, Phone, RefreshCw, UserX, X } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
 import { resolvePurposeLabel } from '../../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
@@ -115,7 +115,18 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 </span>
               </div>
             </div>
-            <BookingStatusBadge status={booking.status} size="md" />
+            <div className="flex shrink-0 items-center gap-2">
+              <BookingStatusBadge status={booking.status} size="md" />
+              <button
+                type="button"
+                onClick={dismiss}
+                onPointerDown={(e) => e.stopPropagation()}
+                aria-label="Tutup rincian reservasi"
+                className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -240,11 +251,11 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           )}
         </div>
 
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:px-6"
-          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
-        >
-          <div className="flex flex-wrap items-center gap-2">
+        {((booking.status === 'pending' && onApprove && onDecline) || (booking.status === 'approved' && (onComplete || onCancel || onMarkNoShow))) && (
+          <div
+            className="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:px-6"
+            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          >
             {booking.status === 'pending' && onApprove && onDecline && (
               <>
                 <button
@@ -266,7 +277,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 </button>
               </>
             )}
-            {booking.status === 'approved' && (onComplete || onCancel) && (
+            {booking.status === 'approved' && (onComplete || onCancel || onMarkNoShow) && (
               <>
                 {onComplete && (
                   <button
@@ -312,14 +323,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               </>
             )}
           </div>
-          <button
-            type="button"
-            onClick={dismiss}
-            className="min-h-11 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-700 transition-[color,background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.99]"
-          >
-            Tutup
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

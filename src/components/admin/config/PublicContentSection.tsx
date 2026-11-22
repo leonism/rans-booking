@@ -108,6 +108,10 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
             <LabelHint label="Jam kontak / respons (opsional)" hint="Ditampilkan di info publik sebagai panduan waktu respons." />
             <input type="text" value={publicContent.contactHoursText} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ contactHoursText: e.target.value })} placeholder="Senin–Jumat 09.00–16.00 WIB" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" />
           </div>
+          <div>
+            <LabelHint label="URL Booking Publik (Produksi)" hint="URL halaman booking publik yang digunakan di template email melalui variabel {{bookingURL}} (contoh: tautan kelola/ubah jadwal reservasi)." />
+            <input type="text" value={publicContent.bookingUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ bookingUrl: e.target.value })} placeholder="https://rans-booking.example.com/" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" />
+          </div>
         </div>
       </SectionCard>
 

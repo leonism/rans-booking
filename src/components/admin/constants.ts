@@ -79,6 +79,7 @@ export const PURPOSE_LABELS: Record<BookingPurpose, string> = {
 export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{visitorName}}', desc: 'Nama' },
   { tag: '{{bookingId}}', desc: 'ID' },
+  { tag: '{{confirmationCode}}', desc: 'Kode' },
   { tag: '{{visitDate}}', desc: 'Tgl Baru' },
   { tag: '{{timeSlot}}', desc: 'Jam Baru' },
   { tag: '{{previousVisitDate}}', desc: 'Tgl Lama' },
@@ -88,5 +89,6 @@ export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{donationNotes}}', desc: 'Donasi' },
   { tag: '{{adminNotes}}', desc: 'Catatan' },
   { tag: '{{orgPhone}}', desc: 'WA' },
-  { tag: '{{orgAddress}}', desc: 'Alamat' }
+  { tag: '{{orgAddress}}', desc: 'Alamat' },
+  { tag: '{{bookingURL}}', desc: 'URL Booking' }
 ];
