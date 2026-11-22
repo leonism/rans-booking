@@ -1,0 +1,127 @@
+import React, { useMemo, useState } from 'react';
+import { CalendarX2 } from 'lucide-react';
+import type { Booking, SystemConfig } from '../../../types/booking';
+import { formatDisplayDate, todayString } from '../../../utils/date';
+import { BookingCard } from '../bookings/BookingCard';
+
+interface CalendarAgendaViewProps {
+  config: SystemConfig;
+  bookings: Booking[];
+  onSelectDate: (date: string) => void;
+  onDetail: (booking: Booking) => void;
+}
+
+type RangeKey = 'today' | 'tomorrow' | '7d' | '30d';
+
+function addDays(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
+  config,
+  bookings,
+  onSelectDate,
+  onDetail
+}) => {
+  const today = todayString();
+  const [range, setRange] = useState<RangeKey>('7d');
+
+  const { start, end, label } = useMemo(() => {
+    if (range === 'today') return { start: today, end: today, label: 'Hari Ini' };
+    if (range === 'tomorrow') {
+      const t = addDays(today, 1);
+      return { start: t, end: t, label: 'Besok' };
+    }
+    if (range === '30d') return { start: today, end: addDays(today, 30), label: '30 Hari Ke Depan' };
+    return { start: today, end: addDays(today, 7), label: '7 Hari Ke Depan' };
+  }, [range, today]);
+
+  const grouped = useMemo(() => {
+    const items = bookings
+      .filter((b) => b.visitDate >= start && b.visitDate <= end)
+      .filter((b) => b.status !== 'declined' && b.status !== 'cancelled')
+      .sort((a, b) => (a.visitDate + a.timeSlotStart).localeCompare(b.visitDate + b.timeSlotStart));
+    const map = new Map<string, Booking[]>();
+    for (const b of items) {
+      const list = map.get(b.visitDate) || [];
+      list.push(b);
+      map.set(b.visitDate, list);
+    }
+    return Array.from(map.entries());
+  }, [bookings, start, end]);
+
+  const ranges: { key: RangeKey; label: string }[] = [
+    { key: 'today', label: 'Hari Ini' },
+    { key: 'tomorrow', label: 'Besok' },
+    { key: '7d', label: '7 Hari' },
+    { key: '30d', label: '30 Hari' }
+  ];
+
+  return (
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
+      <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Agenda</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-[13px]">Kunjungan mendatang dikelompokkan berdasarkan tanggal.</p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {ranges.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => setRange(r.key)}
+              className={`inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-medium transition-colors ${
+                range === r.key ? 'bg-brand-primary text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {grouped.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-8 text-center">
+          <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-700">Tidak ada agenda</p>
+          <p className="mt-0.5 text-xs text-slate-500">Belum ada reservasi pada rentang {label.toLowerCase()}.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {grouped.map(([dateStr, items]) => (
+            <section key={dateStr} className="space-y-2">
+              <button
+                type="button"
+                onClick={() => onSelectDate(dateStr)}
+                className="flex w-full items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-left ring-1 ring-slate-200/70 hover:bg-slate-100"
+              >
+                <span className="text-sm font-semibold text-slate-900">{formatDisplayDate(dateStr, config.dateFormat)}</span>
+                <span className="text-xs text-slate-500">{items.length} reservasi</span>
+              </button>
+              <div className="space-y-2">
+                {items.map((b) => (
+                  <BookingCard
+                    key={b.id}
+                    booking={b}
+                    config={config}
+                    isBusy={false}
+                    compact
+                    showNotes={false}
+                    showActions={false}
+                    showAccent={false}
+                    onDetail={onDetail}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

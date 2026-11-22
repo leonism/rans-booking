@@ -207,6 +207,7 @@ function getSystemConfig_() {
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
+  merged.capacityThresholds = normalizeCapacityThresholds_(merged.capacityThresholds);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -305,6 +306,13 @@ function compactConfigForStorage_(config) {
   } catch (e) {
     // Keep maxBookingAdvanceDays if comparison fails.
   }
+  try {
+    if (JSON.stringify(normalizeCapacityThresholds_(storable.capacityThresholds)) === JSON.stringify(normalizeCapacityThresholds_(DEFAULT_CONFIG.capacityThresholds))) {
+      delete storable.capacityThresholds;
+    }
+  } catch (e) {
+    // Keep capacityThresholds if comparison fails.
+  }
 
   return storable;
 }
@@ -329,6 +337,7 @@ function saveSystemConfig_(config) {
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
+  merged.capacityThresholds = normalizeCapacityThresholds_(merged.capacityThresholds);
   merged.updatedAt = new Date().toISOString();
 
   var storable = compactConfigForStorage_(merged);
@@ -403,6 +412,25 @@ function normalizeMaxBookingAdvanceDays_(value) {
   if (n < 1) n = 1;
   if (n > 365) n = 365;
   return n;
+}
+
+function normalizeCapacityThresholds_(value) {
+  var defaults = (DEFAULT_CONFIG && DEFAULT_CONFIG.capacityThresholds) || { moderateAt: 60, nearlyFullAt: 80, fullAt: 100 };
+  var raw = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  function clamp(n, fallback) {
+    var num = Math.floor(Number(n));
+    if (!isFinite(num)) return fallback;
+    if (num < 1) num = 1;
+    if (num > 100) num = 100;
+    return num;
+  }
+  var moderateAt = clamp(raw.moderateAt, defaults.moderateAt);
+  var nearlyFullAt = clamp(raw.nearlyFullAt, defaults.nearlyFullAt);
+  var fullAt = clamp(raw.fullAt, defaults.fullAt);
+  if (moderateAt >= nearlyFullAt) moderateAt = Math.max(1, nearlyFullAt - 1);
+  if (nearlyFullAt >= fullAt) nearlyFullAt = Math.max(moderateAt + 1, fullAt - 1);
+  if (moderateAt >= nearlyFullAt) moderateAt = Math.max(1, nearlyFullAt - 1);
+  return { moderateAt: moderateAt, nearlyFullAt: nearlyFullAt, fullAt: fullAt };
 }
 
 function normalizeCompletionMode_(value) {
@@ -1032,6 +1060,7 @@ function mergeConfig_(base, override) {
   result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
   result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
+  result.capacityThresholds = normalizeCapacityThresholds_(override.capacityThresholds != null ? override.capacityThresholds : base.capacityThresholds);
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);

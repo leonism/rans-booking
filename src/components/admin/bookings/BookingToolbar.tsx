@@ -136,7 +136,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           <Tabs.List
             aria-label="Filter status reservasi"
             className="flex min-w-max flex-nowrap items-center gap-1"
-            indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-slate-200/60"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary"
           >
             {STATUS_FILTER_OPTIONS.map(st => {
               const isActive = statusFilter === st.id;

@@ -5,7 +5,7 @@ import {
   CalendarPlus,
   Check,
   CheckCircle2,
-  Eye,
+  FileText,
   Loader2,
   Mail,
   Phone,
@@ -128,7 +128,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               menuItems.push({
                 id: 'detail',
                 label: 'Lihat detail',
-                icon: Eye,
+                icon: FileText,
                 onSelect: () => onDetail(b)
               });
 

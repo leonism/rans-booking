@@ -319,7 +319,13 @@ function bookingToRow_(b) {
     b.consentVersion ? String(b.consentVersion) : "",
     b.calendarEventId ? String(b.calendarEventId) : "",
     b.calendarSyncedAt ? String(b.calendarSyncedAt) : "",
-    b.calendarId ? String(b.calendarId) : ""
+    b.calendarId ? String(b.calendarId) : "",
+    b.actualVisitorCount === null || b.actualVisitorCount === undefined || b.actualVisitorCount === ""
+      ? ""
+      : Math.max(0, Math.floor(Number(b.actualVisitorCount) || 0)),
+    b.attendanceStatus ? String(b.attendanceStatus) : "",
+    b.attendedAt ? String(b.attendedAt) : "",
+    b.attendanceNotes ? String(b.attendanceNotes) : ""
   ];
 }
 
@@ -351,6 +357,19 @@ function rowToBooking_(row) {
   if (calendarSyncedAt) booking.calendarSyncedAt = calendarSyncedAt;
   var calendarId = row.length > 20 ? String(row[20] || "").trim() : "";
   if (calendarId) booking.calendarId = calendarId;
+  var actualVisitorCountRaw = row.length > 21 ? row[21] : "";
+  if (actualVisitorCountRaw !== "" && actualVisitorCountRaw !== null && actualVisitorCountRaw !== undefined) {
+    var actualVisitorCount = Math.max(0, Math.floor(Number(actualVisitorCountRaw)));
+    if (isFinite(actualVisitorCount)) booking.actualVisitorCount = actualVisitorCount;
+  }
+  var attendanceStatus = row.length > 22 ? String(row[22] || "").trim() : "";
+  if (attendanceStatus === "checked_in" || attendanceStatus === "completed" || attendanceStatus === "no_show" || attendanceStatus === "unknown") {
+    booking.attendanceStatus = attendanceStatus;
+  }
+  var attendedAt = row.length > 23 ? String(row[23] || "").trim() : "";
+  if (attendedAt) booking.attendedAt = attendedAt;
+  var attendanceNotes = row.length > 24 ? String(row[24] || "").trim() : "";
+  if (attendanceNotes) booking.attendanceNotes = attendanceNotes;
   return booking;
 }
 

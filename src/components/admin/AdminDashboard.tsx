@@ -165,7 +165,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {activeTab === 'calendar' && (
-            <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} />
+            <CalendarTab
+              config={config}
+              bookings={bookings}
+              isLoading={!adminDataReady}
+              onUpdateConfig={onUpdateConfig}
+              readOnly={adminRole === 'viewer'}
+            />
           )}
 
           {activeTab === 'emails' && (

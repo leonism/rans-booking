@@ -29,6 +29,23 @@ export function normalizeBookingCodePrefix(value: unknown): string {
   return raw || DEFAULT_CONFIG.bookingCodePrefix;
 }
 
+export function normalizeCapacityThresholds(value: unknown): { moderateAt: number; nearlyFullAt: number; fullAt: number } {
+  const defaults = DEFAULT_CONFIG.capacityThresholds ?? { moderateAt: 60, nearlyFullAt: 80, fullAt: 100 };
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const clamp = (n: unknown, fallback: number) => {
+    const num = Math.floor(Number(n));
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(100, Math.max(1, num));
+  };
+  let moderateAt = clamp(raw.moderateAt, defaults.moderateAt);
+  let nearlyFullAt = clamp(raw.nearlyFullAt, defaults.nearlyFullAt);
+  let fullAt = clamp(raw.fullAt, defaults.fullAt);
+  if (moderateAt >= nearlyFullAt) moderateAt = Math.max(1, nearlyFullAt - 1);
+  if (nearlyFullAt >= fullAt) nearlyFullAt = Math.max(moderateAt + 1, fullAt - 1);
+  if (moderateAt >= nearlyFullAt) moderateAt = Math.max(1, nearlyFullAt - 1);
+  return { moderateAt, nearlyFullAt, fullAt };
+}
+
 export const normalizeConfig = (raw: any): SystemConfig => {
   const safe = raw && typeof raw === 'object' ? raw : {};
   const rawTpl = safe.emailTemplates && typeof safe.emailTemplates === 'object' ? safe.emailTemplates : {};
@@ -77,6 +94,7 @@ export const normalizeConfig = (raw: any): SystemConfig => {
     securitySettings: normalizeSecuritySettings(safe.securitySettings),
     operationPolicies: normalizeOperationPolicies(safe.operationPolicies),
     maxBookingAdvanceDays,
+    capacityThresholds: normalizeCapacityThresholds(safe.capacityThresholds),
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
       : DEFAULT_CONFIG.googleSheetWebhookUrl,
@@ -105,6 +123,18 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
   const calendarEventId = String(b.calendarEventId ?? existing?.calendarEventId ?? '').trim();
   const calendarSyncedAt = String(b.calendarSyncedAt ?? existing?.calendarSyncedAt ?? '').trim();
   const calendarId = String(b.calendarId ?? existing?.calendarId ?? '').trim();
+  const actualVisitorCountRaw = b.actualVisitorCount ?? existing?.actualVisitorCount;
+  const actualVisitorCount =
+    actualVisitorCountRaw === '' || actualVisitorCountRaw === null || actualVisitorCountRaw === undefined
+      ? undefined
+      : Math.max(0, Math.floor(Number(actualVisitorCountRaw)));
+  const attendanceStatusRaw = String(b.attendanceStatus ?? existing?.attendanceStatus ?? '').trim();
+  const attendanceStatus =
+    attendanceStatusRaw === 'checked_in' || attendanceStatusRaw === 'completed' || attendanceStatusRaw === 'no_show' || attendanceStatusRaw === 'unknown'
+      ? (attendanceStatusRaw as Booking['attendanceStatus'])
+      : undefined;
+  const attendedAt = String(b.attendedAt ?? existing?.attendedAt ?? '').trim();
+  const attendanceNotes = String(b.attendanceNotes ?? existing?.attendanceNotes ?? '').trim();
   return {
     id: String(b.id || existing?.id || `RANS-LOCAL-${Date.now()}`),
     createdAt: String(b.createdAt || existing?.createdAt || new Date().toISOString()),
@@ -126,7 +156,11 @@ export const normalizeBooking = (raw: any, existing?: Partial<Booking>): Booking
     ...(consentVersion ? { consentVersion } : {}),
     ...(calendarEventId ? { calendarEventId } : {}),
     ...(calendarSyncedAt ? { calendarSyncedAt } : {}),
-    ...(calendarId ? { calendarId } : {})
+    ...(calendarId ? { calendarId } : {}),
+    ...(actualVisitorCount !== undefined && Number.isFinite(actualVisitorCount) ? { actualVisitorCount } : {}),
+    ...(attendanceStatus ? { attendanceStatus } : {}),
+    ...(attendedAt ? { attendedAt } : {}),
+    ...(attendanceNotes ? { attendanceNotes } : {})
   };
 };
 
@@ -291,6 +325,9 @@ export function mergeRemoteConfig(
   // Operation policies may be omitted by older/public payloads; preserve previous.
   if (!isObject(remote.operationPolicies)) {
     merged.operationPolicies = normalizeOperationPolicies(previous.operationPolicies);
+  }
+  if (!isObject(remote.capacityThresholds)) {
+    merged.capacityThresholds = normalizeCapacityThresholds(previous.capacityThresholds);
   }
 
   // The public payload strips these, so never let a public refresh wipe them.
