@@ -10,7 +10,7 @@ disagree, the code wins — then update this file.
 
 ---
 
-## Daftar isi
+## TOC (Table of Contents)
 
 1. [Product context](#1-product-context)
 2. [Design principles](#2-design-principles)

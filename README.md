@@ -12,7 +12,7 @@ infants and toddlers.
 
 Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
-## Table of contents
+## Table of Contents
 
 | Section | Description |
 | --- | --- |
@@ -315,6 +315,8 @@ only.
 
 ## Webhook API
 
+> Full developer reference: [docs/API.md](./docs/API.md) (webhook actions, local Express endpoints, auth, errors, request/response shapes, examples).
+
 `doPost` accepts a JSON body with an `action` field:
 
 | Action | Auth | Purpose |
@@ -590,6 +592,7 @@ copy changes.
 
 ## Related documentation
 
+- [`docs/API.md`](./docs/API.md) — developer API reference for webhook actions and local Express endpoints.
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — layers, data modes, state ownership, backend
   contracts, security model, and build pipeline.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
