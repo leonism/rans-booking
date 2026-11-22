@@ -236,6 +236,16 @@ export function generateTimeSlots(
   return slots;
 }
 
+function normalizeCapacityThresholdsLocal(config: SystemConfig) {
+  const raw = config.capacityThresholds;
+  const moderateAt = Math.min(100, Math.max(1, Math.floor(Number(raw?.moderateAt) || 60)));
+  let nearlyFullAt = Math.min(100, Math.max(1, Math.floor(Number(raw?.nearlyFullAt) || 80)));
+  let fullAt = Math.min(100, Math.max(1, Math.floor(Number(raw?.fullAt) || 100)));
+  if (nearlyFullAt <= moderateAt) nearlyFullAt = Math.min(100, moderateAt + 1);
+  if (fullAt <= nearlyFullAt) fullAt = Math.min(100, nearlyFullAt + 1);
+  return { moderateAt, nearlyFullAt, fullAt };
+}
+
 /**
  * Calculates daily capacity for calendar view.
  */
@@ -249,26 +259,34 @@ export function getDailyCapacity(
   const isPast = dateStr < today;
   const isToday = dateStr === today;
 
-  const dayBookings = existingBookings.filter((b) => {
-    if (b.visitDate !== dateStr) return false;
-    if (b.status === 'declined' || b.status === 'cancelled') return false;
+  const dayBookings = existingBookings.filter((b) => b.visitDate === dateStr);
+  const activeBookings = dayBookings.filter((b) => b.status !== 'declined' && b.status !== 'cancelled');
+  const confirmedBookings = dayBookings.filter((b) => b.status === 'approved' || b.status === 'completed');
+  const pendingBookings = dayBookings.filter((b) => b.status === 'pending');
+
+  const confirmedVisitors = confirmedBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const pendingVisitors = pendingBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+
+  const countedBookings = activeBookings.filter((b) => {
     if (isPast) return b.status === 'approved' || b.status === 'completed';
     if (isToday) return b.status === 'approved' || b.status === 'pending' || b.status === 'completed';
     return b.status === 'approved' || b.status === 'pending';
   });
 
-  const totalVisitors = dayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
-  const totalBookings = dayBookings.length;
+  const totalVisitors = countedBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const totalBookings = countedBookings.length;
   const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const thresholds = normalizeCapacityThresholdsLocal(config);
+  const utilization = maxPerDay > 0 ? (totalVisitors / maxPerDay) * 100 : 0;
 
   let status: DailyCapacity['status'] = 'available';
   if (globalState.isPast) {
     status = 'past';
   } else if (globalState.isClosedDay || globalState.isBlocked) {
     status = 'closed';
-  } else if (totalVisitors >= maxPerDay) {
+  } else if (utilization >= thresholds.fullAt) {
     status = 'full';
-  } else if (totalVisitors >= maxPerDay * 0.7) {
+  } else if (utilization >= thresholds.moderateAt) {
     status = 'moderate';
   }
 
@@ -276,6 +294,8 @@ export function getDailyCapacity(
     date: dateStr,
     totalVisitors,
     totalBookings,
+    confirmedVisitors,
+    pendingVisitors,
     isBlocked: globalState.isBlocked,
     isPast: globalState.isPast,
     isClosedDay: globalState.isClosedDay,

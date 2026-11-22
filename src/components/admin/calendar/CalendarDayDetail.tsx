@@ -1,7 +1,7 @@
-import React from 'react';
-import { CalendarX2, Clock3, FileText, List, Users } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Ban, CalendarX2, Clock3, FileText, List, LockOpen, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { findRecurringBlockedDate, getDailyCapacity } from '../../../data/mockDatabase';
+import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
 import { ScrollArea } from '../../ui/scroll-area';
 import { BookingCard } from '../bookings/BookingCard';
@@ -12,6 +12,8 @@ interface CalendarDayDetailProps {
   bookings: Booking[];
   className?: string;
   onDetail?: (booking: Booking) => void;
+  onUpdateConfig?: (config: SystemConfig) => void | Promise<unknown>;
+  readOnly?: boolean;
 }
 
 const CAPACITY_LABEL: Record<string, { label: string; chip: string; bar: string; panel: string }> = {
@@ -26,30 +28,40 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   selectedDate,
   config,
   bookings,
-  className = ''
+  className = '',
+  onDetail,
+  onUpdateConfig,
+  readOnly = false
 }) => {
-  if (!selectedDate) {
+  const [blockReason, setBlockReason] = useState('');
+  const [showBlockForm, setShowBlockForm] = useState(false);
+  const [isSavingBlock, setIsSavingBlock] = useState(false);
+
+  const dayBookings = useMemo(() => bookings.filter((b) => b.visitDate === selectedDate), [bookings, selectedDate]);
+  const activeBookings = useMemo(() => dayBookings.filter((b) => b.status === 'approved'), [dayBookings]);
+  const pendingBookings = useMemo(() => dayBookings.filter((b) => b.status === 'pending'), [dayBookings]);
+  const completedBookings = useMemo(() => dayBookings.filter((b) => b.status === 'completed'), [dayBookings]);
+  const declinedBookings = useMemo(() => dayBookings.filter((b) => b.status === 'declined'), [dayBookings]);
+  const cancelledBookings = useMemo(() => dayBookings.filter((b) => b.status === 'cancelled'), [dayBookings]);
+  const capacity = useMemo(() => (selectedDate ? getDailyCapacity(selectedDate, config, bookings) : null), [selectedDate, config, bookings]);
+  const slots = useMemo(
+    () => (selectedDate && !capacity?.isClosedDay ? generateTimeSlots(selectedDate, config, bookings, new Date(), { actor: 'admin' }) : []),
+    [selectedDate, config, bookings, capacity?.isClosedDay]
+  );
+
+  if (!selectedDate || !capacity) {
     return (
       <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
         <h3 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
           <FileText className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
           <span>Rincian Harian</span>
         </h3>
-        <p className="py-8 text-center text-sm text-slate-500">
-          Pilih tanggal pada kalender untuk melihat rincian kunjungan.
-        </p>
+        <p className="py-8 text-center text-sm text-slate-500">Pilih tanggal pada kalender untuk melihat rincian kunjungan.</p>
       </div>
     );
   }
 
-  const dayBookings = bookings.filter(b => b.visitDate === selectedDate);
-  const activeBookings = dayBookings.filter(b => b.status === 'approved');
-  const pendingBookings = dayBookings.filter(b => b.status === 'pending');
-  const completedBookings = dayBookings.filter(b => b.status === 'completed');
-  const declinedBookings = dayBookings.filter(b => b.status === 'declined');
-  const cancelledBookings = dayBookings.filter(b => b.status === 'cancelled');
-  const capacity = getDailyCapacity(selectedDate, config, bookings);
-  const explicitBlocked = config.blockedDates.find(b => b.date === selectedDate);
+  const explicitBlocked = config.blockedDates.find((b) => b.date === selectedDate);
   const recurringBlocked = !explicitBlocked ? findRecurringBlockedDate(selectedDate, config.recurringBlockedDates) : null;
   const blocked = explicitBlocked || (recurringBlocked ? { id: recurringBlocked.id, date: selectedDate, reason: recurringBlocked.reason } : undefined);
   const tone = CAPACITY_LABEL[capacity.status] || CAPACITY_LABEL.available;
@@ -58,9 +70,39 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   const remaining = Math.max(0, maxVisitors - capacity.totalVisitors);
   const isToday = selectedDate === todayString();
   const isPast = capacity.isPast;
-  const pendingVisitors = pendingBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
-  const approvedVisitors = activeBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const pendingVisitors = capacity.pendingVisitors;
+  const approvedVisitors = capacity.confirmedVisitors;
   const nextActiveBooking = [...activeBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
+
+  const handleBlockDate = async () => {
+    if (!onUpdateConfig || readOnly) return;
+    setIsSavingBlock(true);
+    try {
+      const reason = blockReason.trim() || 'Ditutup manual oleh admin';
+      const next = {
+        ...config,
+        blockedDates: [
+          ...config.blockedDates.filter((b) => b.date !== selectedDate),
+          { id: `blk-${selectedDate}-${Date.now()}`, date: selectedDate, reason }
+        ]
+      };
+      await onUpdateConfig(next);
+      setShowBlockForm(false);
+      setBlockReason('');
+    } finally {
+      setIsSavingBlock(false);
+    }
+  };
+
+  const handleUnblockDate = async () => {
+    if (!onUpdateConfig || readOnly || !explicitBlocked) return;
+    setIsSavingBlock(true);
+    try {
+      await onUpdateConfig({ ...config, blockedDates: config.blockedDates.filter((b) => b.date !== selectedDate) });
+    } finally {
+      setIsSavingBlock(false);
+    }
+  };
 
   return (
     <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
@@ -71,22 +113,10 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             <span>Rincian Harian</span>
           </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-medium text-brand-dark">
-              {formatDisplayDate(selectedDate, config.dateFormat)}
-            </span>
-            {isToday && (
-              <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-semibold text-brand-dark ring-1 ring-brand-primary/20">
-                Hari ini
-              </span>
-            )}
-            {!isToday && isPast && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/70">
-                Riwayat
-              </span>
-            )}
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${tone.chip}`}>
-              {tone.label}
-            </span>
+            <span className="font-mono text-xs font-medium text-brand-dark">{formatDisplayDate(selectedDate, config.dateFormat)}</span>
+            {isToday && <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-semibold text-brand-dark ring-1 ring-brand-primary/20">Hari ini</span>}
+            {!isToday && isPast && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/70">Riwayat</span>}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${tone.chip}`}>{tone.label}</span>
           </div>
         </div>
       </div>
@@ -95,7 +125,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         <div className="flex items-end justify-between gap-2">
           <div>
             <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
-              {isPast ? 'Tamu tercatat (riwayat)' : 'Tamu terjadwal (disetujui)'}
+              {isPast ? 'Tamu tercatat' : 'Kapasitas terpakai'}
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-slate-900">
               {capacity.totalVisitors}
@@ -103,45 +133,27 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             </span>
           </div>
           <span className="text-right text-[11px] text-slate-500">
-            <span className="block font-mono font-semibold text-slate-700">
-              {isPast ? maxVisitors : capacity.isClosedDay ? '—' : remaining}
-            </span>
-            {isPast ? 'kuota harian' : capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
+            <span className="block font-mono font-semibold text-slate-700">{capacity.isClosedDay ? '—' : remaining}</span>
+            {capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
           </span>
         </div>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={maxVisitors}
-          aria-valuenow={capacity.totalVisitors}
-          aria-label={isPast ? 'Performa okupansi historis' : 'Keterisian kuota harian'}
-        >
-          <div
-            className={`h-full rounded-full transition-[width] duration-300 ${isPast ? 'bg-slate-400' : tone.bar}`}
-            style={{ width: `${usedPercent}%` }}
-          />
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitors} aria-valuenow={capacity.totalVisitors} aria-label="Keterisian kuota harian">
+          <div className={`h-full rounded-full transition-[width] duration-300 ${isPast ? 'bg-slate-400' : tone.bar}`} style={{ width: `${usedPercent}%` }} />
         </div>
         <p className="mt-1.5 text-xs text-slate-600">
           <span className="font-semibold text-slate-800">{usedPercent}%</span> {isPast ? 'okupansi' : 'terisi'}
-          {capacity.isClosedDay ? ' · hari tidak menerima kunjungan' : ''}
+          {!isPast && <span className="text-slate-500"> · Menunggu: {pendingVisitors} tamu</span>}
         </p>
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">
-            <Users className="h-3 w-3" aria-hidden="true" />
-            Disetujui
-          </span>
+          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500"><Users className="h-3 w-3" aria-hidden="true" />Disetujui</span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{activeBookings.length}</span>
           <span className="text-[11px] text-slate-500">{approvedVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">
-            <Clock3 className="h-3 w-3" aria-hidden="true" />
-            Menunggu
-          </span>
+          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500"><Clock3 className="h-3 w-3" aria-hidden="true" />Menunggu</span>
           <span className={`mt-0.5 block font-mono text-base font-semibold tabular-nums ${pendingBookings.length > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{pendingBookings.length}</span>
           <span className="text-[11px] text-slate-500">{pendingVisitors} tamu</span>
         </div>
@@ -152,47 +164,38 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         </div>
       </div>
 
-      {isPast && !capacity.isClosedDay && (
-        <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
-          <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Performa historis</p>
-          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-800">
-            {capacity.totalVisitors}/{maxVisitors}
-            <span className="ml-1.5 font-sans text-xs font-medium text-slate-500">· {usedPercent}% okupansi</span>
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700 ring-1 ring-blue-200/70">
-              {completedBookings.length} selesai
-            </span>
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200/70">
-              {activeBookings.length} disetujui
-            </span>
-            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200/70">
-              {declinedBookings.length} ditolak
-            </span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200/70">
-              {cancelledBookings.length} dibatalkan
-            </span>
+      {!isPast && slots.length > 0 && (
+        <div className="mt-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-200/70">
+          <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Ketersediaan Slot Waktu</p>
+          <div className="mt-2 space-y-1.5">
+            {slots.map((slot) => {
+              const slotMax = Number(config.maxVisitorsPerSlot) || 10;
+              const slotPct = Math.min(100, Math.round((slot.currentBookedVisitors / slotMax) * 100));
+              const slotTone = !slot.isAvailable ? 'bg-slate-200' : slotPct >= 100 ? 'bg-red-500' : slotPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+              return (
+                <div key={`${slot.start}-${slot.end}`} className="flex items-center gap-2 text-[11px]">
+                  <span className="w-24 shrink-0 font-mono text-slate-600">{slot.start}-{slot.end}</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-slate-200/60">
+                    <div className={`h-full rounded-full ${slotTone}`} style={{ width: `${slotPct}%` }} />
+                  </div>
+                  <span className="w-14 shrink-0 text-right tabular-nums text-slate-500">{slot.currentBookedVisitors}/{slotMax}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {!isPast && (completedBookings.length > 0 || declinedBookings.length > 0 || cancelledBookings.length > 0) && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {completedBookings.length > 0 && (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 ring-1 ring-blue-200/70">
-              {completedBookings.length} selesai
-            </span>
-          )}
-          {declinedBookings.length > 0 && (
-            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200/70">
-              {declinedBookings.length} ditolak
-            </span>
-          )}
-          {cancelledBookings.length > 0 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200/70">
-              {cancelledBookings.length} dibatalkan
-            </span>
-          )}
+      {isPast && !capacity.isClosedDay && (
+        <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
+          <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Performa historis</p>
+          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-800">{capacity.totalVisitors}/{maxVisitors}<span className="ml-1.5 font-sans text-xs font-medium text-slate-500">· {usedPercent}% okupansi</span></p>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700 ring-1 ring-blue-200/70">{completedBookings.length} selesai</span>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200/70">{activeBookings.length} disetujui</span>
+            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200/70">{declinedBookings.length} ditolak</span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600 ring-1 ring-slate-200/70">{cancelledBookings.length} dibatalkan</span>
+          </div>
         </div>
       )}
 
@@ -203,9 +206,17 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           {nextActiveBooking.visitorName ? (
             <>
               {' · '}
-              <span className="rounded-full bg-brand-primary px-1.5 py-0.5 font-medium text-white">
-                {nextActiveBooking.visitorName}
-              </span>
+              {onDetail ? (
+                <button
+                  type="button"
+                  onClick={() => onDetail(nextActiveBooking)}
+                  className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                >
+                  {nextActiveBooking.visitorName}
+                </button>
+              ) : (
+                <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">{nextActiveBooking.visitorName}</span>
+              )}
             </>
           ) : null}
         </div>
@@ -214,17 +225,39 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
       {blocked && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
           <strong className="font-semibold">Tanggal Diblokir:</strong> {blocked.reason}
-          {recurringBlocked && !explicitBlocked ? (
-            <span className="ml-1 text-xs font-medium text-red-700">(pola berulang)</span>
-          ) : null}
+          {recurringBlocked && !explicitBlocked ? <span className="ml-1 text-xs font-medium text-red-700">(pola berulang)</span> : null}
         </div>
       )}
 
-      {!isPast && activeBookings.length > 0 && (
-        <p className="mt-3 text-xs text-slate-500">
-          Ringkasan: {activeBookings.length} kunjungan disetujui ·{' '}
-          {approvedVisitors} tamu terkonfirmasi
-        </p>
+      {onUpdateConfig && !readOnly && !isPast && (
+        <div className="mt-3">
+          {explicitBlocked ? (
+            <button type="button" onClick={() => void handleUnblockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 disabled:opacity-60">
+              <LockOpen className="h-4 w-4" aria-hidden="true" />
+              {isSavingBlock ? 'Menyimpan…' : 'Buka Kembali Tanggal'}
+            </button>
+          ) : !recurringBlocked ? (
+            showBlockForm ? (
+              <div className="space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-3">
+                <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>Alasan penutupan</label>
+                <input id={`block-reason-${selectedDate}`} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contoh: Kegiatan internal yayasan" />
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => void handleBlockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
+                    <Ban className="h-4 w-4" aria-hidden="true" />{isSavingBlock ? 'Menyimpan…' : 'Tutup Tanggal'}
+                  </button>
+                  <button type="button" onClick={() => setShowBlockForm(false)} className="inline-flex min-h-[40px] rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                </div>
+                {dayBookings.filter((b) => b.status === 'approved' || b.status === 'pending').length > 0 && (
+                  <p className="text-[11px] text-red-700">Ada reservasi aktif pada tanggal ini. Pastikan ditangani sebelum menutup.</p>
+                )}
+              </div>
+            ) : (
+              <button type="button" onClick={() => setShowBlockForm(true)} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200">
+                <Ban className="h-4 w-4" aria-hidden="true" />Tutup Jadwal Tanggal Ini
+              </button>
+            )
+          ) : null}
+        </div>
       )}
     </div>
   );

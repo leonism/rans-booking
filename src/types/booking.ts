@@ -91,6 +91,14 @@ export interface Booking {
   calendarSyncedAt?: string;
   /** Google Calendar ID where this booking was last synced. */
   calendarId?: string;
+  /** Actual number of visitors who attended (separate from reserved visitorCount). */
+  actualVisitorCount?: number;
+  /** Operational attendance state; independent from booking lifecycle status. */
+  attendanceStatus?: 'unknown' | 'checked_in' | 'completed' | 'no_show';
+  /** ISO timestamp when attendance was recorded/confirmed. */
+  attendedAt?: string;
+  /** Optional attendance note from admin/staff. */
+  attendanceNotes?: string;
 }
 
 export interface BlockedDate {
@@ -293,6 +301,15 @@ export interface OperationPolicies {
   dailyCapacityOverride: AdminOverrideToggle;
 }
 
+export interface CapacityThresholds {
+  /** 0-100: utilization below this is "available". */
+  moderateAt: number;
+  /** 0-100: utilization at/above this (and below full) is "nearly full" / moderate-high. */
+  nearlyFullAt: number;
+  /** 0-100: utilization at/above this is "full". Usually 100. */
+  fullAt: number;
+}
+
 export interface SystemConfig {
   /**
    * ISO timestamp of the stored Settings row (`SYSTEM_CONFIG`), written by the
@@ -331,6 +348,8 @@ export interface SystemConfig {
   allowApprovedScheduleEdit: boolean;
   maxVisitorsPerSlot: number;
   maxVisitorsPerDay: number;
+  /** Configurable occupancy thresholds (% of configured daily capacity). */
+  capacityThresholds?: CapacityThresholds;
   leadTimeHours: number;
   /** Maximum number of days in advance visitors can select a visit date (public wizard). */
   maxBookingAdvanceDays: number;
@@ -368,6 +387,8 @@ export interface DailyCapacity {
   date: string;
   totalVisitors: number;
   totalBookings: number;
+  confirmedVisitors: number;
+  pendingVisitors: number;
   isBlocked: boolean;
   isPast: boolean;
   isClosedDay: boolean;

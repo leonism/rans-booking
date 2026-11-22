@@ -28,7 +28,7 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start justify-center p-3 sm:items-center sm:p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -39,27 +39,30 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({
         aria-modal="true"
         aria-labelledby="guidelines-modal-title"
         tabIndex={-1}
-        className={`bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+        className={`my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none sm:max-h-[calc(100dvh-2rem)] ${closing ? 'animate-pop-out' : 'animate-pop'}`}
       >
-        <button
-          onClick={requestClose}
-          aria-label={t('guidelines.closeAria')}
-          className="absolute top-4 right-4 p-2 text-slate-500 hover:text-slate-700 rounded-lg transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <div className="relative shrink-0 border-b border-slate-100 px-4 py-4 sm:px-6">
+          <button
+            onClick={requestClose}
+            aria-label={t('guidelines.closeAria')}
+            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 sm:right-4 sm:top-4"
+          >
+            <X className="h-5 w-5" />
+          </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-brand-light text-brand-dark flex items-center justify-center shrink-0">
-            <HeartHandshake className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">{t('guidelines.title')}</h3>
-            <p className="text-xs text-slate-500">{t('guidelines.subtitle')}</p>
+          <div className="flex items-center gap-3 pr-12">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand-dark">
+              <HeartHandshake className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 id="guidelines-modal-title" className="text-lg font-bold text-slate-900">{t('guidelines.title')}</h3>
+              <p className="text-xs text-slate-500">{t('guidelines.subtitle')}</p>
+            </div>
           </div>
         </div>
 
-        <div className="space-y-4 text-sm text-slate-600">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+          <div className="space-y-4 text-sm text-slate-600">
           <div className="p-3.5 bg-rose-50/60 rounded-xl border border-rose-100 text-xs">
             <h4 className="font-semibold text-brand-dark flex items-center gap-2 mb-1.5 text-xs tracking-wider uppercase">
               <AlertCircle className="w-4 h-4" />
@@ -123,15 +126,18 @@ export const GuidelinesModal: React.FC<GuidelinesModalProps> = ({
               <p>{t('guidelines.thanksNote')}</p>
             </Typeset>
           </div>
+          </div>
         </div>
 
-        <div className="mt-6 flex justify-end">
-          <button
-            onClick={requestClose}
-            className="px-5 py-2 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-lg transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)]"
-          >
-            {t('guidelines.understand')}
-          </button>
+        <div className="shrink-0 border-t border-slate-100 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex justify-end">
+            <button
+              onClick={requestClose}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-primary px-5 py-2 text-xs font-semibold text-white transition-[color,background-color,transform] duration-150 hover:bg-brand-dark active:scale-[var(--scale-press)]"
+            >
+              {t('guidelines.understand')}
+            </button>
+          </div>
         </div>
       </div>
     </div>

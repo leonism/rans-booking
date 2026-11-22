@@ -42,6 +42,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   allowApprovedScheduleEdit: false,
   maxVisitorsPerSlot: 10,
   maxVisitorsPerDay: 25,
+  capacityThresholds: { moderateAt: 60, nearlyFullAt: 80, fullAt: 100 },
   leadTimeHours: 12,
   /** How far in advance visitors can pick a date in the public wizard. */
   maxBookingAdvanceDays: 90,

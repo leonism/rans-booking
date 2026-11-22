@@ -242,10 +242,8 @@ export const SlideToConfirm: React.FC<SlideToConfirmProps> = ({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onKeyDown={onKeyDown}
-      className={`relative flex h-11 min-h-11 w-full min-w-0 select-none items-center overflow-hidden rounded-xl p-1 ring-1 ring-inset transition-colors sm:h-12 ${
-        showActive
-          ? 'bg-brand-primary ring-brand-dark-500/40'
-          : 'bg-brand-primary ring-brand-primary'
+      className={`relative flex h-11 min-h-11 w-full min-w-0 select-none items-center overflow-hidden rounded-xl p-1 outline-none ring-1 ring-inset ring-brand-primary transition-colors focus:outline-none sm:h-12 ${
+        showActive ? 'bg-brand-primary' : 'bg-brand-primary'
       } ${isInactive && !busy ? 'opacity-70' : ''} ${dragging ? 'cursor-grabbing' : isInactive ? 'cursor-default' : 'cursor-grab'} touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${className}`}
     >
       <div

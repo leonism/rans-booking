@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Ban, CalendarClock, CalendarPlus, Copy, Eye, UserX, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, Copy, FileText, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -70,7 +70,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
     {
       id: 'detail',
       label: 'Lihat detail',
-      icon: Eye,
+      icon: FileText,
       onSelect: () => onDetail(booking)
     },
     ...(((booking.status === 'pending' && config.allowPendingScheduleEdit) ||

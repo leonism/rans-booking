@@ -26,6 +26,7 @@ interface CapacitySummarySectionProps {
   todayCapacityTone: CapacityTone;
   nextTodayBooking?: Booking;
   blockerSummary: string;
+  onDetail?: (booking: Booking) => void;
 }
 
 const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' | 'contentId' | 'open' | 'onToggle'>> = ({
@@ -38,7 +39,8 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
   todayUsedPercent,
   todayCapacityTone,
   nextTodayBooking,
-  blockerSummary
+  blockerSummary,
+  onDetail
 }) => {
   if (isLoading) {
     return (
@@ -112,9 +114,19 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
             {nextTodayBooking.visitorName ? (
               <>
                 {' · '}
-                <span className="rounded-full bg-brand-primary px-1.5 py-0.5 font-medium text-white">
-                  {nextTodayBooking.visitorName}
-                </span>
+                {onDetail ? (
+                  <button
+                    type="button"
+                    onClick={() => onDetail(nextTodayBooking)}
+                    className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  >
+                    {nextTodayBooking.visitorName}
+                  </button>
+                ) : (
+                  <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
+                    {nextTodayBooking.visitorName}
+                  </span>
+                )}
               </>
             ) : null}
           </p>

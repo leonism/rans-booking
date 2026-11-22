@@ -1,0 +1,139 @@
+import React, { useMemo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { Booking, SystemConfig } from '../../../types/booking';
+import { getDailyCapacity } from '../../../data/mockDatabase';
+import { formatDisplayDate, todayString } from '../../../utils/date';
+
+interface CalendarWeekViewProps {
+  config: SystemConfig;
+  bookings: Booking[];
+  anchorDate: string; // YYYY-MM-DD
+  selectedDate: string | null;
+  onSelectDate: (date: string) => void;
+  onPrevWeek: () => void;
+  onNextWeek: () => void;
+  onToday: () => void;
+}
+
+function toDateStr(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function startOfWeek(dateStr: string): Date {
+  const d = new Date(`${dateStr}T00:00:00`);
+  const day = d.getDay(); // 0 Sun
+  d.setDate(d.getDate() - day);
+  return d;
+}
+
+const TONE: Record<string, string> = {
+  available: 'bg-emerald-50 text-emerald-800 ring-emerald-200/70',
+  moderate: 'bg-amber-50 text-amber-800 ring-amber-200/70',
+  full: 'bg-red-50 text-red-700 ring-red-200/70',
+  closed: 'bg-slate-100 text-slate-500 ring-slate-200/70',
+  past: 'bg-slate-50 text-slate-500 ring-slate-200/70'
+};
+
+const DOT: Record<string, string> = {
+  available: 'bg-emerald-500',
+  moderate: 'bg-amber-500',
+  full: 'bg-red-500',
+  closed: 'bg-slate-400',
+  past: 'bg-slate-300'
+};
+
+export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
+  config,
+  bookings,
+  anchorDate,
+  selectedDate,
+  onSelectDate,
+  onPrevWeek,
+  onNextWeek,
+  onToday
+}) => {
+  const today = todayString();
+  const days = useMemo(() => {
+    const start = startOfWeek(anchorDate);
+    return Array.from({ length: 7 }).map((_, i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const dateStr = toDateStr(d);
+      const capacity = getDailyCapacity(dateStr, config, bookings);
+      const dayBookings = bookings.filter((b) => b.visitDate === dateStr);
+      const upcoming = dayBookings
+        .filter((b) => b.status === 'approved' || b.status === 'pending')
+        .sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
+      return { dateStr, date: d, capacity, upcomingCount: dayBookings.filter((b) => b.status !== 'declined' && b.status !== 'cancelled').length, upcoming };
+    });
+  }, [anchorDate, bookings, config]);
+
+  const weekStart = days[0]?.dateStr;
+  const weekEnd = days[6]?.dateStr;
+  const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
+
+  return (
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
+      <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
+        <div className="min-w-0">
+          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Mingguan</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-[13px]">
+            {weekStart ? formatDisplayDate(weekStart, config.dateFormat) : ''} – {weekEnd ? formatDisplayDate(weekEnd, config.dateFormat) : ''}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <button type="button" onClick={onToday} className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">Hari ini</button>
+          <button type="button" onClick={onPrevWeek} aria-label="Minggu sebelumnya" className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
+          <button type="button" onClick={onNextWeek} aria-label="Minggu berikutnya" className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-7">
+        {days.map(({ dateStr, date, capacity, upcomingCount, upcoming }) => {
+          const isToday = dateStr === today;
+          const isSelected = dateStr === selectedDate;
+          const tone = TONE[capacity.status] || TONE.available;
+          const pct = Math.min(100, Math.round((capacity.totalVisitors / maxVisitors) * 100));
+          return (
+            <button
+              key={dateStr}
+              type="button"
+              onClick={() => onSelectDate(dateStr)}
+              className={`rounded-xl p-3 text-left ring-1 transition-[box-shadow,border-color,transform] duration-150 active:scale-[0.99] motion-reduce:active:scale-100 ${tone} ${
+                isSelected ? 'ring-2 ring-brand-primary/40' : 'ring-inset'
+              } ${isToday ? 'outline outline-1 outline-brand-primary/30' : ''}`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
+                  {date.toLocaleDateString('id-ID', { weekday: 'short' })}
+                </span>
+                {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[10px] font-semibold text-white">Hari ini</span>}
+              </div>
+              <div className="mt-1 flex items-end justify-between gap-2">
+                <span className="font-mono text-lg font-semibold text-slate-900">{date.getDate()}</span>
+                <span className={`h-2 w-2 rounded-full ${DOT[capacity.status] || DOT.available}`} aria-hidden="true" />
+              </div>
+              <div className="mt-2 text-[11px] text-slate-600">
+                <span className="font-mono font-semibold text-slate-800">{capacity.totalVisitors}</span>/{maxVisitors} tamu
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/50">
+                <div className={`h-full rounded-full ${capacity.status === 'full' ? 'bg-red-500' : capacity.status === 'moderate' ? 'bg-amber-500' : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+              </div>
+              <div className="mt-2 text-[11px] text-slate-500">
+                {capacity.isClosedDay || capacity.isBlocked ? 'Tutup/libur' : `${upcomingCount} reservasi aktif`}
+              </div>
+              {upcoming && !capacity.isClosedDay && !capacity.isBlocked && (
+                <div className="mt-1 truncate text-[11px] text-slate-600">
+                  <span className="font-mono">{upcoming.timeSlotStart}</span> · {upcoming.visitorName}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

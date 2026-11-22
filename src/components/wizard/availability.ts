@@ -62,6 +62,8 @@ export function dailyCapacityFromAvailability(
     date: dateStr,
     totalVisitors,
     totalBookings: 0,
+    confirmedVisitors: totalVisitors,
+    pendingVisitors: 0,
     isBlocked: globalState.isBlocked,
     isPast: globalState.isPast,
     isClosedDay: globalState.isClosedDay,
