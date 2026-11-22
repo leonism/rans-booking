@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Ban, CalendarCheck2, Loader2, Mail, Phone, RefreshCw, UserX, X } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../../types/booking';
 import { resolvePurposeLabel } from '../../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '../../../../utils/date';
 import { useDialogA11y } from '../../../../hooks/useDialogA11y';
 import { useBottomSheet } from '../../../../hooks/useBottomSheet';
 import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
@@ -49,7 +49,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     [dialogRef, panelRef]
   );
 
-  const waLink = booking.whatsapp ? `https://wa.me/${String(booking.whatsapp).replace(/\D/g, '')}` : null;
+  const waNumber = toWhatsAppNumber(String(booking.whatsapp || ''));
+  const waLink = waNumber ? `https://wa.me/${waNumber}` : null;
 
   const canSyncCalendar =
     booking.status === 'approved' ||
@@ -166,7 +167,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   className="mt-0.5 inline-flex items-center gap-1.5 font-mono font-medium text-emerald-700 hover:underline"
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                  {booking.whatsapp}
+                  {formatWhatsappDisplay(booking.whatsapp)}
                 </a>
               ) : (
                 <span className="mt-0.5 block text-slate-400">—</span>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '../../../utils/date';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -67,8 +67,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
           ) : (
             bookings.map((b) => {
               const isPending = pendingBookingId === b.id;
-              const whatsappDigits = String(b.whatsapp || '').replace(/\D/g, '');
-              const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
+              const whatsappNumber = toWhatsAppNumber(String(b.whatsapp || ''));
+              const whatsappLink = whatsappNumber ? `https://wa.me/${whatsappNumber}` : null;
 
               const menuItems: BookingOverflowMenuItem[] = [];
               if (b.status === 'pending') {
@@ -163,7 +163,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
                           </TooltipTrigger>
-                          <TooltipContent showArrow>{b.whatsapp}</TooltipContent>
+                          <TooltipContent showArrow>{formatWhatsappDisplay(b.whatsapp)}</TooltipContent>
                         </Tooltip>
                       ) : (
                         <span
