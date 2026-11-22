@@ -134,14 +134,18 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   return (
     <header className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
-        {/* Booking ID — monospace, small, brand pill */}
-        <span className={`max-w-[12rem] truncate rounded-md bg-brand-primary font-mono font-medium tracking-tight text-white ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[10.5px] @min-[300px]:px-2.5 @min-[300px]:text-[11px]'}`}>
+        <span
+          className={`inline-flex min-h-[30px] max-w-[12.5rem] items-center truncate rounded-lg bg-brand-light px-2.5 font-mono text-[12px] font-medium tracking-tight text-brand-dark ${
+            compact ? 'min-h-[28px] px-2 text-[11px]' : ''
+          }`}
+          title={booking.id}
+        >
           {booking.id}
         </span>
         <CopyBookingIdButton
           value={booking.id}
-          className={compact ? 'h-5 w-5 shrink-0' : 'h-6 w-6 shrink-0'}
-          iconClassName={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}
+          className={compact ? 'h-7 w-7 shrink-0' : 'h-8 w-8 shrink-0'}
+          iconClassName={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
         />
         <span
           aria-live="polite"

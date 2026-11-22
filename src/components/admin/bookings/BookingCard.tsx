@@ -1,7 +1,5 @@
 import React from 'react';
-import { Mail, MessageCircle } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { Card } from '../../ui/card';
 import { BookingActions } from './BookingActions';
 import { BookingCardHeader } from './BookingCardHeader';
 import { BookingCustomer } from './BookingCustomer';
@@ -36,9 +34,19 @@ const ACCENTS: Record<BookingStatus, string> = {
   no_show: 'bg-orange-400'
 };
 
-const noop = () => {};
 const noopId = (_id: string) => {};
 const noopBooking = (_booking: Booking) => {};
+
+function buildWhatsappLink(raw?: string): string | null {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return null;
+  const normalized = digits.startsWith('0')
+    ? `62${digits.slice(1)}`
+    : digits.startsWith('62')
+      ? digits
+      : `62${digits}`;
+  return `https://wa.me/${normalized}`;
+}
 
 export const BookingCard: React.FC<BookingCardProps> = ({
   booking,
@@ -57,59 +65,24 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   onDetail = noopBooking,
   onMarkNoShow = noopId
 }) => {
-  const whatsappDigits = String(booking.whatsapp || '').replace(/\D/g, '');
-  const whatsappLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
-  const hasContacts = Boolean(whatsappLink || booking.email);
-
-  /**
-   * Contact buttons: labelled pill-style buttons with icon + text.
-   * Touch targets are ≥44px tall; text is visible and identifiable.
-   */
-  const contactBtnClass = compact
-    ? 'inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold ring-1 ring-inset transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100'
-    : 'inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-2.5 text-[12px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15 transition-[background-color,transform] duration-150 hover:bg-emerald-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-[44px] sm:gap-2 sm:px-3 sm:text-[13px]';
-
-  const contacts = hasContacts ? (
-    <>
-      {whatsappLink && (
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Hubungi ${booking.visitorName || 'tamu'} via WhatsApp`}
-          className={compact
-            ? `${contactBtnClass} bg-emerald-50 text-emerald-700 ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`
-            : contactBtnClass}
-        >
-          <MessageCircle className={compact ? 'h-3.5 w-3.5 shrink-0' : 'h-4 w-4 shrink-0'} aria-hidden="true" />
-          <span className="truncate">WhatsApp</span>
-        </a>
-      )}
-      {booking.email && (
-        <a
-          href={`mailto:${booking.email}`}
-          aria-label={`Kirim email ke ${booking.visitorName || 'tamu'}`}
-          className={compact
-            ? `${contactBtnClass} bg-slate-100 text-slate-600 ring-slate-200/70 hover:bg-slate-200 focus-visible:outline-slate-500`
-            : 'inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-2.5 text-[12px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/70 transition-[background-color,transform] duration-150 hover:bg-slate-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-[44px] sm:gap-2 sm:px-3 sm:text-[13px]'}
-        >
-          <Mail className={compact ? 'h-3.5 w-3.5 shrink-0' : 'h-4 w-4 shrink-0'} aria-hidden="true" />
-          <span className="truncate">Email</span>
-        </a>
-      )}
-    </>
-  ) : null;
+  const whatsappLink = buildWhatsappLink(booking.whatsapp);
+  const email = booking.email?.trim() || null;
+  const note = booking.donationNotes?.trim() || '';
 
   return (
-    <Card className={compact ? '@container font-jakarta p-2' : '@container font-jakarta p-3 sm:p-3.5'}>
+    <div
+      className={`@container relative overflow-hidden rounded-[18px] border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[box-shadow,border-color] duration-200 hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] motion-reduce:transition-none ${
+        compact ? 'p-3' : 'p-3.5 sm:p-4'
+      }`}
+    >
       {showAccent && (
         <span
-          className={`absolute ${compact ? 'bottom-2.5 top-2.5' : 'bottom-4 left-0 top-4 sm:bottom-5 sm:top-5'} left-0 w-px rounded-r-full ${ACCENTS[booking.status]}`}
+          className={`absolute inset-y-3 left-0 w-[3px] rounded-r-full sm:inset-y-4 ${ACCENTS[booking.status]}`}
           aria-hidden="true"
         />
       )}
 
-      <div className={compact ? 'space-y-1.5 [&>:nth-child(2)]:!mt-0.5' : 'space-y-2.5 sm:space-y-3'}>
+      <div className={compact ? 'space-y-2.5' : 'space-y-3'}>
         <BookingCardHeader
           booking={booking}
           config={config}
@@ -122,7 +95,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         />
         <BookingCustomer booking={booking} compact={compact} />
         <BookingSchedule booking={booking} config={config} compact={compact} />
-        {showNotes && <BookingNotes note={booking.donationNotes} compact={compact} />}
+        {showNotes && <BookingNotes note={note} compact={compact} />}
         {showActions && (
           <BookingActions
             booking={booking}
@@ -132,10 +105,11 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             onApprove={onApprove}
             onComplete={onComplete}
             onDetail={onDetail}
-            contacts={contacts}
+            whatsappLink={whatsappLink}
+            email={email}
           />
         )}
       </div>
-    </Card>
+    </div>
   );
 };
