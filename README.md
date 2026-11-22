@@ -12,6 +12,25 @@ infants and toddlers.
 
 Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
+## Table of contents
+
+| Section | Description |
+| --- | --- |
+| [Features](#features) | Public, admin, and backend automation capabilities |
+| [Architecture](#architecture) | System diagram, responsibility map, repository layout |
+| [Data modes](#data-modes) | Webhook / local API / browser-local runtime behavior |
+| [Configuration reference](#configuration-reference) | `SystemConfig` fields, defaults, and template variables |
+| [Security model](#security-model) | Auth, viewer key, lockout, and data protection |
+| [Sheets created by `initialSetup`](#sheets-created-by-initialsetup) | Google Sheets schema created by Apps Script setup |
+| [Webhook API](#webhook-api) | Apps Script `doPost`/`doGet` actions and contracts |
+| [Generating `Code.gs`](#generating-codegs) | Build/render workflow for deployable Apps Script |
+| [Deployment (Google Apps Script)](#deployment-google-apps-script) | Paste, authorize, deploy new version, connect app |
+| [Manual deployment](#manual-deployment) | Manual GAS release checklist |
+| [Local development](#local-development) | Dev server, production self-hosted run, local API routes |
+| [Scripts](#scripts) | npm scripts and environment variables |
+| [Troubleshooting](#troubleshooting) | Common deployment, auth, sync, and data issues |
+| [Related documentation](#related-documentation) | Architecture, design, diagrams, and source references |
+
 ---
 
 ## Features
@@ -24,7 +43,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Success screen with copyable booking code + confirmation code, Google Calendar link, `.ics` download, and a
   pre-filled WhatsApp confirmation message (optionally driven by an admin-defined template).
 - Optional **public self-service** (if enabled): visitors can look up/cancel/reschedule their booking with booking ID + confirmation code.
-- Visit guidelines and donation wish-list modal, plus a location/contact modal.
+- Visit guidelines and donation wish-list modal (scrollable, mobile-responsive), plus a location/contact modal.
 - Optional **Public Content** overrides for the wizard hero title/subtitle, maintenance banner,
   success message, donation link, and info strip.
 
@@ -36,10 +55,10 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Six tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
   **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
-- Desktop table and mobile card layout for bookings, with approve / decline / complete / cancel / schedule actions and detail views.
+- Desktop table and mobile card layout for bookings, with approve / decline / complete / cancel / schedule actions and detail views. Mobile booking cards use a compact, scannable layout that preserves status/action rules (including `no_show`).
 - Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events.
 - Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
-- Calendar & capacity view: past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
+- Calendar & capacity view: **Bulan/Minggu/Agenda** modes, configurable capacity thresholds, richer daily metrics (confirmed/pending visitors), slot-time breakdown, and full-day block/unblock from **Rincian Harian**. Past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
 - Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
 - Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display, public self-service) — no code changes required.
@@ -51,7 +70,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 **Backend automations (Apps Script)**
 
 - Confirmation, approval, decline, reminder, and thank-you emails (configurable per event/recipient where supported).
-- Google Calendar event creation for approved bookings (configurable templates/location/reminder in settings).
+- Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
 - Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, automatic completion, optional daily admin digest, and audit-log retention pruning.
 - `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
 
@@ -108,7 +127,7 @@ src/
 │       ├── dashboard/             # KPI cards/shells, admin toast/fab, dashboard state hooks
 │       ├── bookings/              # Bookings tab/list/table/cards, capacity/upcoming panels,
 │       │                          # detail/decline/edit/create modals and booking form steps
-│       ├── calendar/              # Calendar grid/tab/day detail (historical performance)
+│       ├── calendar/              # Calendar tab (Month/Week/Agenda), grid, week/agenda views, day detail (slot breakdown, block/unblock, historical performance)
 │       ├── emails/                 # Template selector/editor/preview/toolbar
 │       ├── logs/                  # Activity-log viewer: filters, pagination, CSV export
 │       ├── config/                # ConfigTab + subtab sections, shared/availability/quota modules
@@ -176,13 +195,13 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Group | Fields | Defaults |
 | --- | --- | --- |
 | Identity | `organizationName`, `location`, `contactPhone`, `contactEmail` | Rumah Anak Surga Semarang; Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Genuk; `0812-2605-7151`; `rans@rumahanaksurga.com` |
-| Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode` | 60 min; 12 h; 10; 25; `manual` |
-| Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed) |
+| Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode`, `allowPendingScheduleEdit`, `allowApprovedScheduleEdit` | 60 min; 12 h; 10; 25; `manual`; pending edit off; approved edit off |
+| Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays`, `capacityThresholds` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed); thresholds 60/80/100% |
 | Display | `dateFormat`, `timeFormat`, `bookingCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
 | Extended notifications | `notificationSettings` (per-event visitor/admin toggles, recipients, opt-in `adminEvents.dailyDigest`) | all visitor events on, new-booking/SLA admin alerts on, digest off |
 | Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
-| Automation | `automationSettings` (completion grace, reminder/thank-you toggles, skipped statuses) | 4 h; on; on; `cancelled`, `declined` |
+| Automation & workflow | `automationSettings`, `approvalWorkflow` (incl. `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`) | completion grace 4 h; reminders/thank-you on; public self-service off by default (cancel/reschedule flags default on when enabled) |
 | Public content | `publicContent` (banner, hero overrides, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
@@ -284,7 +303,7 @@ never be committed to the repository.
 
 | Sheet | Columns |
 | --- | --- |
-| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent, Consent Version |
+| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent, Consent Version, Calendar Event ID, Calendar Synced At, Calendar ID, Actual Visitor Count, Attendance Status, Attended At, Attendance Notes |
 | `Settings` | Key, Value, Description, Last Updated |
 | `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Details |
 | `ErrorLogs` | Log ID, Timestamp, Severity, Action, Booking ID, Message, Stack |

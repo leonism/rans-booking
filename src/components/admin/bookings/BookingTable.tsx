@@ -141,11 +141,11 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       </span>
                       <CopyBookingIdButton value={b.id} className="h-5 w-5 shrink-0" iconClassName="h-3 w-3" />
                     </div>
-                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[13px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[15px] font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900">
                       {b.visitorName}
                     </span>
                     {b.organization && (
-                      <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-[11px] leading-snug text-slate-500">
+                      <span className="mt-0.5 block max-w-[var(--size-booking-name-max)] truncate text-[12px] leading-[1.4] text-slate-500">
                         {b.organization}
                       </span>
                     )}
@@ -213,11 +213,11 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   </td>
 
                   <td className="px-3 py-3.5 align-top">
-                    <span className="block whitespace-nowrap text-[13px] font-bold leading-snug tracking-tight text-slate-900">
+                    <span className="block whitespace-nowrap text-[14px] font-semibold leading-[1.35] tracking-tight text-slate-900 tabular-nums">
                       {formatDisplayDate(b.visitDate, config.dateFormat)}
                     </span>
-                    <span className="mt-0.5 block whitespace-nowrap text-[11px] font-medium text-slate-500">
-                      <span className="font-mono">{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
+                    <span className="mt-0.5 block whitespace-nowrap text-[12px] font-medium text-slate-500">
+                      <span className="font-mono tabular-nums">{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
                       <span className="ml-1 font-normal text-slate-400">WIB</span>
                     </span>
                     <div className="mt-1.5">
@@ -227,15 +227,15 @@ export const BookingTable: React.FC<BookingTableProps> = ({
 
                   <td className="px-3 py-3.5 align-top">
                     <span className="block leading-tight text-slate-800">
-                      <span className="text-[14px] font-bold tabular-nums tracking-tight">{b.visitorCount}</span>
-                      <span className="ml-1 text-[11px] font-medium text-slate-500">orang</span>
+                      <span className="text-[15px] font-semibold tabular-nums tracking-tight">{b.visitorCount}</span>
+                      <span className="ml-1 text-[12px] font-normal text-slate-500">orang</span>
                     </span>
-                    <span className="mt-1 inline-flex max-w-[var(--size-booking-org-max)] items-center rounded-full bg-slate-100 px-2 py-[2px] text-[10px] font-semibold leading-tight text-slate-600 ring-1 ring-inset ring-slate-200/70">
+                    <span className="mt-1 inline-flex max-w-[var(--size-booking-org-max)] items-center rounded-full bg-slate-100 px-2 py-[2px] text-[11px] font-medium leading-tight text-slate-600 ring-1 ring-inset ring-slate-200/70">
                       <span className="truncate">{resolvePurposeLabel(b.purpose, config.visitPurposes)}</span>
                     </span>
                     {b.donationNotes && (
                       <span
-                        className="mt-1 block max-w-[var(--size-booking-org-max)] truncate text-[11px] italic text-slate-500"
+                        className="mt-1 block max-w-[var(--size-booking-org-max)] truncate text-[12px] leading-[1.4] text-slate-500"
                         title={b.donationNotes}
                       >
                         "{b.donationNotes}"
