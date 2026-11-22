@@ -170,15 +170,21 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           <div className="mt-2 space-y-1.5">
             {slots.map((slot) => {
               const slotMax = Number(config.maxVisitorsPerSlot) || 10;
-              const slotPct = Math.min(100, Math.round((slot.currentBookedVisitors / slotMax) * 100));
-              const slotTone = !slot.isAvailable ? 'bg-slate-200' : slotPct >= 100 ? 'bg-red-500' : slotPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+              const booked = Number(slot.currentBookedVisitors) || 0;
+              const slotPct = Math.min(100, Math.round((booked / slotMax) * 100));
+              const barPct = booked > 0 ? Math.max(slotPct, 6) : 0;
+              const slotTone = !slot.isAvailable
+                ? (booked > 0 ? 'bg-slate-400' : 'bg-slate-300')
+                : slotPct >= 100 ? 'bg-red-500'
+                : slotPct >= 70 ? 'bg-amber-500'
+                : 'bg-emerald-500';
               return (
                 <div key={`${slot.start}-${slot.end}`} className="flex items-center gap-2 text-[11px]">
                   <span className="w-24 shrink-0 font-mono text-slate-600">{slot.start}-{slot.end}</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-slate-200/60">
-                    <div className={`h-full rounded-full ${slotTone}`} style={{ width: `${slotPct}%` }} />
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200/80 ring-1 ring-inset ring-slate-200/60" title={`${booked}/${slotMax} tamu`}>
+                    <div className={`h-full rounded-full transition-[width] duration-300 ${slotTone}`} style={{ width: `${barPct}%` }} />
                   </div>
-                  <span className="w-14 shrink-0 text-right tabular-nums text-slate-500">{slot.currentBookedVisitors}/{slotMax}</span>
+                  <span className="w-14 shrink-0 text-right tabular-nums text-slate-500">{booked}/{slotMax}</span>
                 </div>
               );
             })}
@@ -239,22 +245,26 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           ) : !recurringBlocked ? (
             showBlockForm ? (
               <div className="space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-3">
+                <p className="text-[11px] leading-relaxed text-slate-600">Tanggal yang diblokir tidak bisa dipilih untuk reservasi baru. Reservasi yang sudah ada tidak otomatis dibatalkan.</p>
                 <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>Alasan penutupan</label>
                 <input id={`block-reason-${selectedDate}`} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contoh: Kegiatan internal yayasan" />
                 <div className="flex gap-2">
                   <button type="button" onClick={() => void handleBlockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
-                    <Ban className="h-4 w-4" aria-hidden="true" />{isSavingBlock ? 'Menyimpan…' : 'Tutup Tanggal'}
+                    <Ban className="h-4 w-4" aria-hidden="true" />{isSavingBlock ? 'Menyimpan…' : 'Blokir Tanggal'}
                   </button>
-                  <button type="button" onClick={() => setShowBlockForm(false)} className="inline-flex min-h-[40px] rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                  <button type="button" onClick={() => setShowBlockForm(false)} className="inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
                 </div>
                 {dayBookings.filter((b) => b.status === 'approved' || b.status === 'pending').length > 0 && (
                   <p className="text-[11px] text-red-700">Ada reservasi aktif pada tanggal ini. Pastikan ditangani sebelum menutup.</p>
                 )}
               </div>
             ) : (
-              <button type="button" onClick={() => setShowBlockForm(true)} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200">
-                <Ban className="h-4 w-4" aria-hidden="true" />Tutup Jadwal Tanggal Ini
-              </button>
+              <div className="space-y-1.5">
+                <button type="button" onClick={() => setShowBlockForm(true)} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200">
+                  <Ban className="h-4 w-4" aria-hidden="true" />Blokir Tanggal Ini
+                </button>
+                <p className="px-1 text-[11px] leading-relaxed text-slate-500">Menutup tanggal agar tidak bisa dipilih untuk reservasi baru.</p>
+              </div>
             )
           ) : null}
         </div>

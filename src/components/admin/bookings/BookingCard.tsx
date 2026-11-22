@@ -66,7 +66,6 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   onMarkNoShow = noopId
 }) => {
   const whatsappLink = buildWhatsappLink(booking.whatsapp);
-  const email = booking.email?.trim() || null;
   const note = booking.donationNotes?.trim() || '';
 
   return (
@@ -106,7 +105,6 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             onComplete={onComplete}
             onDetail={onDetail}
             whatsappLink={whatsappLink}
-            email={email}
           />
         )}
       </div>

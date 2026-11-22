@@ -205,5 +205,19 @@ export function toWhatsAppNumber(phone: string): string {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return '';
   if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+  if (digits.startsWith('62')) return digits;
+  if (digits.startsWith('8')) return `62${digits}`;
   return digits;
+}
+
+/** Display WhatsApp/phone number with +62 prefix when it looks like an Indonesian number. */
+export function formatWhatsappDisplay(phone: string): string {
+  const raw = String(phone || '').trim();
+  if (!raw) return '';
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return raw;
+  if (digits.startsWith('0')) return `+62${digits.slice(1)}`;
+  if (digits.startsWith('62')) return `+${digits}`;
+  if (digits.startsWith('8')) return `+62${digits}`;
+  return raw.startsWith('+') ? raw : `+${digits}`;
 }
