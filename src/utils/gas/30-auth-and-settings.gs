@@ -916,6 +916,7 @@ function normalizePublicContent_(value) {
     contactHoursText: "",
     successMessage: "",
     donationLinkUrl: "",
+    bookingUrl: "",
     whatsappShareTemplate: ""
   };
   if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
@@ -934,6 +935,7 @@ function normalizePublicContent_(value) {
     contactHoursText: str(raw.contactHoursText, 1000),
     successMessage: str(raw.successMessage, 2000),
     donationLinkUrl: str(raw.donationLinkUrl, 500),
+    bookingUrl: str(raw.bookingUrl, 500),
     whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000)
   };
 }

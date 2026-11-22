@@ -212,6 +212,8 @@ export interface PublicContentSettings {
   contactHoursText: string;
   successMessage: string;
   donationLinkUrl: string;
+  /** Public booking URL used in email templates (e.g. {{bookingURL}}). */
+  bookingUrl: string;
   /**
    * Optional WhatsApp share message template used after a booking is created.
    * Tokens: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}},

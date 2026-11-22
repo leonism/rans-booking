@@ -181,7 +181,7 @@ export const id = {
       manageBooking: 'Kelola / Batalkan Reservasi',
       manageBookingLink: 'Sudah punya reservasi? Kelola di sini',
       manageBookingTitle: 'Kelola Reservasi',
-      manageBookingDesc: 'Masukkan ID reservasi dan kode konfirmasi untuk membatalkan atau mengubah jadwal.',
+      manageBookingDesc: 'Masukkan ID reservasi dan kode konfirmasi yang kami kirimkan melalui email untuk membatalkan atau mengubah jadwal.',
       bookingIdLabel: 'ID Reservasi',
       search: 'Cari',
       rescheduleAction: 'Ubah Jadwal',

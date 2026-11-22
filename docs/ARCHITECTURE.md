@@ -440,7 +440,7 @@ byte-identical rendered code.
 
 (`version` reflects the deployed generated script; current generated `APP_VERSION` is `2.3.0`.)
 
-`sanitizePublicConfig_()` returns a sanitized public config: it omits `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, and `automationSettings`; exposes only `securitySettings.consentVersion`; exposes `calendarSettings` without `calendarId`; and exposes only public self-service flags in `approvalWorkflow` (`publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`).
+`getPublicConfig_()` returns a sanitized public config: it omits `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, and `automationSettings`; exposes only `securitySettings.consentVersion`; exposes `calendarSettings` without `calendarId`; and exposes only public self-service flags in `approvalWorkflow` (`publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`).
 
 `getPublicAvailability_` precomputes 60 days of slot-level availability with only
 `start`, `end`, `remainingCapacity`, `isAvailable`, `reason` — no booking IDs or PII.

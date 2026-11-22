@@ -37,6 +37,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
                 <li style="margin:0;">Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.</li>
               </ol>
             </div>
+            <p style="margin:0 0 12px;">Ingin merubah jam &amp; hari kedatangan Anda? Silahkan kunjungi <a href="{{bookingURL}}" style="color:#BD428D;font-weight:600;text-decoration:none;">{{bookingURL}}</a> untuk melakukan perubahan jadwal.</p>
             <p style="margin:0 0 12px;">Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!</p>
           </div>
           <div style="padding:0 24px 24px;font-size:13px;line-height:1.7;color:#334155;">
@@ -78,6 +79,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Jadwal Kunjungan Anda</p>
               <ul style="margin:0;padding-left:18px;">
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
+                <li><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                 <li><strong>Tanggal:</strong> {{visitDate}}</li>
                 <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
@@ -93,6 +95,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
                 <li style="margin:0;">Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.</li>
               </ol>
             </div>
+            <p style="margin:0 0 12px;">Ingin merubah jam &amp; hari kedatangan Anda? Silahkan kunjungi <a href="{{bookingURL}}" style="color:#BD428D;font-weight:600;text-decoration:none;">{{bookingURL}}</a> untuk melakukan perubahan jadwal.</p>
             <p style="margin:0 0 12px;">Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!</p>
           </div>
           <div style="padding:0 24px 24px;font-size:13px;line-height:1.7;color:#334155;">
