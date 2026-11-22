@@ -77,7 +77,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
     <span
       className={cx(
         'inline-flex shrink-0 items-center rounded-full font-semibold leading-none',
-        size === 'md' ? 'gap-1.5 py-1 pl-1 pr-2.5 text-xs' : 'gap-1 py-0.5 pl-0.5 pr-2 text-[11px]',
+        size === 'md' ? 'gap-1.5 py-1 pl-1 pr-2.5 text-[13px]' : 'gap-1 py-0.5 pl-0.5 pr-2 text-[12px]',
         style.classes,
         className
       )}
@@ -86,11 +86,11 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         aria-hidden="true"
         className={cx(
           'inline-flex shrink-0 items-center justify-center rounded-full text-white',
-          size === 'md' ? 'h-[18px] w-[18px]' : 'h-3.5 w-3.5',
+          size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5',
           style.dot
         )}
       >
-        <Icon className={size === 'md' ? 'h-3 w-3' : 'h-2.5 w-2.5'} strokeWidth={3} />
+        <Icon className={size === 'md' ? 'h-2.5 w-2.5' : 'h-2 w-2'} strokeWidth={3} />
       </span>
       {style.label}
     </span>

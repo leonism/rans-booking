@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
-import { Calendar as CalendarIcon, ChevronDown, Clock, Star, Users } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
+import { CalendarDays, ChevronDown, Clock, Star, Users } from 'lucide-react';
+import type { Booking, SystemConfig } from '../../../types/booking';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
 
@@ -10,121 +10,81 @@ interface BookingScheduleProps {
   compact?: boolean;
 }
 
-/** Panel tint follows the booking state like a boarding-pass ticket. */
-const TINTS: Record<BookingStatus, { panel: string; divider: string; date: string; pill: string }> = {
-  pending: {
-    panel: 'bg-amber-50/80 ring-amber-500/15',
-    divider: 'bg-amber-500/20',
-    date: 'text-amber-900',
-    pill: 'bg-amber-100 text-amber-800'
-  },
-  approved: {
-    panel: 'bg-emerald-50/80 ring-emerald-500/15',
-    divider: 'bg-emerald-500/20',
-    date: 'text-emerald-900',
-    pill: 'bg-emerald-100 text-emerald-800'
-  },
-  completed: {
-    panel: 'bg-blue-50/80 ring-blue-500/15',
-    divider: 'bg-blue-500/20',
-    date: 'text-blue-900',
-    pill: 'bg-blue-100 text-blue-800'
-  },
-  declined: {
-    panel: 'bg-slate-50 ring-slate-300/40',
-    divider: 'bg-slate-300/60',
-    date: 'text-slate-700',
-    pill: 'bg-slate-100 text-slate-600'
-  },
-  cancelled: {
-    panel: 'bg-slate-50 ring-slate-300/40',
-    divider: 'bg-slate-300/60',
-    date: 'text-slate-700',
-    pill: 'bg-slate-100 text-slate-600'
-  },
-  no_show: {
-    panel: 'bg-orange-50/80 ring-orange-500/15',
-    divider: 'bg-orange-500/20',
-    date: 'text-orange-900',
-    pill: 'bg-orange-100 text-orange-800'
-  }
-};
-
 /**
- * One tinted surface for the whole visit: date + time on the left,
- * purpose chip + group size on the right, split by a hairline divider.
- *
- * Layout is a fixed two-column grid so both sides stay stable across
- * viewport widths; individual items use flex for icon + text alignment.
+ * Visit schedule panel.
+ * Preserves mint-green visual identity while keeping information dense and readable.
+ * Layout: two logical columns; date/count on first row, time/category on second row.
  */
 export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, config, compact = false }) => {
   const [open, setOpen] = useState(true);
   const contentId = useId();
   const purpose = resolvePurposeLabel(booking.purpose, config.visitPurposes);
-  const tint = TINTS[booking.status];
   const timeRange = `${formatDisplayTime(booking.timeSlotStart, config.timeFormat)}–${formatDisplayTime(
     booking.timeSlotEnd,
     config.timeFormat
   )}`;
 
+  const headerTextClass = compact ? 'text-[11px]' : 'text-[12px]';
+  const mainTextClass = compact ? 'text-[13px]' : 'text-[15px]';
+  const secondaryTextClass = compact ? 'text-[12px]' : 'text-[13px]';
+  const iconClass = compact ? 'h-4 w-4' : 'h-[18px] w-[18px]';
+
   return (
     <section
       aria-label="Jadwal kunjungan"
-      className={`rounded-panel ring-1 ring-inset ${tint.panel} ${compact ? 'px-2.5 py-2' : 'px-3 py-2.5'}`}
+      className={`rounded-[14px] border border-emerald-200/70 bg-emerald-50/70 ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={contentId}
-        className={`flex w-full items-center justify-between gap-2 text-left ${compact ? 'mb-0' : 'mb-0'}`}
+        className="flex w-full items-center justify-between gap-2 text-left"
       >
-        <span className={`font-semibold uppercase tracking-[0.07em] text-slate-400 ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+        <span className={`font-semibold uppercase tracking-[0.08em] text-slate-500 ${headerTextClass}`}>
           Jadwal Kunjungan
         </span>
         <ChevronDown
-          className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''} ${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`}
+          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
 
       {open ? (
-        <div id={contentId} className={compact ? 'mt-1' : 'mt-1.5'}>
-          <div className={`grid grid-cols-[minmax(0,1.1fr)_1px_minmax(0,1fr)] ${compact ? 'gap-x-2' : 'gap-x-2.5'}`}>
-            {/* Left: Date + Time */}
-            <div className="min-w-0">
-              <div className="flex items-start gap-1.5">
-                <CalendarIcon className={`mt-[2px] shrink-0 text-slate-400 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'}`} aria-hidden="true" />
-                <span className={`min-w-0 font-bold leading-snug tracking-tight ${tint.date} ${compact ? 'text-[12px]' : 'text-[13px] sm:text-[14px]'}`}>
+        <div id={contentId} className={compact ? 'mt-2' : 'mt-2.5'}>
+          <div className={`grid grid-cols-[minmax(0,1.15fr)_1px_minmax(0,1fr)] items-start ${compact ? 'gap-x-2.5' : 'gap-x-3'}`}>
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-start gap-2">
+                <CalendarDays className={`${iconClass} mt-0.5 shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                <span className={`min-w-0 font-semibold leading-snug tracking-tight text-slate-900 ${mainTextClass}`}>
                   {formatDisplayDate(booking.visitDate, config.dateFormat)}
                 </span>
               </div>
-              <div className={`flex items-center gap-1.5 leading-snug text-slate-500 ${compact ? 'mt-0.5 text-[10.5px]' : 'mt-1 text-[11.5px] sm:mt-1.5 sm:text-[12px]'}`}>
-                <Clock className={`shrink-0 text-slate-400 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} aria-hidden="true" />
-                <span className="min-w-0 whitespace-nowrap font-medium">
+              <div className="flex items-center gap-2">
+                <Clock className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                <span className={`min-w-0 whitespace-nowrap font-medium text-slate-600 ${secondaryTextClass}`}>
                   {timeRange}
-                  <span className={`ml-1 font-normal text-slate-400 ${compact ? 'text-[9.5px]' : 'text-[10.5px] sm:text-[11px]'}`}>WIB</span>
+                  <span className="ml-1 font-normal text-slate-400">WIB</span>
                 </span>
               </div>
             </div>
 
-            {/* Hairline divider */}
-            <span className={`my-0.5 w-px rounded-full ${tint.divider}`} aria-hidden="true" />
+            <span className="self-stretch w-px rounded-full bg-emerald-600/15" aria-hidden="true" />
 
-            {/* Right: Visitor count + Purpose chip */}
-            <div className="min-w-0">
-              <div className={`flex items-center gap-1.5 leading-snug text-slate-600 ${compact ? 'text-[10.5px]' : 'text-[11.5px] sm:text-[12px]'}`}>
-                <Users className={`shrink-0 text-slate-400 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'}`} aria-hidden="true" />
-                <span className="truncate tabular-nums">
-                  <span className={`font-bold text-slate-800 ${compact ? 'text-[12px]' : 'text-[13px] sm:text-[14px]'}`}>{booking.visitorCount}</span>
-                  <span className="ml-1 text-slate-500">orang</span>
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-center gap-2">
+                <Users className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                <span className={`min-w-0 truncate tabular-nums text-slate-600 ${secondaryTextClass}`}>
+                  <span className={`font-semibold text-slate-900 ${mainTextClass}`}>{booking.visitorCount}</span>
+                  <span className="ml-1">orang</span>
                 </span>
               </div>
-              <div className={compact ? 'mt-0.5' : 'mt-1 sm:mt-1.5'}>
+              <div className="flex items-center gap-2 min-w-0">
+                <Star className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
                 <span
-                  className={`inline-flex max-w-full items-center gap-1 rounded-full font-semibold leading-tight ${tint.pill} ${compact ? 'px-1.5 py-[2px] text-[10px]' : 'px-2 py-[3px] text-[10.5px] sm:text-[11px]'}`}
+                  className={`inline-flex max-w-full min-w-0 items-center rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+                  title={purpose}
                 >
-                  <Star className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{purpose}</span>
                 </span>
               </div>
