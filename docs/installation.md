@@ -266,7 +266,7 @@ The admin UI uses a shared config draft across Config/Emails/Sheets tabs; saves 
 
 ### 8.2 Key operational settings (admin-managed)
 
-Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs, public-content hero/WhatsApp overrides, session timeout, consent version, audit retention, and the opt-in daily admin digest.
+Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs, public-content booking URL/hero/WhatsApp overrides, session timeout, consent version, audit retention, and the opt-in daily admin digest.
 
 Viewer/baca-saja access is configured outside the config UI (GAS Script Property `ADMIN_VIEWER_KEY`,
 or Express env `ADMIN_VIEWER_KEY`). The admin **Log Aktivitas** tab exposes filtered audit rows and

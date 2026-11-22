@@ -251,12 +251,12 @@ templates, plus configurable domains for:
 - `approvalWorkflow` also includes public self-service policy: `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled` (public config exposes only these flags).
 
 Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`, `no_show`.
-`isActiveBookingStatus` (`pending`/`approved`) defines active bookings for slot blocking and
-future/today availability. `getDailyCapacity` reports recorded daily totals differently by date:
-past days count `approved` + `completed`, today counts `approved` + `pending` + `completed`, and
-future days count `approved` + `pending` (`declined`/`cancelled`/`no_show` excluded from active
-occupancy counts). Past dates keep `status: 'past'` for muted calendar rendering while their totals
-reflect historical performance.
+`isActiveBookingStatus` (`pending`/`approved`) remains the core active-status helper used by
+validation/conflict checks. Slot/day occupancy counting is date-aware and consistent between
+`generateTimeSlots` and `getDailyCapacity`: past days count `approved` + `completed`, today counts
+`approved` + `pending` + `completed`, and future days count `approved` + `pending`
+(`declined`/`cancelled`/`no_show` excluded). Past dates keep `status: 'past'` for muted calendar
+rendering while their totals reflect historical performance.
 
 Attendance fields (`actualVisitorCount`, `attendanceStatus`, `attendedAt`, `attendanceNotes`) are
 persisted in the booking model and GAS row mapping for future operational use; the current admin UI
@@ -294,15 +294,19 @@ produce them (`todayString`, `toLocalDateString`, `addDays`, `parseDateString`).
 `slotIntervalMinutes` steps while `current + interval <= operatingHoursEnd`. For each slot:
 
 ```
-remaining = maxVisitorsPerSlot − Σ visitorCount of pending/approved bookings at that start
+remaining = maxVisitorsPerSlot − Σ visitorCount of date-aware counted bookings at that start
 ```
+
+Counted bookings match `getDailyCapacity`: past = `approved`+`completed`, today =
+`approved`+`pending`+`completed`, future = `approved`+`pending`. Slot start matching normalizes
+`HH:mm` values (minutes-based comparison) to tolerate formatting differences.
 
 A slot is unavailable when, in priority order:
 
 1. the date is unavailable globally — past, closed weekday, or blocked date
 2. the slot overlaps the break window (`breakStartTime`–`breakEndTime`)
 3. it starts sooner than `leadTimeHours` from now
-4. the day's active visitors already meet `maxVisitorsPerDay`
+4. the day's counted visitors already meet `maxVisitorsPerDay`
 5. `remaining <= 0`
 
 Each option carries `isAvailable` and the human-readable `reason` shown in the UI.

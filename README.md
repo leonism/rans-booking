@@ -202,7 +202,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Extended notifications | `notificationSettings` (per-event visitor/admin toggles, recipients, opt-in `adminEvents.dailyDigest`) | all visitor events on, new-booking/SLA admin alerts on, digest off |
 | Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
 | Automation & workflow | `automationSettings`, `approvalWorkflow` (incl. `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`) | completion grace 4 h; reminders/thank-you on; public self-service off by default (cancel/reschedule flags default on when enabled) |
-| Public content | `publicContent` (banner, hero overrides, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
+| Public content | `publicContent` (banner, hero overrides, `bookingUrl` for `{{bookingURL}}`, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
 | Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
@@ -213,8 +213,8 @@ Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); 
 never shifts a booking to the previous day.
 
 Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`,
-`{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
-`{{orgAddress}}`, `{{confirmationCode}}`.
+`{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
+`{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
 
 ---
 

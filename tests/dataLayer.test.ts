@@ -23,6 +23,7 @@ import {
 } from '../src/data/mockDatabase';
 import { DEFAULT_EMAIL_TEMPLATES } from '../src/data/emailTemplates';
 import { normalizeBooking } from '../src/utils/bookingTransforms';
+import { todayString } from '../src/utils/date';
 import { translations } from '../src/i18n/translations';
 
 /**
@@ -185,6 +186,19 @@ test('getDailyCapacity reports historical performance for past dates', () => {
   assert.equal(historical.status, 'past');
   assert.equal(historical.totalVisitors, 60);
   assert.equal(historical.totalBookings, 2);
+});
+
+test('generateTimeSlots counts completed bookings on today for slot occupancy', () => {
+  const today = todayString();
+  const now = new Date();
+  now.setHours(7, 0, 0, 0);
+  const slots = generateTimeSlots(today, DEFAULT_CONFIG, [
+    { visitDate: today, timeSlotStart: '09:00', timeSlotEnd: '10:00', visitorCount: 4, status: 'completed' },
+    { visitDate: today, timeSlotStart: '09:00', timeSlotEnd: '10:00', visitorCount: 3, status: 'approved' }
+  ] as any, now);
+  const nine = slots.find((slot) => slot.start === '09:00')!;
+  assert.equal(nine.currentBookedVisitors, 7);
+  assert.equal(nine.remainingCapacity, 3);
 });
 
 test('id and en dictionaries expose the same namespaces and keys', () => {

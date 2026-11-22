@@ -118,10 +118,16 @@ export function generateTimeSlots(
   }
 
   const globalState = getGlobalAvailability(dateStr, config);
-  const activeBookingsForDate = existingBookings.filter(
-    (b) => b.visitDate === dateStr && isActiveBookingStatus(b.status)
-  );
-  const totalVisitorsToday = activeBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
+  const today = todayString();
+  const isPast = dateStr < today;
+  const isToday = dateStr === today;
+  const countedBookingsForDate = existingBookings.filter((b) => {
+    if (b.visitDate !== dateStr) return false;
+    if (isPast) return b.status === 'approved' || b.status === 'completed';
+    if (isToday) return b.status === 'approved' || b.status === 'pending' || b.status === 'completed';
+    return b.status === 'approved' || b.status === 'pending';
+  });
+  const totalVisitorsToday = countedBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
   const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
   const leadTimeMs = Math.max(0, Number(config.leadTimeHours) || 0) * 60 * 60 * 1000;
@@ -140,8 +146,11 @@ export function generateTimeSlots(
     const startStr = minutesToTime(slotStartMin);
     const endStr = minutesToTime(slotEndMin);
 
-    const bookedVisitors = activeBookingsForDate
-      .filter((b) => b.timeSlotStart === startStr)
+    const bookedVisitors = countedBookingsForDate
+      .filter((b) => {
+        const bookingStart = timeToMinutes(String(b.timeSlotStart || ''));
+        return !Number.isNaN(bookingStart) ? bookingStart === slotStartMin : b.timeSlotStart === startStr;
+      })
       .reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
     const remaining = Math.max(0, maxPerSlot - bookedVisitors);
 
