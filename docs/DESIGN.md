@@ -228,7 +228,7 @@ docs, notification bodies) uses the vendored shadcn/typeset rules inside `src/in
 | --- | --- | --- |
 | *(default)* | `1.8` leading, `1.3em` flow | general documents |
 | `typeset-article` | `1.9` leading, `1.5em` flow | roomier long-form public pages |
-| `typeset-compact` | `1.7` leading, `1em` flow | dialogs, admin panels (e.g. `GuidelinesModal`) |
+| `typeset-compact` | `1.7` leading, `1em` flow | dialogs, admin panels (e.g. `GuidelinesModal`, scrollable/responsive on mobile) |
 | `typeset-chat` | `1.7` leading, `1.05em` flow | message and notification bodies |
 | `typeset-large` | larger size, `1.95` leading | accessibility opt-in |
 
@@ -319,11 +319,13 @@ Key responsive patterns:
 - **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
   rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
   / Ubah" hint labels there; the whole card is the tap target.
-- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2). Phones get compact cells (`h-12`).
-  Past **open** days show recorded historical occupancy as `x/y` in muted styling (mobile and `sm+`);
-  today/future open days show operational visitor/quota context; closed/blocked days show **Tutup**.
-  Month totals and the legend wrap, and today is pre-selected so the detail panel is useful on load.
-  Selecting a day opens **Rincian Harian** (and on smaller screens scrolls it into view).
+- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2) with **Bulan/Minggu/Agenda** view
+  modes. Month view uses compact cells (`h-12` on phones), shows recorded historical occupancy as
+  `x/y` in muted styling for past open days, operational visitor/quota context for today/future open
+  days, and **Tutup** for closed/blocked days. Week view shows 7 day cards with occupancy bars and
+  next active visit; Agenda groups upcoming bookings by date range. Today is pre-selected so the
+  detail panel is useful on load. Selecting a day opens **Rincian Harian** (scrolls into view on
+  smaller screens) with capacity/slot breakdown and, for admins, full-day block/unblock controls.
 - **Scrollable card lists (desktop)**: calendar **Daftar Reservasi** and bookings **Jadwal Terdekat**
   use `ScrollArea` on `lg+` (`max-height` constrained) so long lists scroll within the panel.
 - **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped. The
@@ -479,16 +481,14 @@ styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
 
 ### 8.6 Calendar
 
-- Grid cells are compact and responsive (smaller on phones, larger at `sm/lg`), with tinted/muted states by status.
-- Selected: `border-brand-primary` with brand ring; today is visually marked.
-- Status tones: emerald (available), amber (moderate), red (full), slate (closed/past-muted).
-- **Past open days** show recorded historical occupancy as `x/y` (muted), not live availability colors; closed/blocked days show **Tutup**.
-- Blocked date marker: a red dot (`title`/aria context).
-- Legend is mandatory and sits under a `border-t`.
-- Week starts Sunday (`Min … Sab`).
-- **Rincian Harian**: summary of the selected date (date, *Hari ini*/*Riwayat*, status chip), capacity panel (progress/percent, remaining or quota context), stat tiles and status breakdowns.
-  - For **past open days**, it emphasizes recorded performance: "Tamu tercatat (riwayat)" `x/y`, muted progress, and a **Performa historis** strip (`x/y · % okupansi`, counts for selesai/disetujui/ditolak/dibatalkan).
-  - For non-historical days, it keeps the operational view (e.g. remaining slots / next approved visit when applicable).
+- View modes: **Bulan/Minggu/Agenda** (`CalendarTab`), switched by an in-panel segmented control.
+- **Month (grid)**: compact responsive cells (smaller on phones, larger at `sm/lg`), tinted/muted by status. Selected has `border-brand-primary`/brand ring; today is visually marked. Status tones: emerald (available), amber (moderate), red (full), slate (closed/past-muted). **Past open days** show recorded historical occupancy as `x/y` (muted); closed/blocked days show **Tutup**. Blocked date marker uses a red dot. Legend is mandatory under a `border-t`. Week starts Sunday (`Min … Sab`).
+- **Week**: 7 day cards with status tone, occupancy bar (`totalVisitors/maxVisitors`), active reservation count, and next approved/pending visit preview; selecting a day opens **Rincian Harian**.
+- **Agenda**: upcoming bookings grouped by date within selectable ranges (Hari Ini/Besok/7 Hari/30 Hari), rendered as compact read-only `BookingCard`s.
+- **Rincian Harian**: selected-date summary (date, *Hari ini*/*Riwayat*, status chip), capacity panel (progress/percent, remaining/quota context), confirmed/pending/total stats, and slot-time breakdown for non-past open days.
+  - For **past open days**, emphasizes recorded performance: "Tamu tercatat (riwayat)" `x/y`, muted progress, and **Performa historis** (`x/y · % okupansi`, selesai/disetujui/ditolak/dibatalkan).
+  - For non-historical days, shows operational context (e.g. remaining capacity / next approved visit; next-visit visitor name is a clickable pill that opens booking detail when handler is available).
+  - Admins can **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** for explicit blocked dates (with reason form and active-booking warning); recurring closures are shown as read-only context.
 - **Daftar Reservasi** (day entries) renders compact, read-only `BookingCard`s with an informative empty state; on desktop (`lg+`) the list is wrapped in `ScrollArea` with a max height for long days. The panel shows skeleton/preload states while loading.
 
 ### 8.7 Modals
@@ -499,10 +499,12 @@ flex items-center justify-center p-4
 ```
 
 Panel: `bg-white rounded-2xl max-w-md|lg|2xl w-full p-6 shadow-xl border border-slate-200
-relative outline-none`. Overlay fades (`animate-fade` / `animate-fade-out`) and panel pops
-(`animate-pop` / `animate-pop-out`, 150 ms exit). Close button top-right
-(`p-2 text-slate-500 hover:text-slate-700`, `aria-label` required). Footer actions are
-right-aligned with the primary action last.
+relative outline-none`. Long-content modals (e.g. `GuidelinesModal`) use a flex column with
+`max-h-[calc(100dvh-...)]`, a shrink-0 header/footer, and a `min-h-0 flex-1 overflow-y-auto
+overscroll-contain` body so content scrolls inside the dialog on mobile. Overlay fades
+(`animate-fade` / `animate-fade-out`) and panel pops (`animate-pop` / `animate-pop-out`,
+150 ms exit). Close button top-right (`p-2 text-slate-500 hover:text-slate-700`, `aria-label`
+required). Footer actions are right-aligned with the primary action last.
 
 Every modal is a real dialog, not a styled overlay: `role="dialog"`, `aria-modal="true"`,
 `aria-labelledby` pointing at the panel title, and `tabIndex={-1}` on the panel.
@@ -542,27 +544,31 @@ server, so a save confirmation is a statement about system state. It must be tru
 - Table: `w-full text-left text-xs` in a `font-jakarta` container, head `bg-slate-50 border-b
   border-slate-200` with uppercase micro-label columns, rows `divide-y divide-slate-200`, hover
   `hover:bg-slate-50/80`. Shows at `lg` and above.
-- **Kode & Pengunjung:** booking ID is a brand pill (`font-mono`, white on `brand-primary`) with a
-  `CopyBookingIdButton`, followed by a bold tracking-tight visitor name and secondary
+- **Kode & Pengunjung:** booking ID is a compact brand pill (`font-mono`, brand-light background)
+  with a `CopyBookingIdButton`, followed by the visitor name as the primary anchor and secondary
   organisation; contact/calendar shortcuts sit below.
-- **Jadwal & Status:** bold date, mono time range with a lighter `WIB`, and `BookingStatusBadge`.
-- **Jumlah & Tujuan:** bold tabular visitor count, purpose as a neutral pill chip (resolved via
-  `PURPOSE_LABELS` / config, never the raw enum), and truncated donation notes when present. The
-  last column is right-aligned status-aware actions plus **Detail**.
+- **Jadwal & Status:** prominent date, readable mono/tabular time range with a lighter `WIB`, and
+  `BookingStatusBadge`.
+- **Jumlah & Tujuan:** emphasized tabular visitor count with lighter unit, purpose as a neutral
+  pill chip (resolved via `PURPOSE_LABELS` / config, never the raw enum), and truncated donation
+  notes when present. The last column is right-aligned status-aware actions plus **Detail** (FileText icon).
+- **Typography hierarchy (booking surfaces):** visitor name/date/visitor count carry primary emphasis;
+  organization/time/category/status are secondary; booking ID/notes/timezone/supporting metadata are
+  tertiary. Tabular numerals are used for dates/times/counts where appropriate.
 - **Hasil Reservasi** list: on mobile/tablet the section header (title/description) is hidden and
   the list is always visible (no show/hide toggle); on `lg`+ the header remains. Loading states
   use skeleton placeholders for both table and mobile cards.
 - Card list (`BookingMobileCards`) renders below `lg`. Each card is composed of single-purpose
   pieces inside `Card` (`@container font-jakarta`, with an optional 3 px left status accent):
-  `BookingCardHeader` (ID pill + `CopyBookingIdButton` + icon-circle status badge +
-  overflow/kebab) → `BookingCustomer` (bold name, organisation) → `BookingSchedule` (tinted,
-  state-coloured two-column panel with a hairline divider: date/time left, purpose pill with
-  star + visitor count right, collapsible) → `BookingNotes` (when shown) → `BookingActions`
-  (when shown).
+  `BookingCardHeader` (compact ID pill + `CopyBookingIdButton` + status badge + overflow/kebab) →
+  `BookingCustomer` (primary visitor name, secondary organisation) → `BookingSchedule` (tinted
+  two-column panel: prominent date/tabular time left, purpose pill + emphasized visitor count right,
+  collapsible) → `BookingNotes` (when shown) → `BookingActions` (when shown).
 - `BookingCard` is reusable: it supports `compact`, `showNotes`, `showActions`, and `showAccent`
-  plus optional/no-op handlers so the same card typography can be rendered read-only. **Jadwal
-  Terdekat** and **Rincian Harian** use compact cards (`showNotes={false}`, `showActions={false}`,
-  `showAccent={false}`) for consistent entry presentation.
+  plus optional/no-op handlers so the same card can be rendered read-only. Mobile cards are compact
+  by default to reduce scan height while preserving status/action rules (including `no_show`).
+  **Jadwal Terdekat** and **Rincian Harian** use compact read-only cards (`showNotes={false}`,
+  `showActions={false}`, `showAccent={false}`) for consistent entry presentation.
 - `BookingActions` is a single row when shown: one status-aware primary button followed by
   labelled contact shortcuts (WhatsApp, Email) when available. Pending → **Setujui Kunjungan**
   (primary); approved → **Selesaikan Kunjungan** (primary); terminal → **Lihat Detail**. It
@@ -758,7 +764,7 @@ tables.
 | Login/auth UI | `src/components/admin/auth/AdminLoginScreen.tsx` |
 | Dashboard/KPI UI | `src/components/admin/dashboard/*` (KPI components, toast/fab, state hooks) |
 | Bookings UI & modals | `src/components/admin/bookings/*` (toolbar/list/table/cards/panels, detail/decline/edit/create modals and create form steps); detail modal includes Google Calendar sync status + manual resync |
-| Calendar UI | `src/components/admin/calendar/*` (grid, tab, day summary/bookings with historical performance and desktop scroll) |
+| Calendar UI | `src/components/admin/calendar/*` (tab Month/Week/Agenda, grid, week/agenda views, day summary/bookings with slot breakdown, block/unblock, historical performance, desktop scroll) |
 | Email editor UI | `src/components/admin/emails/*` |
 | Config forms | `src/components/admin/config/*` (ConfigTab, subtabs, `shared/*`, `availability/*`, `quota/*`) |
 | Sheets integration UI | `src/components/admin/sheets/*` |

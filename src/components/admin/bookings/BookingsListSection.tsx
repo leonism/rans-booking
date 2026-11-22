@@ -63,11 +63,11 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
         </div>
       ) : (
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+          <h2 className="flex items-center gap-2 font-jakarta text-[16px] font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900 sm:text-[18px]">
             <ClipboardList className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
             <span>Hasil Reservasi</span>
           </h2>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500">
+          <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-500">
             Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
           </p>
         </div>

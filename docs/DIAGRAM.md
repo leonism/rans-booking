@@ -239,21 +239,32 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[Open Kalender & Kepadatan] --> B[Render month grid\n(getDailyCapacity per day)]
-  B --> C{Day type}
-  C -->|Past open day| D[Muted cell\nShow recorded occupancy x/y\n(historical performance)]
-  C -->|Today/Future open day| E[Status-toned availability context\nShow registered visitors/quota]
-  C -->|Closed/Blocked| F[Show Tutup/blocked state]
+  A[Open Kalender & Kepadatan] --> B{View mode}
+  B -->|Bulan| C[Month grid\ngetDailyCapacity per day]
+  B -->|Minggu| C2[Week view\n7-day cards + occupancy bars + next visit]
+  B -->|Agenda| C3[Agenda view\nupcoming bookings grouped by date range]
 
-  D --> G[Select date]
-  E --> G
-  F --> G
-  G --> H[Rincian Harian]
-  H --> I[Capacity summary + progress + stats]
-  H --> J{Historical date?}
-  J -- Yes --> K[Performa historis strip\nx/y, okupansi %, selesai/disetujui/ditolak/dibatalkan]
-  J -- No --> L[Operational view\nremaining/pending/next approved visit]
-  H --> M[Daftar Reservasi cards\n(desktop: scrollable list)]
+  C --> D{Day type}
+  D -->|Past open day| E[Muted cell\nRecorded occupancy x/y]
+  D -->|Today/Future open day| F[Status-toned availability\nvisitors/quota context]
+  D -->|Closed/Blocked| G[Tutup/blocked state]
+
+  E --> H[Select date]
+  F --> H
+  G --> H
+  C2 --> H
+  C3 --> H
+
+  H --> I[Rincian Harian]
+  I --> J[Capacity summary + confirmed/pending stats]
+  I --> K[Slot-time breakdown\n(non-past open day)]
+  I --> L{Historical date?}
+  L -- Yes --> M[Performa historis\nx/y, okupansi %, status breakdown]
+  L -- No --> N[Operational view\nremaining/pending/next approved visit]
+  I --> O{Admin + not past?}
+  O -- Yes --> P[Tutup/Buka Kembali tanggal\n(explicit blocked dates, reason form)]
+  O -- No --> Q[Read-only context]
+  I --> R[Daftar Reservasi cards\n(desktop: scrollable list)]
 ```
 
 ---

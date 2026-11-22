@@ -189,12 +189,14 @@ Tabs:
   **Kapasitas Hari Ini** occupancy summary, **Jadwal Terdekat** upcoming approved visits (compact
   booking cards, scrollable on desktop at `lg+`), and detail/decline/edit/create modals. Booking detail
   includes Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
-- **Calendar** — month grid backed by `getDailyCapacity`; past open days render recorded historical
-  occupancy (`x/y`) in muted cells, today/future days show operational capacity context.
-  **Rincian Harian** shows capacity/status summary and, for past open days, a historical
-  performance breakdown (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Day entries
-  are rendered as compact booking cards in **Daftar Reservasi** (scrollable on desktop at `lg+`),
-  with blocked-date context.
+- **Calendar** — **Bulan/Minggu/Agenda** views backed by `getDailyCapacity` and slot generation.
+  Month grid shows occupancy signals; Week view summarizes 7 days with capacity bars and next visit;
+  Agenda groups upcoming bookings by date range. **Rincian Harian** shows capacity/status summary,
+  confirmed/pending visitor metrics, slot-time breakdown, next approved visit, and historical
+  performance for past open days (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Admins
+  can block/unblock a full date from **Rincian Harian** (explicit blocked dates; recurring closures
+  remain read-only context). Day entries are rendered as compact booking cards in **Daftar Reservasi**
+  (scrollable on desktop at `lg+`).
 - **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
@@ -229,12 +231,15 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 { id, createdAt, visitorName, email, whatsapp, organization?,
   visitDate /* YYYY-MM-DD */, timeSlotStart /* HH:mm */, timeSlotEnd,
   visitorCount, purpose, donationNotes, status, adminNotes?,
-  reminderSent, thankYouSent, confirmationCode, consentVersion? }
+  reminderSent, thankYouSent, confirmationCode, consentVersion?,
+  calendarEventId?, calendarSyncedAt?, calendarId?,
+  actualVisitorCount?, attendanceStatus?, attendedAt?, attendanceNotes? }
 ```
 
 `SystemConfig` is the full rule set: identity/contact, slot interval, operating hours, break
 window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), completion mode
-(`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, lead time, max
+(`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, configurable
+`capacityThresholds` (moderate/nearly full/full percentages), lead time, max
 booking advance days, webhook + sheet IDs, blocked dates, visit purposes, operation/visitor/approval
 policies, schedule edit flags (`allowPendingScheduleEdit`, `allowApprovedScheduleEdit`), and email
 templates, plus configurable domains for:
@@ -245,12 +250,17 @@ templates, plus configurable domains for:
 - `securitySettings` (admin session timeout for new sessions where supported, consent version).
 - `approvalWorkflow` also includes public self-service policy: `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled` (public config exposes only these flags).
 
-Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`. `isActiveBookingStatus`
-(`pending`/`approved`) defines active bookings for slot blocking and future/today availability.
-`getDailyCapacity` reports recorded daily totals differently by date: past days count `approved` +
-`completed`, today counts `approved` + `pending` + `completed`, and future days count `approved` +
-`pending` (`declined`/`cancelled` excluded). Past dates keep `status: 'past'` for muted calendar
-rendering while their totals reflect historical performance.
+Status values: `pending`, `approved`, `declined`, `completed`, `cancelled`, `no_show`.
+`isActiveBookingStatus` (`pending`/`approved`) defines active bookings for slot blocking and
+future/today availability. `getDailyCapacity` reports recorded daily totals differently by date:
+past days count `approved` + `completed`, today counts `approved` + `pending` + `completed`, and
+future days count `approved` + `pending` (`declined`/`cancelled`/`no_show` excluded from active
+occupancy counts). Past dates keep `status: 'past'` for muted calendar rendering while their totals
+reflect historical performance.
+
+Attendance fields (`actualVisitorCount`, `attendanceStatus`, `attendedAt`, `attendanceNotes`) are
+persisted in the booking model and GAS row mapping for future operational use; the current admin UI
+does not yet provide a dedicated attendance recording workflow.
 
 ### 4.2 Defaults and normalisation
 
@@ -297,10 +307,11 @@ A slot is unavailable when, in priority order:
 
 Each option carries `isAvailable` and the human-readable `reason` shown in the UI.
 
-`getDailyCapacity` produces the calendar/day state: `past`, `closed`, `full` (≥ 100 % of daily cap),
-`moderate` (≥ 70 %), or `available`. For past dates it counts recorded visits as `approved` +
-`completed` (today includes `completed`) so historical occupancy/performance can be shown while the
-status remains `past` (muted).
+`getDailyCapacity` produces the calendar/day state: `past`, `closed`, `full`, `moderate`, or
+`available`. Occupancy thresholds are configurable via `config.capacityThresholds` (defaults
+60/80/100%). It also returns `confirmedVisitors` and `pendingVisitors` for richer day summaries.
+For past dates it counts recorded visits as `approved` + `completed` (today includes `completed`)
+so historical occupancy/performance can be shown while the status remains `past` (muted).
 
 The algorithm lives in two implementations: one shared TypeScript module used by both the UI and the
 local Express API, and one JavaScript port inside Apps Script.

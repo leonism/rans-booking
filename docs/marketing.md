@@ -99,9 +99,10 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 - Panel pendukung: **Kapasitas Hari Ini** dan **Jadwal Terdekat**
 
 #### B. Kalender & Kepadatan
-- Kalender bulanan untuk memantau okupansi/ketersediaan
+- Kalender **Bulan/Minggu/Agenda** untuk memantau okupansi/ketersediaan dan agenda kunjungan
 - Tampilan historis tanggal lampau (rekaman okupansi/performa) untuk evaluasi
-- **Rincian Harian**: ringkasan kapasitas, status, performa historis (tanggal lewat), dan daftar reservasi harian
+- **Rincian Harian**: ringkasan kapasitas, metrik terkonfirmasi/menunggu, breakdown slot waktu, status, performa historis (tanggal lewat), serta aksi blokir/buka tanggal (admin)
+- **Daftar Reservasi Harian**: kartu reservasi ringkas pada tanggal terpilih
 
 #### C. Template Email Notifikasi
 - Kelola template email (pendaftaran/pending, persetujuan, perubahan jadwal, penolakan, pengingat, ucapan terima kasih)

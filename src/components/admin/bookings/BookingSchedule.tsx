@@ -24,9 +24,9 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
     config.timeFormat
   )}`;
 
-  const headerTextClass = compact ? 'text-[11px]' : 'text-[12px]';
-  const mainTextClass = compact ? 'text-[13px]' : 'text-[15px]';
-  const secondaryTextClass = compact ? 'text-[12px]' : 'text-[13px]';
+  const headerTextClass = 'text-[11px]';
+  const mainTextClass = compact ? 'text-[14px]' : 'text-[15px]';
+  const secondaryTextClass = 'text-[12px]';
   const iconClass = compact ? 'h-4 w-4' : 'h-[18px] w-[18px]';
 
   return (

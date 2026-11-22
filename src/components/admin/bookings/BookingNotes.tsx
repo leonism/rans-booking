@@ -47,7 +47,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
       </div>
       <p
         id={contentId}
-        className={`mt-1.5 break-words leading-relaxed text-slate-600 ${compact ? 'text-[12px]' : 'text-[13px]'} ${
+        className={`mt-1.5 break-words leading-[1.5] text-slate-600 text-[12px] ${
           needsToggle && !expanded ? 'line-clamp-2' : ''
         }`}
       >

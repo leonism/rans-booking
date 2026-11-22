@@ -77,7 +77,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
     <span
       className={cx(
         'inline-flex shrink-0 items-center rounded-full font-semibold leading-none',
-        size === 'md' ? 'gap-1.5 py-1 pl-1 pr-2.5 text-[13px]' : 'gap-1 py-0.5 pl-0.5 pr-2 text-[12px]',
+        size === 'md' ? 'gap-1.5 py-1 pl-1 pr-2.5 text-[12px]' : 'gap-1 py-0.5 pl-0.5 pr-2 text-[11px]',
         style.classes,
         className
       )}
