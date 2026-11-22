@@ -205,7 +205,7 @@ Fungsi utama:
   - **Agenda**: daftar kunjungan mendatang yang dikelompokkan per tanggal (rentang Hari Ini/Besok/7 Hari/30 Hari).
 - **Tanggal lampau (hari operasional terbuka)** ditampilkan sebagai data historis/rekaman okupansi (`x/y`) dengan gaya muted, bukan ketersediaan aktif.
 - **Rincian Harian** menampilkan ringkasan kapasitas/status untuk tanggal terpilih:
-  - metrik terkonfirmasi/menunggu/total, progress kapasitas, dan breakdown slot waktu (untuk hari operasional yang belum lewat),
+  - metrik terkonfirmasi/menunggu/total, progress kapasitas, dan breakdown slot waktu (untuk tanggal yang belum lewat, saat slot tersedia),
   - untuk tanggal historis: metrik performa/rekaman (mis. tamu tercatat `x/y`, okupansi, breakdown selesai/disetujui/ditolak/dibatalkan),
   - untuk hari ini/mendatang: konteks operasional (sisa slot, pending, kunjungan disetujui berikutnya; nama pengunjung dapat diklik untuk membuka detail jika tersedia).
 - Admin dapat **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** dari Rincian Harian untuk tanggal yang belum lewat (blokir eksplisit; pola berulang tetap ditampilkan sebagai konteks read-only).

@@ -21,9 +21,9 @@ import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
 /** Ensures email templates, arrays, and display formats are valid before the config reaches the form. */
 export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
   const defTpl = DEFAULT_CONFIG.emailTemplates!;
-  const rawTpl = (config as any)?.emailTemplates && typeof (config as any).emailTemplates === 'object'
-    ? (config as any).emailTemplates
-    : {};
+  const rawTpl = config.emailTemplates && typeof config.emailTemplates === 'object'
+    ? config.emailTemplates
+    : ({} as SystemConfig['emailTemplates']);
 
   const timeSlotBlockers = normalizeTimeSlotBlockers(
     config.timeSlotBlockers,
@@ -37,34 +37,32 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     dateFormat: normalizeDateFormat(config.dateFormat),
     timeFormat: normalizeTimeFormat(config.timeFormat),
     operatingDays: normalizeOperatingDays(config.operatingDays),
-    operatingHoursByDay: normalizeOperatingHoursByDay((config as any).operatingHoursByDay),
+    operatingHoursByDay: normalizeOperatingHoursByDay(config.operatingHoursByDay),
     approvalMode: config.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',
-    completionMode: (config as any).completionMode === 'manual' ? 'manual' : 'automatic',
-    allowPendingScheduleEdit:
-      (config as any).allowPendingScheduleEdit === true || (config as any).allowPendingScheduleEdit === 'true',
-    allowApprovedScheduleEdit:
-      (config as any).allowApprovedScheduleEdit === true || (config as any).allowApprovedScheduleEdit === 'true',
+    completionMode: config.completionMode === 'manual' ? 'manual' : 'automatic',
+    allowPendingScheduleEdit: config.allowPendingScheduleEdit === true,
+    allowApprovedScheduleEdit: config.allowApprovedScheduleEdit === true,
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
-    recurringBlockedDates: normalizeRecurringBlockedDates((config as any).recurringBlockedDates),
+    recurringBlockedDates: normalizeRecurringBlockedDates(config.recurringBlockedDates),
     breakStartTime: primaryBlocker?.startTime || config.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
     visitPurposes: normalizeVisitPurposes(config.visitPurposes),
-    visitorFormPolicy: normalizeVisitorFormPolicy((config as any).visitorFormPolicy),
-    approvalWorkflow: normalizeApprovalWorkflow((config as any).approvalWorkflow),
-    notificationSettings: normalizeNotificationSettings((config as any).notificationSettings, config),
-    calendarSettings: normalizeCalendarEventSettings((config as any).calendarSettings, config),
-    publicContent: normalizePublicContent((config as any).publicContent),
-    automationSettings: normalizeAutomationSettings((config as any).automationSettings, config),
-    securitySettings: normalizeSecuritySettings((config as any).securitySettings),
+    visitorFormPolicy: normalizeVisitorFormPolicy(config.visitorFormPolicy),
+    approvalWorkflow: normalizeApprovalWorkflow(config.approvalWorkflow),
+    notificationSettings: normalizeNotificationSettings(config.notificationSettings, config),
+    calendarSettings: normalizeCalendarEventSettings(config.calendarSettings, config),
+    publicContent: normalizePublicContent(config.publicContent),
+    automationSettings: normalizeAutomationSettings(config.automationSettings, config),
+    securitySettings: normalizeSecuritySettings(config.securitySettings),
     operationPolicies: normalizeOperationPolicies(config.operationPolicies),
     emailTemplates: {
-      pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
-      approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
-      scheduleChange: { ...defTpl.scheduleChange, ...(rawTpl.scheduleChange || {}) },
-      rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl.rejectionNotification || {}) },
-      visitReminder: { ...defTpl.visitReminder, ...(rawTpl.visitReminder || {}) },
-      thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl.thankYouNote || {}) }
+      pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl?.pendingRegistration || {}) },
+      approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl?.approvalNotification || {}) },
+      scheduleChange: { ...defTpl.scheduleChange, ...(rawTpl?.scheduleChange || {}) },
+      rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl?.rejectionNotification || {}) },
+      visitReminder: { ...defTpl.visitReminder, ...(rawTpl?.visitReminder || {}) },
+      thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl?.thankYouNote || {}) }
     }
   };
 }

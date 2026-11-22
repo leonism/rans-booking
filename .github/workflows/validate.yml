@@ -50,3 +50,6 @@ jobs:
 
       - name: Test config merge contract
         run: npm test
+
+      - name: Frontend production build
+        run: npm run build

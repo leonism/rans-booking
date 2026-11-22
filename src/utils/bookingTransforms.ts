@@ -46,8 +46,8 @@ export function normalizeCapacityThresholds(value: unknown): { moderateAt: numbe
   return { moderateAt, nearlyFullAt, fullAt };
 }
 
-export const normalizeConfig = (raw: any): SystemConfig => {
-  const safe = raw && typeof raw === 'object' ? raw : {};
+export const normalizeConfig = (raw: unknown): SystemConfig => {
+  const safe = (raw && typeof raw === 'object' ? raw : {}) as Record<string, any>;
   const rawTpl = safe.emailTemplates && typeof safe.emailTemplates === 'object' ? safe.emailTemplates : {};
   const defTpl = DEFAULT_CONFIG.emailTemplates!;
   const timeSlotBlockers = normalizeTimeSlotBlockers(

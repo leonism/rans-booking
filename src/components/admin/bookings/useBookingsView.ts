@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
-import { normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
+import { getDailyCapacity, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import { todayString } from '../../../utils/date';
 import { STATUS_FILTER_OPTIONS } from '../constants';
 import type { BookingSortId } from './BookingToolbar';
@@ -49,9 +49,10 @@ export function useBookingsView({
     : null;
 
   const todayStr = todayString();
+  const todayCapacity = getDailyCapacity(todayStr, config, bookings);
   const todayBookings = bookings.filter((b) => b.visitDate === todayStr && b.status === 'approved');
-  const todayVisitors = todayBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const todayPendingBookings = bookings.filter((b) => b.visitDate === todayStr && b.status === 'pending');
+  const todayVisitors = todayCapacity.totalVisitors;
 
   // Upcoming confirmed visits for dashboard-01 activity column
   const upcomingApprovedBookings = bookings
@@ -226,9 +227,11 @@ export function useBookingsView({
   const todayUsedPercent = maxVisitorsToday > 0 ? Math.min(100, Math.round((todayVisitors / maxVisitorsToday) * 100)) : 0;
   const todayRemaining = Math.max(0, maxVisitorsToday - todayVisitors);
   const todayCapacityTone =
-    todayVisitors >= maxVisitorsToday
+    todayCapacity.status === 'closed'
+      ? { label: 'Tutup', chip: 'bg-slate-100 text-slate-600 ring-slate-200/70', bar: 'bg-slate-400', panel: 'bg-slate-50/80 ring-slate-200/70' }
+      : todayCapacity.status === 'full'
       ? { label: 'Penuh', chip: 'bg-red-50 text-red-700 ring-red-200/70', bar: 'bg-red-500', panel: 'bg-red-50/60 ring-red-100/80' }
-      : todayVisitors >= maxVisitorsToday * 0.7
+      : todayCapacity.status === 'moderate'
       ? { label: 'Hampir Penuh', chip: 'bg-amber-50 text-amber-700 ring-amber-200/70', bar: 'bg-amber-500', panel: 'bg-amber-50/50 ring-amber-100/70' }
       : { label: 'Tersedia', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70', bar: 'bg-emerald-500', panel: 'bg-emerald-50/40 ring-emerald-100/70' };
   const nextTodayBooking = [...todayBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];

@@ -45,8 +45,8 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   const cancelledBookings = useMemo(() => dayBookings.filter((b) => b.status === 'cancelled'), [dayBookings]);
   const capacity = useMemo(() => (selectedDate ? getDailyCapacity(selectedDate, config, bookings) : null), [selectedDate, config, bookings]);
   const slots = useMemo(
-    () => (selectedDate && !capacity?.isClosedDay ? generateTimeSlots(selectedDate, config, bookings, new Date(), { actor: 'admin' }) : []),
-    [selectedDate, config, bookings, capacity?.isClosedDay]
+    () => (selectedDate ? generateTimeSlots(selectedDate, config, bookings, new Date(), { actor: 'admin' }) : []),
+    [selectedDate, config, bookings]
   );
 
   if (!selectedDate || !capacity) {

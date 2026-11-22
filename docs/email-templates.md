@@ -145,6 +145,10 @@
                 </p>
               </div>
 
+              <p style="color: #475569; font-size: 15px; margin: 0 0 12px; line-height: 1.85;">
+                Ingin merubah jam &amp; hari kedatangan Anda? Silakan kunjungi <a href="{{bookingURL}}" style="color: #BD428D; font-weight: 600; text-decoration: none;">{{bookingURL}}</a> untuk melakukan perubahan jadwal.
+              </p>
+
               <p style="color: #475569; font-size: 15px; margin: 0 0 8px; line-height: 1.85;">
                 Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!
               </p>
@@ -339,6 +343,8 @@
                   <li style="margin: 0;">Pengambilan foto/video diperbolehkan dengan tetap menjaga etika dan izin pengasuh bertugas.</li>
                 </ol>
               </div>
+
+              <p style="margin: 0 0 12px; line-height: 1.85;">Ingin merubah jam &amp; hari kedatangan Anda? Silakan kunjungi <a href="{{bookingURL}}" style="color: #BD428D; font-weight: 600; text-decoration: none;">{{bookingURL}}</a> untuk melakukan perubahan jadwal.</p>
 
               <p style="margin: 0 0 8px; line-height: 1.85;">Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!</p>
             </td>
