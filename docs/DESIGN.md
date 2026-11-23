@@ -314,7 +314,7 @@ Key responsive patterns:
   half-width container.
 - **Bookings (landscape/desktop)**: table at `lg` and above (`hidden lg:block`), cards below
   (`lg:hidden`). Both must stay in sync when fields change. Below `lg` the cards own the framing:
-  the list wrapper drops its border, rounding and padding (`border-0 md:overflow-hidden md:rounded-2xl md:bg-slate-50/30 md:ring-1 lg:...`) so you never see a card inside a card. Tablet landscape
+  the list wrapper drops its border, rounding and padding (`border-0 md:overflow-hidden md:rounded-2xl md:bg-white md:ring-1 lg:...`) so you never see a card inside a card. Tablet landscape
   stacks full-width for readability; `xl+` uses 2/3 list + sidebar split.
 - **Booking card internals** use container queries, not viewport breakpoints (`@container` on the
   card). The schedule is a two-column tinted "boarding pass" panel split by a hairline divider
@@ -666,6 +666,7 @@ Rules:
 - Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
 - Colour contrast for brand text on white passes AA.
 - Reduced motion is honoured for entrance animations.
+- Admin dashboard keyboard shortcuts are available for common actions: `/` or `F` focuses booking search, `N` opens manual booking create (owner only), `R` refreshes data, `1`–`6` switches admin tabs, `?` toggles the shortcut help dialog, and `Esc` closes it. Shortcuts ignore typing targets/contenteditable fields and modifier-key combos; common actions expose `aria-keyshortcuts`/titles where applicable.
 
 **Gaps to close when touching a screen**
 

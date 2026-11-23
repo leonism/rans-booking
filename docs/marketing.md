@@ -91,8 +91,9 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 
 #### A. Daftar Reservasi
 - Pencarian, filter status, pengurutan
-- Tampilan tabel (desktop) dan kartu (mobile)
+- Tampilan tabel (desktop/tablet landscape) dan kartu (mobile/tablet portrait)
 - Aksi operasional: setujui, tolak (dengan alasan), selesaikan, batalkan, ubah jadwal (pending/approved sesuai kebijakan), lihat detail
+- Pintasan keyboard admin untuk aksi umum (fokus pencarian, reservasi baru, muat ulang, pindah tab, bantuan pintasan)
 - **Resync Kalender** manual dari detail booking (mode webhook GAS) dan indikator status sinkron kalender
 - **Reservasi manual** (input oleh pengurus)
 - Ekspor CSV dari daftar terfilter
