@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ban, CalendarClock, CheckCircle2, FileText, UserX, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, Check, CheckCircle2, FileText, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 import { CopyBookingIdButton } from './CopyBookingIdButton';
@@ -9,6 +9,7 @@ interface BookingCardHeaderProps {
   booking: Booking;
   config: SystemConfig;
   compact?: boolean;
+  onApprove?: (id: string) => void;
   onComplete?: (id: string) => void;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
@@ -21,6 +22,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   booking,
   config,
   compact = false,
+  onApprove,
   onComplete,
   onCancel,
   onDecline,
@@ -30,6 +32,15 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
 }) => {
 
   const menuItems: BookingOverflowMenuItem[] = [];
+
+  if (booking.status === 'pending' && onApprove) {
+    menuItems.push({
+      id: 'approve',
+      label: 'Setujui kunjungan',
+      icon: Check,
+      onSelect: () => onApprove(booking.id)
+    });
+  }
 
   if (
     (booking.status === 'pending' && config.allowPendingScheduleEdit) ||

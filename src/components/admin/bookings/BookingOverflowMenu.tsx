@@ -44,6 +44,8 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current) {
@@ -64,15 +66,8 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
 
   const close = useCallback((restoreFocus = false) => {
     if (!open || closing) return;
-    if (prefersReducedMotion()) {
-      finishClose(restoreFocus);
-      return;
-    }
-    setOpen(false);
-    setClosing(true);
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => finishClose(restoreFocus), EXIT_MS);
-  }, [open, closing, finishClose, clearCloseTimer]);
+    finishClose(restoreFocus);
+  }, [open, closing, finishClose]);
 
   const place = useCallback(() => {
     const trigger = triggerRef.current;
@@ -111,8 +106,9 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
     if (!open) return;
 
     const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      const path = event.composedPath();
+      if (menuRef.current && path.includes(menuRef.current)) return;
+      if (triggerRef.current && path.includes(triggerRef.current)) return;
       close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -122,15 +118,13 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
       }
     };
     const onViewportChange = () => close();
-
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onViewportChange);
-    window.addEventListener('scroll', onViewportChange, true);
 
     // Move focus into the menu without trapping it (it is not a modal dialog).
     const frame = window.requestAnimationFrame(() => {
-      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true });
     });
 
     return () => {
@@ -138,7 +132,6 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onViewportChange);
-      window.removeEventListener('scroll', onViewportChange, true);
     };
   }, [open, close]);
 
@@ -203,9 +196,10 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
                   key={item.id}
                   type="button"
                   role="menuitem"
-                  onClick={() => {
-                    close();
+                  onClick={(e) => {
+                    e.stopPropagation();
                     item.onSelect();
+                    close();
                   }}
                   className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] motion-reduce:transition-none ${
                     item.destructive

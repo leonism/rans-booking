@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Ban, CalendarX2, Clock3, FileText, List, LockOpen, Users } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
+import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
 import { ScrollShadow } from '../../ui/scroll-shadow';
@@ -12,6 +12,14 @@ interface CalendarDayDetailProps {
   bookings: Booking[];
   className?: string;
   onDetail?: (booking: Booking) => void;
+  onApprove?: (id: string) => void;
+  onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onDecline?: (booking: Booking) => void;
+  onEdit?: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
+  pendingBookingId?: string | null;
+  pendingAction?: BookingStatus | null;
   onUpdateConfig?: (config: SystemConfig) => void | Promise<unknown>;
   readOnly?: boolean;
 }
@@ -278,7 +286,15 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   config,
   bookings,
   className = '',
-  onDetail
+  onDetail,
+  onApprove,
+  onComplete,
+  onCancel,
+  onDecline,
+  onEdit,
+  onMarkNoShow,
+  pendingBookingId = null,
+  pendingAction = null
 }) => {
   if (!selectedDate) return null;
 
@@ -318,12 +334,19 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
                 key={b.id}
                 booking={b}
                 config={config}
-                isBusy={false}
+                isBusy={pendingBookingId === b.id}
+                pendingAction={pendingAction}
                 compact
                 showNotes={false}
                 showActions={false}
                 showAccent={false}
+                onApprove={onApprove}
+                onComplete={onComplete}
+                onCancel={onCancel}
+                onDecline={onDecline}
+                onEdit={onEdit}
                 onDetail={onDetail}
+                onMarkNoShow={onMarkNoShow}
               />
             ))}
           </div>

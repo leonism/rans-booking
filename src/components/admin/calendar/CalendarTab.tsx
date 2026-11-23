@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, CalendarRange, ListOrdered } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
+import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
 import { todayString } from '../../../utils/date';
 import { Skeleton } from '../../ui/skeleton';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarDayBookingsCard, CalendarDaySummaryCard } from './CalendarDayDetail';
 import { BookingDetailModal } from '../bookings/modals/BookingDetailModal';
+import { DeclineBookingModal } from '../bookings/modals/DeclineBookingModal';
+import { EditBookingScheduleModal } from '../bookings/modals/EditBookingScheduleModal';
+import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { CalendarWeekView } from './CalendarWeekView';
 import { CalendarAgendaView } from './CalendarAgendaView';
 
@@ -16,6 +19,9 @@ interface CalendarTabProps {
   bookings: Booking[];
   isLoading?: boolean;
   onUpdateConfig?: (config: SystemConfig) => void | Promise<unknown>;
+  onUpdateBookingStatus?: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
+  onUpdateBookingSchedule?: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   readOnly?: boolean;
 }
 
@@ -24,6 +30,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   bookings,
   isLoading = false,
   onUpdateConfig,
+  onUpdateBookingStatus,
+  onUpdateBookingSchedule,
+  onSyncBookingCalendar,
   readOnly = false
 }) => {
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
@@ -34,6 +43,13 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   // Today is pre-selected so the detail panel is useful on first paint (mobile especially).
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(() => todayString());
   const [detailBookingId, setDetailBookingId] = useState<string | null>(null);
+  const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
+  const [editTarget, setEditTarget] = useState<Booking | null>(null);
+  const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
+  const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
+  const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const detailRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLDivElement | null>(null);
   const didMountDetailScroll = useRef(false);
@@ -41,6 +57,32 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   const selectedBookingDetail = detailBookingId
     ? bookings.find((b) => b.id === detailBookingId) ?? null
     : null;
+
+  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
+    if (!onUpdateBookingStatus || pendingBookingId) return false;
+    setPendingBookingId(id);
+    setPendingAction(status);
+    try {
+      return await onUpdateBookingStatus(id, status, adminNotes);
+    } finally {
+      setPendingBookingId(null);
+      setPendingAction(null);
+    }
+  };
+
+  const handleApprove = (id: string) => { void runStatusUpdate(id, 'approved'); };
+  const handleComplete = (id: string) => { setCompleteTargetId(id); };
+  const handleCancel = (id: string) => { setCancelTargetId(id); };
+  const handleMarkNoShow = (id: string) => { setNoShowTargetId(id); };
+  const handleDeclineConfirm = (reason: string) => {
+    const target = declineTarget;
+    setDeclineTarget(null);
+    if (target) void runStatusUpdate(target.id, 'declined', reason);
+  };
+  const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
+    if (!editTarget || !onUpdateBookingSchedule) return { ok: false, error: 'Tidak dapat memperbarui jadwal.' };
+    return onUpdateBookingSchedule(editTarget.id, visitDate, timeSlotStart);
+  };
 
   // On mobile, bring "Kalender & Kepadatan" into view when the tab opens.
   useEffect(() => {
@@ -246,6 +288,14 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                 config={config}
                 bookings={bookings}
                 onDetail={(booking) => setDetailBookingId(booking.id)}
+                onApprove={handleApprove}
+                onComplete={handleComplete}
+                onCancel={handleCancel}
+                onDecline={setDeclineTarget}
+                onEdit={setEditTarget}
+                onMarkNoShow={handleMarkNoShow}
+                pendingBookingId={pendingBookingId}
+                pendingAction={pendingAction}
               />
             </div>
           </div>
@@ -256,7 +306,80 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         <BookingDetailModal
           booking={selectedBookingDetail}
           config={config}
+          isBusy={pendingBookingId === selectedBookingDetail.id}
+          onApprove={handleApprove}
+          onComplete={handleComplete}
+          onCancel={handleCancel}
+          onDecline={setDeclineTarget}
+          onMarkNoShow={handleMarkNoShow}
+          onSyncCalendar={onSyncBookingCalendar}
           onClose={() => setDetailBookingId(null)}
+        />
+      )}
+
+      {declineTarget && (
+        <DeclineBookingModal
+          booking={declineTarget}
+          onCancel={() => setDeclineTarget(null)}
+          onConfirm={handleDeclineConfirm}
+        />
+      )}
+
+      {noShowTargetId && (() => {
+        const t = bookings.find((b) => b.id === noShowTargetId);
+        if (!t) return null;
+        return (
+          <ConfirmDialog
+            title="Tandai Tidak Hadir"
+            description={<>Tandai reservasi <strong>{t.visitorName || t.id}</strong> sebagai tidak hadir?</>}
+            confirmLabel="Tandai Tidak Hadir"
+            tone="warning"
+            busy={pendingBookingId === t.id}
+            onCancel={() => setNoShowTargetId(null)}
+            onConfirm={() => { setNoShowTargetId(null); void runStatusUpdate(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)'); }}
+          />
+        );
+      })()}
+
+      {cancelTargetId && (() => {
+        const t = bookings.find((b) => b.id === cancelTargetId);
+        if (!t) return null;
+        return (
+          <ConfirmDialog
+            title="Batalkan Kunjungan"
+            description={<>Batalkan kunjungan <strong>{t.visitorName || t.id}</strong>? Slot akan tersedia kembali.</>}
+            confirmLabel="Batalkan Kunjungan"
+            tone="danger"
+            busy={pendingBookingId === t.id}
+            onCancel={() => setCancelTargetId(null)}
+            onConfirm={() => { setCancelTargetId(null); void runStatusUpdate(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)'); }}
+          />
+        );
+      })()}
+
+      {completeTargetId && (() => {
+        const t = bookings.find((b) => b.id === completeTargetId);
+        if (!t) return null;
+        return (
+          <ConfirmDialog
+            title="Tandai Selesai Hadir"
+            description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa."
+            confirmLabel="Tandai Selesai"
+            tone="warning"
+            busy={pendingBookingId === t.id}
+            onCancel={() => setCompleteTargetId(null)}
+            onConfirm={() => { setCompleteTargetId(null); void runStatusUpdate(t.id, 'completed'); }}
+          />
+        );
+      })()}
+
+      {editTarget && (
+        <EditBookingScheduleModal
+          booking={editTarget}
+          config={config}
+          bookings={bookings}
+          onClose={() => setEditTarget(null)}
+          onSave={handleSaveSchedule}
         />
       )}
     </div>
