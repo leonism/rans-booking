@@ -21,9 +21,9 @@ interface BookingToolbarProps {
 }
 
 const SORT_OPTIONS: Array<{ id: BookingSortId; label: string }> = [
-  { id: 'created_desc', label: 'Terbaru dibuat' },
-  { id: 'visit_asc', label: 'Kunjungan terdekat' },
-  { id: 'visit_desc', label: 'Kunjungan terjauh' }
+  { id: 'created_desc', label: 'Kunjungan Terbaru' },
+  { id: 'visit_asc', label: 'Kunjungan Sebelumnya' },
+  { id: 'visit_desc', label: 'Kunjungan Mendatang' }
 ];
 
 export const BookingToolbar: React.FC<BookingToolbarProps> = ({
@@ -122,7 +122,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onClick={onExportCsv}
               disabled={exportDisabled}
               title={exportDisabled ? 'Tidak ada data untuk diekspor' : `Ekspor ${exportCount} reservasi (hasil filter) ke CSV`}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[13px]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Ekspor CSV</span>

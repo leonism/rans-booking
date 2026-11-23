@@ -3,7 +3,9 @@ import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { RecurringBlockedDate, SystemConfig } from '../../../types/booking';
 import { normalizeRecurringBlockedDates } from '../../../data/mockDatabase';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { useUndoAction } from '../../../hooks/useUndoAction';
 
 interface RecurringBlockedDatesSectionProps {
   localConfig: SystemConfig;
@@ -89,6 +91,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
   const [allMonths, setAllMonths] = useState(true);
   const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
 
   const updateRules = (next: RecurringBlockedDate[]) => {
     setLocalConfig((prev) => ({ ...prev, recurringBlockedDates: next }));
@@ -122,7 +125,20 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
   };
 
   const handleRemove = (id: string) => {
-    updateRules(rules.filter((r) => r.id !== id));
+    const index = rules.findIndex((r) => r.id === id);
+    const removed = rules[index];
+    if (!removed) return;
+    const next = rules.filter((r) => r.id !== id);
+    updateRules(next);
+    showUndoAction(`Pola berulang "${removed.reason}" dihapus.`, () => {
+      setLocalConfig((prev) => {
+        const current = normalizeRecurringBlockedDates(prev.recurringBlockedDates);
+        if (current.some((r) => r.id === removed.id)) return prev;
+        const restored = [...current];
+        restored.splice(Math.min(index, restored.length), 0, removed);
+        return { ...prev, recurringBlockedDates: restored };
+      });
+    });
   };
 
   const requestRemove = (id: string) => {
@@ -329,6 +345,13 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
             setConfirmRemoveId(null);
             handleRemove(id);
           }}
+        />
+      )}
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
         />
       )}
     </section>

@@ -36,9 +36,9 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onMarkNoShow
 }) => {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:hidden">
+    <div className="grid grid-cols-1 gap-3 px-0 sm:gap-4 md:gap-4 md:px-4 md:pb-4 lg:hidden">
       {bookings.length === 0 ? (
-        <div className="rounded-card border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center sm:col-span-2">
+        <div className="mx-4 rounded-card border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center md:mx-0">
           <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
           <p className="text-sm font-semibold text-slate-700">Tidak ada reservasi</p>
           <p className="mx-auto mt-1 max-w-[16rem] text-xs leading-snug text-slate-500">

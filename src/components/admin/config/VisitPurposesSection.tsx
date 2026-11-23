@@ -3,8 +3,10 @@ import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, VisitPurposeOption } from '../../../types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { useUndoAction } from '../../../hooks/useUndoAction';
 
 interface VisitPurposesSectionProps {
   localConfig: SystemConfig;
@@ -45,6 +47,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
+  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
 
   const updatePurposes = (next: VisitPurposeOption[]) => {
@@ -75,11 +78,23 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   };
 
   const handleRemove = (index: number) => {
+    const removed = purposes[index];
     setLocalConfig((prev) => {
       const current = normalizeVisitPurposes(prev.visitPurposes);
       if (current.length <= 1) return prev;
       return { ...prev, visitPurposes: current.filter((_, i) => i !== index) };
     });
+    if (removed) {
+      showUndoAction(`Tujuan "${removed.label || removed.id}" dihapus.`, () => {
+        setLocalConfig((prev) => {
+          const current = normalizeVisitPurposes(prev.visitPurposes);
+          if (current.some((p) => p.id === removed.id)) return prev;
+          const restored = [...current];
+          restored.splice(Math.min(index, restored.length), 0, removed);
+          return { ...prev, visitPurposes: restored };
+        });
+      });
+    }
   };
 
   const requestRemove = (index: number) => {
@@ -288,6 +303,13 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             setConfirmRemoveIndex(null);
             handleRemove(index);
           }}
+        />
+      )}
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
         />
       )}
     </section>

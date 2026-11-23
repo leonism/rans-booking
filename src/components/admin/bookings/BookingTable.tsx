@@ -94,12 +94,6 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   onSelect: () => onDecline(b)
                 });
               } else if (b.status === 'approved') {
-                menuItems.push({
-                  id: 'complete',
-                  label: 'Tandai selesai hadir',
-                  icon: CheckCircle2,
-                  onSelect: () => onComplete(b.id)
-                });
                 if (config.allowApprovedScheduleEdit) {
                   menuItems.push({
                     id: 'edit-schedule',
@@ -108,6 +102,13 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     onSelect: () => onEdit(b)
                   });
                 }
+                menuItems.push({
+                  id: 'complete',
+                  label: 'Tandai selesai hadir',
+                  icon: CheckCircle2,
+                  destructive: true,
+                  onSelect: () => onComplete(b.id)
+                });
                 if (onMarkNoShow) {
                   menuItems.push({
                     id: 'no-show',

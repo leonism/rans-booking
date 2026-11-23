@@ -86,6 +86,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           booking={booking}
           config={config}
           compact={compact}
+          onComplete={onComplete}
           onCancel={onCancel}
           onDecline={onDecline}
           onEdit={onEdit}

@@ -158,8 +158,8 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
     <section
       className={
         variant === 'mobile'
-          ? 'rounded-2xl border border-slate-200/90 bg-white xl:hidden'
-          : 'hidden rounded-2xl border border-slate-200/90 bg-white xl:block'
+          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden'
+          : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block'
       }
     >
       <div className="flex items-start gap-2 p-4 sm:p-5">

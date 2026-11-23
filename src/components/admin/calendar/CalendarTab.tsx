@@ -171,7 +171,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                 ))}
               </div>
             </div>
-            <div className="space-y-4 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:space-y-5">
+            <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:block lg:space-y-5">
               <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
                 <Skeleton className="h-5 w-40" />
                 <Skeleton className="h-4 w-28" />
@@ -231,7 +231,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
               )}
             </div>
 
-            <div ref={detailRef} className="scroll-mt-28 space-y-4 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:space-y-5">
+            <div ref={detailRef} className="scroll-mt-28 space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:block lg:space-y-5">
               <CalendarDaySummaryCard
                 selectedDate={selectedCalendarDate}
                 config={config}

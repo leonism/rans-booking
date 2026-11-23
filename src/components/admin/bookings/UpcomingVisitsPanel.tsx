@@ -41,8 +41,8 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const contentId = useId();
 
   return (
-    <section className="flex flex-col rounded-2xl border border-slate-200/90 bg-white">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
+    <section className="flex flex-col rounded-none border-0 bg-transparent md:rounded-2xl md:border md:border-slate-200/90 md:bg-white">
+      <div className="flex items-center justify-between gap-3 border-b-0 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5">
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
             <Skeleton className="h-4 w-28 sm:h-[15px] sm:w-32" />
@@ -81,7 +81,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                 aria-expanded={open}
                 aria-controls={contentId}
                 aria-label={open ? 'Sembunyikan Jadwal Terdekat' : 'Tampilkan Jadwal Terdekat'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary md:inline-flex"
               >
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
@@ -91,8 +91,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      {open ? (
-        <div id={contentId} className="animate-enter p-4 sm:p-5">
+      <div id={contentId} className={`animate-enter block px-0 py-4 sm:py-5 md:p-5 ${open ? '' : 'md:hidden'}`}>
           {isLoading ? (
             <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -100,7 +99,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
               ))}
             </div>
           ) : bookings.length === 0 ? (
-            <div className="rounded-xl bg-slate-50/70 px-4 py-8 text-center">
+            <div className="mx-4 rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0">
               <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
               <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
               <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
@@ -130,7 +129,6 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             </ScrollArea>
           )}
         </div>
-      ) : null}
     </section>
   );
 };

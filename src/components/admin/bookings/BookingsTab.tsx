@@ -8,6 +8,7 @@ import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
 import { useBookingsView } from './useBookingsView';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { BookingDetailModal } from './modals/BookingDetailModal';
+import { UndoToast } from '../shared/UndoToast';
 import { DeclineBookingModal } from './modals/DeclineBookingModal';
 import { EditBookingScheduleModal } from './modals/EditBookingScheduleModal';
 import { resolvePurposeLabel } from '../../../data/mockDatabase';
@@ -123,6 +124,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   const cancelTarget = view.cancelTargetId
     ? bookings.find((b) => b.id === view.cancelTargetId) ?? null
     : null;
+  const completeTarget = view.completeTargetId
+    ? bookings.find((b) => b.id === view.completeTargetId) ?? null
+    : null;
 
   const capacityProps = {
     isLoading,
@@ -173,7 +177,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             </div>
           )}
 
-          <div className="grid gap-4 xl:grid-cols-3 xl:gap-5">
+          <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
             <BookingsListSection
               listTopRef={view.listTopRef}
               isLoading={isLoading}
@@ -195,7 +199,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             />
 
             {/* Right Column: capacity + upcoming visits */}
-            <div className="space-y-4 xl:col-span-1">
+            <div className="space-y-4 lg:col-span-1">
               <CapacitySummarySection
                 variant="desktop"
                 contentId={capacityDesktopId}
@@ -275,6 +279,26 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           busy={view.pendingBookingId === cancelTarget.id}
           onCancel={() => view.setCancelTargetId(null)}
           onConfirm={view.handleConfirmCancel}
+        />
+      )}
+
+      {completeTarget && (
+        <ConfirmDialog
+          title="Tandai Selesai Hadir"
+          description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa."
+          confirmLabel="Tandai Selesai"
+          tone="warning"
+          busy={view.pendingBookingId === completeTarget.id}
+          onCancel={() => view.setCompleteTargetId(null)}
+          onConfirm={view.handleConfirmComplete}
+        />
+      )}
+
+      {view.undoAction && (
+        <UndoToast
+          message={view.undoAction.message}
+          onUndo={view.handleUndoAction}
+          onDismiss={view.dismissUndoAction}
         />
       )}
 
