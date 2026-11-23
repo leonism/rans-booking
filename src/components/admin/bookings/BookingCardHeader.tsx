@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Ban, CalendarClock, CalendarPlus, CheckCircle2, Copy, FileText, UserX, XCircle } from 'lucide-react';
+import React from 'react';
+import { Ban, CalendarClock, CheckCircle2, FileText, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
-import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
 import { CopyBookingIdButton } from './CopyBookingIdButton';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
@@ -18,29 +17,6 @@ interface BookingCardHeaderProps {
   onMarkNoShow?: (id: string) => void;
 }
 
-async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Clipboard API can be unavailable on insecure origins or older WebViews.
-    try {
-      const field = document.createElement('textarea');
-      field.value = text;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.appendChild(field);
-      field.select();
-      const copied = document.execCommand('copy');
-      document.body.removeChild(field);
-      return copied;
-    } catch {
-      return false;
-    }
-  }
-}
-
 export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   booking,
   config,
@@ -52,21 +28,6 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   onDetail,
   onMarkNoShow
 }) => {
-  const [copyState, setCopyState] = useState<'idle' | 'done' | 'error'>('idle');
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    },
-    []
-  );
-
-  const flashCopyState = (state: 'done' | 'error') => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    setCopyState(state);
-    timerRef.current = window.setTimeout(() => setCopyState('idle'), 1800);
-  };
 
   const menuItems: BookingOverflowMenuItem[] = [];
 
@@ -129,22 +90,6 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
     onSelect: () => onDetail(booking)
   });
 
-  menuItems.push({
-    id: 'calendar',
-    label: 'Buka di Google Calendar',
-    icon: CalendarPlus,
-    onSelect: () => openBookingGoogleCalendar(booking, config)
-  });
-
-  menuItems.push({
-    id: 'copy',
-    label: 'Salin ID reservasi',
-    icon: Copy,
-    onSelect: () => {
-      void copyToClipboard(booking.id).then(ok => flashCopyState(ok ? 'done' : 'error'));
-    }
-  });
-
   return (
     <header className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
@@ -161,14 +106,6 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
           className={compact ? 'h-7 w-7 shrink-0' : 'h-8 w-8 shrink-0'}
           iconClassName={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
         />
-        <span
-          aria-live="polite"
-          className={`text-[11px] font-medium transition-opacity duration-150 motion-reduce:transition-none ${
-            copyState === 'error' ? 'text-red-600' : 'text-emerald-700'
-          } ${copyState === 'idle' ? 'sr-only' : ''}`}
-        >
-          {copyState === 'done' ? 'Tersalin' : copyState === 'error' ? 'Gagal menyalin' : ''}
-        </span>
       </div>
 
       <div className="-mr-1 flex shrink-0 items-center gap-1">
