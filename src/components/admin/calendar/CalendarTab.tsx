@@ -193,8 +193,8 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid animate-enter grid-cols-1 gap-4 motion-reduce:animate-none lg:grid-cols-3 lg:gap-5">
-            <div className="lg:col-span-2 lg:row-start-1">
+          <div className="grid animate-enter grid-cols-1 gap-4 motion-reduce:animate-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="min-w-0 lg:row-start-1">
               {viewMode === 'month' && (
                 <CalendarGrid
                   config={config}
@@ -231,7 +231,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
               )}
             </div>
 
-            <div ref={detailRef} className="scroll-mt-28 space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:block lg:space-y-5">
+            <div ref={detailRef} className="scroll-mt-28 min-w-0 space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:col-start-2 lg:row-start-1 lg:block lg:space-y-5">
               <CalendarDaySummaryCard
                 selectedDate={selectedCalendarDate}
                 config={config}

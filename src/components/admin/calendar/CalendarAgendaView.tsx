@@ -103,7 +103,7 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                 <span className="text-sm font-semibold text-slate-900">{formatDisplayDate(dateStr, config.dateFormat)}</span>
                 <span className="text-xs text-slate-500">{items.length} reservasi</span>
               </button>
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-1">
                 {items.map((b) => (
                   <BookingCard
                     key={b.id}

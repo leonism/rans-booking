@@ -80,7 +80,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {isLoading ? (
           <div aria-busy="true" aria-label="Memuat footer">
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-16 lg:gap-20">
+            <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-16">
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Skeleton className="w-7 h-7 rounded" />
@@ -113,7 +113,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </div>
               </div>
 
-              <div>
+              <div className="sm:col-span-2 lg:col-span-1">
                 <div className="mb-3 flex items-center gap-2">
                   <Skeleton className="h-4 w-4 rounded" />
                   <Skeleton className="h-4 w-24" />
@@ -132,7 +132,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-16 lg:gap-20">
+            <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-16">
               <div>
                 <div className="mb-3 flex items-center gap-2">
                   <img
@@ -198,7 +198,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </div>
               </div>
 
-              <div>
+              <div className="sm:col-span-2 lg:col-span-1">
                 <h3 className="mb-3 flex items-center gap-2 font-jakarta font-bold text-slate-900">
                   <FileText className="w-4 h-4 text-brand-dark" aria-hidden="true" />
                   <span>{t('footer.legality')}</span>

@@ -20,6 +20,7 @@ interface UpcomingVisitsPanelProps {
   pendingBookingId?: string | null;
   pendingAction?: BookingStatus | null;
   isLoading?: boolean;
+  className?: string;
 }
 
 export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
@@ -35,13 +36,14 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   onMarkNoShow,
   pendingBookingId = null,
   pendingAction = null,
-  isLoading = false
+  isLoading = false,
+  className = ''
 }) => {
   const [open, setOpen] = useState(true);
   const contentId = useId();
 
   return (
-    <section className="flex flex-col rounded-none border-0 bg-transparent md:rounded-2xl md:border md:border-slate-200/90 md:bg-white">
+    <section className={`flex flex-col rounded-none border-0 bg-transparent md:portrait:max-h-[38rem] md:portrait:overflow-hidden md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
       <div className="flex items-center justify-between gap-3 border-b-0 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5">
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
@@ -91,7 +93,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      <div id={contentId} className={`animate-enter block px-0 py-4 sm:py-5 md:p-5 ${open ? '' : 'md:hidden'}`}>
+      <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:portrait:flex-1 md:portrait:overflow-y-auto md:landscape:flex-none md:landscape:overflow-visible md:p-5 ${open ? '' : 'md:hidden'}`}>
           {isLoading ? (
             <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -105,7 +107,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
               <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
             </div>
           ) : (
-            <ScrollArea className="space-y-2.5 lg:max-h-[28rem] lg:pr-2">
+            <ScrollArea className="space-y-2.5 md:portrait:pr-2 md:landscape:pr-0 lg:pr-0">
               {bookings.map((b) => (
                 <BookingCard
                   key={b.id}

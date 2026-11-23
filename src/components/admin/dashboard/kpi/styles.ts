@@ -5,7 +5,7 @@ export const KPI_CARD_LABEL = 'text-[11px] font-semibold uppercase tracking-[0.0
 
 export const KPI_CARD_META = 'mt-1.5 text-xs leading-snug text-slate-500';
 
-export const KPI_CHART_CLASS = 'mt-2 aspect-auto h-[60px] w-full min-[420px]:h-[72px] sm:h-[80px]';
+export const KPI_CHART_CLASS = 'mt-2 aspect-auto h-[60px] w-full min-[420px]:h-[72px] sm:h-[80px] lg:h-[96px] xl:h-[80px]';
 
 export const KPI_VALUE_CLASS =
   'text-2xl font-semibold leading-none tracking-tight tabular-nums min-[420px]:text-[1.75rem] sm:text-[2rem]';

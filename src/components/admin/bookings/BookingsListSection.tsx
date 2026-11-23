@@ -26,6 +26,7 @@ interface BookingsListSectionProps {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  className?: string;
 }
 
 /**
@@ -49,11 +50,12 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   filteredCount,
   page,
   totalPages,
-  onPageChange
+  onPageChange,
+  className = ''
 }) => (
   <section
     ref={listTopRef}
-    className="flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 md:overflow-hidden md:rounded-2xl md:bg-slate-50/30 md:ring-1 md:ring-slate-200/70 lg:col-span-2"
+    className={`flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 md:portrait:max-h-[38rem] md:portrait:overflow-hidden md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:bg-slate-50/30 md:ring-1 md:ring-slate-200/70 md:portrait:col-span-1 lg:col-span-2 ${className}`.trim()}
   >
     <div className="hidden items-start justify-between gap-2 px-4 py-3 md:flex md:border-b md:border-slate-200/70 md:bg-white/70">
       {isLoading ? (
@@ -74,7 +76,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
       )}
     </div>
 
-    <div>
+    <div className="md:portrait:min-h-0 md:portrait:flex-1 md:portrait:overflow-y-auto md:landscape:overflow-visible">
       {isLoading ? (
         <BookingsListSkeleton />
       ) : (
