@@ -18,6 +18,7 @@ interface BookingToolbarProps {
   onExportCsv?: () => void;
   exportDisabled?: boolean;
   exportCount?: number;
+  className?: string;
 }
 
 const SORT_OPTIONS: Array<{ id: BookingSortId; label: string }> = [
@@ -37,12 +38,13 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   isLoading = false,
   onExportCsv,
   exportDisabled = false,
-  exportCount = 0
+  exportCount = 0,
+  className = ''
 }) => {
   if (isLoading) {
     return (
       <div
-        className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4"
+        className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[38rem] md:portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}
         aria-busy="true"
         aria-label="Memuat filter reservasi"
       >
@@ -68,8 +70,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+    <div className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[38rem] md:portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <Search className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
@@ -80,8 +82,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           </p>
         </div>
 
-        <div className="flex w-full shrink-0 flex-row flex-wrap items-center gap-2 sm:w-auto">
-          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+        <div className="flex w-full shrink-0 flex-row flex-wrap items-center gap-2 sm:w-auto md:portrait:w-full md:landscape:w-auto lg:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none md:portrait:w-full md:portrait:basis-full md:landscape:w-64 md:landscape:basis-auto lg:w-64 lg:basis-auto">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
@@ -95,13 +97,13 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>
-          <label className="flex min-w-0 flex-1 items-center sm:flex-none">
+          <label className="flex min-w-0 flex-1 items-center sm:flex-none md:portrait:w-full md:portrait:basis-full md:landscape:w-auto md:landscape:basis-auto">
             <span className="sr-only">Urutkan</span>
-            <div className="relative min-w-0 flex-1 sm:flex-none">
+            <div className="relative min-w-0 flex-1 sm:flex-none md:portrait:w-full md:landscape:w-auto">
               <select
                 value={sortBy}
                 onChange={e => onSortByChange(e.target.value as BookingSortId)}
-                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-sm text-slate-700 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:w-auto sm:text-[13px]"
+                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-sm text-slate-700 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:w-auto sm:text-[13px] md:portrait:w-full md:landscape:w-auto"
                 aria-label="Urutkan reservasi"
               >
                 {SORT_OPTIONS.map(option => (

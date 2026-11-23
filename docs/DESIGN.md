@@ -303,34 +303,31 @@ Breakpoints follow Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
 Key responsive patterns:
 
-- **Bookings**: table at `lg` and above (`hidden lg:block`), cards below (`grid gap-4 sm:grid-cols-2
-  md:gap-5 lg:hidden`). Both must stay in sync when fields change. Below `lg` the cards own the
-  framing: the list wrapper drops its border, rounding and padding (`border-0 lg:rounded-2xl
-  lg:bg-slate-50/30 lg:ring-1`) so you never see a card inside a card. Phones get one column;
-  tablets (640–1023 px) get two.
+- **Tablet is a first-class layout**: mobile (<`md`), tablet (`md`–`<xl`), and desktop (`xl`+)
+  are treated as deliberate compositions. Tablet vertical orientation uses intentional 2-column
+  pairings; tablet landscape keeps horizontal space without compressing desktop table layouts.
+- **Bookings (tablet vertical orientation, `md:portrait`)**: **Kapasitas Hari Ini** and **Daftar Reservasi**
+  are paired in one 2-column row with equal width/height; **Hasil Reservasi** and **Jadwal Terdekat**
+  are paired in a second 2-column row with equal width/height. **Daftar Reservasi**, **Hasil Reservasi**,
+  and **Jadwal Terdekat** use constrained-height scrollable panes in vertical orientation so paired
+  cards stay balanced. Booking cards inside the list remain single-column for readability in the
+  half-width container.
+- **Bookings (landscape/desktop)**: table at `lg` and above (`hidden lg:block`), cards below
+  (`lg:hidden`). Both must stay in sync when fields change. Below `lg` the cards own the framing:
+  the list wrapper drops its border, rounding and padding (`border-0 md:overflow-hidden md:rounded-2xl md:bg-slate-50/30 md:ring-1 lg:...`) so you never see a card inside a card. Tablet landscape
+  stacks full-width for readability; `xl+` uses 2/3 list + sidebar split.
 - **Booking card internals** use container queries, not viewport breakpoints (`@container` on the
   card). The schedule is a two-column tinted "boarding pass" panel split by a hairline divider
   (date/time left, purpose pill + visitor count right); secondary copy (e.g. the "WIB" suffix and
-  ID pill padding) tightens below `@min-[300px]` so a 320 px card never overflows. Two-column
-  card grids therefore never inherit a phone layout that assumes the full viewport width.
-- **Dashboard content split**: bookings + upcoming visits sit in one column until `xl`, where the
-  list spans two of three (`xl:grid-cols-3`). Below `xl` the sidebar flows underneath so the
-  table keeps full width at `lg`.
-- **Dashboard KPI grid**: `grid-cols-2` → `lg:grid-cols-4` — two cards per row on phones (two
-  rows total), four on desktop. KPI cards drop to `p-3.5` below `sm` and hide their "Filter / Lihat
-  / Ubah" hint labels there; the whole card is the tap target.
-- **Calendar**: `grid-cols-1 gap-4 lg:grid-cols-3` (grid spans 2) with **Bulan/Minggu/Agenda** view
-  modes. Month view uses compact cells (`h-12` on phones), shows recorded historical occupancy as
-  `x/y` in muted styling for past open days, operational visitor/quota context for today/future open
-  days, and **Tutup** for closed/blocked days. Week view shows 7 day cards with occupancy bars and
-  next active visit; Agenda groups upcoming bookings by date range. Today is pre-selected so the
-  detail panel is useful on load. Selecting a day opens **Rincian Harian** (scrolls into view on
-  smaller screens) with capacity/slot breakdown and, for admins, full-day block/unblock controls.
-- **Scrollable card lists (desktop)**: calendar **Daftar Reservasi** and bookings **Jadwal Terdekat**
-  use `ScrollArea` on `lg+` (`max-height` constrained) so long lists scroll within the panel.
-- **Tabs**: horizontal scroll on mobile (`overflow-x-auto scrollbar-none`), never wrapped. The
-  status filter row follows the same rule (`min-w-max` + `overflow-x-auto`).
-- **Date strip**: horizontal scroll, 70 px minimum chips.
+  ID pill padding) tightens below `@min-[300px]` so a 320 px card never overflows.
+- **Dashboard KPI grid**: `grid-cols-2` → `xl:grid-cols-4` — two cards per row on phones and
+  tablets (2×2), four on desktop. KPI chart height grows slightly at `lg` for wider tablet cards.
+- **Calendar**: stacked on mobile/tablet portrait, split at `lg` with
+  `lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]` (60/40
+  tablet landscape, 66/33 desktop). Week view uses responsive columns (`sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-7`); Agenda groups by date with 2-column card groups at `md` when full-width.
+- **Activity logs**: card list below `lg`; table at `lg+` inside `overflow-x-auto` with `min-w-[640px]`.
+- **Footer**: `sm:grid-cols-2 lg:grid-cols-3`; legal section spans full width on tablet (`sm:col-span-2 lg:col-span-1`).
+- **Tabs**: horizontal scroll (`overflow-x-auto scrollbar-none`), never wrapped. Status filter row follows the same rule.
 - **Admin masthead**: session actions sit in the navbar (see §8.1), and the "Pengurus Bertugas"
   email block is `hidden sm:block` so phones only show the title and description.
 - **Forms**: `grid-cols-1 sm:grid-cols-2` for paired fields; never side-by-side below 640 px.

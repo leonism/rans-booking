@@ -145,28 +145,36 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
-        <CapacitySummarySection
-          variant="mobile"
-          contentId={capacityMobileId}
-          open={view.capacityOpen}
-          onToggle={() => view.setCapacityOpen((v) => !v)}
-          {...capacityProps}
-        />
-
         <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70">
-          <BookingToolbar
-            searchQuery={searchQuery}
-            onSearchQueryChange={onSearchQueryChange}
-            statusFilter={statusFilter}
-            onStatusFilterChange={onStatusFilterChange}
-            sortBy={sortBy}
-            onSortByChange={onSortByChange}
-            statusCounts={view.statusCounts}
-            isLoading={isLoading}
-            onExportCsv={() => downloadBookingsCsv(view.filteredBookings, config)}
-            exportDisabled={isLoading || view.filteredBookings.length === 0}
-            exportCount={view.filteredBookings.length}
-          />
+          {/* Tablet vertical orientation: pair capacity + daftar reservasi toolbar */}
+          <div className="grid grid-cols-1 gap-4 md:portrait:grid-cols-2 md:portrait:items-stretch lg:grid-cols-1">
+            <div className="min-w-0 lg:hidden">
+              <CapacitySummarySection
+                variant="mobile"
+                contentId={capacityMobileId}
+                open={view.capacityOpen}
+                onToggle={() => view.setCapacityOpen((v) => !v)}
+                className="md:portrait:h-full"
+                {...capacityProps}
+              />
+            </div>
+            <div className="min-w-0">
+              <BookingToolbar
+                searchQuery={searchQuery}
+                onSearchQueryChange={onSearchQueryChange}
+                statusFilter={statusFilter}
+                onStatusFilterChange={onStatusFilterChange}
+                sortBy={sortBy}
+                onSortByChange={onSortByChange}
+                statusCounts={view.statusCounts}
+                isLoading={isLoading}
+                className="md:portrait:h-full"
+                onExportCsv={() => downloadBookingsCsv(view.filteredBookings, config)}
+                exportDisabled={isLoading || view.filteredBookings.length === 0}
+                exportCount={view.filteredBookings.length}
+              />
+            </div>
+          </div>
 
           {view.actionError && (
             <div
@@ -177,7 +185,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             </div>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+          {/* Tablet vertical orientation: pair hasil reservasi + jadwal terdekat */}
+          <div className="grid gap-4 md:portrait:grid-cols-2 md:portrait:items-stretch lg:grid-cols-3 lg:gap-5">
             <BookingsListSection
               listTopRef={view.listTopRef}
               isLoading={isLoading}
@@ -196,10 +205,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               page={view.page}
               totalPages={view.totalPages}
               onPageChange={view.handlePageChange}
+              className="min-w-0 md:portrait:h-full"
             />
 
-            {/* Right Column: capacity + upcoming visits */}
-            <div className="space-y-4 lg:col-span-1">
+            <div className="min-w-0 space-y-4 md:portrait:h-full md:landscape:h-auto lg:col-span-1 lg:h-auto">
               <CapacitySummarySection
                 variant="desktop"
                 contentId={capacityDesktopId}
@@ -221,6 +230,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
+                className="md:portrait:h-full md:landscape:h-auto"
               />
             </div>
           </div>

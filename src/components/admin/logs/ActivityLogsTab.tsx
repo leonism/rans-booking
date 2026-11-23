@@ -357,8 +357,8 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
       ) : null}
 
       {!unsupported && !isLoading && logs.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-          <table className="hidden w-full border-collapse text-left md:table">
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="hidden w-full min-w-[640px] border-collapse text-left lg:table">
             <thead className="bg-slate-50 text-2xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th scope="col" className="px-3 py-2.5">Waktu</th>
@@ -385,7 +385,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             </tbody>
           </table>
 
-          <ul className="divide-y divide-slate-100 md:hidden">
+          <ul className="divide-y divide-slate-100 lg:hidden">
             {logs.map((log) => (
               <li key={`${log.id}-${log.timestamp}`} className="p-3">
                 <div className="flex items-start justify-between gap-2">

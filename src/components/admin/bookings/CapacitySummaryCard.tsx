@@ -27,6 +27,7 @@ interface CapacitySummarySectionProps {
   nextTodayBooking?: Booking;
   blockerSummary: string;
   onDetail?: (booking: Booking) => void;
+  className?: string;
 }
 
 const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' | 'contentId' | 'open' | 'onToggle'>> = ({
@@ -150,17 +151,16 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
   open,
   onToggle,
   isLoading,
+  className = '',
   ...contentProps
 }) => {
-  const Heading = variant === 'mobile' ? 'h2' : 'h3';
-
   return (
     <section
-      className={
+      className={`${
         variant === 'mobile'
-          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden'
+          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden md:portrait:max-h-[38rem] md:portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
           : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block'
-      }
+      } ${className}`.trim()}
     >
       <div className="flex items-start gap-2 p-4 sm:p-5">
         {isLoading ? (

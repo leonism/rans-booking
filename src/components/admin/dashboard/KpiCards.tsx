@@ -49,7 +49,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
 }) => {
   const { order, draggingId, overId, dragHandle, handlePendingCardClick } = useKpiCardOrder(onShowPending);
 
-  const gridClassName = 'grid grid-cols-2 gap-3 sm:gap-3 lg:grid-cols-4 lg:gap-4';
+  const gridClassName = 'grid grid-cols-2 gap-3 sm:gap-3 xl:grid-cols-4 xl:gap-4';
 
   if (isLoading) {
     return <KpiCardsSkeleton />;

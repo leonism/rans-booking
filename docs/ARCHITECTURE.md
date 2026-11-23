@@ -185,10 +185,14 @@ AdminDashboard
 
 Tabs:
 
-- **Bookings** — toolbar (search, status tabs, sort), desktop table / mobile cards (Hasil Reservasi),
-  **Kapasitas Hari Ini** occupancy summary, **Jadwal Terdekat** upcoming approved visits (compact
-  booking cards, scrollable on desktop at `lg+`), and detail/decline/edit/create modals. Booking detail
-  includes Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
+- **Bookings** — toolbar (search, status tabs, sort), desktop/tablet-landscape table (`lg+`) and
+  mobile/tablet-portrait cards (`<lg`, Hasil Reservasi), **Kapasitas Hari Ini** occupancy summary,
+  **Jadwal Terdekat** upcoming approved visits (compact booking cards), and detail/decline/edit/create
+  modals. **Tablet vertical orientation (`md:portrait`)**: equal-width/equal-height 2-column pairings —
+  **Kapasitas Hari Ini** + **Daftar Reservasi**, then **Hasil Reservasi** + **Jadwal Terdekat**; these
+  three cards use constrained-height scrollable panes. Landscape stacks full-width; `xl+` uses 2/3 list
+  + sidebar split. Booking detail includes Google Calendar sync status and manual **Resync Kalender**
+  (webhook mode).
 - **Calendar** — **Bulan/Minggu/Agenda** views backed by `getDailyCapacity` and slot generation.
   Month grid shows occupancy signals; Week view summarizes 7 days with capacity bars and next visit;
   Agenda groups upcoming bookings by date range. **Rincian Harian** shows capacity/status summary,
