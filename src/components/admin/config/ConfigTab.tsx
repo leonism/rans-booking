@@ -253,7 +253,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           <Tabs.List
             aria-label="Kategori konfigurasi"
             className="flex min-w-max flex-nowrap items-center gap-1"
-            indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-slate-200/60"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary"
           >
             {SUBTABS.map(tab => {
               const isActive = activeSubTab === tab.id;

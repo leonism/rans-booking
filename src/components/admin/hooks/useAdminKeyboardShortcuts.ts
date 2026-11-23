@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'react';
+import type { AdminTabId } from '../types';
+
+type ShortcutHandlers = {
+  onFocusSearch?: () => void;
+  onCreateBooking?: () => void;
+  onRefresh?: () => void;
+  onSelectTab?: (tab: AdminTabId) => void;
+};
+
+const TABS: AdminTabId[] = ['bookings', 'calendar', 'emails', 'logs', 'config', 'sheets'];
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+  if (el.isContentEditable) return true;
+  return !!el.closest('[role="textbox"], [contenteditable="true"]');
+}
+
+export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTypingTarget(e.target)) return;
+
+      const key = e.key.toLowerCase();
+      if (key === '?' || (e.shiftKey && key === '/')) {
+        e.preventDefault();
+        setHelpOpen(v => !v);
+        return;
+      }
+      if (key === 'escape' && helpOpen) {
+        e.preventDefault();
+        setHelpOpen(false);
+        return;
+      }
+      if (helpOpen) return;
+
+      if (key === '/' || key === 'f') {
+        if (handlers.onFocusSearch) {
+          e.preventDefault();
+          handlers.onFocusSearch();
+        }
+        return;
+      }
+      if (key === 'n') {
+        if (handlers.onCreateBooking) {
+          e.preventDefault();
+          handlers.onCreateBooking();
+        }
+        return;
+      }
+      if (key === 'r') {
+        if (handlers.onRefresh) {
+          e.preventDefault();
+          handlers.onRefresh();
+        }
+        return;
+      }
+      if (/^[1-6]$/.test(key)) {
+        const tab = TABS[Number(key) - 1];
+        if (tab && handlers.onSelectTab) {
+          e.preventDefault();
+          handlers.onSelectTab(tab);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handlers, helpOpen]);
+
+  return { helpOpen, setHelpOpen };
+}
+
+export const ADMIN_SHORTCUTS: Array<{ keys: string; description: string }> = [
+  { keys: '/ atau F', description: 'Fokus ke pencarian reservasi' },
+  { keys: 'N', description: 'Buat reservasi baru' },
+  { keys: 'R', description: 'Muat ulang data' },
+  { keys: '1–6', description: 'Pindah tab admin' },
+  { keys: '?', description: 'Tampilkan/sembunyikan pintasan' },
+  { keys: 'Esc', description: 'Tutup dialog/pintasan' }
+];
