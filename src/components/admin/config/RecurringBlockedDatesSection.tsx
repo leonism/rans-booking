@@ -1,11 +1,11 @@
 import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
-import type { RecurringBlockedDate, SystemConfig } from '../../../types/booking';
-import { normalizeRecurringBlockedDates } from '../../../data/mockDatabase';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { UndoToast } from '../shared/UndoToast';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { useUndoAction } from '../../../hooks/useUndoAction';
+import type { RecurringBlockedDate, SystemConfig } from '@/src/types/booking';
+import { normalizeRecurringBlockedDates } from '@/src/data/mockDatabase';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface RecurringBlockedDatesSectionProps {
   localConfig: SystemConfig;

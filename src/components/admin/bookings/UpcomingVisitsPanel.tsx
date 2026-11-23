@@ -1,10 +1,10 @@
 import React, { useId, useState } from 'react';
 import { ArrowRight, CalendarCheck, CalendarClock, ChevronDown } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { ScrollShadow } from '../../ui/scroll-shadow';
-import { BookingCard } from './BookingCard';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { ScrollShadow } from '@/src/components/ui/scroll-shadow';
+import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
 interface UpcomingVisitsPanelProps {
   bookings: Booking[];

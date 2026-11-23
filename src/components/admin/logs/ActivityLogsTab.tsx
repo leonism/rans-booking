@@ -13,8 +13,8 @@ import type {
   ActivityLogEntry,
   ActivityLogQuery,
   ActivityLogResult
-} from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
+} from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 interface ActivityLogsTabProps {
   onFetchLogs: (query: ActivityLogQuery) => Promise<ActivityLogResult>;

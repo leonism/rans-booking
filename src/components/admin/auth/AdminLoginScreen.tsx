@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Info } from 'lucide-react';
-import type { AdminLoginResult, DataMode } from '../../../types/booking';
-import type { TestStatus } from '../types';
-import { pingAppsScript } from '../utils/pingAppsScript';
-import { SlideToConfirm } from '../../ui/SlideToConfirm';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { AdminLoginResult, DataMode } from '@/src/types/booking';
+import type { TestStatus } from '@/src/components/admin/types';
+import { pingAppsScript } from '@/src/components/admin/utils/pingAppsScript';
+import { SlideToConfirm } from '@/src/components/ui/SlideToConfirm';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface AdminLoginScreenProps {
   webhookUrl: string;

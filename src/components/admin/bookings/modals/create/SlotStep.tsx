@@ -1,8 +1,8 @@
 import React from 'react';
-import type { SystemConfig } from '../../../../../types/booking';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../../../utils/date';
-import { FieldLabel } from './FieldLabel';
-import type { CreateBookingForm } from './useCreateBookingForm';
+import type { SystemConfig } from '@/src/types/booking';
+import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
+import type { CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
 
 interface SlotStepProps {
   form: CreateBookingForm;

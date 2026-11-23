@@ -382,13 +382,20 @@ Request:
   "sessionToken": "...",
   "bookingId": "RANS-202611-001",
   "status": "approved",
-  "adminNotes": "optional"
+  "adminNotes": "optional",
+  "skipNotification": false
 }
 ```
 
 Valid statuses: `pending`, `approved`, `declined`, `completed`, `cancelled`, `no_show`.
 
-Side effects (best effort, config-dependent): email notifications and calendar lifecycle sync.
+Side effects (best effort, config-dependent):
+- `approved` → `approvalNotification` email (if enabled).
+- `completed` → `thankYouNote` only when not already sent and `shouldSendThankYou_`/automation policy allows.
+- `declined` → `rejectionNotification` email (if enabled).
+- `no_show` / `cancelled` → no status notification email.
+- Calendar lifecycle sync still runs for status updates.
+- `skipNotification: true` skips status notification emails for that update (used by admin Undo), while keeping calendar lifecycle sync.
 
 #### `update_booking_schedule`
 
@@ -402,11 +409,12 @@ Request:
   "sessionToken": "...",
   "bookingId": "RANS-202611-001",
   "visitDate": "2026-11-13",
-  "timeSlotStart": "09:00"
+  "timeSlotStart": "09:00",
+  "skipNotification": false
 }
 ```
 
-Validates slot availability and capacity. Sends schedule-change notification and syncs calendar (best effort).
+Validates slot availability and capacity. Sends schedule-change notification and syncs calendar (best effort). `skipNotification: true` skips the schedule-change notification email (used by admin Undo) while keeping calendar lifecycle sync.
 
 #### `send_test_email`
 

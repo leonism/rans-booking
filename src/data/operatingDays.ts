@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG } from './defaultConfig';
+import { DEFAULT_CONFIG } from '@/src/data/defaultConfig';
 
 /**
  * Day values can arrive as numbers or numeric strings from old localStorage

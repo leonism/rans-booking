@@ -1,8 +1,8 @@
 import React from 'react';
 import { ChevronDown, Users } from 'lucide-react';
-import type { Booking } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { Booking } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface CapacityTone {
   label: string;

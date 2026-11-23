@@ -1,4 +1,4 @@
-import type { VisitPurposeApprovalMode, VisitPurposeOption } from '../types/booking';
+import type { VisitPurposeApprovalMode, VisitPurposeOption } from '@/src/types/booking';
 
 export const DEFAULT_VISIT_PURPOSES: VisitPurposeOption[] = [
   {

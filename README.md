@@ -70,7 +70,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 **Backend automations (Apps Script)**
 
-- Confirmation, approval, decline, reminder, and thank-you emails (configurable per event/recipient where supported).
+- Confirmation/approval/decline/schedule-change/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email. Admin **Urungkan** (undo) passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
 - Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
 - Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, automatic completion, optional daily admin digest, and audit-log retention pruning.
 - `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.

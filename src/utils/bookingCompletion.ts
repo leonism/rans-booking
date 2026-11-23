@@ -1,5 +1,5 @@
-import { combineDateTime } from './date';
-import type { Booking } from '../types/booking';
+import { combineDateTime } from '@/src/utils/date';
+import type { Booking } from '@/src/types/booking';
 
 /**
  * Returns true when an approved booking's visit slot has ended and the

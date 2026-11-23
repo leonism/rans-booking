@@ -1,5 +1,5 @@
-import type { Booking, BookingStatus } from '../types/booking';
-import { DEFAULT_VISIT_PURPOSES } from './visitPurposes';
+import type { Booking, BookingStatus } from '@/src/types/booking';
+import { DEFAULT_VISIT_PURPOSES } from '@/src/data/visitPurposes';
 
 export type BookingPurposeValue = Booking['purpose'];
 export type BookingStatusValue = BookingStatus;

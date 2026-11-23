@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check } from 'lucide-react';
-import { useI18n } from '../../i18n/LanguageContext';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface WizardStepperProps {
   currentStep: number;

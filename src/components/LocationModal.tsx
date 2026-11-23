@@ -1,7 +1,7 @@
 import React from 'react';
 import { ExternalLink, Mail, MapPin, Navigation, Phone, X } from 'lucide-react';
-import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
-import { useI18n } from '../i18n/LanguageContext';
+import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface LocationModalProps {
   isOpen: boolean;

@@ -1,5 +1,5 @@
-import type { DailyCapacity, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { getGlobalAvailability } from '../../data/mockDatabase';
+import type { DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { getGlobalAvailability } from '@/src/data/mockDatabase';
 
 export type PublicAvailabilityMap = Record<
   string,

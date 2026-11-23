@@ -12,14 +12,14 @@ import {
   UserX,
   XCircle
 } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { resolvePurposeLabel } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '../../../utils/date';
-import { openBookingGoogleCalendar } from '../../../utils/ics';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { BookingStatusBadge } from '../shared/BookingStatusBadge';
-import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
-import { CopyBookingIdButton } from './CopyBookingIdButton';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '@/src/utils/date';
+import { openBookingGoogleCalendar } from '@/src/utils/ics';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
+import { BookingOverflowMenu, type BookingOverflowMenuItem } from '@/src/components/admin/bookings/BookingOverflowMenu';
+import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
 
 interface BookingTableProps {
   bookings: Booking[];

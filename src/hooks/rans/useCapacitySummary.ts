@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { Booking, SystemConfig } from '../../types/booking';
-import { toWhatsAppNumber } from '../../utils/date';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { toWhatsAppNumber } from '@/src/utils/date';
 
 interface UseCapacitySummaryArgs {
   bookings: Booking[];

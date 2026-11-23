@@ -1,6 +1,6 @@
-import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
-import type { SystemConfig } from '../../../types/booking';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
+import type { SystemConfig } from '@/src/types/booking';
 
 /** Simulated live render with mock variables. */
 export function renderEmailPreview(text: string, config: SystemConfig): string {

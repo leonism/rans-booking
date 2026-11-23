@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2 } from 'lucide-react';
-import type { Booking, SystemConfig, TimeSlotOption } from '../../../../types/booking';
-import { generateTimeSlots } from '../../../../data/mockDatabase';
-import { formatDisplayTimeRange, todayString } from '../../../../utils/date';
-import { useBottomSheet } from '../../../../hooks/useBottomSheet';
-import { useDialogA11y } from '../../../../hooks/useDialogA11y';
+import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { generateTimeSlots } from '@/src/data/mockDatabase';
+import { formatDisplayTimeRange, todayString } from '@/src/utils/date';
+import { useBottomSheet } from '@/src/hooks/useBottomSheet';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 
 interface EditBookingScheduleModalProps {
   booking: Booking;

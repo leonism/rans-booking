@@ -1,25 +1,25 @@
 import React from 'react';
-import type { AdminDashboardProps } from './types';
+import type { AdminDashboardProps } from '@/src/components/admin/types';
 import { X } from 'lucide-react';
-import { AdminLoginScreen } from './auth/AdminLoginScreen';
-import { AdminHeader } from './layout/AdminHeader';
-import { SyncErrorBanner } from './layout/SyncErrorBanner';
-import { AdminTabs } from './layout/AdminTabs';
-import { AdminFab } from './dashboard/AdminFab';
-import { AdminToast } from './dashboard/AdminToast';
-import { KpiCards } from './dashboard/KpiCards';
-import { useAdminDashboardState } from './dashboard/useAdminDashboardState';
-import { useAdminKpis } from './dashboard/useAdminKpis';
-import { ADMIN_SHORTCUTS, useAdminKeyboardShortcuts } from './hooks/useAdminKeyboardShortcuts';
-import { BookingsTab } from './bookings/BookingsTab';
-import { CreateBookingModal } from './bookings/modals/CreateBookingModal';
-import { CalendarTab } from './calendar/CalendarTab';
-import { EmailsTab } from './emails/EmailsTab';
-import { ConfigTab } from './config/ConfigTab';
-import { SheetsTab } from './sheets/SheetsTab';
-import { ActivityLogsTab } from './logs/ActivityLogsTab';
+import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
+import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
+import { SyncErrorBanner } from '@/src/components/admin/layout/SyncErrorBanner';
+import { AdminTabs } from '@/src/components/admin/layout/AdminTabs';
+import { AdminFab } from '@/src/components/admin/dashboard/AdminFab';
+import { AdminToast } from '@/src/components/admin/dashboard/AdminToast';
+import { KpiCards } from '@/src/components/admin/dashboard/KpiCards';
+import { useAdminDashboardState } from '@/src/components/admin/dashboard/useAdminDashboardState';
+import { useAdminKpis } from '@/src/components/admin/dashboard/useAdminKpis';
+import { ADMIN_SHORTCUTS, useAdminKeyboardShortcuts } from '@/src/components/admin/hooks/useAdminKeyboardShortcuts';
+import { BookingsTab } from '@/src/components/admin/bookings/BookingsTab';
+import { CreateBookingModal } from '@/src/components/admin/bookings/modals/CreateBookingModal';
+import { CalendarTab } from '@/src/components/admin/calendar/CalendarTab';
+import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
+import { ConfigTab } from '@/src/components/admin/config/ConfigTab';
+import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
+import { ActivityLogsTab } from '@/src/components/admin/logs/ActivityLogsTab';
 
-export type { AdminDashboardProps } from './types';
+export type { AdminDashboardProps } from '@/src/components/admin/types';
 
 /**
  * Admin shell. Tab/filter/toast state lives in `useAdminDashboardState`, KPI

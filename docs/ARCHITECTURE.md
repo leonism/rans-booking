@@ -538,14 +538,19 @@ Email and calendar work is best-effort and never blocks the write:
   recipients when enabled; calendar event if already approved and calendar integration is enabled.
 - **Status → approved** — approval email (if enabled) + calendar event (if enabled).
 - **Status → completed** (manual/early admin action or auto-completion) — thank-you/follow-up email
-  only when automation/notification event policy allows for the outcome/status; `thankYouSent` is set
-  when sent.
+  (`thankYouNote`) only when the booking has not already sent thank-you and automation/notification
+  policy allows for the outcome/status (`shouldSendThankYou_` / thank-you disabled statuses); `thankYouSent`
+  is set when sent.
 - **Automatic completion** (`completionMode: "automatic"`, triggered by daily automation and on
   `get_admin_data`) — only `approved` bookings whose visit end time plus
   `automationSettings.autoCompleteGraceHours` (fallback: legacy `thankYouDelayHours`) has passed become
   `completed`.
 - **Status → declined** — rejection email (if enabled), including `adminNotes` when required/configured.
-- **Status → cancelled** — sheet update and log only.
+- **Status → no_show** — no status notification email; calendar lifecycle sync still runs.
+- **Status → cancelled** — no status notification email; calendar lifecycle sync still runs.
+- **Schedule change** — schedule-change email (if enabled) + calendar lifecycle sync/upsert.
+- **Undo (`skipNotification=true`)** — admin undo actions can pass `skipNotification` to status/schedule
+  update handlers; notification emails for that update are skipped, but calendar lifecycle sync still runs.
 
 Daily automations may also send pending-SLA admin reminders (if configured/enabled) and respect
 reminder/thank-you event and automation toggles. Notification/calendar behavior in local/API/browser

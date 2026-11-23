@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, PieChart as PieChartIcon } from 'lucide-react';
 import { Cell, Pie, PieChart } from 'recharts';
-import type { AdminTabId } from '../../types';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../../../ui/chart';
-import { KpiCardShell } from './KpiCardShell';
-import { statusChartConfig } from './chartConfigs';
-import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from './styles';
-import type { StatusBreakdown, StatusChartPoint } from './types';
+import type { AdminTabId } from '@/src/components/admin/types';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/src/components/ui/chart';
+import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell';
+import { statusChartConfig } from '@/src/components/admin/dashboard/kpi/chartConfigs';
+import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
+import type { StatusBreakdown, StatusChartPoint } from '@/src/components/admin/dashboard/kpi/types';
 
 interface StatusCardProps {
   pendingCount: number;

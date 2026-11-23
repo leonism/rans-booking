@@ -14,9 +14,9 @@ import {
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
-} from '../../../data/mockDatabase';
-import type { SystemConfig } from '../../../types/booking';
-import { normalizeDateFormat, normalizeTimeFormat } from '../../../utils/date';
+} from '@/src/data/mockDatabase';
+import type { SystemConfig } from '@/src/types/booking';
+import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
 
 /** Ensures email templates, arrays, and display formats are valid before the config reaches the form. */
 export function normalizeConfigDraft(config: SystemConfig): SystemConfig {

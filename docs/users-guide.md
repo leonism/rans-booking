@@ -158,18 +158,27 @@ Jika masuk dengan akun **viewer** (baca-saja), dashboard menampilkan banner *Mod
 
 ### 4.3 Status reservasi dan tindakan
 
-Status umum: `pending` (Menunggu), `approved` (Disetujui), `declined` (Ditolak), `completed` (Selesai), `cancelled` (Dibatalkan).
+Status umum: `pending` (Menunggu), `approved` (Disetujui), `declined` (Ditolak), `completed` (Selesai), `cancelled` (Dibatalkan), `no_show` (Tidak Hadir).
 
 Tindakan yang tersedia bergantung status dan konteks:
 - **Setujui** (pending → approved)
 - **Tolak** (pending → declined, dengan alasan/catatan admin)
-- **Selesaikan** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
-- **Batalkan** (pending/approved → cancelled)
+- **Tandai Selesai Hadir** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
+- **Tandai Tidak Hadir** (approved → no_show)
+- **Batalkan Kunjungan** (pending/approved → cancelled)
 - **Ubah jadwal** (pending, dan approved jika `allowApprovedScheduleEdit` aktif; dengan validasi slot/kapasitas/aturan)
 - **Resync Kalender** (di detail reservasi; sinkronisasi manual event Google Calendar, terutama berguna di mode webhook GAS)
 - **Lihat detail** reservasi
 
-Efek samping (tergantung mode/config): email persetujuan/penolakan/perubahan jadwal/terima kasih, pembuatan/update/hapus event kalender sesuai lifecycle status, pengingat otomatis, pembaruan log/sheet.
+Efek samping email notifikasi status (tergantung mode/config/event toggle):
+- **Disetujui → approved**: mengirim `approvalNotification` (jika diaktifkan).
+- **Disetujui → Tandai Selesai Hadir (`completed`)**: mengirim `thankYouNote` hanya jika `thankYouSent` belum true dan kebijakan `shouldSendThankYou_`/automation mengizinkan; jika sudah terkirim/tidak memenuhi syarat, tidak ada email thank-you ulang.
+- **Disetujui → Tandai Tidak Hadir (`no_show`)**: tidak ada email notifikasi status.
+- **Disetujui → Batalkan Kunjungan (`cancelled`)**: tidak ada email notifikasi status.
+- **Ditolak (`declined`)**: mengirim `rejectionNotification` (jika diaktifkan), termasuk `adminNotes` bila ada.
+- **Ubah Jadwal**: mengirim notifikasi `scheduleChange` (jika diaktifkan).
+
+**Urungkan (Undo):** saat admin membatalkan aksi melalui toast Urungkan, frontend mengirim `skipNotification=true`. Backend melewati email notifikasi status/perubahan jadwal untuk aksi undo tersebut, tetapi sinkronisasi kalender tetap dijalankan. Pengingat otomatis, pembaruan log/sheet, dan lifecycle kalender tetap mengikuti konfigurasi/mode.
 
 ### 4.4 Menyimpan konfigurasi (penting)
 

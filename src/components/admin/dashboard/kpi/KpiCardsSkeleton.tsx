@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton } from '../../../ui/skeleton';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 export const KpiCardsSkeleton: React.FC = () => (
   <div

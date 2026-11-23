@@ -11,9 +11,9 @@ import {
   RefreshCw,
   Settings
 } from 'lucide-react';
-import type { AdminTabId } from '../types';
-import { Skeleton } from '../../ui/skeleton';
-import { Tabs } from '../../ui/Tabs';
+import type { AdminTabId } from '@/src/components/admin/types';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 const MORE_PANEL_EXIT_MS = 180;
 

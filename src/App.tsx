@@ -1,16 +1,16 @@
 import React, { Suspense, lazy } from 'react';
-import { GuidelinesModal } from './components/GuidelinesModal';
-import { LocationModal } from './components/LocationModal';
-import { Navbar } from './components/Navbar';
-import { AppFooter } from './components/layout/AppFooter';
-import { PublicInfoStrip } from './components/public/PublicInfoStrip';
-import { BookingWizard } from './components/wizard/BookingWizard';
-import { Skeleton } from './components/ui/skeleton';
-import { useRansApp } from './hooks/useRansApp';
-import { useI18n } from './i18n/LanguageContext';
+import { GuidelinesModal } from '@/src/components/GuidelinesModal';
+import { LocationModal } from '@/src/components/LocationModal';
+import { Navbar } from '@/src/components/Navbar';
+import { AppFooter } from '@/src/components/layout/AppFooter';
+import { PublicInfoStrip } from '@/src/components/public/PublicInfoStrip';
+import { BookingWizard } from '@/src/components/wizard/BookingWizard';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { useRansApp } from '@/src/hooks/useRansApp';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const AdminDashboard = lazy(() =>
-  import('./components/admin/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
+  import('@/src/components/admin/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
 );
 
 function PublicLoadingSkeleton() {

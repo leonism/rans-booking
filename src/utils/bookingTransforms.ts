@@ -14,9 +14,9 @@ import {
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy,
   resolveInitialBookingStatus
-} from '../data/mockDatabase';
-import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '../types/booking';
-import { normalizeDateFormat, normalizeTimeFormat } from './date';
+} from '@/src/data/mockDatabase';
+import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '@/src/types/booking';
+import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
 
 export function isBunaRoute(): boolean {
   if (typeof window === 'undefined') return false;

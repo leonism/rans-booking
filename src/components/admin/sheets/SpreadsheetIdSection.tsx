@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Info, Loader2, Save } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { SystemConfig } from '@/src/types/booking';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface SpreadsheetIdSectionProps {
   localConfig: SystemConfig;

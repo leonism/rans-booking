@@ -217,6 +217,8 @@
 
 ## Jadwal Disetujui (Approval)
 
+**Kapan dikirim:** Saat status reservasi berubah menjadi `approved` (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
+
 <!DOCTYPE html>
 <html lang="id" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -413,6 +415,8 @@
 
 ## Perubahan Jadwal (Reschedule)
 
+**Kapan dikirim:** Saat jadwal reservasi diubah oleh admin/pengelola (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
+
 ```html```
 <!DOCTYPE html>
 <html lang="id" xmlns="http://www.w3.org/1999/xhtml">
@@ -597,6 +601,8 @@
 ```
 
 ## Jadwal Ditolak (Rejected)
+
+**Kapan dikirim:** Saat status reservasi berubah menjadi `declined` (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
 
 ```html``
 <!DOCTYPE html>
@@ -982,6 +988,8 @@
 
 
 ## Terima kasih (post visit)
+
+**Kapan dikirim:** Saat status reservasi berubah menjadi `completed` (manual/otomatis), hanya jika `thankYouSent` belum true dan kebijakan `shouldSendThankYou_`/automation mengizinkan. Perubahan ke `no_show` atau `cancelled` tidak mengirim email status. Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
 
 ```html```
 <!DOCTYPE html>

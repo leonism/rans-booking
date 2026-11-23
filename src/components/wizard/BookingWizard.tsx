@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import type { Booking, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../types/booking';
-import { WizardSuccess } from './WizardSuccess';
-import { WizardLayout } from './WizardLayout';
-import { StepIdentity } from './steps/StepIdentity';
-import { StepDetails } from './steps/StepDetails';
-import { StepSchedule } from './steps/StepSchedule';
-import { StepReview } from './steps/StepReview';
-import type { PublicAvailabilityMap } from './availability';
-import { useBookingWizard } from './useBookingWizard';
-import { ManageBookingModal } from './ManageBookingModal';
-import type { PublicBookingPermissions, PublicManagedBooking } from '../../hooks/rans/usePublicBookingActions';
+import type { Booking, NewBookingInput, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import { WizardSuccess } from '@/src/components/wizard/WizardSuccess';
+import { WizardLayout } from '@/src/components/wizard/WizardLayout';
+import { StepIdentity } from '@/src/components/wizard/steps/StepIdentity';
+import { StepDetails } from '@/src/components/wizard/steps/StepDetails';
+import { StepSchedule } from '@/src/components/wizard/steps/StepSchedule';
+import { StepReview } from '@/src/components/wizard/steps/StepReview';
+import type { PublicAvailabilityMap } from '@/src/components/wizard/availability';
+import { useBookingWizard } from '@/src/components/wizard/useBookingWizard';
+import { ManageBookingModal } from '@/src/components/wizard/ManageBookingModal';
+import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks/rans/usePublicBookingActions';
 
 interface BookingWizardProps {
   config: SystemConfig;

@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarX2 } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate, todayString } from '../../../utils/date';
-import { BookingCard } from '../bookings/BookingCard';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { formatDisplayDate, todayString } from '@/src/utils/date';
+import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
 interface CalendarAgendaViewProps {
   config: SystemConfig;

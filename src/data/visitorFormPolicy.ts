@@ -1,4 +1,4 @@
-import type { FieldRequirement, VisitorFormPolicy } from '../types/booking';
+import type { FieldRequirement, VisitorFormPolicy } from '@/src/types/booking';
 
 export const DEFAULT_VISITOR_FORM_POLICY: VisitorFormPolicy = {
   organization: 'optional',

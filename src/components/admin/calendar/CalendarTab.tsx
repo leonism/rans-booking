@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, CalendarRange, ListOrdered } from 'lucide-react';
-import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
-import { todayString } from '../../../utils/date';
-import { Skeleton } from '../../ui/skeleton';
-import { CalendarGrid } from './CalendarGrid';
-import { CalendarDayBookingsCard, CalendarDaySummaryCard } from './CalendarDayDetail';
-import { BookingDetailModal } from '../bookings/modals/BookingDetailModal';
-import { DeclineBookingModal } from '../bookings/modals/DeclineBookingModal';
-import { EditBookingScheduleModal } from '../bookings/modals/EditBookingScheduleModal';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { UndoToast } from '../shared/UndoToast';
-import { CalendarWeekView } from './CalendarWeekView';
-import { CalendarAgendaView } from './CalendarAgendaView';
+import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import { todayString } from '@/src/utils/date';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { CalendarGrid } from '@/src/components/admin/calendar/CalendarGrid';
+import { CalendarDayBookingsCard, CalendarDaySummaryCard } from '@/src/components/admin/calendar/CalendarDayDetail';
+import { BookingDetailModal } from '@/src/components/admin/bookings/modals/BookingDetailModal';
+import { DeclineBookingModal } from '@/src/components/admin/bookings/modals/DeclineBookingModal';
+import { EditBookingScheduleModal } from '@/src/components/admin/bookings/modals/EditBookingScheduleModal';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { CalendarWeekView } from '@/src/components/admin/calendar/CalendarWeekView';
+import { CalendarAgendaView } from '@/src/components/admin/calendar/CalendarAgendaView';
 
 type CalendarViewMode = 'month' | 'week' | 'agenda';
 
@@ -20,8 +20,8 @@ interface CalendarTabProps {
   bookings: Booking[];
   isLoading?: boolean;
   onUpdateConfig?: (config: SystemConfig) => void | Promise<unknown>;
-  onUpdateBookingStatus?: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
-  onUpdateBookingSchedule?: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onUpdateBookingStatus?: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
+  onUpdateBookingSchedule?: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   readOnly?: boolean;
 }
@@ -88,13 +88,13 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
 
   const bookingLabel = (booking: Booking | undefined, fallbackId: string) => booking?.visitorName || fallbackId;
 
-  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
+  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => {
     if (!onUpdateBookingStatus || pendingBookingId) return false;
     setPendingBookingId(id);
     setPendingAction(status);
     let ok = false;
     try {
-      ok = await onUpdateBookingStatus(id, status, adminNotes);
+      ok = await onUpdateBookingStatus(id, status, adminNotes, skipNotification);
     } finally {
       setPendingBookingId(null);
       setPendingAction(null);
@@ -110,7 +110,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
     previousStatus: BookingStatus
   ) => {
     showUndoAction(undoMessage, async () => {
-      await runStatusUpdate(id, previousStatus);
+      await runStatusUpdate(id, previousStatus, undefined, true);
     });
     const ok = await runStatusUpdate(id, status, adminNotes);
     if (!ok) {

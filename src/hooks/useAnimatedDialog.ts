@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useDialogA11y } from './useDialogA11y';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 
 const EXIT_MS = 150;
 

@@ -1,11 +1,11 @@
 import React from 'react';
-import type { OperationPolicies, SystemConfig } from '../../../types/booking';
-import { normalizeOperationPolicies } from '../../../data/mockDatabase';
-import { ApprovalFlowCard } from './quota/ApprovalFlowCard';
-import { ApprovalWorkflowCard } from './quota/ApprovalWorkflowCard';
-import { BookingCodeCard } from './quota/BookingCodeCard';
-import { CompletionModeCard } from './quota/CompletionModeCard';
-import { QuotaLimitsCard } from './quota/QuotaLimitsCard';
+import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
+import { normalizeOperationPolicies } from '@/src/data/mockDatabase';
+import { ApprovalFlowCard } from '@/src/components/admin/config/quota/ApprovalFlowCard';
+import { ApprovalWorkflowCard } from '@/src/components/admin/config/quota/ApprovalWorkflowCard';
+import { BookingCodeCard } from '@/src/components/admin/config/quota/BookingCodeCard';
+import { CompletionModeCard } from '@/src/components/admin/config/quota/CompletionModeCard';
+import { QuotaLimitsCard } from '@/src/components/admin/config/quota/QuotaLimitsCard';
 
 interface ReservationQuotaSectionProps {
   localConfig: SystemConfig;

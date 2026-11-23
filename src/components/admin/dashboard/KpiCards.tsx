@@ -1,26 +1,26 @@
 import React from 'react';
-import type { SystemConfig } from '../../../types/booking';
-import type { AdminTabId } from '../types';
-import { KpiCardsSkeleton } from './kpi/KpiCardsSkeleton';
-import { PurposeCard } from './kpi/PurposeCard';
-import { StatusCard } from './kpi/StatusCard';
-import { TrendCard } from './kpi/TrendCard';
-import { UpcomingCard } from './kpi/UpcomingCard';
-import { useKpiCardOrder } from './kpi/useKpiCardOrder';
+import type { SystemConfig } from '@/src/types/booking';
+import type { AdminTabId } from '@/src/components/admin/types';
+import { KpiCardsSkeleton } from '@/src/components/admin/dashboard/kpi/KpiCardsSkeleton';
+import { PurposeCard } from '@/src/components/admin/dashboard/kpi/PurposeCard';
+import { StatusCard } from '@/src/components/admin/dashboard/kpi/StatusCard';
+import { TrendCard } from '@/src/components/admin/dashboard/kpi/TrendCard';
+import { UpcomingCard } from '@/src/components/admin/dashboard/kpi/UpcomingCard';
+import { useKpiCardOrder } from '@/src/components/admin/dashboard/kpi/useKpiCardOrder';
 import type {
   KpiCardId,
   PurposeBreakdownPoint,
   RegistrationTrendPoint,
   StatusBreakdown,
   UpcomingLoadPoint
-} from './kpi/types';
+} from '@/src/components/admin/dashboard/kpi/types';
 
 export type {
   PurposeBreakdownPoint,
   RegistrationTrendPoint,
   StatusBreakdown,
   UpcomingLoadPoint
-} from './kpi/types';
+} from '@/src/components/admin/dashboard/kpi/types';
 
 interface KpiCardsProps {
   config: SystemConfig;

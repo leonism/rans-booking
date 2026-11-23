@@ -1,11 +1,11 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
-import type { SystemConfig, TimeSlotBlocker } from '../../../types/booking';
-import { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { UndoToast } from '../shared/UndoToast';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { useUndoAction } from '../../../hooks/useUndoAction';
+import type { SystemConfig, TimeSlotBlocker } from '@/src/types/booking';
+import { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from '@/src/data/mockDatabase';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface TimeSlotBlockersSectionProps {
   localConfig: SystemConfig;

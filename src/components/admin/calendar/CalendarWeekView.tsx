@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { getDailyCapacity } from '../../../data/mockDatabase';
-import { formatDisplayDate, todayString } from '../../../utils/date';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { getDailyCapacity } from '@/src/data/mockDatabase';
+import { formatDisplayDate, todayString } from '@/src/utils/date';
 
 interface CalendarWeekViewProps {
   config: SystemConfig;

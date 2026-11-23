@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface CopyBookingIdButtonProps {
   value: string;

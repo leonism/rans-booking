@@ -404,6 +404,7 @@ function handleUpdateStatus_(payload) {
   var targetId = String(payload.bookingId || "").trim();
   var newStatus = String(payload.status || "").trim();
   var adminNotes = payload.adminNotes === undefined ? undefined : String(payload.adminNotes);
+  var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -437,22 +438,24 @@ function handleUpdateStatus_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
-      if (newStatus === "approved") {
-        var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
-        if (approvalSent) { /* template send already gated; no flag needed */ }
-      } else if (newStatus === "completed") {
-        var canThank = !updated.thankYouSent;
-        if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
-        if (canThank) {
-          var thankSent = sendTemplateEmail_("thankYouNote", updated, config);
-          if (thankSent) {
-            sheet.getRange(i + 1, 17).setValue(true);
-            updated.thankYouSent = true;
+      if (!skipNotification) {
+        if (newStatus === "approved") {
+          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
+          if (approvalSent) { /* template send already gated; no flag needed */ }
+        } else if (newStatus === "completed") {
+          var canThank = !updated.thankYouSent;
+          if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
+          if (canThank) {
+            var thankSent = sendTemplateEmail_("thankYouNote", updated, config);
+            if (thankSent) {
+              sheet.getRange(i + 1, 17).setValue(true);
+              updated.thankYouSent = true;
+            }
           }
+        } else if (newStatus === "declined") {
+          if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
+          sendTemplateEmail_("rejectionNotification", updated, config);
         }
-      } else if (newStatus === "declined") {
-        if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
-        sendTemplateEmail_("rejectionNotification", updated, config);
       }
       updated = syncBookingCalendarLifecycle_(updated, config, currentBooking.status);
     } catch (notifyErr) {
@@ -476,6 +479,7 @@ function handleUpdateBookingSchedule_(payload) {
   var targetId = String(payload.bookingId || "").trim();
   var visitDate = String(payload.visitDate || "").trim();
   var timeSlotStart = String(payload.timeSlotStart || "").trim();
+  var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -572,7 +576,9 @@ function handleUpdateBookingSchedule_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
-      sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      if (!skipNotification) {
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handleUpdateBookingSchedule_:notify", targetId, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -714,6 +720,7 @@ function handlePublicRescheduleBooking_(payload) {
   var targetId = String(lookup.booking.id || "").trim();
   var visitDate = String(payload.visitDate || "").trim();
   var timeSlotStart = String(payload.timeSlotStart || "").trim();
+  var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
     return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
   }
@@ -791,7 +798,9 @@ function handlePublicRescheduleBooking_(payload) {
 
     var updated = rowToBooking_(data[i]);
     try {
-      sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      if (!skipNotification) {
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+      }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
       appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");

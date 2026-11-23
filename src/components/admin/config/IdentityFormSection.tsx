@@ -1,9 +1,9 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { VisitPurposesSection } from './VisitPurposesSection';
-import { VisitorFormPolicySection } from './VisitorFormPolicySection';
+import type { SystemConfig } from '@/src/types/booking';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { VisitPurposesSection } from '@/src/components/admin/config/VisitPurposesSection';
+import { VisitorFormPolicySection } from '@/src/components/admin/config/VisitorFormPolicySection';
 
 interface IdentityFormSectionProps {
   localConfig: SystemConfig;

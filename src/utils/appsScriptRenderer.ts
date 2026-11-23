@@ -1,4 +1,4 @@
-import type { SystemConfig } from '../types/booking';
+import type { SystemConfig } from '@/src/types/booking';
 
 export interface AppsScriptRenderOptions {
   sheetId?: string;

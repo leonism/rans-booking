@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Code, Copy, Info, RotateCcw } from 'lucide-react';
-import { EmailFormattingToolbar } from './EmailFormattingToolbar';
-import type { EmailEditorMode } from '../types';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { EmailFormattingToolbar } from '@/src/components/admin/emails/EmailFormattingToolbar';
+import type { EmailEditorMode } from '@/src/components/admin/types';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface EmailEditorProps {
   subject: string;

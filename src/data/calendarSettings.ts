@@ -1,4 +1,4 @@
-import type { CalendarEventSettings, SystemConfig } from '../types/booking';
+import type { CalendarEventSettings, SystemConfig } from '@/src/types/booking';
 
 export const DEFAULT_CALENDAR_EVENT_SETTINGS: CalendarEventSettings = {
   enabled: true,

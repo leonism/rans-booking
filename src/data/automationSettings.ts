@@ -1,4 +1,4 @@
-import type { AutomationSettings, BookingStatus, SystemConfig } from '../types/booking';
+import type { AutomationSettings, BookingStatus, SystemConfig } from '@/src/types/booking';
 
 const DEFAULT_THANK_YOU_DISABLED: BookingStatus[] = ['declined', 'cancelled', 'no_show'];
 

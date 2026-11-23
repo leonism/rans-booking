@@ -1,5 +1,5 @@
-import { DEFAULT_CONFIG } from '../data/mockDatabase';
-import { renderAppsScriptSource } from './appsScriptRenderer';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { renderAppsScriptSource } from '@/src/utils/appsScriptRenderer';
 
 const modules = import.meta.glob('./gas/*.gs', {
   eager: true,

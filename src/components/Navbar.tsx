@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Calendar, HelpCircle, LogOut, MapPin, RefreshCw } from 'lucide-react';
-import { useI18n } from '../i18n/LanguageContext';
-import { Skeleton } from './ui/skeleton';
-import { Tabs } from './ui/Tabs';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 interface NavbarProps {
   activeView: 'public' | 'admin';

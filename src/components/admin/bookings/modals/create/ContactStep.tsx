@@ -1,6 +1,6 @@
 import React from 'react';
-import { FieldLabel } from './FieldLabel';
-import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from './useCreateBookingForm';
+import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
+import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
 
 interface ContactStepProps {
   form: CreateBookingForm;

@@ -1,6 +1,6 @@
-import type { Booking, SystemConfig } from '../types/booking';
-import { normalizeCalendarEventSettings, resolvePurposeLabel } from '../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange } from './date';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { normalizeCalendarEventSettings, resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');

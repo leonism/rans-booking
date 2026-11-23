@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AdminRole, AdminSession, Booking, SystemConfig } from '../types/booking';
-import { STORAGE_KEYS } from '../utils/appConstants';
+import type { AdminRole, AdminSession, Booking, SystemConfig } from '@/src/types/booking';
+import { STORAGE_KEYS } from '@/src/utils/appConstants';
 import {
   loadInitialState,
   persistBookings,
   persistConfig,
   persistSession
-} from '../utils/appPersistence';
-import { useAppView } from './rans/useAppView';
-import { usePublicFeed } from './rans/usePublicFeed';
-import { useAdminSync } from './rans/useAdminSync';
-import { useInitialRansLoad } from './rans/useInitialRansLoad';
-import { useLocalAutoCompletion } from './rans/useLocalAutoCompletion';
-import { useAdminSessionActions } from './rans/useAdminSessionActions';
-import { useConfigActions } from './rans/useConfigActions';
-import { useBookingActions } from './rans/useBookingActions';
-import { useEmailActions } from './rans/useEmailActions';
-import { usePublicBookingActions } from './rans/usePublicBookingActions';
-import { useCapacitySummary } from './rans/useCapacitySummary';
-import { useActivityLogs } from './rans/useActivityLogs';
+} from '@/src/utils/appPersistence';
+import { useAppView } from '@/src/hooks/rans/useAppView';
+import { usePublicFeed } from '@/src/hooks/rans/usePublicFeed';
+import { useAdminSync } from '@/src/hooks/rans/useAdminSync';
+import { useInitialRansLoad } from '@/src/hooks/rans/useInitialRansLoad';
+import { useLocalAutoCompletion } from '@/src/hooks/rans/useLocalAutoCompletion';
+import { useAdminSessionActions } from '@/src/hooks/rans/useAdminSessionActions';
+import { useConfigActions } from '@/src/hooks/rans/useConfigActions';
+import { useBookingActions } from '@/src/hooks/rans/useBookingActions';
+import { useEmailActions } from '@/src/hooks/rans/useEmailActions';
+import { usePublicBookingActions } from '@/src/hooks/rans/usePublicBookingActions';
+import { useCapacitySummary } from '@/src/hooks/rans/useCapacitySummary';
+import { useActivityLogs } from '@/src/hooks/rans/useActivityLogs';
 
 /**
  * Root application state. Each concern lives in `hooks/rans/*`, while this

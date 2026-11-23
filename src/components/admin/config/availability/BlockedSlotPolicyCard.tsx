@@ -1,10 +1,10 @@
 import React from 'react';
-import type { OperationPolicies } from '../../../../types/booking';
-import { NativeSelect, NativeSelectOption } from '../../../ui/native-select';
-import { Switch } from '../../../ui/switch';
-import { InlineInfo } from '../shared/InlineInfo';
-import { LabelHint } from '../shared/LabelHint';
-import { SectionCard } from '../shared/SectionCard';
+import type { OperationPolicies } from '@/src/types/booking';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Switch } from '@/src/components/ui/switch';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface BlockedSlotPolicyCardProps {
   policies: OperationPolicies;

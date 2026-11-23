@@ -1,8 +1,8 @@
 import React from 'react';
 import { ChevronDown, Download, Search } from 'lucide-react';
-import { STATUS_FILTER_OPTIONS } from '../constants';
-import { Skeleton } from '../../ui/skeleton';
-import { Tabs } from '../../ui/Tabs';
+import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 export type BookingSortId = 'created_desc' | 'visit_asc' | 'visit_desc';
 

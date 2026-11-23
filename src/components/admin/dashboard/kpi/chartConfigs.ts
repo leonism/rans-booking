@@ -1,4 +1,4 @@
-import type { ChartConfig } from '../../../ui/chart';
+import type { ChartConfig } from '@/src/components/ui/chart';
 
 export const trendChartConfig = {
   registrations: {

@@ -1,12 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, Search, X } from 'lucide-react';
-import type { Booking, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { generateTimeSlots } from '../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../utils/date';
-import { useBottomSheet } from '../../hooks/useBottomSheet';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { useI18n } from '../../i18n/LanguageContext';
-import type { PublicBookingPermissions, PublicManagedBooking } from '../../hooks/rans/usePublicBookingActions';
+import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { generateTimeSlots } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, todayString } from '@/src/utils/date';
+import { useBottomSheet } from '@/src/hooks/useBottomSheet';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks/rans/usePublicBookingActions';
 
 interface ManageBookingModalProps {
   config: SystemConfig;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton } from '../../ui/skeleton';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 /**
  * Loading placeholder for the reservation list (desktop rows + mobile cards).

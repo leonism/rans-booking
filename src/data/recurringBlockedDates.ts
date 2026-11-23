@@ -1,5 +1,5 @@
-import type { BlockedDate, RecurringBlockedDate, RecurringBlockedDayOfMonth, RecurringBlockedNthWeekday } from '../types/booking';
-import { parseDateString } from '../utils/date';
+import type { BlockedDate, RecurringBlockedDate, RecurringBlockedDayOfMonth, RecurringBlockedNthWeekday } from '@/src/types/booking';
+import { parseDateString } from '@/src/utils/date';
 
 export const DEFAULT_RECURRING_BLOCKED_DATES: RecurringBlockedDate[] = [];
 

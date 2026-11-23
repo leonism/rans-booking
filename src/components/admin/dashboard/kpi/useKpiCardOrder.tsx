@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip';
-import { DEFAULT_CARD_ORDER, type KpiCardId } from './types';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { DEFAULT_CARD_ORDER, type KpiCardId } from '@/src/components/admin/dashboard/kpi/types';
 
 const KPI_ORDER_STORAGE_KEY = 'rans_admin_kpi_order_v1';
 

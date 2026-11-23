@@ -1,4 +1,4 @@
-import type { OperationPolicies } from '../types/booking';
+import type { OperationPolicies } from '@/src/types/booking';
 
 /**
  * Defaults are intentionally strict/legacy-safe: no overrides are allowed

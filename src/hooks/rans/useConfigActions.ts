@@ -1,8 +1,8 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { AdminSession, DataMode, SystemConfig } from '../../types/booking';
-import { authHeader, callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
-import { persistConfig } from '../../utils/appPersistence';
-import { mergeRemoteConfig, normalizeConfig } from '../../utils/bookingTransforms';
+import type { AdminSession, DataMode, SystemConfig } from '@/src/types/booking';
+import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import { persistConfig } from '@/src/utils/appPersistence';
+import { mergeRemoteConfig, normalizeConfig } from '@/src/utils/bookingTransforms';
 
 interface UseConfigActionsArgs {
   configRef: MutableRefObject<SystemConfig>;

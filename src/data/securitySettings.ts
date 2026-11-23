@@ -1,4 +1,4 @@
-import type { SecuritySettings } from '../types/booking';
+import type { SecuritySettings } from '@/src/types/booking';
 
 export const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
   sessionTimeoutHours: 6,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
-import type { Booking, BookingStatus } from '../../../types/booking';
+import type { Booking, BookingStatus } from '@/src/types/booking';
 
 const WhatsAppIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">

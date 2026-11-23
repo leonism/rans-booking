@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Ban, CalendarX2, Clock3, FileText, List, LockOpen, Users } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
-import { ScrollShadow } from '../../ui/scroll-shadow';
-import { BookingCard } from '../bookings/BookingCard';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
+import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, todayString } from '@/src/utils/date';
+import { ScrollShadow } from '@/src/components/ui/scroll-shadow';
+import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
 interface CalendarDayDetailProps {
   selectedDate: string | null;

@@ -1,9 +1,9 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
-import type { FieldRequirement, SystemConfig, VisitorFormPolicy } from '../../../types/booking';
-import { normalizeVisitorFormPolicy } from '../../../data/visitorFormPolicy';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
+import type { FieldRequirement, SystemConfig, VisitorFormPolicy } from '@/src/types/booking';
+import { normalizeVisitorFormPolicy } from '@/src/data/visitorFormPolicy';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 
 interface VisitorFormPolicySectionProps {
   localConfig: SystemConfig;

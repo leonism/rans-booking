@@ -1,9 +1,9 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Sparkles, User } from 'lucide-react';
-import type { BookingPurpose, SystemConfig, TimeSlotOption } from '../../../types/booking';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
-import { useI18n } from '../../../i18n/LanguageContext';
-import { purposeLabel } from '../wizardUtils';
+import type { BookingPurpose, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { purposeLabel } from '@/src/components/wizard/wizardUtils';
 
 interface StepReviewProps {
   config: SystemConfig;

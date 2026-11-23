@@ -1,9 +1,9 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { getDailyCapacity } from '../../../data/mockDatabase';
-import { todayString } from '../../../utils/date';
-import { CALENDAR_WEEKDAYS, MONTH_NAMES } from '../constants';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { getDailyCapacity } from '@/src/data/mockDatabase';
+import { todayString } from '@/src/utils/date';
+import { CALENDAR_WEEKDAYS, MONTH_NAMES } from '@/src/components/admin/constants';
 
 interface CalendarGridProps {
   config: SystemConfig;

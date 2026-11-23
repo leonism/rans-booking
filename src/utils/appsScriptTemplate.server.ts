@@ -1,6 +1,6 @@
-import { DEFAULT_CONFIG } from '../data/mockDatabase';
-import { renderAppsScriptSource } from './appsScriptRenderer';
-import { loadGasTemplateSource } from './gasTemplateNode';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { renderAppsScriptSource } from '@/src/utils/appsScriptRenderer';
+import { loadGasTemplateSource } from '@/src/utils/gasTemplateNode';
 
 const source = loadGasTemplateSource();
 

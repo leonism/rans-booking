@@ -1,11 +1,11 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info, Loader2, Plus, Trash2 } from 'lucide-react';
-import type { BlockedDate, SystemConfig } from '../../../types/booking';
-import { formatDisplayDate } from '../../../utils/date';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { UndoToast } from '../shared/UndoToast';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { useUndoAction } from '../../../hooks/useUndoAction';
+import type { BlockedDate, SystemConfig } from '@/src/types/booking';
+import { formatDisplayDate } from '@/src/utils/date';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface BlockedDatesSectionProps {
   localConfig: SystemConfig;
