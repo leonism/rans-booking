@@ -43,7 +43,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const contentId = useId();
 
   return (
-    <section className={`flex flex-col rounded-none border-0 bg-transparent md:max-h-[38rem] md:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
+    <section className={`flex flex-col rounded-none border-0 bg-transparent md:max-h-[38rem] md:overflow-hidden ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
       <div className="flex items-center justify-between gap-3 border-b-0 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5">
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
@@ -93,8 +93,8 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:flex md:flex-1 md:flex-col md:p-5 ${open ? '' : 'md:hidden'}`}>
-        <ScrollShadow className="md:min-h-0 md:flex-1" shadowColor="white">
+      <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:flex md:flex-1 md:flex-col ipad-mini-portrait:flex ipad-mini-portrait:flex-1 ipad-mini-portrait:flex-col md:p-5 ${open ? '' : 'md:hidden'}`}>
+        <ScrollShadow className="md:min-h-0 md:flex-1 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1" shadowColor="white">
           <div className="space-y-2.5 pr-1">
             {isLoading ? (
               <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
