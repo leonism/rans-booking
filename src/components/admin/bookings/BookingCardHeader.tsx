@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Ban, CalendarClock, CalendarPlus, Copy, FileText, UserX, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CalendarPlus, CheckCircle2, Copy, FileText, UserX, XCircle } from 'lucide-react';
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { openBookingGoogleCalendar } from '../../../utils/ics';
 import { BookingStatusBadge } from '../shared/BookingStatusBadge';
@@ -10,6 +10,7 @@ interface BookingCardHeaderProps {
   booking: Booking;
   config: SystemConfig;
   compact?: boolean;
+  onComplete?: (id: string) => void;
   onCancel: (id: string) => void;
   onDecline: (booking: Booking) => void;
   onEdit: (booking: Booking) => void;
@@ -44,6 +45,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   booking,
   config,
   compact = false,
+  onComplete,
   onCancel,
   onDecline,
   onEdit,
@@ -66,70 +68,82 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
     timerRef.current = window.setTimeout(() => setCopyState('idle'), 1800);
   };
 
-  const menuItems: BookingOverflowMenuItem[] = [
-    {
-      id: 'detail',
-      label: 'Lihat detail',
-      icon: FileText,
-      onSelect: () => onDetail(booking)
-    },
-    ...(((booking.status === 'pending' && config.allowPendingScheduleEdit) ||
-      (booking.status === 'approved' && config.allowApprovedScheduleEdit))
-      ? [
-          {
-            id: 'edit-schedule',
-            label: 'Ubah jadwal',
-            icon: CalendarClock,
-            onSelect: () => onEdit(booking)
-          }
-        ]
-      : []),
-    ...(booking.status === 'pending'
-      ? [
-          {
-            id: 'decline',
-            label: 'Tolak kunjungan',
-            icon: XCircle,
-            destructive: true,
-            onSelect: () => onDecline(booking)
-          }
-        ]
-      : []),
-    ...(booking.status === 'approved'
-      ? [
-          ...(onMarkNoShow
-            ? [{
-                id: 'no-show',
-                label: 'Tandai tidak hadir',
-                icon: UserX,
-                destructive: true,
-                onSelect: () => onMarkNoShow(booking.id)
-              } as BookingOverflowMenuItem]
-            : []),
-          {
-            id: 'cancel',
-            label: 'Batalkan kunjungan',
-            icon: Ban,
-            destructive: true,
-            onSelect: () => onCancel(booking.id)
-          }
-        ]
-      : []),
-    {
-      id: 'calendar',
-      label: 'Buka di Google Calendar',
-      icon: CalendarPlus,
-      onSelect: () => openBookingGoogleCalendar(booking, config)
-    },
-    {
-      id: 'copy',
-      label: 'Salin ID reservasi',
-      icon: Copy,
-      onSelect: () => {
-        void copyToClipboard(booking.id).then(ok => flashCopyState(ok ? 'done' : 'error'));
-      }
+  const menuItems: BookingOverflowMenuItem[] = [];
+
+  if (
+    (booking.status === 'pending' && config.allowPendingScheduleEdit) ||
+    (booking.status === 'approved' && config.allowApprovedScheduleEdit)
+  ) {
+    menuItems.push({
+      id: 'edit-schedule',
+      label: 'Ubah jadwal',
+      icon: CalendarClock,
+      onSelect: () => onEdit(booking)
+    });
+  }
+
+  if (booking.status === 'approved' && onComplete) {
+    menuItems.push({
+      id: 'complete',
+      label: 'Tandai selesai hadir',
+      icon: CheckCircle2,
+      destructive: true,
+      onSelect: () => onComplete(booking.id)
+    });
+  }
+
+  if (booking.status === 'approved' && onMarkNoShow) {
+    menuItems.push({
+      id: 'no-show',
+      label: 'Tandai tidak hadir',
+      icon: UserX,
+      destructive: true,
+      onSelect: () => onMarkNoShow(booking.id)
+    });
+  }
+
+  if (booking.status === 'approved') {
+    menuItems.push({
+      id: 'cancel',
+      label: 'Batalkan kunjungan',
+      icon: Ban,
+      destructive: true,
+      onSelect: () => onCancel(booking.id)
+    });
+  }
+
+  if (booking.status === 'pending') {
+    menuItems.push({
+      id: 'decline',
+      label: 'Tolak kunjungan',
+      icon: XCircle,
+      destructive: true,
+      onSelect: () => onDecline(booking)
+    });
+  }
+
+  menuItems.push({
+    id: 'detail',
+    label: 'Lihat detail',
+    icon: FileText,
+    onSelect: () => onDetail(booking)
+  });
+
+  menuItems.push({
+    id: 'calendar',
+    label: 'Buka di Google Calendar',
+    icon: CalendarPlus,
+    onSelect: () => openBookingGoogleCalendar(booking, config)
+  });
+
+  menuItems.push({
+    id: 'copy',
+    label: 'Salin ID reservasi',
+    icon: Copy,
+    onSelect: () => {
+      void copyToClipboard(booking.id).then(ok => flashCopyState(ok ? 'done' : 'error'));
     }
-  ];
+  });
 
   return (
     <header className="flex items-center justify-between gap-2">

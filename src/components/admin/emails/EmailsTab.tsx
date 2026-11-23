@@ -4,6 +4,8 @@ import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
 import type { DataMode, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
+import { useUndoAction } from '../../../hooks/useUndoAction';
 import { EmailTemplateSelector } from './EmailTemplateSelector';
 import { EmailEditor } from './EmailEditor';
 import { EmailPreview } from './EmailPreview';
@@ -36,6 +38,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [copiedEmailToast, setCopiedEmailToast] = useState<boolean>(false);
   const [resetConfirmTemplate, setResetConfirmTemplate] = useState<EmailTemplateKey | null>(null);
+  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
 
   if (isLoading) {
     return (
@@ -183,6 +186,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
 
     const defaultTpl = DEFAULT_CONFIG.emailTemplates[templateKey];
     const base = buildSaveConfig();
+    const previousTpl = base.emailTemplates?.[templateKey] ? { ...base.emailTemplates[templateKey] } : null;
     const updated: SystemConfig = {
       ...base,
       emailTemplates: {
@@ -197,6 +201,30 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     if (saved) {
       setLocalConfig(saved);
       window.setTimeout(() => setSaveState('idle'), 3000);
+      if (previousTpl) {
+        showUndoAction('Template email dikembalikan ke bawaan.', async () => {
+          let restored: SystemConfig | null = null;
+          setLocalConfig((prev) => {
+            restored = {
+              ...prev,
+              emailTemplates: {
+                ...prev.emailTemplates!,
+                [templateKey]: { ...previousTpl }
+              }
+            };
+            return restored;
+          });
+          const toSave = restored;
+          if (!toSave) return;
+          setSaveState('saving');
+          const restoredSaved = await onUpdateConfig(toSave);
+          setSaveState(restoredSaved ? 'success' : 'error');
+          if (restoredSaved) {
+            setLocalConfig(restoredSaved);
+            window.setTimeout(() => setSaveState('idle'), 3000);
+          }
+        });
+      }
     }
   };
 
@@ -306,6 +334,14 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             setResetConfirmTemplate(null);
             if (key) void confirmResetEmailTemplate(key);
           }}
+        />
+      )}
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
+          disabled={saveState === 'saving'}
         />
       )}
     </div>

@@ -3,7 +3,9 @@ import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, TimeSlotBlocker } from '../../../types/booking';
 import { DEFAULT_TIME_SLOT_BLOCKERS, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { useUndoAction } from '../../../hooks/useUndoAction';
 
 interface TimeSlotBlockersSectionProps {
   localConfig: SystemConfig;
@@ -54,6 +56,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
+  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
 
   const blockers: TimeSlotBlocker[] = Array.isArray(localConfig.timeSlotBlockers)
     ? localConfig.timeSlotBlockers.map((item, i) => ({
@@ -118,6 +121,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
   };
 
   const handleRemove = (index: number) => {
+    const removed = blockers[index];
     setLocalConfig((prev) => {
       const current: TimeSlotBlocker[] = Array.isArray(prev.timeSlotBlockers)
         ? prev.timeSlotBlockers.map((item, i) => ({
@@ -136,6 +140,30 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
         breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
       };
     });
+    if (removed) {
+      showUndoAction(`Waktu blokir "${removed.label || removed.id}" dihapus.`, () => {
+        setLocalConfig((prev) => {
+          const current: TimeSlotBlocker[] = Array.isArray(prev.timeSlotBlockers)
+            ? prev.timeSlotBlockers.map((item, i) => ({
+                id: String(item?.id ?? `blocker-${i + 1}`),
+                label: String(item?.label ?? ''),
+                startTime: String(item?.startTime ?? ''),
+                endTime: String(item?.endTime ?? '')
+              }))
+            : normalizeTimeSlotBlockers(undefined, prev.breakStartTime, prev.breakEndTime);
+          if (current.some((b) => b.id === removed.id)) return prev;
+          const restored = [...current];
+          restored.splice(Math.min(index, restored.length), 0, removed);
+          const primary = restored[0];
+          return {
+            ...prev,
+            timeSlotBlockers: restored,
+            breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
+            breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
+          };
+        });
+      });
+    }
   };
 
   const requestRemove = (index: number) => {
@@ -282,6 +310,13 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
             setConfirmRemoveIndex(null);
             handleRemove(index);
           }}
+        />
+      )}
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
         />
       )}
     </section>

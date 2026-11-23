@@ -3,7 +3,9 @@ import { ChevronDown, Info, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { BlockedDate, SystemConfig } from '../../../types/booking';
 import { formatDisplayDate } from '../../../utils/date';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { useUndoAction } from '../../../hooks/useUndoAction';
 
 interface BlockedDatesSectionProps {
   localConfig: SystemConfig;
@@ -62,6 +64,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   const [pendingAction, setPendingAction] = useState<'add' | string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string>('');
+  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
 
   const handleAddBlockedDate = async () => {
     if (!newBlockDate || pendingAction) return;
@@ -91,9 +94,10 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   const handleRemoveBlockedDate = async (id: string) => {
     if (pendingAction) return;
     setActionError('');
+    const removed = (localConfig.blockedDates || []).find((b) => b.id === id);
     const updated = {
       ...localConfig,
-      blockedDates: (localConfig.blockedDates || []).filter(b => b.id !== id)
+      blockedDates: (localConfig.blockedDates || []).filter((b) => b.id !== id)
     };
     setLocalConfig(updated);
     setPendingAction(id);
@@ -101,6 +105,28 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
     setPendingAction(null);
     if (saved) {
       setLocalConfig(saved);
+      if (removed) {
+        showUndoAction(`Tanggal libur ${formatDisplayDate(removed.date, localConfig.dateFormat)} dihapus.`, async () => {
+          setActionError('');
+          setLocalConfig((prev) => {
+            const exists = (prev.blockedDates || []).some((b) => b.id === removed.id);
+            if (exists) return prev;
+            return { ...prev, blockedDates: [...(prev.blockedDates || []), removed] };
+          });
+          setPendingAction(`undo-${removed.id}`);
+          const restoredConfig = {
+            ...saved,
+            blockedDates: [...(saved.blockedDates || []).filter((b) => b.id !== removed.id), removed]
+          };
+          const restored = await onUpdateConfig(restoredConfig);
+          setPendingAction(null);
+          if (restored) {
+            setLocalConfig(restored);
+          } else {
+            setActionError('Gagal mengurungkan penghapusan tanggal libur. Coba lagi.');
+          }
+        });
+      }
     } else {
       setActionError('Tanggal libur gagal diperbarui. Coba lagi.');
     }
@@ -256,6 +282,14 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
             setConfirmRemoveId(null);
             void handleRemoveBlockedDate(id);
           }}
+        />
+      )}
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
+          disabled={pendingAction !== null}
         />
       )}
     </section>

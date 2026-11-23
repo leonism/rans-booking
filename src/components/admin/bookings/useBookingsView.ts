@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
 import { getDailyCapacity, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
-import { todayString } from '../../../utils/date';
+import { combineDateTime, todayString } from '../../../utils/date';
 import { STATUS_FILTER_OPTIONS } from '../constants';
 import type { BookingSortId } from './BookingToolbar';
 
@@ -37,9 +37,13 @@ export function useBookingsView({
   const [editTarget, setEditTarget] = useState<Booking | null>(null);
   const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
+  const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
+  const [undoAction, setUndoAction] = useState<{ message: string; run: () => Promise<void> } | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
   const [page, setPage] = useState(1);
   const [capacityOpen, setCapacityOpen] = useState(true);
   const listTopRef = useRef<HTMLDivElement | null>(null);
@@ -124,7 +128,7 @@ export function useBookingsView({
   }, [filteredBookings, page]);
 
   const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
-    if (pendingBookingId) return;
+    if (pendingBookingId) return false;
     setActionError('');
     setPendingBookingId(id);
     setPendingAction(status);
@@ -138,14 +142,116 @@ export function useBookingsView({
     if (!ok) {
       setActionError('Status reservasi gagal diperbarui. Periksa koneksi atau pesan galat, lalu coba lagi.');
     }
+    const queuedUndo = queuedUndoRef.current;
+    if (queuedUndo) {
+      queuedUndoRef.current = null;
+      void queuedUndo();
+    }
+    return ok;
   };
 
   const handleApprove = (id: string) => {
-    void runStatusUpdate(id, 'approved');
+    const booking = bookings.find((b) => b.id === id);
+    void runStatusUpdateWithUndo(
+      id,
+      'approved',
+      undefined,
+      `Reservasi ${bookingLabel(booking, id)} disetujui.`,
+      'pending'
+    );
+  };
+
+  const isVisitEndOverdue = (booking: Booking) => {
+    const end = combineDateTime(booking.visitDate || '', booking.timeSlotEnd || '');
+    if (Number.isNaN(end.getTime())) return true;
+    return Date.now() >= end.getTime();
+  };
+
+  const clearUndoTimer = () => {
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  };
+
+  const dismissUndoAction = () => {
+    clearUndoTimer();
+    setUndoAction(null);
+  };
+
+  const showUndoAction = (message: string, run: () => Promise<void>) => {
+    clearUndoTimer();
+    setUndoAction({ message, run });
+    undoTimerRef.current = setTimeout(() => {
+      setUndoAction(null);
+      undoTimerRef.current = null;
+    }, 8000);
+  };
+
+  const bookingLabel = (booking: Booking | undefined, fallbackId: string) =>
+    booking?.visitorName || fallbackId;
+
+  const runStatusUpdateWithUndo = async (
+    id: string,
+    status: BookingStatus,
+    adminNotes: string | undefined,
+    undoMessage: string,
+    previousStatus: BookingStatus
+  ) => {
+    showUndoAction(undoMessage, async () => {
+      await runStatusUpdate(id, previousStatus);
+    });
+    const ok = await runStatusUpdate(id, status, adminNotes);
+    if (!ok) {
+      queuedUndoRef.current = null;
+      dismissUndoAction();
+    } else {
+      clearUndoTimer();
+      undoTimerRef.current = setTimeout(() => {
+        setUndoAction(null);
+        undoTimerRef.current = null;
+      }, 8000);
+    }
+    return ok;
+  };
+
+  const completeBooking = async (id: string) => {
+    const booking = bookings.find((b) => b.id === id);
+    await runStatusUpdateWithUndo(
+      id,
+      'completed',
+      undefined,
+      `Reservasi ${bookingLabel(booking, id)} ditandai selesai.`,
+      'approved'
+    );
   };
 
   const handleComplete = (id: string) => {
-    void runStatusUpdate(id, 'completed');
+    if (pendingBookingId) return;
+    const booking = bookings.find((b) => b.id === id);
+    if (booking?.status === 'approved' && !isVisitEndOverdue(booking)) {
+      setCompleteTargetId(id);
+      return;
+    }
+    void completeBooking(id);
+  };
+
+  const handleConfirmComplete = () => {
+    const id = completeTargetId;
+    setCompleteTargetId(null);
+    if (id) void completeBooking(id);
+  };
+
+  const handleUndoAction = async () => {
+    const action = undoAction;
+    if (!action) return;
+    if (pendingBookingId) {
+      queuedUndoRef.current = action.run;
+      dismissUndoAction();
+      return;
+    }
+    dismissUndoAction();
+    await action.run();
   };
 
   const handleMarkNoShow = (id: string) => {
@@ -161,30 +267,67 @@ export function useBookingsView({
   const handleConfirmNoShow = () => {
     const id = noShowTargetId;
     setNoShowTargetId(null);
-    if (id) void runStatusUpdate(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)');
+    if (!id) return;
+    const booking = bookings.find((b) => b.id === id);
+    void runStatusUpdateWithUndo(
+      id,
+      'no_show',
+      'Pengunjung tidak hadir (ditandai oleh admin)',
+      `Reservasi ${bookingLabel(booking, id)} ditandai tidak hadir.`,
+      'approved'
+    );
   };
 
   const handleConfirmCancel = () => {
     const id = cancelTargetId;
     setCancelTargetId(null);
-    if (id) void runStatusUpdate(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)');
+    if (!id) return;
+    const booking = bookings.find((b) => b.id === id);
+    void runStatusUpdateWithUndo(
+      id,
+      'cancelled',
+      'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)',
+      `Reservasi ${bookingLabel(booking, id)} dibatalkan.`,
+      'approved'
+    );
   };
 
   const handleConfirmDecline = (reason: string) => {
     const target = declineTarget;
     setDeclineTarget(null);
-    if (target) {
-      void runStatusUpdate(target.id, 'declined', reason);
-    }
+    if (!target) return;
+    void runStatusUpdateWithUndo(
+      target.id,
+      'declined',
+      reason,
+      `Reservasi ${bookingLabel(target, target.id)} ditolak.`,
+      'pending'
+    );
   };
 
   const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
     if (!editTarget) return { ok: false, error: 'Reservasi tidak ditemukan.' };
+    const booking = bookings.find((b) => b.id === editTarget.id) || editTarget;
+    const previousDate = booking.visitDate;
+    const previousStart = booking.timeSlotStart;
+    showUndoAction(`Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`, async () => {
+      const restore = await onUpdateBookingSchedule(editTarget.id, previousDate, previousStart);
+      if (!restore.ok) {
+        setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
+      }
+    });
     const result = await onUpdateBookingSchedule(editTarget.id, visitDate, timeSlotStart);
     if (!result.ok) {
+      queuedUndoRef.current = null;
+      dismissUndoAction();
       return { ok: false, error: result.error || 'Gagal memperbarui jadwal reservasi.' };
     }
     setActionError('');
+    clearUndoTimer();
+    undoTimerRef.current = setTimeout(() => {
+      setUndoAction(null);
+      undoTimerRef.current = null;
+    }, 8000);
     return { ok: true };
   };
 
@@ -211,6 +354,8 @@ export function useBookingsView({
       typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, [page]);
+
+  useEffect(() => () => clearUndoTimer(), []);
 
   const blockers = useMemo(
     () => normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime),
@@ -247,6 +392,11 @@ export function useBookingsView({
     setNoShowTargetId,
     cancelTargetId,
     setCancelTargetId,
+    completeTargetId,
+    setCompleteTargetId,
+    undoAction,
+    dismissUndoAction,
+    handleUndoAction,
     pendingBookingId,
     pendingAction,
     actionError,
@@ -270,6 +420,7 @@ export function useBookingsView({
     blockerSummary,
     handleApprove,
     handleComplete,
+    handleConfirmComplete,
     handleMarkNoShow,
     handleCancel,
     handleConfirmNoShow,

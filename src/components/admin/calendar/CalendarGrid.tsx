@@ -91,7 +91,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       grid.push(
         <div
           key={`empty-${i}`}
-          className="h-12 rounded-lg border border-transparent sm:h-16 sm:rounded-xl lg:h-20"
+          className="h-12 rounded-lg border border-transparent sm:h-16 sm:rounded-xl md:h-[4.5rem] lg:h-20"
         />
       );
     }
@@ -126,7 +126,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           onClick={() => onSelectDate(dateStr)}
           aria-pressed={isSelected}
           aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}${isToday ? ', hari ini' : ''}, ${ariaOccupancy}${dayCapacity.isBlocked ? ', diblokir' : ''}`}
-          className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 sm:h-16 sm:rounded-xl sm:p-2 lg:h-20 ${tone.cell} ${
+          className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 sm:h-16 sm:rounded-xl sm:p-2 md:h-[4.5rem] lg:h-20 ${tone.cell} ${
             isSelected
               ? 'border-brand-primary ring-2 ring-brand-primary/30'
               : isToday
