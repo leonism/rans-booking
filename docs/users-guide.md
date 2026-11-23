@@ -152,6 +152,7 @@ Aksi umum di shell admin:
 - **Segarkan/Refresh** data dari server/sumber aktif.
 - **Keluar/Logout** untuk mengakhiri sesi.
 - **Tambah reservasi manual** (FAB/modal) untuk input reservasi oleh pengurus.
+- **Pintasan keyboard** (saat fokus tidak di bidang ketik): `/` atau `F` fokus pencarian reservasi, `N` tambah reservasi, `R` muat ulang data, `1`–`6` pindah tab admin, `?` tampilkan/sembunyikan bantuan pintasan, `Esc` tutup dialog pintasan. Tombol/aksi umum juga menampilkan `aria-keyshortcuts`/tooltip yang relevan.
 
 Jika masuk dengan akun **viewer** (baca-saja), dashboard menampilkan banner *Mode hanya-baca*. Data, kalender, dan log tetap dapat dilihat, tetapi tombol simpan, ubah status/jadwal, tambah reservasi, dan email uji dinonaktifkan; server juga menolak perubahan tersebut.
 

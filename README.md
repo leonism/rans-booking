@@ -56,6 +56,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
   **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and responsive card layout for bookings (tablet vertical orientation pairs Kapasitas/Daftar Reservasi and Hasil Reservasi/Jadwal Terdekat in equal 2-column rows with scrollable panes; table on tablet landscape/desktop), with approve / decline / complete / cancel / schedule actions and detail views. Booking cards preserve status/action rules (including `no_show`).
+- Admin keyboard shortcuts for common actions (`/` or `F` search, `N` new booking, `R` refresh, `1`–`6` switch tabs, `?` shortcut help, `Esc` close help), with `aria-keyshortcuts` on common controls.
 - Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events.
 - Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
 - Calendar & capacity view: **Bulan/Minggu/Agenda** modes, configurable capacity thresholds, richer daily metrics (confirmed/pending visitors), slot-time breakdown, and full-day block/unblock from **Rincian Harian**. Past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.

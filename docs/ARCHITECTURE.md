@@ -181,6 +181,7 @@ AdminDashboard
    AdminTabs                   bookings | calendar | emails | config | sheets
    BookingsTab / CalendarTab / EmailsTab / ConfigTab / SheetsTab
    CreateBookingModal          one FAB, available on every tab
+   Admin keyboard shortcuts    / or F search, N new booking, R refresh, 1–6 tabs, ? help dialog
 ```
 
 Tabs:
