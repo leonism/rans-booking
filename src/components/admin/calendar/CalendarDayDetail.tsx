@@ -3,7 +3,7 @@ import { Ban, CalendarX2, Clock3, FileText, List, LockOpen, Users } from 'lucide
 import type { Booking, SystemConfig } from '../../../types/booking';
 import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '../../../data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '../../../utils/date';
-import { ScrollArea } from '../../ui/scroll-area';
+import { ScrollShadow } from '../../ui/scroll-shadow';
 import { BookingCard } from '../bookings/BookingCard';
 
 interface CalendarDayDetailProps {
@@ -311,21 +311,23 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
           </p>
         </div>
       ) : (
-        <ScrollArea className="space-y-2.5 lg:max-h-[28rem] lg:pr-2">
-          {dayBookings.map((b) => (
-            <BookingCard
-              key={b.id}
-              booking={b}
-              config={config}
-              isBusy={false}
-              compact
-              showNotes={false}
-              showActions={false}
-              showAccent={false}
-              onDetail={onDetail}
-            />
-          ))}
-        </ScrollArea>
+        <ScrollShadow className="lg:max-h-[28rem]" shadowColor="white">
+          <div className="space-y-2.5 lg:pr-2">
+            {dayBookings.map((b) => (
+              <BookingCard
+                key={b.id}
+                booking={b}
+                config={config}
+                isBusy={false}
+                compact
+                showNotes={false}
+                showActions={false}
+                showAccent={false}
+                onDetail={onDetail}
+              />
+            ))}
+          </div>
+        </ScrollShadow>
       )}
     </div>
   );

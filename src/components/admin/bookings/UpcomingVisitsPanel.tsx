@@ -3,7 +3,7 @@ import { ArrowRight, CalendarCheck, CalendarClock, ChevronDown } from 'lucide-re
 import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
 import { Skeleton } from '../../ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import { ScrollArea } from '../../ui/scroll-area';
+import { ScrollShadow } from '../../ui/scroll-shadow';
 import { BookingCard } from './BookingCard';
 
 interface UpcomingVisitsPanelProps {
@@ -43,7 +43,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const contentId = useId();
 
   return (
-    <section className={`flex flex-col max-h-[38rem] overflow-hidden rounded-none border-0 bg-transparent md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
+    <section className={`flex flex-col rounded-none border-0 bg-transparent md:max-h-[38rem] md:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
       <div className="flex items-center justify-between gap-3 border-b-0 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5">
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
@@ -93,22 +93,23 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      <div id={contentId} className={`animate-enter block min-h-0 flex-1 overflow-y-auto px-0 py-4 sm:py-5 md:p-5 ${open ? '' : 'md:hidden'}`}>
-          {isLoading ? (
-            <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-44 w-full rounded-2xl" />
-              ))}
-            </div>
-          ) : bookings.length === 0 ? (
-            <div className="mx-4 rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0">
-              <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-              <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
-              <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
-            </div>
-          ) : (
-            <ScrollArea className="space-y-2.5 md:portrait:pr-2 ipad-mini-portrait:pr-2 md:landscape:pr-0 lg:pr-2">
-              {bookings.map((b) => (
+      <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:flex md:flex-1 md:flex-col md:p-5 ${open ? '' : 'md:hidden'}`}>
+        <ScrollShadow className="md:min-h-0 md:flex-1" shadowColor="white">
+          <div className="space-y-2.5 pr-1">
+            {isLoading ? (
+              <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-44 w-full rounded-2xl" />
+                ))}
+              </div>
+            ) : bookings.length === 0 ? (
+              <div className="mx-4 rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0">
+                <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+                <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
+                <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
+              </div>
+            ) : (
+              bookings.map((b) => (
                 <BookingCard
                   key={b.id}
                   booking={b}
@@ -127,10 +128,11 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                   onDetail={onDetail}
                   onMarkNoShow={onMarkNoShow}
                 />
-              ))}
-            </ScrollArea>
-          )}
-        </div>
+              ))
+            )}
+          </div>
+        </ScrollShadow>
+      </div>
     </section>
   );
 };
