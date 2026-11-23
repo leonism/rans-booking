@@ -55,7 +55,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
 }) => (
   <section
     ref={listTopRef}
-    className={`flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 md:portrait:max-h-[38rem] md:portrait:overflow-hidden md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:bg-white md:ring-1 md:ring-slate-200/70 md:portrait:col-span-1 lg:col-span-2 ${className}`.trim()}
+    className={`flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 md:portrait:max-h-[38rem] md:portrait:overflow-hidden ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-hidden md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:bg-white md:ring-1 md:ring-slate-200/70 md:portrait:col-span-1 ipad-mini-portrait:col-span-1 ipad-pro-13-portrait:col-span-1! lg:col-span-2 ${className}`.trim()}
   >
     <div className="hidden items-start justify-between gap-2 px-4 py-3 md:flex md:border-b md:border-slate-200/70 md:bg-white/70">
       {isLoading ? (
@@ -76,7 +76,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
       )}
     </div>
 
-    <div className="md:portrait:min-h-0 md:portrait:flex-1 md:portrait:overflow-y-auto md:landscape:overflow-visible">
+    <div className="md:portrait:min-h-0 md:portrait:flex-1 md:portrait:overflow-y-auto ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1 ipad-mini-portrait:overflow-y-auto md:landscape:overflow-visible">
       {isLoading ? (
         <BookingsListSkeleton />
       ) : (

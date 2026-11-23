@@ -5,6 +5,9 @@
 @source not "../docs/DESIGN.md";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Targeted device fixes: only these iPad models in vertical (portrait) orientation. */
+@custom-variant ipad-mini-portrait (@media (min-width: 744px) and (max-width: 767.98px) and (orientation: portrait));
+@custom-variant ipad-pro-13-portrait (@media (min-width: 1032px) and (max-width: 1032.98px) and (orientation: portrait));
 
 /* ==========================================================================
    1. Design tokens
