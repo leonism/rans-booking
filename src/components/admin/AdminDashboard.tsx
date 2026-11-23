@@ -185,6 +185,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               bookings={bookings}
               isLoading={!adminDataReady}
               onUpdateConfig={onUpdateConfig}
+              onUpdateBookingStatus={onUpdateBookingStatus}
+              onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
+              onSyncBookingCalendar={onSyncBookingCalendar}
               readOnly={adminRole === 'viewer'}
             />
           )}
