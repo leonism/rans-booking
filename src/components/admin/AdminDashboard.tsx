@@ -1,5 +1,6 @@
 import React from 'react';
 import type { AdminDashboardProps } from './types';
+import { X } from 'lucide-react';
 import { AdminLoginScreen } from './auth/AdminLoginScreen';
 import { AdminHeader } from './layout/AdminHeader';
 import { SyncErrorBanner } from './layout/SyncErrorBanner';
@@ -9,6 +10,7 @@ import { AdminToast } from './dashboard/AdminToast';
 import { KpiCards } from './dashboard/KpiCards';
 import { useAdminDashboardState } from './dashboard/useAdminDashboardState';
 import { useAdminKpis } from './dashboard/useAdminKpis';
+import { ADMIN_SHORTCUTS, useAdminKeyboardShortcuts } from './hooks/useAdminKeyboardShortcuts';
 import { BookingsTab } from './bookings/BookingsTab';
 import { CreateBookingModal } from './bookings/modals/CreateBookingModal';
 import { CalendarTab } from './calendar/CalendarTab';
@@ -51,6 +53,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     bookings,
     config
   );
+
+  const shortcuts = useAdminKeyboardShortcuts({
+    onFocusSearch: () => {
+      state.setActiveTab('bookings');
+      window.requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLInputElement>('input[aria-label="Cari reservasi"]');
+        el?.focus();
+      });
+    },
+    onCreateBooking: adminRole === 'viewer' ? undefined : () => state.setIsCreateOpen(true),
+    onRefresh: onRefresh ? () => { void onRefresh(); } : undefined,
+    onSelectTab: (tab) => state.setActiveTab(tab)
+  });
 
   // LOGIN SCREEN
   if (!isAuthenticated) {
@@ -229,6 +244,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClose={() => state.setIsCreateOpen(false)}
           onCreate={state.handleCreateBooking}
         />
+      )}
+
+      {shortcuts.helpOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pintasan keyboard"
+          onClick={() => shortcuts.setHelpOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200/80"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Pintasan keyboard</h2>
+                <p className="mt-0.5 text-sm text-slate-500">Aksi cepat untuk admin dashboard.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => shortcuts.setHelpOpen(false)}
+                aria-label="Tutup pintasan keyboard"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="mt-4 space-y-2">
+              {ADMIN_SHORTCUTS.map((s) => (
+                <li key={s.keys} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-slate-700">{s.description}</span>
+                  <kbd className="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200">{s.keys}</kbd>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
     </div>
   );

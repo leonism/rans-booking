@@ -314,7 +314,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       onCreateBooking();
                     }}
                     aria-label="Tambah reservasi manual"
-                    title="Tambah reservasi manual"
+                    aria-keyshortcuts="N"
+                    title="Tambah reservasi manual (N)"
                     className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     <Plus className="h-6 w-6" aria-hidden="true" />
@@ -332,7 +333,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 }}
                 disabled={!onRefresh || isRefreshing}
                 aria-label="Muat ulang data"
-                title="Muat ulang data"
+                aria-keyshortcuts="R"
+                title="Muat ulang data (R)"
                 className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 disabled:opacity-50`}
               >
                 <span className={mobileIconWrap(false)}>

@@ -94,6 +94,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onChange={e => onSearchQueryChange(e.target.value)}
               placeholder="Cari nama, email, WA..."
               aria-label="Cari reservasi"
+              aria-keyshortcuts="/ F"
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>
