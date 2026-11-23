@@ -158,8 +158,8 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
     <section
       className={`${
         variant === 'mobile'
-          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden md:portrait:max-h-[38rem] md:portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
-          : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block'
+          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden ipad-pro-13-portrait:block! md:portrait:max-h-[38rem] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
+          : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block ipad-pro-13-portrait:hidden!'
       } ${className}`.trim()}
     >
       <div className="flex items-start gap-2 p-4 sm:p-5">
