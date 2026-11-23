@@ -1,6 +1,6 @@
 import React from 'react';
-import { KPI_CARD_BASE } from './styles';
-import type { KpiCardId } from './types';
+import { KPI_CARD_BASE } from '@/src/components/admin/dashboard/kpi/styles';
+import type { KpiCardId } from '@/src/components/admin/dashboard/kpi/types';
 
 interface KpiCardShellProps {
   id: KpiCardId;

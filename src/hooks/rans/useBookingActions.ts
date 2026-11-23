@@ -7,10 +7,10 @@ import type {
   NewBookingInput,
   SubmitBookingResult,
   SystemConfig
-} from '../../types/booking';
-import { ApiError, authHeader, callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
-import { buildLocalBooking, normalizeBooking } from '../../utils/bookingTransforms';
-import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '../../data/mockDatabase';
+} from '@/src/types/booking';
+import { ApiError, authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import { buildLocalBooking, normalizeBooking } from '@/src/utils/bookingTransforms';
+import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '@/src/data/mockDatabase';
 
 interface UseBookingActionsArgs {
   bookings: Booking[];
@@ -44,7 +44,8 @@ export function useBookingActions({
   const handleUpdateBookingStatus = async (
     id: string,
     status: BookingStatus,
-    adminNotes?: string
+    adminNotes?: string,
+    skipNotification?: boolean
   ): Promise<boolean> => {
     const previous = bookings;
     const optimistic = bookings.map(b =>
@@ -67,7 +68,8 @@ export function useBookingActions({
           token: session.token,
           bookingId: id,
           status,
-          adminNotes
+          adminNotes,
+          ...(skipNotification ? { skipNotification: true } : {})
         });
         if (data.booking) {
           setBookings(prev =>
@@ -81,7 +83,7 @@ export function useBookingActions({
         const data = await fetchJson(`/api/bookings/${encodeURIComponent(id)}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
-          body: JSON.stringify({ status, adminNotes })
+          body: JSON.stringify({ status, adminNotes, ...(skipNotification ? { skipNotification: true } : {}) })
         });
         if (data.booking) {
           setBookings(prev =>
@@ -106,7 +108,8 @@ export function useBookingActions({
   const handleUpdateBookingSchedule = async (
     id: string,
     visitDate: string,
-    timeSlotStart: string
+    timeSlotStart: string,
+    skipNotification?: boolean
   ): Promise<SubmitBookingResult> => {
     if (!session) {
       return { ok: false, error: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
@@ -119,7 +122,8 @@ export function useBookingActions({
           token: session.token,
           bookingId: id,
           visitDate,
-          timeSlotStart
+          timeSlotStart,
+          ...(skipNotification ? { skipNotification: true } : {})
         });
         if (data.booking) {
           const updated = normalizeBooking(data.booking);
@@ -134,7 +138,7 @@ export function useBookingActions({
         const data = await fetchJson(`/api/bookings/${encodeURIComponent(id)}/schedule`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
-          body: JSON.stringify({ visitDate, timeSlotStart })
+          body: JSON.stringify({ visitDate, timeSlotStart, ...(skipNotification ? { skipNotification: true } : {}) })
         });
         if (data.booking) {
           const updated = normalizeBooking(data.booking);

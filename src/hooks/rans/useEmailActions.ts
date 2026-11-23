@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { AdminSession } from '../../types/booking';
-import { authHeader, callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
+import type { AdminSession } from '@/src/types/booking';
+import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
 
 interface UseEmailActionsArgs {
   session: AdminSession | null;

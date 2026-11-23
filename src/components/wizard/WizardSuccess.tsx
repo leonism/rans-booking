@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Calendar as CalendarIcon, CalendarPlus, Check, CheckCircle2, Copy, ExternalLink, Share2 } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../types/booking';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../utils/date';
-import { useI18n } from '../../i18n/LanguageContext';
-import { downloadIcsFile, generateGoogleCalendarUrl, getWhatsAppShareUrl } from './wizardUtils';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { downloadIcsFile, generateGoogleCalendarUrl, getWhatsAppShareUrl } from '@/src/components/wizard/wizardUtils';
 
 interface WizardSuccessProps {
   booking: Booking;

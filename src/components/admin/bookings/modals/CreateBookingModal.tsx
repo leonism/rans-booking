@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarPlus, Loader2 } from 'lucide-react';
-import type { Booking, NewBookingInput, SubmitBookingResult, SystemConfig } from '../../../../types/booking';
-import { useBottomSheet } from '../../../../hooks/useBottomSheet';
-import { useDialogA11y } from '../../../../hooks/useDialogA11y';
-import { ContactStep } from './create/ContactStep';
-import { DetailsStep } from './create/DetailsStep';
-import { SlotStep } from './create/SlotStep';
-import { CREATE_BOOKING_STEPS, useCreateBookingForm } from './create/useCreateBookingForm';
+import type { Booking, NewBookingInput, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import { useBottomSheet } from '@/src/hooks/useBottomSheet';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
+import { ContactStep } from '@/src/components/admin/bookings/modals/create/ContactStep';
+import { DetailsStep } from '@/src/components/admin/bookings/modals/create/DetailsStep';
+import { SlotStep } from '@/src/components/admin/bookings/modals/create/SlotStep';
+import { CREATE_BOOKING_STEPS, useCreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
 
 interface CreateBookingModalProps {
   config: SystemConfig;

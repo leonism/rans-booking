@@ -1,9 +1,9 @@
 import React from 'react';
-import type { SystemConfig } from '../../../../types/booking';
-import { Switch } from '../../../ui/switch';
-import { InlineInfo } from '../shared/InlineInfo';
-import { LabelHint } from '../shared/LabelHint';
-import { SectionCard } from '../shared/SectionCard';
+import type { SystemConfig } from '@/src/types/booking';
+import { Switch } from '@/src/components/ui/switch';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface ApprovalFlowCardProps {
   localConfig: SystemConfig;

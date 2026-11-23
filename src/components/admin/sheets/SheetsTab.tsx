@@ -1,11 +1,11 @@
 import React from 'react';
 import { Database } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
-import { WebhookSettings } from './WebhookSettings';
-import { SpreadsheetIdSection } from './SpreadsheetIdSection';
-import { AppsScriptCodeBlock } from './AppsScriptCodeBlock';
-import { TroubleshootingGuide } from './TroubleshootingGuide';
+import type { SystemConfig } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { WebhookSettings } from '@/src/components/admin/sheets/WebhookSettings';
+import { SpreadsheetIdSection } from '@/src/components/admin/sheets/SpreadsheetIdSection';
+import { AppsScriptCodeBlock } from '@/src/components/admin/sheets/AppsScriptCodeBlock';
+import { TroubleshootingGuide } from '@/src/components/admin/sheets/TroubleshootingGuide';
 
 interface SheetsTabProps {
   localConfig: SystemConfig;

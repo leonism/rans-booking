@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { NativeSelect, NativeSelectOption } from '../../ui/native-select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { SystemConfig } from '@/src/types/booking';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -11,7 +11,7 @@ import {
   normalizeDateFormat,
   normalizeTimeFormat,
   todayString
-} from '../../../utils/date';
+} from '@/src/utils/date';
 
 interface FormatSectionProps {
   localConfig: SystemConfig;

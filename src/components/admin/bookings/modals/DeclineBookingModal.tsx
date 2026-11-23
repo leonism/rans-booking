@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Info } from 'lucide-react';
-import type { Booking } from '../../../../types/booking';
-import { useAnimatedDialog } from '../../../../hooks/useAnimatedDialog';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
+import type { Booking } from '@/src/types/booking';
+import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface DeclineBookingModalProps {
   booking: Booking;

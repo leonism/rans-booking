@@ -1,5 +1,5 @@
-import type { BookingPurpose, DataMode } from '../../types/booking';
-import type { EmailTemplateKey } from './types';
+import type { BookingPurpose, DataMode } from '@/src/types/booking';
+import type { EmailTemplateKey } from '@/src/components/admin/types';
 
 export const DATA_MODE_LABELS: Record<DataMode, string> = {
   webhook: 'Google Sheets',

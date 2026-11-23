@@ -1,5 +1,5 @@
-import type { TimeSlotBlocker } from '../types/booking';
-import { timeToMinutes } from '../utils/date';
+import type { TimeSlotBlocker } from '@/src/types/booking';
+import { timeToMinutes } from '@/src/utils/date';
 
 export const DEFAULT_TIME_SLOT_BLOCKERS: TimeSlotBlocker[] = [
   {

@@ -1,17 +1,17 @@
 import React, { useId } from 'react';
-import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
-import { BookingToolbar } from './BookingToolbar';
-import type { BookingSortId } from './BookingToolbar';
-import { BookingsListSection } from './BookingsListSection';
-import { CapacitySummarySection } from './CapacitySummaryCard';
-import { UpcomingVisitsPanel } from './UpcomingVisitsPanel';
-import { useBookingsView } from './useBookingsView';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { BookingDetailModal } from './modals/BookingDetailModal';
-import { UndoToast } from '../shared/UndoToast';
-import { DeclineBookingModal } from './modals/DeclineBookingModal';
-import { EditBookingScheduleModal } from './modals/EditBookingScheduleModal';
-import { resolvePurposeLabel } from '../../../data/mockDatabase';
+import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import { BookingToolbar } from '@/src/components/admin/bookings/BookingToolbar';
+import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
+import { BookingsListSection } from '@/src/components/admin/bookings/BookingsListSection';
+import { CapacitySummarySection } from '@/src/components/admin/bookings/CapacitySummaryCard';
+import { UpcomingVisitsPanel } from '@/src/components/admin/bookings/UpcomingVisitsPanel';
+import { useBookingsView } from '@/src/components/admin/bookings/useBookingsView';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { BookingDetailModal } from '@/src/components/admin/bookings/modals/BookingDetailModal';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { DeclineBookingModal } from '@/src/components/admin/bookings/modals/DeclineBookingModal';
+import { EditBookingScheduleModal } from '@/src/components/admin/bookings/modals/EditBookingScheduleModal';
+import { resolvePurposeLabel } from '@/src/data/mockDatabase';
 
 function escapeCsvCell(value: unknown): string {
   const text = String(value ?? '');
@@ -84,8 +84,8 @@ interface BookingsTabProps {
   onStatusFilterChange: (value: string) => void;
   sortBy: BookingSortId;
   onSortByChange: (value: BookingSortId) => void;
-  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
-  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   onOpenCalendar: () => void;
 }

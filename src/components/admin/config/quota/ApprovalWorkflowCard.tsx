@@ -1,13 +1,13 @@
 import React from 'react';
-import type { ApprovalWorkflowPolicy, SystemConfig } from '../../../../types/booking';
-import { normalizeApprovalWorkflow } from '../../../../data/approvalWorkflow';
-import { normalizeVisitPurposes } from '../../../../data/visitPurposes';
-import { normalizeOperatingDays } from '../../../../data/operatingDays';
-import { NativeSelect, NativeSelectOption } from '../../../ui/native-select';
-import { Switch } from '../../../ui/switch';
-import { InlineInfo } from '../shared/InlineInfo';
-import { LabelHint } from '../shared/LabelHint';
-import { SectionCard } from '../shared/SectionCard';
+import type { ApprovalWorkflowPolicy, SystemConfig } from '@/src/types/booking';
+import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
+import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
+import { normalizeOperatingDays } from '@/src/data/operatingDays';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Switch } from '@/src/components/ui/switch';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface ApprovalWorkflowCardProps {
   localConfig: SystemConfig;

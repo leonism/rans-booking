@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../../../../types/booking';
-import { generateTimeSlots, getDefaultVisitPurposeId, normalizeVisitPurposes } from '../../../../../data/mockDatabase';
-import { addDays, todayString } from '../../../../../utils/date';
+import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { generateTimeSlots, getDefaultVisitPurposeId, normalizeVisitPurposes } from '@/src/data/mockDatabase';
+import { addDays, todayString } from '@/src/utils/date';
 
 export const CREATE_BOOKING_STEPS = [
   { id: 'contact', title: 'Data Pengunjung' },

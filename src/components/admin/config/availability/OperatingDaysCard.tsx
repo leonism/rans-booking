@@ -1,8 +1,8 @@
 import React from 'react';
-import type { SystemConfig } from '../../../../types/booking';
-import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '../../../../data/mockDatabase';
-import { OPERATING_DAY_OPTIONS } from '../../constants';
-import { SectionCard } from '../shared/SectionCard';
+import type { SystemConfig } from '@/src/types/booking';
+import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data/mockDatabase';
+import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface OperatingDaysCardProps {
   localConfig: SystemConfig;

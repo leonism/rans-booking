@@ -1,12 +1,12 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Info } from 'lucide-react';
-import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../../../types/booking';
-import { getDailyCapacity, getGlobalAvailability } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange } from '../../../utils/date';
-import { useI18n } from '../../../i18n/LanguageContext';
-import { Skeleton } from '../../ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
-import type { NextDayOption } from '../wizardUtils';
+import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { getDailyCapacity, getGlobalAvailability } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import type { NextDayOption } from '@/src/components/wizard/wizardUtils';
 
 type PublicAvailabilityMap = Record<string, Array<{
   start: string;

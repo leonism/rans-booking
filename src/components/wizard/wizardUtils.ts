@@ -1,6 +1,6 @@
-import type { Booking, SystemConfig, VisitPurposeOption } from '../../types/booking';
-import { DEFAULT_VISIT_PURPOSES, normalizeCalendarEventSettings, resolvePurposeLabel } from '../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, toLocalDateString, toWhatsAppNumber } from '../../utils/date';
+import type { Booking, SystemConfig, VisitPurposeOption } from '@/src/types/booking';
+import { DEFAULT_VISIT_PURPOSES, normalizeCalendarEventSettings, resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, toLocalDateString, toWhatsAppNumber } from '@/src/utils/date';
 
 export function purposeLabel(
   t: (path: string, vars?: Record<string, string | number>) => any,

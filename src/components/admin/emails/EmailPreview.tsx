@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Check, Loader2, Send, Sparkles } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { renderEmailPreview } from '../utils/emailPreview';
-import { HtmlPreviewFrame } from './HtmlPreviewFrame';
+import type { SystemConfig } from '@/src/types/booking';
+import { renderEmailPreview } from '@/src/components/admin/utils/emailPreview';
+import { HtmlPreviewFrame } from '@/src/components/admin/emails/HtmlPreviewFrame';
 
 interface EmailPreviewProps {
   config: SystemConfig;

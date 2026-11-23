@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '../../../types/booking';
-import { getDailyCapacity, normalizeTimeSlotBlockers } from '../../../data/mockDatabase';
-import { combineDateTime, todayString } from '../../../utils/date';
-import { STATUS_FILTER_OPTIONS } from '../constants';
-import type { BookingSortId } from './BookingToolbar';
+import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import { getDailyCapacity, normalizeTimeSlotBlockers } from '@/src/data/mockDatabase';
+import { combineDateTime, todayString } from '@/src/utils/date';
+import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
+import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
 
 export const BOOKINGS_PAGE_SIZE = 10;
 
@@ -13,8 +13,8 @@ interface UseBookingsViewArgs {
   searchQuery: string;
   statusFilter: string;
   sortBy: BookingSortId;
-  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
-  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
 }
 
@@ -127,14 +127,14 @@ export function useBookingsView({
     return filteredBookings.slice(start, start + BOOKINGS_PAGE_SIZE);
   }, [filteredBookings, page]);
 
-  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
+  const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => {
     if (pendingBookingId) return false;
     setActionError('');
     setPendingBookingId(id);
     setPendingAction(status);
     let ok = false;
     try {
-      ok = await onUpdateBookingStatus(id, status, adminNotes);
+      ok = await onUpdateBookingStatus(id, status, adminNotes, skipNotification);
     } finally {
       setPendingBookingId(null);
       setPendingAction(null);
@@ -199,7 +199,7 @@ export function useBookingsView({
     previousStatus: BookingStatus
   ) => {
     showUndoAction(undoMessage, async () => {
-      await runStatusUpdate(id, previousStatus);
+      await runStatusUpdate(id, previousStatus, undefined, true);
     });
     const ok = await runStatusUpdate(id, status, adminNotes);
     if (!ok) {
@@ -311,7 +311,7 @@ export function useBookingsView({
     const previousDate = booking.visitDate;
     const previousStart = booking.timeSlotStart;
     showUndoAction(`Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`, async () => {
-      const restore = await onUpdateBookingSchedule(editTarget.id, previousDate, previousStart);
+      const restore = await onUpdateBookingSchedule(editTarget.id, previousDate, previousStart, true);
       if (!restore.ok) {
         setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
       }

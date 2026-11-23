@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ban, Check, Clock, UserX, X, type LucideIcon } from 'lucide-react';
-import type { BookingStatus } from '../../../types/booking';
+import type { BookingStatus } from '@/src/types/booking';
 
 interface BookingStatusBadgeProps {
   status: BookingStatus;

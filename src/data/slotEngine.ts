@@ -1,11 +1,11 @@
-import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '../types/booking';
-import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '../utils/date';
-import { isActiveBookingStatus } from './bookingStatus';
-import { normalizeOperatingDays } from './operatingDays';
-import { getEffectiveOperatingHoursForDay } from './operatingHours';
-import { findRecurringBlockedDate } from './recurringBlockedDates';
-import { normalizeOperationPolicies } from './operationPolicies';
-import { normalizeTimeSlotBlockers } from './timeSlotBlockers';
+import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '@/src/utils/date';
+import { isActiveBookingStatus } from '@/src/data/bookingStatus';
+import { normalizeOperatingDays } from '@/src/data/operatingDays';
+import { getEffectiveOperatingHoursForDay } from '@/src/data/operatingHours';
+import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
+import { normalizeOperationPolicies } from '@/src/data/operationPolicies';
+import { normalizeTimeSlotBlockers } from '@/src/data/timeSlotBlockers';
 
 interface GlobalAvailability {
   available: boolean;

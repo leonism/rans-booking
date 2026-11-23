@@ -1,4 +1,4 @@
-import type { PingResult } from '../types';
+import type { PingResult } from '@/src/components/admin/types';
 
 interface AppsScriptPingPayload {
   success?: boolean;

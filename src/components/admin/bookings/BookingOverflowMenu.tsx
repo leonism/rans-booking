@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreVertical, type LucideIcon } from 'lucide-react';
-import { IconButton } from '../../ui/icon-button';
+import { IconButton } from '@/src/components/ui/icon-button';
 
 export interface BookingOverflowMenuItem {
   id: string;

@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import { Activity } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../../../ui/chart';
-import { KpiCardShell } from './KpiCardShell';
-import { trendChartConfig } from './chartConfigs';
-import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from './styles';
-import type { RegistrationTrendPoint } from './types';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/src/components/ui/chart';
+import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell';
+import { trendChartConfig } from '@/src/components/admin/dashboard/kpi/chartConfigs';
+import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
+import type { RegistrationTrendPoint } from '@/src/components/admin/dashboard/kpi/types';
 
 interface TrendCardProps {
   registrationTrend: RegistrationTrendPoint[];

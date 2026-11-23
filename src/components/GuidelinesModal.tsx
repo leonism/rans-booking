@@ -1,8 +1,8 @@
 import React from 'react';
 import { AlertCircle, HeartHandshake, PackageCheck, Sparkles, X } from 'lucide-react';
-import { useAnimatedDialog } from '../hooks/useAnimatedDialog';
-import { useI18n } from '../i18n/LanguageContext';
-import { Typeset } from './ui/Typeset';
+import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Typeset } from '@/src/components/ui/Typeset';
 
 interface GuidelinesModalProps {
   isOpen: boolean;

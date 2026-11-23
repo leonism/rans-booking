@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '../../types/booking';
-import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '../../data/mockDatabase';
-import { addDays, todayString } from '../../utils/date';
-import { useI18n } from '../../i18n/LanguageContext';
-import { getNextDays } from './wizardUtils';
+import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '@/src/data/mockDatabase';
+import { addDays, todayString } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { getNextDays } from '@/src/components/wizard/wizardUtils';
 import {
   dailyCapacityFromAvailability,
   slotsFromAvailability,
   type PublicAvailabilityMap
-} from './availability';
+} from '@/src/components/wizard/availability';
 
 interface UseBookingWizardArgs {
   config: SystemConfig;

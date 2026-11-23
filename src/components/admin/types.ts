@@ -9,7 +9,7 @@ import type {
   NewBookingInput,
   SubmitBookingResult,
   SystemConfig
-} from '../../types/booking';
+} from '@/src/types/booking';
 
 export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'logs' | 'config' | 'sheets';
 
@@ -37,8 +37,8 @@ export interface AdminDashboardProps {
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
-  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string) => Promise<boolean>;
-  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;

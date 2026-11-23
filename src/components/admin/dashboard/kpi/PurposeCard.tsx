@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Target } from 'lucide-react';
-import { KpiCardShell } from './KpiCardShell';
-import { KPI_CARD_LABEL, KPI_CARD_META, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from './styles';
-import type { PurposeBreakdownPoint } from './types';
+import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell';
+import { KPI_CARD_LABEL, KPI_CARD_META, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
+import type { PurposeBreakdownPoint } from '@/src/components/admin/dashboard/kpi/types';
 
 interface PurposeCardProps {
   purposeBreakdown: PurposeBreakdownPoint[];

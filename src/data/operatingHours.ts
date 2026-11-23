@@ -1,5 +1,5 @@
-import type { DayOperatingHours, OperatingHoursByDay, SystemConfig } from '../types/booking';
-import { timeToMinutes } from '../utils/date';
+import type { DayOperatingHours, OperatingHoursByDay, SystemConfig } from '@/src/types/booking';
+import { timeToMinutes } from '@/src/utils/date';
 
 export const DEFAULT_OPERATING_HOURS_BY_DAY: OperatingHoursByDay = {};
 

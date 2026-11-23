@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { normalizeVisitPurposes, resolvePurposeLabel } from '../../../data/mockDatabase';
-import { addDays, parseDateString, toLocalDateString, todayString } from '../../../utils/date';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { normalizeVisitPurposes, resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { addDays, parseDateString, toLocalDateString, todayString } from '@/src/utils/date';
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 

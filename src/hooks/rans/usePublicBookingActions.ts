@@ -1,8 +1,8 @@
 import type { MutableRefObject } from 'react';
-import type { Booking, DataMode, SystemConfig } from '../../types/booking';
-import { callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
-import { normalizeBooking } from '../../utils/bookingTransforms';
-import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '../../data/mockDatabase';
+import type { Booking, DataMode, SystemConfig } from '@/src/types/booking';
+import { callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import { normalizeBooking } from '@/src/utils/bookingTransforms';
+import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '@/src/data/mockDatabase';
 
 export interface PublicBookingPermissions {
   canCancel: boolean;

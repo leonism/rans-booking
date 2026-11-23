@@ -1,12 +1,12 @@
 import React from 'react';
 import { ClipboardList } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { Pagination } from '../../ui/Pagination';
-import { Skeleton } from '../../ui/skeleton';
-import { BookingMobileCards } from './BookingMobileCards';
-import { BookingTable } from './BookingTable';
-import { BookingsListSkeleton } from './BookingsListSkeleton';
-import { BOOKINGS_PAGE_SIZE } from './useBookingsView';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
+import { Pagination } from '@/src/components/ui/Pagination';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { BookingMobileCards } from '@/src/components/admin/bookings/BookingMobileCards';
+import { BookingTable } from '@/src/components/admin/bookings/BookingTable';
+import { BookingsListSkeleton } from '@/src/components/admin/bookings/BookingsListSkeleton';
+import { BOOKINGS_PAGE_SIZE } from '@/src/components/admin/bookings/useBookingsView';
 
 interface BookingsListSectionProps {
   listTopRef: React.RefObject<HTMLDivElement | null>;

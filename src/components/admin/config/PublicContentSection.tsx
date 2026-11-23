@@ -1,9 +1,9 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import { normalizePublicContent } from '../../../data/mockDatabase';
-import { Switch } from '../../ui/switch';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { SystemConfig } from '@/src/types/booking';
+import { normalizePublicContent } from '@/src/data/mockDatabase';
+import { Switch } from '@/src/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
   <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">

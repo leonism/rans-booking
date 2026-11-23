@@ -9,18 +9,18 @@ import {
   normalizePublicContent,
   normalizeSecuritySettings,
   normalizeTimeSlotBlockers
-} from '../../../data/mockDatabase';
-import type { DataMode, SystemConfig } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
+} from '@/src/data/mockDatabase';
+import type { DataMode, SystemConfig } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
-import { AvailabilitySection } from './AvailabilitySection';
-import { ReservationQuotaSection } from './ReservationQuotaSection';
-import { IdentityFormSection } from './IdentityFormSection';
-import { EmailNotificationsSection } from './EmailNotificationsSection';
-import { FormatSection } from './FormatSection';
-import { PublicContentSection } from './PublicContentSection';
-import { SecuritySettingsSection } from './SecuritySettingsSection';
-import { Tabs } from '../../ui/Tabs';
+import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
+import { ReservationQuotaSection } from '@/src/components/admin/config/ReservationQuotaSection';
+import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
+import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
+import { FormatSection } from '@/src/components/admin/config/FormatSection';
+import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
+import { SecuritySettingsSection } from '@/src/components/admin/config/SecuritySettingsSection';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 interface ConfigTabProps {
   localConfig: SystemConfig;

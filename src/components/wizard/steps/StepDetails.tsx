@@ -1,9 +1,9 @@
 import React from 'react';
 import { AlertCircle, Check, Gift, Heart, Info, Sparkles, Tag, Users } from 'lucide-react';
-import type { BookingPurpose, SystemConfig } from '../../../types/booking';
-import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '../../../data/mockDatabase';
-import { useI18n } from '../../../i18n/LanguageContext';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { BookingPurpose, SystemConfig } from '@/src/types/booking';
+import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '@/src/data/mockDatabase';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 const PURPOSE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   silaturahmi: Heart,

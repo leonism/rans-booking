@@ -1,12 +1,12 @@
 import React from 'react';
-import type { OperationPolicies, SystemConfig } from '../../../types/booking';
-import { normalizeOperationPolicies } from '../../../data/mockDatabase';
-import { BlockedDatesSection } from './BlockedDatesSection';
-import { RecurringBlockedDatesSection } from './RecurringBlockedDatesSection';
-import { TimeSlotBlockersSection } from './TimeSlotBlockersSection';
-import { BlockedSlotPolicyCard } from './availability/BlockedSlotPolicyCard';
-import { OperatingDaysCard } from './availability/OperatingDaysCard';
-import { OperatingHoursCard } from './availability/OperatingHoursCard';
+import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
+import { normalizeOperationPolicies } from '@/src/data/mockDatabase';
+import { BlockedDatesSection } from '@/src/components/admin/config/BlockedDatesSection';
+import { RecurringBlockedDatesSection } from '@/src/components/admin/config/RecurringBlockedDatesSection';
+import { TimeSlotBlockersSection } from '@/src/components/admin/config/TimeSlotBlockersSection';
+import { BlockedSlotPolicyCard } from '@/src/components/admin/config/availability/BlockedSlotPolicyCard';
+import { OperatingDaysCard } from '@/src/components/admin/config/availability/OperatingDaysCard';
+import { OperatingHoursCard } from '@/src/components/admin/config/availability/OperatingHoursCard';
 
 interface AvailabilitySectionProps {
   localConfig: SystemConfig;

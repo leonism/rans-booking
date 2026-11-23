@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Check, Info, Loader2, RefreshCw, Save } from 'lucide-react';
-import type { SystemConfig } from '../../../types/booking';
-import type { TestStatus } from '../types';
-import { pingAppsScript } from '../utils/pingAppsScript';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import type { SystemConfig } from '@/src/types/booking';
+import type { TestStatus } from '@/src/components/admin/types';
+import { pingAppsScript } from '@/src/components/admin/utils/pingAppsScript';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface WebhookSettingsProps {
   localConfig: SystemConfig;

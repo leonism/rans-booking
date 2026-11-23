@@ -1,7 +1,7 @@
 import React from 'react';
-import type { SystemConfig } from '../../../../types/booking';
-import { LabelHint } from '../shared/LabelHint';
-import { SectionCard } from '../shared/SectionCard';
+import type { SystemConfig } from '@/src/types/booking';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface BookingCodeCardProps {
   localConfig: SystemConfig;

@@ -1,4 +1,4 @@
-import type { AdminNotificationEvents, NotificationSettings, SystemConfig, VisitorNotificationEvents } from '../types/booking';
+import type { AdminNotificationEvents, NotificationSettings, SystemConfig, VisitorNotificationEvents } from '@/src/types/booking';
 
 const DEFAULT_VISITOR_EVENTS: VisitorNotificationEvents = {
   pendingRegistration: true,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { InlineInfo } from './InlineInfo';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 
 interface LabelHintProps {
   label: string;

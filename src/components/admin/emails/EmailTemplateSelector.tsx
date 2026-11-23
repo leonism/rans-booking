@@ -1,7 +1,7 @@
 import React from 'react';
-import { EMAIL_TEMPLATE_OPTIONS } from '../constants';
-import type { EmailTemplateKey } from '../types';
-import { Tabs } from '../../ui/Tabs';
+import { EMAIL_TEMPLATE_OPTIONS } from '@/src/components/admin/constants';
+import type { EmailTemplateKey } from '@/src/components/admin/types';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 interface EmailTemplateSelectorProps {
   selectedTemplate: EmailTemplateKey;

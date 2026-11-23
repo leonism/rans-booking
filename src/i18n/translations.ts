@@ -1,5 +1,5 @@
-import { en } from './en';
-import { id } from './id';
+import { en } from '@/src/i18n/en';
+import { id } from '@/src/i18n/id';
 
 export type Language = 'id' | 'en';
 

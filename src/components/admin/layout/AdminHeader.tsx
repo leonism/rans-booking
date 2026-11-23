@@ -1,7 +1,7 @@
 import React from 'react';
 import { LayoutDashboard } from 'lucide-react';
-import type { DataMode } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
+import type { DataMode } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 interface AdminHeaderProps {
   contactEmail: string;

@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { Booking, DataMode, SystemConfig } from '../../types/booking';
-import { fetchJson } from '../../utils/apiClient';
-import { mergeRemoteConfig, normalizeBooking } from '../../utils/bookingTransforms';
-import type { PublicAvailabilityMap } from './types';
+import type { Booking, DataMode, SystemConfig } from '@/src/types/booking';
+import { fetchJson } from '@/src/utils/apiClient';
+import { mergeRemoteConfig, normalizeBooking } from '@/src/utils/bookingTransforms';
+import type { PublicAvailabilityMap } from '@/src/hooks/rans/types';
 
 interface UsePublicFeedArgs {
   configRef: MutableRefObject<SystemConfig>;

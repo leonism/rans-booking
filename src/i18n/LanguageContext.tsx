@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { translations, type Language } from './translations';
+import { translations, type Language } from '@/src/i18n/translations';
 
 type Dict = typeof translations.id;
 

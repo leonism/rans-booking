@@ -1,9 +1,9 @@
 import React from 'react';
-import type { BookingPurpose, SystemConfig } from '../../../../../types/booking';
-import { NativeSelect, NativeSelectOption } from '../../../../../components/ui/native-select';
-import { todayString } from '../../../../../utils/date';
-import { FieldLabel } from './FieldLabel';
-import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from './useCreateBookingForm';
+import type { BookingPurpose, SystemConfig } from '@/src/types/booking';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { todayString } from '@/src/utils/date';
+import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
+import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
 
 interface DetailsStepProps {
   form: CreateBookingForm;

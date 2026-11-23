@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { AdminSession, Booking, SystemConfig } from '../../types/booking';
-import { authHeader, callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
-import { mergeRemoteConfig, normalizeBooking } from '../../utils/bookingTransforms';
-import { readStoredBookings } from '../../utils/appPersistence';
+import type { AdminSession, Booking, SystemConfig } from '@/src/types/booking';
+import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import { mergeRemoteConfig, normalizeBooking } from '@/src/utils/bookingTransforms';
+import { readStoredBookings } from '@/src/utils/appPersistence';
 
 interface UseAdminSyncArgs {
   getWebhookUrl: () => string;

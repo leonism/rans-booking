@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { NewBookingInput, SubmitBookingResult, SystemConfig } from '../../../types/booking';
-import type { AdminTabId } from '../types';
-import { normalizeConfigDraft, useConfigDraft } from '../hooks/useConfigDraft';
-import type { BookingSortId } from '../bookings/BookingToolbar';
+import type { NewBookingInput, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import type { AdminTabId } from '@/src/components/admin/types';
+import { normalizeConfigDraft, useConfigDraft } from '@/src/components/admin/hooks/useConfigDraft';
+import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
 
 const BOOKING_PREFS_KEY = 'rans_admin_booking_prefs_v1';
 
@@ -21,7 +21,7 @@ function loadBookingPrefs(): BookingPrefs {
 interface UseAdminDashboardStateArgs {
   config: SystemConfig;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
-  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string) => Promise<SubmitBookingResult>;
+  onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
 }
 
 /**

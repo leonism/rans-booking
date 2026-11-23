@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { Booking, DataMode, SystemConfig } from '../../types/booking';
-import { isBookingDueForAutoCompletion } from '../../utils/bookingCompletion';
+import type { Booking, DataMode, SystemConfig } from '@/src/types/booking';
+import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion';
 
 interface UseLocalAutoCompletionArgs {
   dataMode: DataMode | null;

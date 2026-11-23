@@ -1,8 +1,8 @@
 import React from 'react';
 import { FileText, Mail, MapPin, Navigation, Phone } from 'lucide-react';
-import { APP_FOOTER_ABOUT, APP_FOOTER_LOGO_SRC, APP_FOOTER_ORG_FALLBACK } from './footerContent';
-import { useI18n } from '../../i18n/LanguageContext';
-import { Skeleton } from '../ui/skeleton';
+import { APP_FOOTER_ABOUT, APP_FOOTER_LOGO_SRC, APP_FOOTER_ORG_FALLBACK } from '@/src/components/layout/footerContent';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 interface AppFooterProps {
   organizationName: string;

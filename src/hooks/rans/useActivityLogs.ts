@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import type { ActivityLogQuery, ActivityLogResult, AdminSession } from '../../types/booking';
-import { authHeader, callWebhook, fetchJson, isAuthError } from '../../utils/apiClient';
+import type { ActivityLogQuery, ActivityLogResult, AdminSession } from '@/src/types/booking';
+import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
 
 interface UseActivityLogsArgs {
   session: AdminSession | null;

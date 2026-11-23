@@ -1,4 +1,4 @@
-import type { EmailTemplates } from '../types/booking';
+import type { EmailTemplates } from '@/src/types/booking';
 
 /**
  * Default email templates. Kept in a dedicated module so the (large) HTML

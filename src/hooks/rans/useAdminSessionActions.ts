@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { AdminLoginResult, AdminSession, Booking, DataMode } from '../../types/booking';
-import { LOCAL_ADMIN_KEY } from '../../utils/appConstants';
-import { authHeader, callWebhook, fetchJson } from '../../utils/apiClient';
-import { persistSession, readStoredBookings } from '../../utils/appPersistence';
+import type { AdminLoginResult, AdminSession, Booking, DataMode } from '@/src/types/booking';
+import { LOCAL_ADMIN_KEY } from '@/src/utils/appConstants';
+import { authHeader, callWebhook, fetchJson } from '@/src/utils/apiClient';
+import { persistSession, readStoredBookings } from '@/src/utils/appPersistence';
 
 interface UseAdminSessionActionsArgs {
   session: AdminSession | null;

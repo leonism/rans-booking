@@ -1,10 +1,10 @@
 import React from 'react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { BookingActions } from './BookingActions';
-import { BookingCardHeader } from './BookingCardHeader';
-import { BookingCustomer } from './BookingCustomer';
-import { BookingNotes } from './BookingNotes';
-import { BookingSchedule } from './BookingSchedule';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
+import { BookingActions } from '@/src/components/admin/bookings/BookingActions';
+import { BookingCardHeader } from '@/src/components/admin/bookings/BookingCardHeader';
+import { BookingCustomer } from '@/src/components/admin/bookings/BookingCustomer';
+import { BookingNotes } from '@/src/components/admin/bookings/BookingNotes';
+import { BookingSchedule } from '@/src/components/admin/bookings/BookingSchedule';
 
 interface BookingCardProps {
   booking: Booking;

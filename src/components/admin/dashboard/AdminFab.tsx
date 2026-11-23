@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
-import { Skeleton } from '../../ui/skeleton';
+import { Skeleton } from '@/src/components/ui/skeleton';
 
 interface AdminFabProps {
   ready: boolean;

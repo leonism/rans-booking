@@ -1,5 +1,5 @@
-import type { ApprovalWorkflowPolicy, Booking, SystemConfig, VisitPurposeApprovalMode, VisitPurposeOption } from '../types/booking';
-import { normalizeVisitPurposes } from './visitPurposes';
+import type { ApprovalWorkflowPolicy, Booking, SystemConfig, VisitPurposeApprovalMode, VisitPurposeOption } from '@/src/types/booking';
+import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
 
 export const DEFAULT_APPROVAL_WORKFLOW: ApprovalWorkflowPolicy = {
   autoApproveConditions: {

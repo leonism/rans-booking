@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isBunaRoute } from '../../utils/bookingTransforms';
+import { isBunaRoute } from '@/src/utils/bookingTransforms';
 
 /**
  * Public/admin view routing plus the guidelines and location sheets.

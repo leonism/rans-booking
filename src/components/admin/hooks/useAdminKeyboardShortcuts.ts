@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AdminTabId } from '../types';
+import type { AdminTabId } from '@/src/components/admin/types';
 
 type ShortcutHandlers = {
   onFocusSearch?: () => void;

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Ban, CalendarClock, Check, CheckCircle2, FileText, UserX, XCircle } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { BookingStatusBadge } from '../shared/BookingStatusBadge';
-import { CopyBookingIdButton } from './CopyBookingIdButton';
-import { BookingOverflowMenu, type BookingOverflowMenuItem } from './BookingOverflowMenu';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
+import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
+import { BookingOverflowMenu, type BookingOverflowMenuItem } from '@/src/components/admin/bookings/BookingOverflowMenu';
 
 interface BookingCardHeaderProps {
   booking: Booking;

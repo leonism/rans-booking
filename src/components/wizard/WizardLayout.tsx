@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertCircle, Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useI18n } from '../../i18n/LanguageContext';
-import { WizardStepper } from './WizardStepper';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { WizardStepper } from '@/src/components/wizard/WizardStepper';
 
 interface WizardLayoutProps {
   currentStep: number;

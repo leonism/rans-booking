@@ -1,4 +1,4 @@
-import type { DateFormat, TimeFormat } from '../types/booking';
+import type { DateFormat, TimeFormat } from '@/src/types/booking';
 
 /**
  * Date helpers that work in the user's local timezone.

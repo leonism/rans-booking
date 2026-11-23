@@ -10,8 +10,8 @@ import {
   Code,
   ChevronDown
 } from 'lucide-react';
-import { EMAIL_VARIABLE_OPTIONS } from '../constants';
-import type { EmailEditorMode } from '../types';
+import { EMAIL_VARIABLE_OPTIONS } from '@/src/components/admin/constants';
+import type { EmailEditorMode } from '@/src/components/admin/types';
 
 interface EmailFormattingToolbarProps {
   editorMode: EmailEditorMode;

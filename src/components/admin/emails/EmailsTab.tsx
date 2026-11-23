@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
-import { DEFAULT_CONFIG } from '../../../data/mockDatabase';
-import type { DataMode, SystemConfig } from '../../../types/booking';
-import { Skeleton } from '../../ui/skeleton';
-import { ConfirmDialog } from '../shared/ConfirmDialog';
-import { UndoToast } from '../shared/UndoToast';
-import { useUndoAction } from '../../../hooks/useUndoAction';
-import { EmailTemplateSelector } from './EmailTemplateSelector';
-import { EmailEditor } from './EmailEditor';
-import { EmailPreview } from './EmailPreview';
-import { renderEmailPreview, renderEmailPreviewDocument } from '../utils/emailPreview';
-import type { EmailEditorMode, EmailTemplateKey } from '../types';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import type { DataMode, SystemConfig } from '@/src/types/booking';
+import { Skeleton } from '@/src/components/ui/skeleton';
+import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
+import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { useUndoAction } from '@/src/hooks/useUndoAction';
+import { EmailTemplateSelector } from '@/src/components/admin/emails/EmailTemplateSelector';
+import { EmailEditor } from '@/src/components/admin/emails/EmailEditor';
+import { EmailPreview } from '@/src/components/admin/emails/EmailPreview';
+import { renderEmailPreview, renderEmailPreviewDocument } from '@/src/components/admin/utils/emailPreview';
+import type { EmailEditorMode, EmailTemplateKey } from '@/src/components/admin/types';
 
 interface EmailsTabProps {
   localConfig: SystemConfig;

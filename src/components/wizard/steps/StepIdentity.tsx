@@ -1,7 +1,7 @@
 import React from 'react';
 import { Building, Info, Mail, Phone, User } from 'lucide-react';
-import { useI18n } from '../../../i18n/LanguageContext';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface StepIdentityProps {
   visitorName: string;

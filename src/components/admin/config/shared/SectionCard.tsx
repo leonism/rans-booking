@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip';
-import { InlineInfo } from './InlineInfo';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 
 interface SectionCardProps {
   title: string;

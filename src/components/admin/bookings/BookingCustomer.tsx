@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building2, Users } from 'lucide-react';
-import type { Booking } from '../../../types/booking';
+import type { Booking } from '@/src/types/booking';
 
 interface BookingCustomerProps {
   booking: Booking;

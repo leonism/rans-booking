@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { CalendarDays, ChevronDown, Clock, Star, Users } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../types/booking';
-import { resolvePurposeLabel } from '../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTime } from '../../../utils/date';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTime } from '@/src/utils/date';
 
 interface BookingScheduleProps {
   booking: Booking;

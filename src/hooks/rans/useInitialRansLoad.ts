@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import type { AdminSession, Booking, DataMode } from '../../types/booking';
-import { readStoredSession } from '../../utils/appPersistence';
+import type { AdminSession, Booking, DataMode } from '@/src/types/booking';
+import { readStoredSession } from '@/src/utils/appPersistence';
 
 interface UseInitialRansLoadArgs {
   loadPublicData: () => Promise<DataMode>;

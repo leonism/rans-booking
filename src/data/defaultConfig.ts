@@ -1,18 +1,18 @@
-import type { OperationPolicies, SystemConfig } from '../types/booking';
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../utils/date';
-import { DEFAULT_EMAIL_TEMPLATES } from './emailTemplates';
-import { DEFAULT_OPERATING_HOURS_BY_DAY } from './operatingHours';
-import { DEFAULT_APPROVAL_WORKFLOW } from './approvalWorkflow';
-import { getDefaultAutomationSettings } from './automationSettings';
-import { DEFAULT_CALENDAR_EVENT_SETTINGS } from './calendarSettings';
-import { getDefaultNotificationSettings } from './notificationSettings';
-import { DEFAULT_OPERATION_POLICIES } from './operationPolicies';
-import { DEFAULT_PUBLIC_CONTENT } from './publicContent';
-import { DEFAULT_RECURRING_BLOCKED_DATES } from './recurringBlockedDates';
-import { DEFAULT_SECURITY_SETTINGS } from './securitySettings';
-import { DEFAULT_TIME_SLOT_BLOCKERS } from './timeSlotBlockers';
-import { DEFAULT_VISITOR_FORM_POLICY } from './visitorFormPolicy';
-import { DEFAULT_VISIT_PURPOSES } from './visitPurposes';
+import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '@/src/utils/date';
+import { DEFAULT_EMAIL_TEMPLATES } from '@/src/data/emailTemplates';
+import { DEFAULT_OPERATING_HOURS_BY_DAY } from '@/src/data/operatingHours';
+import { DEFAULT_APPROVAL_WORKFLOW } from '@/src/data/approvalWorkflow';
+import { getDefaultAutomationSettings } from '@/src/data/automationSettings';
+import { DEFAULT_CALENDAR_EVENT_SETTINGS } from '@/src/data/calendarSettings';
+import { getDefaultNotificationSettings } from '@/src/data/notificationSettings';
+import { DEFAULT_OPERATION_POLICIES } from '@/src/data/operationPolicies';
+import { DEFAULT_PUBLIC_CONTENT } from '@/src/data/publicContent';
+import { DEFAULT_RECURRING_BLOCKED_DATES } from '@/src/data/recurringBlockedDates';
+import { DEFAULT_SECURITY_SETTINGS } from '@/src/data/securitySettings';
+import { DEFAULT_TIME_SLOT_BLOCKERS } from '@/src/data/timeSlotBlockers';
+import { DEFAULT_VISITOR_FORM_POLICY } from '@/src/data/visitorFormPolicy';
+import { DEFAULT_VISIT_PURPOSES } from '@/src/data/visitPurposes';
 
 /**
  * Single default source for the whole app. It is used by the client, by

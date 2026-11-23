@@ -1,7 +1,7 @@
-import { DEFAULT_CONFIG } from '../data/mockDatabase';
-import type { AdminSession, Booking, DataMode, SystemConfig } from '../types/booking';
-import { STORAGE_KEYS } from './appConstants';
-import { normalizeBooking, normalizeConfig } from './bookingTransforms';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import type { AdminSession, Booking, DataMode, SystemConfig } from '@/src/types/booking';
+import { STORAGE_KEYS } from '@/src/utils/appConstants';
+import { normalizeBooking, normalizeConfig } from '@/src/utils/bookingTransforms';
 
 const ENV_WEBHOOK_URL = String(import.meta.env.VITE_WEBHOOK_URL || '').trim();
 

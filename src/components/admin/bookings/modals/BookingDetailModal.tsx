@@ -1,13 +1,13 @@
 import React, { useCallback, useState } from 'react';
 import { Ban, CalendarCheck2, CalendarPlus, Loader2, Mail, Phone, RefreshCw, UserX, X } from 'lucide-react';
-import type { Booking, SystemConfig } from '../../../../types/booking';
-import { resolvePurposeLabel } from '../../../../data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '../../../../utils/date';
-import { openBookingGoogleCalendar } from '../../../../utils/ics';
-import { useDialogA11y } from '../../../../hooks/useDialogA11y';
-import { useBottomSheet } from '../../../../hooks/useBottomSheet';
-import { BookingStatusBadge } from '../../shared/BookingStatusBadge';
-import { CopyBookingIdButton } from '../CopyBookingIdButton';
+import type { Booking, SystemConfig } from '@/src/types/booking';
+import { resolvePurposeLabel } from '@/src/data/mockDatabase';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '@/src/utils/date';
+import { openBookingGoogleCalendar } from '@/src/utils/ics';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
+import { useBottomSheet } from '@/src/hooks/useBottomSheet';
+import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
+import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
 
 interface BookingDetailModalProps {
   booking: Booking;

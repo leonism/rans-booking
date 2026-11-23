@@ -1,7 +1,7 @@
 import React from 'react';
 import { CalendarX2 } from 'lucide-react';
-import type { Booking, BookingStatus, SystemConfig } from '../../../types/booking';
-import { BookingCard } from './BookingCard';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
+import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
 interface BookingMobileCardsProps {
   bookings: Booking[];

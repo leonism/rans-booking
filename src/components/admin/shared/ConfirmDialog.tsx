@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useAnimatedDialog } from '../../../hooks/useAnimatedDialog';
+import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
 
 type ConfirmDialogTone = 'danger' | 'warning' | 'default';
 

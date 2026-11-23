@@ -1,4 +1,4 @@
-import type { PublicContentSettings } from '../types/booking';
+import type { PublicContentSettings } from '@/src/types/booking';
 
 export const DEFAULT_PUBLIC_CONTENT: PublicContentSettings = {
   maintenanceBannerEnabled: false,
