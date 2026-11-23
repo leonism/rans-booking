@@ -9,6 +9,7 @@ import { BookingDetailModal } from '../bookings/modals/BookingDetailModal';
 import { DeclineBookingModal } from '../bookings/modals/DeclineBookingModal';
 import { EditBookingScheduleModal } from '../bookings/modals/EditBookingScheduleModal';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
+import { UndoToast } from '../shared/UndoToast';
 import { CalendarWeekView } from './CalendarWeekView';
 import { CalendarAgendaView } from './CalendarAgendaView';
 
@@ -50,34 +51,98 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
+  const [undoAction, setUndoAction] = useState<{ message: string; run: () => Promise<void> } | null>(null);
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const detailRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLDivElement | null>(null);
   const didMountDetailScroll = useRef(false);
+
+  useEffect(() => () => {
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+  }, []);
 
   const selectedBookingDetail = detailBookingId
     ? bookings.find((b) => b.id === detailBookingId) ?? null
     : null;
 
+  const clearUndoTimer = () => {
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  };
+
+  const dismissUndoAction = () => {
+    clearUndoTimer();
+    setUndoAction(null);
+  };
+
+  const showUndoAction = (message: string, run: () => Promise<void>) => {
+    clearUndoTimer();
+    setUndoAction({ message, run });
+    undoTimerRef.current = setTimeout(() => {
+      setUndoAction(null);
+      undoTimerRef.current = null;
+    }, 8000);
+  };
+
+  const bookingLabel = (booking: Booking | undefined, fallbackId: string) => booking?.visitorName || fallbackId;
+
   const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string) => {
     if (!onUpdateBookingStatus || pendingBookingId) return false;
     setPendingBookingId(id);
     setPendingAction(status);
+    let ok = false;
     try {
-      return await onUpdateBookingStatus(id, status, adminNotes);
+      ok = await onUpdateBookingStatus(id, status, adminNotes);
     } finally {
       setPendingBookingId(null);
       setPendingAction(null);
     }
+    return ok;
   };
 
-  const handleApprove = (id: string) => { void runStatusUpdate(id, 'approved'); };
+  const runStatusUpdateWithUndo = async (
+    id: string,
+    status: BookingStatus,
+    adminNotes: string | undefined,
+    undoMessage: string,
+    previousStatus: BookingStatus
+  ) => {
+    showUndoAction(undoMessage, async () => {
+      await runStatusUpdate(id, previousStatus);
+    });
+    const ok = await runStatusUpdate(id, status, adminNotes);
+    if (!ok) {
+      dismissUndoAction();
+    } else {
+      clearUndoTimer();
+      undoTimerRef.current = setTimeout(() => {
+        setUndoAction(null);
+        undoTimerRef.current = null;
+      }, 8000);
+    }
+    return ok;
+  };
+
+  const handleApprove = (id: string) => {
+    const booking = bookings.find((b) => b.id === id);
+    void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} disetujui.`, 'pending');
+  };
   const handleComplete = (id: string) => { setCompleteTargetId(id); };
   const handleCancel = (id: string) => { setCancelTargetId(id); };
   const handleMarkNoShow = (id: string) => { setNoShowTargetId(id); };
   const handleDeclineConfirm = (reason: string) => {
     const target = declineTarget;
     setDeclineTarget(null);
-    if (target) void runStatusUpdate(target.id, 'declined', reason);
+    if (target) void runStatusUpdateWithUndo(target.id, 'declined', reason, `Reservasi ${bookingLabel(target, target.id)} ditolak.`, 'pending');
+  };
+  const handleUndoAction = async () => {
+    const action = undoAction;
+    if (!action) return;
+    if (pendingBookingId) return;
+    dismissUndoAction();
+    await action.run();
   };
   const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
     if (!editTarget || !onUpdateBookingSchedule) return { ok: false, error: 'Tidak dapat memperbarui jadwal.' };
@@ -336,7 +401,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="warning"
             busy={pendingBookingId === t.id}
             onCancel={() => setNoShowTargetId(null)}
-            onConfirm={() => { setNoShowTargetId(null); void runStatusUpdate(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)'); }}
+            onConfirm={() => { setNoShowTargetId(null); void runStatusUpdateWithUndo(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${bookingLabel(t, t.id)} ditandai tidak hadir.`, 'approved'); }}
           />
         );
       })()}
@@ -352,7 +417,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="danger"
             busy={pendingBookingId === t.id}
             onCancel={() => setCancelTargetId(null)}
-            onConfirm={() => { setCancelTargetId(null); void runStatusUpdate(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)'); }}
+            onConfirm={() => { setCancelTargetId(null); void runStatusUpdateWithUndo(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${bookingLabel(t, t.id)} dibatalkan.`, 'approved'); }}
           />
         );
       })()}
@@ -368,7 +433,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="warning"
             busy={pendingBookingId === t.id}
             onCancel={() => setCompleteTargetId(null)}
-            onConfirm={() => { setCompleteTargetId(null); void runStatusUpdate(t.id, 'completed'); }}
+            onConfirm={() => { setCompleteTargetId(null); void runStatusUpdateWithUndo(t.id, 'completed', undefined, `Reservasi ${bookingLabel(t, t.id)} ditandai selesai.`, 'approved'); }}
           />
         );
       })()}
@@ -380,6 +445,14 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
           bookings={bookings}
           onClose={() => setEditTarget(null)}
           onSave={handleSaveSchedule}
+        />
+      )}
+
+      {undoAction && (
+        <UndoToast
+          message={undoAction.message}
+          onUndo={handleUndoAction}
+          onDismiss={dismissUndoAction}
         />
       )}
     </div>
