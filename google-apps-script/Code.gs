@@ -3172,8 +3172,8 @@ function buildTemplateVars_(b, config, extra) {
     orgAddress: config.location || ORG_ADDRESS,
     orgPhone: config.contactPhone || ORG_PHONE,
     confirmationCode: b.confirmationCode || "",
-    bookingURL: (config.publicContent && config.publicContent.bookingUrl) ? String(config.publicContent.bookingUrl) : "",
-    bookingUrl: (config.publicContent && config.publicContent.bookingUrl) ? String(config.publicContent.bookingUrl) : "",
+    bookingURL: (config.publicContent && String(config.publicContent.bookingUrl || "").trim()) ? String(config.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/",
+    bookingUrl: (config.publicContent && String(config.publicContent.bookingUrl || "").trim()) ? String(config.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/",
     previousVisitDate: "",
     previousTimeSlot: ""
   };

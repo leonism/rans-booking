@@ -70,12 +70,16 @@
       .info-box {
         padding: 14px 16px !important;
       }
+      .reschedule-box {
+        padding: 14px 16px !important;
+      }
+      .reschedule-btn,
       .cta-button {
         display: block !important;
         width: 100% !important;
         box-sizing: border-box !important;
         text-align: center !important;
-        padding: 13px 16px !important;
+        padding: 12px 16px !important;
       }
       .social-cell {
         display: inline-block !important;
@@ -123,7 +127,7 @@
                 Terima kasih atas niat mulia dan kepedulian Anda untuk berkunjung ke Yayasan Rumah Anak Surga Semarang.
               </p>
 
-              <div class="info-box" style="background-color: #fff0f5; border: 1px solid #f3bfd4; border-radius: 12px; padding: 18px 20px; margin: 0 0 22px; font-size: 15px; color: #334155;">
+              <div class="info-box" style="background-color: #fff0f5; border: 1px solid #f3bfd4; border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; font-size: 15px; color: #334155;">
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Jadwal Kunjungan Anda</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
@@ -134,8 +138,7 @@
                   <li style="margin-bottom: 4px; word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
                   <li style="word-break: break-word;"><strong>Tujuan:</strong> {{purpose}}</li>
                 </ul>
-              </div>
-
+              </div>              
               <div class="info-box" style="background-color: #f8fafc; border-left: 4px solid #D81B60; border-radius: 8px; padding: 16px 18px; margin: 0 0 22px; line-height: 1.85;">
                 <p style="color: #9d174d; letter-spacing: 0.01em; font-size: 15px; margin: 0 0 8px;">
                   Status Saat Ini: <strong>MENUNGGU KONFIRMASI PENGURUS</strong>
@@ -144,11 +147,18 @@
                   Tim pengurus sedang memverifikasi jadwal dan ketersediaan ruangan agar tidak berbenturan dengan waktu istirahat balita dan bayi di panti. Kami akan segera mengirimkan konfirmasi resmi setelah jadwal disetujui.
                 </p>
               </div>
-
-              <p style="color: #475569; font-size: 15px; margin: 0 0 12px; line-height: 1.85;">
-                Ingin merubah jam &amp; hari kedatangan Anda? Silakan kunjungi <a href="{{bookingURL}}" style="color: #BD428D; font-weight: 600; text-decoration: none;">{{bookingURL}}</a> untuk melakukan perubahan jadwal.
-              </p>
-
+              <!-- Reschedule Callout -->
+              <div class="reschedule-box" style="background-color: #fff7fb; border: 1px dashed #e29ec0; border-left: 4px solid #BD428D; border-radius: 10px; padding: 14px 18px; margin: 0 0 22px; line-height: 1.65;">
+                <p style="margin: 0 0 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #AA428D;">
+                  Perlu Menyesuaikan Jadwal?
+                </p>
+                <p style="color: #475569; font-size: 13px; margin: 0 0 12px; line-height: 1.6;">
+                  Ingin merubah jam &amp; hari kedatangan Anda? Silakan kunjungi <a href="{{bookingURL}}" target="_blank" rel="noreferrer" style="color: #BD428D; font-weight: 700; text-decoration: underline;">link booking</a> kembali untuk melakukan perubahan jadwal.
+                </p>
+                <a href="{{bookingURL}}" target="_blank" rel="noreferrer" class="reschedule-btn" style="display: inline-block; background-color: #ffffff; color: #BD428D; border: 1.5px solid #BD428D; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.3;">
+                  Ubah Jadwal Kunjungan &rarr;
+                </a>
+              </div>
               <p style="color: #475569; font-size: 15px; margin: 0 0 8px; line-height: 1.85;">
                 Kami sangat berterima kasih atas kasih sayang Anda kepada adik-adik bayi dan balita. Sampai jumpa di Rumah Anak Surga!
               </p>
@@ -158,7 +168,8 @@
           <!-- Footer -->
           <tr>
             <td class="email-footer" style="color: #334155; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif; padding: 0 28px 24px; font-size: 14px; line-height: 1.85; letter-spacing: 0.01em;">
-              <p style="margin: 0 0 4px;">Salam hormat,<br>Pengurus Yayasan Rumah Anak Surga Semarang</p>
+              <p style="margin: 0 0 4px;">Salam hormat,<br />Pengurus Yayasan Rumah Anak Surga Semarang</p>
+
               <hr style="border: none; border-top: 1px solid #f1c4d6; margin: 28px 0 20px;">
               <p style="margin: 0 0 16px; color: #64748b;">
                 Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.

@@ -13,6 +13,7 @@ Visual guide to the main user flows and journeys in Rans Booking, for both **pub
 3. [Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
    - [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage--cancel--reschedule)
 4. [Booking lifecycle & status transitions](#4-booking-lifecycle--status-transitions)
+   - [4b. Email notification flow on status/schedule changes](#4b-email-notification-flow-on-statusschedule-changes)
 5. [Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
 6. [Admin booking operations flow](#6-admin-booking-operations-flow)
 7. [Calendar & capacity interpretation flow](#7-calendar--capacity-interpretation-flow)
@@ -142,11 +143,13 @@ stateDiagram-v2
   pending --> cancelled: Admin cancel
 
   approved --> completed: Admin mark complete\nor automatic completion
+  approved --> no_show: Admin mark no-show
   approved --> cancelled: Admin cancel
 
   declined --> [*]
   cancelled --> [*]
   completed --> [*]
+  no_show --> [*]
 
   note right of pending
     Counts toward capacity
@@ -157,11 +160,59 @@ stateDiagram-v2
     Reminder/thank-you automations apply
   end note
   note right of completed
-    Thank-you email (per mode/timing)
+    Thank-you email only when eligible\n(not sent / policy-disallowed skipped)
     Historical calendar performance includes
     approved + completed for past days
   end note
+  note right of no_show
+    No status notification email
+    Calendar lifecycle sync still runs
+  end note
 ```
+
+## 4b. Email notification flow on status/schedule changes
+
+```mermaid
+flowchart TD
+  A[Admin action / automation updates booking] --> B{Change type}
+
+  B -->|Status update| C[handleUpdateStatus_]
+  B -->|Schedule update| D[handleUpdateBookingSchedule_ / public reschedule]
+
+  C --> E{skipNotification?}
+  D --> F{skipNotification?}
+
+  E -- Yes --> G[Skip status notification emails]
+  E -- No --> H{New status}
+
+  H -->|approved| I[sendTemplateEmail_\napprovalNotification]
+  H -->|completed| J{thankYou already sent\nor policy disallows?}
+  J -- No, eligible --> K[sendTemplateEmail_\nthankYouNote\nset thankYouSent]
+  J -- Yes, skip --> L[No thank-you email]
+  H -->|declined| M[sendTemplateEmail_\nrejectionNotification\ninclude adminNotes]
+  H -->|no_show / cancelled| N[No status notification email]
+  H -->|pending / other valid| O[No status notification email]
+
+  F -- Yes --> P[Skip schedule-change notification email]
+  F -- No --> Q[sendTemplateEmail_\nscheduleChange\nprevious/new schedule vars]
+
+  I --> R[Calendar lifecycle sync]
+  K --> R
+  L --> R
+  M --> R
+  N --> R
+  O --> R
+  G --> R
+  Q --> R
+  P --> R
+
+  R --> S[Write log / return response]
+```
+
+Notes:
+- `skipNotification=true` is used by admin **Urungkan (Undo)** flows to avoid resending notification emails when reverting an action; calendar lifecycle sync still runs.
+- `sendTemplateEmail_` only sends when the booking has a valid email, the visitor event/notification setting is enabled, and a template exists; failures are best-effort and logged, not blocking the write.
+- Automatic completion/reminder/thank-you catch-up automations follow their own automation/notification policy gates.
 
 ---
 
@@ -182,7 +233,7 @@ journey
     Open Calendar & Kepadatan (historical x/y, Rincian Harian): 5: Admin
   section Act
     Open booking detail: 4: Admin
-    Approve / decline / complete / cancel / edit/resync schedule: 4: Admin, Backend
+    Approve / decline / complete / no-show / cancel / edit/resync schedule: 4: Admin, Backend
     Create manual reservation (FAB/modal): 4: Admin, Backend
   section Configure & communicate
     Edit email templates and send test email: 4: Admin, Backend
@@ -209,6 +260,7 @@ flowchart TD
   D -->|Decline pending| G[Decline modal + reason]
   G --> H[update_status -> declined]
   D -->|Complete approved| I[update_status -> completed]
+  D -->|Mark no-show approved| NS[update_status -> no_show]
   D -->|Cancel pending/approved| J[update_status -> cancelled]
   D -->|Edit schedule pending/approved*| K[Edit schedule modal]
   K --> L[Validate slot/capacity/rules]
@@ -222,14 +274,16 @@ flowchart TD
 
   F --> Q[Side effects: approval email, calendar event]
   H --> R[Side effects: rejection email]
-  I --> S[Side effects: thank-you email per mode/timing]
-  J --> T[Sheet/log update + calendar sync]
+  I --> S[Side effects: thank-you email if eligible]
+  NS --> NS1[No status email; calendar sync]
+  J --> T[No status email; calendar sync]
   M --> P
   RC --> P
   P --> U[UI updates from refreshed/admin state]
   Q --> U
   R --> U
   S --> U
+  NS1 --> U
   T --> U
 ```
 
