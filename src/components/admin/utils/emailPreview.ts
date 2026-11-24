@@ -18,8 +18,8 @@ export function renderEmailPreview(text: string, config: SystemConfig): string {
     .replace(/\{\{orgPhone\}\}/g, config.contactPhone || DEFAULT_CONFIG.contactPhone)
     .replace(/\{\{orgName\}\}/g, config.organizationName || DEFAULT_CONFIG.organizationName)
     .replace(/\{\{confirmationCode\}\}/g, 'KNF-48213')
-    .replace(/\{\{bookingURL\}\}/g, (config.publicContent?.bookingUrl || 'https://contoh.rans.id/').trim() || 'https://contoh.rans.id/')
-    .replace(/\{\{bookingUrl\}\}/g, (config.publicContent?.bookingUrl || 'https://contoh.rans.id/').trim() || 'https://contoh.rans.id/')
+    .replace(/\{\{bookingURL\}\}/g, (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim() || 'https://rans-booking.pages.dev/')
+    .replace(/\{\{bookingUrl\}\}/g, (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim() || 'https://rans-booking.pages.dev/')
     .replace(/\{\{adminNotes\}\}/g, 'Mohon maaf, jadwal pada sesi tersebut sedang penuh. Silakan pilih jadwal alternatif.');
 }
 

@@ -701,6 +701,7 @@ sweep.
 | `completed` | Selesai |
 | `declined` | Ditolak |
 | `cancelled` | Dibatalkan / filter "Dibatalkan" |
+| `no_show` | Tidak Hadir |
 
 - **Dates:** display via `formatDisplayDate()` with the configured format (default
   `13 November 2026`). Never show raw ISO dates to visitors.
