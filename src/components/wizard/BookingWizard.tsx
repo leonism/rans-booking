@@ -94,6 +94,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           whatsapp={wizard.whatsapp}
           organization={wizard.organization}
           errors={wizard.errors}
+          validatingFields={wizard.validatingFields}
           organizationRequired={wizard.organizationRequired}
           organizationHidden={wizard.organizationHidden}
           onVisitorNameChange={wizard.setVisitorName}
@@ -101,6 +102,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           onWhatsappChange={wizard.setWhatsapp}
           onOrganizationChange={wizard.setOrganization}
           onFieldBlur={wizard.validateField}
+          onFieldType={wizard.validateFieldOnType}
         />
       )}
 
@@ -111,6 +113,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           donationNotes={wizard.donationNotes}
           config={config}
           errors={wizard.errors}
+          validatingFields={wizard.validatingFields}
           minVisitors={wizard.effectiveVisitorMin}
           maxVisitors={wizard.effectiveVisitorMax}
           donationNotesRequired={wizard.donationNotesRequired}
@@ -121,6 +124,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           onDonationNotesChange={wizard.setDonationNotes}
           onOpenGuidelines={onOpenGuidelines}
           onFieldBlur={wizard.validateField}
+          onFieldType={wizard.validateFieldOnType}
         />
       )}
 

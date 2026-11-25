@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Check, Gift, Heart, Info, Sparkles, Tag, Users } from 'lucide-react';
+import { AlertCircle, Check, Gift, Heart, Info, Loader2, Sparkles, Tag, Users } from 'lucide-react';
 import type { BookingPurpose, SystemConfig } from '@/src/types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '@/src/data/mockDatabase';
 import { useI18n } from '@/src/i18n/LanguageContext';
@@ -27,6 +27,7 @@ interface StepDetailsProps {
   donationNotes: string;
   config: SystemConfig;
   errors: Record<string, string>;
+  validatingFields?: Record<string, boolean>;
   minVisitors?: number;
   maxVisitors?: number;
   donationNotesRequired?: boolean;
@@ -37,6 +38,7 @@ interface StepDetailsProps {
   onDonationNotesChange: (v: string) => void;
   onOpenGuidelines: () => void;
   onFieldBlur?: (field: string) => void;
+  onFieldType?: (field: string) => void;
 }
 
 const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
@@ -65,6 +67,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   donationNotes,
   config,
   errors,
+  validatingFields,
   minVisitors = 1,
   maxVisitors,
   donationNotesRequired = false,
@@ -74,7 +77,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   onVisitorCountChange,
   onDonationNotesChange,
   onOpenGuidelines,
-  onFieldBlur
+  onFieldBlur,
+  onFieldType
 }) => {
   const { t } = useI18n();
   const effectiveMax = Math.max(minVisitors, Math.min(config.maxVisitorsPerSlot, maxVisitors ?? config.maxVisitorsPerSlot));
@@ -231,16 +235,27 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               {t('wizard.viewNeeds')}
             </button>
           </div>
-          <textarea
-            value={donationNotes}
-            onChange={(e) => onDonationNotesChange(e.target.value)}
-            onBlur={() => onFieldBlur?.('donationNotes')}
-            rows={3}
-            placeholder={t('wizard.donationNotesPlaceholder')}
-            className={`w-full p-3 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
-              errors.donationNotes ? 'border-red-500' : 'border-slate-200'
-            }`}
-          />
+          <div className="relative">
+            <textarea
+              value={donationNotes}
+              onChange={(e) => {
+                onDonationNotesChange(e.target.value);
+                onFieldType?.('donationNotes');
+              }}
+              onBlur={() => onFieldBlur?.('donationNotes')}
+              rows={3}
+              placeholder={t('wizard.donationNotesPlaceholder')}
+              className={`w-full p-3 pr-10 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+                errors.donationNotes ? 'border-red-500' : 'border-slate-200'
+              }`}
+            />
+            {validatingFields?.donationNotes && (
+              <div className="absolute top-3 right-3 pointer-events-none text-brand-primary" role="status" aria-live="polite">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Memvalidasi...</span>
+              </div>
+            )}
+          </div>
           {errors.donationNotes && <p className="text-xs text-red-500 mt-1">{errors.donationNotes}</p>}
         </div>
       )}

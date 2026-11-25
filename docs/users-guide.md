@@ -14,13 +14,30 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
 1. [Gambaran singkat](#1-gambaran-singkat)
 2. [Akses aplikasi](#2-akses-aplikasi)
 3. [Panduan pengunjung (publik)](#3-panduan-pengunjung-publik)
-   - [3.1 Alur pemesanan kunjungan](#31-alur-pemesanan-kunjungan)
-   - [3.2 Setelah berhasil mengirim](#32-setelah-berhasil-mengirim)
+   - [3.1 Alur pemesanan kunjungan (Wizard 4 langkah)](#31-alur-pemesanan-kunjungan-wizard-4-langkah)
+   - [3.2 Setelah berhasil mengirim (Layar Sukses)](#32-setelah-berhasil-mengirim-layar-sukses)
    - [3.3 Status awal reservasi](#33-status-awal-reservasi)
    - [3.4 Tips untuk pengunjung](#34-tips-untuk-pengunjung)
-   - [3.5 Kelola reservasi mandiri (self-service)](#35-kelola-reservasi-mandiri-self-service)
+   - [3.5 Kelola reservasi mandiri (Self-Service Publik)](#35-kelola-reservasi-mandiri-self-service-publik)
 4. [Panduan admin/pengurus (Buna)](#4-panduan-adminpengurus-buna)
+   - [4.1 Masuk ke portal admin](#41-masuk-ke-portal-admin)
+   - [4.2 Navigasi utama dashboard](#42-navigasi-utama-dashboard)
+   - [4.3 Status reservasi dan tindakan](#43-status-reservasi-dan-tindakan)
+   - [4.4 Menyimpan konfigurasi (penting)](#44-menyimpan-konfigurasi-penting)
 5. [Modul & fungsi admin](#5-modul--fungsi-admin)
+   - [5.1 Modul: Daftar Reservasi](#51-modul-daftar-reservasi)
+   - [5.2 Modul: Kalender & Kepadatan](#52-modul-kalender--kepadatan)
+   - [5.3 Modul: Template Email Notifikasi](#53-modul-template-email-notifikasi)
+   - [5.4 Modul: Konfigurasi Sistem](#54-modul-konfigurasi-sistem)
+     - [5.4.1 Subtab: Ketersediaan](#541-subtab-ketersediaan)
+     - [5.4.2 Subtab: Alur Reservasi](#542-subtab-alur-reservasi)
+     - [5.4.3 Subtab: Kuota & Batas](#543-subtab-kuota--batas)
+     - [5.4.4 Subtab: Formulir & Identitas](#544-subtab-formulir--identitas)
+     - [5.4.5 Subtab: Notifikasi & Otomasi](#545-subtab-notifikasi--otomasi)
+     - [5.4.6 Subtab: Konten Publik](#546-subtab-konten-publik)
+     - [5.4.7 Subtab: Keamanan & Tampilan](#547-subtab-keamanan--tampilan)
+   - [5.5 Modul: Log Aktivitas](#55-modul-log-aktivitas)
+   - [5.6 Modul: Google Sheets & Script](#56-modul-google-sheets--script)
 6. [Skenario penggunaan umum](#6-skenario-penggunaan-umum)
 7. [FAQ & pemecahan masalah pengguna](#7-faq--pemecahan-masalah-pengguna)
 8. [Referensi dokumen terkait](#8-referensi-dokumen-terkait)
@@ -57,217 +74,384 @@ Catatan:
 
 ## 3. Panduan pengunjung (publik)
 
-### 3.1 Alur pemesanan kunjungan
+Bagian ini menjelaskan pengalaman pengunjung dari awal membuka halaman, mengisi formulir, menerima hasil, hingga mengelola reservasi sendiri (jika diaktifkan).
 
-Wizard publik terdiri dari 4 langkah:
+### 3.1 Alur pemesanan kunjungan (Wizard 4 langkah)
 
-1. **Identitas Diri**
-   - Isi nama lengkap, email, nomor WhatsApp, dan organisasi/komunitas (jika ada).
-   - Validasi dilakukan langsung saat mengisi/keluar dari field (on-the-fly) sebelum klik **Selanjutnya**: nama minimal 3 karakter, format email valid, nomor WhatsApp 9–15 digit, dan organisasi bila diwajibkan.
-   - Pastikan kontak aktif agar pengurus/pemberitahuan sistem dapat menghubungi Anda.
+Wizard publik membagi pemesanan menjadi 4 langkah agar data mudah dicek dan kesalahan bisa diperbaiki sebelum dikirim.
 
-2. **Rencana Kunjungan**
-   - Pilih tujuan kunjungan (sesuai opsi yang tersedia).
-   - Isi jumlah pengunjung/rombongan.
-   - Tambahkan catatan donasi atau informasi pendukung bila relevan.
-   - Field yang diwajibkan/adaptif (mis. catatan donasi, jumlah tamu sesuai aturan tujuan) divalidasi on-the-fly; error hilang saat nilai diperbaiki.
+#### Langkah 1 — Identitas Diri
 
-3. **Jadwal & Slot**
-   - Pilih tanggal yang tersedia.
-   - Pilih slot waktu yang tersedia.
-   - Slot dapat tidak tersedia karena: hari/tanggal tutup atau diblokir, kuota slot/harian penuh, waktu istirahat/jeda, aturan lead time (batas waktu pemesanan sebelum kunjungan), atau tanggal sudah lewat.
-   - Centang persetujuan/pedoman kunjungan yang diwajibkan. Validasi tanggal/slot/consent ditampilkan sebelum lanjut ke Konfirmasi.
+**Fungsi:** mengumpulkan identitas dan kontak pengunjung untuk konfirmasi, notifikasi, dan koordinasi.
 
-4. **Konfirmasi**
-   - Tinjau ringkasan data dan jadwal.
-   - Jika perlu, kembali ke langkah sebelumnya untuk mengubah data.
-   - Kirim permohonan reservasi.
+| Sub-field | Wajib? | Validasi/perilaku | Apa yang diharapkan |
+|---|---|---|---|
+| Nama lengkap | Ya | Minimal 3 karakter; divalidasi on-the-fly saat mengetik/keluar field | Jika terlalu pendek, error muncul; saat diperbaiki, error hilang |
+| Email | Ya | Format email valid (mis. `nama@domain.com`) | Email dipakai untuk notifikasi/status sesuai konfigurasi |
+| WhatsApp | Ya | 9–15 digit angka | Nomor dipakai untuk koordinasi; format salah menampilkan error |
+| Organisasi/Komunitas | Tergantung konfigurasi | Bisa opsional/wajib/tersembunyi sesuai kebijakan form/tujuan | Field yang tidak relevan bisa disembunyikan; field wajib memblokir lanjut |
 
-### 3.2 Setelah berhasil mengirim
+**Contoh:** Pengunjung mengetik nama "Ay" lalu pindah field — sistem menampilkan error nama minimal 3 karakter. Saat dilengkapi menjadi "Ayu", error hilang tanpa perlu menekan tombol submit.
 
-Layar sukses akan menampilkan informasi penting, termasuk **Kode Registrasi Kunjungan** (ID booking) dan **Kode Konfirmasi**. Dari layar ini Anda biasanya dapat:
+#### Langkah 2 — Rencana Kunjungan
 
-- **Menyalin kode booking** dan **kode konfirmasi** (simpan kode konfirmasi untuk kelola/batalkan/ubah jadwal mandiri, jika fitur aktif).
-- **Menambahkan ke Google Calendar** atau **mengunduh file `.ics`**.
-- **Mengirim konfirmasi via WhatsApp** (pesan terisi awal ke nomor kontak RAnS; isi pesannya dapat disesuaikan oleh admin).
-- **Kelola / Batalkan Reservasi** (jika layanan mandiri publik diaktifkan oleh admin).
-- Menerima **email notifikasi** (jika fitur notifikasi email aktif dan alamat email valid). Email registrasi pending juga dapat memuat kode konfirmasi sesuai template.
+**Fungsi:** menentukan tujuan, jumlah rombongan, dan informasi pendukung.
+
+| Sub-field | Wajib? | Validasi/perilaku | Apa yang diharapkan |
+|---|---|---|---|
+| Tujuan kunjungan | Ya | Dipilih dari daftar tujuan aktif (`visitPurposes`) | Opsi/aturan dapat berubah sesuai konfigurasi admin |
+| Jumlah pengunjung | Ya | Dibatasi oleh aturan sistem dan aturan tujuan (min/max) | Tombol +/- dan validasi mencegah angka di luar batas |
+| Catatan/Donasi | Tergantung konfigurasi/tujuan | Bisa opsional/wajib/tersembunyi | Jika wajib dan kosong, error muncul; saat diisi, error hilang |
+
+**Contoh:** Pengunjung memilih tujuan yang mewajibkan catatan donasi. Jika field dibiarkan kosong lalu lanjut, sistem menampilkan error; setelah catatan diisi, tombol **Selanjutnya** bisa lanjut.
+
+#### Langkah 3 — Jadwal & Slot
+
+**Fungsi:** memilih tanggal/slot yang benar-benar tersedia berdasarkan aturan sistem.
+
+| Sub-komponen | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Pilihan tanggal | Memilih hari kunjungan | Tanggal yang lewat/tutup/diblokir/penuh tidak tersedia |
+| Grid slot waktu | Memilih jam kunjungan | Slot menampilkan ketersediaan/sisa kapasitas/alasan tidak tersedia |
+| Persetujuan/pedoman | Konfirmasi kepatuhan aturan kunjungan | Checkbox wajib sebelum lanjut ke Konfirmasi |
+
+**Alasan slot/tanggal bisa tidak tersedia:**
+- Tanggal sudah lewat.
+- Hari operasional tutup.
+- Tanggal diblokir (blokir eksplisit/pola berulang).
+- Waktu di luar jam operasional atau masuk jeda istirahat/blokir waktu.
+- Tidak memenuhi lead time (batas minimum pemesanan sebelum kunjungan).
+- Kuota slot penuh atau kuota harian penuh.
+
+**Contoh:** Pengunjung memilih tanggal besok, tetapi slot 11:30-12:30 tidak bisa dipilih karena masuk waktu jeda. Sistem menampilkan slot sebagai tidak tersedia; pengunjung memilih 13:30-14:30 yang masih memiliki sisa kapasitas.
+
+#### Langkah 4 — Konfirmasi
+
+**Fungsi:** review akhir sebelum submit.
+
+- Menampilkan ringkasan identitas, tujuan, jumlah rombongan, tanggal/slot, dan catatan.
+- Pengunjung bisa kembali ke langkah sebelumnya untuk memperbaiki data.
+- Saat submit, sistem backend memvalidasi ulang aturan/kapasitas (otoritatif).
+
+**Contoh:** Dua orang membuka slot yang sama. Orang pertama berhasil; orang kedua mendapat pesan penolakan karena slot baru saja penuh. Data yang sudah diisi tetap ada agar bisa memilih slot lain.
+
+### 3.2 Setelah berhasil mengirim (Layar Sukses)
+
+Layar sukses adalah pusat informasi pasca-submit. Simpan informasi ini.
+
+| Sub-komponen | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Kode Registrasi Kunjungan (Booking ID) | Identitas reservasi | Dipakai saat konfirmasi/komunikasi dengan pengurus |
+| Kode Konfirmasi | Kunci self-service | Dipakai bersama Booking ID untuk Kelola Reservasi (jika aktif) |
+| Salin kode | Menyalin cepat | Kode dapat ditempel ke WhatsApp/email/catatan pribadi |
+| Tambah ke Google Calendar / Unduh `.ics` | Simpan jadwal ke kalender pribadi | Pengunjung mendapat pengingat di kalender mereka |
+| WhatsApp konfirmasi | Kirim pesan pra-isi ke nomor RAnS | Template pesan bisa disesuaikan admin; nomor tujuan mengikuti kontak organisasi |
+| Kelola / Batalkan Reservasi | Masuk ke self-service | Hanya tampil jika fitur self-service publik aktif |
+| Notifikasi email | Konfirmasi otomatis | Bergantung konfigurasi event notifikasi dan validitas email |
+
+**Contoh:** Setelah submit, pengunjung menyalin Booking ID dan Kode Konfirmasi, lalu mengunduh `.ics`. Jika jadwal berubah, mereka bisa kembali lewat tombol **Kelola / Batalkan Reservasi** (jika aktif).
 
 ### 3.3 Status awal reservasi
 
-Status awal tergantung mode persetujuan sistem:
-- **Manual**: reservasi masuk sebagai *Menunggu/Pending* hingga ditinjau pengurus.
-- **Otomatis (auto-confirm)**: reservasi dapat langsung *Disetujui/Approved* (beserta efek samping seperti email/kalender, sesuai konfigurasi).
+| Mode persetujuan | Status awal | Efek yang diharapkan |
+|---|---|---|
+| Manual | `pending` / Menunggu | Pengurus meninjau; pengunjung menunggu persetujuan/penolakan |
+| Auto-confirm | `approved` / Disetujui | Reservasi langsung disetujui; email/kalender dapat langsung terpicu sesuai konfigurasi |
 
 ### 3.4 Tips untuk pengunjung
 
 - Ajukan jadwal lebih awal (memperhatikan lead time dan ketersediaan kuota).
 - Periksa kembali tanggal, jam, dan jumlah rombongan sebelum kirim.
-- Simpan **kode booking** dan **kode konfirmasi** untuk memudahkan konfirmasi ulang atau layanan mandiri.
-- Jika slot penuh/tidak tersedia, coba tanggal atau jam lain.
+- Simpan **Booking ID** dan **Kode Konfirmasi**.
+- Jika slot penuh, coba tanggal/jam lain atau kurangi jumlah rombongan bila memungkinkan.
+- Cek folder Spam/Junk bila email konfirmasi belum terlihat.
 
-### 3.5 Kelola reservasi mandiri (self-service)
+### 3.5 Kelola reservasi mandiri (Self-Service Publik)
 
-Jika admin mengaktifkan **Layanan Mandiri Publik**, pengunjung dapat mengelola reservasi sendiri tanpa login:
+Modul ini aktif hanya jika admin mengaktifkan **Layanan Mandiri Publik**.
 
-1. Buka halaman publik `/` dan klik **“Sudah punya reservasi? Kelola di sini”**, atau dari layar sukses klik **“Kelola / Batalkan Reservasi”**.
-2. Masukkan **ID Reservasi** dan **Kode Konfirmasi**.
-3. Setelah ditemukan, sistem menampilkan status/jadwal dan aksi yang diizinkan:
-   - **Ubah Jadwal**: pilih tanggal dan slot baru yang tersedia (validasi kapasitas/aturan publik tetap berlaku).
-   - **Batalkan Reservasi**: batalkan reservasi sesuai kebijakan (mis. pembatalan reservasi disetujui dapat dibatasi oleh kebijakan approval).
-   - **Reservasi selesai (`completed`)**: sistem menampilkan pesan/CTA untuk membuat reservasi baru (EN/ID sesuai bahasa aktif).
+#### Sub-modul & alur
 
-Catatan:
-- Fitur ini hanya muncul jika `approvalWorkflow.publicSelfServiceEnabled` aktif.
-- Izin ubah jadwal/batal publik bergantung pada toggle `publicRescheduleEnabled`/`publicCancelEnabled` dan status reservasi.
-- Perubahan jadwal/pembatalan publik akan memicu pembaruan terkait (email/log/sinkron kalender) sesuai mode dan konfigurasi backend.
+1. **Masuk ke modal Kelola Reservasi**
+   - Dari halaman `/`: klik **“Sudah punya reservasi? Kelola di sini”**.
+   - Dari layar sukses: klik **“Kelola / Batalkan Reservasi”**.
+2. **Verifikasi booking**
+   - Masukkan **ID Reservasi** dan **Kode Konfirmasi**.
+   - Sistem mencari booking yang cocok; jika tidak cocok, tampilkan error dan minta cek ulang.
+3. **Lihat detail & izin aksi**
+   - Sistem menampilkan status/jadwal ringkas dan hanya aksi yang diizinkan.
+4. **Aksi yang tersedia**
+   - **Ubah Jadwal**: pilih tanggal/slot baru yang tersedia. Validasi kapasitas/aturan publik tetap berlaku.
+   - **Batalkan Reservasi**: batalkan sesuai kebijakan (`publicCancelEnabled`, status, aturan approval).
+   - **Reservasi selesai (`completed`)**: sistem menampilkan CTA untuk membuat reservasi baru (teks mengikuti bahasa aktif EN/ID).
+
+#### Contoh use case
+
+- **Ubah jadwal:** Pengunjung memiliki reservasi pending besok tetapi ingin pindah ke lusa. Mereka membuka Kelola Reservasi, memasukkan Booking ID + Kode Konfirmasi, memilih slot lusa yang tersedia, lalu menyimpan. Yang diharapkan: jadwal diperbarui, notifikasi/log/sinkron kalender berjalan sesuai konfigurasi.
+- **Batalkan:** Pengunjung tidak bisa hadir. Mereka membuka Kelola Reservasi dan membatalkan. Yang diharapkan: status menjadi dibatalkan (jika diizinkan), sistem memperbarui kalender/log sesuai mode.
+- **Booking completed:** Pengunjung mengecek booking lama yang sudah selesai. Yang diharapkan: sistem tidak menawarkan reschedule/cancel normal, tetapi menampilkan CTA “buat reservasi baru”.
+
+#### Batasan penting
+
+- Fitur tampil hanya jika `approvalWorkflow.publicSelfServiceEnabled` aktif.
+- Izin batal/ubah jadwal publik bergantung `publicCancelEnabled` / `publicRescheduleEnabled` dan status booking.
+- Backend tetap otoritatif: slot yang tampak tersedia bisa ditolak jika baru saja terisi.
 
 ---
 
 ## 4. Panduan admin/pengurus (Buna)
 
+Bagian ini menjelaskan cara masuk, memahami dashboard, menjalankan aksi reservasi, dan menyimpan konfigurasi dengan aman.
+
 ### 4.1 Masuk ke portal admin
 
-1. Buka `/buna/`.
-2. Masukkan **kunci admin**.
-3. Jika koneksi backend (webhook Google Apps Script) belum terpasang atau bermasalah, gunakan panel **Pengaturan Koneksi Google Apps Script** di layar login untuk mengatur/memperbaiki URL webhook (pemulihan akses).
-4. Setelah login berhasil, sistem memuat data admin (konfigurasi dan reservasi) sesuai sesi.
+#### Sub-modul
 
-Catatan keamanan/perilaku:
-- Kunci admin tidak ditampilkan sebagai data yang dapat dibaca kembali dari browser; autentikasi dilakukan ke backend yang sesuai mode data.
-- Sesi dapat berakhir; jika sesi kedaluwarsa, lakukan login ulang.
-- Data PII reservasi hanya dimuat untuk sesi admin yang valid (atau mode lokal tertentu), bukan pada akses publik.
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Login kunci admin | Autentikasi pengurus | Kunci diverifikasi di backend; browser menerima token sesi, bukan kunci mentah |
+| Login kunci viewer (opsional) | Akses baca-saja | Hanya tersedia jika `ADMIN_VIEWER_KEY` dikonfigurasi; data bisa dilihat, aksi tulis ditolak |
+| Pemulihan koneksi webhook | Memperbaiki URL `/exec` saat login gagal/sync bermasalah | Admin dapat mengatur URL webhook dari layar login tanpa sesi aktif |
+| Sesi kedaluwarsa | Keamanan sesi | Jika token kedaluwarsa, admin diminta login ulang |
+
+**Contoh:** Admin mengganti deployment Apps Script. Login lama gagal sync; admin membuka panel koneksi di layar login, menempel URL `/exec` baru, menguji koneksi, lalu login kembali.
 
 ### 4.2 Navigasi utama dashboard
 
-Setelah login, dashboard menampilkan:
-- **Kartu KPI** (mis. permintaan menunggu, terjadwal, pengunjung hari ini, mode persetujuan) yang dapat membantu pemantauan cepat/filter konteks.
-- **Status sinkronisasi / mode data** dan indikator pemuatan/refresh.
-- **Tab modul admin**:
-  - Daftar Reservasi
-  - Kalender & Kepadatan
-  - Template Email Notifikasi
-  - Log Aktivitas
-  - Konfigurasi Sistem
-  - Google Sheets & Script
+#### Sub-modul shell admin
 
-Aksi umum di shell admin:
-- **Segarkan/Refresh** data dari server/sumber aktif.
-- **Keluar/Logout** untuk mengakhiri sesi.
-- **Tambah reservasi manual** (FAB/modal) untuk input reservasi oleh pengurus.
-- **Pintasan keyboard** (saat fokus tidak di bidang ketik): `/` atau `F` fokus pencarian reservasi, `N` tambah reservasi, `R` muat ulang data, `1`–`6` pindah tab admin, `?` tampilkan/sembunyikan bantuan pintasan, `Esc` tutup dialog pintasan. Tombol/aksi umum juga menampilkan `aria-keyshortcuts`/tooltip yang relevan.
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Header & status sync | Menunjukkan mode data, status sinkron, waktu sync terakhir | Admin tahu apakah data berasal dari webhook/API/local dan apakah sinkron berhasil |
+| Kartu KPI | Ringkasan operasional cepat | Pending, terjadwal, pengunjung hari ini, mode persetujuan; dapat dipakai sebagai konteks/filter cepat |
+| Tab admin | Navigasi modul kerja | 6 tab: Daftar Reservasi, Kalender & Kepadatan, Template Email Notifikasi, Log Aktivitas, Konfigurasi Sistem, Google Sheets & Script |
+| FAB Tambah Reservasi | Input reservasi manual | Tersedia dari dashboard; membuka modal pembuatan booking |
+| Refresh/Logout | Kontrol sesi dan data | Refresh memuat ulang data; logout mengakhiri sesi dan membersihkan cache PII sesuai aturan |
+| Pintasan keyboard | Aksi cepat | `/` atau `F` cari, `N` tambah, `R` refresh, `1-6` pindah tab, `?` bantuan, `Esc` tutup dialog; tidak aktif saat mengetik di input/textarea |
 
-Jika masuk dengan akun **viewer** (baca-saja), dashboard menampilkan banner *Mode hanya-baca*. Data, kalender, dan log tetap dapat dilihat, tetapi tombol simpan, ubah status/jadwal, tambah reservasi, dan email uji dinonaktifkan; server juga menolak perubahan tersebut.
+**Contoh:** Pengurus menekan `1` untuk membuka Daftar Reservasi, `/` untuk fokus pencarian, lalu mengetik nama tamu. Yang diharapkan: daftar terfilter tanpa perlu klik mouse.
 
 ### 4.3 Status reservasi dan tindakan
 
-Status umum: `pending` (Menunggu), `approved` (Disetujui), `declined` (Ditolak), `completed` (Selesai), `cancelled` (Dibatalkan), `no_show` (Tidak Hadir).
+#### Status
 
-Tindakan yang tersedia bergantung status dan konteks:
-- **Setujui** (pending → approved)
-- **Tolak** (pending → declined, dengan alasan/catatan admin)
-- **Tandai Selesai Hadir** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
-- **Tandai Tidak Hadir** (approved → no_show)
-- **Batalkan Kunjungan** (pending/approved → cancelled)
-- **Ubah jadwal** (pending, dan approved jika `allowApprovedScheduleEdit` aktif; dengan validasi slot/kapasitas/aturan). Jika tanggal/jam mulai/jam selesai sama dengan jadwal saat ini, UI memblokir simpan dan backend tidak menulis data, tidak mengirim email perubahan jadwal, dan tidak menambah log.
-- **Resync Kalender** (di detail reservasi; sinkronisasi manual event Google Calendar, terutama berguna di mode webhook GAS)
-- **Lihat detail** reservasi
+| Status | Arti | Biasanya muncul saat |
+|---|---|---|
+| `pending` | Menunggu persetujuan | Pengunjung submit di mode manual, atau admin membuat booking pending |
+| `approved` | Disetujui | Admin menyetujui atau auto-confirm aktif |
+| `declined` | Ditolak | Admin menolak dengan alasan/catatan |
+| `completed` | Selesai hadir | Admin menandai selesai atau otomasi penyelesaian berjalan |
+| `cancelled` | Dibatalkan | Admin/pengunjung membatalkan sesuai izin |
+| `no_show` | Tidak hadir | Admin menandai tamu tidak datang |
 
-Efek samping email notifikasi status (tergantung mode/config/event toggle):
-- **Disetujui → approved**: mengirim `approvalNotification` (jika diaktifkan).
-- **Disetujui → Tandai Selesai Hadir (`completed`)**: mengirim `thankYouNote` hanya jika `thankYouSent` belum true dan kebijakan `shouldSendThankYou_`/automation mengizinkan; jika sudah terkirim/tidak memenuhi syarat, tidak ada email thank-you ulang.
-- **Disetujui → Tandai Tidak Hadir (`no_show`)**: tidak ada email notifikasi status.
-- **Disetujui → Batalkan Kunjungan (`cancelled`)**: tidak ada email notifikasi status.
-- **Ditolak (`declined`)**: mengirim `rejectionNotification` (jika diaktifkan), termasuk `adminNotes` bila ada.
-- **Ubah Jadwal**: mengirim notifikasi `scheduleChange` (jika diaktifkan).
+#### Aksi & efek samping
 
-**Urungkan (Undo):** saat admin membatalkan aksi melalui toast Urungkan, frontend mengirim `skipNotification=true` dan mengembalikan status serta `adminNotes` sebelumnya. Backend melewati email notifikasi status/perubahan jadwal untuk aksi undo tersebut, tetapi sinkronisasi kalender tetap dijalankan. Pengingat otomatis, pembaruan log/sheet, dan lifecycle kalender tetap mengikuti konfigurasi/mode.
+| Aksi | Status sumber → target | Validasi/aturan | Efek yang diharapkan |
+|---|---|---|---|
+| Setujui | `pending` → `approved` | Booking valid | Status berubah; email approval & calendar sync dapat berjalan |
+| Tolak | `pending` → `declined` | Alasan/catatan admin (sesuai kebijakan) | Email penolakan berisi alasan bila ada |
+| Tandai Selesai Hadir | `approved` → `completed` | Manual/otomatis sesuai config | Thank-you email hanya jika eligible dan belum terkirim |
+| Tandai Tidak Hadir | `approved` → `no_show` | - | Tidak ada email status; calendar lifecycle sync tetap berjalan |
+| Batalkan Kunjungan | `pending/approved` → `cancelled` | Kebijakan pembatalan | Tidak ada email status; calendar lifecycle sync tetap berjalan |
+| Ubah Jadwal | `pending/approved` (approved jika diizinkan) | Cek slot/kapasitas/aturan; tanggal+jam sama = unchanged | Jika unchanged: UI blokir simpan, backend no write/email/log. Jika berubah: simpan, email scheduleChange, calendar sync |
+| Resync Kalender | Status aktif sesuai konteks | Mode webhook GAS | Sinkronisasi ulang event kalender untuk booking terkait |
+| Urungkan (Undo) | Kembali ke status/catatan sebelumnya | Toast undo tersedia | Mengirim `skipNotification=true`, memulihkan `adminNotes` sebelumnya, tidak kirim ulang email notifikasi; calendar sync tetap berjalan |
+
+**Contoh:** Admin tidak sengaja menekan "Tandai Selesai Hadir". Mereka klik **Urungkan** dari toast. Yang diharapkan: status kembali ke `approved`, `adminNotes` sebelumnya pulih, tidak ada email thank-you/undo tambahan, kalender tetap disinkronkan sesuai lifecycle.
 
 ### 4.4 Menyimpan konfigurasi (penting)
 
-Tab **Konfigurasi Sistem**, **Template Email Notifikasi**, dan **Google Sheets & Script** berbagi *draft* konfigurasi yang sama.
+#### Aturan simpan
 
-Saat menyimpan:
-- Sistem mengirim perubahan ke backend dan **memverifikasi hasil simpan (read-back)** sebelum menganggap konfigurasi benar-benar tersimpan.
-- Pesan sukses harus menyebut tujuan penyimpanan (mis. Google Spreadsheet/server lokal/browser lokal).
-- Jika simpan tidak terverifikasi, jangan anggap perubahan sudah persisten; perbaiki penyebabnya lalu simpan ulang.
+| Sub-modul | Perilaku | Apa yang diharapkan |
+|---|---|---|
+| Draft bersama | Config, Email, Sheets berbagi draft | Edit di satu tab terlihat konsisten sebelum simpan |
+| Simpan terverifikasi | Backend menyimpan lalu read-back | Pesan sukses hanya muncul jika backend mengonfirmasi nilai tersimpan |
+| Gagal verifikasi | Simpan ditolak/tidak terkonfirmasi | Draft tetap ada; jangan anggap data persisten; perbaiki koneksi lalu simpan ulang |
+| Deploy GAS | Kode Apps Script baru | Menempel `Code.gs` saja tidak cukup; harus publish New version agar `/exec` memakai kode baru |
 
-> Perubahan pada backend Google Apps Script (kode/script) memerlukan deploy versi web app baru agar `/exec` yang ada memakai versi terbaru. Menempel kode saja tidak otomatis memperbarui deployment aktif.
+**Contoh:** Admin mengubah kuota harian lalu klik Simpan. Jika sukses, pesan menyebut "tersimpan ke Google Spreadsheet". Jika gagal read-back, tampil peringatan dan nilai belum boleh dianggap tersimpan.
 
 ---
 
 ## 5. Modul & fungsi admin
 
-### 5.1 Daftar Reservasi
+Bagian ini merinci setiap tab admin sebagai **modul utama**, **sub-modul/fungsi**, dan **contoh use case + apa yang diharapkan**.
 
-Fungsi utama:
-- Mencari, memfilter status, dan mengurutkan reservasi.
-- Melihat daftar dalam tampilan tabel (desktop) atau kartu (mobile).
-- Melihat ringkasan **Kapasitas Hari Ini**.
-- Melihat **Jadwal Terdekat** (kunjungan yang akan datang, kartu ringkas; dapat di-scroll pada desktop untuk daftar panjang).
-- Membuka detail reservasi, menyetujui/menolak/menyelesaikan/membatalkan, dan mengubah jadwal (sesuai status/kebijakan).
-- Melihat status sinkron Google Calendar pada detail booking dan menjalankan **Resync Kalender** manual (mode webhook GAS).
-- Membuat reservasi manual dari modal/FAB.
+### 5.1 Modul: Daftar Reservasi
 
-### 5.2 Kalender & Kepadatan
+Modul operasional harian untuk memproses permohonan kunjungan.
 
-Fungsi utama:
-- Melihat kalender dalam mode **Bulan / Minggu / Agenda**.
-  - **Bulan**: grid bulanan dengan indikator kapasitas/ketersediaan per tanggal.
-  - **Minggu**: 7 kartu hari dengan okupansi, bar kapasitas, dan kunjungan aktif berikutnya.
-  - **Agenda**: daftar kunjungan mendatang yang dikelompokkan per tanggal (rentang Hari Ini/Besok/7 Hari/30 Hari).
-- **Tanggal lampau (hari operasional terbuka)** ditampilkan sebagai data historis/rekaman okupansi (`x/y`) dengan gaya muted, bukan ketersediaan aktif.
-- **Rincian Harian** menampilkan ringkasan kapasitas/status untuk tanggal terpilih:
-  - metrik terkonfirmasi/menunggu/total, progress kapasitas, dan breakdown slot waktu (untuk tanggal yang belum lewat, saat slot tersedia),
-  - untuk tanggal historis: metrik performa/rekaman (mis. tamu tercatat `x/y`, okupansi, breakdown selesai/disetujui/ditolak/dibatalkan),
-  - untuk hari ini/mendatang: konteks operasional (sisa slot, pending, kunjungan disetujui berikutnya; nama pengunjung dapat diklik untuk membuka detail jika tersedia).
-- Admin dapat **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** dari Rincian Harian untuk tanggal yang belum lewat. Menutup tanggal berarti menambahkan *blokir tanggal eksplisit* sehingga tanggal tersebut **tidak bisa dipilih untuk reservasi baru** di wizard publik/admin. Reservasi yang sudah ada tidak otomatis dibatalkan; admin tetap perlu menanganinya secara terpisah. Tanggal yang diblokir dapat dibuka kembali. Pola tutup berulang ditampilkan sebagai konteks read-only (bukan blokir eksplisit satu tanggal).
-- **Daftar Reservasi** pada panel harian menampilkan kartu reservasi ringkas (read-only); pada desktop daftar panjang dapat di-scroll.
-- Menampilkan konteks tanggal diblokir/tutup bila berlaku.
+#### Sub-modul
 
-### 5.3 Template Email Notifikasi
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Pencarian, filter, sort | Menemukan reservasi cepat | Admin dapat mencari nama/ID/konteks, filter status, dan mengurutkan sesuai kebutuhan |
+| KPI/konteks harian | Ringkasan beban kerja | Terlihat jumlah pending/terjadwal/pengunjung hari ini/mode persetujuan |
+| Kapasitas Hari Ini | Memantau okupansi hari berjalan | Admin melihat sisa/terpakai kapasitas sebelum menyetujui/menambah booking |
+| Jadwal Terdekat | Melihat kunjungan approved berikutnya | Panel ringkas membantu persiapan operasional; daftar panjang bisa di-scroll |
+| Daftar/Tabel/Kartu booking | Menampilkan reservasi | Desktop: tabel; mobile/tablet portrait: kartu. Aksi sesuai status terlihat di konteks |
+| Detail booking | Melihat info lengkap | Menampilkan identitas, jadwal, status, catatan, status sync kalender, aksi lanjutan |
+| Aksi status/jadwal | Approve/decline/complete/no_show/cancel/edit/resync | Perubahan divalidasi; efek email/kalender/log mengikuti konfigurasi |
+| Buat reservasi manual | Input booking oleh pengurus | Dipakai untuk walk-in/koordinasi offline; booking masuk ke sistem yang sama |
 
-Fungsi utama:
-- Memilih dan mengedit template email transaksi (mis. pendaftaran pending, persetujuan, perubahan jadwal, penolakan, pengingat, ucapan terima kasih — sesuai template yang tersedia di sistem).
-- Pratinjau (preview) isi email dan variabel.
-- Mengirim email uji coba (test send) untuk memastikan format/isi.
-- Menyimpan template sebagai bagian dari konfigurasi bersama (dengan verifikasi simpan).
+#### Contoh use case
 
-### 5.4 Konfigurasi Sistem
+- **Menyetujui pending:** Admin filter status *Menunggu*, buka detail, cek kapasitas, klik *Setujui*. Diharapkan: status jadi `approved`, email approval terkirim (jika aktif), event kalender tersinkron.
+- **Menolak dengan alasan:** Admin klik *Tolak*, isi alasan "Kuota pengasuh penuh pada jam tersebut". Diharapkan: status `declined`, email penolakan memuat alasan.
+- **Undo salah klik:** Admin klik *Tandai Selesai Hadir* lalu tekan *Urungkan*. Diharapkan: status dan `adminNotes` kembali seperti semula; tidak ada email notifikasi undo; kalender tetap sinkron.
 
-Fungsi utama (disusun dalam sub-bagian/subtab):
-- **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
-- **Alur Reservasi**: mode persetujuan, izin ubah jadwal saat pending/disetujui, layanan mandiri publik (aktif/nonaktif, izin batal publik, izin ubah jadwal publik), aturan transisi status (alasan wajib tolak/batal, izin batalkan reservasi disetujui), auto-approve kondisional, dan mode penyelesaian (manual/otomatis).
-- **Kuota & Batas**: batas waktu pemesanan minimal, kuota per slot/per hari, pengecualian admin terkait batas/kuota, dan awalan kode reservasi. "Maks. Pengunjung per Hari" dapat dipraisi/saran otomatis dari slot tersedia × "Maks. Pengunjung per Slot" (mengecualikan slot istirahat/blokir), tetapi tetap dapat diubah manual oleh admin.
-- **Formulir & Identitas**: profil/kontak organisasi, kebijakan formulir pengunjung, dan tujuan kunjungan (visit purposes).
-- **Notifikasi & Otomasi**: toggle notifikasi per acara (pengunjung dan admin), penerima admin tambahan, ambang pengingat SLA reservasi menunggu (jam) di bawah toggle SLA admin, ringkasan harian opsional, pengingat kunjungan, jeda penyelesaian otomatis, perilaku email terima kasih, serta sinkronisasi/template kalender.
-- **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, serta **Judul & Pesan WhatsApp**:
-  - *Judul/subjudul hero publik*: mengganti teks utama di bagian atas halaman reservasi (`/`). Kosongkan untuk memakai teks bawaan.
-  - *Template pesan WhatsApp*: pesan yang otomatis terisi pada layar sukses ketika pengunjung menekan tombol konfirmasi/bagikan via WhatsApp (mengarah ke nomor kontak organisasi). Kosongkan untuk memakai teks bawaan. Token yang dapat dipakai: `{{bookingId}}`, `{{visitorName}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`, `{{orgPhone}}`.
-  Contoh singkat template: `Halo {{orgName}}, saya {{visitorName}} konfirmasi reservasi {{bookingId}} pada {{visitDate}} {{timeSlot}} untuk {{visitorCount}} orang.`
-- **Keamanan & Tampilan**: durasi sesi admin, versi teks persetujuan (consent), retensi log audit (0 = simpan selamanya), serta format tampilan tanggal/jam.
+### 5.2 Modul: Kalender & Kepadatan
 
-Semua perubahan disimpan melalui mekanisme simpan konfigurasi terverifikasi.
+Modul untuk melihat kapasitas, histori okupansi, dan mengelola penutupan tanggal.
 
-### 5.5 Log Aktivitas
+#### Sub-modul
 
-Fungsi utama:
-- Melihat jejak audit terbaru: login admin, perubahan konfigurasi, pembuatan/perubahan status reservasi, email uji, pengingat SLA, ringkasan harian, dan pembersihan log.
-- Memfilter berdasarkan kata kunci, jenis aksi, aktor, serta rentang tanggal.
-- Berpindah halaman (paginasi) dan menyegarkan data.
-- **Ekspor CSV** dari hasil filter (dibatasi 200 baris terbaru per ekspor).
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Mode Bulan | Grid bulanan | Melihat okupansi/ketersediaan per tanggal; tanggal lampau open day tampil sebagai rekaman `x/y` muted |
+| Mode Minggu | 7 kartu hari | Ringkas okupansi, bar kapasitas, kunjungan aktif berikutnya |
+| Mode Agenda | Daftar kunjungan mendatang | Dikelompokkan per tanggal/rentang (Hari Ini/Besok/7 Hari/30 Hari) |
+| Rincian Harian | Detail tanggal terpilih | Menampilkan metrik kapasitas, slot breakdown, atau performa historis |
+| Blokir/Buka Kembali tanggal | Tutup cepat tanggal spesifik | Menambah/hapus blokir eksplisit; tanggal tertutup tidak bisa dipilih untuk reservasi baru; booking existing tidak otomatis dibatalkan |
+| Daftar Reservasi harian | Booking pada tanggal terpilih | Kartu ringkas read-only; pada desktop daftar panjang dapat di-scroll |
 
-Catatan:
-- Log aktivitas hanya tersedia pada mode **webhook** (Google Apps Script) dan **API** (Express). Pada mode lokal browser tidak ada jejak audit server, sehingga tab menampilkan pesan bahwa log tidak didukung.
-- Retensi/pembersihan log diatur di **Konfigurasi Sistem → Keamanan & Tampilan** dan dijalankan oleh otomasi harian.
+#### Contoh use case
 
-### 5.6 Google Sheets & Script
+- **Menutup tanggal mendadak:** Ada kegiatan internal Jumat ini. Admin buka Kalender → pilih tanggal → *Tutup Jadwal Tanggal Ini* → isi alasan. Diharapkan: tanggal menjadi diblokir, wizard publik tidak bisa memilih tanggal tersebut, reservasi existing tetap ada.
+- **Evaluasi performa lampau:** Admin memilih tanggal minggu lalu. Diharapkan: panel menampilkan okupansi historis `x/y`, persentase, dan breakdown status, bukan status "tersedia untuk booking".
 
-Fungsi utama:
-- Mengatur/menguji **URL Webhook Apps Script**.
-- Mengelola/melihat **Spreadsheet ID** dan informasi koneksi.
-- Menyalin kode **Apps Script** yang dihasilkan aplikasi (hasil build/generate dari source kanonik di repo).
-- Akses panduan pemecahan masalah koneksi/deploy.
+### 5.3 Modul: Template Email Notifikasi
+
+Modul untuk mengelola komunikasi email transaksi.
+
+#### Sub-modul
+
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Pemilih template | Pilih jenis email | Pending, approval, schedule change, rejection, reminder, thank you |
+| Editor subject/body | Ubah isi template | Mendukung variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{bookingURL}}`, dll. |
+| Preview | Melihat hasil render | Admin mengecek tampilan sebelum simpan/kirim uji |
+| Test send | Kirim uji ke email pengurus | Memastikan format/variabel/permission email berfungsi |
+| Simpan draft config | Persist template | Disimpan lewat mekanisme simpan terverifikasi bersama config |
+
+#### Contoh use case
+
+- **Update link reschedule:** Admin menambahkan CTA `{{bookingURL}}` di template approval. Diharapkan: preview menampilkan URL yang benar (atau fallback default jika kosong), test email terkirim, dan setelah simpan terverifikasi template dipakai untuk approval berikutnya.
+
+### 5.4 Modul: Konfigurasi Sistem
+
+Modul pengaturan aturan operasional. **Semua subtab berbagi draft yang sama** dan disimpan melalui mekanisme **simpan terverifikasi (read-back)**. Jika simpan tidak terverifikasi, jangan anggap perubahan sudah persisten.
+
+#### 5.4.1 Subtab: Ketersediaan
+
+Mengatur kapan kunjungan bisa dipesan dan kapan ditutup.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Interval Slot & Jam Operasional Default** | Durasi interval slot, Jam Buka (default), Jam Selesai (default), Batas pilih tanggal (hari ke depan) | Menentukan kerangka slot harian default dan jendela pemesanan ke depan | Ubah interval dari 60 menit ke 30 menit; jam buka 09:00-16:30; batas 60 hari | Wizard menampilkan slot lebih rapat sesuai interval; tanggal di luar jendela tidak dapat dipilih |
+| **Hari & Jam Operasional per Hari** | Toggle hari aktif, jam khusus per hari, reset ke default | Mengatur hari buka/tutup dan jam berbeda per hari | Senin tutup, Sabtu buka 09:00-12:00 saja | Hari tutup tidak bisa dipilih; Sabtu hanya menampilkan slot dalam jam khusus |
+| **Waktu Blokir Slot Kunjungan** | Tambah/hapus waktu blokir (jam mulai-selesai, alasan/label) | Menutup rentang waktu tertentu dalam hari operasional (mis. istirahat balita, ibadah, rapat rutin) | Tambah blokir 11:00-13:00 "Istirahat balita" | Slot yang overlap dengan blokir menjadi tidak tersedia; kapasitas harian efektif ikut berkurang untuk saran max pengunjung/hari |
+| **Kebijakan Waktu Blokir** | Izinkan override blokir, siapa yang boleh override, syarat aktor, peringatan, apakah kuota slot/harian tetap diterapkan | Mengatur apakah admin tertentu boleh memesan di slot terblokir dengan guardrail | Aktifkan override untuk owner admin saja, tetap terapkan kuota slot & harian, tampilkan peringatan | Admin publik tetap tidak bisa pilih slot blokir; admin berizin bisa override dengan peringatan; tanggal diblokir/hari tutup/slot lewat tetap tidak bisa dioverride |
+| **Penutupan Berulang** | Pola berulang (mis. hari/minggu tertentu), alasan, aktif/nonaktif | Menutup jadwal berulang tanpa menambah tanggal satu per satu | Tutup setiap hari Senin untuk deep clean | Kalender menampilkan konteks tutup berulang; wizard tidak menerima booking; di Rincian Harian tampil sebagai read-only context |
+| **Tanggal Diblokir / Ditutup** | Tambah/hapus tanggal spesifik + alasan | Mengelola blokir tanggal eksplisit (libur, agenda internal, darurat) | Tambah 2026-12-25 "Libur Natal" | Tanggal tersebut tidak bisa dipilih untuk reservasi baru; booking existing tidak otomatis dibatalkan; bisa dihapus untuk membuka kembali |
+
+#### 5.4.2 Subtab: Alur Reservasi
+
+Mengatur bagaimana reservasi disetujui, diubah, dibatalkan, dan diselesaikan.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Alur Persetujuan & Perubahan Jadwal** | Mode persetujuan (Manual/Konfirmasi Otomatis), izin ubah jadwal saat Pending, izin ubah jadwal saat Disetujui | Menentukan status awal booking dan kapan admin boleh reschedule | Gunakan Manual; izinkan ubah jadwal pending dan approved | Booking baru masuk `pending`; admin dapat reschedule sesuai toggle; reschedule approved tetap divalidasi slot/kapasitas |
+| **Layanan Mandiri Publik** | Aktifkan self-service, izinkan batal publik, izinkan ubah jadwal publik | Memberi pengunjung kontrol lewat Booking ID + Kode Konfirmasi | Aktifkan self-service, izinkan reschedule, batasi cancel | Tombol Kelola Reservasi muncul di publik; aksi hanya tersedia sesuai toggle/status/kebijakan |
+| **Aturan Transisi Status** | Wajib alasan saat menolak, wajib alasan saat membatalkan, izinkan batalkan reservasi disetujui | Menjaga kualitas audit dan kontrol operasional | Wajibkan alasan tolak/batal | Admin tidak bisa menolak/membatalkan tanpa alasan; alasan tersimpan di admin notes/email penolakan sesuai alur |
+| **Auto-approve Kondisional** | Aktifkan auto-approve, batas maks pengunjung, batas tujuan kunjungan, batas hari kunjungan | Menyetujui otomatis hanya jika syarat terpenuhi | Auto-approve jika ≤5 orang, tujuan silaturahmi, hanya Selasa-Kamis | Booking yang memenuhi syarat langsung `approved`; yang tidak memenuhi tetap `pending`/alur normal |
+| **Penyelesaian Reservasi** | Mode Manual/Otomatis, grace period/otomasi terkait | Menentukan kapan booking approved menjadi completed | Mode otomatis dengan jeda setelah kunjungan selesai | Booking approved otomatis menjadi `completed` setelah waktu berakhir + grace; thank-you mengikuti kebijakan eligibility |
+
+#### 5.4.3 Subtab: Kuota & Batas
+
+Mengatur batas pemesanan dan kapasitas.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Batas Waktu & Kuota** | Lead time minimal, Maks. Pengunjung per Slot, Maks. Pengunjung per Hari, pengecualian admin (lead time/slot/day override + batasan) | Mengendalikan kapasitas dan jendela pemesanan | Lead time 12 jam, 10 orang/slot, 80 orang/hari | Slot dalam 12 jam ke depan tidak bisa dipilih publik; booking melebihi kuota ditolak; admin dapat diberi pengecualian sesuai toggle dengan peringatan |
+| **Saran Maks. Pengunjung per Hari** | Perhitungan otomatis dari slot tersedia × maks per slot | Membantu admin mengisi kuota harian realistis | Jam 09:00-17:00, interval 60, blokir 11:00-12:00, 10/slot | Sistem menyarankan 7 slot × 10 = 70; admin tetap bisa override manual |
+| **Kode Reservasi** | Awalan kode booking (prefix) | Menyesuaikan identitas booking ID | Ubah prefix `RANS` menjadi `RAS` | Booking baru memakai prefix baru; booking lama tetap dengan ID lama |
+
+#### 5.4.4 Subtab: Formulir & Identitas
+
+Mengatur profil organisasi, kontak, kebijakan field pengunjung, dan tujuan kunjungan.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Profil & Kontak** | Nama organisasi, lokasi/alamat, nomor telepon/WA, email kontak | Sumber identitas organisasi untuk UI publik, email, WhatsApp, footer | Update nomor WA pengurus baru | Info kontak publik, template email, dan pesan WA memakai nilai terbaru |
+| **Kebijakan Formulir Pengunjung** | Aturan field organisasi/catatan donasi (opsional/wajib/tersembunyi), kebijakan lain sesuai form | Mengontrol field mana yang tampil/wajib di wizard | Jadikan organisasi wajib, catatan donasi opsional | Wizard Step 1/2 menyesuaikan; validasi on-the-fly mengikuti kebijakan |
+| **Tujuan Kunjungan (Visit Purposes)** | Tambah/edit/hapus/nonaktifkan tujuan, label, min/max pengunjung, syarat organisasi/catatan, instruksi tambahan | Menyesuaikan opsi tujuan dan aturan per tujuan | Tambah tujuan "Kunjungan Sekolah" min 10 max 30, wajib organisasi | Tujuan muncul di wizard; aturan jumlah/field wajib mengikuti tujuan terpilih |
+
+#### 5.4.5 Subtab: Notifikasi & Otomasi
+
+Mengatur notifikasi email, otomasi waktu, dan sinkron kalender.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Notifikasi Pengunjung** | Toggle event email pengunjung (pending, approval, schedule change, rejection, reminder, thank you, dll.) | Mengontrol email yang diterima pengunjung | Matikan reminder pengunjung | Reminder tidak dikirim; event lain tetap mengikuti toggle masing-masing |
+| **Notifikasi Admin** | Toggle event admin, SLA pending, penerima admin tambahan | Mengontrol alert operasional ke pengurus | Tambah email koordinator; aktifkan SLA 2 jam | Admin utama + penerima tambahan mendapat notifikasi; pending melewati SLA memicu alert sesuai aturan |
+| **Otomasi & Waktu** | Pengingat sebelum (jam), jeda penyelesaian otomatis (jam), aturan thank-you/skip status | Mengatur timing otomasi | Thank-you 4 jam setelah selesai, jangan kirim untuk `no_show` | Otomasi harian/manual completion mengikuti aturan; status dikecualikan tidak menerima thank-you |
+| **Pengaturan Kalender** | Aktifkan sync, Calendar ID, judul/deskripsi/lokasi event, popup reminder | Mengatur Google Calendar lifecycle | Gunakan calendar khusus operasional RAnS | Event dibuat/update/dihapus sesuai status; test calendar connection memvalidasi ID/akses |
+
+#### 5.4.6 Subtab: Konten Publik
+
+Mengatur konten yang tampil ke pengunjung publik.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Banner & Pesan Publik** | Toggle/banner maintenance, pesan banner, pesan sukses reservasi | Menampilkan pengumuman dan pesan sukses custom | Aktifkan banner "Libur Idul Fitri 1-2 April" | Banner tampil di halaman publik; pesan sukses menggantikan default jika diisi |
+| **Judul & Pesan WhatsApp** | Hero title/subtitle publik, template WhatsApp share | Mengatur copy utama halaman dan pesan WA sukses | Ubah hero menjadi "Jadwalkan Kunjungan Anda" | Halaman `/` menampilkan hero baru; tombol WA di layar sukses memakai template baru |
+| **Tautan & Informasi Kontak Publik** | URL peta, URL donasi/wishlist, jam kontak/respons, URL booking publik (`{{bookingURL}}`) | Menyediakan tautan/informasi resmi | Isi booking URL produksi | Email template `{{bookingURL}}` memakai URL ini; info publik menampilkan peta/donasi/jam kontak |
+| **Konten Panduan (Opsional)** | Panduan kunjungan, FAQ, wishlist donasi, etika kunjungan | Menyimpan konten referensi publik | Update etika kunjungan terbaru | Konten tersimpan di config; tampil di modal/info publik sesuai integrasi UI yang aktif |
+
+#### 5.4.7 Subtab: Keamanan & Tampilan
+
+Mengatur sesi, consent, retensi audit, dan format tampilan.
+
+| Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
+|---|---|---|---|---|
+| **Sesi & Persetujuan** | Batas waktu sesi admin (jam), versi teks persetujuan (consent), retensi log audit (hari) | Keamanan sesi dan kepatuhan data | Set session 8 jam, consent `v2`, retensi 365 hari | Sesi baru mengikuti TTL baru; booking baru mencatat consent version; log lama dipangkas oleh otomasi harian (`0` = simpan selamanya) |
+| **Format Tanggal & Jam** | Format tanggal, format jam | Mengubah tampilan tanggal/jam di UI | Ubah ke `DD/MM/YYYY` dan `HH:mm` | Tampilan berubah di admin/publik; nilai tersimpan tetap ISO `YYYY-MM-DD` dan `HH:mm` |
+
+### 5.5 Modul: Log Aktivitas
+
+Modul audit untuk investigasi operasional dan kepatuhan proses.
+
+#### Sub-modul
+
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Daftar log | Menampilkan aktivitas terbaru | Login, config save, booking create/status/schedule, email test, SLA/digest/prune terlihat sebagai entri |
+| Filter & pencarian | Mempersempit jejak | Filter action/actor/date/keyword membantu investigasi cepat |
+| Paginasi & refresh | Navigasi data besar | Admin dapat pindah halaman dan memuat ulang |
+| Ekspor CSV | Ambil data audit | Ekspor hasil filter (dibatasi 200 baris terbaru per ekspor) |
+
+#### Contoh use case
+
+- **Investigasi status berubah:** Pengunjung mengaku belum dapat email approval. Admin filter action `STATUS_CHANGE` dan cari Booking ID. Diharapkan: terlihat siapa mengubah status, kapan, dan detailnya; admin lalu cek tab email/config jika perlu.
+
+### 5.6 Modul: Google Sheets & Script
+
+Modul integrasi dan pemulihan koneksi backend Apps Script.
+
+#### Sub-modul
+
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| URL Webhook | Atur/test koneksi `/exec` | Test ping menampilkan status; URL valid disimpan untuk mode webhook |
+| Spreadsheet ID | Referensi sheet tujuan | Admin dapat memastikan deployment terhubung ke spreadsheet yang benar |
+| Kode Apps Script | Salin `Code.gs` yang dihasilkan | Admin menyalin kode hasil generate (bukan edit manual file generated) |
+| Panduan troubleshoot | Bantuan deploy/koneksi | Admin mendapat arahan saat ping gagal, versi lama, atau action tidak dikenal |
+
+#### Contoh use case
+
+- **Setelah update kode GAS:** Admin menjalankan `npm run build:gas`, paste `Code.gs`, deploy New version, lalu test ping dari tab ini. Diharapkan: ping sukses, versi deployment sesuai, dan aksi admin seperti `save_config`/`get_logs` berfungsi.
 
 ---
 
@@ -356,6 +540,12 @@ A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik s
 
 **Q: Mengapa tab Log Aktivitas kosong atau menyatakan tidak didukung?**  
 A: Mode lokal browser tidak menyimpan audit server. Gunakan mode webhook/API. Pada mode tersebut, kosongkan filter atau perluas rentang tanggal bila log lama tidak muncul; log juga dapat dibersihkan otomatis sesuai pengaturan retensi.
+
+**Q: Kapan "Blokir Tanggal Ini" / "Tutup Jadwal Tanggal Ini" berguna?**  
+A: Gunakan untuk penutupan ad-hoc pada tanggal tertentu saat Anda sedang meninjau hari itu di **Kalender & Kepadatan → Rincian Harian**. Contoh: kegiatan internal mendadak, maintenance, darurat operasional, atau kebutuhan menahan reservasi baru pada tanggal spesifik. Aksi ini menambahkan blokir tanggal eksplisit sehingga tanggal tidak bisa dipilih untuk reservasi baru; reservasi yang sudah ada tidak otomatis dibatalkan dan bisa dibuka kembali kapan saja.
+
+**Q: Apa bedanya "Blokir Tanggal Ini" dengan "Tanggal Diblokir / Ditutup" di Konfigurasi Sistem?**  
+A: Keduanya terkait blokir tanggal eksplisit, tetapi alur kerjanya berbeda. **Blokir Tanggal Ini** di Rincian Harian adalah pintasan operasional cepat untuk tanggal yang sedang dipilih (konteks kapasitas/reservasi aktif terlihat). **Tanggal Diblokir / Ditutup** di **Konfigurasi Sistem → Ketersediaan** adalah layar pengelolaan daftar blokir tanggal eksplisit (tambah/hapus/tinjau alasan) untuk perencanaan. Pola tutup berulang ditampilkan sebagai konteks read-only di kalender dan dikelola terpisah dari blokir eksplisit satu tanggal.
 
 ---
 
