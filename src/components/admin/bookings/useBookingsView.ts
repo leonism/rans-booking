@@ -38,13 +38,12 @@ export function useBookingsView({
   const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
-  const [undoAction, setUndoAction] = useState<{ message: string; run: () => Promise<void> } | null>(null);
+  const [undoAction, setUndoAction] = useState<{ id: number; message: string; run: () => Promise<void> } | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
   const pendingBookingIdRef = useRef<string | null>(null);
-  const undoActionRef = useRef<{ message: string; run: () => Promise<void> } | null>(null);
-  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const undoActionRef = useRef<{ id: number; message: string; run: () => Promise<void> } | null>(null);
   const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
   const undoQueuedConsumedRef = useRef(false);
   const onUpdateBookingStatusRef = useRef(onUpdateBookingStatus);
@@ -184,29 +183,15 @@ export function useBookingsView({
     return Date.now() >= end.getTime();
   };
 
-  const clearUndoTimer = () => {
-    if (undoTimerRef.current) {
-      clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = null;
-    }
-  };
-
   const dismissUndoAction = () => {
-    clearUndoTimer();
     undoActionRef.current = null;
     setUndoAction(null);
   };
 
   const showUndoAction = (message: string, run: () => Promise<void>) => {
-    clearUndoTimer();
-    const next = { message, run };
+    const next = { id: Date.now(), message, run };
     undoActionRef.current = next;
     setUndoAction(next);
-    undoTimerRef.current = setTimeout(() => {
-      undoActionRef.current = null;
-      setUndoAction(null);
-      undoTimerRef.current = null;
-    }, 8000);
   };
 
   const bookingLabel = (booking: Booking | undefined, fallbackId: string) =>
@@ -232,20 +217,14 @@ export function useBookingsView({
       undoQueuedConsumedRef.current = false;
       dismissUndoAction();
     } else {
-      clearUndoTimer();
       if (undoQueuedConsumedRef.current) {
         undoQueuedConsumedRef.current = false;
         undoActionRef.current = null;
         setUndoAction(null);
       } else {
-        const next = { message: undoMessage, run: undoRun };
+        const next = { id: Date.now(), message: undoMessage, run: undoRun };
         undoActionRef.current = next;
         setUndoAction(next);
-        undoTimerRef.current = setTimeout(() => {
-          undoActionRef.current = null;
-          setUndoAction(null);
-          undoTimerRef.current = null;
-        }, 8000);
       }
     }
     return ok;
@@ -369,7 +348,6 @@ export function useBookingsView({
       return { ok: false, error: result.error || 'Gagal memperbarui jadwal reservasi.' };
     }
     setActionError('');
-    clearUndoTimer();
     const queuedUndo = queuedUndoRef.current;
     if (queuedUndo) {
       queuedUndoRef.current = null;
@@ -382,6 +360,7 @@ export function useBookingsView({
       setUndoAction(null);
     } else {
       const nextUndo = {
+        id: Date.now(),
         message: `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`,
         run: async () => {
           const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
@@ -392,11 +371,6 @@ export function useBookingsView({
       };
       undoActionRef.current = nextUndo;
       setUndoAction(nextUndo);
-      undoTimerRef.current = setTimeout(() => {
-        undoActionRef.current = null;
-        setUndoAction(null);
-        undoTimerRef.current = null;
-      }, 8000);
     }
     return { ok: true };
   };
@@ -425,7 +399,6 @@ export function useBookingsView({
     el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, [page]);
 
-  useEffect(() => () => clearUndoTimer(), []);
 
   const blockers = useMemo(
     () => normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime),

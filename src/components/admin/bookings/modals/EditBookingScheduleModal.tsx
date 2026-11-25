@@ -53,12 +53,20 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
     setSelectedSlot(matching ?? null);
   }, [slots, booking.timeSlotStart, booking.timeSlotEnd]);
 
+  const isUnchanged =
+    visitDate === booking.visitDate &&
+    selectedSlot?.start === booking.timeSlotStart &&
+    selectedSlot?.end === booking.timeSlotEnd;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError('');
     const errs: Record<string, string> = {};
     if (!visitDate) errs.visitDate = 'Tanggal kunjungan wajib dipilih.';
     if (!selectedSlot) errs.selectedSlot = 'Pilih slot waktu yang tersedia.';
+    if (visitDate && selectedSlot && isUnchanged) {
+      errs.selectedSlot = 'Jadwal belum berubah. Pilih tanggal atau jam yang berbeda.';
+    }
     setErrors(errs);
     if (Object.keys(errs).length > 0 || !selectedSlot) return;
 
@@ -205,7 +213,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUnchanged}
               className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarClock className="h-4 w-4" aria-hidden="true" />}

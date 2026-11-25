@@ -306,6 +306,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
       {view.undoAction && (
         <UndoToast
+          key={view.undoAction.id}
           message={view.undoAction.message}
           onUndo={view.handleUndoAction}
           onDismiss={view.dismissUndoAction}
