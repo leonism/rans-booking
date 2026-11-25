@@ -322,6 +322,8 @@ export interface SystemConfig {
   organizationName: string;
   /** Prefix for generated booking IDs/codes, e.g. RANS -> RANS-202611-123. */
   bookingCodePrefix: string;
+  /** Prefix for generated confirmation codes, e.g. KNF -> KNF-48213. */
+  confirmationCodePrefix: string;
   location: string;
   contactPhone: string;
   contactEmail: string;

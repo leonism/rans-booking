@@ -4,6 +4,7 @@ import type { RecurringBlockedDate, SystemConfig } from '@/src/types/booking';
 import { normalizeRecurringBlockedDates } from '@/src/data/mockDatabase';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { useUndoAction } from '@/src/hooks/useUndoAction';
 
@@ -186,14 +187,13 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Jenis pola</label>
-                <select
+                <NativeSelect
                   value={type}
                   onChange={(e) => setType(e.target.value as 'day_of_month' | 'nth_weekday')}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
                 >
-                  <option value="day_of_month">Tanggal tertentu setiap bulan</option>
-                  <option value="nth_weekday">Hari ke-n dalam bulan (mis. Senin pertama)</option>
-                </select>
+                  <NativeSelectOption value="day_of_month">Tanggal tertentu setiap bulan</NativeSelectOption>
+                  <NativeSelectOption value="nth_weekday">Hari ke-n dalam bulan (mis. Senin pertama)</NativeSelectOption>
+                </NativeSelect>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Alasan penutupan</label>
@@ -223,27 +223,25 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                 <>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-700">Hari</label>
-                    <select
+                    <NativeSelect
                       value={weekday}
                       onChange={(e) => setWeekday(Number(e.target.value))}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
                     >
                       {WEEKDAY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-700">Pola minggu</label>
-                    <select
+                    <NativeSelect
                       value={nth}
                       onChange={(e) => setNth(Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | -1)}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
                     >
                       {NTH_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </div>
                 </>
               )}

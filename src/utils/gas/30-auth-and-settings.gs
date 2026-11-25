@@ -404,6 +404,11 @@ function normalizeBookingCodePrefix_(value) {
   return prefix || "RANS";
 }
 
+function normalizeConfirmationCodePrefix_(value) {
+  var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return prefix || "KNF";
+}
+
 function normalizeMaxBookingAdvanceDays_(value) {
   var n = Number(value);
   if (!isFinite(n)) n = Number(DEFAULT_CONFIG.maxBookingAdvanceDays);
@@ -1058,6 +1063,7 @@ function mergeConfig_(base, override) {
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
+  result.confirmationCodePrefix = normalizeConfirmationCodePrefix_(override.confirmationCodePrefix || base.confirmationCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
   result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);

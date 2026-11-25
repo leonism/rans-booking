@@ -29,6 +29,11 @@ export function normalizeBookingCodePrefix(value: unknown): string {
   return raw || DEFAULT_CONFIG.bookingCodePrefix;
 }
 
+export function normalizeConfirmationCodePrefix(value: unknown): string {
+  const raw = String(value ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw || DEFAULT_CONFIG.confirmationCodePrefix || 'KNF';
+}
+
 export function normalizeCapacityThresholds(value: unknown): { moderateAt: number; nearlyFullAt: number; fullAt: number } {
   const defaults = DEFAULT_CONFIG.capacityThresholds ?? { moderateAt: 60, nearlyFullAt: 80, fullAt: 100 };
   const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
@@ -65,6 +70,7 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     ...DEFAULT_CONFIG,
     ...safe,
     bookingCodePrefix: normalizeBookingCodePrefix(safe.bookingCodePrefix),
+    confirmationCodePrefix: normalizeConfirmationCodePrefix(safe.confirmationCodePrefix),
     operatingHoursStart: safe.operatingHoursStart || DEFAULT_CONFIG.operatingHoursStart,
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
     dateFormat: normalizeDateFormat(safe.dateFormat),
@@ -368,7 +374,7 @@ export function buildLocalBooking(data: NewBookingInput, config: SystemConfig): 
     adminNotes: '',
     reminderSent: false,
     thankYouSent: false,
-    confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`,
+    confirmationCode: `${normalizeConfirmationCodePrefix(config.confirmationCodePrefix)}-${Math.floor(10000 + Math.random() * 90000)}`,
     consentVersion
   };
 }

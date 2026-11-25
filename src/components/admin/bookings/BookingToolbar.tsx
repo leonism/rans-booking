@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChevronDown, Download, Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tabs } from '@/src/components/ui/Tabs';
 
@@ -100,24 +101,19 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           </div>
           <label className="flex min-w-0 flex-1 items-center sm:flex-none md:portrait:w-full md:portrait:basis-full ipad-mini-portrait:w-full ipad-mini-portrait:basis-full md:landscape:w-auto md:landscape:basis-auto">
             <span className="sr-only">Urutkan</span>
-            <div className="relative min-w-0 flex-1 sm:flex-none md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto">
-              <select
-                value={sortBy}
-                onChange={e => onSortByChange(e.target.value as BookingSortId)}
-                className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-sm text-slate-700 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:w-auto sm:text-[13px] md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto"
-                aria-label="Urutkan reservasi"
-              >
-                {SORT_OPTIONS.map(option => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                aria-hidden="true"
-              />
-            </div>
+            <NativeSelect
+              value={sortBy}
+              onChange={e => onSortByChange(e.target.value as BookingSortId)}
+              wrapperClassName="min-w-0 flex-1 sm:flex-none md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto"
+              className="bg-slate-50/50 text-slate-700 focus:bg-white sm:w-auto md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto"
+              aria-label="Urutkan reservasi"
+            >
+              {SORT_OPTIONS.map(option => (
+                <NativeSelectOption key={option.id} value={option.id}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
           </label>
           {onExportCsv ? (
             <button

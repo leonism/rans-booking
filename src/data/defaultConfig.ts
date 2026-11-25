@@ -22,6 +22,7 @@ import { DEFAULT_VISIT_PURPOSES } from '@/src/data/visitPurposes';
 export const DEFAULT_CONFIG: SystemConfig = {
   organizationName: 'Rumah Anak Surga',
   bookingCodePrefix: 'RANS',
+  confirmationCodePrefix: 'KNF',
   location: 'Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115',
   contactPhone: '0812-2605-7151',
   contactEmail: 'optikalbahari@gmail.com',

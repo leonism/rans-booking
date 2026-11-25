@@ -17,7 +17,7 @@ export function renderEmailPreview(text: string, config: SystemConfig): string {
     .replace(/\{\{orgAddress\}\}/g, config.location || DEFAULT_CONFIG.location)
     .replace(/\{\{orgPhone\}\}/g, config.contactPhone || DEFAULT_CONFIG.contactPhone)
     .replace(/\{\{orgName\}\}/g, config.organizationName || DEFAULT_CONFIG.organizationName)
-    .replace(/\{\{confirmationCode\}\}/g, 'KNF-48213')
+    .replace(/\{\{confirmationCode\}\}/g, `${config.confirmationCodePrefix || DEFAULT_CONFIG.confirmationCodePrefix || 'KNF'}-48213`)
     .replace(/\{\{bookingURL\}\}/g, (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim() || 'https://rans-booking.pages.dev/')
     .replace(/\{\{bookingUrl\}\}/g, (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim() || 'https://rans-booking.pages.dev/')
     .replace(/\{\{adminNotes\}\}/g, 'Mohon maaf, jadwal pada sesi tersebut sedang penuh. Silakan pilih jadwal alternatif.');

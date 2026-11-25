@@ -376,7 +376,7 @@ Mengatur batas pemesanan dan kapasitas.
 |---|---|---|---|---|
 | **Batas Waktu & Kuota** | Lead time minimal, Maks. Pengunjung per Slot, Maks. Pengunjung per Hari, pengecualian admin (lead time/slot/day override + batasan) | Mengendalikan kapasitas dan jendela pemesanan | Lead time 12 jam, 10 orang/slot, 80 orang/hari | Slot dalam 12 jam ke depan tidak bisa dipilih publik; booking melebihi kuota ditolak; admin dapat diberi pengecualian sesuai toggle dengan peringatan |
 | **Saran Maks. Pengunjung per Hari** | Perhitungan otomatis dari slot tersedia × maks per slot | Membantu admin mengisi kuota harian realistis | Jam 09:00-17:00, interval 60, blokir 11:00-12:00, 10/slot | Sistem menyarankan 7 slot × 10 = 70; admin tetap bisa override manual |
-| **Kode Reservasi** | Awalan kode booking (prefix) | Menyesuaikan identitas booking ID | Ubah prefix `RANS` menjadi `RAS` | Booking baru memakai prefix baru; booking lama tetap dengan ID lama |
+| **Kode Reservasi & Konfirmasi** | Awalan kode booking (prefix), awalan kode konfirmasi | Menyesuaikan identitas booking ID dan kode konfirmasi self-service | Ubah prefix booking `RANS` menjadi `RAS`, dan kode konfirmasi `KNF` menjadi `RAS` | Booking baru memakai prefix baru; kode konfirmasi baru memakai prefix konfirmasi baru; booking lama tetap dengan ID/kode lama |
 
 #### 5.4.4 Subtab: Formulir & Identitas
 
