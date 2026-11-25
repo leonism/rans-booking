@@ -31,6 +31,7 @@ interface StepScheduleProps {
   onSelectDate: (dateStr: string) => void;
   onSelectSlot: (slot: TimeSlotOption) => void;
   onConsentChange: (checked: boolean) => void;
+  onFieldBlur?: (field: string) => void;
 }
 
 const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
@@ -103,7 +104,8 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
   nextDays,
   onSelectDate,
   onSelectSlot,
-  onConsentChange
+  onConsentChange,
+  onFieldBlur
 }) => {
   const { t } = useI18n();
 
@@ -318,6 +320,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             type="checkbox"
             checked={consentChecked}
             onChange={(e) => onConsentChange(e.target.checked)}
+            onBlur={() => onFieldBlur?.('consentChecked')}
             className="mt-0.5 w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300"
           />
           <div className="text-xs text-slate-700 leading-relaxed">

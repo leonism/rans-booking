@@ -36,6 +36,7 @@ interface StepDetailsProps {
   onVisitorCountChange: (n: number) => void;
   onDonationNotesChange: (v: string) => void;
   onOpenGuidelines: () => void;
+  onFieldBlur?: (field: string) => void;
 }
 
 const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
@@ -72,7 +73,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   onPurposeChange,
   onVisitorCountChange,
   onDonationNotesChange,
-  onOpenGuidelines
+  onOpenGuidelines,
+  onFieldBlur
 }) => {
   const { t } = useI18n();
   const effectiveMax = Math.max(minVisitors, Math.min(config.maxVisitorsPerSlot, maxVisitors ?? config.maxVisitorsPerSlot));
@@ -232,6 +234,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
           <textarea
             value={donationNotes}
             onChange={(e) => onDonationNotesChange(e.target.value)}
+            onBlur={() => onFieldBlur?.('donationNotes')}
             rows={3}
             placeholder={t('wizard.donationNotesPlaceholder')}
             className={`w-full p-3 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${

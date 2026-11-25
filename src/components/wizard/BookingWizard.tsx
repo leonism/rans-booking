@@ -99,6 +99,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           onEmailChange={wizard.setEmail}
           onWhatsappChange={wizard.setWhatsapp}
           onOrganizationChange={wizard.setOrganization}
+          onFieldBlur={wizard.validateField}
         />
       )}
 
@@ -118,6 +119,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           onVisitorCountChange={wizard.setVisitorCount}
           onDonationNotesChange={wizard.setDonationNotes}
           onOpenGuidelines={onOpenGuidelines}
+          onFieldBlur={wizard.validateField}
         />
       )}
 
@@ -139,6 +141,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           }}
           onSelectSlot={wizard.setSelectedSlot}
           onConsentChange={wizard.setConsentChecked}
+          onFieldBlur={wizard.validateField}
         />
       )}
 

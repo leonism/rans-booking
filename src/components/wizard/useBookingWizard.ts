@@ -189,10 +189,23 @@ export function useBookingWizard({
     return errs;
   };
 
+  const getErrorsForStep = (step: number): Record<string, string> =>
+    step === 1 ? getStep1Errors() : step === 2 ? getStep2Errors() : step === 3 ? getStep3Errors() : {};
+
   const validateStep = (step: number): boolean => {
-    const errs = step === 1 ? getStep1Errors() : step === 2 ? getStep2Errors() : step === 3 ? getStep3Errors() : {};
+    const errs = getErrorsForStep(step);
     setErrors(errs);
     return Object.keys(errs).length === 0;
+  };
+
+  const validateField = (field: string) => {
+    const stepErrors = getErrorsForStep(currentStep);
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (stepErrors[field]) next[field] = stepErrors[field];
+      else delete next[field];
+      return next;
+    });
   };
 
   // Re-translate/recompute visible validation errors when language or policy inputs change
@@ -208,7 +221,7 @@ export function useBookingWizard({
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, currentStep, organization, donationNotes, visitorCount, purpose, organizationHidden, organizationRequired, donationNotesHidden, donationNotesRequired, effectiveVisitorMin, effectiveVisitorMax]);
+  }, [language, currentStep, visitorName, email, whatsapp, organization, donationNotes, visitorCount, purpose, selectedDate, selectedSlot, consentChecked, organizationHidden, organizationRequired, donationNotesHidden, donationNotesRequired, effectiveVisitorMin, effectiveVisitorMax]);
 
   const goToStep = (step: number) => {
     setStepDirection(step < currentStep ? 'backward' : 'forward');
@@ -315,6 +328,7 @@ export function useBookingWizard({
     handleNext,
     handleBack,
     handleSubmit,
-    handleCreateNew
+    handleCreateNew,
+    validateField
   };
 }
