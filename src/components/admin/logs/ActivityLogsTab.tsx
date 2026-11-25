@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search
 } from 'lucide-react';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import type {
   ActivityLogEntry,
   ActivityLogQuery,
@@ -262,18 +263,18 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             </label>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-slate-700">Aksi</span>
-              <select
+              <NativeSelect
                 value={filters.action}
                 onChange={(e) => setFilters((prev) => ({ ...prev, action: e.target.value }))}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="sm:text-[13px]"
               >
-                <option value="">Semua aksi</option>
+                <NativeSelectOption value="">Semua aksi</NativeSelectOption>
                 {ACTION_OPTIONS.map((action) => (
-                  <option key={action} value={action}>
+                  <NativeSelectOption key={action} value={action}>
                     {actionLabel(action)}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-slate-700">Aktor</span>

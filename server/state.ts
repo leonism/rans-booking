@@ -48,6 +48,11 @@ export function normalizeBookingCodePrefix(value: unknown): string {
   return raw || DEFAULT_CONFIG.bookingCodePrefix || 'RANS';
 }
 
+export function normalizeConfirmationCodePrefix(value: unknown): string {
+  const raw = String(value ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw || DEFAULT_CONFIG.confirmationCodePrefix || 'KNF';
+}
+
 export type AuditLog = ActivityLogEntry;
 
 export const activityLogs: AuditLog[] = [];

@@ -34,6 +34,7 @@ var SPREADSHEET_ID = "";
 var DEFAULT_CONFIG = {
   "organizationName": "Rumah Anak Surga",
   "bookingCodePrefix": "RANS",
+  "confirmationCodePrefix": "KNF",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115",
   "contactPhone": "0812-2605-7151",
   "contactEmail": "optikalbahari@gmail.com",
@@ -1805,6 +1806,11 @@ function normalizeBookingCodePrefix_(value) {
   return prefix || "RANS";
 }
 
+function normalizeConfirmationCodePrefix_(value) {
+  var prefix = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return prefix || "KNF";
+}
+
 function normalizeMaxBookingAdvanceDays_(value) {
   var n = Number(value);
   if (!isFinite(n)) n = Number(DEFAULT_CONFIG.maxBookingAdvanceDays);
@@ -2459,6 +2465,7 @@ function mergeConfig_(base, override) {
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
+  result.confirmationCodePrefix = normalizeConfirmationCodePrefix_(override.confirmationCodePrefix || base.confirmationCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
   result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
@@ -2825,7 +2832,7 @@ function buildValidatedBooking_(input, options) {
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000)),
+      confirmationCode: normalizeConfirmationCodePrefix_(cfg.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
       consentVersion: consentVersion
     }
   };

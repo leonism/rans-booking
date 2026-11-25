@@ -277,7 +277,7 @@ function buildValidatedBooking_(input, options) {
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: "KNF-" + String(Math.floor(10000 + Math.random() * 90000)),
+      confirmationCode: normalizeConfirmationCodePrefix_(cfg.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
       consentVersion: consentVersion
     }
   };

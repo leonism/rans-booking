@@ -8,7 +8,7 @@ import {
   resolveInitialBookingStatus
 } from '../src/data/mockDatabase.js';
 import { isValidDateString } from '../src/utils/date.js';
-import { bookings, getSystemConfig, normalizeBookingCodePrefix } from './state.js';
+import { bookings, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix } from './state.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -208,7 +208,7 @@ export function validateNewBooking(
       adminNotes: '',
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: `KNF-${Math.floor(10000 + Math.random() * 90000)}`,
+      confirmationCode: `${normalizeConfirmationCodePrefix(cfg.confirmationCodePrefix)}-${Math.floor(10000 + Math.random() * 90000)}`,
       consentVersion
     }
   };

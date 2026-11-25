@@ -16,7 +16,7 @@ import {
 } from '../../src/data/mockDatabase.js';
 import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
 import { requireAuth, requireOwner } from '../auth.js';
-import { addLog, getSystemConfig, normalizeBookingCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
+import { addLog, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
 
 function mergeEmailTemplates(base: any, override: any) {
   const keys = [
@@ -55,6 +55,7 @@ export function registerAdminConfigRoutes(app: Express) {
       ...systemConfig,
       ...req.body,
       bookingCodePrefix: normalizeBookingCodePrefix(req.body.bookingCodePrefix ?? systemConfig.bookingCodePrefix),
+      confirmationCodePrefix: normalizeConfirmationCodePrefix(req.body.confirmationCodePrefix ?? systemConfig.confirmationCodePrefix),
       approvalMode: req.body.approvalMode === 'auto_confirm' ? 'auto_confirm' : systemConfig.approvalMode,
       completionMode: req.body.completionMode === 'manual' ? 'manual' : 'automatic',
       allowPendingScheduleEdit:
