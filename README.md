@@ -14,22 +14,24 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 ## Table of Contents
 
-| Section | Description |
-| --- | --- |
-| [Features](#features) | Public, admin, and backend automation capabilities |
-| [Architecture](#architecture) | System diagram, responsibility map, repository layout |
-| [Data modes](#data-modes) | Webhook / local API / browser-local runtime behavior |
-| [Configuration reference](#configuration-reference) | `SystemConfig` fields, defaults, and template variables |
-| [Security model](#security-model) | Auth, viewer key, lockout, and data protection |
-| [Sheets created by `initialSetup`](#sheets-created-by-initialsetup) | Google Sheets schema created by Apps Script setup |
-| [Webhook API](#webhook-api) | Apps Script `doPost`/`doGet` actions and contracts |
-| [Generating `Code.gs`](#generating-codegs) | Build/render workflow for deployable Apps Script |
-| [Deployment (Google Apps Script)](#deployment-google-apps-script) | Paste, authorize, deploy new version, connect app |
-| [Manual deployment](#manual-deployment) | Manual GAS release checklist |
-| [Local development](#local-development) | Dev server, production self-hosted run, local API routes |
-| [Scripts](#scripts) | npm scripts and environment variables |
-| [Troubleshooting](#troubleshooting) | Common deployment, auth, sync, and data issues |
-| [Related documentation](#related-documentation) | Architecture, design, diagrams, and source references |
+- [Features](#features)
+- [Architecture](#architecture)
+  - [Repository layout (high level)](#repository-layout-high-level)
+- [Data modes](#data-modes)
+- [Configuration reference](#configuration-reference)
+- [Security model](#security-model)
+  - [Read-only viewer key (`ADMIN_VIEWER_KEY`)](#read-only-viewer-key-admin_viewer_key)
+- [Sheets created by `initialSetup`](#sheets-created-by-initialsetup)
+- [Webhook API](#webhook-api)
+- [Generating `Code.gs`](#generating-codegs)
+- [Deployment (Google Apps Script)](#deployment-google-apps-script)
+- [Manual deployment](#manual-deployment)
+- [Local development](#local-development)
+  - [Local API routes](#local-api-routes)
+- [Scripts](#scripts)
+  - [Environment variables](#environment-variables)
+- [Troubleshooting](#troubleshooting)
+- [Related documentation](#related-documentation)
 
 ---
 

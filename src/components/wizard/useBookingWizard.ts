@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '@/src/data/mockDatabase';
 import { addDays, todayString } from '@/src/utils/date';
@@ -89,6 +89,8 @@ export function useBookingWizard({
 
   // Validation errors
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [validatingFields, setValidatingFields] = useState<Record<string, boolean>>({});
+  const validationTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
     if (!selectedDate) return;
@@ -193,12 +195,23 @@ export function useBookingWizard({
     step === 1 ? getStep1Errors() : step === 2 ? getStep2Errors() : step === 3 ? getStep3Errors() : {};
 
   const validateStep = (step: number): boolean => {
+    Object.values(validationTimers.current).forEach(clearTimeout);
+    validationTimers.current = {};
+    setValidatingFields({});
     const errs = getErrorsForStep(step);
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const validateField = (field: string) => {
+  const clearValidationTimer = (field: string) => {
+    const timer = validationTimers.current[field];
+    if (timer) {
+      clearTimeout(timer);
+      delete validationTimers.current[field];
+    }
+  };
+
+  const runFieldValidation = (field: string) => {
     const stepErrors = getErrorsForStep(currentStep);
     setErrors((prev) => {
       const next = { ...prev };
@@ -206,7 +219,29 @@ export function useBookingWizard({
       else delete next[field];
       return next;
     });
+    setValidatingFields((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
   };
+
+  const validateField = (field: string) => {
+    clearValidationTimer(field);
+    runFieldValidation(field);
+  };
+
+  const validateFieldOnType = (field: string) => {
+    clearValidationTimer(field);
+    setValidatingFields((prev) => ({ ...prev, [field]: true }));
+    validationTimers.current[field] = setTimeout(() => {
+      delete validationTimers.current[field];
+      runFieldValidation(field);
+    }, 450);
+  };
+
+  useEffect(() => {
+    return () => {
+      Object.values(validationTimers.current).forEach(clearTimeout);
+      validationTimers.current = {};
+    };
+  }, []);
 
   // Re-translate/recompute visible validation errors when language or policy inputs change
   useEffect(() => {
@@ -323,12 +358,14 @@ export function useBookingWizard({
     availableSlots,
     dateCapacity,
     errors,
+    validatingFields,
     nextDays,
     goToStep,
     handleNext,
     handleBack,
     handleSubmit,
     handleCreateNew,
-    validateField
+    validateField,
+    validateFieldOnType
   };
 }

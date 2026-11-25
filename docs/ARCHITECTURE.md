@@ -202,7 +202,7 @@ Tabs:
   confirmed/pending visitor metrics, slot-time breakdown, next approved visit, and historical
   performance for past open days (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Admins
   can block/unblock a full date from **Rincian Harian** (explicit blocked dates; recurring closures
-  remain read-only context). Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
+  remain read-only context). This is a quick operational shortcut for the selected date; the full explicit blocked-date list is managed in **Konfigurasi Sistem → Ketersediaan → Tanggal Diblokir / Ditutup**. Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
   (scrollable on desktop at `lg+`).
 - **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):

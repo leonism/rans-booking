@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, Info, Mail, Phone, User } from 'lucide-react';
+import { Building, Info, Loader2, Mail, Phone, User } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
@@ -9,6 +9,7 @@ interface StepIdentityProps {
   whatsapp: string;
   organization: string;
   errors: Record<string, string>;
+  validatingFields?: Record<string, boolean>;
   organizationRequired?: boolean;
   organizationHidden?: boolean;
   onVisitorNameChange: (v: string) => void;
@@ -16,6 +17,7 @@ interface StepIdentityProps {
   onWhatsappChange: (v: string) => void;
   onOrganizationChange: (v: string) => void;
   onFieldBlur?: (field: string) => void;
+  onFieldType?: (field: string) => void;
 }
 
 const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
@@ -44,13 +46,15 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
   whatsapp,
   organization,
   errors,
+  validatingFields,
   organizationRequired = false,
   organizationHidden = false,
   onVisitorNameChange,
   onEmailChange,
   onWhatsappChange,
   onOrganizationChange,
-  onFieldBlur
+  onFieldBlur,
+  onFieldType
 }) => {
   const { t } = useI18n();
 
@@ -75,13 +79,22 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
             <input
               type="text"
               value={visitorName}
-              onChange={(e) => onVisitorNameChange(e.target.value)}
+              onChange={(e) => {
+                onVisitorNameChange(e.target.value);
+                onFieldType?.('visitorName');
+              }}
               onBlur={() => onFieldBlur?.('visitorName')}
               placeholder={t('wizard.fullNamePlaceholder')}
-              className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+              className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                 errors.visitorName ? 'border-red-500' : 'border-slate-200'
               }`}
             />
+            {validatingFields?.visitorName && (
+              <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Memvalidasi...</span>
+              </div>
+            )}
           </div>
           {errors.visitorName && <p className="text-xs text-red-500 mt-1">{errors.visitorName}</p>}
         </div>
@@ -100,13 +113,22 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               <input
                 type="email"
                 value={email}
-                onChange={(e) => onEmailChange(e.target.value)}
+                onChange={(e) => {
+                  onEmailChange(e.target.value);
+                  onFieldType?.('email');
+                }}
                 onBlur={() => onFieldBlur?.('email')}
                 placeholder={t('wizard.emailPlaceholder')}
-                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+                className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.email ? 'border-red-500' : 'border-slate-200'
                 }`}
               />
+              {validatingFields?.email && (
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Memvalidasi...</span>
+              </div>
+              )}
             </div>
             {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
           </div>
@@ -124,13 +146,22 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               <input
                 type="tel"
                 value={whatsapp}
-                onChange={(e) => onWhatsappChange(e.target.value)}
+                onChange={(e) => {
+                  onWhatsappChange(e.target.value);
+                  onFieldType?.('whatsapp');
+                }}
                 onBlur={() => onFieldBlur?.('whatsapp')}
                 placeholder={t('wizard.whatsappPlaceholder')}
-                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+                className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.whatsapp ? 'border-red-500' : 'border-slate-200'
                 }`}
               />
+              {validatingFields?.whatsapp && (
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Memvalidasi...</span>
+              </div>
+              )}
             </div>
             {errors.whatsapp && <p className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>}
           </div>
@@ -159,13 +190,22 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               <input
                 type="text"
                 value={organization}
-                onChange={(e) => onOrganizationChange(e.target.value)}
+                onChange={(e) => {
+                  onOrganizationChange(e.target.value);
+                  onFieldType?.('organization');
+                }}
                 onBlur={() => onFieldBlur?.('organization')}
                 placeholder={t('wizard.organizationPlaceholder')}
-                className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
+                className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.organization ? 'border-red-500' : 'border-slate-200'
                 }`}
               />
+              {validatingFields?.organization && (
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Memvalidasi...</span>
+              </div>
+              )}
             </div>
             {errors.organization && <p className="text-xs text-red-500 mt-1">{errors.organization}</p>}
           </div>
