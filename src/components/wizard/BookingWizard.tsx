@@ -65,6 +65,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             onLookup={onLookupPublicBooking!}
             onCancel={onPublicCancelBooking!}
             onReschedule={onPublicRescheduleBooking!}
+            onCreateNew={() => { setManageOpen(false); wizard.handleCreateNew(); }}
           />
         )}
       </>
@@ -171,6 +172,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           onLookup={onLookupPublicBooking!}
           onCancel={onPublicCancelBooking!}
           onReschedule={onPublicRescheduleBooking!}
+          onCreateNew={() => { setManageOpen(false); wizard.handleCreateNew(); }}
         />
       )}
     </>
