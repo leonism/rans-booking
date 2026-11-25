@@ -1107,6 +1107,10 @@ function handleUpdateBookingSchedule_(payload) {
       return jsonResponse_({ success: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." });
     }
 
+    if (visitDate === String(booking.visitDate || "") && selectedSlot.start === String(booking.timeSlotStart || "") && selectedSlot.end === String(booking.timeSlotEnd || "")) {
+      return jsonResponse_({ success: true, booking: rowToBooking_(data[i]), unchanged: true });
+    }
+
     var visitorCount = Number(booking.visitorCount) || 1;
     var policies = normalizeOperationPolicies_(config.operationPolicies);
     var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;

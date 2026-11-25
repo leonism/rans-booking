@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 
 interface UndoToastProps {
@@ -6,16 +6,114 @@ interface UndoToastProps {
   onUndo: () => void | Promise<void>;
   onDismiss: () => void;
   disabled?: boolean;
+  /** Countdown duration in ms. Defaults to 8000. */
+  durationMs?: number;
 }
 
-export const UndoToast: React.FC<UndoToastProps> = ({ message, onUndo, onDismiss, disabled = false }) => {
+const FUSE_KEYFRAMES = `
+@keyframes undo-fuse-burn {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1.02; }
+}
+`;
+
+export const UndoToast: React.FC<UndoToastProps> = ({
+  message,
+  onUndo,
+  onDismiss,
+  disabled = false,
+  durationMs = 8000,
+}) => {
+  const [paused, setPaused] = useState(false);
+  const remainingRef = useRef(durationMs);
+  const startedAtRef = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const expiredRef = useRef(false);
+  const onDismissRef = useRef(onDismiss);
+
+  onDismissRef.current = onDismiss;
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const startTimer = useCallback(() => {
+    clearTimer();
+    if (expiredRef.current || remainingRef.current <= 0) return;
+    startedAtRef.current = Date.now();
+    timerRef.current = setTimeout(() => {
+      expiredRef.current = true;
+      timerRef.current = null;
+      onDismissRef.current();
+    }, remainingRef.current);
+  }, [clearTimer]);
+
+  const pauseTimer = useCallback(() => {
+    if (expiredRef.current) return;
+    if (startedAtRef.current !== null) {
+      const elapsed = Date.now() - startedAtRef.current;
+      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      startedAtRef.current = null;
+    }
+    clearTimer();
+    setPaused(true);
+  }, [clearTimer]);
+
+  const resumeTimer = useCallback(() => {
+    if (expiredRef.current) return;
+    setPaused(false);
+    startTimer();
+  }, [startTimer]);
+
+  useEffect(() => {
+    remainingRef.current = durationMs;
+    expiredRef.current = false;
+    setPaused(false);
+    startTimer();
+    return clearTimer;
+  }, [durationMs, startTimer, clearTimer]);
+
   return (
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg sm:bottom-6"
+      className="group fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg sm:bottom-6"
+      data-paused={paused ? 'true' : 'false'}
+      onMouseEnter={pauseTimer}
+      onMouseLeave={resumeTimer}
+      onFocusCapture={pauseTimer}
+      onBlurCapture={(e) => {
+        const next = e.relatedTarget as Node | null;
+        if (next && e.currentTarget.contains(next)) return;
+        resumeTimer();
+      }}
     >
-      <div className="flex items-center gap-3">
+      <style>{FUSE_KEYFRAMES}</style>
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
+        <rect
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          rx="16"
+          ry="16"
+          fill="none"
+          stroke="var(--color-brand-primary, #D43C82)"
+          strokeWidth="1"
+          strokeLinecap="round"
+          pathLength="1"
+          strokeDasharray="1 2"
+          className="motion-reduce:hidden [animation-name:undo-fuse-burn] [animation-duration:8s] [animation-timing-function:linear] [animation-fill-mode:forwards] group-data-[paused=true]:[animation-play-state:paused] group-data-[paused=false]:[animation-play-state:running]"
+          style={{ animationDuration: `${durationMs}ms` }}
+        />
+      </svg>
+      <div className="relative flex items-center gap-3">
         <p className="min-w-0 flex-1 text-sm text-slate-700">{message}</p>
         <button
           type="button"
