@@ -12,13 +12,14 @@ This document is a developer handover guide for **Rans Booking**: how to set up,
 2. [Prerequisites](#2-prerequisites)
 3. [Getting the code and installing dependencies](#3-getting-the-code-and-installing-dependencies)
 4. [Project structure (handover-relevant)](#4-project-structure-handover-relevant)
-5. [Local development](#5-local-development)
-6. [Build, test, and validation](#6-build-test-and-validation)
-7. [Deployment options](#7-deployment-options)
-8. [Configuration & data management](#8-configuration--data-management)
-9. [Maintenance procedures](#9-maintenance-procedures)
-10. [Troubleshooting (developer/operator)](#10-troubleshooting-developeroperator)
-11. [Handover checklist](#11-handover-checklist)
+5. [Initial installation: variables & where to configure them](#5-initial-installation-variables--where-to-configure-them)
+6. [Local development](#6-local-development)
+7. [Build, test, and validation](#7-build-test-and-validation)
+8. [Deployment options](#8-deployment-options)
+9. [Configuration & data management](#9-configuration--data-management)
+10. [Maintenance procedures](#10-maintenance-procedures)
+11. [Troubleshooting (developer/operator)](#11-troubleshooting-developeroperator)
+12. [Handover checklist](#12-handover-checklist)
 
 ---
 
@@ -104,9 +105,97 @@ npm ci
 
 ---
 
-## 5. Local development
+## 5. Initial installation: variables & where to configure them
 
-### 5.1 Run development server (Express + Vite middleware)
+This section is the **first-install checklist** for making a new deployment use the correct organization, contact, URL, and secret values. Use it before the first real build/deploy.
+
+### 5.1 Configuration layers (know where each value lives)
+
+| Layer | Where | When it takes effect | Use for |
+| --- | --- | --- | --- |
+| **Runtime admin config (preferred)** | `/buna/` → **Konfigurasi Sistem** (and related tabs), saved to backend | Immediately after verified save; webhook mode persists in Google Sheets `SYSTEM_CONFIG` | Org/contact info, public content, booking URL, WhatsApp template, donation/map links, rules, templates, notification/calendar/security settings |
+| **Build-time environment variables** | `.env` / shell / hosting CI env | Next `npm run dev`, `npm run build`, or `npm run build:gas` as applicable | Webhook fallback URL, GAS build injection, Express admin keys, port/mode |
+| **Apps Script Script Properties** | Apps Script editor → **Project Settings → Script Properties** | Immediately for property reads; admin key behavior depends on key/session logic | `ADMIN_KEY` (created by `initialSetup`), optional `ADMIN_VIEWER_KEY` |
+| **Canonical source defaults** | Source files under `src/` (never `google-apps-script/Code.gs`) | Next build/generate; becomes default for fresh installs/local mode/new GAS defaults | Initial defaults for a new deployment/rebrand; code-level branding/fallback strings |
+
+> **Important:** Do not hand-edit `google-apps-script/Code.gs`. It is generated. Change canonical `src/` files or env vars, then run `npm run build:gas`.
+
+### 5.2 Build-time / environment variables
+
+Create a local `.env` from `.env.example` when needed, or set variables in your shell/CI/hosting provider.
+
+| Variable | File / where to set | Required | Purpose | Notes |
+| --- | --- | --- | --- | --- |
+| `VITE_WEBHOOK_URL` | `.env`, CI/build env | Recommended for static prod | Build-time fallback Apps Script `/exec` URL | Vite env is **build-time only**. Redeploy frontend after changing. Used for fresh browser/incognito before webhook is set in `/buna`. |
+| `SPREADSHEET_ID` | shell/CI env before `npm run build:gas` | Optional (standalone GAS) | Baked into generated `Code.gs` for standalone scripts | Edit/run in build environment; do not commit secrets unnecessarily. |
+| `ADMIN_EMAIL` | shell/CI env before `npm run build:gas` | Recommended | Baked into generated `Code.gs` as default admin/contact email | Falls back to `DEFAULT_CONFIG.contactEmail` if unset. |
+| `ADMIN_KEY` | Express env | Required for real self-hosted/API mode | Owner admin key for local Express API | Default dev fallback is `rans2026` if unset; change it. Not used by GAS webhook auth. |
+| `ADMIN_VIEWER_KEY` | Express env | Optional | Read-only Express admin key | Unset disables viewer login. |
+| `PORT` | Express env | Optional | HTTP port | Default `3000`. |
+| `NODE_ENV` | Express env | Optional | `development` / `production` | `production` serves `dist/` and SPA fallback. |
+| `DISABLE_HMR` | dev env | Optional | Disable Vite HMR/file watching | Useful in hosted editing environments. |
+
+Example:
+
+```bash
+# .env (local example; do not commit real secrets)
+VITE_WEBHOOK_URL="https://script.google.com/macros/s/DEPLOYMENT_ID/exec"
+
+# For GAS generation (shell/CI)
+SPREADSHEET_ID="your-spreadsheet-id" ADMIN_EMAIL="admin@example.org" npm run build:gas
+```
+
+### 5.3 Runtime admin-configurable values (no code edit after initial setup)
+
+After the app is connected to its backend, configure these in `/buna/` → **Konfigurasi Sistem** and save with verification. In webhook mode, these persist in Google Sheets.
+
+| What to configure | Admin UI location | Typical fields |
+| --- | --- | --- |
+| Organization identity & contact | **Formulir & Identitas** | `organizationName`, `location`, `contactPhone`, `contactEmail` |
+| Public booking URL / public content | **Konten Publik** | `publicContent.bookingUrl` (`{{bookingURL}}`), hero title/subtitle, success message, donation link, map/contact hours, WhatsApp share template |
+| Email/notification behavior | **Notifikasi & Otomasi** / **Template Email Notifikasi** | Event toggles, recipients, templates, calendar settings |
+| Booking rules & availability | **Ketersediaan**, **Alur Reservasi**, **Kuota & Batas** | Hours, blockers, lead time, quotas, approval/schedule/self-service rules |
+| Security/display | **Keamanan & Tampilan** | Session timeout, consent version, audit retention, date/time format |
+
+> `{{bookingURL}}` in email templates uses `publicContent.bookingUrl`; if empty, it falls back to `https://rans-booking.pages.dev/`.
+
+### 5.4 Canonical source defaults to review before first install/rebrand
+
+These values are **source defaults** used by fresh installs, local/browser-local mode, default config generation, and/or generated GAS defaults. For a new organization/deployment, review and update the canonical files below, then rebuild/regenerate.
+
+| Value / area | Canonical file(s) | Notes |
+| --- | --- | --- |
+| Default org name, address, phone, email, booking prefix, hours, quotas, webhook/sheet defaults | `src/data/defaultConfig.ts` | **Primary default source**. Injected into GAS generation via `build:gas`. Change here, not in generated `Code.gs`. |
+| Default public content (`bookingUrl`, hero, WhatsApp template, donation/map/contact texts) | `src/data/publicContent.ts` | Empty strings mean "use built-in behavior/default copy" where applicable. |
+| Email footer/sign-off, org website, social links | `src/utils/emailSignature.ts` | Affects default email template/signature rendering; rebuild/generate after changes. |
+| Frontend footer org/tagline/about/logo | `src/components/layout/footerContent.ts`, related assets under `public/assets/img/` | Frontend branding/fallbacks; rebuild frontend. |
+| Default email template bodies/branding links | `src/data/emailTemplates.ts` | Templates are also editable at runtime in admin UI; source defaults matter for fresh installs/resets. |
+| i18n hardcoded contact/address/help text | `src/i18n/id.ts`, `src/i18n/en.ts` | Some UI copy includes contact/address literals; update for rebrand/new deployment. |
+| Location modal / calendar / misc hardcoded fallbacks | `src/components/LocationModal.tsx`, `src/components/wizard/wizardUtils.ts`, etc. | Audit before handover/rebrand; prefer moving deployment-specific literals to config where practical. |
+
+### 5.5 Apps Script Script Properties (webhook mode)
+
+Set in Apps Script: **Project Settings → Script Properties**.
+
+| Property | Required | Purpose |
+| --- | --- | --- |
+| `ADMIN_KEY` | Created by setup | Owner admin key. Created by `initialSetup` if missing; retrieve with `showAdminKey`; rotate with `rotateAdminKey()`. |
+| `ADMIN_VIEWER_KEY` | Optional | Read-only admin key. If unset/empty, viewer login is disabled. |
+
+### 5.6 First-install checklist
+
+- [ ] Update canonical defaults in `src/data/defaultConfig.ts` (org name, address, phone, email, booking prefix).
+- [ ] Set `ADMIN_EMAIL` and `SPREADSHEET_ID` (if needed) before `npm run build:gas` for initial GAS generation.
+- [ ] Set `VITE_WEBHOOK_URL` in build env for static deployment (or configure webhook in `/buna/` after deploy).
+- [ ] Review `src/data/publicContent.ts`, `src/utils/emailSignature.ts`, `src/components/layout/footerContent.ts`, and i18n/template branding strings for deployment-specific values.
+- [ ] Run `npm run build:gas` and deploy the generated `google-apps-script/Code.gs` as a **new web app version**.
+- [ ] Run `initialSetup`, grant permissions, retrieve `ADMIN_KEY`, optionally set `ADMIN_VIEWER_KEY`.
+- [ ] Log in to `/buna/`, set webhook URL if needed, verify connection, and save runtime config.
+- [ ] Confirm public contact info, booking URL, WhatsApp number, email templates, and location/map links in the live UI.
+
+## 6. Local development
+
+### 6.1 Run development server (Express + Vite middleware)
 
 ```bash
 npm run dev
@@ -117,9 +206,9 @@ npm run dev
 - Admin app: `http://localhost:3000/buna/`
 - Local API base: `/api/*` (served by Express in this mode)
 
-### 5.2 Environment variables (local/self-hosted)
+### 6.2 Environment variables (local/self-hosted)
 
-Common variables (see `.env.example` and `README.md` for full context):
+Common variables (see `.env.example` and `README.md` for full context). For the initial-install checklist and which values are runtime-configurable vs source-default, see [Section 5](#5-initial-installation-variables--where-to-configure-them).
 
 | Variable | Purpose | Notes |
 | --- | --- | --- |
@@ -141,16 +230,16 @@ Common variables (see `.env.example` and `README.md` for full context):
 
 ---
 
-## 6. Build, test, and validation
+## 7. Build, test, and validation
 
-### 6.1 Typecheck / lint
+### 7.1 Typecheck / lint
 
 ```bash
 npm run lint
 ```
 - Runs `tsc --noEmit` (no ESLint/Prettier configured)
 
-### 6.2 Tests
+### 7.2 Tests
 
 ```bash
 npm test
@@ -158,7 +247,7 @@ npm test
 - Runs `tsx --test tests/*.test.ts`
 - Includes config merge/persistence contracts and other suites (data layer, settings storage, auto-completion, etc.)
 
-### 6.3 Generate Apps Script output
+### 7.3 Generate Apps Script output
 
 ```bash
 npm run build:gas
@@ -172,7 +261,7 @@ Validate generated GAS syntax:
 node --check < google-apps-script/Code.gs
 ```
 
-### 6.4 Production frontend build
+### 7.4 Production frontend build
 
 ```bash
 npm run build
@@ -186,9 +275,9 @@ Pipeline:
 
 ---
 
-## 7. Deployment options
+## 8. Deployment options
 
-### 7.1 Recommended: Static frontend + Google Apps Script backend (webhook mode)
+### 8.1 Recommended: Static frontend + Google Apps Script backend (webhook mode)
 
 This is the durable production architecture described in `README.md` and `ARCHITECTURE.md`.
 
@@ -234,7 +323,7 @@ This is the durable production architecture described in `README.md` and `ARCHIT
 3. Configure SPA fallback so unknown routes serve `index.html` (required for `/buna/` refresh/deep links).
 4. Serve precompressed assets (`.br`, `.gz`, `.zst`) when supported by your host/CDN for better performance.
 
-### 7.2 Optional: Express server (API/local-hosted mode)
+### 8.2 Optional: Express server (API/local-hosted mode)
 
 Use for development, demos, or controlled environments where ephemeral in-memory state is acceptable.
 
@@ -247,16 +336,16 @@ Use for development, demos, or controlled environments where ephemeral in-memory
 - Not a durable production data store
 - Email/calendar behaviors tied to Apps Script are not equivalent in this mode
 
-### 7.3 Browser-local mode (fallback/demo)
+### 8.3 Browser-local mode (fallback/demo)
 
 - No backend required; data persists in browser storage
 - Suitable only for local demos/testing, not shared operations
 
 ---
 
-## 8. Configuration & data management
+## 9. Configuration & data management
 
-### 8.1 Where configuration lives
+### 9.1 Where configuration lives
 
 - **Webhook mode**: stored in Google Sheets (`Settings` / `SYSTEM_CONFIG`) as source of truth
 - **API mode**: in-memory server state (ephemeral)
@@ -264,7 +353,7 @@ Use for development, demos, or controlled environments where ephemeral in-memory
 
 The admin UI uses a shared config draft across Config/Emails/Sheets tabs; saves must be verified by backend read-back before being treated as persisted.
 
-### 8.2 Key operational settings (admin-managed)
+### 9.2 Key operational settings (admin-managed)
 
 Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs, public-content booking URL/hero/WhatsApp overrides, session timeout, consent version, audit retention, and the opt-in daily admin digest.
 
@@ -272,7 +361,7 @@ Viewer/baca-saja access is configured outside the config UI (GAS Script Property
 or Express env `ADMIN_VIEWER_KEY`). The admin **Log Aktivitas** tab exposes filtered audit rows and
 CSV export in webhook/API modes; browser-local mode has no server audit trail.
 
-### 8.3 Data model & storage (webhook backend)
+### 9.3 Data model & storage (webhook backend)
 
 Apps Script manages spreadsheet structures (created/ensured by setup flows), typically including:
 - **Bookings** (reservation records/status/flags)
@@ -288,9 +377,9 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
 ---
 
-## 9. Maintenance procedures
+## 10. Maintenance procedures
 
-### 9.1 Routine operations
+### 10.1 Routine operations
 
 - Monitor admin dashboard sync status and recent bookings
 - Verify webhook connectivity if sync errors appear
@@ -299,7 +388,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - Check retention settings before archiving: pruning is permanent once the daily trigger runs
 - Test email templates after edits (admin **test send**) before relying on them operationally
 
-### 9.2 Updating application code
+### 10.2 Updating application code
 
 1. Pull/update source code
 2. Install deps (`npm ci` or `npm install`)
@@ -316,7 +405,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
    - **publish a new deployment version**
    - smoke-test public booking + admin login + save_config/test actions
 
-### 9.3 Updating Apps Script safely (required practice)
+### 10.3 Updating Apps Script safely (required practice)
 
 - Edit only canonical modules: `src/utils/gas/*.gs`
 - Never hand-edit generated `google-apps-script/Code.gs`
@@ -324,7 +413,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - Commit regenerated `Code.gs` when source/defaults changed (CI checks staleness)
 - Always deploy a **new web app version** after pasting
 
-### 9.4 Backups and recovery
+### 10.4 Backups and recovery
 
 **Webhook/Sheets production (recommended):**
 - Use Google Sheets version history / periodic copies for backup
@@ -336,7 +425,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - Admin login screen includes webhook recovery/config entry points (per app behavior)
 - Rotate admin key if leaked (`rotateAdminKey` in Apps Script; follow operational procedure)
 
-### 9.5 Security & access maintenance
+### 10.5 Security & access maintenance
 
 - Treat Apps Script admin key and deployment URL as operational secrets
 - Restrict spreadsheet/script access to authorized personnel
@@ -346,7 +435,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
 ---
 
-## 10. Troubleshooting (developer/operator)
+## 11. Troubleshooting (developer/operator)
 
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
@@ -361,7 +450,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
 ---
 
-## 11. Handover checklist
+## 12. Handover checklist
 
 - [ ] Repository access transferred
 - [ ] Node 22+ environment documented for maintainers/CI
@@ -373,4 +462,5 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - [ ] Backup/export routine established (Sheets/version history/copies)
 - [ ] CI status and required checks understood (`build:gas` freshness, `node --check`, lint, tests)
 - [ ] Operators trained on config save verification and "publish new Apps Script version" rule
+- [ ] Initial org/contact/URL/email/WhatsApp variables configured (canonical defaults, env/build vars, GAS Script Properties, and admin runtime config)
 - [ ] Docs (`README.md`, `docs/*`) reviewed and updated for environment-specific details

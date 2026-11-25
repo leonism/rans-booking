@@ -38,11 +38,12 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 **Public (`/`)**
 
 - Four-step wizard: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
+- On-the-fly field validation before **Selanjutnya/Next** (name, email format, WhatsApp number, required/adaptable fields such as organization/donation notes, date/slot/consent), with errors clearing as values become valid.
 - Live availability driven by operating days, blocked dates, lead time, slot capacity,
   daily capacity, and the toddlers' 11:00–13:00 rest window.
 - Success screen with copyable booking code + confirmation code, Google Calendar link, `.ics` download, and a
   pre-filled WhatsApp confirmation message (optionally driven by an admin-defined template).
-- Optional **public self-service** (if enabled): visitors can look up/cancel/reschedule their booking with booking ID + confirmation code.
+- Optional **public self-service** (if enabled): visitors can look up/cancel/reschedule their booking with booking ID + confirmation code. If a looked-up booking is already `completed`, the modal offers a localized CTA to create a new reservation.
 - Visit guidelines and donation wish-list modal (scrollable, mobile-responsive), plus a location/contact modal.
 - Optional **Public Content** overrides for the wizard hero title/subtitle, maintenance banner,
   success message, donation link, and info strip.
@@ -57,9 +58,10 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and responsive card layout for bookings (tablet vertical orientation pairs Kapasitas/Daftar Reservasi and Hasil Reservasi/Jadwal Terdekat in equal 2-column rows with scrollable panes; table on tablet landscape/desktop), with approve / decline / complete / cancel / schedule actions and detail views. Booking cards preserve status/action rules (including `no_show`).
 - Admin keyboard shortcuts for common actions (`/` or `F` search, `N` new booking, `R` refresh, `1`–`6` switch tabs, `?` shortcut help, `Esc` close help), with `aria-keyshortcuts` on common controls.
-- Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events.
+- Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events. If date/start/end are unchanged, the UI blocks submit and the backend returns `success: true, unchanged: true` with no write/email/log.
 - Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
-- Calendar & capacity view: **Bulan/Minggu/Agenda** modes, configurable capacity thresholds, richer daily metrics (confirmed/pending visitors), slot-time breakdown, and full-day block/unblock from **Rincian Harian**. Past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
+- Admin **Urungkan** (undo) restores the previous status and `adminNotes`; undo actions pass `skipNotification` so notification emails are not resent, while calendar sync still runs.
+- Calendar & capacity view: **Bulan/Minggu/Agenda** modes, configurable capacity thresholds, richer daily metrics (confirmed/pending visitors), slot-time breakdown, and full-day block/unblock from **Rincian Harian**. Closing a date creates an explicit block so it cannot be selected for new reservations (existing bookings are not auto-cancelled). Past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
 - Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
 - Editable email templates with live preview and variable insertion.
 - Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display, public self-service) — no code changes required.
@@ -70,7 +72,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 **Backend automations (Apps Script)**
 
-- Confirmation/approval/decline/schedule-change/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email. Admin **Urungkan** (undo) passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
+- Confirmation/approval/decline/schedule-change/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email. Admin **Urungkan** (undo) restores status+`adminNotes` and passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
 - Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
 - Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, automatic completion, optional daily admin digest, and audit-log retention pruning.
 - `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
@@ -196,7 +198,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Group | Fields | Defaults |
 | --- | --- | --- |
 | Identity | `organizationName`, `location`, `contactPhone`, `contactEmail` | Rumah Anak Surga Semarang; Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Genuk; `0812-2605-7151`; `rans@rumahanaksurga.com` |
-| Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode`, `allowPendingScheduleEdit`, `allowApprovedScheduleEdit` | 60 min; 12 h; 10; 25; `manual`; pending edit off; approved edit off |
+| Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode`, `allowPendingScheduleEdit`, `allowApprovedScheduleEdit` | 60 min; 12 h; 10; 25; `manual`; pending edit off; approved edit off. `maxVisitorsPerDay` can be pre-populated/suggested as available slots × `maxVisitorsPerSlot` (excluding break/blocked slot blockers); admin can override. |
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays`, `capacityThresholds` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed); thresholds 60/80/100% |
 | Display | `dateFormat`, `timeFormat`, `bookingCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |

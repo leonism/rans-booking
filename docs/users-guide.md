@@ -63,18 +63,20 @@ Wizard publik terdiri dari 4 langkah:
 
 1. **Identitas Diri**
    - Isi nama lengkap, email, nomor WhatsApp, dan organisasi/komunitas (jika ada).
+   - Validasi dilakukan langsung saat mengisi/keluar dari field (on-the-fly) sebelum klik **Selanjutnya**: nama minimal 3 karakter, format email valid, nomor WhatsApp 9–15 digit, dan organisasi bila diwajibkan.
    - Pastikan kontak aktif agar pengurus/pemberitahuan sistem dapat menghubungi Anda.
 
 2. **Rencana Kunjungan**
    - Pilih tujuan kunjungan (sesuai opsi yang tersedia).
    - Isi jumlah pengunjung/rombongan.
    - Tambahkan catatan donasi atau informasi pendukung bila relevan.
+   - Field yang diwajibkan/adaptif (mis. catatan donasi, jumlah tamu sesuai aturan tujuan) divalidasi on-the-fly; error hilang saat nilai diperbaiki.
 
 3. **Jadwal & Slot**
    - Pilih tanggal yang tersedia.
    - Pilih slot waktu yang tersedia.
    - Slot dapat tidak tersedia karena: hari/tanggal tutup atau diblokir, kuota slot/harian penuh, waktu istirahat/jeda, aturan lead time (batas waktu pemesanan sebelum kunjungan), atau tanggal sudah lewat.
-   - Centang persetujuan/pedoman kunjungan yang diwajibkan.
+   - Centang persetujuan/pedoman kunjungan yang diwajibkan. Validasi tanggal/slot/consent ditampilkan sebelum lanjut ke Konfirmasi.
 
 4. **Konfirmasi**
    - Tinjau ringkasan data dan jadwal.
@@ -113,6 +115,7 @@ Jika admin mengaktifkan **Layanan Mandiri Publik**, pengunjung dapat mengelola r
 3. Setelah ditemukan, sistem menampilkan status/jadwal dan aksi yang diizinkan:
    - **Ubah Jadwal**: pilih tanggal dan slot baru yang tersedia (validasi kapasitas/aturan publik tetap berlaku).
    - **Batalkan Reservasi**: batalkan reservasi sesuai kebijakan (mis. pembatalan reservasi disetujui dapat dibatasi oleh kebijakan approval).
+   - **Reservasi selesai (`completed`)**: sistem menampilkan pesan/CTA untuk membuat reservasi baru (EN/ID sesuai bahasa aktif).
 
 Catatan:
 - Fitur ini hanya muncul jika `approvalWorkflow.publicSelfServiceEnabled` aktif.
@@ -166,7 +169,7 @@ Tindakan yang tersedia bergantung status dan konteks:
 - **Tandai Selesai Hadir** (approved → completed, manual atau otomatis sesuai konfigurasi/waktu)
 - **Tandai Tidak Hadir** (approved → no_show)
 - **Batalkan Kunjungan** (pending/approved → cancelled)
-- **Ubah jadwal** (pending, dan approved jika `allowApprovedScheduleEdit` aktif; dengan validasi slot/kapasitas/aturan)
+- **Ubah jadwal** (pending, dan approved jika `allowApprovedScheduleEdit` aktif; dengan validasi slot/kapasitas/aturan). Jika tanggal/jam mulai/jam selesai sama dengan jadwal saat ini, UI memblokir simpan dan backend tidak menulis data, tidak mengirim email perubahan jadwal, dan tidak menambah log.
 - **Resync Kalender** (di detail reservasi; sinkronisasi manual event Google Calendar, terutama berguna di mode webhook GAS)
 - **Lihat detail** reservasi
 
@@ -178,7 +181,7 @@ Efek samping email notifikasi status (tergantung mode/config/event toggle):
 - **Ditolak (`declined`)**: mengirim `rejectionNotification` (jika diaktifkan), termasuk `adminNotes` bila ada.
 - **Ubah Jadwal**: mengirim notifikasi `scheduleChange` (jika diaktifkan).
 
-**Urungkan (Undo):** saat admin membatalkan aksi melalui toast Urungkan, frontend mengirim `skipNotification=true`. Backend melewati email notifikasi status/perubahan jadwal untuk aksi undo tersebut, tetapi sinkronisasi kalender tetap dijalankan. Pengingat otomatis, pembaruan log/sheet, dan lifecycle kalender tetap mengikuti konfigurasi/mode.
+**Urungkan (Undo):** saat admin membatalkan aksi melalui toast Urungkan, frontend mengirim `skipNotification=true` dan mengembalikan status serta `adminNotes` sebelumnya. Backend melewati email notifikasi status/perubahan jadwal untuk aksi undo tersebut, tetapi sinkronisasi kalender tetap dijalankan. Pengingat otomatis, pembaruan log/sheet, dan lifecycle kalender tetap mengikuti konfigurasi/mode.
 
 ### 4.4 Menyimpan konfigurasi (penting)
 
@@ -218,7 +221,7 @@ Fungsi utama:
   - metrik terkonfirmasi/menunggu/total, progress kapasitas, dan breakdown slot waktu (untuk tanggal yang belum lewat, saat slot tersedia),
   - untuk tanggal historis: metrik performa/rekaman (mis. tamu tercatat `x/y`, okupansi, breakdown selesai/disetujui/ditolak/dibatalkan),
   - untuk hari ini/mendatang: konteks operasional (sisa slot, pending, kunjungan disetujui berikutnya; nama pengunjung dapat diklik untuk membuka detail jika tersedia).
-- Admin dapat **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** dari Rincian Harian untuk tanggal yang belum lewat (blokir eksplisit; pola berulang tetap ditampilkan sebagai konteks read-only).
+- Admin dapat **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** dari Rincian Harian untuk tanggal yang belum lewat. Menutup tanggal berarti menambahkan *blokir tanggal eksplisit* sehingga tanggal tersebut **tidak bisa dipilih untuk reservasi baru** di wizard publik/admin. Reservasi yang sudah ada tidak otomatis dibatalkan; admin tetap perlu menanganinya secara terpisah. Tanggal yang diblokir dapat dibuka kembali. Pola tutup berulang ditampilkan sebagai konteks read-only (bukan blokir eksplisit satu tanggal).
 - **Daftar Reservasi** pada panel harian menampilkan kartu reservasi ringkas (read-only); pada desktop daftar panjang dapat di-scroll.
 - Menampilkan konteks tanggal diblokir/tutup bila berlaku.
 
@@ -235,7 +238,7 @@ Fungsi utama:
 Fungsi utama (disusun dalam sub-bagian/subtab):
 - **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
 - **Alur Reservasi**: mode persetujuan, izin ubah jadwal saat pending/disetujui, layanan mandiri publik (aktif/nonaktif, izin batal publik, izin ubah jadwal publik), aturan transisi status (alasan wajib tolak/batal, izin batalkan reservasi disetujui), auto-approve kondisional, dan mode penyelesaian (manual/otomatis).
-- **Kuota & Batas**: batas waktu pemesanan minimal, kuota per slot/per hari, pengecualian admin terkait batas/kuota, dan awalan kode reservasi.
+- **Kuota & Batas**: batas waktu pemesanan minimal, kuota per slot/per hari, pengecualian admin terkait batas/kuota, dan awalan kode reservasi. "Maks. Pengunjung per Hari" dapat dipraisi/saran otomatis dari slot tersedia × "Maks. Pengunjung per Slot" (mengecualikan slot istirahat/blokir), tetapi tetap dapat diubah manual oleh admin.
 - **Formulir & Identitas**: profil/kontak organisasi, kebijakan formulir pengunjung, dan tujuan kunjungan (visit purposes).
 - **Notifikasi & Otomasi**: toggle notifikasi per acara (pengunjung dan admin), penerima admin tambahan, ambang pengingat SLA reservasi menunggu (jam) di bawah toggle SLA admin, ringkasan harian opsional, pengingat kunjungan, jeda penyelesaian otomatis, perilaku email terima kasih, serta sinkronisasi/template kalender.
 - **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, serta **Judul & Pesan WhatsApp**:
@@ -300,8 +303,9 @@ Fungsi utama:
 ### 6.6 Pengurus menutup tanggal atau mengubah kuota/jam operasional
 1. Buka **Konfigurasi Sistem**.
 2. Atur di bagian **Ketersediaan** / **Alur Reservasi** / **Kuota & Batas** sesuai kebutuhan.
-3. Klik **Simpan** dan pastikan pesan sukses menyatakan tujuan simpan yang benar.
-4. Verifikasi dampaknya di wizard publik dan kalender admin.
+3. Untuk menutup tanggal tertentu dengan cepat, admin juga dapat memakai **Kalender & Kepadatan → Rincian Harian → Tutup Jadwal Tanggal Ini**. Ini membuat tanggal tersebut tidak bisa dipilih untuk reservasi baru (blokir eksplisit); reservasi aktif yang sudah ada tidak otomatis dibatalkan.
+4. Klik **Simpan** dan pastikan pesan sukses menyatakan tujuan simpan yang benar.
+5. Verifikasi dampaknya di wizard publik dan kalender admin.
 
 ### 6.7 Pengurus memperbarui template email
 1. Buka **Template Email Notifikasi**.
