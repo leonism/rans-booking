@@ -9,6 +9,12 @@
 5. [Pengingat (Reminder)](#pengingat-reminder)
 6. [Terima kasih (post visit)](#terima-kasih-post-visit)
 
+## Catatan perilaku template
+
+- **Variabel:** Template mendukung variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
+- **Fallback `{{bookingURL}}`:** Jika `publicContent.bookingUrl` kosong/tidak diisi, sistem memakai fallback `https://rans-booking.pages.dev/` saat membangun variabel template (GAS) dan preview.
+- **Undo admin:** Aksi **Urungkan** mengirim `skipNotification=true` sehingga email notifikasi status/perubahan jadwal tidak dikirim ulang; sinkronisasi kalender tetap berjalan.
+
 ---
 
 ## Registrasi Masuk (Pending)

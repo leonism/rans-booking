@@ -236,7 +236,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `create_booking` | none | Public booking submission | `booking` | `booking`, `message`, optional `duplicate` |
 | `admin_create_booking` | owner | Manual admin booking | `sessionToken`, `booking` | `booking`, `message`, optional `duplicate` |
 | `update_status` | owner | Change booking status/admin notes | `sessionToken`, `bookingId`, `status`, `adminNotes?` | `booking` |
-| `update_booking_schedule` | owner | Reschedule pending/approved booking | `sessionToken`, `bookingId`, `visitDate`, `timeSlotStart` | `booking` |
+| `update_booking_schedule` | owner | Reschedule pending/approved booking | `sessionToken`, `bookingId`, `visitDate`, `timeSlotStart`, `skipNotification?` | `booking`, optional `unchanged` |
 | `send_test_email` | owner | Send test email to configured admin email | `sessionToken`, `subject`, `body` | `message` |
 | `test_calendar_connection` | admin session | Test calendar connectivity | `sessionToken`, `calendarId?` | `calendarName`, `calendarId`, `message` |
 | `sync_booking_calendar` | owner | Manual calendar sync/resync for booking | `sessionToken`, `bookingId` | `booking` |
@@ -415,6 +415,14 @@ Request:
 ```
 
 Validates slot availability and capacity. Sends schedule-change notification and syncs calendar (best effort). `skipNotification: true` skips the schedule-change notification email (used by admin Undo) while keeping calendar lifecycle sync.
+
+If the requested `visitDate` and slot start/end are identical to the current booking schedule, the backend returns:
+
+```json
+{ "success": true, "booking": { "...": "..." }, "unchanged": true }
+```
+
+In this unchanged case, no booking write, no schedule-change email, and no schedule-change activity log are performed.
 
 #### `send_test_email`
 

@@ -124,6 +124,7 @@ flowchart TD
   F --> G{Aksi}
   G -->|Cancel & canCancel| H[public_cancel_booking]
   G -->|Reschedule & canReschedule| I[Pilih tanggal/slot baru]
+  G -->|Booking completed| N[Tampilkan CTA buat reservasi baru]
   I --> J[public_reschedule_booking]
   H --> K[Update status/log/calendar sync]
   J --> L[Validasi slot/kapasitas publik]
@@ -210,7 +211,8 @@ flowchart TD
 ```
 
 Notes:
-- `skipNotification=true` is used by admin **Urungkan (Undo)** flows to avoid resending notification emails when reverting an action; calendar lifecycle sync still runs.
+- `skipNotification=true` is used by admin **Urungkan (Undo)** flows to avoid resending notification emails when reverting an action; calendar lifecycle sync still runs. Undo also restores the previous `adminNotes` in the admin UI/client flow.
+- If an admin schedule update is unchanged (same date/start/end), the UI blocks submit and backend returns `unchanged:true` with no write/email/log.
 - `sendTemplateEmail_` only sends when the booking has a valid email, the visitor event/notification setting is enabled, and a template exists; failures are best-effort and logged, not blocking the write.
 - Automatic completion/reminder/thank-you catch-up automations follow their own automation/notification policy gates.
 

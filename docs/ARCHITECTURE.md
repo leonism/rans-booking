@@ -156,6 +156,8 @@ saved.
 | 3 | `steps/StepSchedule` | Date strip + slot grid + conduct consent |
 | 4 | `steps/StepReview` | Summary, edit links back to earlier steps, submit |
 
+Steps 1–3 perform on-the-fly field validation before advancing (blur/change-aware), surfacing errors for required/adaptable fields (name, email format, WhatsApp, organization, donation notes, date, slot, consent) and clearing them when values become valid.
+
 Slot options and daily capacity are computed with the shared slot/capacity engine. The wizard prefers
 sanitized per-date `publicAvailability` from the public feed when available, and falls back to
 client-side `generateTimeSlots(date, config, capacityBookings)` / `getDailyCapacity(...)` from the
@@ -200,14 +202,14 @@ Tabs:
   confirmed/pending visitor metrics, slot-time breakdown, next approved visit, and historical
   performance for past open days (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Admins
   can block/unblock a full date from **Rincian Harian** (explicit blocked dates; recurring closures
-  remain read-only context). Day entries are rendered as compact booking cards in **Daftar Reservasi**
+  remain read-only context). Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
   (scrollable on desktop at `lg+`).
 - **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
   diblokir), **Alur Reservasi** (alur persetujuan, ubah jadwal, layanan mandiri publik, aturan
   transisi status, auto-approve kondisional, penyelesaian manual/otomatis), **Kuota & Batas**
-  (lead time, kuota slot/harian + pengecualian admin, kode reservasi), **Formulir & Identitas**
+  (lead time, kuota slot/harian + pengecualian admin, kode reservasi; "Maks. Pengunjung per Hari" dapat dipraisi dari slot tersedia × "Maks. Pengunjung per Slot" dengan mengecualikan break/blocked slot blockers, tetap dapat di-override), **Formulir & Identitas**
   (profil/kontak, kebijakan formulir, tujuan kunjungan), **Notifikasi & Otomasi** (event email
   pengunjung/admin, penerima admin, ambang SLA pending, pengingat, jeda penyelesaian otomatis,
   perilaku terima kasih, sinkronisasi/template kalender), **Konten Publik** (banner, hero,
@@ -472,7 +474,7 @@ byte-identical rendered code.
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
 | `admin_create_booking` | session (owner) | `handleAdminCreateBooking_` | Admin-created booking with admin validation/context |
 | `update_status` | session (owner) | `handleUpdateStatus_` | Update status/notes, trigger side effects |
-| `update_booking_schedule` | session (owner) | `handleUpdateBookingSchedule_` | Reschedule pending/approved booking (approved requires `allowApprovedScheduleEdit`), validate slot/capacity, notify, calendar sync |
+| `update_booking_schedule` | session (owner) | `handleUpdateBookingSchedule_` | Reschedule pending/approved booking (approved requires `allowApprovedScheduleEdit`), validate slot/capacity, notify, calendar sync; returns `unchanged:true` with no write/email/log when date/start/end are identical |
 | `send_test_email` | session (owner) | `handleSendTestEmail_` | Send one admin-authored email |
 | `test_calendar_connection` | session | `handleTestCalendarConnection_` | Test configured/default Google Calendar connectivity |
 | `sync_booking_calendar` | session (owner) | `handleSyncBookingCalendar_` | Manual booking calendar lifecycle sync/resync |
@@ -555,6 +557,7 @@ Email and calendar work is best-effort and never blocks the write:
 - **Schedule change** — schedule-change email (if enabled) + calendar lifecycle sync/upsert.
 - **Undo (`skipNotification=true`)** — admin undo actions can pass `skipNotification` to status/schedule
   update handlers; notification emails for that update are skipped, but calendar lifecycle sync still runs.
+  The client also restores the booking's previous `adminNotes` when undoing status/schedule actions.
 
 Daily automations may also send pending-SLA admin reminders (if configured/enabled) and respect
 reminder/thank-you event and automation toggles. Notification/calendar behavior in local/API/browser
