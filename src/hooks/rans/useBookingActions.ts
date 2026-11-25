@@ -73,7 +73,11 @@ export function useBookingActions({
         });
         if (data.booking) {
           setBookings(prev =>
-            prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b))
+            prev.map(b => {
+              if (b.id !== id) return b;
+              const normalized = normalizeBooking(data.booking, b);
+              return adminNotes !== undefined ? { ...normalized, adminNotes } : normalized;
+            })
           );
         }
         return true;
@@ -87,7 +91,11 @@ export function useBookingActions({
         });
         if (data.booking) {
           setBookings(prev =>
-            prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b))
+            prev.map(b => {
+              if (b.id !== id) return b;
+              const normalized = normalizeBooking(data.booking, b);
+              return adminNotes !== undefined ? { ...normalized, adminNotes } : normalized;
+            })
           );
         }
         return true;

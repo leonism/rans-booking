@@ -42,11 +42,19 @@ export function useBookingsView({
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
+  const pendingBookingIdRef = useRef<string | null>(null);
+  const undoActionRef = useRef<{ message: string; run: () => Promise<void> } | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
+  const undoQueuedConsumedRef = useRef(false);
+  const onUpdateBookingStatusRef = useRef(onUpdateBookingStatus);
+  const onUpdateBookingScheduleRef = useRef(onUpdateBookingSchedule);
   const [page, setPage] = useState(1);
   const [capacityOpen, setCapacityOpen] = useState(true);
   const listTopRef = useRef<HTMLDivElement | null>(null);
+
+  onUpdateBookingStatusRef.current = onUpdateBookingStatus;
+  onUpdateBookingScheduleRef.current = onUpdateBookingSchedule;
 
   const selectedBookingDetail = selectedBookingId
     ? bookings.find((b) => b.id === selectedBookingId) ?? null
@@ -128,14 +136,21 @@ export function useBookingsView({
   }, [filteredBookings, page]);
 
   const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => {
-    if (pendingBookingId) return false;
+    if (pendingBookingIdRef.current) return false;
+    const updateStatus = onUpdateBookingStatusRef.current;
+    if (!updateStatus) {
+      setActionError('Aksi status tidak tersedia. Muat ulang halaman dan coba lagi.');
+      return false;
+    }
     setActionError('');
+    pendingBookingIdRef.current = id;
     setPendingBookingId(id);
     setPendingAction(status);
     let ok = false;
     try {
-      ok = await onUpdateBookingStatus(id, status, adminNotes, skipNotification);
+      ok = await updateStatus(id, status, adminNotes, skipNotification);
     } finally {
+      pendingBookingIdRef.current = null;
       setPendingBookingId(null);
       setPendingAction(null);
     }
@@ -145,6 +160,7 @@ export function useBookingsView({
     const queuedUndo = queuedUndoRef.current;
     if (queuedUndo) {
       queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = true;
       void queuedUndo();
     }
     return ok;
@@ -157,7 +173,8 @@ export function useBookingsView({
       'approved',
       undefined,
       `Reservasi ${bookingLabel(booking, id)} disetujui.`,
-      'pending'
+      'pending',
+      booking?.adminNotes
     );
   };
 
@@ -176,13 +193,17 @@ export function useBookingsView({
 
   const dismissUndoAction = () => {
     clearUndoTimer();
+    undoActionRef.current = null;
     setUndoAction(null);
   };
 
   const showUndoAction = (message: string, run: () => Promise<void>) => {
     clearUndoTimer();
-    setUndoAction({ message, run });
+    const next = { message, run };
+    undoActionRef.current = next;
+    setUndoAction(next);
     undoTimerRef.current = setTimeout(() => {
+      undoActionRef.current = null;
       setUndoAction(null);
       undoTimerRef.current = null;
     }, 8000);
@@ -196,21 +217,36 @@ export function useBookingsView({
     status: BookingStatus,
     adminNotes: string | undefined,
     undoMessage: string,
-    previousStatus: BookingStatus
+    previousStatus: BookingStatus,
+    previousAdminNotes?: string
   ) => {
-    showUndoAction(undoMessage, async () => {
-      await runStatusUpdate(id, previousStatus, undefined, true);
-    });
+    const restoreNotes = previousAdminNotes ?? '';
+    const undoRun = async () => {
+      await runStatusUpdate(id, previousStatus, restoreNotes, true);
+    };
+    showUndoAction(undoMessage, undoRun);
+    undoQueuedConsumedRef.current = false;
     const ok = await runStatusUpdate(id, status, adminNotes);
     if (!ok) {
       queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = false;
       dismissUndoAction();
     } else {
       clearUndoTimer();
-      undoTimerRef.current = setTimeout(() => {
+      if (undoQueuedConsumedRef.current) {
+        undoQueuedConsumedRef.current = false;
+        undoActionRef.current = null;
         setUndoAction(null);
-        undoTimerRef.current = null;
-      }, 8000);
+      } else {
+        const next = { message: undoMessage, run: undoRun };
+        undoActionRef.current = next;
+        setUndoAction(next);
+        undoTimerRef.current = setTimeout(() => {
+          undoActionRef.current = null;
+          setUndoAction(null);
+          undoTimerRef.current = null;
+        }, 8000);
+      }
     }
     return ok;
   };
@@ -222,7 +258,8 @@ export function useBookingsView({
       'completed',
       undefined,
       `Reservasi ${bookingLabel(booking, id)} ditandai selesai.`,
-      'approved'
+      'approved',
+      booking?.adminNotes
     );
   };
 
@@ -243,15 +280,19 @@ export function useBookingsView({
   };
 
   const handleUndoAction = async () => {
-    const action = undoAction;
+    const action = undoActionRef.current;
     if (!action) return;
-    if (pendingBookingId) {
+    if (pendingBookingIdRef.current) {
       queuedUndoRef.current = action.run;
       dismissUndoAction();
       return;
     }
     dismissUndoAction();
-    await action.run();
+    try {
+      await action.run();
+    } catch {
+      setActionError('Gagal mengurungkan aksi. Coba lagi.');
+    }
   };
 
   const handleMarkNoShow = (id: string) => {
@@ -274,7 +315,8 @@ export function useBookingsView({
       'no_show',
       'Pengunjung tidak hadir (ditandai oleh admin)',
       `Reservasi ${bookingLabel(booking, id)} ditandai tidak hadir.`,
-      'approved'
+      'approved',
+      booking?.adminNotes
     );
   };
 
@@ -288,7 +330,8 @@ export function useBookingsView({
       'cancelled',
       'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)',
       `Reservasi ${bookingLabel(booking, id)} dibatalkan.`,
-      'approved'
+      'approved',
+      booking?.adminNotes
     );
   };
 
@@ -301,22 +344,25 @@ export function useBookingsView({
       'declined',
       reason,
       `Reservasi ${bookingLabel(target, target.id)} ditolak.`,
-      'pending'
+      'pending',
+      target.adminNotes
     );
   };
 
   const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
     if (!editTarget) return { ok: false, error: 'Reservasi tidak ditemukan.' };
+    const updateSchedule = onUpdateBookingScheduleRef.current;
+    if (!updateSchedule) return { ok: false, error: 'Aksi ubah jadwal tidak tersedia.' };
     const booking = bookings.find((b) => b.id === editTarget.id) || editTarget;
     const previousDate = booking.visitDate;
     const previousStart = booking.timeSlotStart;
     showUndoAction(`Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`, async () => {
-      const restore = await onUpdateBookingSchedule(editTarget.id, previousDate, previousStart, true);
+      const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
       if (!restore.ok) {
         setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
       }
     });
-    const result = await onUpdateBookingSchedule(editTarget.id, visitDate, timeSlotStart);
+    const result = await updateSchedule(editTarget.id, visitDate, timeSlotStart);
     if (!result.ok) {
       queuedUndoRef.current = null;
       dismissUndoAction();
@@ -324,10 +370,34 @@ export function useBookingsView({
     }
     setActionError('');
     clearUndoTimer();
-    undoTimerRef.current = setTimeout(() => {
+    const queuedUndo = queuedUndoRef.current;
+    if (queuedUndo) {
+      queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = true;
+      void queuedUndo();
+    }
+    if (undoQueuedConsumedRef.current) {
+      undoQueuedConsumedRef.current = false;
+      undoActionRef.current = null;
       setUndoAction(null);
-      undoTimerRef.current = null;
-    }, 8000);
+    } else {
+      const nextUndo = {
+        message: `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`,
+        run: async () => {
+          const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
+          if (!restore.ok) {
+            setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
+          }
+        },
+      };
+      undoActionRef.current = nextUndo;
+      setUndoAction(nextUndo);
+      undoTimerRef.current = setTimeout(() => {
+        undoActionRef.current = null;
+        setUndoAction(null);
+        undoTimerRef.current = null;
+      }, 8000);
+    }
     return { ok: true };
   };
 

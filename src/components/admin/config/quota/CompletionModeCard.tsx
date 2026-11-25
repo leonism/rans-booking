@@ -64,6 +64,7 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
       Hanya reservasi <span className="font-medium text-slate-700">Disetujui</span> yang dapat diselesaikan otomatis. Reservasi{' '}
       <span className="font-medium text-slate-700">Menunggu</span>, <span className="font-medium text-slate-700">Ditolak</span>, atau{' '}
       <span className="font-medium text-slate-700">Dibatalkan</span> tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun.
+      Jeda otomatis dan kebijakan email terima kasih diatur di <span className="font-medium text-slate-700">Notifikasi &amp; Otomasi</span>.
     </p>
   </SectionCard>
 );

@@ -205,10 +205,14 @@ Tabs:
 - **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
-  diblokir), **Reservasi & Kuota** (alur persetujuan, penyelesaian reservasi manual/otomatis,
-  batas/kuota + pengecualian admin, kode reservasi), **Formulir & Identitas** (profil/kontak, tujuan
-  kunjungan), **Email & Notifikasi** (toggle/pengingat, jeda ucapan terima kasih/penyelesaian
-  otomatis), **Tampilan** (format tanggal/jam).
+  diblokir), **Alur Reservasi** (alur persetujuan, ubah jadwal, layanan mandiri publik, aturan
+  transisi status, auto-approve kondisional, penyelesaian manual/otomatis), **Kuota & Batas**
+  (lead time, kuota slot/harian + pengecualian admin, kode reservasi), **Formulir & Identitas**
+  (profil/kontak, kebijakan formulir, tujuan kunjungan), **Notifikasi & Otomasi** (event email
+  pengunjung/admin, penerima admin, ambang SLA pending, pengingat, jeda penyelesaian otomatis,
+  perilaku terima kasih, sinkronisasi/template kalender), **Konten Publik** (banner, hero,
+  pedoman/FAQ/kontak/peta, pesan sukses, tautan donasi, template WhatsApp), **Keamanan & Tampilan**
+  (sesi admin, versi consent, retensi audit, format tanggal/jam).
 - **Sheets** — webhook URL, spreadsheet ID, generated Apps Script code, troubleshooting.
 
 Config, Emails, and Sheets **share one draft** (`useConfigDraft`). `hasUnsavedConfigChanges`

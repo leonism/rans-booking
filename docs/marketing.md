@@ -118,12 +118,12 @@ Portal admin dilengkapi enam tab operasional: **Daftar Reservasi**, **Kalender &
 
 #### E. Konfigurasi Sistem
 - **Ketersediaan**: jam operasional, hari operasional, slot interval, jeda/blokir, tanggal diblokir
-- **Reservasi & Kuota**: mode persetujuan, izin ubah jadwal pending/disetujui, layanan mandiri publik (cek/ubah/batal dengan kode konfirmasi), mode penyelesaian, kuota per slot/hari, aturan lanjutan
+- **Alur Reservasi**: mode persetujuan, izin ubah jadwal pending/disetujui, layanan mandiri publik (cek/ubah/batal dengan kode konfirmasi), aturan transisi status, auto-approve kondisional, dan mode penyelesaian
+- **Kuota & Batas**: batas waktu pemesanan minimal, kuota per slot/hari, pengecualian admin, dan awalan kode reservasi
 - **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan, kebijakan formulir
-- **Email & Notifikasi**: toggle notifikasi per acara, penerima admin tambahan, template kalender, pengingat/SLA, dan opsi ringkasan harian admin
+- **Notifikasi & Otomasi**: toggle notifikasi per acara, penerima admin tambahan, ambang SLA pending, template kalender, pengingat/jeda otomatis, dan opsi ringkasan harian admin
 - **Konten Publik**: banner, pesan sukses, tautan donasi/peta, pedoman/FAQ/etika, judul/subjudul halaman, dan template pesan WhatsApp konfirmasi
-- **Keamanan & Kepatuhan**: durasi sesi admin, versi persetujuan (consent) yang tercatat pada reservasi, dan retensi log audit
-- **Tampilan**: format tanggal/jam
+- **Keamanan & Tampilan**: durasi sesi admin, versi persetujuan (consent), retensi log audit, dan format tanggal/jam
 
 #### F. Google Sheets & Script
 - Pengaturan dan pengujian koneksi webhook Apps Script

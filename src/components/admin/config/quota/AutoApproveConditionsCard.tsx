@@ -1,22 +1,24 @@
 import React from 'react';
 import type { ApprovalWorkflowPolicy, SystemConfig } from '@/src/types/booking';
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
-import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
 import { normalizeOperatingDays } from '@/src/data/operatingDays';
-import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
-import { Switch } from '@/src/components/ui/switch';
+import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { Switch } from '@/src/components/ui/switch';
 
-interface ApprovalWorkflowCardProps {
+interface AutoApproveConditionsCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ localConfig, setLocalConfig }) => {
+export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps> = ({
+  localConfig,
+  setLocalConfig
+}) => {
   const workflow = normalizeApprovalWorkflow(localConfig.approvalWorkflow);
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
   const operatingDays = normalizeOperatingDays(localConfig.operatingDays);
@@ -41,20 +43,22 @@ export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ loca
   const cond = workflow.autoApproveConditions;
   const togglePurpose = (purposeId: string) => {
     const set = new Set(cond.allowedPurposeIds || []);
-    if (set.has(purposeId)) set.delete(purposeId); else set.add(purposeId);
+    if (set.has(purposeId)) set.delete(purposeId);
+    else set.add(purposeId);
     updateWorkflow({ autoApproveConditions: { ...cond, allowedPurposeIds: Array.from(set) } });
   };
   const toggleDay = (day: number) => {
     const set = new Set(cond.allowedDays || []);
-    if (set.has(day)) set.delete(day); else set.add(day);
+    if (set.has(day)) set.delete(day);
+    else set.add(day);
     updateWorkflow({ autoApproveConditions: { ...cond, allowedDays: Array.from(set).sort((a, b) => a - b) } });
   };
 
   return (
     <SectionCard
-      title="Kebijakan Persetujuan & Status"
-      description="Aturan otomatisasi persetujuan, batas transisi status, dan pengingat SLA reservasi menunggu."
-      hint="Pengaturan lanjutan alur persetujuan/status (per-tujuan, syarat auto-approve, alasan wajib, dan SLA pending)."
+      title="Auto-approve Kondisional"
+      description="Setujui otomatis reservasi yang memenuhi semua syarat terpilih, meski mode persetujuan dasar manual."
+      hint="Aturan otomatisasi persetujuan berdasarkan jumlah pengunjung, tujuan, dan hari kunjungan. Validasi kuota/slot tetap berlaku."
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -62,14 +66,14 @@ export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ loca
           <div className="flex items-start justify-between gap-3">
             <span className="min-w-0">
               <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Auto-approve Kondisional</span>
+                <span>Aktifkan auto-approve kondisional</span>
                 <InlineInfo
                   label="Auto-approve Kondisional"
                   hint="Jika aktif, reservasi yang memenuhi semua syarat yang dipilih akan langsung disetujui saat dibuat (termasuk saat mode dasar manual), selama validasi kapasitas/slot terpenuhi."
                 />
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
-                Setujui otomatis reservasi yang memenuhi syarat tertentu.
+                Reservasi yang memenuhi syarat akan langsung disetujui.
               </span>
             </span>
             <Switch
@@ -132,7 +136,9 @@ export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ loca
                 })}
               </div>
               <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                {(cond.allowedPurposeIds || []).length === 0 ? 'Semua tujuan diperbolehkan (jika syarat lain terpenuhi).' : `${(cond.allowedPurposeIds || []).length} tujuan dipilih.`}
+                {(cond.allowedPurposeIds || []).length === 0
+                  ? 'Semua tujuan diperbolehkan (jika syarat lain terpenuhi).'
+                  : `${(cond.allowedPurposeIds || []).length} tujuan dipilih.`}
               </p>
             </div>
 
@@ -142,7 +148,7 @@ export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ loca
                 hint="Pilih hari kunjungan yang boleh auto-approve. Jika tidak ada yang dipilih, semua hari diperbolehkan (sesuai syarat lain)."
               />
               <div className="flex flex-wrap gap-2">
-                {[0,1,2,3,4,5,6].map((day) => {
+                {[0, 1, 2, 3, 4, 5, 6].map((day) => {
                   const active = (cond.allowedDays || []).includes(day);
                   const isOperatingDay = operatingDays.includes(day);
                   return (
@@ -164,75 +170,12 @@ export const ApprovalWorkflowCard: React.FC<ApprovalWorkflowCardProps> = ({ loca
                 })}
               </div>
               <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                {(cond.allowedDays || []).length === 0 ? 'Semua hari diperbolehkan (jika syarat lain terpenuhi).' : `${(cond.allowedDays || []).length} hari dipilih.`}
+                {(cond.allowedDays || []).length === 0
+                  ? 'Semua hari diperbolehkan (jika syarat lain terpenuhi).'
+                  : `${(cond.allowedDays || []).length} hari dipilih.`}
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div
-            className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-              updateWorkflow({ requireDeclineReason: !workflow.requireDeclineReason });
-            }}
-          >
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-slate-900">Wajib Alasan saat Menolak</span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus mengisi catatan/alasan saat menolak reservasi.</span>
-            </span>
-            <Switch checked={workflow.requireDeclineReason} onCheckedChange={(checked) => updateWorkflow({ requireDeclineReason: checked })} aria-label="Wajib alasan saat menolak" className="mt-0.5" />
-          </div>
-
-          <div
-            className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-              updateWorkflow({ requireCancelReason: !workflow.requireCancelReason });
-            }}
-          >
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-slate-900">Wajib Alasan saat Membatalkan</span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus mengisi catatan/alasan saat membatalkan reservasi.</span>
-            </span>
-            <Switch checked={workflow.requireCancelReason} onCheckedChange={(checked) => updateWorkflow({ requireCancelReason: checked })} aria-label="Wajib alasan saat membatalkan" className="mt-0.5" />
-          </div>
-
-          <div
-            className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50 sm:col-span-2"
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-              updateWorkflow({ allowCancelApproved: !workflow.allowCancelApproved });
-            }}
-          >
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-slate-900">Izinkan Batalkan Reservasi Disetujui</span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500">Jika dinonaktifkan, reservasi berstatus Disetujui tidak dapat dibatalkan dari dasbor (admin tetap dapat menolak/menyelesaikan sesuai alur lain).</span>
-            </span>
-            <Switch checked={workflow.allowCancelApproved} onCheckedChange={(checked) => updateWorkflow({ allowCancelApproved: checked })} aria-label="Izinkan batalkan reservasi disetujui" className="mt-0.5" />
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-          <LabelHint
-            label="Pengingat SLA Reservasi Menunggu (Jam)"
-            hint="Kirim notifikasi email ke email pengurus jika ada reservasi berstatus Menunggu melebihi ambang jam ini (diproses saat otomasi harian Google Apps Script). 0 = nonaktif."
-          />
-          <NativeSelect
-            value={String(workflow.pendingSlaNotifyHours || 0)}
-            onChange={(e) => updateWorkflow({ pendingSlaNotifyHours: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
-            className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
-          >
-            {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
-              <NativeSelectOption key={h} value={h}>
-                {h === 0 ? '0 Jam (nonaktif)' : `${h} jam`}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <p className="mt-1 text-[11px] leading-snug text-slate-500">
-            Notifikasi SLA dikirim ke alamat email pengurus. Pada mode webhook, pemrosesan mengikuti jadwal otomasi harian Apps Script.
-          </p>
         </div>
       </div>
     </SectionCard>

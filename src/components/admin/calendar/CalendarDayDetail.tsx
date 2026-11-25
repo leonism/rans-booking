@@ -181,11 +181,11 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
               const booked = Number(slot.currentBookedVisitors) || 0;
               const slotPct = Math.min(100, Math.round((booked / slotMax) * 100));
               const barPct = booked > 0 ? Math.max(slotPct, 6) : 0;
-              const slotTone = !slot.isAvailable
-                ? (booked > 0 ? 'bg-slate-400' : 'bg-slate-300')
-                : slotPct >= 100 ? 'bg-red-500'
-                : slotPct >= 70 ? 'bg-amber-500'
-                : 'bg-emerald-500';
+              const slotTone =
+                slotPct === 0 ? ''
+                : slotPct <= 50 ? 'bg-emerald-500'
+                : slotPct <= 75 ? 'bg-amber-500'
+                : 'bg-red-500';
               return (
                 <div key={`${slot.start}-${slot.end}`} className="flex items-center gap-2 text-[11px]">
                   <span className="w-24 shrink-0 font-mono text-slate-600">{slot.start}-{slot.end}</span>
