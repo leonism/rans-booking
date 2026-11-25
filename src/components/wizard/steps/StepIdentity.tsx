@@ -15,6 +15,7 @@ interface StepIdentityProps {
   onEmailChange: (v: string) => void;
   onWhatsappChange: (v: string) => void;
   onOrganizationChange: (v: string) => void;
+  onFieldBlur?: (field: string) => void;
 }
 
 const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
@@ -48,7 +49,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
   onVisitorNameChange,
   onEmailChange,
   onWhatsappChange,
-  onOrganizationChange
+  onOrganizationChange,
+  onFieldBlur
 }) => {
   const { t } = useI18n();
 
@@ -74,6 +76,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               type="text"
               value={visitorName}
               onChange={(e) => onVisitorNameChange(e.target.value)}
+              onBlur={() => onFieldBlur?.('visitorName')}
               placeholder={t('wizard.fullNamePlaceholder')}
               className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                 errors.visitorName ? 'border-red-500' : 'border-slate-200'
@@ -98,6 +101,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 type="email"
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
+                onBlur={() => onFieldBlur?.('email')}
                 placeholder={t('wizard.emailPlaceholder')}
                 className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.email ? 'border-red-500' : 'border-slate-200'
@@ -121,6 +125,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 type="tel"
                 value={whatsapp}
                 onChange={(e) => onWhatsappChange(e.target.value)}
+                onBlur={() => onFieldBlur?.('whatsapp')}
                 placeholder={t('wizard.whatsappPlaceholder')}
                 className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.whatsapp ? 'border-red-500' : 'border-slate-200'
@@ -155,6 +160,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 type="text"
                 value={organization}
                 onChange={(e) => onOrganizationChange(e.target.value)}
+                onBlur={() => onFieldBlur?.('organization')}
                 placeholder={t('wizard.organizationPlaceholder')}
                 className={`w-full pl-9 pr-3 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.organization ? 'border-red-500' : 'border-slate-200'
