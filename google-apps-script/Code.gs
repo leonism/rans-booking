@@ -697,6 +697,7 @@ function doPost(e) {
     }
 
     var action = String(payload.action || "");
+    Logger.log("[DIAG] doPost action=" + action + " bookingId=" + String(payload.bookingId || "") + " status=" + String(payload.status || "") + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification);
 
     if (action === "ping_test") return handlePing_();
     if (action === "admin_login") return handleAdminLogin_(payload);
@@ -981,6 +982,7 @@ function handleUpdateStatus_(payload) {
   var newStatus = String(payload.status || "").trim();
   var adminNotes = payload.adminNotes === undefined ? undefined : String(payload.adminNotes);
   var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
+  Logger.log("[DIAG] handleUpdateStatus_ bookingId=" + targetId + " status=" + newStatus + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification + " skipNotification=" + skipNotification);
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -1014,8 +1016,10 @@ function handleUpdateStatus_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
+      Logger.log("[DIAG] handleUpdateStatus_ notify branch bookingId=" + targetId + " newStatus=" + newStatus + " skipNotification=" + skipNotification);
       if (!skipNotification) {
         if (newStatus === "approved") {
+          Logger.log("[DIAG] handleUpdateStatus_ SENDING approvalNotification bookingId=" + targetId);
           var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
           if (approvalSent) { /* template send already gated; no flag needed */ }
         } else if (newStatus === "completed") {
@@ -1056,6 +1060,7 @@ function handleUpdateBookingSchedule_(payload) {
   var visitDate = String(payload.visitDate || "").trim();
   var timeSlotStart = String(payload.timeSlotStart || "").trim();
   var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
+  Logger.log("[DIAG] handleUpdateBookingSchedule_ bookingId=" + targetId + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification + " skipNotification=" + skipNotification);
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -1301,6 +1306,7 @@ function handlePublicRescheduleBooking_(payload) {
   var visitDate = String(payload.visitDate || "").trim();
   var timeSlotStart = String(payload.timeSlotStart || "").trim();
   var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
+  Logger.log("[DIAG] handlePublicUpdateBooking_ bookingId=" + targetId + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification + " skipNotification=" + skipNotification);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
     return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
   }
@@ -1378,7 +1384,9 @@ function handlePublicRescheduleBooking_(payload) {
 
     var updated = rowToBooking_(data[i]);
     try {
+      Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
       if (!skipNotification) {
+        Logger.log("[DIAG] handlePublicUpdateBooking_ SENDING scheduleChange bookingId=" + targetId);
         sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
