@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
+import { normalizeTimeSlotBlockers } from '@/src/data/mockDatabase';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
@@ -18,7 +19,45 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
   setLocalConfig,
   policies,
   updatePolicies
-}) => (
+}) => {
+  const suggestedMaxVisitorsPerDay = useMemo(() => {
+    const toMinutes = (t: string) => {
+      const [h, m] = String(t || '').split(':').map(Number);
+      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
+    };
+    const start = toMinutes(localConfig.operatingHoursStart || '09:00');
+    const end = toMinutes(localConfig.operatingHoursEnd || '16:30');
+    const interval = Number(localConfig.slotIntervalMinutes) || 60;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || interval <= 0 || end <= start) return null;
+
+    const blockers = normalizeTimeSlotBlockers(
+      localConfig.timeSlotBlockers,
+      localConfig.breakStartTime,
+      localConfig.breakEndTime
+    ).map((b) => ({ start: toMinutes(b.startTime), end: toMinutes(b.endTime) }))
+     .filter((b) => Number.isFinite(b.start) && Number.isFinite(b.end) && b.start < b.end);
+
+    let availableSlots = 0;
+    for (let t = start; t + interval <= end; t += interval) {
+      const slotEnd = t + interval;
+      const blocked = blockers.some((b) => t < b.end && slotEnd > b.start);
+      if (!blocked) availableSlots += 1;
+    }
+
+    const perSlot = Number(localConfig.maxVisitorsPerSlot) || 0;
+    if (availableSlots <= 0 || perSlot <= 0) return null;
+    return availableSlots * perSlot;
+  }, [localConfig.operatingHoursStart, localConfig.operatingHoursEnd, localConfig.slotIntervalMinutes, localConfig.maxVisitorsPerSlot, localConfig.timeSlotBlockers, localConfig.breakStartTime, localConfig.breakEndTime]);
+
+  useEffect(() => {
+    if (suggestedMaxVisitorsPerDay === null) return;
+    const current = Number(localConfig.maxVisitorsPerDay);
+    if (!Number.isFinite(current) || current <= 0) {
+      setLocalConfig((prev) => ({ ...prev, maxVisitorsPerDay: suggestedMaxVisitorsPerDay }));
+    }
+  }, [suggestedMaxVisitorsPerDay, localConfig.maxVisitorsPerDay, setLocalConfig]);
+
+  return (
   <SectionCard
     title="Batas Waktu & Kuota"
     description="Atur minimal waktu pemesanan dan kuota pengunjung. Pengecualian admin (/buna) tersedia per aturan."
@@ -91,9 +130,38 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
             min={1}
             max={50}
             value={localConfig.maxVisitorsPerSlot}
-            onChange={(e) =>
-              setLocalConfig((prev) => ({ ...prev, maxVisitorsPerSlot: Number(e.target.value) }))
-            }
+            onChange={(e) => {
+              const nextPerSlot = Number(e.target.value);
+              setLocalConfig((prev) => {
+                const toMinutes = (t: string) => {
+                  const [h, m] = String(t || '').split(':').map(Number);
+                  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
+                };
+                const start = toMinutes(prev.operatingHoursStart || '09:00');
+                const end = toMinutes(prev.operatingHoursEnd || '16:30');
+                const interval = Number(prev.slotIntervalMinutes) || 60;
+                let availableSlots = 0;
+                if (Number.isFinite(start) && Number.isFinite(end) && interval > 0 && end > start) {
+                  const blockers = normalizeTimeSlotBlockers(prev.timeSlotBlockers, prev.breakStartTime, prev.breakEndTime)
+                    .map((b) => ({ start: toMinutes(b.startTime), end: toMinutes(b.endTime) }))
+                    .filter((b) => Number.isFinite(b.start) && Number.isFinite(b.end) && b.start < b.end);
+                  for (let t = start; t + interval <= end; t += interval) {
+                    const slotEnd = t + interval;
+                    const blocked = blockers.some((b) => t < b.end && slotEnd > b.start);
+                    if (!blocked) availableSlots += 1;
+                  }
+                }
+                const oldPerSlot = Number(prev.maxVisitorsPerSlot) || 0;
+                const oldSuggested = availableSlots > 0 && oldPerSlot > 0 ? availableSlots * oldPerSlot : null;
+                const nextSuggested = availableSlots > 0 && nextPerSlot > 0 ? availableSlots * nextPerSlot : null;
+                const shouldAutoUpdateDaily = oldSuggested !== null && Number(prev.maxVisitorsPerDay) === oldSuggested;
+                return {
+                  ...prev,
+                  maxVisitorsPerSlot: nextPerSlot,
+                  ...(shouldAutoUpdateDaily && nextSuggested !== null ? { maxVisitorsPerDay: nextSuggested } : {})
+                };
+              });
+            }}
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
         </div>
@@ -141,6 +209,26 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
             }
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
           />
+          {suggestedMaxVisitorsPerDay !== null && (
+            <p className="mt-1 text-xs text-slate-500">
+              Saran: <span className="font-medium text-slate-700">{suggestedMaxVisitorsPerDay}</span> ({(() => {
+                const toMinutes = (t: string) => { const [h, m] = String(t || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN; };
+                const start = toMinutes(localConfig.operatingHoursStart || '09:00');
+                const end = toMinutes(localConfig.operatingHoursEnd || '16:30');
+                const interval = Number(localConfig.slotIntervalMinutes) || 60;
+                if (!Number.isFinite(start) || !Number.isFinite(end) || interval <= 0 || end <= start) return 0;
+                const blockers = normalizeTimeSlotBlockers(localConfig.timeSlotBlockers, localConfig.breakStartTime, localConfig.breakEndTime)
+                  .map((b) => ({ start: toMinutes(b.startTime), end: toMinutes(b.endTime) }))
+                  .filter((b) => Number.isFinite(b.start) && Number.isFinite(b.end) && b.start < b.end);
+                let count = 0;
+                for (let t = start; t + interval <= end; t += interval) {
+                  const slotEnd = t + interval;
+                  if (!blockers.some((b) => t < b.end && slotEnd > b.start)) count += 1;
+                }
+                return count;
+              })()} slot tersedia × {Number(localConfig.maxVisitorsPerSlot) || 0} pengunjung/slot)
+            </p>
+          )}
         </div>
         <div
           className="flex cursor-pointer items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
@@ -174,4 +262,5 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
       Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.
     </p>
   </SectionCard>
-);
+  );
+};
