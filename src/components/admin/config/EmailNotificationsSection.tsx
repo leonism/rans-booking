@@ -1,6 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, Info, Loader2, PlugZap, Plus, X } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
+import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
 import { getDefaultAutomationSettings, normalizeAutomationSettings, normalizeCalendarEventSettings, normalizeNotificationSettings } from '@/src/data/mockDatabase';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
@@ -117,6 +118,10 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
   const automationSettings = useMemo(
     () => normalizeAutomationSettings(localConfig.automationSettings, localConfig),
     [localConfig.automationSettings, localConfig.thankYouDelayHours, localConfig.reminderLeadHours]
+  );
+  const approvalWorkflow = useMemo(
+    () => normalizeApprovalWorkflow(localConfig.approvalWorkflow),
+    [localConfig.approvalWorkflow]
   );
   const [recipientDraft, setRecipientDraft] = useState('');
   const [calendarTest, setCalendarTest] = useState<{ testing: boolean; ok?: boolean; message?: string }>({ testing: false });
@@ -244,24 +249,62 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
             />
           </div>
           <div className="space-y-2">
-            {adminEventLabels.map((item) => (
-              <label key={item.key} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2">
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-800 sm:text-[13px]">{item.label}</span>
-                  <span className="block text-xs text-slate-500">{item.desc}</span>
-                </span>
-                <Switch
-                  checked={notificationSettings.adminEvents[item.key] !== false}
-                  onCheckedChange={(checked) =>
-                    updateNotification({
-                      adminEvents: { ...notificationSettings.adminEvents, [item.key]: checked }
-                    })
-                  }
-                  aria-label={item.label}
-                  disabled={!notificationSettings.adminEnabled}
-                />
-              </label>
-            ))}
+            {adminEventLabels.map((item) => {
+              const isSla = item.key === 'pendingSla';
+              const slaHours = approvalWorkflow.pendingSlaNotifyHours || 0;
+              return (
+                <div key={item.key} className="rounded-lg border border-slate-200/80 px-3 py-2">
+                  <label className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-slate-800 sm:text-[13px]">{item.label}</span>
+                      <span className="block text-xs text-slate-500">{item.desc}</span>
+                    </span>
+                    <Switch
+                      checked={notificationSettings.adminEvents[item.key] !== false}
+                      onCheckedChange={(checked) =>
+                        updateNotification({
+                          adminEvents: { ...notificationSettings.adminEvents, [item.key]: checked }
+                        })
+                      }
+                      aria-label={item.label}
+                      disabled={!notificationSettings.adminEnabled}
+                    />
+                  </label>
+                  {isSla ? (
+                    <div className="mt-2 border-t border-slate-100 pt-2">
+                      <LabelHint
+                        label="Ambang SLA (Jam)"
+                        hint="Kirim notifikasi jika reservasi Menunggu melebihi ambang jam ini. 0 = nonaktif. Diproses saat otomasi harian Google Apps Script (mode webhook)."
+                      />
+                      <NativeSelect
+                        value={String(slaHours)}
+                        onChange={(e) => {
+                          const nextHours = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                          setLocalConfig((prev) => {
+                            const current = normalizeApprovalWorkflow(prev.approvalWorkflow);
+                            return {
+                              ...prev,
+                              approvalWorkflow: { ...current, pendingSlaNotifyHours: nextHours }
+                            };
+                          });
+                        }}
+                        disabled={!notificationSettings.adminEnabled || notificationSettings.adminEvents.pendingSla === false}
+                        className="min-h-10 h-10 rounded-xl border-slate-200 text-sm shadow-none"
+                      >
+                        {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
+                          <NativeSelectOption key={h} value={h}>
+                            {h === 0 ? '0 Jam (nonaktif)' : `${h} jam`}
+                          </NativeSelectOption>
+                        ))}
+                      </NativeSelect>
+                      <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                        Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
           <div>
             <LabelHint label="Penerima admin tambahan" hint="Email kontak utama (Identitas) otomatis disertakan. Tambahkan alamat lain untuk menerima notifikasi admin." />
@@ -307,7 +350,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       <CollapsibleCard
         title="Otomasi & Waktu"
         description="Atur pengingat, jeda penyelesaian otomatis, dan perilaku ucapan terima kasih."
-        hint="Pengaturan ini memengaruhi otomasi GAS/server sesuai mode deployment."
+        hint="Pengaturan waktu otomasi. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
         defaultOpen={false}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">

@@ -51,11 +51,21 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
+  const [actionError, setActionError] = useState<string>('');
   const [undoAction, setUndoAction] = useState<{ message: string; run: () => Promise<void> } | null>(null);
+  const pendingBookingIdRef = useRef<string | null>(null);
+  const undoActionRef = useRef<{ message: string; run: () => Promise<void> } | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
+  const undoQueuedConsumedRef = useRef(false);
+  const onUpdateBookingStatusRef = useRef(onUpdateBookingStatus);
+  const onUpdateBookingScheduleRef = useRef(onUpdateBookingSchedule);
   const detailRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLDivElement | null>(null);
   const didMountDetailScroll = useRef(false);
+
+  onUpdateBookingStatusRef.current = onUpdateBookingStatus;
+  onUpdateBookingScheduleRef.current = onUpdateBookingSchedule;
 
   useEffect(() => () => {
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
@@ -74,13 +84,17 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
 
   const dismissUndoAction = () => {
     clearUndoTimer();
+    undoActionRef.current = null;
     setUndoAction(null);
   };
 
   const showUndoAction = (message: string, run: () => Promise<void>) => {
     clearUndoTimer();
-    setUndoAction({ message, run });
+    const next = { message, run };
+    undoActionRef.current = next;
+    setUndoAction(next);
     undoTimerRef.current = setTimeout(() => {
+      undoActionRef.current = null;
       setUndoAction(null);
       undoTimerRef.current = null;
     }, 8000);
@@ -89,15 +103,31 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   const bookingLabel = (booking: Booking | undefined, fallbackId: string) => booking?.visitorName || fallbackId;
 
   const runStatusUpdate = async (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => {
-    if (!onUpdateBookingStatus || pendingBookingId) return false;
+    const updateStatus = onUpdateBookingStatusRef.current;
+    if (!updateStatus || pendingBookingIdRef.current) {
+      if (!updateStatus) setActionError('Aksi status tidak tersedia. Muat ulang halaman dan coba lagi.');
+      return false;
+    }
+    setActionError('');
+    pendingBookingIdRef.current = id;
     setPendingBookingId(id);
     setPendingAction(status);
     let ok = false;
     try {
-      ok = await onUpdateBookingStatus(id, status, adminNotes, skipNotification);
+      ok = await updateStatus(id, status, adminNotes, skipNotification);
     } finally {
+      pendingBookingIdRef.current = null;
       setPendingBookingId(null);
       setPendingAction(null);
+    }
+    if (!ok) {
+      setActionError('Status reservasi gagal diperbarui. Periksa koneksi atau pesan galat, lalu coba lagi.');
+    }
+    const queuedUndo = queuedUndoRef.current;
+    if (queuedUndo) {
+      queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = true;
+      void queuedUndo();
     }
     return ok;
   };
@@ -107,27 +137,43 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
     status: BookingStatus,
     adminNotes: string | undefined,
     undoMessage: string,
-    previousStatus: BookingStatus
+    previousStatus: BookingStatus,
+    previousAdminNotes?: string
   ) => {
-    showUndoAction(undoMessage, async () => {
-      await runStatusUpdate(id, previousStatus, undefined, true);
-    });
+    const restoreNotes = previousAdminNotes ?? '';
+    const undoRun = async () => {
+      await runStatusUpdate(id, previousStatus, restoreNotes, true);
+    };
+    showUndoAction(undoMessage, undoRun);
+    undoQueuedConsumedRef.current = false;
     const ok = await runStatusUpdate(id, status, adminNotes);
     if (!ok) {
+      queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = false;
       dismissUndoAction();
     } else {
       clearUndoTimer();
-      undoTimerRef.current = setTimeout(() => {
+      if (undoQueuedConsumedRef.current) {
+        undoQueuedConsumedRef.current = false;
+        undoActionRef.current = null;
         setUndoAction(null);
-        undoTimerRef.current = null;
-      }, 8000);
+      } else {
+        const next = { message: undoMessage, run: undoRun };
+        undoActionRef.current = next;
+        setUndoAction(next);
+        undoTimerRef.current = setTimeout(() => {
+          undoActionRef.current = null;
+          setUndoAction(null);
+          undoTimerRef.current = null;
+        }, 8000);
+      }
     }
     return ok;
   };
 
   const handleApprove = (id: string) => {
     const booking = bookings.find((b) => b.id === id);
-    void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} disetujui.`, 'pending');
+    void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} disetujui.`, 'pending', booking?.adminNotes);
   };
   const handleComplete = (id: string) => { setCompleteTargetId(id); };
   const handleCancel = (id: string) => { setCancelTargetId(id); };
@@ -135,18 +181,71 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   const handleDeclineConfirm = (reason: string) => {
     const target = declineTarget;
     setDeclineTarget(null);
-    if (target) void runStatusUpdateWithUndo(target.id, 'declined', reason, `Reservasi ${bookingLabel(target, target.id)} ditolak.`, 'pending');
+    if (target) void runStatusUpdateWithUndo(target.id, 'declined', reason, `Reservasi ${bookingLabel(target, target.id)} ditolak.`, 'pending', target.adminNotes);
   };
   const handleUndoAction = async () => {
-    const action = undoAction;
+    const action = undoActionRef.current;
     if (!action) return;
-    if (pendingBookingId) return;
+    if (pendingBookingIdRef.current) {
+      queuedUndoRef.current = action.run;
+      dismissUndoAction();
+      return;
+    }
     dismissUndoAction();
-    await action.run();
+    try {
+      await action.run();
+    } catch {
+      setActionError('Gagal mengurungkan aksi. Coba lagi.');
+    }
   };
   const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
-    if (!editTarget || !onUpdateBookingSchedule) return { ok: false, error: 'Tidak dapat memperbarui jadwal.' };
-    return onUpdateBookingSchedule(editTarget.id, visitDate, timeSlotStart);
+    const updateSchedule = onUpdateBookingScheduleRef.current;
+    if (!editTarget || !updateSchedule) return { ok: false, error: 'Tidak dapat memperbarui jadwal.' };
+    const booking = bookings.find((b) => b.id === editTarget.id) || editTarget;
+    const previousDate = booking.visitDate;
+    const previousStart = booking.timeSlotStart;
+    showUndoAction(`Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`, async () => {
+      const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
+      if (!restore.ok) {
+        setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
+      }
+    });
+    const result = await updateSchedule(editTarget.id, visitDate, timeSlotStart);
+    if (!result.ok) {
+      dismissUndoAction();
+      return { ok: false, error: result.error || 'Gagal memperbarui jadwal reservasi.' };
+    }
+    setActionError('');
+    clearUndoTimer();
+    const queuedUndo = queuedUndoRef.current;
+    if (queuedUndo) {
+      queuedUndoRef.current = null;
+      undoQueuedConsumedRef.current = true;
+      void queuedUndo();
+    }
+    if (undoQueuedConsumedRef.current) {
+      undoQueuedConsumedRef.current = false;
+      undoActionRef.current = null;
+      setUndoAction(null);
+    } else {
+      const nextUndo = {
+        message: `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`,
+        run: async () => {
+          const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
+          if (!restore.ok) {
+            setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
+          }
+        },
+      };
+      undoActionRef.current = nextUndo;
+      setUndoAction(nextUndo);
+      undoTimerRef.current = setTimeout(() => {
+        undoActionRef.current = null;
+        setUndoAction(null);
+        undoTimerRef.current = null;
+      }, 8000);
+    }
+    return { ok: true };
   };
 
   // On mobile, bring "Kalender & Kepadatan" into view when the tab opens.
@@ -249,7 +348,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                 aria-selected={viewMode === id}
                 onClick={() => setViewMode(id)}
                 className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors sm:flex-none sm:text-[13px] ${
-                  viewMode === id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -300,7 +399,13 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid animate-enter grid-cols-1 gap-4 motion-reduce:animate-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <>
+            {actionError ? (
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">
+                {actionError}
+              </p>
+            ) : null}
+            <div className="grid animate-enter grid-cols-1 gap-4 motion-reduce:animate-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div className="min-w-0 lg:row-start-1">
               {viewMode === 'month' && (
                 <CalendarGrid
@@ -334,6 +439,14 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                   bookings={bookings}
                   onSelectDate={setSelectedCalendarDate}
                   onDetail={(booking) => setDetailBookingId(booking.id)}
+                  onApprove={handleApprove}
+                  onComplete={handleComplete}
+                  onCancel={handleCancel}
+                  onDecline={setDeclineTarget}
+                  onEdit={setEditTarget}
+                  onMarkNoShow={handleMarkNoShow}
+                  pendingBookingId={pendingBookingId}
+                  pendingAction={pendingAction}
                 />
               )}
             </div>
@@ -364,6 +477,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
               />
             </div>
           </div>
+          </>
         )}
       </div>
 
@@ -401,7 +515,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="warning"
             busy={pendingBookingId === t.id}
             onCancel={() => setNoShowTargetId(null)}
-            onConfirm={() => { setNoShowTargetId(null); void runStatusUpdateWithUndo(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${bookingLabel(t, t.id)} ditandai tidak hadir.`, 'approved'); }}
+            onConfirm={() => { setNoShowTargetId(null); void runStatusUpdateWithUndo(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${bookingLabel(t, t.id)} ditandai tidak hadir.`, 'approved', t.adminNotes); }}
           />
         );
       })()}
@@ -417,7 +531,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="danger"
             busy={pendingBookingId === t.id}
             onCancel={() => setCancelTargetId(null)}
-            onConfirm={() => { setCancelTargetId(null); void runStatusUpdateWithUndo(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${bookingLabel(t, t.id)} dibatalkan.`, 'approved'); }}
+            onConfirm={() => { setCancelTargetId(null); void runStatusUpdateWithUndo(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${bookingLabel(t, t.id)} dibatalkan.`, 'approved', t.adminNotes); }}
           />
         );
       })()}
@@ -433,7 +547,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             tone="warning"
             busy={pendingBookingId === t.id}
             onCancel={() => setCompleteTargetId(null)}
-            onConfirm={() => { setCompleteTargetId(null); void runStatusUpdateWithUndo(t.id, 'completed', undefined, `Reservasi ${bookingLabel(t, t.id)} ditandai selesai.`, 'approved'); }}
+            onConfirm={() => { setCompleteTargetId(null); void runStatusUpdateWithUndo(t.id, 'completed', undefined, `Reservasi ${bookingLabel(t, t.id)} ditandai selesai.`, 'approved', t.adminNotes); }}
           />
         );
       })()}

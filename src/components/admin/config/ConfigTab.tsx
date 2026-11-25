@@ -14,12 +14,12 @@ import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 
 import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
-import { ReservationQuotaSection } from '@/src/components/admin/config/ReservationQuotaSection';
-import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
 import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
-import { FormatSection } from '@/src/components/admin/config/FormatSection';
+import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
 import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
-import { SecuritySettingsSection } from '@/src/components/admin/config/SecuritySettingsSection';
+import { QuotaLimitsSection } from '@/src/components/admin/config/QuotaLimitsSection';
+import { ReservationFlowSection } from '@/src/components/admin/config/ReservationFlowSection';
+import { SecurityDisplaySection } from '@/src/components/admin/config/SecurityDisplaySection';
 import { Tabs } from '@/src/components/ui/Tabs';
 
 interface ConfigTabProps {
@@ -33,7 +33,7 @@ interface ConfigTabProps {
   readOnly?: boolean;
 }
 
-type ConfigSubTab = 'availability' | 'reservation' | 'identity' | 'email' | 'public' | 'security' | 'display';
+type ConfigSubTab = 'availability' | 'reservation' | 'quota' | 'identity' | 'notifications' | 'public' | 'security-display';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   {
@@ -43,8 +43,13 @@ const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   },
   {
     id: 'reservation',
-    label: 'Reservasi & Kuota',
-    description: 'Alur persetujuan, batas waktu, kuota, pengecualian admin, dan kode reservasi'
+    label: 'Alur Reservasi',
+    description: 'Persetujuan, perubahan jadwal, layanan mandiri publik, aturan status, auto-approve, dan penyelesaian'
+  },
+  {
+    id: 'quota',
+    label: 'Kuota & Batas',
+    description: 'Batas waktu pemesanan, kuota slot/harian, pengecualian admin, dan kode reservasi'
   },
   {
     id: 'identity',
@@ -52,9 +57,9 @@ const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
     description: 'Profil panti, kontak, dan pilihan tujuan kunjungan'
   },
   {
-    id: 'email',
-    label: 'Email & Notifikasi',
-    description: 'Email pengunjung/admin, pengingat, kalender, dan otomasi'
+    id: 'notifications',
+    label: 'Notifikasi & Otomasi',
+    description: 'Email pengunjung/admin, pengingat SLA, otomasi waktu, dan sinkronisasi kalender'
   },
   {
     id: 'public',
@@ -62,14 +67,9 @@ const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
     description: 'Banner, pesan sukses, tautan, dan konten informasi publik'
   },
   {
-    id: 'security',
-    label: 'Keamanan',
-    description: 'Sesi admin dan fondasi persetujuan/keamanan'
-  },
-  {
-    id: 'display',
-    label: 'Tampilan',
-    description: 'Format tampilan tanggal dan jam'
+    id: 'security-display',
+    label: 'Keamanan & Tampilan',
+    description: 'Sesi admin, persetujuan/retensi, serta format tanggal dan jam'
   }
 ];
 
@@ -180,7 +180,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             <span>Konfigurasi Sistem</span>
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Atur ketersediaan, reservasi &amp; kuota, identitas, notifikasi email, dan tampilan.
+            Atur ketersediaan, alur reservasi, kuota, identitas, notifikasi, konten publik, keamanan, dan tampilan.
           </p>
           {readOnly && (
             <p className="mt-1.5 text-xs font-medium text-sky-700">
@@ -284,12 +284,15 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           />
         )}
         {activeSubTab === 'reservation' && (
-          <ReservationQuotaSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+          <ReservationFlowSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        )}
+        {activeSubTab === 'quota' && (
+          <QuotaLimitsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
         {activeSubTab === 'identity' && (
           <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
-        {activeSubTab === 'email' && (
+        {activeSubTab === 'notifications' && (
           <EmailNotificationsSection
             localConfig={localConfig}
             setLocalConfig={setLocalConfig}
@@ -299,11 +302,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {activeSubTab === 'public' && (
           <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
-        {activeSubTab === 'security' && (
-          <SecuritySettingsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
-        )}
-        {activeSubTab === 'display' && (
-          <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />
+        {activeSubTab === 'security-display' && (
+          <SecurityDisplaySection localConfig={localConfig} setLocalConfig={setLocalConfig} />
         )}
       </div>
     </div>

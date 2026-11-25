@@ -234,15 +234,15 @@ Fungsi utama:
 
 Fungsi utama (disusun dalam sub-bagian/subtab):
 - **Ketersediaan**: interval slot, jam operasional, hari operasional, waktu blokir/jeda & kebijakan override, tanggal diblokir.
-- **Reservasi & Kuota**: mode persetujuan, izin ubah jadwal saat pending/disetujui, layanan mandiri publik (aktif/nonaktif, izin batal publik, izin ubah jadwal publik), mode penyelesaian (manual/otomatis), batas/kuota (per slot/per hari) dan pengecualian terkait, pengaturan kode booking.
-- **Formulir & Identitas**: profil/kontak organisasi, tujuan kunjungan (visit purposes), pengaturan identitas/form yang relevan.
-- **Email & Notifikasi**: toggle notifikasi/pengingat per acara (pengunjung dan admin), penerima admin tambahan, ringkasan harian opsional, template kalender, jeda/grace period (mis. ucapan terima kasih/penyelesaian otomatis) sesuai opsi yang tersedia.
+- **Alur Reservasi**: mode persetujuan, izin ubah jadwal saat pending/disetujui, layanan mandiri publik (aktif/nonaktif, izin batal publik, izin ubah jadwal publik), aturan transisi status (alasan wajib tolak/batal, izin batalkan reservasi disetujui), auto-approve kondisional, dan mode penyelesaian (manual/otomatis).
+- **Kuota & Batas**: batas waktu pemesanan minimal, kuota per slot/per hari, pengecualian admin terkait batas/kuota, dan awalan kode reservasi.
+- **Formulir & Identitas**: profil/kontak organisasi, kebijakan formulir pengunjung, dan tujuan kunjungan (visit purposes).
+- **Notifikasi & Otomasi**: toggle notifikasi per acara (pengunjung dan admin), penerima admin tambahan, ambang pengingat SLA reservasi menunggu (jam) di bawah toggle SLA admin, ringkasan harian opsional, pengingat kunjungan, jeda penyelesaian otomatis, perilaku email terima kasih, serta sinkronisasi/template kalender.
 - **Konten Publik**: banner pemeliharaan, pesan sukses, tautan donasi, teks pedoman/FAQ/etika kunjungan, peta/kontak, serta **Judul & Pesan WhatsApp**:
   - *Judul/subjudul hero publik*: mengganti teks utama di bagian atas halaman reservasi (`/`). Kosongkan untuk memakai teks bawaan.
   - *Template pesan WhatsApp*: pesan yang otomatis terisi pada layar sukses ketika pengunjung menekan tombol konfirmasi/bagikan via WhatsApp (mengarah ke nomor kontak organisasi). Kosongkan untuk memakai teks bawaan. Token yang dapat dipakai: `{{bookingId}}`, `{{visitorName}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`, `{{orgPhone}}`.
   Contoh singkat template: `Halo {{orgName}}, saya {{visitorName}} konfirmasi reservasi {{bookingId}} pada {{visitDate}} {{timeSlot}} untuk {{visitorCount}} orang.`
-- **Keamanan**: durasi sesi admin, versi teks persetujuan (consent), dan retensi log audit. Isi retensi `0` untuk menyimpan log selamanya.
-- **Tampilan**: format tanggal/jam dan preferensi tampilan terkait.
+- **Keamanan & Tampilan**: durasi sesi admin, versi teks persetujuan (consent), retensi log audit (0 = simpan selamanya), serta format tampilan tanggal/jam.
 
 Semua perubahan disimpan melalui mekanisme simpan konfigurasi terverifikasi.
 
@@ -256,7 +256,7 @@ Fungsi utama:
 
 Catatan:
 - Log aktivitas hanya tersedia pada mode **webhook** (Google Apps Script) dan **API** (Express). Pada mode lokal browser tidak ada jejak audit server, sehingga tab menampilkan pesan bahwa log tidak didukung.
-- Retensi/pembersihan log diatur di **Konfigurasi Sistem → Keamanan** dan dijalankan oleh otomasi harian.
+- Retensi/pembersihan log diatur di **Konfigurasi Sistem → Keamanan & Tampilan** dan dijalankan oleh otomasi harian.
 
 ### 5.6 Google Sheets & Script
 
@@ -299,7 +299,7 @@ Fungsi utama:
 
 ### 6.6 Pengurus menutup tanggal atau mengubah kuota/jam operasional
 1. Buka **Konfigurasi Sistem**.
-2. Atur di bagian **Ketersediaan** / **Reservasi & Kuota** sesuai kebutuhan.
+2. Atur di bagian **Ketersediaan** / **Alur Reservasi** / **Kuota & Batas** sesuai kebutuhan.
 3. Klik **Simpan** dan pastikan pesan sukses menyatakan tujuan simpan yang benar.
 4. Verifikasi dampaknya di wizard publik dan kalender admin.
 

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarX2 } from 'lucide-react';
-import type { Booking, SystemConfig } from '@/src/types/booking';
+import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, todayString } from '@/src/utils/date';
 import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
@@ -9,6 +9,14 @@ interface CalendarAgendaViewProps {
   bookings: Booking[];
   onSelectDate: (date: string) => void;
   onDetail: (booking: Booking) => void;
+  onApprove?: (id: string) => void;
+  onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onDecline?: (booking: Booking) => void;
+  onEdit?: (booking: Booking) => void;
+  onMarkNoShow?: (id: string) => void;
+  pendingBookingId?: string | null;
+  pendingAction?: BookingStatus | null;
 }
 
 type RangeKey = 'today' | 'tomorrow' | '7d' | '30d';
@@ -26,7 +34,15 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   config,
   bookings,
   onSelectDate,
-  onDetail
+  onDetail,
+  onApprove,
+  onComplete,
+  onCancel,
+  onDecline,
+  onEdit,
+  onMarkNoShow,
+  pendingBookingId = null,
+  pendingAction = null
 }) => {
   const today = todayString();
   const [range, setRange] = useState<RangeKey>('7d');
@@ -109,12 +125,19 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                     key={b.id}
                     booking={b}
                     config={config}
-                    isBusy={false}
+                    isBusy={pendingBookingId === b.id}
+                    pendingAction={pendingBookingId === b.id ? pendingAction : null}
                     compact
                     showNotes={false}
                     showActions={false}
                     showAccent={false}
+                    onApprove={onApprove}
+                    onComplete={onComplete}
+                    onCancel={onCancel}
+                    onDecline={onDecline}
+                    onEdit={onEdit}
                     onDetail={onDetail}
+                    onMarkNoShow={onMarkNoShow}
                   />
                 ))}
               </div>

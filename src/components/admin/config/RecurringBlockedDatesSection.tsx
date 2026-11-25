@@ -291,7 +291,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                 type="button"
                 onClick={handleAdd}
                 disabled={!allMonths && selectedMonths.length === 0}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Tambah Pola Berulang

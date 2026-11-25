@@ -213,7 +213,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
               type="button"
               onClick={handleAddBlockedDate}
               disabled={!newBlockDate || pendingAction !== null}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
             >
               {isAdding ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
