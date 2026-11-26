@@ -231,6 +231,29 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 - Design tokens, base layer, and typeset rules live in `src/index.css`; see `docs/DESIGN.md` for the
   rules, not the values.
 
+### 3.7 Keyboard shortcuts and accessibility
+
+**Admin shortcuts** are implemented in `src/components/admin/hooks/useAdminKeyboardShortcuts.ts` and surfaced in the dashboard/help dialog.
+
+| Shortcut | Action | Guardrails |
+| --- | --- | --- |
+| `Ctrl/⌘ + K` | Toggle global search/command palette | Prevents default; works outside typing targets. |
+| `/` or `F` | Open global search | Ignored in typing targets/contenteditable. |
+| `N` | Create booking | Owner-only action. |
+| `R` | Refresh data | Ignored in typing targets. |
+| `1`–`6` | Switch admin tab | Deterministic tab order in `AdminTabs`/shortcut map. |
+| `?` | Toggle shortcut help | Ignored in typing targets. |
+| `Esc` | Close help/dialog/palette | Dialog/palette handlers restore focus where applicable. |
+
+**Global search** (`src/components/admin/search/*`) indexes bookings, admin navigation/config sections, and quick actions. It supports bilingual keywords (ID/EN) and advanced booking filters: `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`.
+
+**Accessibility implementation notes:**
+
+- Dialogs/modals use `useDialogA11y` for focus trap, Escape handling, scroll lock, and focus restoration.
+- Common controls expose `aria-keyshortcuts` and accessible labels/titles where applicable.
+- Status is communicated with text + color; reduced motion is respected by authored animations.
+- See [`DESIGN.md` §11](./DESIGN.md#11-accessibility) for the canonical UI/a11y rules and known gaps.
+
 ---
 
 ## 4. Domain model and invariants

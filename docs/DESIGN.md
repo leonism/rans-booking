@@ -653,32 +653,55 @@ Rules:
 
 ## 11. Accessibility
 
-**Already in place**
+Target: **WCAG 2.1 AA**. Prefer fixing accessibility gaps while editing a component rather than in a separate sweep.
+
+### 11.1 Keyboard shortcuts (admin)
+
+Shortcuts are active in the admin dashboard (`/buna/`). Single-key shortcuts are ignored while typing in inputs, textareas, selects, or `contenteditable` fields, and ignored when modifier keys are used (except `Ctrl/⌘+K`).
+
+| Shortcut | Action | Implementation note |
+| --- | --- | --- |
+| `Ctrl/⌘ + K` | Open global search / command palette | Works as global command palette toggle; also announced via `aria-keyshortcuts`. |
+| `/` or `F` | Open global search | Opens same palette/search flow. |
+| `N` | Create new booking | Owner only; action should be unavailable/disabled for viewer role. |
+| `R` | Refresh admin data | Re-fetches/syncs dashboard data. |
+| `1`–`6` | Switch admin tab | Maps to Bookings, Calendar, Emails, Logs, Config, Sheets. |
+| `?` | Toggle shortcut help dialog | `Esc` closes it. |
+| `Esc` | Close dialog/palette | Applies to dialogs/modals/palette; focus returns to trigger where applicable. |
+
+**Global search query syntax** (command palette / booking toolbar search trigger):
+
+| Example | Meaning |
+| --- | --- |
+| `leo status:selesai` | Free text + status filter. |
+| `nama:leo` / `name:leo` | Filter by visitor name. |
+| `email:budi` / `mail:...` | Filter by email. |
+| `wa:0812` / `whatsapp:...` / `phone:...` | Filter by WhatsApp/phone. |
+| `id:RANS-...` / `booking:...` | Filter by booking ID. |
+
+Supported filter keys: `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`. Quoted values are supported, e.g. `status:"tidak hadir"`.
+
+### 11.2 Accessibility baseline (already in place)
 
 - `lang="id"` on `<html>`; meaningful `alt` text on the logo.
 - Every input has a visible, associated label.
-- All four modals are dialogs: `role="dialog"`, `aria-modal`, a labelled title, Escape to
-  close, a Tab trap, scroll lock, and focus restored to the trigger.
-- Password visibility toggle has an `aria-label`; icon buttons carry `title` tooltips.
-- Focus is visible on inputs: `focus:ring-2` plus a border colour change.
+- Modals/dialogs use `role="dialog"`, `aria-modal`, labelled titles, `Esc` close, focus trap, scroll lock, and focus restoration to the trigger.
+- Password visibility toggle has an `aria-label`; icon buttons carry `title`/accessible naming where implemented.
+- Focus is visible on inputs: `focus:ring-2` plus border color change.
 - Placeholders and metadata pass AA (`slate-500` on white, ~4.8:1).
-- Status uses text + colour, never colour alone.
+- Status uses text + color, never color alone.
 - Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
-- Colour contrast for brand text on white passes AA.
-- Reduced motion is honoured for entrance animations.
-- Admin dashboard keyboard shortcuts: `Ctrl/⌘+K` (and `/` or `F`) opens global search/command palette, `N` opens manual booking create (owner only), `R` refreshes data, `1`–`6` switches admin tabs, `?` toggles shortcut help, and `Esc` closes dialogs. Global search indexes bookings, navigation targets (tabs/config sections), and quick actions with bilingual keywords and advanced filters (`status:`, `name:`, `email:`, `wa:`, `id:`). Single-key shortcuts ignore typing targets/contenteditable fields and modifier combos; common actions expose `aria-keyshortcuts`/titles where applicable.
+- Color contrast for brand text on white passes AA.
+- Reduced motion is honoured for authored motion animations (`prefers-reduced-motion: reduce`), while essential state feedback remains readable.
+- Common admin controls expose `aria-keyshortcuts`/titles where applicable.
 
-**Gaps to close when touching a screen**
+### 11.3 Gaps to close when touching a screen
 
 - No `aria-live` region for save confirmations, copy confirmations, or submission errors.
-- Icon-only table buttons rely on `title`/`aria-label` inconsistently — standardise on
-  `aria-label`.
+- Icon-only table buttons rely on `title`/`aria-label` inconsistently — standardise on `aria-label`.
 - No skip link, and the sticky header does not expose the current page (`aria-current`).
 - Disabled dates/slots are only visually distinct; announce the reason text.
 - The navbar wordmark button removes its focus outline with no replacement.
-
-Target: WCAG 2.1 AA. Prefer fixing these while editing a component rather than in a separate
-sweep.
 
 ---
 

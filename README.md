@@ -15,6 +15,8 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 ## Table of Contents
 
 - [Features](#features)
+- [Keyboard shortcuts & accessibility](#keyboard-shortcuts-accessibility)
+- [Tech stack](#tech-stack)
 - [Architecture](#architecture)
   - [Repository layout (high level)](#repository-layout-high-level)
 - [Data modes](#data-modes)
@@ -79,6 +81,68 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
 - Hourly time trigger for reminders, auto-completion, thank-you catch-up, SLA pending reminders, optional daily admin digest (idempotency-guarded per day), and audit-log retention pruning.
 - `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
+
+---
+
+## Keyboard shortcuts & accessibility
+
+### Admin keyboard shortcuts
+
+Shortcuts are active in the admin dashboard (`/buna/`) and are ignored while typing in inputs, textareas, selects, or contenteditable fields. Single-key shortcuts do not fire with modifier keys.
+
+| Shortcut | Action | Notes |
+| --- | --- | --- |
+| `Ctrl/⌘ + K` | Open global search / command palette | Also works while focus is in non-typing contexts; closes/opens palette. |
+| `/` or `F` | Open global search | Focuses the booking/global search flow. |
+| `N` | Create new booking | Owner only; disabled for viewer sessions. |
+| `R` | Refresh admin data | Re-syncs bookings/config/logs from active backend. |
+| `1`–`6` | Switch admin tab | 1 Daftar Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Konfigurasi, 6 Sheets & Script. |
+| `?` | Toggle shortcut help | Opens/closes the in-app shortcuts dialog. |
+| `Esc` | Close dialog / palette | Also closes modals and the shortcut help dialog. |
+
+### Global search query syntax
+
+The admin search field (toolbar) opens the global command palette. It searches bookings, navigation targets, and quick actions with bilingual keywords (Bahasa/English).
+
+| Query example | Behavior |
+| --- | --- |
+| `leo` | Free-text search across booking name/email/WhatsApp/ID and features. |
+| `leo status:selesai` | Combine free text with booking status filter. |
+| `email:budi@example.com` | Filter by email. |
+| `wa:0812` or `whatsapp:0812` | Filter by WhatsApp/phone number. |
+| `nama:leo` / `name:leo` | Filter by visitor name. |
+| `id:RANS-...` / `booking:...` | Filter by booking ID. |
+
+> **Supported filter keys:** `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`. Values may be quoted, e.g. `status:"tidak hadir"`.
+
+### Accessibility notes
+
+- **Keyboard & focus:** dialogs/modals use `role="dialog"`, `aria-modal`, labelled titles, Escape close, focus trap, scroll lock, and focus restoration. Common controls expose `aria-keyshortcuts`/`title` where applicable.
+- **Visible focus:** interactive controls use visible focus rings/outlines; do not remove focus indicators.
+- **Status semantics:** booking/status meaning is conveyed by text and color, not color alone.
+- **Reduced motion:** UI respects `prefers-reduced-motion: reduce` for authored motion animations while preserving essential state feedback.
+- **Language & labels:** public UI uses `lang="id"` where appropriate; inputs have associated labels; icon-only controls should have accessible names.
+
+For detailed UI/accessibility rules, see [`docs/DESIGN.md`](./docs/DESIGN.md#11-accessibility).
+
+---
+
+## Tech stack
+
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| **Frontend framework** | [React 19](https://react.dev/) + React DOM | SPA with public wizard and admin dashboard. |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) | Type-checked with `tsc --noEmit`. |
+| **Build tool** | [Vite 8](https://vite.dev/) | Dev server and production build; `@vitejs/plugin-react` for React support. |
+| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling via `@tailwindcss/vite`; design tokens in `src/index.css`. |
+| **Icons** | [Lucide React](https://lucide.dev/) | Icon set used across public/admin UI. |
+| **Animation** | [Motion](https://motion.dev/) | UI motion/animation primitives. |
+| **Charts** | [Recharts](https://recharts.org/) | Dashboard/chart visualizations where used. |
+| **Local/self-hosted server** | [Express 4](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
+| **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) backed by Google Sheets, Gmail, and Google Calendar. |
+| **Data storage (by mode)** | Google Sheets / in-memory / browser storage | Durable webhook mode uses Sheets; local API uses memory; browser-local uses `localStorage`/`sessionStorage`. |
+| **Testing** | Node test runner + `tsx` | `npm test` runs `tsx --test tests/*.test.ts`. |
+| **Compression/build scripts** | Node scripts (`tsx`) | `build:gas` renders `Code.gs`; `compress` writes `.br`, `.zst`, `.gz` assets. |
 
 ---
 
@@ -598,6 +662,7 @@ copy changes.
 
 ## Related documentation
 
+- [`docs/FAQ.md`](./docs/FAQ.md) — frequently asked questions and troubleshooting for public users and admins.
 - [`docs/API.md`](./docs/API.md) — developer API reference for webhook actions and local Express endpoints.
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — layers, data modes, state ownership, backend
   contracts, security model, and build pipeline.

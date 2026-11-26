@@ -230,6 +230,7 @@ journey
     Restore session / refresh admin data: 4: Admin, System
   section Monitor
     View KPI cards and sync status: 5: Admin
+    Use global search (Ctrl/⌘+K, /F) or shortcuts: 5: Admin
     Review Bookings tab (filters/sort/table or cards): 5: Admin
     Check Kapasitas Hari Ini and Jadwal Terdekat: 5: Admin
     Open Calendar & Kepadatan (historical x/y, Rincian Harian): 5: Admin
