@@ -44,7 +44,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
   const iconClass = compact ? 'h-4 w-4 shrink-0' : 'h-[18px] w-[18px] shrink-0';
 
   const primaryClass = `${baseBtn} bg-brand-primary text-white shadow-sm hover:bg-brand-dark focus-visible:outline-brand-primary`;
-  const whatsappClass = `${baseBtn} bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`;
+  const whatsappClass = `${baseBtn} bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/15 hover:bg-emerald-100 focus-visible:outline-emerald-600`;
 
   return (
     <div className={`flex items-stretch ${compact ? 'gap-1.5' : 'gap-2'}`}>
