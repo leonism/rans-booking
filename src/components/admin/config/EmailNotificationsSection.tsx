@@ -14,6 +14,7 @@ const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) =
       <TooltipTrigger>
         <button
           type="button"
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
           aria-label={`Info: ${label}`}
         >
@@ -32,6 +33,7 @@ const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) 
     <TooltipTrigger>
       <button
         type="button"
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
         className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
         aria-label={`Info: ${label}`}
       >
@@ -90,19 +92,19 @@ interface EmailNotificationsSectionProps {
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
 }
 
-const visitorEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificationSettings']>['visitorEvents']; label: string; desc: string }> = [
-  { key: 'pendingRegistration', label: 'Registrasi diterima / menunggu', desc: 'Email saat reservasi dibuat dan masih menunggu.' },
-  { key: 'approval', label: 'Persetujuan', desc: 'Email saat reservasi disetujui.' },
-  { key: 'scheduleChange', label: 'Perubahan jadwal', desc: 'Email saat jadwal reservasi diubah admin.' },
-  { key: 'rejection', label: 'Penolakan', desc: 'Email saat reservasi ditolak.' },
-  { key: 'reminder', label: 'Pengingat kunjungan', desc: 'Email pengingat sebelum waktu kunjungan.' },
-  { key: 'thankYou', label: 'Ucapan terima kasih', desc: 'Email tindak lanjut setelah kunjungan selesai.' }
+const visitorEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificationSettings']>['visitorEvents']; label: string; desc: string; hint: string }> = [
+  { key: 'pendingRegistration', label: 'Registrasi diterima / menunggu', desc: 'Email saat reservasi dibuat dan masih menunggu.', hint: 'Dikirim saat pengunjung mengirim reservasi baru berstatus Menunggu/Pending. Cocok untuk memberi kepastian bahwa permohonan sudah diterima. Gunakan variabel template seperti {{bookingId}}, {{visitDate}}, {{timeSlot}}.' },
+  { key: 'approval', label: 'Persetujuan', desc: 'Email saat reservasi disetujui.', hint: 'Dikirim saat admin menyetujui reservasi, atau saat reservasi langsung disetujui oleh auto-confirm. Pastikan isi template memuat jadwal final dan instruksi kedatangan.' },
+  { key: 'scheduleChange', label: 'Perubahan jadwal', desc: 'Email saat jadwal reservasi diubah admin.', hint: 'Dikirim saat admin mengubah tanggal/jam reservasi. Jika jadwal tidak berubah (tanggal & jam sama), sistem tidak mengirim email ini. Token {{previousVisitDate}}/{{previousTimeSlot}} berguna untuk menjelaskan perubahan.' },
+  { key: 'rejection', label: 'Penolakan', desc: 'Email saat reservasi ditolak.', hint: 'Dikirim saat admin menolak reservasi. Sertakan {{adminNotes}} di template agar alasan penolakan tersampaikan dengan jelas dan sopan kepada pengunjung.' },
+  { key: 'reminder', label: 'Pengingat kunjungan', desc: 'Email pengingat sebelum waktu kunjungan.', hint: 'Dikirim sebelum kunjungan sesuai "Pengingat Sebelum (Jam)" dan memerlukan "Kirim pengingat kunjungan" aktif. Di mode webhook GAS, pengingat diproses oleh otomasi harian; pastikan lead time > 0.' },
+  { key: 'thankYou', label: 'Ucapan terima kasih', desc: 'Email tindak lanjut setelah kunjungan selesai.', hint: 'Dikirim setelah kunjungan selesai/eligible sesuai aturan otomatisasi. Tidak dikirim untuk status yang dikecualikan atau jika sudah terkirim (thankYouSent). Gunakan untuk apresiasi, dokumentasi, atau ajakan donasi lanjutan.' }
 ];
 
-const adminEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificationSettings']>['adminEvents']; label: string; desc: string }> = [
-  { key: 'newBooking', label: 'Reservasi baru', desc: 'Notifikasi ke admin saat ada reservasi baru.' },
-  { key: 'pendingSla', label: 'Pengingat SLA menunggu', desc: 'Notifikasi jika reservasi menunggu melewati ambang SLA.' },
-  { key: 'dailyDigest', label: 'Ringkasan harian', desc: 'Satu email ringkasan kunjungan hari ini dan reservasi menunggu (dikirim oleh otomasi harian).' }
+const adminEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificationSettings']>['adminEvents']; label: string; desc: string; hint: string }> = [
+  { key: 'newBooking', label: 'Reservasi baru', desc: 'Notifikasi ke admin saat ada reservasi baru.', hint: 'Dikirim ke email kontak utama dan penerima admin tambahan saat ada reservasi masuk. Berguna agar tim bisa merespons cepat, terutama saat mode persetujuan manual.' },
+  { key: 'dailyDigest', label: 'Ringkasan harian', desc: 'Satu email ringkasan kunjungan hari ini dan reservasi menunggu (dikirim oleh otomasi harian).', hint: 'Mengirim satu ringkasan harian untuk operasional: kunjungan hari ini dan reservasi menunggu. Cocok untuk pimpinan/pengurus yang ingin pantauan cepat tanpa membuka dashboard. Diproses oleh otomasi harian GAS.' },
+  { key: 'pendingSla', label: 'Pengingat SLA menunggu', desc: 'Notifikasi jika reservasi menunggu melewati ambang SLA.', hint: 'Memantau reservasi Pending yang belum ditindaklanjuti melewati ambang jam SLA. Membantu mencegah permohonan terlewat. Diproses saat otomasi harian Google Apps Script (mode webhook).' }
 ];
 
 export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps> = ({
@@ -195,154 +197,52 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         hint="Master toggle dan toggle per event untuk email pengunjung."
         defaultOpen
       >
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70">
-          <div className="flex items-start justify-between gap-4">
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-slate-900">Aktifkan email ke pengunjung</span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk semua email pengunjung.</span>
-            </span>
-            <Switch
-              checked={notificationSettings.visitorEnabled}
-              onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
-              aria-label="Aktifkan email ke pengunjung"
-            />
-          </div>
-          <div className="mt-3 space-y-2">
-            {visitorEventLabels.map((item) => (
-              <label key={item.key} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2">
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-800 sm:text-[13px]">{item.label}</span>
-                  <span className="block text-xs text-slate-500">{item.desc}</span>
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan email ke pengunjung</span>
+                  <InlineInfo label="Aktifkan email ke pengunjung" hint="Saklar utama untuk semua email transaksi ke pengunjung. Jika dimatikan, tidak ada email pengunjung yang dikirim meskipun event individual aktif. Gunakan saat maintenance komunikasi atau saat channel email belum siap." />
                 </span>
-                <Switch
-                  checked={notificationSettings.visitorEvents[item.key] !== false}
-                  onCheckedChange={(checked) =>
-                    updateNotification({
-                      visitorEvents: { ...notificationSettings.visitorEvents, [item.key]: checked }
-                    })
-                  }
-                  aria-label={item.label}
-                  disabled={!notificationSettings.visitorEnabled}
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-      </CollapsibleCard>
-
-      <CollapsibleCard
-        title="Notifikasi Admin"
-        description="Atur penerima dan event notifikasi untuk pengurus/admin."
-        hint="Email kontak utama tetap digunakan; Anda dapat menambah penerima tambahan."
-        defaultOpen={false}
-      >
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3">
-          <div className="flex items-start justify-between gap-4">
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-slate-900">Aktifkan email ke admin</span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk notifikasi admin.</span>
-            </span>
-            <Switch
-              checked={notificationSettings.adminEnabled}
-              onCheckedChange={(checked) => updateNotification({ adminEnabled: checked })}
-              aria-label="Aktifkan email ke admin"
-            />
-          </div>
-          <div className="space-y-2">
-            {adminEventLabels.map((item) => {
-              const isSla = item.key === 'pendingSla';
-              const slaHours = approvalWorkflow.pendingSlaNotifyHours || 0;
-              return (
-                <div key={item.key} className="rounded-lg border border-slate-200/80 px-3 py-2">
-                  <label className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block text-xs font-medium text-slate-800 sm:text-[13px]">{item.label}</span>
-                      <span className="block text-xs text-slate-500">{item.desc}</span>
-                    </span>
-                    <Switch
-                      checked={notificationSettings.adminEvents[item.key] !== false}
-                      onCheckedChange={(checked) =>
-                        updateNotification({
-                          adminEvents: { ...notificationSettings.adminEvents, [item.key]: checked }
-                        })
-                      }
-                      aria-label={item.label}
-                      disabled={!notificationSettings.adminEnabled}
-                    />
-                  </label>
-                  {isSla ? (
-                    <div className="mt-2 border-t border-slate-100 pt-2">
-                      <LabelHint
-                        label="Ambang SLA (Jam)"
-                        hint="Kirim notifikasi jika reservasi Menunggu melebihi ambang jam ini. 0 = nonaktif. Diproses saat otomasi harian Google Apps Script (mode webhook)."
-                      />
-                      <NativeSelect
-                        value={String(slaHours)}
-                        onChange={(e) => {
-                          const nextHours = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                          setLocalConfig((prev) => {
-                            const current = normalizeApprovalWorkflow(prev.approvalWorkflow);
-                            return {
-                              ...prev,
-                              approvalWorkflow: { ...current, pendingSlaNotifyHours: nextHours }
-                            };
-                          });
-                        }}
-                        disabled={!notificationSettings.adminEnabled || notificationSettings.adminEvents.pendingSla === false}
-                        className="min-h-10 h-10 rounded-xl border-slate-200 text-sm shadow-none"
-                      >
-                        {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
-                          <NativeSelectOption key={h} value={h}>
-                            {h === 0 ? '0 Jam (nonaktif)' : `${h} jam`}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
-                      <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                        Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-          <div>
-            <LabelHint label="Penerima admin tambahan" hint="Email kontak utama (Identitas) otomatis disertakan. Tambahkan alamat lain untuk menerima notifikasi admin." />
-            <div className="flex gap-2">
-              <input
-                type="email"
-                value={recipientDraft}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipientDraft(e.target.value)}
-                placeholder="admin@contoh.org"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk semua email pengunjung.</span>
+              </span>
+              <Switch
+                checked={notificationSettings.visitorEnabled}
+                onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
+                aria-label="Aktifkan email ke pengunjung"
               />
-              <button
-                type="button"
-                onClick={addRecipient}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Plus className="h-3.5 w-3.5" /> Tambah
-              </button>
             </div>
-            {notificationSettings.adminRecipients.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {notificationSettings.adminRecipients.map((email) => (
-                  <span key={email} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
-                    {email}
-                    <button
-                      type="button"
-                      onClick={() => updateNotification({ adminRecipients: notificationSettings.adminRecipients.filter((e) => e !== email) })}
-                      className="rounded-full p-0.5 hover:bg-slate-200"
-                      aria-label={`Hapus ${email}`}
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
+          </div>
+
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Event notifikasi</p>
+              <p className="mt-0.5 text-xs text-slate-500">Pilih email transaksi yang perlu dikirim ke pengunjung.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {visitorEventLabels.map((item) => (
+                <label key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                      <span>{item.label}</span>
+                      <InlineInfo label={item.label} hint={item.hint} />
+                    </span>
+                    <span className="block text-xs leading-snug text-slate-500">{item.desc}</span>
                   </span>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-2 text-xs text-slate-500">Belum ada penerima tambahan. Email kontak utama tetap dipakai.</p>
-            )}
+                  <Switch
+                    checked={notificationSettings.visitorEvents[item.key] !== false}
+                    onCheckedChange={(checked) =>
+                      updateNotification({
+                        visitorEvents: { ...notificationSettings.visitorEvents, [item.key]: checked }
+                      })
+                    }
+                    aria-label={item.label}
+                    disabled={!notificationSettings.visitorEnabled}
+                  />
+                </label>
+              ))}
+            </div>
           </div>
         </div>
       </CollapsibleCard>
@@ -353,101 +253,264 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         hint="Pengaturan waktu otomasi. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
         defaultOpen={false}
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-          <div>
-            <LabelHint label="Pengingat Sebelum (Jam)" hint="Waktu kirim pengingat sebelum kunjungan (legacy lead hours)." />
-            <NativeSelect
-              value={localConfig.reminderLeadHours}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setLocalConfig((prev) => ({
-                  ...prev,
-                  reminderLeadHours: v,
-                  automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || {}), reminderEnabled: v > 0 }, { ...prev, reminderLeadHours: v })
-                }));
-              }}
-            >
-              {Array.from(new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, 168, localConfig.reminderLeadHours ?? 0]))
-                .filter((v) => v >= 0 && v <= 168)
-                .sort((a, b) => a - b)
-                .map((hours) => (
-                  <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam sebelum kunjungan`}</NativeSelectOption>
-                ))}
-            </NativeSelect>
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
+              <p className="mt-0.5 text-xs text-slate-500">Tentukan waktu pengingat dan jeda penyelesaian otomatis.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+              <div>
+                <LabelHint label="Pengingat Sebelum (Jam)" hint="Berapa jam sebelum waktu kunjungan pengingat dikirim. 0 = tidak aktif. Nilai ini juga mengontrol otomasi pengingat; pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif agar email benar-benar terkirim." />
+                <NativeSelect
+                  value={localConfig.reminderLeadHours}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setLocalConfig((prev) => ({
+                      ...prev,
+                      reminderLeadHours: v,
+                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || {}), reminderEnabled: v > 0 }, { ...prev, reminderLeadHours: v })
+                    }));
+                  }}
+                >
+                  {Array.from(new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, 168, localConfig.reminderLeadHours ?? 0]))
+                    .filter((v) => v >= 0 && v <= 168)
+                    .sort((a, b) => a - b)
+                    .map((hours) => (
+                      <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam sebelum kunjungan`}</NativeSelectOption>
+                    ))}
+                </NativeSelect>
+              </div>
+              <div>
+                <LabelHint label="Jeda Penyelesaian Otomatis (Jam)" hint="Waktu tunggu setelah slot kunjungan berakhir sebelum reservasi Approved otomatis menjadi Completed (hanya berlaku saat mode penyelesaian otomatis). Nilai ini juga dipakai sebagai jeda thank-you agar email tindak lanjut tidak terkirim terlalu cepat." />
+                <NativeSelect
+                  value={automationSettings.autoCompleteGraceHours}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setLocalConfig((prev) => ({
+                      ...prev,
+                      thankYouDelayHours: v,
+                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || getDefaultAutomationSettings(prev)), autoCompleteGraceHours: v }, prev)
+                    }));
+                  }}
+                >
+                  {Array.from(new Set([0, 1, 2, 3, 4, 6, 12, 24, 48, 72, 168, automationSettings.autoCompleteGraceHours]))
+                    .filter((v) => v >= 0 && v <= 720)
+                    .sort((a, b) => a - b)
+                    .map((hours) => (
+                      <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam' : `${hours} Jam setelah kunjungan`}</NativeSelectOption>
+                    ))}
+                </NativeSelect>
+              </div>
+            </div>
           </div>
-          <div>
-            <LabelHint label="Jeda Penyelesaian Otomatis (Jam)" hint="Waktu setelah kunjungan berakhir sebelum reservasi disetujui otomatis menjadi Selesai (mode otomatis)." />
-            <NativeSelect
-              value={automationSettings.autoCompleteGraceHours}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setLocalConfig((prev) => ({
-                  ...prev,
-                  thankYouDelayHours: v,
-                  automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || getDefaultAutomationSettings(prev)), autoCompleteGraceHours: v }, prev)
-                }));
-              }}
-            >
-              {Array.from(new Set([0, 1, 2, 3, 4, 6, 12, 24, 48, 72, 168, automationSettings.autoCompleteGraceHours]))
-                .filter((v) => v >= 0 && v <= 720)
-                .sort((a, b) => a - b)
-                .map((hours) => (
-                  <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam' : `${hours} Jam setelah kunjungan`}</NativeSelectOption>
-                ))}
-            </NativeSelect>
+
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perilaku otomatisasi</p>
+              <p className="mt-0.5 text-xs text-slate-500">Atur perilaku pengingat dan ucapan terima kasih.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                    <span>Kirim pengingat kunjungan</span>
+                    <InlineInfo label="Kirim pengingat kunjungan" hint="Mengaktifkan pengiriman pengingat sebelum kunjungan. Efektif hanya jika: (1) Pengingat Sebelum (Jam) > 0, (2) event Pengingat kunjungan di Notifikasi Pengunjung aktif, dan (3) otomasi harian GAS berjalan pada mode webhook." />
+                  </span>
+                  <span className="block text-xs leading-snug text-slate-500">Memerlukan lead time &gt; 0 dan event pengingat pengunjung aktif.</span>
+                </span>
+                <Switch
+                  checked={automationSettings.reminderEnabled}
+                  onCheckedChange={(checked) => updateAutomation({ reminderEnabled: checked })}
+                  aria-label="Kirim pengingat kunjungan"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                    <span>Kirim ucapan terima kasih</span>
+                    <InlineInfo label="Kirim ucapan terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
+                  </span>
+                  <span className="block text-xs leading-snug text-slate-500">Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.</span>
+                </span>
+                <Switch
+                  checked={automationSettings.thankYouEnabled}
+                  onCheckedChange={(checked) => updateAutomation({ thankYouEnabled: checked })}
+                  aria-label="Kirim ucapan terima kasih"
+                />
+              </label>
+            </div>
+            <div className="mt-3 border-t border-slate-200/80 pt-3">
+              <LabelHint label="Jangan kirim terima kasih untuk status" hint="Centang status/outcome yang tidak boleh menerima email terima kasih. Contoh umum: cancelled atau no_show. Ini mencegah pesan terima kasih terkirim pada kunjungan yang batal/tidak hadir, sambil tetap mengizinkan status lain." />
+              <div className="flex flex-wrap gap-2">
+                {(['pending', 'approved', 'declined', 'completed', 'cancelled', 'no_show'] as const).map((status) => {
+                  const checked = automationSettings.thankYouDisabledStatuses.includes(status);
+                  return (
+                    <label key={status} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs ${checked ? 'border-slate-300 bg-slate-100 text-slate-800' : 'border-slate-200 bg-white text-slate-600'}`}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          const next = e.target.checked
+                            ? [...automationSettings.thankYouDisabledStatuses, status]
+                            : automationSettings.thankYouDisabledStatuses.filter((s) => s !== status);
+                          updateAutomation({ thankYouDisabledStatuses: next });
+                        }}
+                      />
+                      {status}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="mt-3 text-xs leading-snug text-slate-500 sm:text-[13px]">
+              Beberapa otomasi (pengingat/SLA/penyelesaian otomatis backend) dijalankan oleh Google Apps Script terjadwal saat mode webhook.
+            </p>
           </div>
         </div>
+      </CollapsibleCard>
 
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3">
-          <label className="flex items-start justify-between gap-3">
-            <span>
-              <span className="block text-sm font-medium text-slate-900">Kirim pengingat kunjungan</span>
-              <span className="block text-xs text-slate-500">Memerlukan lead time &gt; 0 dan event pengingat pengunjung aktif.</span>
-            </span>
-            <Switch
-              checked={automationSettings.reminderEnabled}
-              onCheckedChange={(checked) => updateAutomation({ reminderEnabled: checked })}
-              aria-label="Kirim pengingat kunjungan"
-            />
-          </label>
-          <label className="flex items-start justify-between gap-3">
-            <span>
-              <span className="block text-sm font-medium text-slate-900">Kirim ucapan terima kasih</span>
-              <span className="block text-xs text-slate-500">Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.</span>
-            </span>
-            <Switch
-              checked={automationSettings.thankYouEnabled}
-              onCheckedChange={(checked) => updateAutomation({ thankYouEnabled: checked })}
-              aria-label="Kirim ucapan terima kasih"
-            />
-          </label>
-          <div>
-            <LabelHint label="Jangan kirim terima kasih untuk status" hint="Pilih status/outcome yang tidak boleh menerima email terima kasih." />
-            <div className="flex flex-wrap gap-2">
-              {(['pending', 'approved', 'declined', 'completed', 'cancelled', 'no_show'] as const).map((status) => {
-                const checked = automationSettings.thankYouDisabledStatuses.includes(status);
-                return (
-                  <label key={status} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs ${checked ? 'border-slate-300 bg-slate-100 text-slate-800' : 'border-slate-200 bg-white text-slate-600'}`}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) => {
-                        const next = e.target.checked
-                          ? [...automationSettings.thankYouDisabledStatuses, status]
-                          : automationSettings.thankYouDisabledStatuses.filter((s) => s !== status);
-                        updateAutomation({ thankYouDisabledStatuses: next });
-                      }}
-                    />
-                    {status}
-                  </label>
-                );
-              })}
+      <CollapsibleCard
+        title="Notifikasi Admin"
+        description="Atur penerima dan event notifikasi untuk pengurus/admin."
+        hint="Email kontak utama tetap digunakan; Anda dapat menambah penerima tambahan."
+        defaultOpen={false}
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan email ke admin</span>
+                  <InlineInfo label="Aktifkan email ke admin" hint="Saklar utama untuk notifikasi operasional ke pengurus. Jika dimatikan, alert reservasi baru/SLA/ringkasan harian tidak dikirim. Email kontak utama dan penerima tambahan tetap tersimpan untuk digunakan saat diaktifkan kembali." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk semua notifikasi admin.</span>
+              </span>
+              <Switch
+                checked={notificationSettings.adminEnabled}
+                onCheckedChange={(checked) => updateNotification({ adminEnabled: checked })}
+                aria-label="Aktifkan email ke admin"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+            <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+              <div className="mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Event notifikasi</p>
+                <p className="mt-0.5 text-xs text-slate-500">Pilih notifikasi operasional yang perlu dikirim ke tim pengurus.</p>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {adminEventLabels.map((item) => {
+                  const isSla = item.key === 'pendingSla';
+                  const slaHours = approvalWorkflow.pendingSlaNotifyHours || 0;
+                  return (
+                    <div key={item.key} className={`rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5${isSla ? ' sm:col-span-2' : ''}`}>
+                      <label className="flex items-center justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                            <span>{item.label}</span>
+                            <InlineInfo label={item.label} hint={item.hint} />
+                          </span>
+                          <span className="block text-xs leading-snug text-slate-500">{item.desc}</span>
+                        </span>
+                        <Switch
+                          checked={notificationSettings.adminEvents[item.key] !== false}
+                          onCheckedChange={(checked) =>
+                            updateNotification({
+                              adminEvents: { ...notificationSettings.adminEvents, [item.key]: checked }
+                            })
+                          }
+                          aria-label={item.label}
+                          disabled={!notificationSettings.adminEnabled}
+                        />
+                      </label>
+                      {isSla ? (
+                        <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-200/80 pt-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-end">
+                          <div>
+                            <LabelHint
+                              label="Ambang SLA (Jam)"
+                              hint="Kirim notifikasi jika reservasi Menunggu melebihi ambang jam ini. 0 = nonaktif. Diproses saat otomasi harian Google Apps Script (mode webhook)."
+                            />
+                            <NativeSelect
+                              value={String(slaHours)}
+                              onChange={(e) => {
+                                const nextHours = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                                setLocalConfig((prev) => {
+                                  const current = normalizeApprovalWorkflow(prev.approvalWorkflow);
+                                  return {
+                                    ...prev,
+                                    approvalWorkflow: { ...current, pendingSlaNotifyHours: nextHours }
+                                  };
+                                });
+                              }}
+                              disabled={!notificationSettings.adminEnabled || notificationSettings.adminEvents.pendingSla === false}
+                              className="min-h-10 h-10 rounded-xl border-slate-200 bg-white text-sm shadow-none"
+                            >
+                              {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
+                                <NativeSelectOption key={h} value={h}>
+                                  {h === 0 ? '0 Jam (nonaktif)' : `${h} jam`}
+                                </NativeSelectOption>
+                              ))}
+                            </NativeSelect>
+                          </div>
+                          <p className="text-[11px] leading-snug text-slate-500 sm:pb-2">
+                            Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+              <div className="mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Penerima</p>
+                <p className="mt-0.5 text-xs text-slate-500">Tambahkan koordinator lain yang perlu menerima notifikasi admin.</p>
+              </div>
+              <LabelHint label="Penerima admin tambahan" hint="Email kontak utama organisasi (dari Formulir & Identitas) selalu menerima notifikasi admin. Tambahkan alamat lain di sini untuk koordinator/pengurus tambahan. Maks. 20 penerima; duplikat otomatis diabaikan." />
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  value={recipientDraft}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipientDraft(e.target.value)}
+                  placeholder="admin@contoh.org"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                />
+                <button
+                  type="button"
+                  onClick={addRecipient}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Tambah
+                </button>
+              </div>
+              {notificationSettings.adminRecipients.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {notificationSettings.adminRecipients.map((email) => (
+                    <span key={email} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+                      <span className="truncate">{email}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateNotification({ adminRecipients: notificationSettings.adminRecipients.filter((e) => e !== email) })}
+                        className="shrink-0 rounded-full p-0.5 hover:bg-slate-200"
+                        aria-label={`Hapus ${email}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-3 py-3 text-xs leading-snug text-slate-500">
+                  Belum ada penerima tambahan. Email kontak utama tetap dipakai.
+                </div>
+              )}
             </div>
           </div>
         </div>
-        <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
-          Beberapa otomasi (pengingat/SLA/penyelesaian otomatis backend) dijalankan oleh Google Apps Script terjadwal saat mode webhook.
-        </p>
       </CollapsibleCard>
 
       <CollapsibleCard
@@ -456,66 +519,74 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."
         defaultOpen={false}
       >
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3">
-          <label className="flex items-start justify-between gap-3">
-            <span>
-              <span className="block text-sm font-medium text-slate-900">Aktifkan sinkronisasi kalender</span>
-              <span className="block text-xs text-slate-500">Siklus disetujui: buat/perbarui saat disetujui atau dijadwal ulang; hapus saat ditolak/dibatalkan/tidak hadir. Status selesai tetap menyimpan event.</span>
-            </span>
-            <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
-          </label>
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan sinkronisasi kalender</span>
+                  <InlineInfo label="Aktifkan sinkronisasi kalender" hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Saklar utama sinkronisasi Google Calendar.</span>
+              </span>
+              <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
+            </div>
+          </div>
 
-          <div>
-            <LabelHint label="ID Google Calendar (opsional)" hint="Kosongkan untuk kalender default akun Apps Script. Cara cari ID: Google Calendar > Settings > pilih kalender > Integrate calendar/Integrasikan kalender > salin Calendar ID (biasanya berakhiran @group.calendar.google.com atau email)." />
-            <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3 sm:p-4">
+            <div className="mb-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Detail kalender</p>
+              <p className="mt-0.5 text-xs text-slate-500">Atur kalender tujuan, template event, lokasi, dan pengingat popup.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <LabelHint label="ID Google Calendar (opsional)" hint="Kosongkan untuk memakai kalender default akun Apps Script. Isi jika ingin sinkron ke kalender khusus (mis. kalender operasional RAnS). Cara cari: Google Calendar > Settings > pilih kalender > Integrate calendar/Integrasikan kalender > salin Calendar ID (biasanya ...@group.calendar.google.com atau alamat email)." />
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={calendarSettings.calendarId || ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
+                  placeholder="contoh: abc123@group.calendar.google.com"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                />
+                <button
+                  type="button"
+                  onClick={handleTestCalendarConnection}
+                  disabled={calendarTest.testing}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {calendarTest.testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <PlugZap className="h-3.5 w-3.5" aria-hidden="true" />}
+                  Tes Koneksi
+                </button>
+              </div>
+              {calendarTest.message ? (
+                <p className={`mt-2 flex items-start gap-1.5 text-xs ${calendarTest.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                  {calendarTest.ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                  <span>{calendarTest.message}</span>
+                </p>
+              ) : (
+                <p className="mt-2 text-xs text-slate-500">
+                  Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar &gt; Settings &gt; kalender terkait &gt; Integrasikan kalender &gt; Calendar ID.
+                </p>
+              )}
+            </div>
+            <div>
+              <LabelHint label="Judul event" hint="Template judul event Google Calendar. Token tersedia: {{visitorName}}, {{bookingId}}, {{visitorCount}}, {{purpose}}, {{orgName}}. Contoh: 'Kunjungan {{visitorName}} ({{bookingId}})'." />
               <input
                 type="text"
-                value={calendarSettings.calendarId || ''}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
-                placeholder="contoh: abc123@group.calendar.google.com"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                value={calendarSettings.titleTemplate}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ titleTemplate: e.target.value })}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
               />
-              <button
-                type="button"
-                onClick={handleTestCalendarConnection}
-                disabled={calendarTest.testing}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {calendarTest.testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <PlugZap className="h-3.5 w-3.5" aria-hidden="true" />}
-                Tes Koneksi
-              </button>
-            </div>
-            {calendarTest.message ? (
-              <p className={`mt-2 flex items-start gap-1.5 text-xs ${calendarTest.ok ? 'text-emerald-700' : 'text-red-700'}`}>
-                {calendarTest.ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                <span>{calendarTest.message}</span>
-              </p>
-            ) : (
               <p className="mt-2 text-xs text-slate-500">
-                Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar &gt; Settings &gt; kalender terkait &gt; Integrasikan kalender &gt; Calendar ID.
+                Judul yang tampil di Google Calendar. Gunakan token seperti <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{'{{visitorName}}'}</code> atau <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{'{{bookingId}}'}</code> agar mudah dikenali.
               </p>
-            )}
+            </div>
           </div>
-          <div>
-            <LabelHint label="Judul event" hint="Token: {{visitorName}}, {{bookingId}}, {{visitorCount}}, {{purpose}}, {{orgName}}" />
-            <input
-              type="text"
-              value={calendarSettings.titleTemplate}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ titleTemplate: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
-            />
-          </div>
-          <div>
-            <LabelHint label="Deskripsi event" hint="Token: {{visitorName}}, {{bookingId}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{donationNotes}}, {{adminNotes}}, {{orgName}}, {{orgAddress}}, {{orgPhone}}" />
-            <textarea
-              value={calendarSettings.descriptionTemplate}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => updateCalendar({ descriptionTemplate: e.target.value })}
-              className="min-h-[100px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
-            />
-          </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <LabelHint label="Lokasi event (opsional)" hint="Kosongkan untuk memakai alamat organisasi." />
+              <LabelHint label="Lokasi event (opsional)" hint="Lokasi yang ditulis ke event Google Calendar. Kosongkan untuk memakai alamat organisasi dari Formulir & Identitas. Isi jika lokasi kunjungan berbeda dari alamat kantor utama." />
               <input
                 type="text"
                 value={calendarSettings.location}
@@ -525,7 +596,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
               />
             </div>
             <div>
-              <LabelHint label="Pengingat popup (menit)" hint="0 untuk tanpa popup reminder kalender." />
+              <LabelHint label="Pengingat popup (menit)" hint="Popup reminder Google Calendar sebelum event dimulai. 0 = tanpa popup. Contoh: 60 untuk pengingat 1 jam sebelum kunjungan. Ini terpisah dari email pengingat kunjungan di sistem Rans Booking." />
               <input
                 type="number"
                 min={0}
@@ -536,6 +607,19 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
               />
             </div>
           </div>
+
+          <div>
+            <LabelHint label="Deskripsi event" hint="Template deskripsi event Google Calendar. Token tersedia: {{visitorName}}, {{bookingId}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{donationNotes}}, {{adminNotes}}, {{orgName}}, {{orgAddress}}, {{orgPhone}}. Gunakan untuk memberi konteks lengkap kepada tim saat melihat kalender." />
+            <textarea
+              value={calendarSettings.descriptionTemplate}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => updateCalendar({ descriptionTemplate: e.target.value })}
+              className="min-h-[100px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+            />
+            <p className="mt-2 text-xs text-slate-500">
+              Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.
+            </p>
+          </div>
+        </div>
         </div>
       </CollapsibleCard>
     </div>
