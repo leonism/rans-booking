@@ -56,7 +56,21 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string>('');
   const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
+
+  const toMinutes = (t: string) => {
+    const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return NaN;
+    return Number(m[1]) * 60 + Number(m[2]);
+  };
+  const rangesOverlap = (aStart: string, aEnd: string, bStart: string, bEnd: string) => {
+    const as = toMinutes(aStart), ae = toMinutes(aEnd), bs = toMinutes(bStart), be = toMinutes(bEnd);
+    if (![as, ae, bs, be].every(Number.isFinite)) return false;
+    return as < be && ae > bs;
+  };
+  const findOverlap = (candidate: { startTime: string; endTime: string }, items: TimeSlotBlocker[], skipIndex?: number) =>
+    items.find((b, i) => i !== skipIndex && rangesOverlap(candidate.startTime, candidate.endTime, b.startTime, b.endTime));
 
   const blockers: TimeSlotBlocker[] = Array.isArray(localConfig.timeSlotBlockers)
     ? localConfig.timeSlotBlockers.map((item, i) => ({
@@ -68,56 +82,58 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
     : normalizeTimeSlotBlockers(undefined, localConfig.breakStartTime, localConfig.breakEndTime);
 
   const handleAdd = () => {
-    setLocalConfig((prev) => {
-      const current: TimeSlotBlocker[] = Array.isArray(prev.timeSlotBlockers)
-        ? prev.timeSlotBlockers.map((item, i) => ({
-            id: String(item?.id ?? `blocker-${i + 1}`),
-            label: String(item?.label ?? ''),
-            startTime: String(item?.startTime ?? ''),
-            endTime: String(item?.endTime ?? '')
-          }))
-        : normalizeTimeSlotBlockers(undefined, prev.breakStartTime, prev.breakEndTime);
-      const existing = new Set(current.map((b) => b.id));
-      const base = slugifyId('waktu-blokir') || 'waktu-blokir';
-      const id = makeUniqueId(base, existing);
-      const next = [
-        ...current,
-        {
-          id,
-          label: 'Waktu Blokir Baru',
-          startTime: '12:00',
-          endTime: '13:00'
-        }
-      ];
-      const primary = next[0];
-      return {
-        ...prev,
-        timeSlotBlockers: next,
-        breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
-        breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
-      };
-    });
+    const current = blockers;
+    const existing = new Set(current.map((b) => b.id));
+    const base = slugifyId('waktu-blokir') || 'waktu-blokir';
+    const id = makeUniqueId(base, existing);
+    const candidates = [
+      { startTime: '12:00', endTime: '13:00' },
+      { startTime: '13:00', endTime: '14:00' },
+      { startTime: '11:00', endTime: '12:00' },
+      { startTime: '14:00', endTime: '15:00' },
+      { startTime: '10:00', endTime: '11:00' },
+      { startTime: '15:00', endTime: '16:00' }
+    ];
+    const slot = candidates.find((c) => !findOverlap(c, current)) || null;
+    if (!slot) {
+      setActionError('Tidak dapat menambah waktu blokir baru karena semua kandidat waktu default bertumpang tindih dengan waktu blokir yang sudah ada. Ubah atau hapus waktu blokir existing terlebih dahulu.');
+      return;
+    }
+    setActionError('');
+    const next = [...current, { id, label: 'Waktu Blokir Baru', startTime: slot.startTime, endTime: slot.endTime }];
+    const primary = next[0];
+    setLocalConfig((prev) => ({
+      ...prev,
+      timeSlotBlockers: next,
+      breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
+      breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
+    }));
   };
 
   const handleChange = (index: number, patch: Partial<TimeSlotBlocker>) => {
-    setLocalConfig((prev) => {
-      const current: TimeSlotBlocker[] = Array.isArray(prev.timeSlotBlockers)
-        ? prev.timeSlotBlockers.map((item, i) => ({
-            id: String(item?.id ?? `blocker-${i + 1}`),
-            label: String(item?.label ?? ''),
-            startTime: String(item?.startTime ?? ''),
-            endTime: String(item?.endTime ?? '')
-          }))
-        : normalizeTimeSlotBlockers(undefined, prev.breakStartTime, prev.breakEndTime);
-      const next = current.map((b, i) => (i === index ? { ...b, ...patch } : b));
-      const primary = next[0];
-      return {
-        ...prev,
-        timeSlotBlockers: next,
-        breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
-        breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
-      };
-    });
+    const current = blockers;
+    const next = current.map((b, i) => (i === index ? { ...b, ...patch } : b));
+    const candidate = next[index];
+    if (candidate) {
+      const sMin = toMinutes(candidate.startTime);
+      const eMin = toMinutes(candidate.endTime);
+      const hasCompleteRange = Number.isFinite(sMin) && Number.isFinite(eMin) && eMin > sMin;
+      if (hasCompleteRange) {
+        const overlapping = findOverlap(candidate, next, index);
+        if (overlapping) {
+          setActionError(`Waktu blokir "${candidate.label || candidate.id}" bertumpang tindih dengan "${overlapping.label || overlapping.id}". Perubahan tidak diterapkan.`);
+          return;
+        }
+      }
+    }
+    setActionError('');
+    const primary = next[0];
+    setLocalConfig((prev) => ({
+      ...prev,
+      timeSlotBlockers: next,
+      breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
+      breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
+    }));
   };
 
   const handleRemove = (index: number) => {
@@ -221,6 +237,11 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
 
       {open ? (
         <div id={contentId} className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Waktu Blokir</p>
+              <p className="mt-0.5 text-xs text-slate-500">Kelola rentang waktu yang tidak tersedia untuk kunjungan.</p>
+            </div>
           {blockers.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-500">
               Belum ada waktu blokir. Slot kunjungan akan tersedia mengikuti jam operasional (selama kuota dan aturan lain terpenuhi).
@@ -284,9 +305,16 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
             </div>
           )}
 
+          {actionError && (
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
+              {actionError}
+            </p>
+          )}
+
           <p className="text-xs leading-snug text-slate-500">
-            Slot yang tumpang tindih dengan waktu blokir akan ditandai tidak tersedia beserta labelnya. Perubahan berlaku setelah konfigurasi disimpan.
+            Slot yang tumpang tindih dengan waktu blokir akan ditandai tidak tersedia beserta labelnya. Waktu blokir tidak boleh bertumpang tindih dengan waktu blokir lain. Perubahan berlaku setelah konfigurasi disimpan.
           </p>
+          </div>
         </div>
       ) : null}
 

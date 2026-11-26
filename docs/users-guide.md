@@ -396,7 +396,8 @@ Mengatur notifikasi email, otomasi waktu, dan sinkron kalender.
 |---|---|---|---|---|
 | **Notifikasi Pengunjung** | Toggle event email pengunjung (pending, approval, schedule change, rejection, reminder, thank you, dll.) | Mengontrol email yang diterima pengunjung | Matikan reminder pengunjung | Reminder tidak dikirim; event lain tetap mengikuti toggle masing-masing |
 | **Notifikasi Admin** | Toggle event admin, SLA pending, penerima admin tambahan | Mengontrol alert operasional ke pengurus | Tambah email koordinator; aktifkan SLA 2 jam | Admin utama + penerima tambahan mendapat notifikasi; pending melewati SLA memicu alert sesuai aturan |
-| **Otomasi & Waktu** | Pengingat sebelum (jam), jeda penyelesaian otomatis (jam), aturan thank-you/skip status | Mengatur timing otomasi | Thank-you 4 jam setelah selesai, jangan kirim untuk `no_show` | Otomasi harian/manual completion mengikuti aturan; status dikecualikan tidak menerima thank-you |
+| **Perilaku otomatisasi** | Toggle "Kirim pengingat kunjungan", toggle "Kirim ucapan terima kasih", daftar "Jangan kirim email terima kasih untuk status" | Mengontrol perilaku otomasi pengingat/thank-you | Matikan pengingat kunjungan; kecualikan thank-you untuk `no_show` | Saat pengingat dimatikan, "Pengingat Sebelum Kunjungan" otomatis menjadi `0`; saat diaktifkan kembali dan nilai `0`, sistem memulihkan default `24` jam. Thank-you mengikuti toggle, status dikecualikan, dan flag `thankYouSent` (tidak dikirim ulang). |
+| **Pengaturan waktu** (di dalam Perilaku otomatisasi) | "Pengingat Sebelum Kunjungan", "Jeda Penyelesaian Otomatis" (interval 15 menit) | Mengatur timing pengingat dan jeda penyelesaian otomatis/thank-you | Set pengingat 1 jam 30 menit; jeda penyelesaian 15 menit | Reminder dikirim dalam jendela lead time oleh trigger otomasi per jam (idempoten). Jeda penyelesaian otomatis dipakai untuk auto-complete setelah slot berakhir dan juga sebagai jeda sebelum thank-you; nilai mendukung kelipatan 15 menit (quarter-hour). |
 | **Pengaturan Kalender** | Aktifkan sync, Calendar ID, judul/deskripsi/lokasi event, popup reminder | Mengatur Google Calendar lifecycle | Gunakan calendar khusus operasional RAnS | Event dibuat/update/dihapus sesuai status; test calendar connection memvalidasi ID/akses |
 
 #### 5.4.6 Subtab: Konten Publik
@@ -416,7 +417,7 @@ Mengatur sesi, consent, retensi audit, dan format tampilan.
 
 | Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
 |---|---|---|---|---|
-| **Sesi & Persetujuan** | Batas waktu sesi admin (jam), versi teks persetujuan (consent), retensi log audit (hari) | Keamanan sesi dan kepatuhan data | Set session 8 jam, consent `v2`, retensi 365 hari | Sesi baru mengikuti TTL baru; booking baru mencatat consent version; log lama dipangkas oleh otomasi harian (`0` = simpan selamanya) |
+| **Sesi & Persetujuan** | Batas waktu sesi admin (jam), versi teks persetujuan (consent), retensi log audit (hari) | Keamanan sesi dan kepatuhan data | Set session 8 jam, consent `v2`, retensi 365 hari | Sesi baru mengikuti TTL baru; booking baru mencatat consent version; log lama dipangkas oleh otomasi terjadwal per jam saat `auditRetentionDays > 0` (`0` = simpan selamanya) |
 | **Format Tanggal & Jam** | Format tanggal, format jam | Mengubah tampilan tanggal/jam di UI | Ubah ke `DD/MM/YYYY` dan `HH:mm` | Tampilan berubah di admin/publik; nilai tersimpan tetap ISO `YYYY-MM-DD` dan `HH:mm` |
 
 ### 5.5 Modul: Log Aktivitas

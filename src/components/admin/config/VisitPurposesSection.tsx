@@ -1,11 +1,12 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig, VisitPurposeOption } from '@/src/types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '@/src/data/mockDatabase';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface VisitPurposesSectionProps {
@@ -22,22 +23,7 @@ function makeUniqueId(base: string, existing: Set<string>): string {
   return candidate;
 }
 
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
+
 
 export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   localConfig,
@@ -152,7 +138,12 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
       </div>
 
       {open ? (
-        <div id={contentId} className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
+        <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Tujuan Kunjungan</p>
+              <p className="mt-0.5 text-xs text-slate-500">Kelola label, deskripsi, batas pengunjung, dan aturan per tujuan. Perubahan diterapkan setelah konfigurasi disimpan.</p>
+            </div>
           <div className="space-y-2.5">
             {purposes.map((purpose, index) => (
               <div
@@ -218,7 +209,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">Maks. Pengunjung</label>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Maks. Pengunjung</span><InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." /></label>
                     <input
                       type="number"
                       min={1}
@@ -233,7 +224,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     />
                   </div>
                   <div className="sm:col-span-2 lg:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-slate-700">Mode Persetujuan Tujuan</label>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Mode Persetujuan Tujuan</span><InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." /></label>
                     <NativeSelect
                       value={purpose.approvalMode || 'inherit'}
                       onChange={(e) => {
@@ -255,7 +246,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       onChange={(e) => handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
                       className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                     />
-                    <span>Wajib isi organisasi/komunitas</span>
+                    <span className="inline-flex items-center gap-1.5"><span>Wajib isi organisasi/komunitas</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
                   </label>
                   <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-700 sm:mt-5">
                     <input
@@ -264,10 +255,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       onChange={(e) => handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
                       className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                     />
-                    <span>Wajib isi catatan/donasi</span>
+                    <span className="inline-flex items-center gap-1.5"><span>Wajib isi catatan/donasi</span><InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." /></span>
                   </label>
                   <div className="sm:col-span-2 lg:col-span-4">
-                    <label className="mb-1 block text-xs font-medium text-slate-700">Instruksi khusus tujuan (opsional)</label>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Instruksi khusus tujuan (opsional)</span><InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." /></label>
                     <textarea
                       rows={2}
                       value={purpose.extraInstructions || ''}
@@ -281,9 +272,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             ))}
           </div>
 
-          <p className="text-xs leading-snug text-slate-500">
+          <p className="mt-3 text-xs leading-snug text-slate-500">
             Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.
           </p>
+          </div>
         </div>
       ) : null}
 

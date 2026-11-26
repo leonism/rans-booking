@@ -50,12 +50,13 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
     () => purposeOptions.find((opt) => opt.id === purpose) || purposeOptions[0],
     [purposeOptions, purpose]
   );
+  const slotMax = Math.max(1, Number(config.maxVisitorsPerSlot) || 1);
   const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
   const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
     ? Math.floor(Number(selectedPurpose?.maxVisitors))
-    : config.maxVisitorsPerSlot;
-  const effectiveVisitorMin = purposeMinVisitors;
-  const effectiveVisitorMax = Math.max(purposeMinVisitors, Math.min(config.maxVisitorsPerSlot, purposeMaxVisitors));
+    : slotMax;
+  const effectiveVisitorMax = Math.min(slotMax, Math.max(1, purposeMaxVisitors));
+  const effectiveVisitorMin = Math.min(effectiveVisitorMax, purposeMinVisitors);
   const organizationRequiredByPurpose = selectedPurpose?.requiresOrganization === true;
   const donationNotesRequiredByPurpose = selectedPurpose?.requiresDonationNotes === true;
 

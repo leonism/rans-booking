@@ -2370,7 +2370,7 @@ function normalizeAutomationSettings_(value, config) {
     }
   }
   return {
-    autoCompleteGraceHours: (raw.autoCompleteGraceHours === undefined || !isFinite(grace)) ? legacyThankYou : Math.min(720, Math.max(0, Math.floor(grace))),
+    autoCompleteGraceHours: (raw.autoCompleteGraceHours === undefined || !isFinite(grace)) ? legacyThankYou : Math.min(720, Math.max(0, Math.round(grace * 4) / 4)),
     reminderEnabled: raw.reminderEnabled === undefined ? defaults.reminderEnabled : (raw.reminderEnabled === true || raw.reminderEnabled === "true"),
     thankYouEnabled: raw.thankYouEnabled === undefined ? defaults.thankYouEnabled : (raw.thankYouEnabled === true || raw.thankYouEnabled === "true"),
     thankYouDisabledStatuses: disabled
@@ -2832,7 +2832,7 @@ function buildValidatedBooking_(input, options) {
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: normalizeConfirmationCodePrefix_(cfg.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
+      confirmationCode: normalizeConfirmationCodePrefix_(config.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
       consentVersion: consentVersion
     }
   };
@@ -3770,10 +3770,11 @@ function setupDailyTrigger() {
       ScriptApp.deleteTrigger(triggers[i]);
     }
   }
+  // Hourly trigger keeps reminder/thank-you timing reliable (the previous daily 08:00
+  // trigger could miss the reminder window). Digest/SLA are guarded for idempotency.
   ScriptApp.newTrigger("runDailyAutomations")
     .timeBased()
-    .everyDays(1)
-    .atHour(8)
+    .everyHours(1)
     .create();
 }
 
@@ -3822,26 +3823,32 @@ function runDailyAutomations() {
             if (typeof isAdminEventEnabled_ === "function") canSendSla = isAdminEventEnabled_(config, "pendingSla");
             else canSendSla = config.emailNotificationAdmin !== false;
             if (canSendSla) {
-              var recipients = typeof getAdminRecipientEmails_ === "function"
-                ? getAdminRecipientEmails_(config)
-                : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
-              if (recipients.length) {
-                var slaSubject = "[RAnS] SLA: Reservasi menunggu > " + pendingSlaHours + " jam - " + booking.id;
-                var slaBody =
-                  "Reservasi berikut masih berstatus Menunggu dan telah melewati ambang SLA.\n\n" +
-                  "ID: " + booking.id + "\n" +
-                  "Nama: " + (booking.visitorName || "-") + "\n" +
-                  "Tanggal Kunjungan: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
-                  "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
-                  "Jumlah: " + (booking.visitorCount || "-") + " orang\n" +
-                  "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
-                  "Dibuat: " + (booking.createdAt || "-") + "\n\n" +
-                  "Mohon tinjau reservasi ini di dasbor admin.";
-                for (var r = 0; r < recipients.length; r++) {
-                  try { GmailApp.sendEmail(recipients[r], slaSubject, slaBody, { name: (config.organizationName || ORG_NAME) + " (SLA)" }); } catch (e) {}
+              var slaKey = "rans:sla:" + booking.id;
+              var alreadyNotifiedSla = false;
+              try { alreadyNotifiedSla = PropertiesService.getScriptProperties().getProperty(slaKey) === "1"; } catch (e) {}
+              if (!alreadyNotifiedSla) {
+                var recipients = typeof getAdminRecipientEmails_ === "function"
+                  ? getAdminRecipientEmails_(config)
+                  : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
+                if (recipients.length) {
+                  var slaSubject = "[RAnS] SLA: Reservasi menunggu > " + pendingSlaHours + " jam - " + booking.id;
+                  var slaBody =
+                    "Reservasi berikut masih berstatus Menunggu dan telah melewati ambang SLA.\n\n" +
+                    "ID: " + booking.id + "\n" +
+                    "Nama: " + (booking.visitorName || "-") + "\n" +
+                    "Tanggal Kunjungan: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
+                    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
+                    "Jumlah: " + (booking.visitorCount || "-") + " orang\n" +
+                    "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
+                    "Dibuat: " + (booking.createdAt || "-") + "\n\n" +
+                    "Mohon tinjau reservasi ini di dasbor admin.";
+                  for (var r = 0; r < recipients.length; r++) {
+                    try { GmailApp.sendEmail(recipients[r], slaSubject, slaBody, { name: (config.organizationName || ORG_NAME) + " (SLA)" }); } catch (e) {}
+                  }
+                  try { PropertiesService.getScriptProperties().setProperty(slaKey, "1"); } catch (e) {}
+                  appendLog_("SLA_REMINDER", "Automation", "Pending SLA reminder sent for " + booking.id, booking.id);
+                  slaNotifiedCount++;
                 }
-                appendLog_("SLA_REMINDER", "Automation", "Pending SLA reminder sent for " + booking.id, booking.id);
-                slaNotifiedCount++;
               }
             }
           } catch (slaErr) {
@@ -3863,6 +3870,7 @@ function runDailyAutomations() {
           var reminderSent = sendTemplateEmail_("visitReminder", booking, config);
           if (reminderSent) sheet.getRange(i + 1, 16).setValue(true);
         } catch (reminderErr) {
+          appendErrorLog_("WARN", "runDailyAutomations:reminder", booking.id, reminderErr.toString(), reminderErr && reminderErr.stack ? reminderErr.stack : "");
           Logger.log("Reminder warning: " + reminderErr.toString());
         }
       }
@@ -3881,6 +3889,7 @@ function runDailyAutomations() {
           var thankYouSent = sendTemplateEmail_("thankYouNote", booking, config);
           if (thankYouSent) sheet.getRange(i + 1, 17).setValue(true);
         } catch (thankYouErr) {
+          appendErrorLog_("WARN", "runDailyAutomations:thankYou", booking.id, thankYouErr.toString(), thankYouErr && thankYouErr.stack ? thankYouErr.stack : "");
           Logger.log("Thank-you warning: " + thankYouErr.toString());
         }
       }
@@ -3908,6 +3917,13 @@ function sendDailyDigest_(config) {
   if (!recipients.length) return false;
 
   var today = formatLocalDate_(new Date());
+  try {
+    var digestProps = PropertiesService.getScriptProperties();
+    var digestKey = "rans:dailyDigest:" + today;
+    if (digestProps.getProperty(digestKey) === "1") return false;
+  } catch (digestGuardErr) {
+    // continue without guard rather than skipping digest forever
+  }
   var bookings = getAllBookings_();
   var todaysVisits = [];
   var pending = [];
@@ -3949,7 +3965,10 @@ function sendDailyDigest_(config) {
       // continue to other recipients
     }
   }
-  if (sent > 0) appendLog_("DAILY_DIGEST", "Automation", "Daily digest sent to " + sent + " recipient(s)", "");
+  if (sent > 0) {
+    try { PropertiesService.getScriptProperties().setProperty("rans:dailyDigest:" + today, "1"); } catch (e) {}
+    appendLog_("DAILY_DIGEST", "Automation", "Daily digest sent to " + sent + " recipient(s)", "");
+  }
   return sent > 0;
 }
 

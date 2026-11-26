@@ -2,6 +2,7 @@ import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 
 interface OperatingDaysCardProps {
@@ -41,10 +42,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
     setLocalConfig((prev) => {
       const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
       const nextByDay = { ...prevByDay };
-      if (isChecked) {
-        // Removing day: keep override data is harmless, but clean it up.
-        delete nextByDay[String(dayId)];
-      }
+      if (isChecked) delete nextByDay[String(dayId)];
       return { ...prev, operatingDays: updatedDays, operatingHoursByDay: nextByDay };
     });
   };
@@ -58,13 +56,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
         start: patch.start !== undefined ? patch.start : current.start,
         end: patch.end !== undefined ? patch.end : current.end
       };
-      return {
-        ...prev,
-        operatingHoursByDay: {
-          ...prevByDay,
-          [key]: next
-        }
-      };
+      return { ...prev, operatingHoursByDay: { ...prevByDay, [key]: next } };
     });
   };
 
@@ -96,8 +88,15 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <div>
-          <p className="mb-2 text-xs font-medium text-slate-700">Hari buka kunjungan</p>
+        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+          <div className="mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hari Buka</p>
+            <p className="mt-0.5 text-xs text-slate-500">Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.</p>
+          </div>
+          <div className="flex items-center gap-1.5 mb-2">
+            <p className="text-xs font-medium text-slate-700">Hari buka kunjungan</p>
+            <InlineInfo label="Hari buka kunjungan" hint="Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru." />
+          </div>
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {OPERATING_DAY_OPTIONS.map((day) => {
               const isChecked = safeDays.includes(day.id);
@@ -117,17 +116,14 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
               );
             })}
           </div>
-          <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-            Hari yang tidak aktif akan tertutup di formulir publik.
-          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-slate-900">Jam operasional per hari (opsional)</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jam Khusus per Hari</p>
               <p className="mt-0.5 text-xs text-slate-500">
-                Default saat ini: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa pengaturan khusus akan mengikuti jam default.
+                Default: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa jam khusus mengikuti default.
               </p>
             </div>
             <button
@@ -140,7 +136,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
           </div>
 
           {safeDays.length === 0 ? (
-            <p className="text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</p>
+            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</div>
           ) : (
             <div className="space-y-2">
               {OPERATING_DAY_OPTIONS.filter((d) => safeDays.includes(d.id)).map((day) => {
@@ -150,7 +146,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                 const effectiveEnd = custom?.end || globalEnd;
                 const isCustom = Boolean(custom);
                 return (
-                  <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
+                  <div key={day.id} className="rounded-lg border border-slate-200/80 bg-slate-50/40 p-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900">{DAY_FULL_LABELS[day.id]}</p>
@@ -183,7 +179,6 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                             onClick={() => resetDayToDefault(day.id)}
                             disabled={!isCustom}
                             className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                            title="Hapus jam khusus dan gunakan jam default"
                           >
                             Pakai default
                           </button>

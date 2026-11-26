@@ -62,10 +62,10 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 space-y-3">
-          <div className="flex items-start justify-between gap-3">
+        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+          <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
-              <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
                 <span>Aktifkan auto-approve kondisional</span>
                 <InlineInfo
                   label="Auto-approve Kondisional"
@@ -80,12 +80,18 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
               checked={cond.enabled}
               onCheckedChange={(checked) => updateWorkflow({ autoApproveConditions: { ...cond, enabled: checked } })}
               aria-label="Aktifkan auto-approve kondisional"
-              className="mt-0.5"
             />
           </div>
+        </div>
 
-          <div className={cond.enabled ? 'space-y-3' : 'space-y-3 opacity-60'}>
-            <div>
+        <div className={`rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4 ${cond.enabled ? '' : 'opacity-60'}`}>
+          <div className="mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Syarat Auto-approve</p>
+            <p className="mt-0.5 text-xs text-slate-500">Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi.</p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="max-w-xs">
               <LabelHint
                 label="Batas Maks. Jumlah Pengunjung (opsional)"
                 hint="Jika diisi, hanya reservasi dengan jumlah pengunjung <= nilai ini yang dapat auto-approve. Kosongkan untuk tidak membatasi jumlah."
@@ -135,7 +141,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   );
                 })}
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
                 {(cond.allowedPurposeIds || []).length === 0
                   ? 'Semua tujuan diperbolehkan (jika syarat lain terpenuhi).'
                   : `${(cond.allowedPurposeIds || []).length} tujuan dipilih.`}
@@ -169,7 +175,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   );
                 })}
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
                 {(cond.allowedDays || []).length === 0
                   ? 'Semua hari diperbolehkan (jika syarat lain terpenuhi).'
                   : `${(cond.allowedDays || []).length} hari dipilih.`}

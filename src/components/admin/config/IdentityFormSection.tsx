@@ -1,7 +1,7 @@
-import React, { useId, useState } from 'react';
-import { ChevronDown, Info } from 'lucide-react';
+import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { VisitPurposesSection } from '@/src/components/admin/config/VisitPurposesSection';
 import { VisitorFormPolicySection } from '@/src/components/admin/config/VisitorFormPolicySection';
 
@@ -9,90 +9,6 @@ interface IdentityFormSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
-
-const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
-    <span>{label}</span>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={`Info: ${label}`}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
-);
-
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
-
-const SectionCard: React.FC<{
-  title: string;
-  description?: string;
-  hint?: string;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}> = ({ title, description, hint, defaultOpen = true, children }) => {
-  const [open, setOpen] = useState(defaultOpen);
-  const contentId = useId();
-
-  return (
-    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
-      <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">{title}</h3>
-            {hint ? <InlineInfo label={title} hint={hint} /> : null}
-          </div>
-          {description ? (
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">{description}</p>
-          ) : null}
-        </div>
-        <Tooltip placement="top">
-          <TooltipTrigger>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls={contentId}
-              aria-label={open ? `Sembunyikan ${title}` : `Tampilkan ${title}`}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-            >
-              <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
-        </Tooltip>
-      </div>
-      {open ? (
-        <div id={contentId} className="space-y-4 px-4 pb-4 sm:space-y-5 sm:px-5 sm:pb-5">
-          {children}
-        </div>
-      ) : null}
-    </section>
-  );
-};
 
 export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
   localConfig,

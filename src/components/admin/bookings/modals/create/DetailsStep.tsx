@@ -11,8 +11,9 @@ interface DetailsStepProps {
 }
 
 export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
-  const countMin = Math.max(1, form.effectiveVisitorMin || 1);
-  const countMax = Math.max(countMin, Math.min(config.maxVisitorsPerSlot, form.effectiveVisitorMax || config.maxVisitorsPerSlot));
+  const slotMax = Math.max(1, Number(config.maxVisitorsPerSlot) || 1);
+  const countMin = Math.min(slotMax, Math.max(1, Number(form.effectiveVisitorMin) || 1));
+  const countMax = Math.max(countMin, Math.min(slotMax, Number(form.effectiveVisitorMax) || slotMax));
   const countOptions = Array.from({ length: countMax - countMin + 1 }, (_, i) => i + countMin);
 
   return (

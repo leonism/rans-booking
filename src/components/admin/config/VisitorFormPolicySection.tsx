@@ -1,32 +1,18 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, Info } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { FieldRequirement, SystemConfig, VisitorFormPolicy } from '@/src/types/booking';
 import { normalizeVisitorFormPolicy } from '@/src/data/visitorFormPolicy';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Switch } from '@/src/components/ui/switch';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 
 interface VisitorFormPolicySectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   defaultOpen?: boolean;
 }
-
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
 
 const FIELD_OPTIONS: Array<{ value: FieldRequirement; label: string }> = [
   { value: 'optional', label: 'Opsional (ditampilkan)' },
@@ -87,64 +73,75 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
 
       {open ? (
         <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-                Field Organisasi / Komunitas (Form Publik)
-              </label>
-              <NativeSelect
-                value={policy.organization}
-                onChange={(e) => updatePolicy({ organization: e.target.value as FieldRequirement })}
-                className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
-              >
-                {FIELD_OPTIONS.map((opt) => (
-                  <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
-                ))}
-              </NativeSelect>
-              <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                Jika tujuan kunjungan tertentu mewajibkan organisasi, field tetap wajib untuk tujuan tersebut.
-              </p>
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kewajiban Field Publik</p>
+              <p className="mt-0.5 text-xs text-slate-500">Tentukan apakah field organisasi dan catatan/donasi ditampilkan, wajib, atau disembunyikan.</p>
             </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <LabelHint
+                  label="Field Organisasi / Komunitas (Form Publik)"
+                  hint="Atur apakah field organisasi/komunitas ditampilkan sebagai opsional, wajib, atau disembunyikan pada form publik."
+                />
+                <NativeSelect
+                  value={policy.organization}
+                  onChange={(e) => updatePolicy({ organization: e.target.value as FieldRequirement })}
+                  className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
+                >
+                  {FIELD_OPTIONS.map((opt) => (
+                    <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                  Jika tujuan kunjungan tertentu mewajibkan organisasi, field tetap wajib untuk tujuan tersebut.
+                </p>
+              </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-                Field Catatan / Donasi (Form Publik)
-              </label>
-              <NativeSelect
-                value={policy.donationNotes}
-                onChange={(e) => updatePolicy({ donationNotes: e.target.value as FieldRequirement })}
-                className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
-              >
-                {FIELD_OPTIONS.map((opt) => (
-                  <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
-                ))}
-              </NativeSelect>
-              <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                Jika tujuan kunjungan tertentu mewajibkan catatan/donasi, field tetap wajib untuk tujuan tersebut.
-              </p>
+              <div>
+                <LabelHint
+                  label="Field Catatan / Donasi (Form Publik)"
+                  hint="Atur apakah field catatan/donasi ditampilkan sebagai opsional, wajib, atau disembunyikan pada form publik."
+                />
+                <NativeSelect
+                  value={policy.donationNotes}
+                  onChange={(e) => updatePolicy({ donationNotes: e.target.value as FieldRequirement })}
+                  className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
+                >
+                  {FIELD_OPTIONS.map((opt) => (
+                    <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                  Jika tujuan kunjungan tertentu mewajibkan catatan/donasi, field tetap wajib untuk tujuan tersebut.
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 space-y-3">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={policy.preventDuplicateSubmissions}
-                onChange={(e) => updatePolicy({ preventDuplicateSubmissions: e.target.checked })}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
-              />
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4 space-y-4">
+            <div className="flex items-center justify-between gap-4">
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-slate-900">Cegah pengajuan reservasi ganda (publik)</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                  Menolak reservasi publik baru yang masih aktif (pending/approved) sesuai cakupan duplikasi yang dipilih.
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Cegah pengajuan reservasi ganda (publik)</span>
+                  <InlineInfo label="Cegah pengajuan reservasi ganda" hint="Menolak reservasi publik baru yang masih aktif (pending/approved) sesuai cakupan duplikasi yang dipilih." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+                  Menolak reservasi publik baru yang masih aktif sesuai cakupan deteksi duplikasi.
                 </span>
               </span>
-            </label>
+              <Switch
+                checked={policy.preventDuplicateSubmissions}
+                onCheckedChange={(checked) => updatePolicy({ preventDuplicateSubmissions: checked })}
+                aria-label="Cegah pengajuan reservasi ganda (publik)"
+              />
+            </div>
 
             <div className={policy.preventDuplicateSubmissions ? '' : 'opacity-60'}>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 sm:text-[13px]">
-                Cakupan Deteksi Duplikasi
-              </label>
+              <LabelHint
+                label="Cakupan Deteksi Duplikasi"
+                hint="Tentukan kriteria apa yang dianggap duplikat saat pencegahan reservasi ganda aktif."
+              />
               <NativeSelect
                 value={policy.duplicateSubmissionScope}
                 onChange={(e) => updatePolicy({ duplicateSubmissionScope: e.target.value as VisitorFormPolicy['duplicateSubmissionScope'] })}
@@ -161,9 +158,9 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
             </div>
           </div>
 
-          <p className="text-xs leading-snug text-slate-500">
-            Kebijakan ini divalidasi di form publik dan pada backend (server lokal & Google Apps Script). Form tambah reservasi admin tetap dapat digunakan untuk kebutuhan operasional, namun batas/field wajib per tujuan tetap berlaku.
-          </p>
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
+            Kebijakan ini divalidasi di form publik dan pada backend (server lokal &amp; Google Apps Script). Form tambah reservasi admin tetap dapat digunakan untuk kebutuhan operasional, namun batas/field wajib per tujuan tetap berlaku.
+          </div>
         </div>
       ) : null}
     </section>
