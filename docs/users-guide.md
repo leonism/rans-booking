@@ -23,6 +23,7 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
    - [4.1 Masuk ke portal admin](#41-masuk-ke-portal-admin)
    - [4.2 Navigasi utama dashboard](#42-navigasi-utama-dashboard)
    - [4.3 Status reservasi dan tindakan](#43-status-reservasi-dan-tindakan)
+     - [Siklus status reservasi](#siklus-status-reservasi)
    - [4.4 Menyimpan konfigurasi (penting)](#44-menyimpan-konfigurasi-penting)
 5. [Modul & fungsi admin](#5-modul--fungsi-admin)
    - [5.1 Modul: Daftar Reservasi](#51-modul-daftar-reservasi)
@@ -227,11 +228,59 @@ Bagian ini menjelaskan cara masuk, memahami dashboard, menjalankan aksi reservas
 | Tab admin | Navigasi modul kerja | 6 tab: Daftar Reservasi, Kalender & Kepadatan, Template Email Notifikasi, Log Aktivitas, Konfigurasi Sistem, Google Sheets & Script |
 | FAB Tambah Reservasi | Input reservasi manual | Tersedia dari dashboard; membuka modal pembuatan booking |
 | Refresh/Logout | Kontrol sesi dan data | Refresh memuat ulang data; logout mengakhiri sesi dan membersihkan cache PII sesuai aturan |
-| Pintasan keyboard | Aksi cepat | `/` atau `F` cari, `N` tambah, `R` refresh, `1-6` pindah tab, `?` bantuan, `Esc` tutup dialog; tidak aktif saat mengetik di input/textarea |
+| Pencarian global (Command Palette) | Cari & navigasi cepat | `Ctrl/⌘+K` atau klik field pencarian di toolbar Reservasi membuka pencarian global. Mencari reservasi (nama, email, WhatsApp, ID, kode konfirmasi), tab/halaman admin, sub-bagian konfigurasi, dan aksi cepat. Mendukung Bahasa + English dan filter lanjutan seperti `leo status:selesai`, `email:budi`, `wa:0812`. |
+| Pintasan keyboard | Aksi cepat | `Ctrl/⌘+K` buka pencarian global, `/` atau `F` buka pencarian global, `N` tambah reservasi, `R` refresh, `1-6` pindah tab, `?` bantuan, `Esc` tutup dialog; pintasan huruf tidak aktif saat mengetik di input/textarea/contenteditable |
 
-**Contoh:** Pengurus menekan `1` untuk membuka Daftar Reservasi, `/` untuk fokus pencarian, lalu mengetik nama tamu. Yang diharapkan: daftar terfilter tanpa perlu klik mouse.
+**Contoh:** Pengurus menekan `Ctrl+K`, mengetik `leo status:selesai`, lalu Enter pada hasil reservasi. Yang diharapkan: sistem membuka tab Reservasi dan menampilkan detail booking yang cocok. Pengurus juga bisa mengetik "notifikasi" untuk langsung lompat ke sub-bagian konfigurasi terkait.
 
 ### 4.3 Status reservasi dan tindakan
+
+Status reservasi adalah "posisi" booking dalam alur operasional: dari permintaan masuk, ditinjau, disetujui, hingga selesai kunjungan atau ditutup. Status menentukan tindakan apa yang bisa dilakukan admin/pengunjung, notifikasi apa yang dikirim, dan bagaimana kalender disinkronkan.
+
+#### Siklus status reservasi
+
+**Konsep siklus:**
+
+1. **Masuk (Created)** - pengunjung mengirim formulir, atau admin membuat reservasi manual.
+2. **Menunggu review (`pending`)** - status awal saat mode persetujuan manual. Reservasi menunggu keputusan pengurus.
+3. **Disetujui (`approved`)** - reservasi diterima. Slot dianggap terpakai; kalender/email persetujuan dapat terpicu.
+4. **Selesai (`completed`)** - kunjungan sudah terlaksana. Dapat ditandai manual oleh admin atau otomatis oleh sistem setelah waktu kunjungan selesai + grace period (sesuai konfigurasi).
+5. **Ditutup tanpa kunjungan** - `declined` (ditolak saat review), `cancelled` (dibatalkan oleh admin/pengunjung sesuai kebijakan), atau `no_show` (tamu tidak hadir pada reservasi yang sudah disetujui).
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: Submit (manual) / Admin buat pending
+    [*] --> approved: Submit (auto-confirm / syarat auto-approve terpenuhi)
+
+    pending --> approved: Setujui
+    pending --> declined: Tolak (alasan sesuai kebijakan)
+    pending --> cancelled: Batalkan
+
+    approved --> completed: Tandai selesai / Auto-complete
+    approved --> no_show: Tandai tidak hadir
+    approved --> cancelled: Batalkan
+
+    declined --> [*]
+    completed --> [*]
+    cancelled --> [*]
+    no_show --> [*]
+
+    note right of approved
+      Ubah jadwal dapat dilakukan
+      saat pending/approved
+      (sesuai kebijakan).
+      Urungkan (undo) mengembalikan
+      status + catatan admin sebelumnya.
+    end note
+```
+
+**Aturan penting:**
+
+- **Status awal** bergantung mode persetujuan: `manual` → `pending`, `auto_confirm` atau kondisi auto-approve terpenuhi → `approved`.
+- **Ubah jadwal** bukan perubahan status, tetapi dapat memicu email perubahan jadwal dan sinkron kalender.
+- **Undo/Urungkan** adalah aksi pemulihan: mengembalikan status dan `adminNotes` sebelumnya. Undo menggunakan `skipNotification` sehingga email notifikasi tidak dikirim ulang; sinkron kalender tetap berjalan.
+- **Efek samping** berbeda per status: approval/decline/schedule change dapat mengirim email; `no_show` dan `cancelled` tidak mengirim email status, tetapi lifecycle kalender tetap disinkronkan.
+- Backend adalah sumber kebenaran: UI hanya menampilkan aksi yang valid untuk status/izin saat ini.
 
 #### Status
 
@@ -286,7 +335,7 @@ Modul operasional harian untuk memproses permohonan kunjungan.
 
 | Sub-modul | Fungsi | Apa yang diharapkan |
 |---|---|---|
-| Pencarian, filter, sort | Menemukan reservasi cepat | Admin dapat mencari nama/ID/konteks, filter status, dan mengurutkan sesuai kebutuhan |
+| Pencarian global & filter | Menemukan reservasi cepat | Field pencarian membuka global search (`Ctrl/⌘+K`): cari reservasi (nama, email, WhatsApp, ID, kode konfirmasi), navigasi halaman/sub-bagian config, dan aksi. Mendukung filter lanjutan seperti `status:selesai`, `nama:leo`, `email:`, `wa:`. Filter status/sort daftar tetap tersedia di toolbar. |
 | KPI/konteks harian | Ringkasan beban kerja | Terlihat jumlah pending/terjadwal/pengunjung hari ini/mode persetujuan |
 | Kapasitas Hari Ini | Memantau okupansi hari berjalan | Admin melihat sisa/terpakai kapasitas sebelum menyetujui/menambah booking |
 | Jadwal Terdekat | Melihat kunjungan approved berikutnya | Panel ringkas membantu persiapan operasional; daftar panjang bisa di-scroll |

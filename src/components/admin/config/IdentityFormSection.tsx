@@ -17,6 +17,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
+        id="profile-contact"
         title="Profil & Kontak"
         description="Informasi organisasi dan saluran kontak yang ditampilkan kepada pengunjung."
         hint="Identitas panti/yayasan serta kontak (WhatsApp dan email pengurus) yang digunakan dalam informasi dan notifikasi."

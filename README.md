@@ -59,7 +59,8 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
   **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and responsive card layout for bookings (tablet vertical orientation pairs Kapasitas/Daftar Reservasi and Hasil Reservasi/Jadwal Terdekat in equal 2-column rows with scrollable panes; table on tablet landscape/desktop), with approve / decline / complete / cancel / schedule actions and detail views. Booking cards preserve status/action rules (including `no_show`).
-- Admin keyboard shortcuts for common actions (`/` or `F` search, `N` new booking, `R` refresh, `1`–`6` switch tabs, `?` shortcut help, `Esc` close help), with `aria-keyshortcuts` on common controls.
+- Global admin search / command palette (`Ctrl/⌘+K` or `/`/`F`) for bookings (name, email, WhatsApp, ID, confirmation code), navigation (tabs/config sections), and quick actions. Supports bilingual keywords (Bahasa/English) and advanced filters such as `leo status:selesai`, `email:`, `wa:`, `name:`.
+- Admin keyboard shortcuts for common actions (`Ctrl/⌘+K` global search, `N` new booking, `R` refresh, `1`–`6` switch tabs, `?` shortcut help, `Esc` close dialog), with `aria-keyshortcuts` on common controls.
 - Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events. If date/start/end are unchanged, the UI blocks submit and the backend returns `success: true, unchanged: true` with no write/email/log.
 - Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
 - Admin **Urungkan** (undo) restores the previous status and `adminNotes`; undo actions pass `skipNotification` so notification emails are not resent, while calendar sync still runs.

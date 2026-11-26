@@ -11,6 +11,7 @@ interface OperatingHoursCardProps {
 
 export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localConfig, setLocalConfig }) => (
   <SectionCard
+    id="operating-hours"
     title="Interval Slot & Jam Operasional Default"
     description="Atur durasi sesi kunjungan serta jam buka/tutup default untuk hari operasional."
     hint="Jam default digunakan ketika hari tersebut tidak memiliki jam khusus. Atur jam khusus per hari di bagian Hari & Jam Operasional per Hari."

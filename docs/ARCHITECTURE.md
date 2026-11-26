@@ -182,8 +182,9 @@ AdminDashboard
    KpiCards                    pending, approved, today's visitors, config shortcut
    AdminTabs                   bookings | calendar | emails | config | sheets
    BookingsTab / CalendarTab / EmailsTab / ConfigTab / SheetsTab
+   GlobalSearchPalette         Ctrl/⌘+K command palette: bookings, navigation, quick actions
    CreateBookingModal          one FAB, available on every tab
-   Admin keyboard shortcuts    / or F search, N new booking, R refresh, 1–6 tabs, ? help dialog
+   Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–6 tabs, ? help dialog
 ```
 
 Tabs:

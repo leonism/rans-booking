@@ -56,6 +56,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
 
   return (
     <SectionCard
+      id="auto-approve-conditions"
       title="Auto-approve Kondisional"
       description="Setujui otomatis reservasi yang memenuhi semua syarat terpilih, meski mode persetujuan dasar manual."
       hint="Aturan otomatisasi persetujuan berdasarkan jumlah pengunjung, tujuan, dan hari kunjungan. Validasi kuota/slot tetap berlaku."

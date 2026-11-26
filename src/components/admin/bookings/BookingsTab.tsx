@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import { BookingToolbar } from '@/src/components/admin/bookings/BookingToolbar';
 import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
@@ -88,6 +88,9 @@ interface BookingsTabProps {
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   onOpenCalendar: () => void;
+  requestedBookingId?: string | null;
+  onRequestedBookingHandled?: () => void;
+  onOpenGlobalSearch?: () => void;
 }
 
 export const BookingsTab: React.FC<BookingsTabProps> = ({
@@ -103,7 +106,10 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   onUpdateBookingStatus,
   onUpdateBookingSchedule,
   onSyncBookingCalendar,
-  onOpenCalendar
+  onOpenCalendar,
+  requestedBookingId = null,
+  onRequestedBookingHandled,
+  onOpenGlobalSearch
 }) => {
   const view = useBookingsView({
     config,
@@ -117,6 +123,20 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   });
   const capacityMobileId = useId();
   const capacityDesktopId = useId();
+  const openDetailRef = useRef(view.openDetail);
+
+  useEffect(() => {
+    openDetailRef.current = view.openDetail;
+  }, [view.openDetail]);
+
+  useEffect(() => {
+    if (!requestedBookingId) return;
+    const target = bookings.find((booking) => booking.id === requestedBookingId);
+    if (target) {
+      openDetailRef.current(target);
+    }
+    onRequestedBookingHandled?.();
+  }, [requestedBookingId, bookings, onRequestedBookingHandled]);
 
   const noShowTarget = view.noShowTargetId
     ? bookings.find((b) => b.id === view.noShowTargetId) ?? null
@@ -172,6 +192,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 onExportCsv={() => downloadBookingsCsv(view.filteredBookings, config)}
                 exportDisabled={isLoading || view.filteredBookings.length === 0}
                 exportCount={view.filteredBookings.length}
+                onOpenGlobalSearch={onOpenGlobalSearch}
               />
             </div>
           </div>

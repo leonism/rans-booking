@@ -35,6 +35,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
 
   return (
     <SectionCard
+      id="status-transition-rules"
       title="Aturan Transisi Status"
       description="Aturan alasan wajib dan batas pembatalan saat status reservasi berubah."
       hint="Kebijakan status: alasan wajib saat tolak/batalkan, dan apakah reservasi yang sudah disetujui boleh dibatalkan."

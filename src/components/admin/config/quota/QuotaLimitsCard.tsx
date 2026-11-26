@@ -76,6 +76,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
 
   return (
     <SectionCard
+      id="quota-limits"
       title="Batas Waktu & Kuota"
       description="Atur minimal waktu pemesanan dan kuota pengunjung. Pengecualian admin (/buna) tersedia per aturan."
       hint="Nilai batas utama beserta opsi pengecualian untuk admin terautentikasi (/buna). Pengecualian selalu menampilkan peringatan saat digunakan."

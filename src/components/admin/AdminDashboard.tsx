@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminDashboardProps } from '@/src/components/admin/types';
 import { X } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
@@ -18,6 +18,9 @@ import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
 import { ConfigTab } from '@/src/components/admin/config/ConfigTab';
 import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
 import { ActivityLogsTab } from '@/src/components/admin/logs/ActivityLogsTab';
+import { GlobalSearchPalette } from '@/src/components/admin/search/GlobalSearchPalette';
+import { useGlobalSearch } from '@/src/components/admin/search/useGlobalSearch';
+import { buildBookingItems, buildFeatureItems, type ConfigSubTabId, type SearchItem } from '@/src/components/admin/search/searchIndex';
 
 export type { AdminDashboardProps } from '@/src/components/admin/types';
 
@@ -53,19 +56,115 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     bookings,
     config
   );
+  const [requestedBookingId, setRequestedBookingId] = useState<string | null>(null);
+  const [requestedConfigSubTab, setRequestedConfigSubTab] = useState<ConfigSubTabId | null>(null);
+  const [requestedConfigSectionId, setRequestedConfigSectionId] = useState<string | null>(null);
+  const toggleSearchRef = useRef<() => void>(() => {});
+  const openSearchRef = useRef<() => void>(() => {});
 
   const shortcuts = useAdminKeyboardShortcuts({
     onFocusSearch: () => {
       state.setActiveTab('bookings');
-      window.requestAnimationFrame(() => {
-        const el = document.querySelector<HTMLInputElement>('input[aria-label="Cari reservasi"]');
-        el?.focus();
-      });
+      openSearchRef.current();
     },
+    onToggleGlobalSearch: () => toggleSearchRef.current(),
     onCreateBooking: adminRole === 'viewer' ? undefined : () => state.setIsCreateOpen(true),
     onRefresh: onRefresh ? () => { void onRefresh(); } : undefined,
     onSelectTab: (tab) => state.setActiveTab(tab)
   });
+
+  const featureItems = useMemo(
+    () =>
+      buildFeatureItems({
+        adminRole,
+        canRefresh: !!onRefresh,
+        canLogout: !!onLogout,
+        canExportCsv: bookings.length > 0
+      }),
+    [adminRole, onRefresh, onLogout, bookings.length]
+  );
+
+  const bookingItems = useMemo(() => buildBookingItems(bookings, config), [bookings, config]);
+  const searchItems = useMemo(() => [...bookingItems, ...featureItems], [bookingItems, featureItems]);
+
+  const handleSearchSelect = useCallback(
+    (item: SearchItem) => {
+      if (item.kind === 'booking') {
+        state.setActiveTab('bookings');
+        setRequestedBookingId(item.bookingId);
+        return;
+      }
+
+      if (item.kind === 'navigation') {
+        if (item.target.type === 'tab') {
+          state.setActiveTab(item.target.tab);
+          return;
+        }
+        state.setActiveTab('config');
+        setRequestedConfigSubTab(item.target.subtab);
+        setRequestedConfigSectionId(item.target.sectionId ?? null);
+        return;
+      }
+
+      if (item.disabled) return;
+      switch (item.actionId) {
+        case 'create-booking':
+          if (adminRole !== 'viewer') state.setIsCreateOpen(true);
+          break;
+        case 'refresh':
+          if (onRefresh) void onRefresh();
+          break;
+        case 'export-csv':
+          state.setActiveTab('bookings');
+          window.requestAnimationFrame(() => {
+            const exportBtn = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((btn) =>
+              btn.textContent?.includes('Ekspor CSV')
+            );
+            exportBtn?.click();
+          });
+          break;
+        case 'keyboard-shortcuts':
+          shortcuts.setHelpOpen(true);
+          break;
+        case 'logout':
+          onLogout?.();
+          break;
+        default:
+          break;
+      }
+    },
+    [state, adminRole, onRefresh, onLogout, shortcuts]
+  );
+
+  const globalSearch = useGlobalSearch({
+    items: searchItems,
+    onSelect: handleSearchSelect
+  });
+
+  toggleSearchRef.current = globalSearch.toggle;
+  openSearchRef.current = globalSearch.openPalette;
+
+  useEffect(() => {
+    if (state.activeTab !== 'config' || !requestedConfigSectionId) return;
+    let cancelled = false;
+    const tryScroll = (attempt = 0) => {
+      if (cancelled) return;
+      const el = document.getElementById(requestedConfigSectionId);
+      if (el) {
+        const toggle = el.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+        if (toggle) toggle.click();
+        window.requestAnimationFrame(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        setRequestedConfigSectionId(null);
+        return;
+      }
+      if (attempt < 10) window.setTimeout(() => tryScroll(attempt + 1), 60);
+      else setRequestedConfigSectionId(null);
+    };
+    window.requestAnimationFrame(() => tryScroll(0));
+    return () => { cancelled = true; };
+  }, [state.activeTab, requestedConfigSectionId, requestedConfigSubTab]);
 
   // LOGIN SCREEN
   if (!isAuthenticated) {
@@ -176,6 +275,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
               onSyncBookingCalendar={onSyncBookingCalendar}
               onOpenCalendar={() => setActiveTab('calendar')}
+              requestedBookingId={requestedBookingId}
+              onRequestedBookingHandled={() => setRequestedBookingId(null)}
+              onOpenGlobalSearch={globalSearch.openPalette}
             />
           )}
 
@@ -219,6 +321,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               dataMode={dataMode}
               isLoading={!adminDataReady}
               readOnly={adminRole === 'viewer'}
+              requestedSubTab={requestedConfigSubTab}
+              onRequestedSubTabHandled={() => setRequestedConfigSubTab(null)}
             />
           )}
 
@@ -248,6 +352,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onCreate={state.handleCreateBooking}
         />
       )}
+
+      <GlobalSearchPalette
+        open={globalSearch.open}
+        query={globalSearch.query}
+        onQueryChange={globalSearch.setQuery}
+        groups={globalSearch.groups}
+        flatItems={globalSearch.flatItems}
+        activeIndex={globalSearch.activeIndex}
+        onActiveIndexChange={globalSearch.setActiveIndex}
+        onMoveActive={globalSearch.moveActive}
+        onSelectActive={globalSearch.selectActive}
+        onSelectItem={globalSearch.selectItem}
+        onClose={globalSearch.close}
+        onViewAllBookings={() => {
+          const q = globalSearch.query.trim();
+          state.setActiveTab('bookings');
+          state.setStatusFilter('all');
+          if (q) state.setSearchQuery(q);
+          globalSearch.close();
+        }}
+      />
 
       {shortcuts.helpOpen && (
         <div

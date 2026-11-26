@@ -10,6 +10,7 @@ interface BookingCodeCardProps {
 
 export const BookingCodeCard: React.FC<BookingCodeCardProps> = ({ localConfig, setLocalConfig }) => (
   <SectionCard
+    id="booking-code"
     title="Kode Reservasi & Konfirmasi"
     description="Awalan yang digunakan pada ID booking dan kode konfirmasi."
     hint="Prefiks identitas kode reservasi dan kode konfirmasi. Diubah jarang; pastikan konsisten bila perlu membedakan periode."

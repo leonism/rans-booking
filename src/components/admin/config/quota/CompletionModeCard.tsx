@@ -11,6 +11,7 @@ interface CompletionModeCardProps {
 
 export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localConfig, setLocalConfig }) => (
   <SectionCard
+    id="completion-mode"
     title="Penyelesaian Reservasi"
     description="Tentukan kapan reservasi yang disetujui berubah menjadi Selesai dan kapan ucapan terima kasih dikirim."
     hint="Pengaturan penyelesaian kunjungan disetujui. Reservasi pending/ditolak/dibatalkan tidak akan diselesaikan otomatis."

@@ -16,6 +16,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
   const workflow = localConfig.approvalWorkflow;
   return (
     <SectionCard
+      id="public-self-service"
       title="Layanan Mandiri Publik"
       description="Izinkan pengunjung mengelola reservasi sendiri dengan ID reservasi dan kode konfirmasi."
       hint="Kontrol layanan mandiri publik: cek, batalkan, atau ubah jadwal reservasi oleh pengunjung."
