@@ -157,6 +157,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     todayRemaining: view.todayRemaining,
     todayUsedPercent: view.todayUsedPercent,
     todayCapacityTone: view.todayCapacityTone,
+    currentTodayBooking: view.currentTodayBooking,
     nextTodayBooking: view.nextTodayBooking,
     blockerSummary: view.blockerSummary,
     onDetail: view.openDetail

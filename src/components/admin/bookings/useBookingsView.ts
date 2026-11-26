@@ -422,7 +422,28 @@ export function useBookingsView({
       : todayCapacity.status === 'moderate'
       ? { label: 'Hampir Penuh', chip: 'bg-amber-50 text-amber-700 ring-amber-200/70', bar: 'bg-amber-500', panel: 'bg-amber-50/50 ring-amber-100/70' }
       : { label: 'Tersedia', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70', bar: 'bg-emerald-500', panel: 'bg-emerald-50/40 ring-emerald-100/70' };
-  const nextTodayBooking = [...todayBookings].sort((a, b) => (a.timeSlotStart || '').localeCompare(b.timeSlotStart || ''))[0];
+  const sortedTodayBookings = [...todayBookings].sort((a, b) =>
+    (a.timeSlotStart || '').localeCompare(b.timeSlotStart || '') || (a.timeSlotEnd || '').localeCompare(b.timeSlotEnd || '')
+  );
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const toMinutes = (hhmm?: string) => {
+    const [h, m] = String(hhmm || '').split(':').map((v) => Number(v));
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+    return h * 60 + m;
+  };
+  const currentTodayBooking = sortedTodayBookings.find((b) => {
+    const start = toMinutes(b.timeSlotStart);
+    const end = toMinutes(b.timeSlotEnd);
+    if (start == null || end == null) return false;
+    return nowMinutes >= start && nowMinutes < end;
+  });
+  const nextTodayBooking = sortedTodayBookings.find((b) => {
+    if (currentTodayBooking && b.id === currentTodayBooking.id) return false;
+    const start = toMinutes(b.timeSlotStart);
+    if (start == null) return false;
+    return start > nowMinutes;
+  });
 
   return {
     selectedBookingDetail,
@@ -459,6 +480,7 @@ export function useBookingsView({
     todayUsedPercent,
     todayRemaining,
     todayCapacityTone,
+    currentTodayBooking,
     nextTodayBooking,
     blockerSummary,
     handleApprove,

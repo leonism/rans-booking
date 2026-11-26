@@ -24,6 +24,7 @@ interface CapacitySummarySectionProps {
   todayRemaining: number;
   todayUsedPercent: number;
   todayCapacityTone: CapacityTone;
+  currentTodayBooking?: Booking;
   nextTodayBooking?: Booking;
   blockerSummary: string;
   onDetail?: (booking: Booking) => void;
@@ -39,6 +40,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
   todayRemaining,
   todayUsedPercent,
   todayCapacityTone,
+  currentTodayBooking,
   nextTodayBooking,
   blockerSummary,
   onDetail
@@ -108,29 +110,57 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
       </div>
 
       <div className="space-y-1.5 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-100">
-        {nextTodayBooking ? (
-          <p className="text-xs/6 text-slate-700">
-            <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
-            <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
-            {nextTodayBooking.visitorName ? (
-              <>
-                {' · '}
-                {onDetail ? (
-                  <button
-                    type="button"
-                    onClick={() => onDetail(nextTodayBooking)}
-                    className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                  >
-                    {nextTodayBooking.visitorName}
-                  </button>
-                ) : (
-                  <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
-                    {nextTodayBooking.visitorName}
-                  </span>
-                )}
-              </>
+        {currentTodayBooking || nextTodayBooking ? (
+          <div className="space-y-1">
+            {currentTodayBooking ? (
+              <p className="text-xs/6 text-slate-700">
+                <span className="font-medium text-emerald-700">Kunjungan sedang berjalan:</span>{' '}
+                <span className="font-mono">{currentTodayBooking.timeSlotStart || '—'}–{currentTodayBooking.timeSlotEnd || '—'}</span>
+                {currentTodayBooking.visitorName ? (
+                  <>
+                    {' · '}
+                    {onDetail ? (
+                      <button
+                        type="button"
+                        onClick={() => onDetail(currentTodayBooking)}
+                        className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                      >
+                        {currentTodayBooking.visitorName}
+                      </button>
+                    ) : (
+                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
+                        {currentTodayBooking.visitorName}
+                      </span>
+                    )}
+                  </>
+                ) : null}
+              </p>
             ) : null}
-          </p>
+            {nextTodayBooking ? (
+              <p className="text-xs/6 text-slate-700">
+                <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
+                <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
+                {nextTodayBooking.visitorName ? (
+                  <>
+                    {' · '}
+                    {onDetail ? (
+                      <button
+                        type="button"
+                        onClick={() => onDetail(nextTodayBooking)}
+                        className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                      >
+                        {nextTodayBooking.visitorName}
+                      </button>
+                    ) : (
+                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
+                        {nextTodayBooking.visitorName}
+                      </span>
+                    )}
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
         ) : (
           <p className="text-xs text-slate-600">Belum ada kunjungan disetujui terjadwal hari ini.</p>
         )}

@@ -433,6 +433,21 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - Remember: public endpoints are limited, but admin access exposes PII; handle exports/logs accordingly
 - Local mode is not secure authentication (browser-only, demo/development)
 
+### 10.6 Accessibility and operator UX checks
+
+When handing over or validating a release, include quick keyboard/a11y checks:
+
+| Check | Expected |
+| --- | --- |
+| Admin shortcuts | `Ctrl/⌘+K` or `/F` opens global search, `N` new booking (owner), `R` refresh, `1-6` tabs, `?` help, `Esc` closes dialog/palette. |
+| Typing guard | Single-key shortcuts do not fire while typing in input/textarea/select/contenteditable. |
+| Focus visibility | Tab navigation shows visible focus on interactive controls. |
+| Dialog behavior | Modals trap focus, close on `Esc`, and restore focus to trigger. |
+| Status meaning | Status is readable by text/label, not color alone. |
+| Reduced motion | With `prefers-reduced-motion: reduce`, UI still communicates state changes clearly. |
+
+> See [`DESIGN.md` §11](./DESIGN.md#11-accessibility) and [`users-guide.md` §4.5](./users-guide.md#45-pintasan-keyboard--aksesibilitas) for details.
+
 ---
 
 ## 11. Troubleshooting (developer/operator)
@@ -462,5 +477,6 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - [ ] Backup/export routine established (Sheets/version history/copies)
 - [ ] CI status and required checks understood (`build:gas` freshness, `node --check`, lint, tests)
 - [ ] Operators trained on config save verification and "publish new Apps Script version" rule
+- [ ] Operators trained on admin shortcuts (`Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1-6`, `?`, `Esc`) and basic accessibility checks (keyboard navigation, focus trap, status labels)
 - [ ] Initial org/contact/URL/email/WhatsApp variables configured (canonical defaults, env/build vars, GAS Script Properties, and admin runtime config)
 - [ ] Docs (`README.md`, `docs/*`) reviewed and updated for environment-specific details

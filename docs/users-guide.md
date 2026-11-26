@@ -25,6 +25,7 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
    - [4.3 Status reservasi dan tindakan](#43-status-reservasi-dan-tindakan)
      - [Siklus status reservasi](#siklus-status-reservasi)
    - [4.4 Menyimpan konfigurasi (penting)](#44-menyimpan-konfigurasi-penting)
+   - [4.5 Pintasan keyboard & aksesibilitas](#45-pintasan-keyboard--aksesibilitas)
 5. [Modul & fungsi admin](#5-modul--fungsi-admin)
    - [5.1 Modul: Daftar Reservasi](#51-modul-daftar-reservasi)
    - [5.2 Modul: Kalender & Kepadatan](#52-modul-kalender--kepadatan)
@@ -321,6 +322,52 @@ stateDiagram-v2
 
 **Contoh:** Admin mengubah kuota harian lalu klik Simpan. Jika sukses, pesan menyebut "tersimpan ke Google Spreadsheet". Jika gagal read-back, tampil peringatan dan nilai belum boleh dianggap tersimpan.
 
+### 4.5 Pintasan keyboard & aksesibilitas
+
+Bagian ini merangkum pintasan keyboard admin dan perilaku aksesibilitas yang penting untuk operator.
+
+#### Pintasan keyboard admin
+
+Pintasan aktif di dashboard admin (`/buna/`). Pintasan huruf tunggal **tidak aktif** saat Anda mengetik di input, textarea, select, atau field `contenteditable`, dan tidak aktif saat kombinasi modifier (Ctrl/⌘/Alt) dipakai kecuali disebutkan.
+
+| Pintasan | Aksi | Catatan |
+| --- | --- | --- |
+| `Ctrl/⌘ + K` | Buka pencarian global / command palette | Cari reservasi, navigasi, dan aksi cepat. |
+| `/` atau `F` | Buka pencarian global | Alternatif cepat dari keyboard. |
+| `N` | Buat reservasi baru | Hanya owner; viewer tidak bisa membuat reservasi. |
+| `R` | Muat ulang data | Refresh data admin dari backend aktif. |
+| `1`–`6` | Pindah tab admin | 1 Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Konfigurasi, 6 Sheets & Script. |
+| `?` | Buka/tutup bantuan pintasan | Menampilkan dialog daftar pintasan. |
+| `Esc` | Tutup dialog/palette | Juga menutup modal yang sedang terbuka. |
+
+#### Sintaks pencarian global (lanjutan)
+
+Field pencarian di toolbar **Daftar Reservasi** membuka command palette yang sama.
+
+| Contoh query | Hasil yang diharapkan |
+| --- | --- |
+| `leo` | Cari teks bebas: nama, email, WhatsApp, ID booking, atau fitur/halaman. |
+| `leo status:selesai` | Gabungkan teks bebas + filter status. |
+| `email:budi@example.com` | Filter berdasarkan email. |
+| `wa:0812` / `whatsapp:0812` | Filter berdasarkan nomor WhatsApp/telepon. |
+| `nama:leo` / `name:leo` | Filter berdasarkan nama tamu. |
+| `id:RANS-...` / `booking:...` | Filter berdasarkan ID reservasi. |
+
+> **Kunci filter yang didukung:** `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`. Nilai bisa memakai kutip, mis. `status:"tidak hadir"`.
+
+#### Aksesibilitas
+
+| Area | Perilaku yang diharapkan |
+| --- | --- |
+| Keyboard & fokus | Dialog/modal memiliki `role="dialog"`, `aria-modal`, judul berlabel, tutup `Esc`, focus trap, scroll lock, dan fokus kembali ke pemicu saat ditutup. |
+| Pintasan & kontrol | Kontrol umum memiliki `aria-keyshortcuts`/`title` jika relevan; ikon-only button harus punya nama aksesibel (`aria-label`/`title`). |
+| Fokus terlihat | Input/button/link mempertahankan indikator fokus terlihat (`focus:ring`/outline). Jangan hapus fokus visual. |
+| Status & warna | Status reservasi tidak hanya dibedakan warna; label teks tetap ada. Kontras teks brand/placeholder mengikuti aturan aksesibilitas. |
+| Reduced motion | Animasi yang ditulis menghormati `prefers-reduced-motion: reduce`; perubahan status tetap terbaca. |
+| Bahasa & label | Halaman publik menggunakan `lang="id"`; field form memiliki label terkait; pesan error/validasi ditampilkan sebagai teks. |
+
+> Untuk aturan desain/a11y lengkap, lihat [`DESIGN.md`](./DESIGN.md#11-accessibility).
+
 ---
 
 ## 5. Modul & fungsi admin
@@ -551,56 +598,17 @@ Modul integrasi dan pemulihan koneksi backend Apps Script.
 
 ## 7. FAQ & pemecahan masalah pengguna
 
-### Untuk pengunjung
+FAQ dan pemecahan masalah telah dipindahkan ke dokumen terpisah agar lebih mudah dirawat dan dicari.
 
-**Q: Kenapa tanggal/slot tidak bisa dipilih?**  
-A: Slot bisa tidak tersedia karena tanggal lewat, hari tutup, tanggal diblokir, kuota slot/harian penuh, waktu jeda/istirahat, atau belum memenuhi batas waktu pemesanan (lead time). Coba tanggal/jam lain.
+➡️ **Buka:** [`FAQ.md`](./FAQ.md)
 
-**Q: Saya sudah kirim formulir, apa artinya status saya?**  
-A: Jika mode persetujuan manual, permintaan biasanya berstatus *menunggu* hingga ditinjau pengurus. Jika auto-confirm aktif, bisa langsung disetujui. Cek email/konfirmasi yang ditampilkan setelah submit.
-
-**Q: Saya tidak menerima email.**  
-A: Pastikan alamat email benar, cek folder spam/promosi, dan tunggu beberapa saat. Pengiriman email bergantung pada konfigurasi backend/notifikasi yang aktif.
-
-**Q: Bisakah saya mengubah jadwal setelah mengirim?**  
-A: Jika **Layanan Mandiri Publik** diaktifkan admin, Anda bisa membuka **Kelola Reservasi** di halaman publik/layar sukses lalu masukkan **ID Reservasi** dan **Kode Konfirmasi** untuk membatalkan atau mengubah jadwal (sesuai kebijakan). Jika tidak aktif atau tidak memenuhi syarat, hubungi pengurus RAnS (WhatsApp/kontak resmi) dengan menyebutkan kode booking.
-
-### Untuk admin/pengurus
-
-**Q: Tidak bisa login / sesi habis terus.**  
-A: Pastikan kunci admin benar, koneksi webhook/backend aktif, dan sesi belum kedaluwarsa. Jika URL webhook salah, perbaiki dari layar login lalu coba lagi.
-
-**Q: Data tidak sinkron atau muncul pesan error sinkronisasi.**  
-A: Klik **Segarkan**. Jika mode webhook, periksa URL `/exec`, status deployment Apps Script, izin script, dan konektivitas. Mode webhook tidak otomatis jatuh ke mode lokal untuk mencegah data usang.
-
-**Q: Sudah klik simpan konfigurasi tapi perubahan tidak terlihat di perangkat lain.**  
-A: Pastikan pesan simpan menyatakan tersimpan ke tujuan yang benar (mis. Google Spreadsheet) dan bukan peringatan "belum terverifikasi". Simpan ulang setelah masalah koneksi/deploy diperbaiki. Perlu diingat, perubahan kode Apps Script mengharuskan deploy versi baru.
-
-**Q: Kalender menampilkan angka pada tanggal lampau, apakah itu kuota tersedia?**  
-A: Untuk hari operasional yang sudah lewat, kalender menampilkan **rekaman okupansi historis** (`x/y`) dengan gaya muted untuk evaluasi performa, bukan slot yang masih bisa dipesan.
-
-**Q: Tombol/aksi tertentu tidak muncul pada reservasi.**  
-A: Aksi bergantung pada status reservasi (mis. ubah jadwal hanya untuk pending; setujui/tolak sesuai alur status). Buka detail reservasi untuk konteks lengkap.
-
-**Q: Email test gagal.**  
-A: Pastikan backend email (Apps Script/Gmail) terkonfigurasi dan memiliki izin yang diperlukan. Pada mode server lokal non-Apps Script, pengiriman email test dapat tidak didukung.
-
-**Q: Mengapa tombol simpan/ubah status tidak bisa ditekan?**  
-A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik sistem bila Anda memerlukan akses ubah. Server juga akan menolak permintaan ubah dari sesi viewer.
-
-**Q: Mengapa tab Log Aktivitas kosong atau menyatakan tidak didukung?**  
-A: Mode lokal browser tidak menyimpan audit server. Gunakan mode webhook/API. Pada mode tersebut, kosongkan filter atau perluas rentang tanggal bila log lama tidak muncul; log juga dapat dibersihkan otomatis sesuai pengaturan retensi.
-
-**Q: Kapan "Blokir Tanggal Ini" / "Tutup Jadwal Tanggal Ini" berguna?**  
-A: Gunakan untuk penutupan ad-hoc pada tanggal tertentu saat Anda sedang meninjau hari itu di **Kalender & Kepadatan → Rincian Harian**. Contoh: kegiatan internal mendadak, maintenance, darurat operasional, atau kebutuhan menahan reservasi baru pada tanggal spesifik. Aksi ini menambahkan blokir tanggal eksplisit sehingga tanggal tidak bisa dipilih untuk reservasi baru; reservasi yang sudah ada tidak otomatis dibatalkan dan bisa dibuka kembali kapan saja.
-
-**Q: Apa bedanya "Blokir Tanggal Ini" dengan "Tanggal Diblokir / Ditutup" di Konfigurasi Sistem?**  
-A: Keduanya terkait blokir tanggal eksplisit, tetapi alur kerjanya berbeda. **Blokir Tanggal Ini** di Rincian Harian adalah pintasan operasional cepat untuk tanggal yang sedang dipilih (konteks kapasitas/reservasi aktif terlihat). **Tanggal Diblokir / Ditutup** di **Konfigurasi Sistem → Ketersediaan** adalah layar pengelolaan daftar blokir tanggal eksplisit (tambah/hapus/tinjau alasan) untuk perencanaan. Pola tutup berulang ditampilkan sebagai konteks read-only di kalender dan dikelola terpisah dari blokir eksplisit satu tanggal.
+Dokumen FAQ mencakup: pertanyaan pengunjung, admin/pengurus, konfigurasi/email/kalender/integrasi, keamanan/akses/privasi, serta pencarian global/pintasan/aksesibilitas.
 
 ---
 
 ## 8. Referensi dokumen terkait
 
+- [`FAQ.md`](./FAQ.md) — FAQ dan pemecahan masalah pengguna (publik & admin)
 - [`README.md`](../README.md) — operasi, deployment, konfigurasi, troubleshooting teknis
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — arsitektur sistem dan alur data
 - [`DIAGRAM.md`](./DIAGRAM.md) — diagram alur/journey publik dan admin

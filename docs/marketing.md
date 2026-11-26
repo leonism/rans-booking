@@ -103,7 +103,7 @@ Jika organisasi mengaktifkan layanan mandiri, pengunjung bisa mengecek, mengubah
 Di balik pengalaman publik yang sederhana, Rans Booking memberi pengurus ruang kendali yang kuat.
 
 ### Satu dashboard untuk operasional harian
-Pengurus dapat melihat permintaan masuk, jadwal terdekat, kapasitas hari ini, kalender kepadatan, dan status reservasi dalam satu tempat. Tidak perlu lagi mengumpulkan informasi dari banyak chat atau file.
+Pengurus dapat melihat permintaan masuk, jadwal terdekat, kapasitas hari ini, kalender kepadatan, dan status reservasi dalam satu tempat. Tidak perlu lagi mengumpulkan informasi dari banyak chat atau file. Pencarian global (`Ctrl/⌘+K`) dan pintasan keyboard membantu pengurus menemukan reservasi, membuka halaman, atau menjalankan aksi umum dengan lebih cepat.
 
 ### Aksi cepat, keputusan jelas
 Setujui, tolak, ubah jadwal, tandai selesai, tandai tidak hadir, batalkan, atau urungkan aksi — semua bisa dilakukan dengan alur yang jelas. Saat ada perubahan penting, sistem membantu menjaga komunikasi dan pencatatan tetap konsisten.

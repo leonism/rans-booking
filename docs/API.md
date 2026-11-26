@@ -43,6 +43,8 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
+> **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`users-guide.md`](./users-guide.md#45-pintasan-keyboard--aksesibilitas) and [`DESIGN.md`](./DESIGN.md#11-accessibility). These are UI concerns; API contracts remain unchanged.
+
 ## Authentication and authorization
 
 ### Admin roles
