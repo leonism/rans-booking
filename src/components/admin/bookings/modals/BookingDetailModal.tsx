@@ -124,7 +124,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 onClick={dismiss}
                 onPointerDown={(e) => e.stopPropagation()}
                 aria-label="Tutup rincian reservasi"
-                className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700"
+                className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
