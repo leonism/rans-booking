@@ -76,7 +76,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 - Confirmation/approval/decline/schedule-change/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email. Admin **Urungkan** (undo) restores status+`adminNotes` and passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
 - Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
-- Daily trigger at 08:00 for reminders, SLA pending reminders, thank-you follow-up/catch-up, automatic completion, optional daily admin digest, and audit-log retention pruning.
+- Hourly time trigger for reminders, auto-completion, thank-you catch-up, SLA pending reminders, optional daily admin digest (idempotency-guarded per day), and audit-log retention pruning.
 - `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
 
 ---
@@ -203,10 +203,10 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode`, `allowPendingScheduleEdit`, `allowApprovedScheduleEdit` | 60 min; 12 h; 10; 25; `manual`; pending edit off; approved edit off. `maxVisitorsPerDay` can be pre-populated/suggested as available slots × `maxVisitorsPerSlot` (excluding break/blocked slot blockers); admin can override. |
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays`, `capacityThresholds` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed); thresholds 60/80/100% |
 | Display | `dateFormat`, `timeFormat`, `bookingCodePrefix`, `confirmationCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS`; `KNF` |
-| Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h |
+| Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h (15-min increments supported) |
 | Extended notifications | `notificationSettings` (per-event visitor/admin toggles, recipients, opt-in `adminEvents.dailyDigest`) | all visitor events on, new-booking/SLA admin alerts on, digest off |
 | Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
-| Automation & workflow | `automationSettings`, `approvalWorkflow` (incl. `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`) | completion grace 4 h; reminders/thank-you on; public self-service off by default (cancel/reschedule flags default on when enabled) |
+| Automation & workflow | `automationSettings`, `approvalWorkflow` (incl. `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`) | completion grace 4 h (15-min increments supported); reminders/thank-you on; public self-service off by default (cancel/reschedule flags default on when enabled) |
 | Public content | `publicContent` (banner, hero overrides, `bookingUrl` for `{{bookingURL}}`, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
@@ -400,7 +400,7 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - Select `testRun` (or `initialSetup`) in the function dropdown and click **Run**.
 - **Review Permissions → Select account → Advanced → Go to … (unsafe) → Allow**.
 - `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs`, and installs
-  the daily 08:00 trigger.
+  the hourly automation trigger.
 - Select `showAdminKey` and click **Run**. Copy the `ADMIN_KEY` from the execution log.
 - Optional: add a read-only `ADMIN_VIEWER_KEY` Script Property (see
   [Read-only viewer key](#read-only-viewer-key-admin_viewer_key)). Generate a separate secret and

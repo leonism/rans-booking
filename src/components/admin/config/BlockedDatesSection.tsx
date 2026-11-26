@@ -1,10 +1,13 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, Info, Loader2, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { BlockedDate, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate } from '@/src/utils/date';
+import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface BlockedDatesSectionProps {
@@ -13,43 +16,6 @@ interface BlockedDatesSectionProps {
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   defaultOpen?: boolean;
 }
-
-const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
-    <label htmlFor={htmlFor}>{label}</label>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={`Info: ${label}`}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
-);
-
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
 
 export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   localConfig,
@@ -69,9 +35,20 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
   const handleAddBlockedDate = async () => {
     if (!newBlockDate || pendingAction) return;
     setActionError('');
+    const normalizedDate = String(newBlockDate).slice(0, 10);
+    const existing = (localConfig.blockedDates || []).find((b) => String(b?.date || '').slice(0, 10) === normalizedDate);
+    if (existing) {
+      setActionError(`Tanggal ${formatDisplayDate(normalizedDate, localConfig.dateFormat)} sudah diblokir${existing.reason ? ` (${existing.reason})` : ''}. Pilih tanggal lain.`);
+      return;
+    }
+    const recurring = findRecurringBlockedDate(normalizedDate, localConfig.recurringBlockedDates);
+    if (recurring) {
+      setActionError(`Tanggal ${formatDisplayDate(normalizedDate, localConfig.dateFormat)} sudah diblokir oleh pola berulang "${recurring.reason}". Pilih tanggal lain.`);
+      return;
+    }
     const newBlocked: BlockedDate = {
       id: 'block-' + Date.now(),
-      date: newBlockDate,
+      date: normalizedDate,
       reason: newBlockReason || 'Agenda Internal Panti'
     };
     const updated = {
@@ -142,6 +119,7 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
     : null;
 
   const isAdding = pendingAction === 'add';
+  const blockedDates = Array.isArray(localConfig.blockedDates) ? localConfig.blockedDates : [];
 
   return (
     <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -176,52 +154,58 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
       </div>
 
       {open ? (
-        <div id={contentId} className="space-y-3 px-4 pb-4 sm:space-y-4 sm:px-5 sm:pb-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="sm:w-[12rem]">
-              <LabelHint
-                htmlFor="blocked-date"
-                label="Tanggal Ditutup"
-                hint="Pilih tanggal yang tidak menerima kunjungan (libur/agenda internal)."
-              />
-              <input
-                id="blocked-date"
-                type="date"
-                value={newBlockDate}
-                onChange={e => setNewBlockDate(e.target.value)}
-                disabled={pendingAction !== null}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
-              />
+        <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tambah Tanggal Blokir</p>
+              <p className="mt-0.5 text-xs text-slate-500">Pilih tanggal dan beri alasan singkat. Perubahan disimpan langsung.</p>
             </div>
-            <div className="flex-1">
-              <LabelHint
-                htmlFor="blocked-reason"
-                label="Alasan Penutupan"
-                hint="Keterangan singkat alasan penutupan (mis. vaksinasi, renovasi, agenda internal)."
-              />
-              <input
-                id="blocked-reason"
-                type="text"
-                value={newBlockReason}
-                onChange={e => setNewBlockReason(e.target.value)}
-                disabled={pendingAction !== null}
-                placeholder="Alasan (misal: Vaksinasi / Renovasi)"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
-              />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="sm:w-[12rem]">
+                <LabelHint
+                  htmlFor="blocked-date"
+                  label="Tanggal Ditutup"
+                  hint="Pilih tanggal yang tidak menerima kunjungan (libur/agenda internal)."
+                />
+                <input
+                  id="blocked-date"
+                  type="date"
+                  value={newBlockDate}
+                  onChange={e => setNewBlockDate(e.target.value)}
+                  disabled={pendingAction !== null}
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
+                />
+              </div>
+              <div className="flex-1">
+                <LabelHint
+                  htmlFor="blocked-reason"
+                  label="Alasan Penutupan"
+                  hint="Keterangan singkat alasan penutupan (mis. vaksinasi, renovasi, agenda internal)."
+                />
+                <input
+                  id="blocked-reason"
+                  type="text"
+                  value={newBlockReason}
+                  onChange={e => setNewBlockReason(e.target.value)}
+                  disabled={pendingAction !== null}
+                  placeholder="Alasan (misal: Vaksinasi / Renovasi)"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 disabled:opacity-60 sm:text-[13px]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleAddBlockedDate}
+                disabled={!newBlockDate || pendingAction !== null}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
+              >
+                {isAdding ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                )}
+                {isAdding ? 'Menyimpan…' : 'Tambah Blokir'}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAddBlockedDate}
-              disabled={!newBlockDate || pendingAction !== null}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:text-[13px]"
-            >
-              {isAdding ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Plus className="h-4 w-4" aria-hidden="true" />
-              )}
-              {isAdding ? 'Menyimpan…' : 'Tambah Blokir'}
-            </button>
           </div>
 
           {actionError && (
@@ -230,36 +214,48 @@ export const BlockedDatesSection: React.FC<BlockedDatesSectionProps> = ({
             </p>
           )}
 
-          <div className="space-y-2">
-            {(Array.isArray(localConfig.blockedDates) ? localConfig.blockedDates : []).map(b => {
-              const isRemoving = pendingAction === b.id;
-              return (
-                <div
-                  key={b.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70"
-                >
-                  <div className="min-w-0">
-                    <span className="mr-2 font-mono text-sm font-semibold text-slate-900">
-                      {formatDisplayDate(b.date, localConfig.dateFormat)}
-                    </span>
-                    <span className="text-sm text-slate-600">{b.reason}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => requestRemoveBlockedDate(b.id)}
-                    disabled={pendingAction !== null}
-                    aria-label={`Hapus blokir tanggal ${formatDisplayDate(b.date, localConfig.dateFormat)}`}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isRemoving ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Tanggal Blokir</p>
+              <p className="mt-0.5 text-xs text-slate-500">Tanggal yang sudah diblokir. Hapus item untuk membuka kembali tanggal tersebut.</p>
+            </div>
+            {blockedDates.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">
+                Belum ada tanggal blokir. Tambahkan tanggal libur atau agenda internal jika diperlukan.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {blockedDates.map(b => {
+                  const isRemoving = pendingAction === b.id;
+                  return (
+                    <div
+                      key={b.id}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 p-3"
+                    >
+                      <div className="min-w-0">
+                        <span className="mr-2 font-mono text-sm font-semibold text-slate-900">
+                          {formatDisplayDate(b.date, localConfig.dateFormat)}
+                        </span>
+                        <span className="text-sm text-slate-600">{b.reason}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => requestRemoveBlockedDate(b.id)}
+                        disabled={pendingAction !== null}
+                        aria-label={`Hapus blokir tanggal ${formatDisplayDate(b.date, localConfig.dateFormat)}`}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isRemoving ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       ) : null}

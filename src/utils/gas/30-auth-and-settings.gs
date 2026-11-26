@@ -968,7 +968,7 @@ function normalizeAutomationSettings_(value, config) {
     }
   }
   return {
-    autoCompleteGraceHours: (raw.autoCompleteGraceHours === undefined || !isFinite(grace)) ? legacyThankYou : Math.min(720, Math.max(0, Math.floor(grace))),
+    autoCompleteGraceHours: (raw.autoCompleteGraceHours === undefined || !isFinite(grace)) ? legacyThankYou : Math.min(720, Math.max(0, Math.round(grace * 4) / 4)),
     reminderEnabled: raw.reminderEnabled === undefined ? defaults.reminderEnabled : (raw.reminderEnabled === true || raw.reminderEnabled === "true"),
     thankYouEnabled: raw.thankYouEnabled === undefined ? defaults.thankYouEnabled : (raw.thankYouEnabled === true || raw.thankYouEnabled === "true"),
     thankYouDisabledStatuses: disabled

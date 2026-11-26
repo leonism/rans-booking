@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ApprovalWorkflowPolicy, SystemConfig } from '@/src/types/booking';
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { Switch } from '@/src/components/ui/switch';
 
@@ -39,62 +40,76 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
       hint="Kebijakan status: alasan wajib saat tolak/batalkan, dan apakah reservasi yang sudah disetujui boleh dibatalkan."
       defaultOpen={false}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div
-          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-            updateWorkflow({ requireDeclineReason: !workflow.requireDeclineReason });
-          }}
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-slate-900">Wajib Alasan saat Menolak</span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus mengisi catatan/alasan saat menolak reservasi.</span>
-          </span>
-          <Switch
-            checked={workflow.requireDeclineReason}
-            onCheckedChange={(checked) => updateWorkflow({ requireDeclineReason: checked })}
-            aria-label="Wajib alasan saat menolak"
-            className="mt-0.5"
-          />
-        </div>
+      <div className="space-y-4">
+        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+          <div className="mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kebijakan Status</p>
+            <p className="mt-0.5 text-xs text-slate-500">Terapkan aturan audit dan batasan saat admin mengubah status reservasi.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+                updateWorkflow({ requireDeclineReason: !workflow.requireDeclineReason });
+              }}
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span>Wajib Alasan saat Menolak</span>
+                  <InlineInfo label="Wajib Alasan saat Menolak" hint="Jika aktif, admin harus mengisi catatan/alasan sebelum menolak reservasi. Alasan membantu audit dan dapat disertakan dalam email penolakan." />
+                </span>
+                <span className="block text-xs leading-snug text-slate-500">Admin harus mengisi alasan saat menolak.</span>
+              </span>
+              <Switch
+                checked={workflow.requireDeclineReason}
+                onCheckedChange={(checked) => updateWorkflow({ requireDeclineReason: checked })}
+                aria-label="Wajib alasan saat menolak"
+              />
+            </div>
 
-        <div
-          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-            updateWorkflow({ requireCancelReason: !workflow.requireCancelReason });
-          }}
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-slate-900">Wajib Alasan saat Membatalkan</span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus mengisi catatan/alasan saat membatalkan reservasi.</span>
-          </span>
-          <Switch
-            checked={workflow.requireCancelReason}
-            onCheckedChange={(checked) => updateWorkflow({ requireCancelReason: checked })}
-            aria-label="Wajib alasan saat membatalkan"
-            className="mt-0.5"
-          />
-        </div>
+            <div
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+                updateWorkflow({ requireCancelReason: !workflow.requireCancelReason });
+              }}
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span>Wajib Alasan saat Membatalkan</span>
+                  <InlineInfo label="Wajib Alasan saat Membatalkan" hint="Jika aktif, admin harus mengisi catatan/alasan saat membatalkan reservasi. Berguna untuk jejak operasional dan evaluasi pembatalan." />
+                </span>
+                <span className="block text-xs leading-snug text-slate-500">Admin harus mengisi alasan saat membatalkan.</span>
+              </span>
+              <Switch
+                checked={workflow.requireCancelReason}
+                onCheckedChange={(checked) => updateWorkflow({ requireCancelReason: checked })}
+                aria-label="Wajib alasan saat membatalkan"
+              />
+            </div>
 
-        <div
-          className="flex min-w-0 cursor-pointer items-start justify-between gap-4 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50 sm:col-span-2"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
-            updateWorkflow({ allowCancelApproved: !workflow.allowCancelApproved });
-          }}
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-slate-900">Izinkan Batalkan Reservasi Disetujui</span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Jika dinonaktifkan, reservasi berstatus Disetujui tidak dapat dibatalkan dari dasbor (admin tetap dapat menolak/menyelesaikan sesuai alur lain).</span>
-          </span>
-          <Switch
-            checked={workflow.allowCancelApproved}
-            onCheckedChange={(checked) => updateWorkflow({ allowCancelApproved: checked })}
-            aria-label="Izinkan batalkan reservasi disetujui"
-            className="mt-0.5"
-          />
+            <div
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 sm:col-span-2"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
+                updateWorkflow({ allowCancelApproved: !workflow.allowCancelApproved });
+              }}
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span>Izinkan Batalkan Reservasi Disetujui</span>
+                  <InlineInfo label="Izinkan Batalkan Reservasi Disetujui" hint="Jika dinonaktifkan, reservasi berstatus Disetujui tidak dapat dibatalkan dari dasbor. Gunakan untuk mencegah pembatalan tidak sengaja pada jadwal yang sudah dikonfirmasi." />
+                </span>
+                <span className="block text-xs leading-snug text-slate-500">Jika dinonaktifkan, reservasi Disetujui tidak dapat dibatalkan dari dasbor.</span>
+              </span>
+              <Switch
+                checked={workflow.allowCancelApproved}
+                onCheckedChange={(checked) => updateWorkflow({ allowCancelApproved: checked })}
+                aria-label="Izinkan batalkan reservasi disetujui"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </SectionCard>

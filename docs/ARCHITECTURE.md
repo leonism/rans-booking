@@ -569,18 +569,25 @@ quota error cannot lose a booking.
 
 ### 6.6 Scheduled jobs and maintenance
 
-- `setupDailyTrigger` installs a daily 08:00 trigger for `runDailyAutomations`, which (in automatic
-  completion mode) auto-completes expired approved bookings after the grace period, sends visit
-  reminders inside `reminderLeadHours`, and performs thank-you catch-up for completed bookings that
-  were not emailed yet, setting the corresponding sheet flags.
-- When `notificationSettings.adminEvents.dailyDigest` is enabled, the daily trigger also sends one
-  summary email (today's visits + pending requests) to the configured admin recipients. It is off
-  by default, so upgrading installations do not receive extra mail.
-- When `securitySettings.auditRetentionDays > 0`, the same trigger prunes `ActivityLogs` and
+- `setupDailyTrigger` (name kept for compatibility) installs an **hourly** time trigger for
+  `runDailyAutomations`. The hourly cadence makes reminder timing reliable (the old daily 08:00
+  trigger could miss reminder windows). The automation is idempotent: `reminderSent`/`thankYouSent`
+  flags prevent duplicate sends, daily digest uses a ScriptProperties day guard, and pending SLA
+  reminders use a per-booking ScriptProperties guard.
+- `runDailyAutomations` (in automatic completion mode) auto-completes expired approved bookings after
+  the grace period, sends visit reminders inside `reminderLeadHours`, performs thank-you catch-up for
+  completed bookings that were not emailed yet, sends pending-SLA admin reminders when configured, and
+  optionally sends a daily admin digest. `reminderLeadHours` and `autoCompleteGraceHours` support
+  15-minute increments (quarter-hour normalization in frontend and GAS). Reminder/thank-you catch-up
+  failures are logged to `ErrorLogs` via `appendErrorLog_`.
+- When `notificationSettings.adminEvents.dailyDigest` is enabled, the automation sends one summary
+  email (today's visits + pending requests) to the configured admin recipients. It is off by
+  default, so upgrading installations do not receive extra mail.
+- When `securitySettings.auditRetentionDays > 0`, the same automation prunes `ActivityLogs` and
   `ErrorLogs` rows older than the window and writes an `AUDIT_PRUNE` entry. `0` keeps logs forever.
 - `handleGetAdminData_` also runs auto-completion so the admin dashboard reflects completed visits
-  within its refresh cycle instead of waiting for the daily trigger.
-- `initialSetup` bootstraps sheets, default config, the admin key, and the daily trigger.
+  within its refresh cycle instead of waiting for the trigger.
+- `initialSetup` bootstraps sheets, default config, the admin key, and the hourly automation trigger.
 - `rotateAdminKey` regenerates the key, emails it to the configured contact, and logs the rotation.
 - `testRun` is the manual smoke test for the deployment.
 

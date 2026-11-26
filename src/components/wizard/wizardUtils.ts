@@ -159,7 +159,7 @@ export function getNextDays(
   const dayNames = t('wizard.dayShort') as string[];
   const monthNames = t('wizard.monthShort') as string[];
   const limit = Math.min(365, Math.max(1, Math.floor(Number(maxDays) || 21)));
-  for (let i = 1; i <= limit; i++) {
+  for (let i = 0; i < limit; i++) {
     const d = new Date(base);
     d.setDate(base.getDate() + i);
     const dateStr = toLocalDateString(d);

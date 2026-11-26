@@ -1,8 +1,8 @@
-import React, { useId, useState } from 'react';
-import { ChevronDown, Info } from 'lucide-react';
+import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -18,86 +18,28 @@ interface FormatSectionProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-const LabelHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
-    <span>{label}</span>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={`Info: ${label}`}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[16rem] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
-);
-
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
-
 export const FormatSection: React.FC<FormatSectionProps> = ({
   localConfig,
   setLocalConfig
 }) => {
-  const [open, setOpen] = useState(true);
-  const contentId = useId();
   const todayStr = todayString();
+  const dateFormat = normalizeDateFormat(localConfig.dateFormat);
+  const timeFormat = normalizeTimeFormat(localConfig.timeFormat);
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
-        <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Format Tampilan</h3>
-              <InlineInfo
-                label="Format Tampilan"
-                hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."
-              />
+      <SectionCard
+        title="Format Tampilan"
+        description="Atur format tampilan tanggal dan jam. Tidak mengubah data yang tersimpan."
+        hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."
+        defaultOpen
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan Format</p>
+              <p className="mt-0.5 text-xs text-slate-500">Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.</p>
             </div>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-              Atur format tampilan tanggal dan jam. Tidak mengubah data yang tersimpan.
-            </p>
-          </div>
-          <Tooltip placement="top">
-            <TooltipTrigger>
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                aria-controls={contentId}
-                aria-label={open ? 'Sembunyikan Format Tampilan' : 'Tampilkan Format Tampilan'}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-              >
-                <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
-          </Tooltip>
-        </div>
-
-        {open ? (
-          <div id={contentId} className="px-4 pb-4 sm:px-5 sm:pb-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
@@ -105,7 +47,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   hint="Mengubah cara tanggal ditampilkan di aplikasi. Data tanggal tetap disimpan sebagai YYYY-MM-DD."
                 />
                 <NativeSelect
-                  value={normalizeDateFormat(localConfig.dateFormat)}
+                  value={dateFormat}
                   onChange={(e) =>
                     setLocalConfig({ ...localConfig, dateFormat: normalizeDateFormat(e.target.value) })
                   }
@@ -116,13 +58,6 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-                  Contoh hari ini:{' '}
-                  <span className="font-medium text-slate-800">
-                    {formatDisplayDate(todayStr, normalizeDateFormat(localConfig.dateFormat))}
-                  </span>
-                  . Tampilan saja; data tetap YYYY-MM-DD.
-                </p>
               </div>
 
               <div className="min-w-0">
@@ -131,7 +66,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   hint="Mengubah cara jam ditampilkan (24 jam atau 12 jam). Data waktu tetap disimpan sebagai HH:mm."
                 />
                 <NativeSelect
-                  value={normalizeTimeFormat(localConfig.timeFormat)}
+                  value={timeFormat}
                   onChange={(e) =>
                     setLocalConfig({ ...localConfig, timeFormat: normalizeTimeFormat(e.target.value) })
                   }
@@ -142,18 +77,24 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-                  Contoh sesi:{' '}
-                  <span className="font-mono font-medium text-slate-800">
-                    {formatDisplayTimeRange('09:00', '10:00', normalizeTimeFormat(localConfig.timeFormat))} WIB
-                  </span>
-                  . Tampilan saja; data tetap HH:mm.
-                </p>
               </div>
             </div>
           </div>
-        ) : null}
-      </section>
+
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pratinjau</p>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <p className="text-xs leading-snug text-slate-600 sm:text-[13px]">
+                Tanggal hari ini: <span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
+              </p>
+              <p className="text-xs leading-snug text-slate-600 sm:text-[13px]">
+                Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} WIB</span>
+              </p>
+            </div>
+            <p className="mt-2 text-[11px] leading-snug text-slate-500">Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.</p>
+          </div>
+        </div>
+      </SectionCard>
     </div>
   );
 };

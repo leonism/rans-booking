@@ -1,11 +1,12 @@
 import React, { useId, useMemo, useState } from 'react';
-import { ChevronDown, Info, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import type { RecurringBlockedDate, SystemConfig } from '@/src/types/booking';
 import { normalizeRecurringBlockedDates } from '@/src/data/mockDatabase';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { useUndoAction } from '@/src/hooks/useUndoAction';
 
 interface RecurringBlockedDatesSectionProps {
@@ -38,23 +39,6 @@ const MONTH_OPTIONS = [
   { value: 5, label: 'Mei' }, { value: 6, label: 'Jun' }, { value: 7, label: 'Jul' }, { value: 8, label: 'Agu' },
   { value: 9, label: 'Sep' }, { value: 10, label: 'Okt' }, { value: 11, label: 'Nov' }, { value: 12, label: 'Des' }
 ];
-
-const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) => (
-  <Tooltip placement="top">
-    <TooltipTrigger>
-      <button
-        type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        aria-label={`Info: ${label}`}
-      >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
-      {hint}
-    </TooltipContent>
-  </Tooltip>
-);
 
 function ruleSummary(rule: RecurringBlockedDate): string {
   const monthsLabel = Array.isArray(rule.months) && rule.months.length > 0
@@ -92,6 +76,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
   const [allMonths, setAllMonths] = useState(true);
   const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string>('');
   const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
 
   const updateRules = (next: RecurringBlockedDate[]) => {
@@ -102,7 +87,14 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
     setSelectedMonths((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m].sort((a, b) => a - b)));
   };
 
+  const sameMonths = (a?: number[], b?: number[]) => {
+    const aa = Array.isArray(a) ? [...a].sort((x, y) => x - y).join(',') : '';
+    const bb = Array.isArray(b) ? [...b].sort((x, y) => x - y).join(',') : '';
+    return aa === bb;
+  };
+
   const handleAdd = () => {
+    setActionError('');
     const trimmedReason = reason.trim() || 'Agenda internal berulang';
     const months = allMonths ? undefined : selectedMonths;
     let rule: RecurringBlockedDate;
@@ -119,6 +111,24 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
         ...(months && months.length ? { months } : {})
       };
     }
+
+    const ruleMonths = Array.isArray(rule.months) && rule.months.length > 0 ? rule.months : null; // null = all months
+    const coveredByExisting = rules.some((r) => {
+      if (r.type !== rule.type) return false;
+      const samePattern =
+        (rule.type === 'day_of_month' && r.type === 'day_of_month' && r.day === rule.day) ||
+        (rule.type === 'nth_weekday' && r.type === 'nth_weekday' && r.weekday === rule.weekday && r.nth === rule.nth);
+      if (!samePattern) return false;
+      const existingMonths = Array.isArray(r.months) && r.months.length > 0 ? r.months : null;
+      if (existingMonths === null) return true; // existing covers all months
+      if (ruleMonths === null) return existingMonths === null; // only exact all-months duplicate; superset allowed
+      return ruleMonths.every((m) => existingMonths.includes(m));
+    });
+    if (coveredByExisting) {
+      setActionError(`Pola berulang "${ruleSummary(rule)}" sudah tercakup oleh pola yang ada. Tambahkan pola yang berbeda.`);
+      return;
+    }
+
     updateRules([...rules, rule]);
     setReason('');
     setSelectedMonths([]);
@@ -182,11 +192,17 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
 
       {open ? (
         <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 space-y-3">
-            <p className="text-sm font-semibold text-slate-900">Tambah pola penutupan berulang</p>
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4 space-y-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tambah Pola Penutupan Berulang</p>
+              <p className="mt-0.5 text-xs text-slate-500">Tentukan pola tanggal/hari dan alasan penutupan. Simpan konfigurasi untuk menerapkan.</p>
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Jenis pola</label>
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                  <span>Jenis pola</span>
+                  <InlineInfo label="Jenis pola" hint="Pilih pola berdasarkan tanggal tetap setiap bulan, atau hari ke-n dalam bulan (mis. Senin pertama)." />
+                </label>
                 <NativeSelect
                   value={type}
                   onChange={(e) => setType(e.target.value as 'day_of_month' | 'nth_weekday')}
@@ -196,7 +212,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Alasan penutupan</label>
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                  <span>Alasan penutupan</span>
+                  <InlineInfo label="Alasan penutupan" hint="Keterangan singkat yang menjelaskan alasan pola penutupan berulang ini." />
+                </label>
                 <input
                   type="text"
                   value={reason}
@@ -208,7 +227,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
 
               {type === 'day_of_month' ? (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Tanggal (1-31)</label>
+                  <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <span>Tanggal (1-31)</span>
+                    <InlineInfo label="Tanggal" hint="Tanggal dalam bulan yang akan ditutup. Jika bulan tidak memiliki tanggal tersebut, pola dilewati pada bulan itu." />
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -222,7 +244,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               ) : (
                 <>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">Hari</label>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                      <span>Hari</span>
+                      <InlineInfo label="Hari" hint="Hari dalam minggu yang menjadi dasar pola berulang." />
+                    </label>
                     <NativeSelect
                       value={weekday}
                       onChange={(e) => setWeekday(Number(e.target.value))}
@@ -233,7 +258,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                     </NativeSelect>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">Pola minggu</label>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                      <span>Pola minggu</span>
+                      <InlineInfo label="Pola minggu" hint="Pilih kemunculan hari ke-berapa dalam bulan, atau terakhir di bulan." />
+                    </label>
                     <NativeSelect
                       value={nth}
                       onChange={(e) => setNth(Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | -1)}
@@ -248,7 +276,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Berlaku pada bulan</label>
+              <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <span>Berlaku pada bulan</span>
+                <InlineInfo label="Berlaku pada bulan" hint="Batasi pola ke bulan tertentu, atau biarkan berlaku setiap bulan." />
+              </label>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -297,31 +328,40 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               {!allMonths && selectedMonths.length === 0 ? (
                 <p className="mt-1 text-xs text-amber-700">Pilih minimal satu bulan atau gunakan "Setiap bulan".</p>
               ) : null}
+              {actionError ? (
+                <p role="alert" className="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{actionError}</p>
+              ) : null}
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Pola Penutupan Berulang</p>
+              <p className="mt-0.5 text-xs text-slate-500">Pola aktif yang otomatis menutup tanggal yang cocok. Simpan konfigurasi setelah mengubah daftar.</p>
+            </div>
             {rules.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-500">
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">
                 Belum ada pola penutupan berulang.
               </div>
             ) : (
-              rules.map((rule) => (
-                <div key={rule.id} className="flex items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">{rule.reason}</p>
-                    <p className="text-xs text-slate-600">{ruleSummary(rule)}</p>
+              <div className="space-y-2">
+                {rules.map((rule) => (
+                  <div key={rule.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">{rule.reason}</p>
+                      <p className="text-xs text-slate-600">{ruleSummary(rule)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => requestRemove(rule.id)}
+                      aria-label={`Hapus pola ${rule.reason}`}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => requestRemove(rule.id)}
-                    aria-label={`Hapus pola ${rule.reason}`}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
         </div>

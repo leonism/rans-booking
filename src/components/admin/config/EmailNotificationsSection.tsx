@@ -248,68 +248,13 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       </CollapsibleCard>
 
       <CollapsibleCard
-        title="Otomasi & Waktu"
-        description="Atur pengingat, jeda penyelesaian otomatis, dan perilaku ucapan terima kasih."
-        hint="Pengaturan waktu otomasi. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
+        title="Perilaku otomatisasi"
+        description="Atur perilaku pengingat dan ucapan terima kasih."
+        hint="Kontrol perilaku pengingat dan ucapan terima kasih. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
         defaultOpen={false}
       >
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
-              <p className="mt-0.5 text-xs text-slate-500">Tentukan waktu pengingat dan jeda penyelesaian otomatis.</p>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-              <div>
-                <LabelHint label="Pengingat Sebelum (Jam)" hint="Berapa jam sebelum waktu kunjungan pengingat dikirim. 0 = tidak aktif. Nilai ini juga mengontrol otomasi pengingat; pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif agar email benar-benar terkirim." />
-                <NativeSelect
-                  value={localConfig.reminderLeadHours}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    setLocalConfig((prev) => ({
-                      ...prev,
-                      reminderLeadHours: v,
-                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || {}), reminderEnabled: v > 0 }, { ...prev, reminderLeadHours: v })
-                    }));
-                  }}
-                >
-                  {Array.from(new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, 168, localConfig.reminderLeadHours ?? 0]))
-                    .filter((v) => v >= 0 && v <= 168)
-                    .sort((a, b) => a - b)
-                    .map((hours) => (
-                      <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam (tidak aktif)' : `${hours} Jam sebelum kunjungan`}</NativeSelectOption>
-                    ))}
-                </NativeSelect>
-              </div>
-              <div>
-                <LabelHint label="Jeda Penyelesaian Otomatis (Jam)" hint="Waktu tunggu setelah slot kunjungan berakhir sebelum reservasi Approved otomatis menjadi Completed (hanya berlaku saat mode penyelesaian otomatis). Nilai ini juga dipakai sebagai jeda thank-you agar email tindak lanjut tidak terkirim terlalu cepat." />
-                <NativeSelect
-                  value={automationSettings.autoCompleteGraceHours}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    setLocalConfig((prev) => ({
-                      ...prev,
-                      thankYouDelayHours: v,
-                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || getDefaultAutomationSettings(prev)), autoCompleteGraceHours: v }, prev)
-                    }));
-                  }}
-                >
-                  {Array.from(new Set([0, 1, 2, 3, 4, 6, 12, 24, 48, 72, 168, automationSettings.autoCompleteGraceHours]))
-                    .filter((v) => v >= 0 && v <= 720)
-                    .sort((a, b) => a - b)
-                    .map((hours) => (
-                      <NativeSelectOption key={hours} value={hours}>{hours === 0 ? '0 Jam' : `${hours} Jam setelah kunjungan`}</NativeSelectOption>
-                    ))}
-                </NativeSelect>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perilaku otomatisasi</p>
-              <p className="mt-0.5 text-xs text-slate-500">Atur perilaku pengingat dan ucapan terima kasih.</p>
-            </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
                 <span className="min-w-0">
@@ -321,7 +266,17 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
                 </span>
                 <Switch
                   checked={automationSettings.reminderEnabled}
-                  onCheckedChange={(checked) => updateAutomation({ reminderEnabled: checked })}
+                  onCheckedChange={(checked) => {
+                    setLocalConfig((prev) => {
+                      const currentLead = Number(prev.reminderLeadHours ?? 0);
+                      const nextLead = checked ? (currentLead > 0 ? currentLead : 24) : 0;
+                      const nextAuto = normalizeAutomationSettings(
+                        { ...(prev.automationSettings || {}), reminderEnabled: checked && nextLead > 0 },
+                        { ...prev, reminderLeadHours: nextLead }
+                      );
+                      return { ...prev, reminderLeadHours: nextLead, automationSettings: nextAuto };
+                    });
+                  }}
                   aria-label="Kirim pengingat kunjungan"
                 />
               </label>
@@ -341,7 +296,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
               </label>
             </div>
             <div className="mt-3 border-t border-slate-200/80 pt-3">
-              <LabelHint label="Jangan kirim terima kasih untuk status" hint="Centang status/outcome yang tidak boleh menerima email terima kasih. Contoh umum: cancelled atau no_show. Ini mencegah pesan terima kasih terkirim pada kunjungan yang batal/tidak hadir, sambil tetap mengizinkan status lain." />
+              <LabelHint label="Jangan kirim email terima kasih untuk status" hint="Centang status/outcome yang tidak boleh menerima email terima kasih. Contoh umum: cancelled atau no_show. Ini mencegah pesan terima kasih terkirim pada kunjungan yang batal/tidak hadir, sambil tetap mengizinkan status lain." />
               <div className="flex flex-wrap gap-2">
                 {(['pending', 'approved', 'declined', 'completed', 'cancelled', 'no_show'] as const).map((status) => {
                   const checked = automationSettings.thankYouDisabledStatuses.includes(status);
@@ -363,10 +318,89 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
                 })}
               </div>
             </div>
-            <p className="mt-3 text-xs leading-snug text-slate-500 sm:text-[13px]">
-              Beberapa otomasi (pengingat/SLA/penyelesaian otomatis backend) dijalankan oleh Google Apps Script terjadwal saat mode webhook.
-            </p>
+            <div className="mt-4 border-t border-slate-200/80 pt-4">
+              <div className="mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
+                <p className="mt-0.5 text-xs text-slate-500">Tentukan waktu pengingat dan jeda penyelesaian otomatis.</p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+              <div>
+                <LabelHint label="Pengingat Sebelum Kunjungan" hint="Berapa lama sebelum kunjungan pengingat dikirim. Pilih 0 untuk menonaktifkan. Pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif." />
+                <NativeSelect
+                  value={String(localConfig.reminderLeadHours)}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setLocalConfig((prev) => ({
+                      ...prev,
+                      reminderLeadHours: v,
+                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || {}), reminderEnabled: v > 0 }, { ...prev, reminderLeadHours: v })
+                    }));
+                  }}
+                >
+                  {(() => {
+                    const formatDuration = (hours: number) => {
+                      if (hours === 0) return '0 (tidak aktif)';
+                      const totalMinutes = Math.round(hours * 60);
+                      const h = Math.floor(totalMinutes / 60);
+                      const m = totalMinutes % 60;
+                      if (h === 0) return `${m} menit sebelum kunjungan`;
+                      if (m === 0) return `${h} jam sebelum kunjungan`;
+                      return `${h} jam ${m} menit sebelum kunjungan`;
+                    };
+                    const base: number[] = [];
+                    for (let m = 0; m <= 24 * 60; m += 15) base.push(m / 60);
+                    [36, 48, 72, 168].forEach((h) => base.push(h));
+                    const current = Number(localConfig.reminderLeadHours ?? 0);
+                    if (Number.isFinite(current)) base.push(current);
+                    return Array.from(new Set(base.map((v) => Math.round(v * 4) / 4)))
+                      .filter((v) => v >= 0 && v <= 168)
+                      .sort((a, b) => a - b)
+                      .map((hours) => (
+                        <NativeSelectOption key={String(hours)} value={String(hours)}>{formatDuration(hours)}</NativeSelectOption>
+                      ));
+                  })()}
+                </NativeSelect>
+              </div>
+              <div>
+                <LabelHint label="Jeda Penyelesaian Otomatis" hint="Jeda setelah kunjungan selesai sebelum reservasi otomatis ditandai Selesai. Jeda ini juga dipakai sebelum mengirim email ucapan terima kasih." />
+                <NativeSelect
+                  value={String(automationSettings.autoCompleteGraceHours)}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setLocalConfig((prev) => ({
+                      ...prev,
+                      thankYouDelayHours: v,
+                      automationSettings: normalizeAutomationSettings({ ...(prev.automationSettings || getDefaultAutomationSettings(prev)), autoCompleteGraceHours: v }, prev)
+                    }));
+                  }}
+                >
+                  {(() => {
+                    const formatDuration = (hours: number) => {
+                      if (hours === 0) return '0 (langsung)';
+                      const totalMinutes = Math.round(hours * 60);
+                      const h = Math.floor(totalMinutes / 60);
+                      const m = totalMinutes % 60;
+                      if (h === 0) return `${m} menit setelah kunjungan`;
+                      if (m === 0) return `${h} jam setelah kunjungan`;
+                      return `${h} jam ${m} menit setelah kunjungan`;
+                    };
+                    const base: number[] = [];
+                    for (let m = 0; m <= 24 * 60; m += 15) base.push(m / 60);
+                    [36, 48, 72, 168].forEach((h) => base.push(h));
+                    const current = Number(automationSettings.autoCompleteGraceHours ?? 0);
+                    if (Number.isFinite(current)) base.push(current);
+                    return Array.from(new Set(base.map((v) => Math.round(v * 4) / 4)))
+                      .filter((v) => v >= 0 && v <= 720)
+                      .sort((a, b) => a - b)
+                      .map((hours) => (
+                        <NativeSelectOption key={String(hours)} value={String(hours)}>{formatDuration(hours)}</NativeSelectOption>
+                      ));
+                  })()}
+                </NativeSelect>
+              </div>
+            </div>
           </div>
+        </div>
         </div>
       </CollapsibleCard>
 

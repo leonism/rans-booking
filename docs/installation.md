@@ -369,9 +369,9 @@ Apps Script manages spreadsheet structures (created/ensured by setup flows), typ
 - **ActivityLogs** (audit trail; newest-first filtering/pagination via `get_logs`)
 - **ErrorLogs** (failures/partial side-effect issues)
 
-`securitySettings.auditRetentionDays` optionally prunes both log sheets from the daily 08:00
-trigger. The default `0` keeps rows forever. Booking rows include the consent version captured at
-submission.
+`securitySettings.auditRetentionDays` optionally prunes both log sheets from the hourly automation
+trigger (idempotency-guarded). The default `0` keeps rows forever. Booking rows include the
+consent version captured at submission.
 
 Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 
@@ -385,7 +385,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 - Verify webhook connectivity if sync errors appear
 - Review **Log Aktivitas** for a filtered audit trail and export CSV when investigating changes
 - Review Apps Script execution logs / spreadsheet logs when investigating issues
-- Check retention settings before archiving: pruning is permanent once the daily trigger runs
+- Check retention settings before archiving: pruning is permanent once the hourly automation trigger runs
 - Test email templates after edits (admin **test send**) before relying on them operationally
 
 ### 10.2 Updating application code
@@ -446,7 +446,7 @@ Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
 | CI fails on `Code.gs` stale diff | Canonical GAS modules/defaults changed but generated file not committed | Run `npm run build:gas`, commit `google-apps-script/Code.gs` |
 | Tests pass locally but CI behavior differs | Node version mismatch | Use Node 22+ (same major as CI) |
 | `/buna/` 404 on refresh in static hosting | SPA fallback not configured | Configure host/CDN rewrite to `index.html` |
-| Emails/calendar side effects not happening | GAS permissions/triggers/config toggles/issues | Check Apps Script execution logs, Gmail/Calendar permissions, notification settings, and daily trigger setup |
+| Emails/calendar side effects not happening | GAS permissions/triggers/config toggles/issues | Check Apps Script execution logs, Gmail/Calendar permissions, notification/automation settings, and hourly automation trigger setup (rerun `setupDailyTrigger()` after redeploy) |
 
 ---
 
