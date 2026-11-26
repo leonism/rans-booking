@@ -16,6 +16,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
 
   return (
     <SectionCard
+      id="blocked-slot-policy"
       title="Kebijakan Waktu Blokir"
       description="Atur apakah slot yang tumpang tindih dengan waktu blokir dapat dipilih, oleh siapa, dan bagaimana kuota diperlakukan."
       hint="Pengecualian untuk waktu blokir slot. Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride."

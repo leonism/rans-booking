@@ -82,6 +82,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
 
   return (
     <SectionCard
+      id="operating-days"
       title="Hari & Jam Operasional per Hari"
       description="Pilih hari buka dan atur jam operasional khusus per hari (opsional)."
       hint="Hari yang tidak aktif tertutup untuk kunjungan publik. Jika jam per hari tidak diisi khusus, sistem memakai jam operasional default."

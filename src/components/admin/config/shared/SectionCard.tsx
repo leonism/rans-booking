@@ -4,6 +4,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 
 interface SectionCardProps {
+  id?: string;
   title: string;
   description?: string;
   hint?: string;
@@ -15,6 +16,7 @@ interface SectionCardProps {
  * Collapsible settings card used by the configuration subtabs.
  */
 export const SectionCard: React.FC<SectionCardProps> = ({
+  id,
   title,
   description,
   hint,
@@ -25,7 +27,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   const contentId = useId();
 
   return (
-    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
+    <section id={id} data-config-section={id} className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40">
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">

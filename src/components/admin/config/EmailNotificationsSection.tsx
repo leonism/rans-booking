@@ -47,16 +47,17 @@ const InlineInfo: React.FC<{ label: string; hint: string }> = ({ label, hint }) 
 );
 
 const CollapsibleCard: React.FC<{
+  id?: string;
   title: string;
   description?: string;
   hint?: string;
   defaultOpen?: boolean;
   children: React.ReactNode;
-}> = ({ title, description, hint, defaultOpen = true, children }) => {
+}> = ({ id, title, description, hint, defaultOpen = true, children }) => {
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   return (
-    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
+    <section id={id} data-config-section={id} className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40">
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -97,7 +98,7 @@ const visitorEventLabels: Array<{ key: keyof NonNullable<SystemConfig['notificat
   { key: 'approval', label: 'Persetujuan', desc: 'Email saat reservasi disetujui.', hint: 'Dikirim saat admin menyetujui reservasi, atau saat reservasi langsung disetujui oleh auto-confirm. Pastikan isi template memuat jadwal final dan instruksi kedatangan.' },
   { key: 'scheduleChange', label: 'Perubahan jadwal', desc: 'Email saat jadwal reservasi diubah admin.', hint: 'Dikirim saat admin mengubah tanggal/jam reservasi. Jika jadwal tidak berubah (tanggal & jam sama), sistem tidak mengirim email ini. Token {{previousVisitDate}}/{{previousTimeSlot}} berguna untuk menjelaskan perubahan.' },
   { key: 'rejection', label: 'Penolakan', desc: 'Email saat reservasi ditolak.', hint: 'Dikirim saat admin menolak reservasi. Sertakan {{adminNotes}} di template agar alasan penolakan tersampaikan dengan jelas dan sopan kepada pengunjung.' },
-  { key: 'reminder', label: 'Pengingat kunjungan', desc: 'Email pengingat sebelum waktu kunjungan.', hint: 'Dikirim sebelum kunjungan sesuai "Pengingat Sebelum (Jam)" dan memerlukan "Kirim pengingat kunjungan" aktif. Di mode webhook GAS, pengingat diproses oleh otomasi harian; pastikan lead time > 0.' },
+  { key: 'reminder', label: 'Pengingat kunjungan', desc: 'Email pengingat sebelum waktu kunjungan.', hint: 'Dikirim sebelum kunjungan sesuai "Pengingat Sebelum (Jam)" dan memerlukan "Kirim email pengingat kunjungan" aktif. Di mode webhook GAS, pengingat diproses oleh otomasi harian; pastikan lead time > 0.' },
   { key: 'thankYou', label: 'Ucapan terima kasih', desc: 'Email tindak lanjut setelah kunjungan selesai.', hint: 'Dikirim setelah kunjungan selesai/eligible sesuai aturan otomatisasi. Tidak dikirim untuk status yang dikecualikan atau jika sudah terkirim (thankYouSent). Gunakan untuk apresiasi, dokumentasi, atau ajakan donasi lanjutan.' }
 ];
 
@@ -192,6 +193,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
   return (
     <div className="space-y-4 sm:space-y-5">
       <CollapsibleCard
+        id="visitor-notifications"
         title="Notifikasi Pengunjung"
         description="Atur kanal/event email yang dikirim ke pengunjung."
         hint="Master toggle dan toggle per event untuk email pengunjung."
@@ -248,6 +250,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       </CollapsibleCard>
 
       <CollapsibleCard
+        id="automation-behavior"
         title="Perilaku otomatisasi"
         description="Atur perilaku pengingat dan ucapan terima kasih."
         hint="Kontrol perilaku pengingat dan ucapan terima kasih. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
@@ -283,8 +286,8 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
               <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
-                    <span>Kirim ucapan terima kasih</span>
-                    <InlineInfo label="Kirim ucapan terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
+                    <span>Kirim email ucapan terima kasih</span>
+                    <InlineInfo label="Kirim ucapan email terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
                   </span>
                   <span className="block text-xs leading-snug text-slate-500">Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.</span>
                 </span>
@@ -405,6 +408,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       </CollapsibleCard>
 
       <CollapsibleCard
+        id="admin-notifications"
         title="Notifikasi Admin"
         description="Atur penerima dan event notifikasi untuk pengurus/admin."
         hint="Email kontak utama tetap digunakan; Anda dapat menambah penerima tambahan."
@@ -548,6 +552,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       </CollapsibleCard>
 
       <CollapsibleCard
+        id="calendar-settings"
         title="Pengaturan Kalender"
         description="Sinkronkan reservasi yang disetujui ke Google Calendar secara otomatis."
         hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."

@@ -22,7 +22,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <SectionCard title="Banner & Pesan Publik" description="Konten yang ditampilkan di halaman reservasi publik." defaultOpen>
+      <SectionCard id="public-banner" title="Banner & Pesan Publik" description="Konten yang ditampilkan di halaman reservasi publik." defaultOpen>
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="flex items-center justify-between gap-4">
@@ -56,7 +56,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard title="Judul & Pesan WhatsApp" description="Override judul hero publik dan template pesan WhatsApp setelah reservasi.">
+      <SectionCard id="public-whatsapp" title="Judul & Pesan WhatsApp" description="Override judul hero publik dan template pesan WhatsApp setelah reservasi.">
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
@@ -90,7 +90,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard title="Tautan & Informasi Kontak Publik" description="Tautan peta, donasi, dan informasi jam operasional publik.">
+      <SectionCard id="public-links" title="Tautan & Informasi Kontak Publik" description="Tautan peta, donasi, dan informasi jam operasional publik.">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tautan & Kontak</p>
@@ -117,7 +117,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard title="Konten Panduan (Opsional)" description="Teks panduan/FAQ/etika/wishlist yang dapat dikelola admin untuk referensi publik.">
+      <SectionCard id="public-guides" title="Konten Panduan (Opsional)" description="Teks panduan/FAQ/etika/wishlist yang dapat dikelola admin untuk referensi publik.">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Konten Referensi</p>

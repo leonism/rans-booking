@@ -12,6 +12,7 @@ interface ApprovalFlowCardProps {
 
 export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig, setLocalConfig }) => (
   <SectionCard
+    id="approval-flow"
     title="Alur Persetujuan & Perubahan Jadwal"
     description="Tentukan cara reservasi disetujui dan apakah jadwal dapat diubah."
     hint="Pengaturan alur persetujuan reservasi dan izin ubah jadwal untuk reservasi pending/disetujui."

@@ -29,6 +29,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
+        id="display-format"
         title="Format Tampilan"
         description="Atur format tampilan tanggal dan jam. Tidak mengubah data yang tersimpan."
         hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."

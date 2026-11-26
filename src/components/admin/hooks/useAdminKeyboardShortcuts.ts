@@ -3,6 +3,7 @@ import type { AdminTabId } from '@/src/components/admin/types';
 
 type ShortcutHandlers = {
   onFocusSearch?: () => void;
+  onToggleGlobalSearch?: () => void;
   onCreateBooking?: () => void;
   onRefresh?: () => void;
   onSelectTab?: (tab: AdminTabId) => void;
@@ -25,10 +26,19 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+
+      const key = e.key.toLowerCase();
+      const metaOrCtrl = e.metaKey || e.ctrlKey;
+
+      if (metaOrCtrl && !e.altKey && key === 'k') {
+        e.preventDefault();
+        handlers.onToggleGlobalSearch?.();
+        return;
+      }
+
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
 
-      const key = e.key.toLowerCase();
       if (key === '?' || (e.shiftKey && key === '/')) {
         e.preventDefault();
         setHelpOpen(v => !v);
@@ -78,10 +88,11 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
 }
 
 export const ADMIN_SHORTCUTS: Array<{ keys: string; description: string }> = [
-  { keys: '/ atau F', description: 'Fokus ke pencarian reservasi' },
-  { keys: 'N', description: 'Buat reservasi baru' },
-  { keys: 'R', description: 'Muat ulang data' },
-  { keys: '1–6', description: 'Pindah tab admin' },
-  { keys: '?', description: 'Tampilkan/sembunyikan pintasan' },
-  { keys: 'Esc', description: 'Tutup dialog/pintasan' }
+  { keys: 'Ctrl/⌘ + K', description: 'Buka pencarian global / Open global search' },
+  { keys: '/ atau F', description: 'Buka pencarian global / Open global search' },
+  { keys: 'N', description: 'Buat reservasi baru / New booking' },
+  { keys: 'R', description: 'Muat ulang data / Refresh data' },
+  { keys: '1–6', description: 'Pindah tab admin / Switch admin tab' },
+  { keys: '?', description: 'Tampilkan/sembunyikan pintasan / Toggle shortcuts' },
+  { keys: 'Esc', description: 'Tutup dialog/pintasan / Close dialog' }
 ];

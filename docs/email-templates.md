@@ -909,13 +909,11 @@
               </table>
             </td>
           </tr>
-
           <!-- Body -->
           <tr>
             <td class="email-body" style="padding: 28px; font-size: 15px; line-height: 1.85; letter-spacing: 0.01em; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #334155;">
               <p style="margin: 0 0 16px;">Halo <strong>{{visitorName}}</strong>,</p>
               <p style="margin: 0 0 20px; line-height: 1.85;">Ini adalah email pengingat bahwa kunjungan Anda ke Rumah Anak Surga Semarang sudah semakin dekat. Kami menantikan kehadiran dan silaturahmi Anda bersama adik-adik.</p>
-
               <div class="info-box" style="background-color: #fff0f5; border: 1px solid #f3bfd4; border-radius: 12px; padding: 18px 20px; margin: 0 0 22px;">
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Detail Kunjungan Anda</p>
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
@@ -937,9 +935,7 @@
                   <li style="margin: 0;">Jika ada perubahan rencana, mohon kabari kami agar jadwal dapat kami sesuaikan.</li>
                 </ol>
               </div>
-
-              <p style="margin: 0 0 14px; line-height: 1.85;">Terima kasih atas perhatian dan niat baik Anda. Sampai jumpa di Rumah Anak Surga Semarang!</p>
-              <p style="margin: 0 0 8px; line-height: 1.85; word-break: break-word;">Kontak WhatsApp Pengurus: <strong>{{orgPhone}}</strong><br>Alamat Panti: {{orgAddress}}</p>
+              <p style="margin: 0 0 14px; line-height: 1.85;">Terima kasih atas perhatian dan niat baik Anda. Sampai jumpa di Rumah Anak Surga Semarang!</p>              
             </td>
           </tr>
 

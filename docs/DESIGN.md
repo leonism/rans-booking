@@ -666,7 +666,7 @@ Rules:
 - Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
 - Colour contrast for brand text on white passes AA.
 - Reduced motion is honoured for entrance animations.
-- Admin dashboard keyboard shortcuts are available for common actions: `/` or `F` focuses booking search, `N` opens manual booking create (owner only), `R` refreshes data, `1`–`6` switches admin tabs, `?` toggles the shortcut help dialog, and `Esc` closes it. Shortcuts ignore typing targets/contenteditable fields and modifier-key combos; common actions expose `aria-keyshortcuts`/titles where applicable.
+- Admin dashboard keyboard shortcuts: `Ctrl/⌘+K` (and `/` or `F`) opens global search/command palette, `N` opens manual booking create (owner only), `R` refreshes data, `1`–`6` switches admin tabs, `?` toggles shortcut help, and `Esc` closes dialogs. Global search indexes bookings, navigation targets (tabs/config sections), and quick actions with bilingual keywords and advanced filters (`status:`, `name:`, `email:`, `wa:`, `id:`). Single-key shortcuts ignore typing targets/contenteditable fields and modifier combos; common actions expose `aria-keyshortcuts`/titles where applicable.
 
 **Gaps to close when touching a screen**
 

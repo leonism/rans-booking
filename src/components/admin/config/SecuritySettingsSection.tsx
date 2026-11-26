@@ -21,6 +21,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
   return (
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
+        id="security-session"
         title="Sesi & Persetujuan"
         description="Atur sesi admin, versi persetujuan, dan retensi log audit."
         hint="Pengaturan keamanan dasar dan tata kelola data. Perubahan sesi berlaku untuk sesi admin baru setelah disimpan."

@@ -22,6 +22,8 @@ import { ReservationFlowSection } from '@/src/components/admin/config/Reservatio
 import { SecurityDisplaySection } from '@/src/components/admin/config/SecurityDisplaySection';
 import { Tabs } from '@/src/components/ui/Tabs';
 
+export type ConfigSubTab = 'availability' | 'reservation' | 'quota' | 'identity' | 'notifications' | 'public' | 'security-display';
+
 interface ConfigTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
@@ -31,9 +33,9 @@ interface ConfigTabProps {
   dataMode?: DataMode | null;
   isLoading?: boolean;
   readOnly?: boolean;
+  requestedSubTab?: ConfigSubTab | null;
+  onRequestedSubTabHandled?: () => void;
 }
-
-type ConfigSubTab = 'availability' | 'reservation' | 'quota' | 'identity' | 'notifications' | 'public' | 'security-display';
 
 const SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   {
@@ -81,11 +83,19 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   hasUnsavedChanges = false,
   dataMode = null,
   isLoading = false,
-  readOnly = false
+  readOnly = false,
+  requestedSubTab = null,
+  onRequestedSubTabHandled
 }) => {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('availability');
   const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!requestedSubTab) return;
+    setActiveSubTab(requestedSubTab);
+    onRequestedSubTabHandled?.();
+  }, [requestedSubTab, onRequestedSubTabHandled]);
 
   useEffect(() => {
     return () => {
