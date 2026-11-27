@@ -295,7 +295,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
-        <div className="min-w-0">
+        <div className="hidden min-w-0 md:block">
           <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <History className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Log Aktivitas</span>

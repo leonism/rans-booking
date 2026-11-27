@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminDashboardProps, AdminTabId } from '@/src/components/admin/types';
-import { X } from 'lucide-react';
+import { Database, History, Settings, X } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
 import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
 import { SyncErrorBanner } from '@/src/components/admin/layout/SyncErrorBanner';
@@ -236,6 +236,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             lastSyncedAt={lastSyncedAt}
             isLoading={!adminDataReady}
             syncError={syncError}
+            mobileTitle={
+              activeTab === 'logs'
+                ? 'Log Aktivitas'
+                : activeTab === 'config'
+                  ? 'Konfigurasi Sistem'
+                  : activeTab === 'sheets'
+                    ? 'Google Sheets & Apps Script'
+                    : undefined
+            }
+            mobileSubtitle={
+              activeTab === 'logs'
+                ? 'Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.'
+                : undefined
+            }
+            mobileIcon={
+              activeTab === 'logs'
+                ? <History className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                : activeTab === 'config'
+                  ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                  : activeTab === 'sheets'
+                    ? <Database className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                    : undefined
+            }
           />
         ) : (
           <div className="hidden md:block">
@@ -354,6 +377,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
               onSyncBookingCalendar={onSyncBookingCalendar}
               readOnly={!can('calendar.manage') && !can('calendar.block_dates')}
+              dataMode={dataMode}
+              lastSyncedAt={lastSyncedAt}
+              syncError={syncError}
             />
           )}
 
@@ -396,6 +422,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               accessApi={accessApi}
               isDemo={isDemo}
               onProfileUpdated={onProfileUpdated}
+              dataMode={dataMode}
+              lastSyncedAt={lastSyncedAt}
+              syncError={syncError}
             />
           )}
 
