@@ -37,6 +37,14 @@ export interface TimeSlotBlocker {
   endTime: string; // HH:mm
 }
 
+export interface DateSpecificTimeSlotBlocker {
+  id: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  reason: string;
+}
+
 export type BookingStatus =
   | 'pending'
   | 'approved'
@@ -340,6 +348,8 @@ export interface SystemConfig {
   breakEndTime: string; // "13:00"
   /** Configurable blocked time windows within operating hours (e.g. istirahat balita). */
   timeSlotBlockers?: TimeSlotBlocker[];
+  /** Block time slot ranges only on specific dates (e.g. special event, partial closure). */
+  dateSpecificTimeSlotBlockers?: DateSpecificTimeSlotBlocker[];
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
   /** Optional per-day operating hours override (weekday "0"-"6"). Falls back to global operating hours. */
   operatingHoursByDay?: OperatingHoursByDay;

@@ -17,6 +17,7 @@ import {
 } from '@/src/data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '@/src/types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
+import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
 
 export function isBunaRoute(): boolean {
   if (typeof window === 'undefined') return false;
@@ -61,11 +62,13 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     safe.breakEndTime ?? DEFAULT_CONFIG.breakEndTime
   );
   const primaryBlocker = timeSlotBlockers[0];
+  const dateSpecificTimeSlotBlockers = normalizeDateSpecificTimeSlotBlockers(safe.dateSpecificTimeSlotBlockers);
   const maxBookingAdvanceDays = (() => {
     const rawValue = Number(safe.maxBookingAdvanceDays ?? DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90);
     if (!Number.isFinite(rawValue)) return DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90;
     return Math.min(365, Math.max(1, Math.floor(rawValue)));
   })();
+  const notificationSettings = normalizeNotificationSettings(safe.notificationSettings, safe);
   return {
     ...DEFAULT_CONFIG,
     ...safe,
@@ -78,6 +81,7 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     breakStartTime: primaryBlocker?.startTime || safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
+    dateSpecificTimeSlotBlockers,
     operatingDays: Array.isArray(safe.operatingDays)
       ? normalizeOperatingDays(safe.operatingDays)
       : DEFAULT_CONFIG.operatingDays,
@@ -93,7 +97,9 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     visitorFormPolicy: normalizeVisitorFormPolicy(safe.visitorFormPolicy),
     approvalWorkflow: normalizeApprovalWorkflow(safe.approvalWorkflow),
-    notificationSettings: normalizeNotificationSettings(safe.notificationSettings, safe),
+    notificationSettings,
+    emailNotificationVisitor: notificationSettings.visitorEnabled !== false,
+    emailNotificationAdmin: notificationSettings.adminEnabled !== false,
     calendarSettings: normalizeCalendarEventSettings(safe.calendarSettings, safe),
     publicContent: normalizePublicContent(safe.publicContent),
     automationSettings: normalizeAutomationSettings(safe.automationSettings, safe),

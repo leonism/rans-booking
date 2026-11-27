@@ -114,26 +114,35 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
     const current = blockers;
     const next = current.map((b, i) => (i === index ? { ...b, ...patch } : b));
     const candidate = next[index];
-    if (candidate) {
-      const sMin = toMinutes(candidate.startTime);
-      const eMin = toMinutes(candidate.endTime);
-      const hasCompleteRange = Number.isFinite(sMin) && Number.isFinite(eMin) && eMin > sMin;
-      if (hasCompleteRange) {
-        const overlapping = findOverlap(candidate, next, index);
-        if (overlapping) {
-          setActionError(`Waktu blokir "${candidate.label || candidate.id}" bertumpang tindih dengan "${overlapping.label || overlapping.id}". Perubahan tidak diterapkan.`);
-          return;
-        }
-      }
-    }
-    setActionError('');
     const primary = next[0];
-    setLocalConfig((prev) => ({
+    const applyNext = () => setLocalConfig((prev) => ({
       ...prev,
       timeSlotBlockers: next,
       breakStartTime: primary?.startTime || prev.breakStartTime || DEFAULT_TIME_SLOT_BLOCKERS[0].startTime,
       breakEndTime: primary?.endTime || prev.breakEndTime || DEFAULT_TIME_SLOT_BLOCKERS[0].endTime
     }));
+    if (candidate) {
+      const sMin = toMinutes(candidate.startTime);
+      const eMin = toMinutes(candidate.endTime);
+      const hasStart = Number.isFinite(sMin);
+      const hasEnd = Number.isFinite(eMin);
+      if (hasStart && hasEnd && eMin <= sMin) {
+        setActionError(`Waktu mulai harus lebih awal dari waktu selesai (${candidate.startTime}–${candidate.endTime}).`);
+        applyNext(); // allow intermediate edits
+        return;
+      }
+      const hasCompleteRange = hasStart && hasEnd && eMin > sMin;
+      if (hasCompleteRange) {
+        const overlapping = findOverlap(candidate, next, index);
+        if (overlapping) {
+          setActionError(`Waktu blokir "${candidate.label || candidate.id}" bertumpang tindih dengan "${overlapping.label || overlapping.id}".`);
+          applyNext(); // allow intermediate edits
+          return;
+        }
+      }
+    }
+    setActionError('');
+    applyNext();
   };
 
   const handleRemove = (index: number) => {

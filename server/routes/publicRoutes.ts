@@ -13,9 +13,22 @@ function getPublicSystemConfig() {
       key === 'googleSheetWebhookUrl' ||
       key === 'emailTemplates' ||
       key === 'notificationSettings' ||
-      key === 'automationSettings' ||
-      key === 'approvalWorkflow'
+      key === 'automationSettings'
     ) continue;
+    if (key === 'approvalWorkflow' && config.approvalWorkflow && typeof config.approvalWorkflow === 'object') {
+      safe.approvalWorkflow = {
+        publicSelfServiceEnabled: config.approvalWorkflow.publicSelfServiceEnabled === true,
+        publicCancelEnabled: config.approvalWorkflow.publicCancelEnabled !== false,
+        publicRescheduleEnabled: config.approvalWorkflow.publicRescheduleEnabled !== false
+      };
+      continue;
+    }
+    if (key === 'calendarSettings' && config.calendarSettings && typeof config.calendarSettings === 'object') {
+      const cal = { ...config.calendarSettings };
+      delete cal.calendarId;
+      safe.calendarSettings = cal;
+      continue;
+    }
     if (key === 'securitySettings') {
       safe.securitySettings = { consentVersion: String(config?.securitySettings?.consentVersion || 'v1') };
       continue;

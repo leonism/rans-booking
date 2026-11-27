@@ -5,6 +5,7 @@ import {
   normalizeAutomationSettings,
   normalizeCalendarEventSettings,
   normalizeNotificationSettings,
+  normalizeOperatingDays,
   normalizeOperatingHoursByDay,
   normalizeOperationPolicies,
   normalizePublicContent,
@@ -14,6 +15,9 @@ import {
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
 } from '../../src/data/mockDatabase.js';
+import { normalizeDateSpecificTimeSlotBlockers } from '../../src/data/dateSpecificTimeSlotBlockers.js';
+import { normalizeCapacityThresholds } from '../../src/utils/bookingTransforms.js';
+import { normalizeDateFormat, normalizeTimeFormat } from '../../src/utils/date.js';
 import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
 import { requireAuth, requireOwner } from '../auth.js';
 import { addLog, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
@@ -51,6 +55,15 @@ export function registerAdminConfigRoutes(app: Express) {
       req.body.breakEndTime ?? systemConfig.breakEndTime
     );
     const primaryBlocker = timeSlotBlockers[0];
+    const maxBookingAdvanceDaysRaw = Number(req.body.maxBookingAdvanceDays ?? systemConfig.maxBookingAdvanceDays ?? DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90);
+    const maxBookingAdvanceDays = Number.isFinite(maxBookingAdvanceDaysRaw)
+      ? Math.min(365, Math.max(1, Math.floor(maxBookingAdvanceDaysRaw)))
+      : (Number(DEFAULT_CONFIG.maxBookingAdvanceDays) || 90);
+    const normalizeBoundedInt = (value: unknown, fallback: number, min: number, max: number) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, Math.floor(n)));
+    };
     const nextConfig = {
       ...systemConfig,
       ...req.body,
@@ -60,11 +73,23 @@ export function registerAdminConfigRoutes(app: Express) {
       completionMode: req.body.completionMode === 'manual' ? 'manual' : 'automatic',
       allowPendingScheduleEdit:
         req.body.allowPendingScheduleEdit === true || req.body.allowPendingScheduleEdit === 'true',
+      allowApprovedScheduleEdit:
+        req.body.allowApprovedScheduleEdit === true || req.body.allowApprovedScheduleEdit === 'true',
+      dateFormat: normalizeDateFormat(req.body.dateFormat ?? systemConfig.dateFormat),
+      timeFormat: normalizeTimeFormat(req.body.timeFormat ?? systemConfig.timeFormat),
+      operatingDays: normalizeOperatingDays(req.body.operatingDays ?? systemConfig.operatingDays),
+      slotIntervalMinutes: normalizeBoundedInt(req.body.slotIntervalMinutes ?? systemConfig.slotIntervalMinutes, Number(DEFAULT_CONFIG.slotIntervalMinutes) || 60, 15, 240),
+      maxVisitorsPerSlot: normalizeBoundedInt(req.body.maxVisitorsPerSlot ?? systemConfig.maxVisitorsPerSlot, Number(DEFAULT_CONFIG.maxVisitorsPerSlot) || 10, 1, 500),
+      maxVisitorsPerDay: normalizeBoundedInt(req.body.maxVisitorsPerDay ?? systemConfig.maxVisitorsPerDay, Number(DEFAULT_CONFIG.maxVisitorsPerDay) || 25, 1, 5000),
+      leadTimeHours: normalizeBoundedInt(req.body.leadTimeHours ?? systemConfig.leadTimeHours, Number(DEFAULT_CONFIG.leadTimeHours) || 0, 0, 720),
+      maxBookingAdvanceDays,
+      capacityThresholds: normalizeCapacityThresholds(req.body.capacityThresholds ?? systemConfig.capacityThresholds),
       breakStartTime: primaryBlocker?.startTime || req.body.breakStartTime || systemConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
       breakEndTime: primaryBlocker?.endTime || req.body.breakEndTime || systemConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
       timeSlotBlockers,
       operatingHoursByDay: normalizeOperatingHoursByDay(req.body.operatingHoursByDay ?? systemConfig.operatingHoursByDay),
       recurringBlockedDates: normalizeRecurringBlockedDates(req.body.recurringBlockedDates ?? systemConfig.recurringBlockedDates),
+      dateSpecificTimeSlotBlockers: normalizeDateSpecificTimeSlotBlockers(req.body.dateSpecificTimeSlotBlockers ?? systemConfig.dateSpecificTimeSlotBlockers),
       visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
       visitorFormPolicy: normalizeVisitorFormPolicy(req.body.visitorFormPolicy ?? systemConfig.visitorFormPolicy),
       approvalWorkflow: normalizeApprovalWorkflow(req.body.approvalWorkflow ?? systemConfig.approvalWorkflow),
