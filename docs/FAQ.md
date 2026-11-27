@@ -113,8 +113,8 @@ A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik s
 **Q: Kapan "Blokir Tanggal Ini" / "Tutup Jadwal Tanggal Ini" berguna?**  
 A: Gunakan untuk penutupan ad-hoc pada tanggal tertentu saat Anda sedang meninjau hari itu di **Kalender & Kepadatan → Rincian Harian**. Contoh: kegiatan internal mendadak, maintenance, darurat operasional, atau kebutuhan menahan reservasi baru pada tanggal spesifik. Aksi ini menambahkan blokir tanggal eksplisit sehingga tanggal tidak bisa dipilih untuk reservasi baru; reservasi yang sudah ada tidak otomatis dibatalkan dan bisa dibuka kembali kapan saja.
 
-**Q: Apa bedanya "Blokir Tanggal Ini" dengan "Tanggal Diblokir / Ditutup" di Konfigurasi Sistem?**  
-A: Keduanya terkait blokir tanggal eksplisit, tetapi alur kerjanya berbeda. **Blokir Tanggal Ini** di Rincian Harian adalah pintasan operasional cepat untuk tanggal yang sedang dipilih (konteks kapasitas/reservasi aktif terlihat). **Tanggal Diblokir / Ditutup** di **Konfigurasi Sistem → Ketersediaan** adalah layar pengelolaan daftar blokir tanggal eksplisit (tambah/hapus/tinjau alasan) untuk perencanaan. Pola tutup berulang ditampilkan sebagai konteks read-only di kalender dan dikelola terpisah dari blokir eksplisit satu tanggal.
+**Q: Apa bedanya "Blokir Tanggal Ini" dengan "Penutupan & Blokir Tanggal" di Konfigurasi Sistem?**  
+A: Keduanya terkait blokir tanggal eksplisit, tetapi alur kerjanya berbeda. **Blokir Tanggal Ini** di Rincian Harian adalah pintasan operasional cepat untuk tanggal yang sedang dipilih (konteks kapasitas/reservasi aktif terlihat). **Penutupan & Blokir Tanggal** di **Konfigurasi Sistem → Ketersediaan** adalah modul gabungan untuk mengelola: (1) tanggal ditutup penuh hari (simpan langsung, bisa undo), dan (2) blokir rentang jam pada tanggal tertentu (draft, disimpan saat Simpan Konfigurasi). Pola tutup berulang tetap dikelola terpisah sebagai konteks/pola berulang.
 
 ## 3. Konfigurasi, email, kalender, dan integrasi
 

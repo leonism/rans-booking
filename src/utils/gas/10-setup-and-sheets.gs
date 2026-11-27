@@ -57,7 +57,19 @@ function getSettingsSheet_() {
 }
 
 function getLogsSheet_() {
-  return getOrCreateSheet_(LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Details"]);
+  var headers = ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details"];
+  var ss = getSpreadsheet();
+  var sheet = ss.getSheetByName(LOGS_SHEET_NAME);
+  if (sheet && sheet.getLastColumn() === 6) {
+    var existing = sheet.getRange(1, 1, 1, 6).getValues()[0];
+    var col6 = String(existing[5] == null ? "" : existing[5]).trim().toLowerCase();
+    if (col6 === "details" || col6 === "detail") {
+      // Migrate old 6-col layout: insert Status before Details.
+      sheet.insertColumnBefore(6);
+      sheet.getRange(1, 6).setValue("Status").setFontWeight("bold").setBackground("#FCE4EC");
+    }
+  }
+  return getOrCreateSheet_(LOGS_SHEET_NAME, headers);
 }
 
 function getErrorLogsSheet_() {

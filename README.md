@@ -267,7 +267,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Identity | `organizationName`, `location`, `contactPhone`, `contactEmail` | Rumah Anak Surga Semarang; Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Genuk; `0812-2605-7151`; `rans@rumahanaksurga.com` |
 | Visit rules | `slotIntervalMinutes`, `leadTimeHours`, `maxVisitorsPerSlot`, `maxVisitorsPerDay`, `approvalMode`, `allowPendingScheduleEdit`, `allowApprovedScheduleEdit` | 60 min; 12 h; 10; 25; `manual`; pending edit off; approved edit off. `maxVisitorsPerDay` can be pre-populated/suggested as available slots × `maxVisitorsPerSlot` (excluding break/blocked slot blockers); admin can override. |
 | Schedule | `operatingHoursStart`, `operatingHoursEnd`, `breakStartTime`, `breakEndTime`, `operatingDays`, `capacityThresholds` | 09:00–16:30; break 11:30–13:00; Sun + Tue–Sat (Monday closed); thresholds 60/80/100% |
-| Display | `dateFormat`, `timeFormat`, `bookingCodePrefix`, `confirmationCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `RANS`; `KNF` |
+| Display | `dateFormat`, `timeFormat`, `timezone`, `bookingCodePrefix`, `confirmationCodePrefix` | `D MMMM YYYY` (8 formats); `HH:mm` (3 formats); `WIB` (WIB/WITA/WIT, default WIB/GMT+7); `RANS`; `KNF` |
 | Notifications | `emailNotificationVisitor`, `emailNotificationAdmin`, `reminderLeadHours`, `thankYouDelayHours` | on; on; 24 h; 4 h (15-min increments supported) |
 | Extended notifications | `notificationSettings` (per-event visitor/admin toggles, recipients, opt-in `adminEvents.dailyDigest`) | all visitor events on, new-booking/SLA admin alerts on, digest off |
 | Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
@@ -275,7 +275,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Public content | `publicContent` (banner, hero overrides, `bookingUrl` for `{{bookingURL}}`, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
-| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`) | empty |
+| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`) | empty; empty |
 | Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
 
 Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
@@ -284,7 +284,7 @@ never shifts a booking to the previous day.
 
 Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`,
 `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
-`{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
+`{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
 
 ---
 
@@ -375,7 +375,7 @@ never be committed to the repository.
 | --- | --- |
 | `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent, Consent Version, Calendar Event ID, Calendar Synced At, Calendar ID, Actual Visitor Count, Attendance Status, Attended At, Attendance Notes |
 | `Settings` | Key, Value, Description, Last Updated |
-| `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Details |
+| `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Status, Details |
 | `ErrorLogs` | Log ID, Timestamp, Severity, Action, Booking ID, Message, Stack |
 
 Payments are not handled anywhere in this system; donations are recorded as free-text notes

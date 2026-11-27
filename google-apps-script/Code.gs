@@ -459,7 +459,19 @@ function getSettingsSheet_() {
 }
 
 function getLogsSheet_() {
-  return getOrCreateSheet_(LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Details"]);
+  var headers = ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details"];
+  var ss = getSpreadsheet();
+  var sheet = ss.getSheetByName(LOGS_SHEET_NAME);
+  if (sheet && sheet.getLastColumn() === 6) {
+    var existing = sheet.getRange(1, 1, 1, 6).getValues()[0];
+    var col6 = String(existing[5] == null ? "" : existing[5]).trim().toLowerCase();
+    if (col6 === "details" || col6 === "detail") {
+      // Migrate old 6-col layout: insert Status before Details.
+      sheet.insertColumnBefore(6);
+      sheet.getRange(1, 6).setValue("Status").setFontWeight("bold").setBackground("#FCE4EC");
+    }
+  }
+  return getOrCreateSheet_(LOGS_SHEET_NAME, headers);
 }
 
 function getErrorLogsSheet_() {
@@ -908,9 +920,9 @@ function handleCreateBooking_(payload) {
 
   try {
     if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config);
+      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Public" });
     } else {
-      sendTemplateEmail_("pendingRegistration", booking, config);
+      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Public" });
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
@@ -958,9 +970,9 @@ function handleAdminCreateBooking_(payload) {
 
   try {
     if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config);
+      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Admin" });
     } else {
-      sendTemplateEmail_("pendingRegistration", booking, config);
+      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Admin" });
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
@@ -1023,13 +1035,13 @@ function handleUpdateStatus_(payload) {
       if (!skipNotification) {
         if (newStatus === "approved") {
           Logger.log("[DIAG] handleUpdateStatus_ SENDING approvalNotification bookingId=" + targetId);
-          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
+          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config, null, { actor: "Admin" });
           if (approvalSent) { /* template send already gated; no flag needed */ }
         } else if (newStatus === "completed") {
           var canThank = !updated.thankYouSent;
           if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
           if (canThank) {
-            var thankSent = sendTemplateEmail_("thankYouNote", updated, config);
+            var thankSent = sendTemplateEmail_("thankYouNote", updated, config, null, { actor: "Admin" });
             if (thankSent) {
               sheet.getRange(i + 1, 17).setValue(true);
               updated.thankYouSent = true;
@@ -1037,8 +1049,13 @@ function handleUpdateStatus_(payload) {
           }
         } else if (newStatus === "declined") {
           if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
-          sendTemplateEmail_("rejectionNotification", updated, config);
+          sendTemplateEmail_("rejectionNotification", updated, config, null, { actor: "Admin" });
         }
+      } else {
+        var skippedReason = "Dilewati oleh admin (skip notification)";
+        if (newStatus === "approved") logLifecycleEmail_("approvalNotification", updated, "skipped", "Admin", skippedReason);
+        if (newStatus === "completed") logLifecycleEmail_("thankYouNote", updated, "skipped", "Admin", skippedReason);
+        if (newStatus === "declined") logLifecycleEmail_("rejectionNotification", updated, "skipped", "Admin", skippedReason);
       }
       updated = syncBookingCalendarLifecycle_(updated, config, currentBooking.status);
     } catch (notifyErr) {
@@ -1165,7 +1182,9 @@ function handleUpdateBookingSchedule_(payload) {
 
     try {
       if (!skipNotification) {
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Admin");
+      } else {
+        logLifecycleEmail_("scheduleChange", updated, "skipped", "Admin", "Dilewati oleh admin (skip notification)");
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
@@ -1390,7 +1409,9 @@ function handlePublicRescheduleBooking_(payload) {
       Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
       if (!skipNotification) {
         Logger.log("[DIAG] handlePublicUpdateBooking_ SENDING scheduleChange bookingId=" + targetId);
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public");
+      } else {
+        logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
@@ -3287,14 +3308,53 @@ function visitorEventKeyForTemplate_(templateKey) {
   return map[String(templateKey || "")] || "";
 }
 
+function lifecycleEmailMeta_(templateKey) {
+  var map = {
+    pendingRegistration: { action: "EMAIL_PENDING_REGISTRATION", label: "Registrasi Masuk" },
+    approvalNotification: { action: "EMAIL_APPROVAL", label: "Jadwal Disetujui" },
+    scheduleChange: { action: "EMAIL_SCHEDULE_CHANGE", label: "Perubahan Jadwal" },
+    rejectionNotification: { action: "EMAIL_REJECTION", label: "Jadwal Ditolak" },
+    visitReminder: { action: "EMAIL_REMINDER", label: "Pengingat (Reminder)" },
+    thankYouNote: { action: "EMAIL_THANK_YOU", label: "Terima Kasih (Post-Visit)" }
+  };
+  return map[String(templateKey || "")] || null;
+}
+
+function logLifecycleEmail_(templateKey, booking, status, actor, reason) {
+  var meta = lifecycleEmailMeta_(templateKey);
+  if (!meta) return;
+  var who = actor || "System";
+  var bookingId = booking && booking.id ? String(booking.id) : "";
+  var recipient = booking && booking.email ? String(booking.email) : "-";
+  var name = booking && booking.visitorName ? String(booking.visitorName) : "-";
+  var date = booking && booking.visitDate ? String(booking.visitDate) : "-";
+  var detail = meta.label + " untuk " + name + " <" + recipient + "> (booking " + (bookingId || "-") + ", kunjungan " + date + ")";
+  if (reason) detail += " — " + reason;
+  appendLog_(meta.action, who, detail, bookingId, status);
+}
+
 function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
   options = options || {};
-  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return false;
+  var actor = options.actor || "System";
+  var lifecycle = !!lifecycleEmailMeta_(templateKey);
+
+  if (!booking || !booking.email || booking.email.indexOf("@") === -1) {
+    if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Email penerima tidak valid/kosong");
+    return false;
+  }
+
   var eventKey = visitorEventKeyForTemplate_(templateKey);
   if (!options.bypassVisitorEventCheck && eventKey) {
-    if (typeof isVisitorEventEnabled_ === "function" && !isVisitorEventEnabled_(config, eventKey)) return false;
-    if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false) return false;
+    if (typeof isVisitorEventEnabled_ === "function" && !isVisitorEventEnabled_(config, eventKey)) {
+      if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi event dinonaktifkan");
+      return false;
+    }
+    if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false) {
+      if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
+      return false;
+    }
   } else if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false && !options.bypassVisitorEventCheck) {
+    if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
     return false;
   }
 
@@ -3307,11 +3367,18 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
   if (!subject) subject = "Informasi Kunjungan " + (config.organizationName || ORG_NAME) + " - " + booking.id;
   if (!body) body = "Halo " + booking.visitorName + ",\n\nTerima kasih atas kunjungan Anda ke " + (config.organizationName || ORG_NAME) + ".";
 
-  GmailApp.sendEmail(booking.email, subject, body, {
-    htmlBody: bodyToHtml_(body),
-    name: config.organizationName || ORG_NAME
-  });
-  return true;
+  try {
+    GmailApp.sendEmail(booking.email, subject, body, {
+      htmlBody: bodyToHtml_(body),
+      name: config.organizationName || ORG_NAME
+    });
+    if (lifecycle) logLifecycleEmail_(templateKey, booking, "sent", actor, "Subjek: " + subject);
+    return true;
+  } catch (e) {
+    var errMsg = (e && e.message) ? e.message : String(e);
+    if (lifecycle) logLifecycleEmail_(templateKey, booking, "failed", actor, "Gagal kirim: " + errMsg);
+    return false;
+  }
 }
 
 function sendAdminBookingNotification_(booking, config) {
@@ -3407,14 +3474,14 @@ function handleSendTestEmail_(payload) {
   }
 }
 
-function sendDeclineEmail_(booking, reason, config) {
+function sendDeclineEmail_(booking, reason, config, actor) {
   if (!booking) return;
   if (reason && !booking.adminNotes) booking.adminNotes = reason;
-  sendTemplateEmail_("rejectionNotification", booking, config);
+  sendTemplateEmail_("rejectionNotification", booking, config, null, { actor: actor || "System" });
 }
 
-function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config) {
-  if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
+function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config, actor) {
+  if (!booking) return;
 
   var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
@@ -3422,7 +3489,7 @@ function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, pre
   sendTemplateEmail_("scheduleChange", booking, config, {
     previousVisitDate: oldDate,
     previousTimeSlot: oldTime
-  });
+  }, { actor: actor || "System" });
 }
 
 function textToHtml_(text) {
@@ -3812,7 +3879,7 @@ function autoCompleteExpiredBookings_(config) {
     if (canSendThankYou && typeof shouldSendThankYou_ === "function") canSendThankYou = shouldSendThankYou_(config, booking.status);
     if (canSendThankYou) {
       try {
-        var sent = sendTemplateEmail_("thankYouNote", booking, config);
+        var sent = sendTemplateEmail_("thankYouNote", booking, config, null, { actor: "Automation" });
         if (sent) {
           sheet.getRange(i + 1, 17).setValue(true);
           booking.thankYouSent = true;
@@ -3935,7 +4002,7 @@ function runDailyAutomations() {
       var untilStart = start.getTime() - now.getTime();
       if (untilStart > 0 && untilStart <= reminderHours * 60 * 60 * 1000) {
         try {
-          var reminderSent = sendTemplateEmail_("visitReminder", booking, config);
+          var reminderSent = sendTemplateEmail_("visitReminder", booking, config, null, { actor: "Automation" });
           if (reminderSent) sheet.getRange(i + 1, 16).setValue(true);
         } catch (reminderErr) {
           appendErrorLog_("WARN", "runDailyAutomations:reminder", booking.id, reminderErr.toString(), reminderErr && reminderErr.stack ? reminderErr.stack : "");
@@ -3954,7 +4021,7 @@ function runDailyAutomations() {
       if (typeof shouldSendThankYou_ === "function") canSendThankYouCatchup = shouldSendThankYou_(config, booking.status);
       if (canSendThankYouCatchup && end.getTime() + thankYouDelayHours * 60 * 60 * 1000 <= now.getTime()) {
         try {
-          var thankYouSent = sendTemplateEmail_("thankYouNote", booking, config);
+          var thankYouSent = sendTemplateEmail_("thankYouNote", booking, config, null, { actor: "Automation" });
           if (thankYouSent) sheet.getRange(i + 1, 17).setValue(true);
         } catch (thankYouErr) {
           appendErrorLog_("WARN", "runDailyAutomations:thankYou", booking.id, thankYouErr.toString(), thankYouErr && thankYouErr.stack ? thankYouErr.stack : "");
@@ -4096,28 +4163,57 @@ function getActivityLogs_(filters) {
 
   var data = getLogsSheet_().getDataRange().getValues();
   var rows = [];
+
+  // Header-aware column mapping (backward compatible with old 6-col layout).
+  var header = (data.length > 0 && data[0]) ? data[0] : [];
+  var col = { id: 0, timestamp: 1, action: 2, bookingId: 3, actor: 4, status: -1, details: 5 };
+  var hasHeader = false;
+  for (var h = 0; h < header.length; h++) {
+    var label = String(header[h] == null ? "" : header[h]).trim().toLowerCase();
+    if (label === "log id") { col.id = h; hasHeader = true; }
+    else if (label === "timestamp") { col.timestamp = h; hasHeader = true; }
+    else if (label === "action") { col.action = h; hasHeader = true; }
+    else if (label === "booking id") { col.bookingId = h; hasHeader = true; }
+    else if (label === "actor") { col.actor = h; hasHeader = true; }
+    else if (label === "status") { col.status = h; hasHeader = true; }
+    else if (label === "details" || label === "detail") { col.details = h; hasHeader = true; }
+  }
+  // Old 6-column rows have no Status column: [id, ts, action, bookingId, actor, details].
+  if (!hasHeader && header.length <= 6) {
+    col.status = -1;
+    col.details = 5;
+  }
+
   for (var i = 1; i < data.length; i++) {
-    if (!data[i][0] && !data[i][2]) continue;
-    var timestampRaw = data[i][1];
+    var row = data[i];
+    if (!row[col.id] && !row[col.action]) continue;
+    var timestampRaw = row[col.timestamp];
     var timestamp = timestampRaw instanceof Date ? timestampRaw.toISOString() : String(timestampRaw || "");
     var day = localDayFromValue_(timestampRaw);
-    var rowAction = String(data[i][2] || "");
-    var rowActor = String(data[i][4] || "");
-    var details = String(data[i][5] || "");
-    var bookingId = String(data[i][3] || "");
+    var rowAction = String(row[col.action] || "");
+    var rowActor = String(row[col.actor] || "");
+    var bookingId = String(row[col.bookingId] || "");
+    var rowStatus = col.status >= 0 ? String(row[col.status] || "") : "";
+    var details = String(row[col.details] || "");
+    // Guard against legacy/misaligned 6-col row read with 7-col header map.
+    if (col.status >= 0 && row.length <= 6 && !rowStatus && details === "") {
+      details = String(row[5] || "");
+    }
+
     if (action && rowAction.toUpperCase() !== action) continue;
     if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
     if (from && day && day < from) continue;
     if (to && day && day > to) continue;
     if (search) {
-      var haystack = (rowAction + " " + rowActor + " " + details + " " + bookingId).toLowerCase();
+      var haystack = (rowAction + " " + rowActor + " " + rowStatus + " " + details + " " + bookingId).toLowerCase();
       if (haystack.indexOf(search) === -1) continue;
     }
     rows.push({
-      id: String(data[i][0] || ""),
+      id: String(row[col.id] || ""),
       timestamp: timestamp,
       action: rowAction,
       actor: rowActor,
+      status: rowStatus,
       details: details,
       bookingId: bookingId
     });
@@ -4127,8 +4223,8 @@ function getActivityLogs_(filters) {
 }
 
 // Backward-compatible helper: reminder emails now use the visitReminder template.
-function sendReminderEmail_(booking, config) {
-  sendTemplateEmail_("visitReminder", booking, config);
+function sendReminderEmail_(booking, config, actor) {
+  sendTemplateEmail_("visitReminder", booking, config, null, { actor: actor || "Automation" });
 }
 
 /* =============================== HELPERS =============================== */
@@ -4139,7 +4235,7 @@ function jsonResponse_(data) {
   return output;
 }
 
-function appendLog_(action, actor, details, bookingId) {
+function appendLog_(action, actor, details, bookingId, status) {
   try {
     getLogsSheet_().appendRow([
       "log-" + Date.now(),
@@ -4147,6 +4243,7 @@ function appendLog_(action, actor, details, bookingId) {
       action,
       bookingId || "",
       actor,
+      status || "",
       details
     ]);
   } catch (e) {

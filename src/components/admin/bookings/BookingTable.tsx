@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { resolvePurposeLabel } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber, normalizeTimezone } from '@/src/utils/date';
 import { openBookingGoogleCalendar } from '@/src/utils/ics';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
@@ -219,7 +219,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     </span>
                     <span className="mt-0.5 block whitespace-nowrap text-[12px] font-medium text-slate-500">
                       <span className="font-mono tabular-nums">{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
-                      <span className="ml-1 font-normal text-slate-400">{config.timezone || 'WIB'}</span>
+                      <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
                     </span>
                     <div className="mt-1.5">
                       <BookingStatusBadge status={b.status} />

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Ban, CalendarCheck2, CalendarPlus, Loader2, Mail, Phone, RefreshCw, UserX, X } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { resolvePurposeLabel } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber, normalizeTimezone } from '@/src/utils/date';
 import { openBookingGoogleCalendar } from '@/src/utils/ics';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useBottomSheet } from '@/src/hooks/useBottomSheet';
@@ -181,7 +181,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <div>
               <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Waktu</span>
               <span className="mt-0.5 block font-mono font-semibold text-slate-900">
-                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
+                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}
               </span>
             </div>
             <div>

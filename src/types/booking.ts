@@ -447,12 +447,16 @@ export interface AdminSession {
   role?: AdminRole;
 }
 
+export type ActivityLogStatus = 'sent' | 'skipped' | 'failed' | '';
+
 /** One row from the backend ActivityLogs sheet / local audit trail. */
 export interface ActivityLogEntry {
   id: string;
   timestamp: string;
   action: string;
   actor: string;
+  /** Delivery/outcome status for log rows that represent an operation (e.g. email automation). */
+  status?: ActivityLogStatus | string;
   details: string;
   bookingId?: string;
 }

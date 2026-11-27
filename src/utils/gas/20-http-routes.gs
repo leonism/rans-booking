@@ -329,9 +329,9 @@ function handleCreateBooking_(payload) {
 
   try {
     if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config);
+      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Public" });
     } else {
-      sendTemplateEmail_("pendingRegistration", booking, config);
+      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Public" });
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
@@ -379,9 +379,9 @@ function handleAdminCreateBooking_(payload) {
 
   try {
     if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config);
+      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Admin" });
     } else {
-      sendTemplateEmail_("pendingRegistration", booking, config);
+      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Admin" });
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
@@ -444,13 +444,13 @@ function handleUpdateStatus_(payload) {
       if (!skipNotification) {
         if (newStatus === "approved") {
           Logger.log("[DIAG] handleUpdateStatus_ SENDING approvalNotification bookingId=" + targetId);
-          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config);
+          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config, null, { actor: "Admin" });
           if (approvalSent) { /* template send already gated; no flag needed */ }
         } else if (newStatus === "completed") {
           var canThank = !updated.thankYouSent;
           if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
           if (canThank) {
-            var thankSent = sendTemplateEmail_("thankYouNote", updated, config);
+            var thankSent = sendTemplateEmail_("thankYouNote", updated, config, null, { actor: "Admin" });
             if (thankSent) {
               sheet.getRange(i + 1, 17).setValue(true);
               updated.thankYouSent = true;
@@ -458,8 +458,13 @@ function handleUpdateStatus_(payload) {
           }
         } else if (newStatus === "declined") {
           if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
-          sendTemplateEmail_("rejectionNotification", updated, config);
+          sendTemplateEmail_("rejectionNotification", updated, config, null, { actor: "Admin" });
         }
+      } else {
+        var skippedReason = "Dilewati oleh admin (skip notification)";
+        if (newStatus === "approved") logLifecycleEmail_("approvalNotification", updated, "skipped", "Admin", skippedReason);
+        if (newStatus === "completed") logLifecycleEmail_("thankYouNote", updated, "skipped", "Admin", skippedReason);
+        if (newStatus === "declined") logLifecycleEmail_("rejectionNotification", updated, "skipped", "Admin", skippedReason);
       }
       updated = syncBookingCalendarLifecycle_(updated, config, currentBooking.status);
     } catch (notifyErr) {
@@ -586,7 +591,9 @@ function handleUpdateBookingSchedule_(payload) {
 
     try {
       if (!skipNotification) {
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Admin");
+      } else {
+        logLifecycleEmail_("scheduleChange", updated, "skipped", "Admin", "Dilewati oleh admin (skip notification)");
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
@@ -811,7 +818,9 @@ function handlePublicRescheduleBooking_(payload) {
       Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
       if (!skipNotification) {
         Logger.log("[DIAG] handlePublicUpdateBooking_ SENDING scheduleChange bookingId=" + targetId);
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config);
+        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public");
+      } else {
+        logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {

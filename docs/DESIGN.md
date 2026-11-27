@@ -10,6 +10,42 @@ disagree, the code wins — then update this file.
 
 ---
 
+## Table of Contents
+
+- [1. Product context](#1-product-context)
+- [2. Design principles](#2-design-principles)
+- [3. Brand](#3-brand)
+- [4. Color](#4-color)
+  - [4.1 Brand tokens](#41-brand-tokens)
+  - [4.2 Neutrals](#42-neutrals)
+  - [4.3 Semantic status colors](#43-semantic-status-colors)
+  - [4.4 Rules](#44-rules)
+- [5. Typography](#5-typography)
+- [6. Space, radius, elevation](#6-space-radius-elevation)
+- [7. Layout & responsive](#7-layout-responsive)
+- [8. Components](#8-components)
+  - [8.1 Buttons](#81-buttons)
+  - [8.2 Inputs, selects, textareas](#82-inputs-selects-textareas)
+  - [8.3 Cards](#83-cards)
+  - [8.4 Status badges](#84-status-badges)
+  - [8.5 Tabs and stepper](#85-tabs-and-stepper)
+  - [8.6 Calendar](#86-calendar)
+  - [8.7 Modals](#87-modals)
+  - [8.8 Feedback](#88-feedback)
+  - [8.9 Tables and mobile cards](#89-tables-and-mobile-cards)
+  - [8.10 Empty states](#810-empty-states)
+- [9. Forms and validation](#9-forms-and-validation)
+- [10. Motion](#10-motion)
+- [11. Accessibility](#11-accessibility)
+  - [11.1 Keyboard shortcuts (admin)](#111-keyboard-shortcuts-admin)
+  - [11.2 Accessibility baseline (already in place)](#112-accessibility-baseline-already-in-place)
+  - [11.3 Gaps to close when touching a screen](#113-gaps-to-close-when-touching-a-screen)
+- [12. Content and voice](#12-content-and-voice)
+- [13. Public vs admin](#13-public-vs-admin)
+- [14. Do / Don't](#14-do-dont)
+- [15. File map](#15-file-map)
+- [16. Known gaps and next steps](#16-known-gaps-and-next-steps)
+
 ## TOC (Table of Contents)
 
 1. [Product context](#1-product-context)

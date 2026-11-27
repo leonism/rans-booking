@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar as CalendarIcon, Info } from 'lucide-react';
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { getDailyCapacity, getGlobalAvailability } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
@@ -266,7 +266,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                 >
                   <div className="flex items-center justify-between mb-1 gap-2">
                     <span className="font-bold text-xs font-mono">
-                      {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} {config.timezone || 'WIB'}
+                      {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} {normalizeTimezone(config.timezone)}
                     </span>
                     {slot.isAvailable ? (
                       slot.warning ? (

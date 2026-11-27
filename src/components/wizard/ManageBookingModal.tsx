@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, Search, X } from 'lucide-react';
 import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { generateTimeSlots } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, todayString } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, todayString, normalizeTimezone } from '@/src/utils/date';
 import { useBottomSheet } from '@/src/hooks/useBottomSheet';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useI18n } from '@/src/i18n/LanguageContext';
@@ -188,7 +188,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{managedBooking.id}</span></div>
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{managedBooking.status}</span></div>
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{managedBooking.visitorName}</span></div>
-                <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}</span></div>
+                <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
               </div>
 
               <div className="flex flex-wrap gap-2">

@@ -139,7 +139,7 @@
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
                   <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
-                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                   <li style="margin-bottom: 4px; word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
                   <li style="word-break: break-word;"><strong>Tujuan:</strong> {{purpose}}</li>
@@ -347,7 +347,7 @@
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
                   <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
-                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                   <li style="margin-bottom: 4px; word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
                   <li style="word-break: break-word;"><strong>Google Maps:</strong> <a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display: inline-block; margin: 0 4px; color: #BD428D; text-decoration: none; font-weight: 600;">Rumah Anak Surga Semarang</a></li>
@@ -545,8 +545,8 @@
                 <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
                   <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
-                  <li style="margin-bottom: 4px;"><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} &middot; {{previousTimeSlot}} WIB</li>
-                  <li style="margin-bottom: 4px;"><strong>Jadwal Baru:</strong> {{visitDate}} &middot; {{timeSlot}} WIB</li>
+                  <li style="margin-bottom: 4px;"><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} &middot; {{previousTimeSlot}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Jadwal Baru:</strong> {{visitDate}} &middot; {{timeSlot}}</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                   <li style="word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
                 </ul>
@@ -733,7 +733,7 @@
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
                   <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
-                  <li style="margin-bottom: 4px;"><strong>Waktu:</strong> {{timeSlot}} WIB</li>
+                  <li style="margin-bottom: 4px;"><strong>Waktu:</strong> {{timeSlot}}</li>
                   <li><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
                 </ul>
               </div>
@@ -920,7 +920,7 @@
                   <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
                   <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                   <li style="margin-bottom: 4px;"><strong>Tanggal:</strong> {{visitDate}}</li>
-                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                  <li style="margin-bottom: 4px;"><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                   <li style="margin-bottom: 4px;"><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                   <li style="margin-bottom: 4px; word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
                   <li style="word-break: break-word;"><strong>Google Maps:</strong> <a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display: inline-block; margin: 0 4px; color: #BD428D; text-decoration: none; font-weight: 600;">Rumah Anak Surga Semarang</a></li>
