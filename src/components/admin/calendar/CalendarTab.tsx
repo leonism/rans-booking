@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, CalendarRange, ListOrdered } from 'lucide-react';
-import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import type { Booking, BookingStatus, DataMode, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import { todayString } from '@/src/utils/date';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { CalendarGrid } from '@/src/components/admin/calendar/CalendarGrid';
@@ -24,7 +24,33 @@ interface CalendarTabProps {
   onUpdateBookingSchedule?: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   readOnly?: boolean;
+  dataMode?: DataMode | null;
+  lastSyncedAt?: number | null;
+  syncError?: string;
 }
+
+const DATA_MODE_LABEL: Record<DataMode, string> = {
+  webhook: 'Google Sheets / Apps Script',
+  api: 'Server lokal',
+  local: 'Mode lokal (browser)'
+};
+
+function getConnectionHealth(dataMode: DataMode | null | undefined, lastSyncedAt: number | null | undefined, syncError?: string): 'good' | 'warning' | 'bad' | null {
+  if (dataMode !== 'webhook') return null;
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const message = String(syncError || '').toLowerCase();
+  const disconnectedPattern = /\b(timeout|timed out|melebihi batas waktu|gagal terhubung|tidak dapat terhubung|tidak dapat memuat data terbaru|tidak dapat dihubungi|network|offline|failed to fetch|load failed|fetch failed|econn|enotfound|etimedout|cors)\b/i;
+  if (isOffline || disconnectedPattern.test(message)) return 'bad';
+  if (message.trim()) return 'warning';
+  if (!lastSyncedAt) return 'warning';
+  return 'good';
+}
+
+const HEALTH_CLASS = {
+  good: { outer: 'bg-emerald-500/30', inner: 'bg-emerald-500', label: 'Koneksi stabil' },
+  warning: { outer: 'bg-amber-500/30', inner: 'bg-amber-500', label: 'Ada kendala koneksi' },
+  bad: { outer: 'bg-red-500/30', inner: 'bg-red-500', label: 'Koneksi terputus' }
+} as const;
 
 export const CalendarTab: React.FC<CalendarTabProps> = ({
   config,
@@ -34,7 +60,10 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   onUpdateBookingStatus,
   onUpdateBookingSchedule,
   onSyncBookingCalendar,
-  readOnly = false
+  readOnly = false,
+  dataMode = null,
+  lastSyncedAt = null,
+  syncError
 }) => {
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
   const [calYear, setCalYear] = useState<number>(new Date().getFullYear());
@@ -308,6 +337,35 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
               Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.
             </p>
+            {(dataMode || lastSyncedAt) && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs md:hidden">
+                {dataMode ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
+                    {(() => {
+                      const health = getConnectionHealth(dataMode, lastSyncedAt, syncError);
+                      return (
+                        <span
+                          className="relative flex h-2 w-2 shrink-0"
+                          aria-hidden={health ? undefined : true}
+                          role={health ? 'img' : undefined}
+                          aria-label={health ? HEALTH_CLASS[health].label : undefined}
+                          title={health ? HEALTH_CLASS[health].label : undefined}
+                        >
+                          <span className={`absolute inline-flex h-full w-full rounded-full ${health ? HEALTH_CLASS[health].outer : 'bg-brand-primary/30'}`} />
+                          <span className={`relative inline-flex h-2 w-2 rounded-full ${health ? HEALTH_CLASS[health].inner : 'bg-brand-primary'}`} />
+                        </span>
+                      );
+                    })()}
+                    {DATA_MODE_LABEL[dataMode]}
+                  </span>
+                ) : null}
+                {lastSyncedAt ? (
+                  <span className="text-slate-500">
+                    Sinkron {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSyncedAt))}
+                  </span>
+                ) : null}
+              </div>
+            )}
           </div>
           <div className="inline-flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Mode tampilan kalender">
             {viewModes.map(({ id, label, icon: Icon }) => (

@@ -193,27 +193,22 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           </div>
         ) : (
           <>
-            <div className="mb-6 text-center">
-              <img src="/assets/img/rans-logo.png" alt="Logo Rumah Anak Surga" className="mx-auto mb-4 h-16 w-auto sm:h-20" />
+            <div className="mb-3 text-center sm:p-4">
+              <img src="/assets/img/rans-logo.png" alt="Logo Rumah Anak Surga" className="mx-auto mb-4 h-20 w-auto sm:h-24" />
               <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">Portal Pengurus</h2>
               <p className="mt-1.5 text-sm leading-snug text-slate-500">
                 Masuk menggunakan akun Google yang telah diberi akses oleh Super Admin.
               </p>
             </div>
-
-            <div className="space-y-4">
-              <div className="rounded-2xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
-                <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-800">
-                  <ShieldCheck className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-                  <span>Masuk dengan Google</span>
-                </div>
+            <div className="space-y-1">
+              <div className="rounded-2xl p-4">
                 {!clientId ? (
                   <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
                     Google OAuth Client ID belum dikonfigurasi. Set `VITE_GOOGLE_CLIENT_ID` atau isi `googleOAuthClientId` di konfigurasi sistem.
                   </p>
                 ) : (
                   <div className="flex flex-col items-center gap-3">
-                    <div className="group relative min-h-[44px] w-full max-w-[320px]" aria-busy={isLoggingIn}>
+                    <div className="group relative min-h-11 w-full" aria-busy={isLoggingIn}>
                       <div
                         className="pointer-events-none flex h-11 w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors group-hover:bg-slate-50 group-focus-within:ring-2 group-focus-within:ring-brand-primary/20 group-focus-within:border-brand-primary/40"
                         aria-hidden="true"
@@ -241,7 +236,6 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                   </div>
                 )}
               </div>
-
               {authError ? (
                 <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{authError}</p>
               ) : null}

@@ -12,6 +12,9 @@ interface AdminHeaderProps {
   lastSyncedAt?: number | null;
   isLoading?: boolean;
   syncError?: string;
+  mobileTitle?: string;
+  mobileSubtitle?: string;
+  mobileIcon?: React.ReactNode;
 }
 
 type ConnectionHealth = 'good' | 'warning' | 'bad';
@@ -72,7 +75,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   dataMode = null,
   lastSyncedAt = null,
   isLoading = false,
-  syncError
+  syncError,
+  mobileTitle,
+  mobileSubtitle,
+  mobileIcon
 }) => {
   const syncedLabel = lastSyncedAt
     ? new Intl.DateTimeFormat('id-ID', {
@@ -98,12 +104,38 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         ) : (
           <>
             <h1 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-              <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
-              <span>Dashboard Pengurus</span>
+              {mobileTitle ? (
+                <>
+                  <span className="md:hidden inline-flex items-center gap-2">
+                    {mobileIcon ?? <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />}
+                    <span>{mobileTitle}</span>
+                  </span>
+                  <span className="hidden md:inline-flex items-center gap-2">
+                    <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
+                    <span>Dashboard Pengurus</span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
+                  <span>Dashboard Pengurus</span>
+                </>
+              )}
             </h1>
-            <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
-              Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
-            </p>
+            {mobileSubtitle ? (
+              <>
+                <p className="mt-1.5 max-w-xl text-xs leading-snug text-slate-500 sm:text-[13px] md:hidden">
+                  {mobileSubtitle}
+                </p>
+                <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
+                  Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
+                </p>
+              </>
+            ) : (
+              <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
+                Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
+              </p>
+            )}
             {(dataMode || syncedLabel) && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs">
                 {dataMode ? (
