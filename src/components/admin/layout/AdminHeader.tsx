@@ -7,6 +7,7 @@ interface AdminHeaderProps {
   contactEmail: string;
   loggedInEmail?: string;
   loggedInName?: string;
+  loggedInRole?: string;
   dataMode?: DataMode | null;
   lastSyncedAt?: number | null;
   isLoading?: boolean;
@@ -67,6 +68,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   contactEmail,
   loggedInEmail,
   loggedInName,
+  loggedInRole,
   dataMode = null,
   lastSyncedAt = null,
   isLoading = false,
@@ -143,7 +145,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         ) : (
           <>
             <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Pengurus bertugas</span>
-            <span className="mt-0.5 block max-w-[16rem] truncate text-sm font-semibold text-slate-800">{loggedInName || loggedInEmail || contactEmail}</span>
+            <span className="mt-0.5 block max-w-[16rem] truncate text-sm font-semibold text-slate-800">
+              {loggedInName || loggedInEmail || contactEmail}
+              {loggedInRole ? <span className="font-medium text-slate-500"> - {loggedInRole}</span> : null}
+            </span>
             {loggedInName && loggedInEmail ? (
               <span className="block max-w-[16rem] truncate text-[11px] text-slate-500">{loggedInEmail}</span>
             ) : null}

@@ -422,12 +422,14 @@ function handleCreateAdminUser_(payload) {
 
   var email = normalizeEmail_(payload.email);
   var displayName = String(payload.displayName || "").trim();
-  var username = String(payload.username || "").trim();
+  var username = normalizeUsername_(payload.username);
   var roleId = String(payload.roleId || "").trim();
   var status = String(payload.status || "active").trim().toLowerCase() === "suspended" ? "suspended" : "active";
 
   if (!email || email.indexOf("@") === -1) return jsonResponse_({ success: false, error: "Email Google wajib diisi." });
   if (!displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
+  var usernameError = validateUsername_(username);
+  if (usernameError) return jsonResponse_({ success: false, error: usernameError });
   var role = getRoleById_(roleId);
   if (!role) return jsonResponse_({ success: false, error: "Role tidak valid." });
   if (roleId === "role_super_admin") {
@@ -437,6 +439,7 @@ function handleCreateAdminUser_(payload) {
 
   var existing = findAdminUserByEmail_(email);
   if (existing) return jsonResponse_({ success: false, error: "Email sudah terdaftar sebagai akun admin." });
+  if (isUsernameTaken_(username)) return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
 
   var actor = getSessionActor_(token);
   var now = new Date().toISOString();
@@ -475,21 +478,52 @@ function handleCreateAdminUser_(payload) {
 
 function handleUpdateAdminUser_(payload) {
   var token = getSessionToken_(payload);
-  var auth = requirePermission_(token, "users.edit");
-  if (!auth.ok) return auth.response;
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type === "user") {
+    var sessionUser = findAdminUserById_(session.userId);
+    if (!sessionUser || sessionUser.status !== "active") return authRequired_("Akun admin dinonaktifkan.");
+  }
 
   var userId = String(payload.userId || payload.id || "").trim();
   var user = findAdminUserById_(userId);
   if (!user) return jsonResponse_({ success: false, error: "User admin tidak ditemukan." });
 
   var actor = getSessionActor_(token);
+  var isSelf = !!(actor && actor.userId && String(actor.userId) === String(user.id));
+  var wantsRole = payload.roleId !== undefined;
+  var wantsStatus = payload.status !== undefined;
+  var wantsNotes = payload.notes !== undefined;
+  var wantsDisplayName = payload.displayName !== undefined;
+  var wantsUsername = payload.username !== undefined;
+
+  if (!isSelf && !sessionHasPermission_(token, "users.edit")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+  if (isSelf && !sessionHasPermission_(token, "users.edit") && (wantsRole || wantsStatus || wantsNotes)) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+
   var before = JSON.parse(JSON.stringify(user));
 
-  if (payload.displayName !== undefined) user.displayName = String(payload.displayName || "").trim();
-  if (payload.username !== undefined) user.username = String(payload.username || "").trim();
-  if (payload.notes !== undefined) user.notes = String(payload.notes || "").trim();
+  if (wantsDisplayName) {
+    user.displayName = String(payload.displayName || "").trim();
+    if (!user.displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
+  }
+  if (wantsUsername) {
+    user.username = normalizeUsername_(payload.username);
+  } else {
+    user.username = normalizeUsername_(user.username);
+  }
+  var usernameError = validateUsername_(user.username);
+  if (usernameError) return jsonResponse_({ success: false, error: usernameError });
+  if (isUsernameTaken_(user.username, user.id)) {
+    return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
+  }
 
-  if (payload.roleId !== undefined) {
+  if (wantsNotes) user.notes = String(payload.notes || "").trim();
+
+  if (wantsRole) {
     var roleAuth = requirePermission_(token, "users.assign_roles");
     if (!roleAuth.ok) return roleAuth.response;
     var nextRoleId = String(payload.roleId || "").trim();
@@ -498,7 +532,7 @@ function handleUpdateAdminUser_(payload) {
     user.roleId = nextRoleId;
   }
 
-  if (payload.status !== undefined) {
+  if (wantsStatus) {
     var statusAuth = requirePermission_(token, "users.suspend");
     if (!statusAuth.ok) return statusAuth.response;
     user.status = String(payload.status).toLowerCase() === "suspended" ? "suspended" : "active";
@@ -528,6 +562,10 @@ function handleUpdateAdminUser_(payload) {
   if (roleOrStatusChanged) {
     // Revoke existing sessions so the new role/status takes effect immediately.
     revokeUserSessions_(user.id, "role or status changed");
+  } else if (String(before.displayName || "") !== String(user.displayName || "") || normalizeUsername_(before.username) !== normalizeUsername_(user.username)) {
+    if (typeof refreshUserSessionProfiles_ === "function") {
+      refreshUserSessionProfiles_(user.id, { displayName: user.displayName, username: user.username, email: user.email });
+    }
   }
 
   var action = "USER_UPDATED";
@@ -543,8 +581,8 @@ function handleUpdateAdminUser_(payload) {
       targetType: "user",
       targetId: user.id,
       outcome: "success",
-      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName },
-      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName }
+      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName, username: normalizeUsername_(before.username) },
+      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName, username: normalizeUsername_(user.username) }
     }
   );
 

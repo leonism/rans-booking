@@ -41,6 +41,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   hasPermission,
   isDemo = false,
   accessApi,
+  onProfileUpdated,
   onLogin,
   onGoogleLogin,
   onSetWebhookUrl,
@@ -230,6 +231,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             contactEmail={config.contactEmail}
             loggedInEmail={sessionUser?.email}
             loggedInName={sessionUser?.displayName}
+            loggedInRole={sessionUser?.roleName}
             dataMode={dataMode}
             lastSyncedAt={lastSyncedAt}
             isLoading={!adminDataReady}
@@ -241,6 +243,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               contactEmail={config.contactEmail}
               loggedInEmail={sessionUser?.email}
               loggedInName={sessionUser?.displayName}
+              loggedInRole={sessionUser?.roleName}
               dataMode={dataMode}
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
@@ -392,6 +395,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }}
               accessApi={accessApi}
               isDemo={isDemo}
+              onProfileUpdated={onProfileUpdated}
             />
           )}
 
