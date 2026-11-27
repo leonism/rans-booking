@@ -4,7 +4,8 @@
 - **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
 - **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
 - **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
-- **Bootstrap**: `optikalbahari@gmail.com` provisioned idempotently as Super Admin.
+- **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain permission-gated.
+- **Bootstrap**: default `optikalbahari@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
 - **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
 - **Migration bridge**: legacy key auth is controlled and should be disabled after Google Sign-In validation.
 
@@ -295,7 +296,7 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 | `/` or `F` | Open global search | Ignored in typing targets/contenteditable. |
 | `N` | Create booking | Owner-only action. |
 | `R` | Refresh data | Ignored in typing targets. |
-| `1`–`6` | Switch admin tab | Deterministic tab order in `AdminTabs`/shortcut map. |
+| `1`–`7` | Switch admin tab | Deterministic tab order in `AdminTabs`/shortcut map. |
 | `?` | Toggle shortcut help | Ignored in typing targets. |
 | `Esc` | Close help/dialog/palette | Dialog/palette handlers restore focus where applicable. |
 

@@ -110,19 +110,6 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             <TooltipTrigger>
               <button
                 type="button"
-                onClick={handleAdd}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Tambah</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent showArrow>Tambah tujuan kunjungan</TooltipContent>
-          </Tooltip>
-          <Tooltip placement="top">
-            <TooltipTrigger>
-              <button
-                type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-controls={contentId}
@@ -275,6 +262,21 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           <p className="mt-3 text-xs leading-snug text-slate-500">
             Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.
           </p>
+          </div>
+          <div className="flex justify-end">
+            <Tooltip placement="top">
+              <TooltipTrigger>
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Tambah</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent showArrow>Tambah tujuan kunjungan</TooltipContent>
+            </Tooltip>
           </div>
         </div>
       ) : null}

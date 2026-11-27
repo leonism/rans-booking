@@ -89,8 +89,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         aria-modal="true"
         aria-labelledby="booking-detail-title"
         tabIndex={-1}
-        className={`relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none sm:max-h-[90vh] sm:rounded-2xl ${
-          closing ? 'sm:animate-pop-out' : 'sm:animate-pop'
+        className={`relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[1.25rem] border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none sm:max-h-[90vh] sm:rounded-2xl ${
+          closing ? 'animate-sheet-down sm:animate-pop-out' : 'animate-sheet-up sm:animate-pop'
         }`}
       >
         {/* Drag surface: the grip and header only, so the scrollable body keeps

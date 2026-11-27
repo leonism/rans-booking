@@ -124,7 +124,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   { id: 'booking-code', subtab: 'quota', title: 'Kode Reservasi & Konfirmasi', description: 'Awalan ID booking dan kode konfirmasi.', keywords: ['booking code', 'confirmation code', 'kode reservasi', 'kode konfirmasi', 'prefix'] },
 
   { id: 'profile-contact', subtab: 'identity', title: 'Profil & Kontak', description: 'Informasi organisasi, alamat, telepon, dan email.', keywords: ['profile', 'contact', 'profil', 'kontak', 'organization name', 'address', 'phone', 'email'] },
-  { id: 'visit-purposes', subtab: 'identity', title: 'Tujuan Kunjungan', description: 'Kelola pilihan tujuan kunjungan.', keywords: ['visit purposes', 'tujuan kunjungan', 'purpose options', 'donation dropoff'] },
+  { id: 'visit-purposes', subtab: 'identity', title: 'Tujuan Utama Kunjungan', description: 'Kelola pilihan tujuan kunjungan, batas pengunjung, dan kebijakan field per tujuan.', keywords: ['visit purposes', 'tujuan kunjungan', 'tujuan utama kunjungan', 'purpose options', 'donation dropoff', 'batas pengunjung', 'field wajib'] },
   { id: 'visitor-form-policy', subtab: 'identity', title: 'Kebijakan Formulir Pengunjung', description: 'Atur field wajib/opsional/tersembunyi dan duplikasi.', keywords: ['visitor form', 'form policy', 'kebijakan formulir', 'required field', 'duplicate submission'] },
 
   { id: 'visitor-notifications', subtab: 'notifications', title: 'Notifikasi Pengunjung', description: 'Email event untuk pengunjung.', keywords: ['visitor notifications', 'notifikasi pengunjung', 'email visitor', 'pending registration', 'approval notification'] },
@@ -203,6 +203,33 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
       subtitle: 'Tab admin',
       target: { type: 'tab', tab: 'sheets' },
       keywords: ['sheets', 'spreadsheet', 'google sheets', 'script', 'apps script', 'database', 'integrasi']
+    },
+    {
+      id: 'nav-access',
+      kind: 'navigation',
+      group: 'navigation',
+      title: 'Akses & Peran',
+      subtitle: 'Tab admin',
+      target: { type: 'tab', tab: 'access' },
+      keywords: ['akses', 'peran', 'role', 'roles', 'permission', 'izin', 'rbac', 'user', 'admin', 'akun']
+    },
+    {
+      id: 'nav-access-users',
+      kind: 'navigation',
+      group: 'navigation',
+      title: 'Akun Admin',
+      subtitle: 'Akses & Peran',
+      target: { type: 'tab', tab: 'access' },
+      keywords: ['akun admin', 'admin user', 'users', 'pengguna', 'tambah akun', 'invite', 'suspend', 'username', 'nama tampilan']
+    },
+    {
+      id: 'nav-access-roles',
+      kind: 'navigation',
+      group: 'navigation',
+      title: 'Peran & Izin',
+      subtitle: 'Akses & Peran',
+      target: { type: 'tab', tab: 'access' },
+      keywords: ['peran', 'izin', 'role', 'permission', 'roles', 'permissions', 'rbac', 'hak akses']
     },
     ...CONFIG_SUBTABS.map((subtab) => ({
       id: `nav-config-${subtab.id}`,

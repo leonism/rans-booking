@@ -1,203 +1,345 @@
-# Installation & Handover Guide — Rans Booking
+# Panduan Instalasi & Serah Terima — RAnS Booking
 
-This document is a developer handover guide for **Rans Booking**: how to set up, run, deploy, operate, and maintain the application after source-code transfer.
-
-> Source-of-truth hierarchy: code/config/scripts in the repository, then operational docs. If docs and implementation diverge, follow the implementation and update docs.
-
----
-
-## TOC (Table of Contents)
-
-1. [System overview](#1-system-overview)
-2. [Prerequisites](#2-prerequisites)
-3. [Getting the code and installing dependencies](#3-getting-the-code-and-installing-dependencies)
-4. [Project structure (handover-relevant)](#4-project-structure-handover-relevant)
-5. [Initial installation: variables & where to configure them](#5-initial-installation-variables--where-to-configure-them)
-6. [Local development](#6-local-development)
-7. [Build, test, and validation](#7-build-test-and-validation)
-8. [Deployment options](#8-deployment-options)
-9. [Configuration & data management](#9-configuration--data-management)
-10. [Maintenance procedures](#10-maintenance-procedures)
-11. [Troubleshooting (developer/operator)](#11-troubleshooting-developeroperator)
-12. [Handover checklist](#12-handover-checklist)
+> **Dokumen ini ditulis sebagai handover DevOps → SysAdmin.**  
+> Tujuannya: Anda bisa mengambil alih source code, mengganti identitas admin/bootstrap, menyiapkan Google Cloud & Apps Script, men-deploy frontend (Cloudflare Pages/Vercel), lalu melakukan sign-in pertama ke `/buna` dengan aman.
 
 ---
 
-## 1. System overview
+## Daftar Isi
 
-Rans Booking is a React + Vite single-page application for Rumah Anak Surga (RAnS) Semarang with:
-- **Public booking flow** at `/`
-- **Admin portal** at `/buna/`
-
-Runtime data modes are resolved automatically (no build-time flag):
-1. **Webhook mode** (preferred): Google Apps Script web app + Google Sheets (durable backend), Gmail/Calendar side effects
-2. **API mode**: local/self-hosted Express backend (`server.ts`) when no webhook URL is configured and `/api/health` responds
-3. **Local mode**: browser-only storage (fallback/demo)
-
-Key references:
-- `README.md` — operations/deployment/config/troubleshooting
-- `docs/AUTHENTICATION.md` — Google Sign-In, RBAC, bootstrap, audit, migration, security
-- `docs/ARCHITECTURE.md` — architecture, contracts, invariants
-- `docs/DIAGRAM.md` — flows/journeys
-- `docs/DESIGN.md` — UI/design rules
-- `AGENTS.md` — repo conventions/gotchas
-
----
-
-## 2. Prerequisites
-
-### Local development machine
-- **Node.js**: 22+ recommended (required for CI/test glob behavior and zstd precompression fallback behavior consistency)
-- **npm**: comes with Node (repo uses npm scripts; CI uses `npm ci`)
-- **Git**
-
-### Google backend (recommended production)
-- Google account with access to:
-  - Google Sheets
-  - Google Apps Script
-  - Gmail (sending transactional emails)
-  - Google Calendar (event creation on approval, if enabled/used)
-
-### Optional
-- Static hosting/CDN for frontend (`dist/`) that supports SPA fallback routing
-- Node hosting environment if running `server.ts` in production (note: in-memory, non-durable)
+- [1. Ringkasan Sistem](#1-ringkasan-sistem)
+- [2. Checklist Serah Terima](#2-checklist-serah-terima)
+- [3. Prasyarat Akses & Akun](#3-prasyarat-akses--akun)
+- [4. Ambil Source Code & Jalankan Lokal](#4-ambil-source-code--jalankan-lokal)
+- [5. Konfigurasi Environment Variables](#5-konfigurasi-environment-variables)
+- [6. Ganti Bootstrap Super Admin (Contoh Nyata)](#6-ganti-bootstrap-super-admin-contoh-nyata)
+- [7. Setup Google Cloud / OAuth (Google Workspace)](#7-setup-google-cloud--oauth-google-workspace)
+- [8. Setup Google Spreadsheet & Apps Script Backend](#8-setup-google-spreadsheet--apps-script-backend)
+- [9. Build, Test, dan Validasi](#9-build-test-dan-validasi)
+- [10. Deploy Frontend](#10-deploy-frontend)
+  - [10.1 Cloudflare Pages](#101-cloudflare-pages)
+  - [10.2 Vercel](#102-vercel)
+- [11. Sambungkan Webhook & Sign-In Pertama ke `/buna`](#11-sambungkan-webhook--sign-in-pertama-ke-buna)
+- [12. Hardening Pasca Go-Live](#12-hardening-pasca-go-live)
+- [13. Operasi & Pemeliharaan](#13-operasi--pemeliharaan)
+- [14. Troubleshooting](#14-troubleshooting)
+- [15. Referensi File Penting](#15-referensi-file-penting)
 
 ---
 
-## 3. Getting the code and installing dependencies
+## 1. Ringkasan Sistem
+
+**RAnS Booking** adalah aplikasi reservasi kunjungan Rumah Anak Surga Semarang.
+
+| Komponen | Detail |
+|---|---|
+| **Frontend** | React 19 + Vite 8 + TypeScript + Tailwind v4 |
+| **Public route** | `/` — wizard reservasi publik |
+| **Admin route** | `/buna/` — portal admin (Google Sign-In + RBAC) |
+| **Backend produksi yang direkomendasikan** | Google Apps Script Web App (`/exec`) + Google Sheets |
+| **Backend lokal opsional** | Express (`server.ts`, in-memory, non-durable) |
+| **Mode data runtime** | `webhook` → `api` → `local` (dipilih otomatis) |
+
+### Mode Data
+
+| Mode | Kapan aktif | Penyimpanan | Catatan |
+|---|---|---|---|
+| **Webhook** | `googleSheetWebhookUrl` terisi | Google Sheets + Apps Script | **Direkomendasikan untuk produksi** |
+| **API** | Tidak ada webhook URL, tapi `/api/health` merespons | Memori Express | Hilang saat restart; untuk dev/demo |
+| **Local** | Tidak ada webhook/API | `localStorage` browser | Demo saja, bukan production |
+
+> **Aturan penting:** Jika webhook URL dikonfigurasi tapi tidak bisa dijangkau, app **tetap di mode webhook** dan menampilkan error sinkronisasi. App tidak diam-diam jatuh ke local mode.
+
+---
+
+## 2. Checklist Serah Terima
+
+Gunakan checklist ini saat menerima proyek dari DevOps.
+
+- [ ] Akses repo Git diberikan (branch `rbac` / branch produksi yang disepakati).
+- [ ] Akses Google Workspace admin diberikan (atau orang yang bisa buat OAuth Client / kelola user).
+- [ ] Akses Google Cloud project diberikan (atau project baru disiapkan).
+- [ ] Akses Google Spreadsheet operasional diberikan.
+- [ ] Akses Apps Script deployment diberikan.
+- [ ] Akses hosting frontend diberikan (Cloudflare Pages / Vercel).
+- [ ] Domain/URL produksi dicatat.
+- [ ] Email bootstrap Super Admin diputuskan (contoh handover ini: `bookings@rumahanaksurga.com`).
+- [ ] OAuth Client ID dicatat aman (bukan secret, tapi tetap dokumen internal).
+- [ ] Script Properties dan env vars produksi didokumentasikan.
+- [ ] Prosedur deploy baru Apps Script dipahami: **paste Code.gs + Deploy New version**.
+- [ ] Prosedur rotasi/revoke akses admin dipahami.
+
+---
+
+## 3. Prasyarat Akses & Akun
+
+### Mesin / Tooling
+
+- **Node.js 22+** (disarankan; CI memakai Node 22).
+- **npm**.
+- **Git**.
+- Browser modern untuk testing.
+
+### Akun Google / Workspace
+
+Karena target email adalah `bookings@rumahanaksurga.com` di lingkungan **Google Workspace** yang sama:
+
+- Pastikan akun `bookings@rumahanaksurga.com` ada dan aktif di Google Workspace.
+- Pastikan akun tersebut bisa login Google dan bisa diakses oleh personil yang berwenang.
+- Pastikan Anda punya akses ke **Google Cloud Console** pada project yang sama/terkait organisasi.
+- Pastikan Anda punya akses ke **Google Sheets** dan **Apps Script** yang akan dipakai produksi.
+
+### Hosting Frontend
+
+Siapkan salah satu:
+
+- **Cloudflare Pages** account + project, atau
+- **Vercel** account + project.
+
+---
+
+## 4. Ambil Source Code & Jalankan Lokal
 
 ```bash
-# from repository root
+# 1) Clone repo
+git clone <REPO_URL>
+cd Rans-Booking
+
+# 2) Install dependencies
 npm install
+
+# 3) Salin env contoh
+cp .env.example .env
+
+# 4) Jalankan dev server
+npm run dev
 ```
 
-For CI/reproducible installs:
-```bash
-npm ci
-```
+Akses lokal:
 
----
+- Public: `http://localhost:3000/`
+- Admin: `http://localhost:3000/buna/`
+- Local API: `http://localhost:3000/api/*`
 
-## 4. Project structure (handover-relevant)
+> `npm run dev` menjalankan `tsx server.ts` (Express + Vite middleware + HMR).
+
+### Struktur Folder Penting (Handover)
 
 ```text
 .
-├─ index.html                    # SPA entry
-├─ src/                          # React app (public + admin UI, hooks, data, utils)
-│  ├─ App.tsx                    # composition shell
-│  ├─ hooks/useRansApp.ts        # root state assembler
-│  ├─ hooks/rans/*               # runtime/data/actions modules
-│  ├─ components/wizard/*        # public booking flow
-│  ├─ components/admin/*         # admin dashboard/modules
-│  ├─ data/*                     # defaults, slot/capacity engine, domain helpers
-│  ├─ i18n/*                     # translations
-│  └─ utils/gas/*.gs             # CANONICAL Google Apps Script source modules
-├─ server.ts                     # thin Express entrypoint (dev middleware/prod static)
-├─ server/*                      # local API state/auth/validation/routes
-├─ scripts/
-│  ├─ build-apps-script.ts       # concatenates/renders GAS modules -> Code.gs
-│  └─ compress-dist.ts           # precompress dist assets (.br/.zst/.gz)
-├─ google-apps-script/Code.gs    # GENERATED deployable Apps Script output (do not hand-edit)
-├─ tests/*.test.ts               # Node test suites
-└─ docs/                         # architecture/design/diagrams/guides
+├── src/                          # Frontend React + logic
+│   ├── components/admin/         # Dashboard admin, termasuk Akses & Peran
+│   ├── utils/gas/*.gs            # SOURCE OF TRUTH Apps Script (modular)
+│   └── data/                     # Default config, RBAC, email templates, slot engine
+├── server/                       # Local Express API (dev/self-hosted)
+├── google-apps-script/Code.gs    # OUTPUT GENERATED - jangan edit manual
+├── scripts/build-apps-script.ts  # Build GAS Code.gs
+├── docs/                         # Dokumentasi
+├── public/_redirects             # SPA fallback untuk Cloudflare Pages/static hosting
+├── .env.example                  # Template env
+└── README.md                     # Ringkasan operasi/deploy
 ```
-
-**Important:** `src/data/mockDatabase.ts` is a backward-compatible barrel; implementation is split across `src/data/*.ts`.
 
 ---
 
-## 5. Initial installation: variables & where to configure them
+## 5. Konfigurasi Environment Variables
 
-This section is the **first-install checklist** for making a new deployment use the correct organization, contact, URL, and secret values. Use it before the first real build/deploy.
+Lihat `.env.example` untuk daftar lengkap. Ringkasan variabel yang relevan untuk handover:
 
-### 5.1 Configuration layers (know where each value lives)
+| Variable | Dipakai di | Wajib? | Fungsi | Catatan |
+|---|---|---:|---|---|
+| `VITE_GOOGLE_CLIENT_ID` | Frontend build | **Ya** | OAuth Web Client ID untuk tombol Google Sign-In | `VITE_*` di-embed saat build; ubah = rebuild/redeploy |
+| `GOOGLE_OAUTH_CLIENT_ID` | Express / verifikasi backend | **Ya** (self-hosted/Express) | Audience verification ID token | Harus sama dengan Client ID di atas |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / bootstrap lokal | Opsional tapi direkomendasikan | Email Super Admin awal | Default kode: `optikalbahari@gmail.com`; untuk handover ini set ke `bookings@rumahanaksurga.com` |
+| `VITE_WEBHOOK_URL` | Frontend build | Direkomendasikan | Fallback Apps Script `/exec` URL untuk browser baru/incognito | Build-time; redeploy setelah ubah |
+| `SPREADSHEET_ID` | `build:gas` | Opsional | Inject Spreadsheet ID ke Code.gs saat generate | Berguna untuk standalone script |
+| `ADMIN_EMAIL` | `build:gas` | Direkomendasikan | Inject email admin default ke Code.gs | Set ke email operasional |
+| `ADMIN_KEY` | Express / GAS legacy bridge | Migrasi saja | Legacy key auth | Jangan jadikan auth utama produksi |
+| `ADMIN_VIEWER_KEY` | Express / GAS legacy bridge | Opsional | Legacy read-only key | Prefer RBAC Viewer |
+| `LEGACY_KEY_AUTH_ENABLED` | Express | Opsional | Aktifkan legacy key bridge sementara | Default production: off; matikan setelah Google Sign-In tervalidasi |
+| `RANS_DEV_AUTH` | Express | Dev saja | Legacy bridge dev | Jangan aktifkan di production |
+| `PORT` | Express | Opsional | Port server | Default `3000` |
+| `NODE_ENV` | Express | Opsional | `production` serve `dist/` |  |
 
-| Layer | Where | When it takes effect | Use for |
-| --- | --- | --- | --- |
-| **Runtime admin config (preferred)** | `/buna/` → **Konfigurasi Sistem** (and related tabs), saved to backend | Immediately after verified save; webhook mode persists in Google Sheets `SYSTEM_CONFIG` | Org/contact info, public content, booking URL, WhatsApp template, donation/map links, rules, templates, notification/calendar/security settings |
-| **Build-time environment variables** | `.env` / shell / hosting CI env | Next `npm run dev`, `npm run build`, or `npm run build:gas` as applicable | Webhook fallback URL, GAS build injection, Express admin keys, port/mode |
-| **Apps Script Script Properties** | Apps Script editor → **Project Settings → Script Properties** | Immediately for property reads; admin key behavior depends on key/session logic | `ADMIN_KEY` (created by `initialSetup`), optional `ADMIN_VIEWER_KEY` |
-| **Canonical source defaults** | Source files under `src/` (never `google-apps-script/Code.gs`) | Next build/generate; becomes default for fresh installs/local mode/new GAS defaults | Initial defaults for a new deployment/rebrand; code-level branding/fallback strings |
+> **Peringatan:** Jangan taruh secret di `VITE_*`. `VITE_GOOGLE_CLIENT_ID` memang publik (client ID), tapi jangan pernah menaruh client secret/private key di frontend.
 
-> **Important:** Do not hand-edit `google-apps-script/Code.gs`. It is generated. Change canonical `src/` files or env vars, then run `npm run build:gas`.
+---
 
-### 5.2 Build-time / environment variables
+## 6. Ganti Bootstrap Super Admin (Contoh Nyata)
 
-Create a local `.env` from `.env.example` when needed, or set variables in your shell/CI/hosting provider.
+Contoh handover ini: pindah dari `optikalbahari@gmail.com` ke **`bookings@rumahanaksurga.com`** (Google Workspace domain yang sama).
 
-| Variable | File / where to set | Required | Purpose | Notes |
-| --- | --- | --- | --- | --- |
-| `VITE_WEBHOOK_URL` | `.env`, CI/build env | Recommended for static prod | Build-time fallback Apps Script `/exec` URL | Vite env is **build-time only**. Redeploy frontend after changing. Used for fresh browser/incognito before webhook is set in `/buna`. |
-| `VITE_GOOGLE_CLIENT_ID` | `.env`, CI/build env | Required for Google Sign-In | Public Google OAuth Web Client ID | Vite env is **build-time only**. Restart dev server/redeploy after changing. See [docs/AUTHENTICATION.md](./AUTHENTICATION.md#google-oauth-setup). |
-| `GOOGLE_OAUTH_CLIENT_ID` | Express env / Apps Script Script Property | Required for Google Sign-In verification | Backend audience verification for Google ID tokens | Must match the same OAuth Web Client ID. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express env / Apps Script Script Property | Optional | Initial Super Admin email | Defaults to `optikalbahari@gmail.com`. |
-| `RANS_DEV_AUTH` | Express env | Optional | Legacy key-login bridge control | Disabled in production by default. Use only for controlled migration/dev. |
-| `SPREADSHEET_ID` | shell/CI env before `npm run build:gas` | Optional (standalone GAS) | Baked into generated `Code.gs` for standalone scripts | Edit/run in build environment; do not commit secrets unnecessarily. |
-| `ADMIN_EMAIL` | shell/CI env before `npm run build:gas` | Recommended | Baked into generated `Code.gs` as default admin/contact email | Falls back to `DEFAULT_CONFIG.contactEmail` if unset. |
-| `ADMIN_KEY` | Express env / Apps Script legacy bridge | Migration only | Legacy owner admin key | Keep for controlled migration; disable legacy auth after Google Sign-In validation. |
-| `ADMIN_VIEWER_KEY` | Express env / Apps Script legacy bridge | Optional | Legacy read-only admin key | Prefer RBAC Viewer accounts. |
-| `PORT` | Express env | Optional | HTTP port | Default `3000`. |
-| `NODE_ENV` | Express env | Optional | `development` / `production` | `production` serves `dist/` and SPA fallback. |
-| `DISABLE_HMR` | dev env | Optional | Disable Vite HMR/file watching | Useful in hosted editing environments. |
+### 6.1 Pahami Dua Jalur Bootstrap
 
-Example:
+Ada dua konteks yang perlu Anda selaraskan:
 
-```bash
-# .env (local example; do not commit real secrets)
-VITE_WEBHOOK_URL="https://script.google.com/macros/s/DEPLOYMENT_ID/exec"
+1. **Apps Script / produksi webhook (Google Sheets)**  
+   Bootstrap dikontrol oleh **Apps Script Script Property** `BOOTSTRAP_SUPERADMIN_EMAIL`. Default kode: `optikalbahari@gmail.com`.
+2. **Express/local self-hosted**  
+   Bootstrap dikontrol oleh env `BOOTSTRAP_SUPERADMIN_EMAIL`. Default kode juga `optikalbahari@gmail.com`.
 
-# For GAS generation (shell/CI)
-SPREADSHEET_ID="your-spreadsheet-id" ADMIN_EMAIL="admin@example.org" npm run build:gas
+### 6.2 Ubah untuk Produksi Apps Script (Wajib saat handover)
+
+Di Apps Script editor: **Project Settings → Script properties** tambahkan/update:
+
+| Property | Value contoh |
+|---|---|
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | `bookings@rumahanaksurga.com` |
+| `GOOGLE_OAUTH_CLIENT_ID` | `<CLIENT_ID>.apps.googleusercontent.com` |
+| `LEGACY_KEY_AUTH_ENABLED` | `false` *(setelah validasi Google Sign-In)* |
+
+> **Efek:** Saat `initialSetup()` atau alur auth admin berjalan, backend memastikan akun bootstrap Super Admin ada/aktif secara idempoten. Email ini tidak bisa “diklaim” hanya dengan mengetik; token Google yang terverifikasi harus cocok.
+
+### 6.3 Ubah untuk Local/Express (Opsional tapi disarankan)
+
+Di `.env` / environment hosting Express:
+
+```env
+BOOTSTRAP_SUPERADMIN_EMAIL=bookings@rumahanaksurga.com
+GOOGLE_OAUTH_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
-### 5.3 Runtime admin-configurable values (no code edit after initial setup)
+### 6.4 Jika Ingin Mengganti Default di Source Code (Opsional, untuk deployment baru)
 
-After the app is connected to its backend, configure these in `/buna/` → **Konfigurasi Sistem** and save with verification. In webhook mode, these persist in Google Sheets.
+Jika Anda ingin default source code ikut berubah (bukan hanya Script Property/env), update file kanonik lalu regenerate:
 
-| What to configure | Admin UI location | Typical fields |
-| --- | --- | --- |
-| Organization identity & contact | **Formulir & Identitas** | `organizationName`, `location`, `contactPhone`, `contactEmail` |
-| Public booking URL / public content | **Konten Publik** | `publicContent.bookingUrl` (`{{bookingURL}}`), hero title/subtitle, success message, donation link, map/contact hours, WhatsApp share template |
-| Email/notification behavior | **Notifikasi & Otomasi** / **Template Email Notifikasi** | Event toggles, recipients, templates, calendar settings |
-| Booking rules & availability | **Ketersediaan**, **Alur Reservasi**, **Kuota & Batas** | Hours, blockers, lead time, quotas, approval/schedule/self-service rules |
-| Security/display | **Keamanan & Tampilan** | Session timeout, consent version, audit retention, date/time format |
+- `src/data/rbac.ts` — `BOOTSTRAP_SUPERADMIN_EMAIL`
+- `src/data/defaultConfig.ts` — `contactEmail` / default org identity bila perlu
+- `src/utils/gas/00-header-and-constants.gs` / `15-auth-rbac.gs` terkait bootstrap default (modular GAS source)
+- `.env.example` — contoh nilai
+- Jalankan:
 
-> `{{bookingURL}}` in email templates uses `publicContent.bookingUrl`; if empty, it falls back to `https://rans-booking.pages.dev/`.
+```bash
+npm run build:gas
+node --check < google-apps-script/Code.gs
+npm run lint
+npm test
+```
 
-### 5.4 Canonical source defaults to review before first install/rebrand
+> **Jangan edit `google-apps-script/Code.gs` manual.** Edit `src/utils/gas/*.gs` lalu build.
 
-These values are **source defaults** used by fresh installs, local/browser-local mode, default config generation, and/or generated GAS defaults. For a new organization/deployment, review and update the canonical files below, then rebuild/regenerate.
+### 6.5 Catatan Keamanan Bootstrap
 
-| Value / area | Canonical file(s) | Notes |
-| --- | --- | --- |
-| Default org name, address, phone, email, booking prefix, hours, quotas, webhook/sheet defaults | `src/data/defaultConfig.ts` | **Primary default source**. Injected into GAS generation via `build:gas`. Change here, not in generated `Code.gs`. |
-| Default public content (`bookingUrl`, hero, WhatsApp template, donation/map/contact texts) | `src/data/publicContent.ts` | Empty strings mean "use built-in behavior/default copy" where applicable. |
-| Email footer/sign-off, org website, social links | `src/utils/emailSignature.ts` | Affects default email template/signature rendering; rebuild/generate after changes. |
-| Frontend footer org/tagline/about/logo | `src/components/layout/footerContent.ts`, related assets under `public/assets/img/` | Frontend branding/fallbacks; rebuild frontend. |
-| Default email template bodies/branding links | `src/data/emailTemplates.ts` | Templates are also editable at runtime in admin UI; source defaults matter for fresh installs/resets. |
-| i18n hardcoded contact/address/help text | `src/i18n/id.ts`, `src/i18n/en.ts` | Some UI copy includes contact/address literals; update for rebrand/new deployment. |
-| Location modal / calendar / misc hardcoded fallbacks | `src/components/LocationModal.tsx`, `src/components/wizard/wizardUtils.ts`, etc. | Audit before handover/rebrand; prefer moving deployment-specific literals to config where practical. |
+- Bootstrap Super Admin **tidak bisa dihapus/didemote/suspend** jika itu Super Admin aktif terakhir.
+- Gunakan akun Workspace yang dikendalikan organisasi (bukan akun pribadi bebas).
+- Aktifkan 2FA/MFA di Google Workspace untuk akun admin.
 
-### 5.5 Apps Script Script Properties (webhook mode)
+---
 
-Set in Apps Script: **Project Settings → Script Properties**.
+## 7. Setup Google Cloud / OAuth (Google Workspace)
 
-| Property | Required | Purpose |
-| --- | --- | --- |
-| `GOOGLE_OAUTH_CLIENT_ID` | Yes (Google auth) | OAuth Web Client ID for verifying Google ID tokens. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Optional | Initial Super Admin email. Defaults to `optikalbahari@gmail.com`. |
-| `LEGACY_KEY_AUTH_ENABLED` | Optional | `true`/`false`. Set `false` after Google Sign-In is validated. |
-| `ADMIN_KEY` | Legacy bridge | Legacy owner admin key. Created by `initialSetup` if missing; retrieve with `showAdminKey`; rotate with `rotateAdminKey()`. |
-| `ADMIN_VIEWER_KEY` | Optional | Legacy read-only admin key. Prefer RBAC Viewer accounts. |
+Bagian ini wajib agar Google Sign-In di `/buna` bekerja.
 
-#### `appsscript.json` manifest
+### 7.1 Buat/Pilih Google Cloud Project
 
-Ensure the Apps Script manifest includes required scopes (especially `script.external_request` for Google token verification):
+1. Buka [Google Cloud Console](https://console.cloud.google.com/).
+2. Pilih project organisasi atau buat project baru, mis. `rans-booking-prod`.
+3. Pastikan billing tidak wajib untuk OAuth dasar, tapi project harus dikelola benar.
+
+### 7.2 Konfigurasi OAuth Consent Screen
+
+1. Buka **APIs & Services → OAuth consent screen**.
+2. Pilih tipe:
+   - **Internal** jika hanya akun Google Workspace `rumahanaksurga.com` yang boleh login (paling aman untuk admin internal).
+   - **External** hanya jika perlu akun di luar Workspace (biasanya tidak perlu untuk admin panel ini).
+3. Isi App name, user support email, developer contact.
+4. Simpan.
+
+> **Rekomendasi untuk kasus ini:** `Internal`, karena admin adalah akun Workspace.
+
+### 7.3 Buat OAuth Client ID (Web Application)
+
+1. Buka **APIs & Services → Credentials**.
+2. Klik **Create Credentials → OAuth client ID**.
+3. Application type: **Web application**.
+4. Nama: `RAnS Booking Admin`.
+5. Tambahkan **Authorized JavaScript origins** (tanpa path):
+
+   | Environment | Origin contoh |
+   |---|---|
+   | Local dev | `http://localhost:3000` |
+   | Cloudflare Pages | `https://<project>.pages.dev` |
+   | Custom domain | `https://booking.rumahanaksurga.com` |
+   | Vercel | `https://<project>.vercel.app` |
+
+6. Klik **Create**.
+7. Salin **Client ID** (`...apps.googleusercontent.com`).
+
+> **Tidak perlu Client Secret** untuk GIS ID token flow frontend ini. Jangan tempel Client Secret ke frontend.
+
+### 7.4 Tempatkan Client ID
+
+| Tempat | Variable/Property | Kapan efektif |
+|---|---|---|
+| Frontend env | `VITE_GOOGLE_CLIENT_ID` | Setelah rebuild/redeploy frontend |
+| Apps Script Script Properties | `GOOGLE_OAUTH_CLIENT_ID` | Segera (untuk verifikasi token di GAS) |
+| Express env | `GOOGLE_OAUTH_CLIENT_ID` | Setelah restart server |
+
+Nilainya harus **Client ID yang sama**.
+
+### 7.5 Verifikasi Origin
+
+Jika muncul error origin tidak diizinkan / credential tidak muncul:
+
+- Pastikan origin **persis sama** (scheme + domain + port).
+- `http://localhost:3000` dan `http://127.0.0.1:3000` dianggap berbeda.
+- Tambahkan semua origin produksi/staging yang dipakai.
+
+---
+
+## 8. Setup Google Spreadsheet & Apps Script Backend
+
+Ini adalah backend produksi yang direkomendasikan.
+
+### 8.1 Siapkan Spreadsheet
+
+1. Buat Google Spreadsheet baru di akun Workspace organisasi.
+2. Beri nama jelas, mis. `RAnS Booking - Production`.
+3. Catat Spreadsheet ID dari URL:
+   `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
+
+### 8.2 Generate `Code.gs`
+
+Dari repo lokal:
+
+```bash
+# Opsional: inject spreadsheet/admin email saat generate
+SPREADSHEET_ID="<SPREADSHEET_ID>" ADMIN_EMAIL="bookings@rumahanaksurga.com" npm run build:gas
+
+# Validasi syntax
+node --check < google-apps-script/Code.gs
+```
+
+Output: `google-apps-script/Code.gs` (generated).
+
+> **Jangan edit `Code.gs` manual.** Source kanonik ada di `src/utils/gas/*.gs`.
+
+### 8.3 Paste ke Apps Script Editor
+
+1. Di Spreadsheet: **Extensions → Apps Script**.
+2. Buka `Code.gs` di editor.
+3. Hapus isi lama, paste isi `google-apps-script/Code.gs` yang baru digenerate.
+4. **Save**.
+
+### 8.4 Set Script Properties
+
+Di Apps Script: **Project Settings → Script properties**.
+
+| Property | Contoh | Wajib | Keterangan |
+|---|---|---:|---|
+| `GOOGLE_OAUTH_CLIENT_ID` | `xxxx.apps.googleusercontent.com` | Ya | Harus sama dengan frontend |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | `bookings@rumahanaksurga.com` | Sangat disarankan | Bootstrap Super Admin handover |
+| `LEGACY_KEY_AUTH_ENABLED` | `false` | Disarankan setelah validasi | Matikan legacy key bridge |
+| `ADMIN_KEY` | *(otomatis/manual)* | Migrasi saja | Legacy bridge; jangan andalkan untuk produksi |
+| `ADMIN_VIEWER_KEY` | *(opsional)* | Tidak | Legacy read-only; prefer RBAC |
+
+### 8.5 Pastikan Manifest / OAuth Scopes
+
+Di Apps Script: **Project Settings → Show "appsscript.json" manifest file in editor**. Pastikan scopes mencakup:
 
 ```json
 {
   "timeZone": "Asia/Jakarta",
-  "dependencies": {},
   "exceptionLogging": "STACKDRIVER",
   "runtimeVersion": "V8",
   "oauthScopes": [
@@ -214,309 +356,277 @@ Ensure the Apps Script manifest includes required scopes (especially `script.ext
 }
 ```
 
-After manifest/scope changes: run a function to reauthorize, then deploy a **New version**.
+> `script.external_request` wajib untuk verifikasi Google ID token via `UrlFetchApp`.
 
-### 5.6 First-install checklist
+### 8.6 Jalankan `initialSetup`
 
-- [ ] Create a Google OAuth Web Client ID and add authorized JS origins (see [docs/AUTHENTICATION.md](./AUTHENTICATION.md#google-oauth-setup)).
-- [ ] Set `VITE_GOOGLE_CLIENT_ID` in frontend build env and `GOOGLE_OAUTH_CLIENT_ID` in Apps Script Script Properties / Express env.
-- [ ] Update canonical defaults in `src/data/defaultConfig.ts` (org name, address, phone, email, booking prefix).
-- [ ] Set `ADMIN_EMAIL` and `SPREADSHEET_ID` (if needed) before `npm run build:gas` for initial GAS generation.
-- [ ] Set `VITE_WEBHOOK_URL` in build env for static deployment (or configure webhook in `/buna/` after deploy).
-- [ ] Review `src/data/publicContent.ts`, `src/utils/emailSignature.ts`, `src/components/layout/footerContent.ts`, and i18n/template branding strings for deployment-specific values.
-- [ ] Run `npm run build:gas` and deploy the generated `google-apps-script/Code.gs` as a **new web app version**.
-- [ ] Run `initialSetup`, grant permissions, set Script Properties, and confirm bootstrap Super Admin (`optikalbahari@gmail.com` by default).
-- [ ] Log in to `/buna/` with Google, set webhook URL if needed, verify connection, and save runtime config.
-- [ ] Provision admin users/roles in **Akses & Peran**, then disable legacy key auth after validation.
-- [ ] Confirm public contact info, booking URL, WhatsApp number, email templates, and location/map links in the live UI.
+1. Di Apps Script editor, pilih fungsi `initialSetup`.
+2. Klik **Run**.
+3. Review permissions → pilih akun deployer → Advanced → Allow.
+4. `initialSetup` akan menyiapkan sheet inti: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`, dan trigger otomatisasi.
 
-## 6. Local development
+### 8.7 Deploy Web App `/exec`
 
-### 6.1 Run development server (Express + Vite middleware)
+1. **Deploy → New deployment** (atau Manage deployments untuk update).
+2. Type: **Web app**.
+3. Description: `RAnS Booking API`.
+4. Execute as: **Me**.
+5. Who has access: **Anyone** (akses aplikasi tetap dikontrol token/validasi backend; endpoint publik dibatasi).
+6. Deploy dan salin URL `/exec`.
 
-```bash
-npm run dev
-```
+### 8.8 Aturan Update (Sangat Penting)
 
-- Default port: `3000` (override with `PORT`)
-- Public app: `http://localhost:3000/`
-- Admin app: `http://localhost:3000/buna/`
-- Local API base: `/api/*` (served by Express in this mode)
-
-### 6.2 Environment variables (local/self-hosted)
-
-Common variables (see `.env.example` and `README.md` for full context). For the initial-install checklist and which values are runtime-configurable vs source-default, see [Section 5](#5-initial-installation-variables--where-to-configure-them).
-
-| Variable | Purpose | Notes |
-| --- | --- | --- |
-| `VITE_GOOGLE_CLIENT_ID` | Frontend Google OAuth Web Client ID | Build-time Vite env; restart dev server/redeploy after changing. |
-| `GOOGLE_OAUTH_CLIENT_ID` | Backend Google ID token audience verification | Must match `VITE_GOOGLE_CLIENT_ID`. Apps Script uses Script Property. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Initial Super Admin email | Defaults to `optikalbahari@gmail.com`. |
-| `RANS_DEV_AUTH` | Legacy key-login bridge (Express) | Disabled in production by default. |
-| `PORT` | Server port | default `3000` |
-| `NODE_ENV` | `development` / `production` | affects Vite middleware vs static serving |
-| `ADMIN_KEY` | Legacy admin key bridge | Keep for controlled migration only. |
-| `ADMIN_VIEWER_KEY` | Legacy read-only key | Prefer RBAC Viewer accounts. |
-| `DISABLE_HMR` | Disable Vite HMR/watch | useful in hosted editing environments |
-| `VITE_WEBHOOK_URL` | Build-time fallback Apps Script `/exec` URL | useful for staging/production so fresh browsers/incognito load public config without setting webhook in `/buna`; Vite env is build-time, redeploy required after changes |
-| `SPREADSHEET_ID` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
-| `ADMIN_EMAIL` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
-
-> In webhook mode, admin authentication uses Google Sign-In + RBAC. Legacy Apps Script key auth is controlled by `LEGACY_KEY_AUTH_ENABLED`.
-
-> Runtime configuration (including notifications/calendar/automation, public content, security/session timeout, consent version, and audit retention) is persisted in backend settings/storage and normalized by the app/GAS. Optional daily admin digest is off by default; audit retention `0` keeps logs forever. After changing GAS source behavior, rebuild and deploy a new `/exec` version.
-
-> **Webhook-mode admin roles.** In Apps Script, set an optional Script Property `ADMIN_VIEWER_KEY` to enable a read-only admin login. Leave it unset to keep owner-only access (the pre-upgrade behavior).
-
----
-
-## 7. Build, test, and validation
-
-### 7.1 Typecheck / lint
-
-```bash
-npm run lint
-```
-- Runs `tsc --noEmit` (no ESLint/Prettier configured)
-
-### 7.2 Tests
-
-```bash
-npm test
-```
-- Runs `tsx --test tests/*.test.ts`
-- Includes config merge/persistence contracts and other suites (data layer, settings storage, auto-completion, etc.)
-
-### 7.3 Generate Apps Script output
+Setiap kali `src/utils/gas/*.gs` berubah:
 
 ```bash
 npm run build:gas
-```
-- Concatenates canonical modules from `src/utils/gas/*.gs` in filename order
-- Renders placeholders (e.g. defaults/config JSON)
-- Writes `google-apps-script/Code.gs`
-
-Validate generated GAS syntax:
-```bash
 node --check < google-apps-script/Code.gs
 ```
 
-### 7.4 Production frontend build
+Lalu di Apps Script:
+
+1. Paste `Code.gs` baru.
+2. Save.
+3. **Deploy → Manage deployments → Edit → Version: New version → Deploy**.
+
+> **Pasting saja tidak mengupdate deployment `/exec` yang sudah ada.**
+
+---
+
+## 9. Build, Test, dan Validasi
+
+Jalankan sebelum deploy:
 
 ```bash
+# Typecheck
+npm run lint
+
+# Test
+npm test
+
+# Regenerate GAS (jika ada perubahan GAS/source defaults)
+npm run build:gas
+node --check < google-apps-script/Code.gs
+
+# Build frontend
 npm run build
 ```
-Pipeline:
-1. `npm run build:gas`
-2. `vite build` (outputs `dist/`)
-3. `npm run compress` (generates `.br`, `.zst`, `.gz` siblings for text assets when possible)
 
-> CI validates GAS freshness + syntax + lint + tests. It does **not** deploy frontend or Apps Script.
+Output build frontend: `dist/`.
+
+`npm run build` juga membuat precompressed assets (`.br`, `.zst`, `.gz`) untuk file teks.
+
+### CI
+
+Workflow `.github/workflows/validate.yml` (Node 22) menjalankan:
+
+- `npm ci`
+- `npm run build:gas`
+- fail jika `Code.gs` stale
+- `node --check`
+- `npm run lint`
+- `npm test`
+
+CI **tidak** men-deploy.
 
 ---
 
-## 8. Deployment options
+## 10. Deploy Frontend
 
-### 8.1 Recommended: Static frontend + Google Apps Script backend (webhook mode)
+Frontend adalah SPA Vite. Semua route (`/buna/`, deep links) harus fallback ke `index.html`.
 
-This is the durable production architecture described in `README.md` and `ARCHITECTURE.md`.
+### 10.1 Cloudflare Pages
 
-#### A. Deploy Google Apps Script backend (manual)
+#### Opsi A: Dashboard (paling mudah untuk handover)
 
-1. Create/open the target Google Spreadsheet for RAnS bookings.
-2. Open **Extensions → Apps Script** (or create a standalone script and set `SPREADSHEET_ID` as needed).
-3. In this repo, ensure generated output is current:
-   ```bash
-   npm run build:gas
-   node --check < google-apps-script/Code.gs
+1. Push repo ke Git provider yang terhubung.
+2. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
+3. Pilih repo/branch produksi.
+4. Build settings:
+   - **Framework preset**: `Vite` / `None` (Vite juga OK)
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+5. Environment variables (Production & Preview sesuai kebutuhan):
+
+   ```text
+   VITE_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+   VITE_WEBHOOK_URL=https://script.google.com/macros/s/.../exec
    ```
-4. Copy the **entire contents** of generated `google-apps-script/Code.gs` into the Apps Script editor (`Code.gs`).
-5. Save.
-6. Run `initialSetup` once and grant permissions (Sheets, Gmail, Calendar as required by features).
-7. Retrieve the admin key:
-   - run `showAdminKey` and read execution logs, or
-   - use the configured recovery flow if implemented in your deployment.
-   - Optional: set Script Property `ADMIN_VIEWER_KEY` to a separate read-only key for staff who only
-     need to view bookings, calendar, and logs.
-8. Deploy web app:
-   - **Deploy → Manage deployments → Edit → Version: New version → Deploy** (or create first deployment)
-   - Use settings appropriate for your environment (commonly execute as script owner; access per your org policy)
-9. Copy the deployed `/exec` URL.
 
-**Critical:** Pasting code into the editor does **not** update an existing web app deployment. You must publish a **new version** for the same deployment URL to serve the new code.
+6. Deploy.
 
-#### B. Configure the frontend to use the webhook
+#### SPA Fallback Cloudflare
 
-- Set the Apps Script `/exec` URL in the admin UI:
-  - Login screen recovery panel: **Pengaturan Koneksi Google Apps Script**, or
-  - **Google Sheets & Script** tab → webhook URL field
-- Save configuration (verified save). The app prefers webhook mode when a webhook URL is configured.
-- For static deployments where fresh browsers/incognito should work without manual setup, set build-time `VITE_WEBHOOK_URL` to the same `/exec` URL and redeploy the frontend. The webhook URL is otherwise stored in browser localStorage.
+Repo ini sudah punya `public/_redirects`:
 
-#### C. Deploy frontend (static hosting)
+```text
+/*    /index.html   200
+```
 
-1. Build:
-   ```bash
-   npm run build
+File ini akan ikut ke `dist/` saat build dan dipakai Cloudflare Pages untuk SPA fallback.
+
+#### Catatan Cloudflare
+
+- Setelah ubah `VITE_*`, lakukan **redeploy**.
+- Tambahkan domain Cloudflare Pages/custom domain ke **Authorized JavaScript origins** di Google OAuth.
+- Jika pakai custom domain, pastikan HTTPS aktif.
+
+### 10.2 Vercel
+
+#### Opsi A: Dashboard
+
+1. Vercel → **Add New Project → Import Git Repository**.
+2. Framework preset: **Vite**.
+3. Build command: `npm run build`.
+4. Output directory: `dist`.
+5. Environment variables:
+
+   ```text
+   VITE_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+   VITE_WEBHOOK_URL=https://script.google.com/macros/s/.../exec
    ```
-2. Upload `dist/` to your static host/CDN.
-3. Configure SPA fallback so unknown routes serve `index.html` (required for `/buna/` refresh/deep links).
-4. Serve precompressed assets (`.br`, `.gz`, `.zst`) when supported by your host/CDN for better performance.
 
-### 8.2 Optional: Express server (API/local-hosted mode)
+6. Deploy.
 
-Use for development, demos, or controlled environments where ephemeral in-memory state is acceptable.
+#### SPA Fallback Vercel
 
-- Dev: `npm run dev`
-- Prod-style run: build frontend, set `NODE_ENV=production`, run `npm start` (or `tsx server.ts` via script)
-- Express serves `dist/` with SPA fallback in production mode and mounts `/api/*`
+Vercel perlu rewrite untuk SPA route. Tambahkan `vercel.json` (jika belum ada) di root:
 
-**Limitations (important):**
-- In-memory bookings/config/sessions are lost on restart
-- Not a durable production data store
-- Email/calendar behaviors tied to Apps Script are not equivalent in this mode
+```json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+```
 
-### 8.3 Browser-local mode (fallback/demo)
+> Repo saat ini belum memiliki `vercel.json`. Jika deploy ke Vercel, tambahkan file ini sebelum produksi agar `/buna/` dan refresh route tidak 404.
 
-- No backend required; data persists in browser storage
-- Suitable only for local demos/testing, not shared operations
+#### Catatan Vercel
 
----
-
-## 9. Configuration & data management
-
-### 9.1 Where configuration lives
-
-- **Webhook mode**: stored in Google Sheets (`Settings` / `SYSTEM_CONFIG`) as source of truth
-- **API mode**: in-memory server state (ephemeral)
-- **Local mode**: browser storage
-
-The admin UI uses a shared config draft across Config/Emails/Sheets tabs; saves must be verified by backend read-back before being treated as persisted.
-
-### 9.2 Key operational settings (admin-managed)
-
-Examples (see `README.md`/UI for full set): operating days/hours, break/blockers, lead time, slot/day quotas, approval/completion modes, blocked dates, visit purposes, contact/org identity, notification toggles/reminders, email templates, date/time format, webhook/sheet IDs, public-content booking URL/hero/WhatsApp overrides, session timeout, consent version, audit retention, and the opt-in daily admin digest.
-
-Viewer/baca-saja access is configured outside the config UI (GAS Script Property `ADMIN_VIEWER_KEY`,
-or Express env `ADMIN_VIEWER_KEY`). The admin **Log Aktivitas** tab exposes filtered audit rows and
-CSV export in webhook/API modes; browser-local mode has no server audit trail.
-
-### 9.3 Data model & storage (webhook backend)
-
-Apps Script manages spreadsheet structures (created/ensured by setup flows), typically including:
-- **Bookings** (reservation records/status/flags)
-- **Settings** (`SYSTEM_CONFIG`)
-- **ActivityLogs** (audit trail; newest-first filtering/pagination via `get_logs`)
-- **ErrorLogs** (failures/partial side-effect issues)
-
-`securitySettings.auditRetentionDays` optionally prunes both log sheets from the hourly automation
-trigger (idempotency-guarded). The default `0` keeps rows forever. Booking rows include the
-consent version captured at submission.
-
-Refer to `docs/ARCHITECTURE.md` for schema/contracts and invariants.
+- Set env vars di Project Settings → Environment Variables.
+- Redeploy setelah env var berubah.
+- Tambahkan domain Vercel/custom domain ke Google OAuth Authorized JavaScript origins.
 
 ---
 
-## 10. Maintenance procedures
+## 11. Sambungkan Webhook & Sign-In Pertama ke `/buna`
 
-### 10.1 Routine operations
+### 11.1 Pastikan Frontend Tahu Webhook URL
 
-- Monitor admin dashboard sync status and recent bookings
-- Verify webhook connectivity if sync errors appear
-- Review **Log Aktivitas** for a filtered audit trail and export CSV when investigating changes
-- Review Apps Script execution logs / spreadsheet logs when investigating issues
-- Check retention settings before archiving: pruning is permanent once the hourly automation trigger runs
-- Test email templates after edits (admin **test send**) before relying on them operationally
+Ada dua cara:
 
-### 10.2 Updating application code
+1. **Build-time (disarankan):** set `VITE_WEBHOOK_URL` lalu deploy.
+2. **Runtime via UI:** buka `/buna` → panel "Pengaturan Koneksi Google Apps Script" → tempel `/exec` URL → Simpan & Uji Koneksi.
 
-1. Pull/update source code
-2. Install deps (`npm ci` or `npm install`)
-3. Run checks:
-   ```bash
-   npm run lint
-   npm test
-   npm run build
-   ```
-4. Deploy frontend (`dist/`) if UI/app logic changed
-5. If Apps Script source/modules or injected defaults changed:
-   - regenerate and validate `Code.gs`
-   - paste into Apps Script editor
-   - **publish a new deployment version**
-   - smoke-test public booking + admin login + save_config/test actions
+### 11.2 Test Koneksi
 
-### 10.3 Updating Apps Script safely (required practice)
+Di `/buna`:
 
-- Edit only canonical modules: `src/utils/gas/*.gs`
-- Never hand-edit generated `google-apps-script/Code.gs`
-- Regenerate with `npm run build:gas`
-- Commit regenerated `Code.gs` when source/defaults changed (CI checks staleness)
-- Always deploy a **new web app version** after pasting
+1. Tempel URL webhook `/exec`.
+2. Klik **Simpan & Uji Koneksi** / **Test Ping**.
+3. Pastikan sukses dan versi backend tampil (jika ada).
 
-### 10.4 Backups and recovery
+### 11.3 Sign-In Pertama (Handover Example)
 
-**Webhook/Sheets production (recommended):**
-- Use Google Sheets version history / periodic copies for backup
-- Export CSV backups of `Bookings` and `Settings` periodically (and before major changes)
-- Document and securely store the active `/exec` URL and admin recovery process
+Gunakan akun **`bookings@rumahanaksurga.com`** (atau email bootstrap yang Anda set di `BOOTSTRAP_SUPERADMIN_EMAIL`).
 
-**Recovery tips:**
-- Webhook URL mismatch/stale deployment is a common cause of "not syncing" or missing actions
-- Admin login screen includes webhook recovery/config entry points (per app behavior)
-- Rotate admin key if leaked (`rotateAdminKey` in Apps Script; follow operational procedure)
+1. Buka `https://<domain-produksi>/buna`.
+2. Klik **Continue with Google**.
+3. Login dengan `bookings@rumahanaksurga.com`.
+4. Jika bootstrap sudah benar, akun akan diprovinsi/dikenali sebagai **Super Admin**.
+5. Verifikasi tab admin tampil, termasuk **Akses & Peran**.
 
-### 10.5 Security & access maintenance
+### 11.4 Jika Login Gagal
 
-- Treat Apps Script admin key and deployment URL as operational secrets
-- Restrict spreadsheet/script access to authorized personnel
-- Rotate admin key on staff changes or suspected exposure
-- Remember: public endpoints are limited, but admin access exposes PII; handle exports/logs accordingly
-- Local mode is not secure authentication (browser-only, demo/development)
+Periksa berurutan:
 
-### 10.6 Accessibility and operator UX checks
-
-When handing over or validating a release, include quick keyboard/a11y checks:
-
-| Check | Expected |
-| --- | --- |
-| Admin shortcuts | `Ctrl/⌘+K` or `/F` opens global search, `N` new booking (owner), `R` refresh, `1-6` tabs, `?` help, `Esc` closes dialog/palette. |
-| Typing guard | Single-key shortcuts do not fire while typing in input/textarea/select/contenteditable. |
-| Focus visibility | Tab navigation shows visible focus on interactive controls. |
-| Dialog behavior | Modals trap focus, close on `Esc`, and restore focus to trigger. |
-| Status meaning | Status is readable by text/label, not color alone. |
-| Reduced motion | With `prefers-reduced-motion: reduce`, UI still communicates state changes clearly. |
-
-> See [`DESIGN.md` §11](./DESIGN.md#11-accessibility) and [`users-guide.md` §4.5](./users-guide.md#45-pintasan-keyboard--aksesibilitas) for details.
+1. `VITE_GOOGLE_CLIENT_ID` di frontend build benar.
+2. `GOOGLE_OAUTH_CLIENT_ID` di Apps Script Script Properties benar dan sama.
+3. Origin domain ada di Authorized JavaScript origins.
+4. `BOOTSTRAP_SUPERADMIN_EMAIL` = `bookings@rumahanaksurga.com`.
+5. Apps Script sudah di-deploy sebagai **New version**.
+6. Akun Google yang dipakai memang `bookings@rumahanaksurga.com` dan status aktif di Workspace.
+7. Cek Log Aktivitas / Apps Script execution log jika akses ditolak.
 
 ---
 
-## 11. Troubleshooting (developer/operator)
+## 12. Hardening Pasca Go-Live
 
-| Symptom | Likely cause | Action |
-| --- | --- | --- |
-| Admin says "action tidak dikenal" / missing newer action | Apps Script code pasted but **new deployment version not published** | Publish new web app version for existing `/exec` deployment |
-| "Log Aktivitas" shows `Action tidak dikenal: get_logs` | Live `/exec` deployment predates audit-log support (v2.3.0) | Deploy the latest generated `Code.gs`, publish a **New version**, then test ping (expect `2.3.0`) and refresh the tab |
-| App stuck in webhook mode with sync errors | Webhook URL configured but unreachable/invalid deployment | Verify `/exec` URL, deployment access, script permissions; use login recovery panel |
-| Saves appear successful but data not persisted across devices | Unverified save or wrong mode/destination | Check save message destination, backend response/read-back, logs; retry after fixing backend |
-| CI fails on `Code.gs` stale diff | Canonical GAS modules/defaults changed but generated file not committed | Run `npm run build:gas`, commit `google-apps-script/Code.gs` |
-| Tests pass locally but CI behavior differs | Node version mismatch | Use Node 22+ (same major as CI) |
-| `/buna/` 404 on refresh in static hosting | SPA fallback not configured | Configure host/CDN rewrite to `index.html` |
-| Emails/calendar side effects not happening | GAS permissions/triggers/config toggles/issues | Check Apps Script execution logs, Gmail/Calendar permissions, notification/automation settings, and hourly automation trigger setup (rerun `setupDailyTrigger()` after redeploy) |
+Setelah sign-in pertama berhasil:
+
+1. **Matikan legacy key bridge**: set `LEGACY_KEY_AUTH_ENABLED=false` (GAS) dan jangan aktifkan `RANS_DEV_AUTH` di production.
+2. **Provision admin lain via Akses & Peran**: jangan share akun Super Admin.
+3. **Gunakan role terkecil yang cukup** (Viewer, Booking Manager, Administrator, atau custom role).
+4. **Verifikasi revokasi sesi**: suspend user atau ubah role harus mencabut sesi aktif.
+5. **Aktifkan MFA/2FA** di Google Workspace.
+6. **Batasi akses Spreadsheet/Apps Script/Cloud project** hanya ke personil berwenang.
+7. **Backup Spreadsheet**: version history + export berkala.
+8. **Uji alur email/calendar** dengan test email / booking dummy.
+9. **Dokumentasikan URL produksi, webhook `/exec`, Spreadsheet ID, dan pemilik deployment**.
 
 ---
 
-## 12. Handover checklist
+## 13. Operasi & Pemeliharaan
 
-- [ ] Repository access transferred
-- [ ] Node 22+ environment documented for maintainers/CI
-- [ ] Google Spreadsheet owner/access confirmed
-- [ ] Apps Script project access confirmed
-- [ ] Active `/exec` deployment URL recorded
-- [ ] Admin key retrieval/rotation procedure documented securely
-- [ ] Static hosting deployment process documented (build/upload, SPA fallback, cache/compression)
-- [ ] Backup/export routine established (Sheets/version history/copies)
-- [ ] CI status and required checks understood (`build:gas` freshness, `node --check`, lint, tests)
-- [ ] Operators trained on config save verification and "publish new Apps Script version" rule
-- [ ] Operators trained on admin shortcuts (`Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1-6`, `?`, `Esc`) and basic accessibility checks (keyboard navigation, focus trap, status labels)
-- [ ] Initial org/contact/URL/email/WhatsApp variables configured (canonical defaults, env/build vars, GAS Script Properties, and admin runtime config)
-- [ ] Docs (`README.md`, `docs/*`) reviewed and updated for environment-specific details
+### Deploy Perubahan Frontend
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+Deploy `dist/` sesuai platform (Cloudflare/Vercel akan build otomatis jika Git integration aktif).
+
+### Deploy Perubahan Apps Script
+
+```bash
+npm run build:gas
+node --check < google-apps-script/Code.gs
+```
+
+Paste ke Apps Script → Save → **Deploy New version**.
+
+### Perubahan Konfigurasi Runtime
+
+Gunakan `/buna` → **Konfigurasi Sistem**. Simpan hanya dianggap berhasil jika backend mengonfirmasi read-back.
+
+### Audit & Akses
+
+- Gunakan **Log Aktivitas** untuk audit.
+- Gunakan **Akses & Peran** untuk user/role/sesi.
+- User dapat mengedit profil sendiri (Nama tampilan, Username) dari **Akun Admin**; perubahan sensitif tetap butuh permission.
+
+---
+
+## 14. Troubleshooting
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| `Google OAuth Client ID belum dikonfigurasi` | `VITE_GOOGLE_CLIENT_ID` kosong / belum rebuild | Set env, rebuild/redeploy |
+| Login Google sukses tapi `Akses ditolak` | Email belum diprovinsi / bukan bootstrap yang benar / status suspended | Cek `BOOTSTRAP_SUPERADMIN_EMAIL`, `AdminUsers`, status akun |
+| `origin_mismatch` / popup OAuth bermasalah | Origin belum terdaftar di Google Cloud | Tambahkan Authorized JavaScript origin yang tepat |
+| `/buna` 404 saat refresh | SPA fallback belum aktif | Cloudflare: pastikan `public/_redirects`; Vercel: tambahkan `vercel.json` rewrite |
+| Action tidak dikenal / fitur baru tidak ada | Apps Script belum deploy New version | Paste `Code.gs` baru → Deploy → Manage deployments → New version |
+| Data tidak sinkron antar device | Simpan belum verified / webhook salah / mode local | Cek webhook URL, test ping, pesan simpan verified |
+| `UrlFetchApp.fetch` permission error | Scope `script.external_request` belum ada / belum reauth | Update `appsscript.json`, run function, reauthorize, deploy new version |
+| Email test gagal | Izin Gmail/Apps Script/config notifikasi | Cek execution log, permission, template, penerima |
+| Perubahan env tidak terlihat | `VITE_*` build-time | Rebuild dan redeploy frontend |
+
+---
+
+## 15. Referensi File Penting
+
+| File | Fungsi |
+|---|---|
+| `.env.example` | Template env vars |
+| `src/utils/gas/*.gs` | Source kanonik Apps Script |
+| `google-apps-script/Code.gs` | Output Apps Script generated |
+| `scripts/build-apps-script.ts` | Render Code.gs |
+| `public/_redirects` | SPA fallback Cloudflare/static |
+| `docs/AUTHENTICATION.md` | Detail Google Sign-In/RBAC/audit |
+| `docs/API.md` | Kontrak webhook/Express API |
+| `docs/ARCHITECTURE.md` | Arsitektur & invariants |
+| `docs/users-guide.md` | Panduan pemakaian admin/publik |
+| `README.md` | Operasi & deployment ringkas |

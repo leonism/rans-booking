@@ -472,18 +472,23 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       ) : null}
 
       {canViewUsers && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <Users className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-            <h3 className="text-base font-semibold text-slate-900">Akun Admin</h3>
-            <Tooltip>
-              <TooltipTrigger>
-                <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
-                  <Info className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
-            </Tooltip>
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 font-jakarta shadow-sm sm:p-5">
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+              <h3 className="font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Akun Admin</h3>
+              <Tooltip>
+                <TooltipTrigger>
+                  <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
+                    <Info className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
+              </Tooltip>
+            </div>
+            <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-500">
+              Kelola akun admin, peran, status akses, dan sesi login.
+            </p>
           </div>
 
           {canCreateUsers && (
@@ -564,13 +569,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   </div>
                 </div>
               ))
-            ) : users.length === 0 ? (
-              <div className="rounded-card border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
-                <Users className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-                <p className="text-sm text-slate-500">Belum ada akun admin.</p>
-              </div>
             ) : (
-              users.map((user) => {
+              <div key="users-mobile-ready" className="animate-enter motion-reduce:animate-none space-y-3">
+                {users.length === 0 ? (
+                  <div className="rounded-card border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+                    <Users className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+                    <p className="text-sm text-slate-500">Belum ada akun admin.</p>
+                  </div>
+                ) : (
+                  users.map((user) => {
                 const isSelf = session?.user?.id === user.id;
                 const guard = canMutateSuperAdmin({ users, targetId: user.id, nextStatus: 'suspended' });
                 const roleSelectOptions = roleOptions.some((r) => r.id === user.roleId)
@@ -721,15 +728,17 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   </article>
                 );
               })
+                )}
+              </div>
             )}
           </div>
 
-          <div className="hidden overflow-x-auto md:block">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-slate-500">
-                <tr className="border-b border-slate-200">
-                  <th className="px-3 py-3">Akun</th>
-                  <th className="px-3 py-3">
+          <div className="hidden overflow-x-auto font-jakarta md:block">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.04em]">Akun</th>
+                  <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
                         <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
@@ -737,7 +746,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                       <TooltipContent>Peran menentukan izin yang dimiliki akun.</TooltipContent>
                     </Tooltip>
                   </th>
-                  <th className="px-3 py-3">
+                  <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
                         <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
@@ -745,7 +754,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                       <TooltipContent>Aktif bisa login; Suspended diblokir sampai diaktifkan kembali.</TooltipContent>
                     </Tooltip>
                   </th>
-                  <th className="px-3 py-3">
+                  <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
                         <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
@@ -753,10 +762,10 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                       <TooltipContent>Waktu terakhir akun berhasil login dengan Google.</TooltipContent>
                     </Tooltip>
                   </th>
-                  <th className="px-3 py-3">Aksi</th>
+                  <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 text-slate-700 animate-enter motion-reduce:animate-none">
                 {loading ? (
                   Array.from({ length: 4 }).map((_, i) => (
                     <tr key={`user-skeleton-${i}`} aria-hidden="true">
@@ -769,11 +778,11 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-4"><Skeleton className="h-9 w-36 rounded-lg" /></td>
-                      <td className="px-3 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
-                      <td className="px-3 py-4"><Skeleton className="h-4 w-28" /></td>
+                      <td className="px-3 py-4"><div className="flex justify-center"><Skeleton className="h-9 w-36 rounded-lg" /></div></td>
+                      <td className="px-3 py-4"><div className="flex justify-center"><Skeleton className="h-6 w-20 rounded-full" /></div></td>
+                      <td className="px-3 py-4"><div className="flex justify-center"><Skeleton className="h-4 w-28" /></div></td>
                       <td className="px-3 py-4">
-                        <div className="flex gap-2">
+                        <div className="flex justify-center gap-2">
                           <Skeleton className="h-8 w-20 rounded-lg" />
                           <Skeleton className="h-8 w-20 rounded-lg" />
                         </div>
@@ -792,7 +801,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                       ? roleOptions
                       : [{ id: user.roleId, name: user.roleName || user.roleId }, ...roleOptions];
                     return (
-                      <tr key={user.id} className="group align-top transition-colors hover:bg-slate-50/60">
+                      <tr key={user.id} className="group align-middle transition-colors hover:bg-slate-50/60">
                         <td className="px-3 py-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark ring-1 ring-brand-primary/10" aria-hidden="true">
@@ -837,20 +846,22 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-4">
-                          <NativeSelect
-                            size="sm"
-                            value={user.roleId}
-                            disabled={!canAssignRoles || isSelf}
-                            onChange={(e) => void handleUpdateUser(user, { roleId: e.target.value })}
-                            className="min-w-[10rem]"
-                          >
+                        <td className="px-3 py-4 text-center">
+                          <div className="flex justify-center">
+                            <NativeSelect
+                              size="sm"
+                              value={user.roleId}
+                              disabled={!canAssignRoles || isSelf}
+                              onChange={(e) => void handleUpdateUser(user, { roleId: e.target.value })}
+                              className="min-w-[10rem]"
+                            >
                             {options.map((r) => (
                               <NativeSelectOption key={r.id} value={r.id}>{r.name}</NativeSelectOption>
                             ))}
                           </NativeSelect>
+                          </div>
                         </td>
-                        <td className="px-3 py-4">
+                        <td className="px-3 py-4 text-center">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2xs font-semibold ring-1 ring-inset ${
                               isActive
@@ -862,14 +873,14 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                             {isActive ? 'Aktif' : 'Suspended'}
                           </span>
                         </td>
-                        <td className="px-3 py-4 text-xs text-slate-600">
-                          <span className="inline-flex items-center gap-1.5">
+                        <td className="px-3 py-4 text-center text-xs text-slate-600">
+                          <span className="mt-0.5 inline-flex items-center justify-center gap-1.5">
                             <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                             {formatDate(user.lastLoginAt)}
                           </span>
                         </td>
-                        <td className="px-3 py-4">
-                          <div className="flex flex-wrap gap-2">
+                        <td className="px-3 py-4 text-center">
+                          <div className="flex flex-wrap justify-center gap-2">
                             {isSelf && editingProfileId !== user.id && (
                               <Button size="sm" variant="outline" onClick={() => startEditOwnProfile(user)}>
                                 Edit profil
@@ -940,26 +951,31 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       )}
 
       {canViewRoles && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Shield className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-            <h3 className="text-base font-semibold text-slate-900">Peran & Izin</h3>
-            <Tooltip>
-              <TooltipTrigger>
-                <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Peran & Izin">
-                  <Info className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[20rem] text-left">Role adalah kumpulan izin. Izin menentukan aksi apa yang boleh dilakukan, seperti melihat booking, mengubah konfigurasi, atau mengelola user.</TooltipContent>
-            </Tooltip>
-            {!canEditRoles && !canCreateRoles && !canDeleteRoles && !canAssignPermissions && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 font-jakarta shadow-sm sm:p-5">
+          <div className="mb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Shield className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+              <h3 className="font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Peran & Izin</h3>
               <Tooltip>
                 <TooltipTrigger>
-                  <span tabIndex={0} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/70 cursor-help focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Hanya lihat</span>
+                  <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Peran & Izin">
+                    <Info className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </TooltipTrigger>
-                <TooltipContent>Anda dapat melihat peran dan izin, tetapi tidak dapat mengubahnya.</TooltipContent>
+                <TooltipContent className="max-w-[20rem] text-left">Role adalah kumpulan izin. Izin menentukan aksi apa yang boleh dilakukan, seperti melihat booking, mengubah konfigurasi, atau mengelola user.</TooltipContent>
               </Tooltip>
-            )}
+              {!canEditRoles && !canCreateRoles && !canDeleteRoles && !canAssignPermissions && (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <span tabIndex={0} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/70 cursor-help focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Hanya lihat</span>
+                  </TooltipTrigger>
+                  <TooltipContent>Anda dapat melihat peran dan izin, tetapi tidak dapat mengubahnya.</TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+            <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-500">
+              Atur paket izin untuk setiap peran dan kendalikan akses fitur admin.
+            </p>
           </div>
 
           {loading ? (
@@ -1004,11 +1020,11 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 const canDeleteThis = canDeleteRoles && deleteGuard.ok;
                 const active = roleForm.id === role.id;
                 return (
-                  <div key={role.id} className={`rounded-xl border p-3 ${active ? 'border-brand-primary/40 bg-brand-primary/5' : 'border-slate-200'}`}>
+                  <div key={role.id} className={`rounded-xl border p-3.5 transition-[border-color,background-color,box-shadow] duration-150 ${active ? 'border-brand-primary/40 bg-brand-primary/5 shadow-surface' : 'border-slate-200/80 bg-white hover:border-slate-300/70'}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-medium text-slate-900">{role.name}</div>
-                        <div className="text-xs text-slate-500">{role.permissions.length} izin</div>
+                      <div className="min-w-0">
+                        <div className="font-jakarta font-semibold text-slate-900">{role.name}</div>
+                        <div className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{role.permissions.length} izin</div>
                       </div>
                       <div className="flex gap-1">
                         {(canEditRoles || canViewRoles) && (
@@ -1037,7 +1053,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                         )}
                       </div>
                     </div>
-                    {role.description ? <p className="mt-1 text-xs text-slate-600">{role.description}</p> : null}
+                    {role.description ? <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{role.description}</p> : null}
                   </div>
                 );
               })}
@@ -1079,7 +1095,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
               <div className="max-h-[420px] space-y-4 overflow-auto pr-1">
                 {PERMISSION_GROUPS.map((group) => (
                   <fieldset key={group.group} className="rounded-lg border border-slate-200 bg-white p-3">
-                    <legend className="px-1 text-xs font-semibold text-slate-700">{group.group}</legend>
+                    <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-600">{group.group}</legend>
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {group.items.map((permission) => {
                         const checked = roleForm.id === 'role_super_admin' ? true : roleForm.permissions.includes(permission.id);

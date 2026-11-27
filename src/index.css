@@ -143,6 +143,10 @@
   --animate-exit: exit var(--duration-150) var(--ease-linear-in) both;
   --animate-pop-out: pop-out var(--duration-150) var(--ease-linear-in) both;
   --animate-fade-out: fade-out var(--duration-150) var(--ease-linear-in) both;
+  --animate-sheet-up: sheet-up var(--duration-200) var(--ease-expo) both;
+  --animate-sheet-down: sheet-down var(--duration-150) var(--ease-linear-in) both;
+  --animate-toast-enter: toast-enter var(--duration-200) var(--ease-expo) both;
+  --animate-toast-exit: toast-exit var(--duration-150) var(--ease-linear-in) both;
   --animate-whatsapp-ripple: whatsapp-ripple var(--duration-1800) var(--ease-ripple) infinite;
 
   @keyframes enter {
@@ -220,6 +224,34 @@
   @keyframes fade-out {
     to {
       opacity: var(--motion-opacity-0);
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translateY(var(--motion-distance-10));
+    }
+  }
+
+  @keyframes sheet-down {
+    to {
+      opacity: var(--motion-opacity-0);
+      transform: translateY(var(--motion-distance-6));
+    }
+  }
+
+  @keyframes toast-enter {
+    from {
+      opacity: var(--motion-opacity-0);
+      transform: translate(-50%, var(--motion-distance-6));
+    }
+  }
+
+  @keyframes toast-exit {
+    to {
+      opacity: var(--motion-opacity-0);
+      transform: translate(-50%, var(--motion-distance-4));
     }
   }
 
@@ -1016,6 +1048,10 @@
   .animate-exit,
   .animate-pop-out,
   .animate-fade-out,
+  .animate-sheet-up,
+  .animate-sheet-down,
+  .animate-toast-enter,
+  .animate-toast-exit,
   .animate-whatsapp-ripple {
     animation: none;
   }

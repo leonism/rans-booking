@@ -74,18 +74,20 @@ Legacy `ADMIN_KEY` / `admin_login` remains only as a controlled migration bridge
 
 ## Bootstrap Super Admin
 
-The initial Super Admin is provisioned idempotently:
+The initial Super Admin is provisioned idempotently.
 
-- Email: `optikalbahari@gmail.com`
-- Apps Script Script Property: `BOOTSTRAP_SUPERADMIN_EMAIL` (optional; defaults to the email above)
-- Express env: `BOOTSTRAP_SUPERADMIN_EMAIL`
+| Environment | Config | Default in code | Handover example |
+|---|---|---|---|
+| Apps Script | Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` | `optikalbahari@gmail.com` | `bookings@rumahanaksurga.com` |
+| Express | Env `BOOTSTRAP_SUPERADMIN_EMAIL` | `optikalbahari@gmail.com` | `bookings@rumahanaksurga.com` |
 
 Behavior:
 
 - Created/ensured during `initialSetup` and admin-auth flows as needed.
 - No password, no invitation, no self-registration.
-- The email cannot be claimed by merely typing it; the Google token must verify to the same email/sub and the account must exist/be active.
+- The email cannot be claimed by merely typing it; the verified Google token must match the identity and the account must be provisioned/active.
 - The bootstrap Super Admin cannot be demoted, suspended, or deleted if they are the last active Super Admin.
+- For Google Workspace handovers, set the Script Property/env before first production sign-in and deploy the current Apps Script version.
 
 ## RBAC Model
 
@@ -121,6 +123,7 @@ Behavior:
 - Users cannot self-delete through the admin UI/API.
 - Role deletion is blocked for protected roles and roles assigned to users.
 - Permission/role/status changes revoke affected active sessions for immediate effect.
+- **Self-profile edit:** an authenticated user may update their own `displayName` and `username` through the existing user-update path (`update_admin_user` / `PATCH /api/admin/users/:id`) even without `users.edit`. Role/status/other-user edits still require the corresponding permissions. Username rules: required, 3–32 chars, `[A-Za-z0-9._-]`, no spaces, case-insensitive unique. Profile-only edits refresh session snapshots; role/status changes revoke sessions.
 
 ## Audit Trail
 
@@ -173,7 +176,7 @@ The audit log includes authentication, authorization, access management, and ope
 ## Admin UI
 
 - **Login**: Google Sign-In only in production webhook/API mode. Browser-local mode is explicitly labeled as demo/local and does not grant a real Super Admin account.
-- **Akses & Peran** tab: manage users and roles (visible based on permissions).
+- **Akses & Peran** tab: manage users, roles, permissions, and sessions (visible based on permissions). Users can edit their own display name and username from **Akun Admin**; sensitive changes remain permission-gated.
 - **Log Aktivitas**: shows actor identity, role, target, outcome, previous/new values, request metadata, and expandable details; supports filters and CSV export.
 
 ## Google OAuth Setup
