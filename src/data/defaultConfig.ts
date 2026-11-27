@@ -1,5 +1,5 @@
 import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '@/src/utils/date';
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, DEFAULT_TIMEZONE } from '@/src/utils/date';
 import { DEFAULT_EMAIL_TEMPLATES } from '@/src/data/emailTemplates';
 import { DEFAULT_OPERATING_HOURS_BY_DAY } from '@/src/data/operatingHours';
 import { DEFAULT_APPROVAL_WORKFLOW } from '@/src/data/approvalWorkflow';
@@ -30,6 +30,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   slotIntervalMinutes: 60, // 60 minutes
   dateFormat: DEFAULT_DATE_FORMAT,
   timeFormat: DEFAULT_TIME_FORMAT,
+  timezone: DEFAULT_TIMEZONE,
   operatingHoursStart: '09:00',
   operatingHoursEnd: '19:30',
   breakStartTime: '11:00',

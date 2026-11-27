@@ -6,10 +6,12 @@ import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
+  TIMEZONE_OPTIONS,
   formatDisplayDate,
   formatDisplayTimeRange,
   normalizeDateFormat,
   normalizeTimeFormat,
+  normalizeTimezone,
   todayString
 } from '@/src/utils/date';
 
@@ -25,6 +27,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
   const todayStr = todayString();
   const dateFormat = normalizeDateFormat(localConfig.dateFormat);
   const timeFormat = normalizeTimeFormat(localConfig.timeFormat);
+  const timezone = normalizeTimezone(localConfig.timezone);
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -41,7 +44,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan Format</p>
               <p className="mt-0.5 text-xs text-slate-500">Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.</p>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
                   label="Format Tampilan Tanggal"
@@ -79,6 +82,25 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   ))}
                 </NativeSelect>
               </div>
+
+              <div className="min-w-0">
+                <LabelHint
+                  label="Zona Waktu"
+                  hint="Label zona waktu yang ditampilkan pada jam/sesi di UI, email, dan ekspor. Data waktu tetap disimpan sebagai HH:mm. Default WIB (GMT+7)."
+                />
+                <NativeSelect
+                  value={timezone}
+                  onChange={(e) =>
+                    setLocalConfig({ ...localConfig, timezone: normalizeTimezone(e.target.value) })
+                  }
+                >
+                  {TIMEZONE_OPTIONS.map((option) => (
+                    <NativeSelectOption key={option.value} value={option.value}>
+                      {option.label} ({option.offset})
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </div>
             </div>
           </div>
 
@@ -89,7 +111,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                 Tanggal hari ini: <span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>
               <p className="text-xs leading-snug text-slate-600 sm:text-[13px]">
-                Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} WIB</span>
+                Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
               </p>
             </div>
             <p className="mt-2 text-[11px] leading-snug text-slate-500">Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.</p>

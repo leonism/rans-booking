@@ -119,7 +119,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
             <div>
               <span className="text-slate-500 block">{t('wizard.sessionTime')}</span>
               <span className="font-semibold text-slate-900">
-                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} WIB
+                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
               </span>
             </div>
             <div>

@@ -564,7 +564,7 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
     var slotObj = {
       start: startStr,
       end: endStr,
-      formatted: startStr + " - " + endStr + " WIB",
+      formatted: startStr + " - " + endStr + " " + normalizeTimezone_(config.timezone),
       currentBookedVisitors: bookedVisitors,
       remainingCapacity: remaining,
       isAvailable: isAvailable,

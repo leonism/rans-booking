@@ -16,7 +16,7 @@ import {
   resolveInitialBookingStatus
 } from '@/src/data/mockDatabase';
 import type { Booking, BookingStatus, NewBookingInput, SystemConfig } from '@/src/types/booking';
-import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
+import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '@/src/utils/date';
 import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
 
 export function isBunaRoute(): boolean {
@@ -78,6 +78,7 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     operatingHoursEnd: safe.operatingHoursEnd || DEFAULT_CONFIG.operatingHoursEnd,
     dateFormat: normalizeDateFormat(safe.dateFormat),
     timeFormat: normalizeTimeFormat(safe.timeFormat),
+    timezone: normalizeTimezone(safe.timezone),
     breakStartTime: primaryBlocker?.startTime || safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,

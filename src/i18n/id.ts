@@ -208,7 +208,7 @@ export const id = {
       calendarDetails: 'Reservasi Kunjungan Resmi RAnS\nKode Booking: {id}\nJumlah: {count} orang\nTujuan: {purpose}\nCatatan Donasi: {notes}\nKontak WA: 0812-2605-7151',
       icsSummary: 'Kunjungan Rumah Anak Surga Semarang',
       icsDescription: 'Kode Booking: {id}\nJumlah: {count} orang\nKontak: {phone}',
-      waShareText: 'Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* {id}\n*Nama:* {name}\n*Tanggal:* {date}\n*Waktu:* {start} - {end} WIB\n*Jumlah Pengunjung:* {count} orang\n*Tujuan:* {purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!',
+      waShareText: 'Halo Pengurus Rumah Anak Surga, saya telah membuat reservasi kunjungan:\n\n*Kode Booking:* {id}\n*Nama:* {name}\n*Tanggal:* {date}\n*Waktu:* {start} - {end} {timezone}\n*Jumlah Pengunjung:* {count} orang\n*Tujuan:* {purpose}\n\nMohon konfirmasi dan arahan selanjutnya. Terima kasih!',
       purpose_silaturahmi: 'Silaturahmi & Interaksi Kasih',
       purpose_donation: 'Penyerahan Donasi Fisik',
       purpose_celebration: 'Syukuran / Tasyakuran',

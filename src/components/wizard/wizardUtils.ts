@@ -41,6 +41,7 @@ function buildCalendarVars(
     bookingId: b.id || '',
     visitDate: formatDisplayDate(b.visitDate, config.dateFormat),
     timeSlot: formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat),
+    timezone: config.timezone || 'WIB',
     visitorCount: String(b.visitorCount || ''),
     purpose,
     donationNotes: b.donationNotes || '-',
@@ -93,6 +94,7 @@ export function getWhatsAppShareUrl(
           date: formatDisplayDate(b.visitDate, config.dateFormat),
           start: b.timeSlotStart,
           end: b.timeSlotEnd,
+          timezone: config.timezone || 'WIB',
           count: b.visitorCount,
           purpose: purposeLabel(t, b.purpose, config.visitPurposes)
         })

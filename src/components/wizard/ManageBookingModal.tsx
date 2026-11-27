@@ -188,7 +188,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{managedBooking.id}</span></div>
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{managedBooking.status}</span></div>
                 <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{managedBooking.visitorName}</span></div>
-                <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} WIB</span></div>
+                <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}</span></div>
               </div>
 
               <div className="flex flex-wrap gap-2">

@@ -181,7 +181,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <div>
               <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Waktu</span>
               <span className="mt-0.5 block font-mono font-semibold text-slate-900">
-                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} WIB
+                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
               </span>
             </div>
             <div>

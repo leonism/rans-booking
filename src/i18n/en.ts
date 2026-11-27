@@ -208,7 +208,7 @@ export const en = {
       calendarDetails: 'Official RAnS Visit Reservation\nBooking Code: {id}\nVisitors: {count} people\nPurpose: {purpose}\nDonation Notes: {notes}\nWA Contact: 0812-2605-7151',
       icsSummary: 'Visit to Rumah Anak Surga Semarang',
       icsDescription: 'Booking Code: {id}\nVisitors: {count} people\nContact: {phone}',
-      waShareText: 'Hello Rumah Anak Surga caregivers, I have made a visit reservation:\n\n*Booking Code:* {id}\n*Name:* {name}\n*Date:* {date}\n*Time:* {start} - {end} WIB\n*Visitors:* {count} people\n*Purpose:* {purpose}\n\nPlease confirm and advise next steps. Thank you!',
+      waShareText: 'Hello Rumah Anak Surga caregivers, I have made a visit reservation:\n\n*Booking Code:* {id}\n*Name:* {name}\n*Date:* {date}\n*Time:* {start} - {end} {timezone}\n*Visitors:* {count} people\n*Purpose:* {purpose}\n\nPlease confirm and advise next steps. Thank you!',
       purpose_silaturahmi: 'Friendly Visit & Caring Interaction',
       purpose_donation: 'Physical Donation Drop-off',
       purpose_celebration: 'Celebration / Thanksgiving',

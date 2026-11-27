@@ -1,5 +1,5 @@
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { combineDateTime, dayOfWeek, minutesToTime, timeToMinutes, todayString } from '@/src/utils/date';
+import { combineDateTime, dayOfWeek, minutesToTime, normalizeTimezone, timeToMinutes, todayString } from '@/src/utils/date';
 import { isActiveBookingStatus } from '@/src/data/bookingStatus';
 import { normalizeOperatingDays } from '@/src/data/operatingDays';
 import { getEffectiveOperatingHoursForDay } from '@/src/data/operatingHours';
@@ -243,7 +243,7 @@ export function generateTimeSlots(
     slots.push({
       start: startStr,
       end: endStr,
-      formatted: `${startStr} - ${endStr} WIB`,
+      formatted: `${startStr} - ${endStr} ${normalizeTimezone(config.timezone)}`,
       currentBookedVisitors: bookedVisitors,
       remainingCapacity: remaining,
       isAvailable,

@@ -209,6 +209,8 @@ function getSystemConfig_() {
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
   merged.capacityThresholds = normalizeCapacityThresholds_(merged.capacityThresholds);
+  merged.timezone = normalizeTimezone_(merged.timezone);
+  merged.timezone = normalizeTimezone_(merged.timezone);
   // Older Settings rows may not have updatedAt inside the JSON. Fall back to
   // the row's "Last Updated" cell so the public client can still tell that the
   // sheet config is newer than its local cache.
@@ -255,6 +257,11 @@ function compactConfigForStorage_(config) {
   try {
     if (JSON.stringify(storable.dateSpecificTimeSlotBlockers || []) === JSON.stringify(DEFAULT_CONFIG.dateSpecificTimeSlotBlockers || [])) {
       delete storable.dateSpecificTimeSlotBlockers;
+    }
+  } catch (e) {}
+  try {
+    if (normalizeTimezone_(storable.timezone) === normalizeTimezone_(DEFAULT_CONFIG.timezone)) {
+      delete storable.timezone;
     }
   } catch (e) {}
   try {
@@ -404,6 +411,15 @@ function normalizeDateFormat_(value) {
 function normalizeTimeFormat_(value) {
   var format = String(value || "").trim();
   return SUPPORTED_TIME_FORMATS.indexOf(format) === -1 ? "HH:mm" : format;
+}
+
+function normalizeTimezone_(value) {
+  var tz = String(value || "").trim().toUpperCase();
+  if (tz === "GMT+7" || tz === "UTC+7" || tz === "ASIA/JAKARTA") return "WIB";
+  if (tz === "GMT+8" || tz === "UTC+8" || tz === "ASIA/MAKASSAR") return "WITA";
+  if (tz === "GMT+9" || tz === "UTC+9" || tz === "ASIA/JAYAPURA") return "WIT";
+  if (["WIB", "WITA", "WIT"].indexOf(tz) !== -1) return tz;
+  return "WIB";
 }
 
 function normalizeBookingCodePrefix_(value) {
@@ -1093,6 +1109,7 @@ function mergeConfig_(base, override) {
   result.operatingDays = normalizeOperatingDays_(rawOperatingDays);
   result.dateFormat = normalizeDateFormat_(override.dateFormat || base.dateFormat);
   result.timeFormat = normalizeTimeFormat_(override.timeFormat || base.timeFormat);
+  result.timezone = normalizeTimezone_(override.timezone || base.timezone || result.timezone);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.confirmationCodePrefix = normalizeConfirmationCodePrefix_(override.confirmationCodePrefix || base.confirmationCodePrefix);
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
