@@ -880,7 +880,28 @@ function clearRbacCache_() {
 function readRoles_() {
   try {
     var cached = CacheService.getScriptCache().get(RBAC_ROLES_CACHE_KEY_);
-    if (cached) return JSON.parse(cached);
+    if (cached) {
+      var cachedRoles = JSON.parse(cached);
+      // Invalidate stale cache when code-defined default system roles gained permissions.
+      var defaults = getDefaultRoles_();
+      var stale = false;
+      for (var d = 0; d < defaults.length && !stale; d++) {
+        var def = defaults[d];
+        var found = null;
+        for (var c = 0; c < cachedRoles.length; c++) {
+          if (cachedRoles[c].id === def.id) { found = cachedRoles[c]; break; }
+        }
+        if (!found) { stale = true; break; }
+        var have = {};
+        var perms = found.permissions || [];
+        for (var p = 0; p < perms.length; p++) have[perms[p]] = true;
+        for (var k = 0; k < def.permissions.length; k++) {
+          if (!have[def.permissions[k]]) { stale = true; break; }
+        }
+      }
+      if (!stale) return cachedRoles;
+      clearRbacCache_();
+    }
   } catch (e) {}
   ensureDefaultRoles_();
   try {

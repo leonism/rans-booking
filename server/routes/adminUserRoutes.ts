@@ -87,31 +87,39 @@ export function registerAdminUserRoutes(app: Express) {
     if (!user) return res.status(404).json({ success: false, error: 'User admin tidak ditemukan.' });
 
     const before = { ...user };
-    if (req.body?.displayName !== undefined) user.displayName = String(req.body.displayName || '').trim();
-    if (req.body?.username !== undefined) user.username = String(req.body.username || '').trim();
-    if (req.body?.notes !== undefined) user.notes = String(req.body.notes || '').trim();
+    const nextDisplayName = req.body?.displayName !== undefined ? String(req.body.displayName || '').trim() : user.displayName;
+    const nextUsername = req.body?.username !== undefined ? String(req.body.username || '').trim() : user.username;
+    const nextNotes = req.body?.notes !== undefined ? String(req.body.notes || '').trim() : user.notes;
 
+    let nextRoleId = user.roleId;
     if (req.body?.roleId !== undefined) {
       const nextRole = getRole(String(req.body.roleId || '').trim());
       if (!nextRole) return res.status(400).json({ success: false, error: 'Role tidak valid.' });
       const actor = actorOf(res);
-      if (nextRole.id === SUPER_ADMIN_ROLE_ID && !actor.permissions?.includes('users.assign_roles') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+      if (nextRole.id === SUPER_ADMIN_ROLE_ID && !actor.permissions?.includes('*') && !actor.permissions?.includes('users.assign_roles') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
         return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
       }
-      user.roleId = nextRole.id;
+      nextRoleId = nextRole.id;
     }
 
+    let nextStatus = user.status;
     if (req.body?.status !== undefined) {
-      user.status = String(req.body.status).toLowerCase() === 'suspended' ? 'suspended' : 'active';
+      nextStatus = String(req.body.status).toLowerCase() === 'suspended' ? 'suspended' : 'active';
     }
 
     const users = [...adminUsers.values()];
-    if (!canRemoveOrDemoteLastSuperAdmin(users, user.id, user.roleId, user.status)) {
+    if (!canRemoveOrDemoteLastSuperAdmin(users, user.id, nextRoleId, nextStatus)) {
       return res.status(409).json({
         success: false,
         error: 'Tidak dapat menurunkan atau menonaktifkan Super Admin aktif terakhir.'
       });
     }
+
+    user.displayName = nextDisplayName;
+    user.username = nextUsername;
+    user.notes = nextNotes;
+    user.roleId = nextRoleId;
+    user.status = nextStatus;
 
     user.updatedAt = new Date().toISOString();
     user.updatedBy = actorOf(res).email || actorOf(res).displayName;
@@ -195,7 +203,7 @@ export function registerAdminUserRoutes(app: Express) {
 
   app.post('/api/admin/roles', requirePermission('roles.create'), (req, res) => {
     const actor = actorOf(res);
-    if (!actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+    if (!actor.permissions?.includes('*') && !actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
       return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan izin role.' });
     }
     const name = String(req.body?.name || '').trim();
@@ -228,7 +236,7 @@ export function registerAdminUserRoutes(app: Express) {
     const role = roles.get(req.params.id);
     if (!role) return res.status(404).json({ success: false, error: 'Role tidak ditemukan.' });
     const actor = actorOf(res);
-    if (!actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+    if (!actor.permissions?.includes('*') && !actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
       return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan izin role.' });
     }
 

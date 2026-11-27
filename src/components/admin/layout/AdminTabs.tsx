@@ -30,6 +30,7 @@ interface AdminTabsProps {
   onSelect: (tab: AdminTabId) => void;
   /** Mobile-only docked create action; the desktop FAB lives in AdminDashboard. */
   onCreateBooking?: () => void;
+  canCreateBooking?: boolean;
   onRefresh?: () => Promise<void> | void;
   onLogout?: () => void;
   isLoading?: boolean;
@@ -60,6 +61,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   pendingCount,
   onSelect,
   onCreateBooking,
+  canCreateBooking = true,
   onRefresh,
   onLogout,
   isLoading = false,
@@ -314,17 +316,23 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               })}
 
               <div className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center">
-                {onCreateBooking ? (
+                {onCreateBooking || !canCreateBooking ? (
                   <button
                     type="button"
+                    disabled={!canCreateBooking}
                     onClick={() => {
+                      if (!canCreateBooking || !onCreateBooking) return;
                       setMoreOpen(false);
                       onCreateBooking();
                     }}
-                    aria-label="Tambah reservasi manual"
-                    aria-keyshortcuts="N"
-                    title="Tambah reservasi manual (N)"
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-white shadow-fab-dock ring-1 ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none motion-reduce:active:scale-100"
+                    aria-label={canCreateBooking ? 'Tambah reservasi manual' : 'Tambah reservasi manual (tidak tersedia untuk peran Anda)'}
+                    aria-keyshortcuts={canCreateBooking ? 'N' : undefined}
+                    title={canCreateBooking ? 'Tambah reservasi manual (N)' : 'Anda tidak memiliki izin membuat reservasi'}
+                    className={`inline-flex h-12 w-12 items-center justify-center rounded-full ring-1 motion-reduce:transition-none ${
+                      canCreateBooking
+                        ? 'bg-brand-primary text-white shadow-fab-dock ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:active:scale-100'
+                        : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none ring-slate-300/60'
+                    }`}
                   >
                     <Plus className="h-6 w-6" aria-hidden="true" />
                   </button>

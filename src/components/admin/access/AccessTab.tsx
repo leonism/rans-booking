@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, RefreshCw, Shield, Trash2, UserX, Users } from 'lucide-react';
+import { Info, Plus, RefreshCw, Shield, Trash2, UserX, Users } from 'lucide-react';
 import type { AccessApi, AdminUserPublic, PermissionId, RoleDefinition } from '@/src/types/rbac';
 import { PERMISSION_CATALOG } from '@/src/data/rbac';
 import { canDeleteRole, canMutateSuperAdmin, sessionCan } from '@/src/utils/rbac';
@@ -8,6 +8,7 @@ import { Button } from '@/src/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { Skeleton } from '@/src/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 
 interface AccessTabProps {
   session: AdminSession | null;
@@ -346,15 +347,38 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">Akses & Peran</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900">Akses & Peran</h2>
+            <Tooltip>
+              <TooltipTrigger>
+                <button
+                  type="button"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  aria-label="Info Akses & Peran"
+                >
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[20rem] text-left">
+                Kelola siapa yang bisa masuk ke portal admin, peran apa yang mereka miliki, dan izin apa saja yang boleh dilakukan. Perubahan sensitif dicatat di Log Aktivitas.
+              </TooltipContent>
+            </Tooltip>
+          </div>
           <p className="mt-1 text-sm text-slate-600">
             Kelola akun admin Google, peran, dan izin. Perubahan peran/suspensi mencabut sesi aktif.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Segarkan
-        </Button>
+        <Tooltip>
+          <TooltipTrigger>
+            <span className="inline-flex">
+              <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                Segarkan
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Muat ulang daftar akun dan peran terbaru.</TooltipContent>
+        </Tooltip>
       </div>
 
       {notice ? (
@@ -384,12 +408,28 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
           <div className="mb-4 flex items-center gap-2">
             <Users className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <h3 className="text-base font-semibold text-slate-900">Akun Admin</h3>
+            <Tooltip>
+              <TooltipTrigger>
+                <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
+            </Tooltip>
           </div>
 
           {canCreateUsers && (
             <form onSubmit={handleCreateUser} className="mb-5 grid gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 sm:grid-cols-2 lg:grid-cols-5">
               <label className="text-xs font-medium text-slate-700">
-                Email Google
+                <span className="inline-flex items-center gap-1">
+                  Email Google
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600" aria-label="Info Email Google"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[18rem] text-left">Gunakan email Google yang akan dipakai untuk login. Akun hanya bisa masuk jika email ini terdaftar dan aktif.</TooltipContent>
+                  </Tooltip>
+                </span>
                 <input required type="email" value={userForm.email} onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
               </label>
               <label className="text-xs font-medium text-slate-700">
@@ -401,7 +441,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 <input value={userForm.username} onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
               </label>
               <label className="text-xs font-medium text-slate-700">
-                Role
+                <span className="inline-flex items-center gap-1">
+                  Role
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600" aria-label="Info Role"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[18rem] text-left">Role menentukan paket izin. Pilih role sesuai tanggung jawab; izin detail bisa dilihat di bagian Peran & Izin.</TooltipContent>
+                  </Tooltip>
+                </span>
                 <NativeSelect value={userForm.roleId} onChange={(e) => setUserForm((p) => ({ ...p, roleId: e.target.value }))} className="mt-1" size="sm">
                   {roleOptions.map((r) => (
                     <NativeSelectOption key={r.id} value={r.id}>{r.name}</NativeSelectOption>
@@ -409,9 +457,16 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 </NativeSelect>
               </label>
               <div className="flex items-end">
-                <Button type="submit" loading={savingUser} className="w-full">
-                  <Plus className="h-4 w-4" aria-hidden="true" /> Tambah akun
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <span className="inline-flex w-full">
+                      <Button type="submit" loading={savingUser} className="w-full">
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Tambah akun
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Tambahkan akun admin baru dengan email Google dan peran awal.</TooltipContent>
+                </Tooltip>
               </div>
             </form>
           )}
@@ -475,25 +530,46 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {canSuspendUsers && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={isSelf || !guard.ok}
-                          onClick={() => user.status === 'active' ? setSuspendTarget(user) : void handleUpdateUser(user, { status: 'active' })}
-                        >
-                          <UserX className="h-3.5 w-3.5" aria-hidden="true" />
-                          {user.status === 'active' ? 'Suspend' : 'Aktifkan'}
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <span className="inline-flex">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={isSelf || !guard.ok}
+                                onClick={() => user.status === 'active' ? setSuspendTarget(user) : void handleUpdateUser(user, { status: 'active' })}
+                              >
+                                <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+                                {user.status === 'active' ? 'Suspend' : 'Aktifkan'}
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>{user.status === 'active' ? 'Nonaktifkan akun ini agar tidak bisa login. Bisa diurungkan.' : 'Aktifkan kembali akun ini.'}</TooltipContent>
+                        </Tooltip>
                       )}
                       {canManageSessions && !isSelf && (
-                        <Button size="sm" variant="ghost" onClick={() => setRevokeTarget(user)}>
-                          Cabut sesi
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <span className="inline-flex">
+                              <Button size="sm" variant="ghost" onClick={() => setRevokeTarget(user)}>
+                                Cabut sesi
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>Paksa logout semua sesi aktif akun ini.</TooltipContent>
+                        </Tooltip>
                       )}
                       {canDeleteUsers && !isSelf && (
-                        <Button size="sm" variant="danger-soft" disabled={!guard.ok} onClick={() => setDeleteTarget(user)}>
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <span className="inline-flex">
+                              <Button size="sm" variant="danger-soft" disabled={!guard.ok} onClick={() => setDeleteTarget(user)}>
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.</TooltipContent>
+                        </Tooltip>
                       )}
                     </div>
                   </article>
@@ -507,9 +583,30 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
               <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr className="border-b border-slate-200">
                   <th className="px-2 py-2">Akun</th>
-                  <th className="px-2 py-2">Role</th>
-                  <th className="px-2 py-2">Status</th>
-                  <th className="px-2 py-2">Login terakhir</th>
+                  <th className="px-2 py-2">
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                      </TooltipTrigger>
+                      <TooltipContent>Peran menentukan izin yang dimiliki akun.</TooltipContent>
+                    </Tooltip>
+                  </th>
+                  <th className="px-2 py-2">
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                      </TooltipTrigger>
+                      <TooltipContent>Aktif bisa login; Suspended diblokir sampai diaktifkan kembali.</TooltipContent>
+                    </Tooltip>
+                  </th>
+                  <th className="px-2 py-2">
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                      </TooltipTrigger>
+                      <TooltipContent>Waktu terakhir akun berhasil login dengan Google.</TooltipContent>
+                    </Tooltip>
+                  </th>
                   <th className="px-2 py-2">Aksi</th>
                 </tr>
               </thead>
@@ -575,25 +672,46 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                         <td className="px-2 py-3">
                           <div className="flex flex-wrap gap-2">
                             {canSuspendUsers && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={isSelf || !guard.ok}
-                                onClick={() => user.status === 'active' ? setSuspendTarget(user) : void handleUpdateUser(user, { status: 'active' })}
-                              >
-                                <UserX className="h-3.5 w-3.5" aria-hidden="true" />
-                                {user.status === 'active' ? 'Suspend' : 'Aktifkan'}
-                              </Button>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <span className="inline-flex">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      disabled={isSelf || !guard.ok}
+                                      onClick={() => user.status === 'active' ? setSuspendTarget(user) : void handleUpdateUser(user, { status: 'active' })}
+                                    >
+                                      <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+                                      {user.status === 'active' ? 'Suspend' : 'Aktifkan'}
+                                    </Button>
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>{user.status === 'active' ? 'Nonaktifkan akun ini agar tidak bisa login. Bisa diurungkan.' : 'Aktifkan kembali akun ini.'}</TooltipContent>
+                              </Tooltip>
                             )}
                             {canManageSessions && !isSelf && (
-                              <Button size="sm" variant="ghost" onClick={() => setRevokeTarget(user)}>
-                                Cabut sesi
-                              </Button>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <span className="inline-flex">
+                                    <Button size="sm" variant="ghost" onClick={() => setRevokeTarget(user)}>
+                                      Cabut sesi
+                                    </Button>
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>Paksa logout semua sesi aktif akun ini.</TooltipContent>
+                              </Tooltip>
                             )}
                             {canDeleteUsers && !isSelf && (
-                              <Button size="sm" variant="danger-soft" disabled={!guard.ok} onClick={() => setDeleteTarget(user)}>
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus
-                              </Button>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <span className="inline-flex">
+                                    <Button size="sm" variant="danger-soft" disabled={!guard.ok} onClick={() => setDeleteTarget(user)}>
+                                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus
+                                    </Button>
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.</TooltipContent>
+                              </Tooltip>
                             )}
                           </div>
                         </td>
@@ -612,8 +730,21 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Shield className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <h3 className="text-base font-semibold text-slate-900">Peran & Izin</h3>
+            <Tooltip>
+              <TooltipTrigger>
+                <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Peran & Izin">
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[20rem] text-left">Role adalah kumpulan izin. Izin menentukan aksi apa yang boleh dilakukan, seperti melihat booking, mengubah konfigurasi, atau mengelola user.</TooltipContent>
+            </Tooltip>
             {!canEditRoles && !canCreateRoles && !canDeleteRoles && !canAssignPermissions && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/70">Hanya lihat</span>
+              <Tooltip>
+                <TooltipTrigger>
+                  <span tabIndex={0} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/70 cursor-help focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Hanya lihat</span>
+                </TooltipTrigger>
+                <TooltipContent>Anda dapat melihat peran dan izin, tetapi tidak dapat mengubahnya.</TooltipContent>
+              </Tooltip>
             )}
           </div>
 
@@ -667,14 +798,28 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                       </div>
                       <div className="flex gap-1">
                         {(canEditRoles || canViewRoles) && (
-                          <Button size="sm" variant="ghost" onClick={() => startEditRole(role)}>
-                            {canEditRoles ? 'Edit' : 'Lihat'}
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <span className="inline-flex">
+                                <Button size="sm" variant="ghost" onClick={() => startEditRole(role)}>
+                                  {canEditRoles ? 'Edit' : 'Lihat'}
+                                </Button>
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>{canEditRoles ? 'Ubah nama, deskripsi, dan izin role ini.' : 'Lihat detail izin role ini (read-only).'}</TooltipContent>
+                          </Tooltip>
                         )}
                         {canDeleteRoles && (
-                          <Button size="sm" variant="ghost" disabled={!canDeleteThis} onClick={() => setRoleDeleteTarget(role)}>
-                            Hapus
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <span className="inline-flex">
+                                <Button size="sm" variant="ghost" disabled={!canDeleteThis} onClick={() => setRoleDeleteTarget(role)}>
+                                  Hapus
+                                </Button>
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>{canDeleteThis ? 'Hapus role ini. Role yang masih dipakai tidak bisa dihapus.' : (!deleteGuard.ok ? deleteGuard.reason : 'Role ini tidak dapat dihapus.')}</TooltipContent>
+                          </Tooltip>
                         )}
                       </div>
                     </div>
@@ -683,7 +828,14 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 );
               })}
               {(canCreateRoles || canEditRoles) && (
-                <Button variant="outline" size="sm" onClick={resetRoleForm}>Role baru</Button>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <span className="inline-flex">
+                      <Button variant="outline" size="sm" onClick={resetRoleForm}>Role baru</Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Buat role baru dengan izin khusus. Isi nama, deskripsi, lalu pilih izin.</TooltipContent>
+                </Tooltip>
               )}
             </div>
 
@@ -745,13 +897,27 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
 
               {(canCreateRoles || canEditRoles) && (
                 <div className="flex gap-2">
-                  <Button type="submit" loading={savingRole}>
-                    Simpan role
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <span className="inline-flex">
+                        <Button type="submit" loading={savingRole}>
+                          Simpan role
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>{roleForm.id ? 'Simpan perubahan pada role ini.' : 'Buat role baru dengan izin yang dipilih.'}</TooltipContent>
+                  </Tooltip>
                   {roleForm.id && (
-                    <Button type="button" variant="outline" onClick={resetRoleForm}>
-                      Batal edit
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span className="inline-flex">
+                          <Button type="button" variant="outline" onClick={resetRoleForm}>
+                            Batal edit
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>Batalkan perubahan dan kosongkan form role.</TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               )}
