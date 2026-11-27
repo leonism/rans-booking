@@ -143,7 +143,9 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   };
 
   const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
-  const moreTabs = visibleTabs.filter((tab) => tab.id !== 'bookings' && tab.id !== 'calendar');
+  const moreTabs = visibleTabs.filter(
+    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'emails'
+  );
 
   const mobileNavItemBase =
     'relative flex min-h-[54px] min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1 text-[10px] font-medium leading-tight tracking-tight transition-colors duration-150 min-[360px]:text-[11px] min-[360px]:tracking-normal focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary';

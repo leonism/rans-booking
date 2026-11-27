@@ -781,6 +781,43 @@ function revokeUserSessions_(userId, reason) {
   return removed;
 }
 
+function refreshUserSessionProfiles_(userId, profile) {
+  var target = String(userId || "").trim();
+  if (!target) return 0;
+  var updated = 0;
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var nowMs = Date.now();
+    var cache = CacheService.getScriptCache();
+    var defaultTtl = typeof getSessionTtlSeconds_ === "function" ? getSessionTtlSeconds_(getSystemConfig_()) : SESSION_TTL_SECONDS;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][1] || "") !== target) continue;
+      if (String(data[i][5] || "").trim()) continue;
+      var expiresMs = new Date(data[i][4]).getTime();
+      if (!isFinite(expiresMs) || expiresMs <= nowMs) continue;
+      var token = String(data[i][0] || "");
+      if (!token) continue;
+      var raw = cache.get(SESSION_CACHE_PREFIX + token);
+      if (!raw) continue;
+      try {
+        var session = JSON.parse(raw);
+        if (!session || session.type !== "user") continue;
+        session.displayName = String(profile.displayName || "");
+        session.username = String(profile.username || "");
+        session.email = String(profile.email || session.email || "");
+        var ttl = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
+        if (!isFinite(ttl) || ttl <= 0) ttl = defaultTtl;
+        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), ttl);
+        updated++;
+      } catch (e) {}
+    }
+  } catch (e) {
+    Logger.log("refreshUserSessionProfiles_ warning: " + e.toString());
+  }
+  return updated;
+}
+
 function pruneExpiredSessionRows_() {
   try {
     var sheet = getAdminSessionsSheet_();
@@ -801,6 +838,29 @@ function pruneExpiredSessionRows_() {
 
 function normalizeEmail_(value) {
   return String(value || "").trim().toLowerCase();
+}
+
+function normalizeUsername_(value) {
+  return String(value || "").trim();
+}
+
+function validateUsername_(username) {
+  var value = normalizeUsername_(username);
+  if (!value) return "Username wajib diisi.";
+  if (value.length < 3 || value.length > 32) return "Username harus 3-32 karakter.";
+  if (!/^[A-Za-z0-9._-]+$/.test(value)) return "Username hanya boleh berisi huruf, angka, titik (.), underscore (_), atau strip (-), tanpa spasi.";
+  return "";
+}
+
+function isUsernameTaken_(username, excludeUserId) {
+  var target = normalizeUsername_(username).toLowerCase();
+  if (!target) return false;
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) {
+    if (excludeUserId && String(users[i].id || "") === String(excludeUserId)) continue;
+    if (normalizeUsername_(users[i].username).toLowerCase() === target) return true;
+  }
+  return false;
 }
 
 function getScriptProperty_(key) {
@@ -1557,12 +1617,14 @@ function handleCreateAdminUser_(payload) {
 
   var email = normalizeEmail_(payload.email);
   var displayName = String(payload.displayName || "").trim();
-  var username = String(payload.username || "").trim();
+  var username = normalizeUsername_(payload.username);
   var roleId = String(payload.roleId || "").trim();
   var status = String(payload.status || "active").trim().toLowerCase() === "suspended" ? "suspended" : "active";
 
   if (!email || email.indexOf("@") === -1) return jsonResponse_({ success: false, error: "Email Google wajib diisi." });
   if (!displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
+  var usernameError = validateUsername_(username);
+  if (usernameError) return jsonResponse_({ success: false, error: usernameError });
   var role = getRoleById_(roleId);
   if (!role) return jsonResponse_({ success: false, error: "Role tidak valid." });
   if (roleId === "role_super_admin") {
@@ -1572,6 +1634,7 @@ function handleCreateAdminUser_(payload) {
 
   var existing = findAdminUserByEmail_(email);
   if (existing) return jsonResponse_({ success: false, error: "Email sudah terdaftar sebagai akun admin." });
+  if (isUsernameTaken_(username)) return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
 
   var actor = getSessionActor_(token);
   var now = new Date().toISOString();
@@ -1610,21 +1673,52 @@ function handleCreateAdminUser_(payload) {
 
 function handleUpdateAdminUser_(payload) {
   var token = getSessionToken_(payload);
-  var auth = requirePermission_(token, "users.edit");
-  if (!auth.ok) return auth.response;
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type === "user") {
+    var sessionUser = findAdminUserById_(session.userId);
+    if (!sessionUser || sessionUser.status !== "active") return authRequired_("Akun admin dinonaktifkan.");
+  }
 
   var userId = String(payload.userId || payload.id || "").trim();
   var user = findAdminUserById_(userId);
   if (!user) return jsonResponse_({ success: false, error: "User admin tidak ditemukan." });
 
   var actor = getSessionActor_(token);
+  var isSelf = !!(actor && actor.userId && String(actor.userId) === String(user.id));
+  var wantsRole = payload.roleId !== undefined;
+  var wantsStatus = payload.status !== undefined;
+  var wantsNotes = payload.notes !== undefined;
+  var wantsDisplayName = payload.displayName !== undefined;
+  var wantsUsername = payload.username !== undefined;
+
+  if (!isSelf && !sessionHasPermission_(token, "users.edit")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+  if (isSelf && !sessionHasPermission_(token, "users.edit") && (wantsRole || wantsStatus || wantsNotes)) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+
   var before = JSON.parse(JSON.stringify(user));
 
-  if (payload.displayName !== undefined) user.displayName = String(payload.displayName || "").trim();
-  if (payload.username !== undefined) user.username = String(payload.username || "").trim();
-  if (payload.notes !== undefined) user.notes = String(payload.notes || "").trim();
+  if (wantsDisplayName) {
+    user.displayName = String(payload.displayName || "").trim();
+    if (!user.displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
+  }
+  if (wantsUsername) {
+    user.username = normalizeUsername_(payload.username);
+  } else {
+    user.username = normalizeUsername_(user.username);
+  }
+  var usernameError = validateUsername_(user.username);
+  if (usernameError) return jsonResponse_({ success: false, error: usernameError });
+  if (isUsernameTaken_(user.username, user.id)) {
+    return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
+  }
 
-  if (payload.roleId !== undefined) {
+  if (wantsNotes) user.notes = String(payload.notes || "").trim();
+
+  if (wantsRole) {
     var roleAuth = requirePermission_(token, "users.assign_roles");
     if (!roleAuth.ok) return roleAuth.response;
     var nextRoleId = String(payload.roleId || "").trim();
@@ -1633,7 +1727,7 @@ function handleUpdateAdminUser_(payload) {
     user.roleId = nextRoleId;
   }
 
-  if (payload.status !== undefined) {
+  if (wantsStatus) {
     var statusAuth = requirePermission_(token, "users.suspend");
     if (!statusAuth.ok) return statusAuth.response;
     user.status = String(payload.status).toLowerCase() === "suspended" ? "suspended" : "active";
@@ -1663,6 +1757,10 @@ function handleUpdateAdminUser_(payload) {
   if (roleOrStatusChanged) {
     // Revoke existing sessions so the new role/status takes effect immediately.
     revokeUserSessions_(user.id, "role or status changed");
+  } else if (String(before.displayName || "") !== String(user.displayName || "") || normalizeUsername_(before.username) !== normalizeUsername_(user.username)) {
+    if (typeof refreshUserSessionProfiles_ === "function") {
+      refreshUserSessionProfiles_(user.id, { displayName: user.displayName, username: user.username, email: user.email });
+    }
   }
 
   var action = "USER_UPDATED";
@@ -1678,8 +1776,8 @@ function handleUpdateAdminUser_(payload) {
       targetType: "user",
       targetId: user.id,
       outcome: "success",
-      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName },
-      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName }
+      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName, username: normalizeUsername_(before.username) },
+      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName, username: normalizeUsername_(user.username) }
     }
   );
 

@@ -157,6 +157,43 @@ function revokeUserSessions_(userId, reason) {
   return removed;
 }
 
+function refreshUserSessionProfiles_(userId, profile) {
+  var target = String(userId || "").trim();
+  if (!target) return 0;
+  var updated = 0;
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var nowMs = Date.now();
+    var cache = CacheService.getScriptCache();
+    var defaultTtl = typeof getSessionTtlSeconds_ === "function" ? getSessionTtlSeconds_(getSystemConfig_()) : SESSION_TTL_SECONDS;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][1] || "") !== target) continue;
+      if (String(data[i][5] || "").trim()) continue;
+      var expiresMs = new Date(data[i][4]).getTime();
+      if (!isFinite(expiresMs) || expiresMs <= nowMs) continue;
+      var token = String(data[i][0] || "");
+      if (!token) continue;
+      var raw = cache.get(SESSION_CACHE_PREFIX + token);
+      if (!raw) continue;
+      try {
+        var session = JSON.parse(raw);
+        if (!session || session.type !== "user") continue;
+        session.displayName = String(profile.displayName || "");
+        session.username = String(profile.username || "");
+        session.email = String(profile.email || session.email || "");
+        var ttl = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
+        if (!isFinite(ttl) || ttl <= 0) ttl = defaultTtl;
+        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), ttl);
+        updated++;
+      } catch (e) {}
+    }
+  } catch (e) {
+    Logger.log("refreshUserSessionProfiles_ warning: " + e.toString());
+  }
+  return updated;
+}
+
 function pruneExpiredSessionRows_() {
   try {
     var sheet = getAdminSessionsSheet_();
@@ -177,6 +214,29 @@ function pruneExpiredSessionRows_() {
 
 function normalizeEmail_(value) {
   return String(value || "").trim().toLowerCase();
+}
+
+function normalizeUsername_(value) {
+  return String(value || "").trim();
+}
+
+function validateUsername_(username) {
+  var value = normalizeUsername_(username);
+  if (!value) return "Username wajib diisi.";
+  if (value.length < 3 || value.length > 32) return "Username harus 3-32 karakter.";
+  if (!/^[A-Za-z0-9._-]+$/.test(value)) return "Username hanya boleh berisi huruf, angka, titik (.), underscore (_), atau strip (-), tanpa spasi.";
+  return "";
+}
+
+function isUsernameTaken_(username, excludeUserId) {
+  var target = normalizeUsername_(username).toLowerCase();
+  if (!target) return false;
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) {
+    if (excludeUserId && String(users[i].id || "") === String(excludeUserId)) continue;
+    if (normalizeUsername_(users[i].username).toLowerCase() === target) return true;
+  }
+  return false;
 }
 
 function getScriptProperty_(key) {

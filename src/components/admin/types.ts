@@ -40,6 +40,7 @@ export interface AdminDashboardProps {
   hasPermission?: (permission: string) => boolean;
   isDemo?: boolean;
   accessApi?: import('@/src/types/rbac').AccessApi;
+  onProfileUpdated?: (user: import('@/src/types/booking').AdminSessionUser) => void;
   onLogin: (key: string) => Promise<AdminLoginResult>;
   onGoogleLogin?: (credential: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;

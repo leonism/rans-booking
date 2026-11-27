@@ -267,6 +267,7 @@ export function useRansApp() {
     hasPermission,
     isDemo: isDemoSession(session),
     accessApi,
+    updateSessionUser: handleAuthUser,
     pendingCount,
     whatsappNumber,
     // actions

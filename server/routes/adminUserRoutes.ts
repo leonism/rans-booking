@@ -2,7 +2,7 @@ import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import { PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '../../src/data/rbac.js';
 import type { AdminAccountStatus, AdminUser, PermissionId } from '../../src/types/rbac.js';
-import { logFromRequest, requirePermission, type RequestActor } from '../auth.js';
+import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission, type RequestActor } from '../auth.js';
 import {
   adminUsers,
   canRemoveOrDemoteLastSuperAdmin,
@@ -17,9 +17,39 @@ import {
 import { sessions } from '../state.js';
 
 const ALL_PERMISSIONS: PermissionId[] = PERMISSION_CATALOG.map((p) => p.id);
+const USERNAME_RE = /^[A-Za-z0-9._-]{3,32}$/;
 
 function actorOf(res: any): RequestActor {
   return res.locals.actor as RequestActor;
+}
+
+function normalizeUsername(value: unknown): string {
+  return String(value || '').trim();
+}
+
+function validateUsername(username: string): string | null {
+  if (!username) return 'Username wajib diisi.';
+  if (username.length < 3 || username.length > 32) return 'Username harus 3-32 karakter.';
+  if (!USERNAME_RE.test(username)) return 'Username hanya boleh berisi huruf, angka, titik (.), underscore (_), atau strip (-), tanpa spasi.';
+  return null;
+}
+
+function isUsernameTaken(username: string, excludeUserId?: string): boolean {
+  const target = username.toLowerCase();
+  for (const user of adminUsers.values()) {
+    if (excludeUserId && user.id === excludeUserId) continue;
+    if (String(user.username || '').trim().toLowerCase() === target) return true;
+  }
+  return false;
+}
+
+function patchUserSessions(user: AdminUser): void {
+  for (const session of sessions.values()) {
+    if (session.userId !== user.id) continue;
+    session.email = user.email;
+    session.displayName = user.displayName;
+    session.username = user.username || '';
+  }
 }
 
 export function registerAdminUserRoutes(app: Express) {
@@ -31,7 +61,7 @@ export function registerAdminUserRoutes(app: Express) {
   app.post('/api/admin/users', requirePermission('users.create'), (req, res) => {
     const email = normalizeEmail(req.body?.email);
     const displayName = String(req.body?.displayName || '').trim();
-    const username = String(req.body?.username || '').trim();
+    const username = normalizeUsername(req.body?.username);
     const roleId = String(req.body?.roleId || '').trim();
     const status: AdminAccountStatus = String(req.body?.status || 'active').toLowerCase() === 'suspended' ? 'suspended' : 'active';
 
@@ -41,12 +71,19 @@ export function registerAdminUserRoutes(app: Express) {
     if (!displayName) {
       return res.status(400).json({ success: false, error: 'Nama tampilan wajib diisi.' });
     }
+    const usernameError = validateUsername(username);
+    if (usernameError) {
+      return res.status(400).json({ success: false, error: usernameError });
+    }
     const role = getRole(roleId);
     if (!role) {
       return res.status(400).json({ success: false, error: 'Role tidak valid.' });
     }
     if (findUserByEmail(email)) {
       return res.status(409).json({ success: false, error: 'Email sudah terdaftar sebagai akun admin.' });
+    }
+    if (isUsernameTaken(username)) {
+      return res.status(409).json({ success: false, error: 'Username sudah digunakan. Pilih username lain.' });
     }
     if (roleId === SUPER_ADMIN_ROLE_ID && !actorOf(res).roleId) {
       return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
@@ -82,28 +119,61 @@ export function registerAdminUserRoutes(app: Express) {
     res.status(201).json({ success: true, user: publicUser(user) });
   });
 
-  app.patch('/api/admin/users/:id', requirePermission('users.edit'), (req, res) => {
+  app.patch('/api/admin/users/:id', requireAuth, (req, res) => {
     const user = findUserById(req.params.id);
     if (!user) return res.status(404).json({ success: false, error: 'User admin tidak ditemukan.' });
 
+    const actor = actorOf(res);
+    const isSelf = Boolean(actor.userId && actor.userId === user.id);
+    const wantsRole = req.body?.roleId !== undefined;
+    const wantsStatus = req.body?.status !== undefined;
+    const wantsNotes = req.body?.notes !== undefined;
+    const wantsDisplayName = req.body?.displayName !== undefined;
+    const wantsUsername = req.body?.username !== undefined;
+
+    if (!isSelf && !requestHasPermission(res, 'users.edit')) {
+      return denyPermission(res, 'users.edit');
+    }
+    if (isSelf && !requestHasPermission(res, 'users.edit')) {
+      // Self-edit is allowed for profile fields only.
+      if (wantsRole || wantsStatus || wantsNotes) {
+        return denyPermission(res, 'users.edit');
+      }
+    }
+
     const before = { ...user };
-    const nextDisplayName = req.body?.displayName !== undefined ? String(req.body.displayName || '').trim() : user.displayName;
-    const nextUsername = req.body?.username !== undefined ? String(req.body.username || '').trim() : user.username;
-    const nextNotes = req.body?.notes !== undefined ? String(req.body.notes || '').trim() : user.notes;
+    const nextDisplayName = wantsDisplayName ? String(req.body.displayName || '').trim() : user.displayName;
+    const nextUsername = wantsUsername ? normalizeUsername(req.body.username) : String(user.username || '').trim();
+    const nextNotes = wantsNotes ? String(req.body.notes || '').trim() : user.notes;
+
+    if (wantsDisplayName && !nextDisplayName) {
+      return res.status(400).json({ success: false, error: 'Nama tampilan wajib diisi.' });
+    }
+    if (wantsUsername || !String(user.username || '').trim()) {
+      const usernameError = validateUsername(nextUsername);
+      if (usernameError) {
+        return res.status(400).json({ success: false, error: usernameError });
+      }
+      if (isUsernameTaken(nextUsername, user.id)) {
+        return res.status(409).json({ success: false, error: 'Username sudah digunakan. Pilih username lain.' });
+      }
+    }
 
     let nextRoleId = user.roleId;
-    if (req.body?.roleId !== undefined) {
+    if (wantsRole) {
+      if (!requestHasPermission(res, 'users.assign_roles')) {
+        return denyPermission(res, 'users.assign_roles');
+      }
       const nextRole = getRole(String(req.body.roleId || '').trim());
       if (!nextRole) return res.status(400).json({ success: false, error: 'Role tidak valid.' });
-      const actor = actorOf(res);
-      if (nextRole.id === SUPER_ADMIN_ROLE_ID && !actor.permissions?.includes('*') && !actor.permissions?.includes('users.assign_roles') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
-        return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
-      }
       nextRoleId = nextRole.id;
     }
 
     let nextStatus = user.status;
-    if (req.body?.status !== undefined) {
+    if (wantsStatus) {
+      if (!requestHasPermission(res, 'users.suspend')) {
+        return denyPermission(res, 'users.suspend');
+      }
       nextStatus = String(req.body.status).toLowerCase() === 'suspended' ? 'suspended' : 'active';
     }
 
@@ -122,11 +192,15 @@ export function registerAdminUserRoutes(app: Express) {
     user.status = nextStatus;
 
     user.updatedAt = new Date().toISOString();
-    user.updatedBy = actorOf(res).email || actorOf(res).displayName;
+    user.updatedBy = actor.email || actor.displayName;
     adminUsers.set(user.id, user);
 
     const roleOrStatusChanged = before.roleId !== user.roleId || before.status !== user.status;
-    if (roleOrStatusChanged) revokeUserSessions(user.id);
+    if (roleOrStatusChanged) {
+      revokeUserSessions(user.id);
+    } else if (before.displayName !== user.displayName || String(before.username || '') !== String(user.username || '')) {
+      patchUserSessions(user);
+    }
 
     let action = 'USER_UPDATED';
     if (before.status !== user.status) action = user.status === 'suspended' ? 'USER_SUSPENDED' : 'USER_ACTIVATED';
@@ -135,8 +209,18 @@ export function registerAdminUserRoutes(app: Express) {
     logFromRequest(res, action, `Updated admin user ${user.email} (${user.id})`, '', 'success', {
       targetType: 'user',
       targetId: user.id,
-      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName },
-      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName }
+      previousValue: {
+        roleId: before.roleId,
+        status: before.status,
+        displayName: before.displayName,
+        username: before.username || ''
+      },
+      newValue: {
+        roleId: user.roleId,
+        status: user.status,
+        displayName: user.displayName,
+        username: user.username || ''
+      }
     });
     res.json({ success: true, user: publicUser(user) });
   });

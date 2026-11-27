@@ -313,14 +313,16 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             onCopyRendered={handleCopyRendered}
           />
 
-          <EmailPreview
-            config={localConfig}
-            subject={safeSubject}
-            body={safeBody}
-            previewHtml={previewHtml}
-            onSendTestEmail={onSendTestEmail}
-            canSendTest={canSendTest && !readOnly}
-          />
+          <div className="hidden md:block">
+            <EmailPreview
+              config={localConfig}
+              subject={safeSubject}
+              body={safeBody}
+              previewHtml={previewHtml}
+              onSendTestEmail={onSendTestEmail}
+              canSendTest={canSendTest && !readOnly}
+            />
+          </div>
         </div>
       </div>
 

@@ -172,6 +172,7 @@ export default function App() {
               hasPermission={app.hasPermission}
               isDemo={app.isDemo}
               accessApi={app.accessApi}
+              onProfileUpdated={app.updateSessionUser}
               onLogin={app.handleAdminLogin}
               onGoogleLogin={app.handleAdminGoogleLogin}
               onSetWebhookUrl={app.handleSetWebhookUrl}
