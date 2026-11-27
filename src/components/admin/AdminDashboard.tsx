@@ -308,7 +308,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             bookingsCount={bookings.length}
             pendingCount={pendingCount}
             onSelect={setActiveTab}
-            onCreateBooking={canCreateBooking ? () => state.setIsCreateOpen(true) : undefined}
+            onCreateBooking={() => state.setIsCreateOpen(true)}
+            canCreateBooking={canCreateBooking}
             onRefresh={onRefresh}
             onLogout={onLogout}
             isLoading={!adminDataReady}
@@ -423,9 +424,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
-      {canCreateBooking && (
-        <AdminFab ready={adminDataReady} onClick={() => state.setIsCreateOpen(true)} />
-      )}
+      <AdminFab
+        ready={adminDataReady}
+        onClick={() => state.setIsCreateOpen(true)}
+        disabled={!canCreateBooking}
+      />
 
       {state.isCreateOpen && (
         <CreateBookingModal
