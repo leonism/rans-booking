@@ -10,6 +10,16 @@ export const bookings: Booking[] = [];
 export interface ServerSession {
   expiresAt: number;
   role: AdminRole;
+  /** New RBAC sessions carry a user id and the permissions resolved at login. */
+  type?: 'legacy' | 'user';
+  userId?: string;
+  roleId?: string;
+  permissions?: string[];
+  email?: string;
+  displayName?: string;
+  username?: string;
+  ip?: string;
+  userAgent?: string;
 }
 export const sessions = new Map<string, ServerSession>();
 export const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -62,7 +72,8 @@ export function addLog(
   actor: string,
   details: string,
   bookingId?: string,
-  status?: string
+  status?: string,
+  meta?: Partial<ActivityLogEntry>
 ) {
   activityLogs.unshift({
     id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -71,7 +82,8 @@ export function addLog(
     actor,
     status: status || '',
     details,
-    bookingId
+    bookingId,
+    ...(meta || {})
   });
   if (activityLogs.length > 500) activityLogs.length = 500;
   pruneActivityLogs();
@@ -101,6 +113,8 @@ export interface ActivityLogFilters {
   search?: string;
   from?: string;
   to?: string;
+  outcome?: string;
+  targetType?: string;
 }
 
 function localDay(value: string): string {
@@ -120,15 +134,23 @@ export function queryActivityLogs(filters: ActivityLogFilters = {}) {
   const search = String(filters.search || '').trim().toLowerCase();
   const from = String(filters.from || '').trim();
   const to = String(filters.to || '').trim();
+  const outcome = String(filters.outcome || '').trim().toLowerCase();
+  const targetType = String(filters.targetType || '').trim().toLowerCase();
 
   const filtered = activityLogs.filter((log) => {
     const day = localDay(log.timestamp);
     if (action && log.action.toUpperCase() !== action) return false;
     if (actor && log.actor.toLowerCase().indexOf(actor) === -1) return false;
+    if (outcome && String(log.outcome || '').toLowerCase() !== outcome) return false;
+    if (targetType && String(log.targetType || '').toLowerCase() !== targetType) return false;
     if (from && day && day < from) return false;
     if (to && day && day > to) return false;
     if (search) {
-      const haystack = `${log.action} ${log.actor} ${log.status || ''} ${log.details} ${log.bookingId || ''}`.toLowerCase();
+      const haystack = `${log.action} ${log.actor} ${log.status || ''} ${log.details} ${log.bookingId || ''} ${
+        log.actorEmail || ''
+      } ${log.actorDisplayName || ''} ${log.actorUsername || ''} ${log.actorRole || ''} ${log.targetType || ''} ${
+        log.targetId || ''
+      } ${log.previousValue || ''} ${log.newValue || ''} ${log.outcome || ''}`.toLowerCase();
       if (haystack.indexOf(search) === -1) return false;
     }
     return true;

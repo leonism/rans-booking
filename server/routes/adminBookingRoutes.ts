@@ -8,12 +8,12 @@ import {
   normalizeOperationPolicies
 } from '../../src/data/mockDatabase.js';
 import { isBookingDueForAutoCompletion } from '../../src/utils/bookingCompletion.js';
-import { requireAuth, requireOwner } from '../auth.js';
+import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission } from '../auth.js';
 import { addLog, bookings, getSystemConfig } from '../state.js';
 import { validateNewBooking } from '../validation.js';
 
 export function registerAdminBookingRoutes(app: Express) {
-  app.get('/api/bookings', requireAuth, (req, res) => {
+  app.get('/api/bookings', requirePermission('bookings.view'), (req, res) => {
     const systemConfig = getSystemConfig() as any;
     if (systemConfig.completionMode === 'automatic') {
       const now = new Date();
@@ -22,7 +22,13 @@ export function registerAdminBookingRoutes(app: Express) {
         if (booking.status !== 'approved') continue;
         if (!isBookingDueForAutoCompletion(booking, Number(delay) || 0, now)) continue;
         booking.status = 'completed';
-        addLog('STATUS_CHANGE', 'Automation', `Booking ${booking.id} status changed to completed (auto)`, booking.id);
+        addLog('STATUS_CHANGE', 'Automation', `Booking ${booking.id} status changed to completed (auto)`, booking.id, 'success', {
+          targetType: 'booking',
+          targetId: booking.id,
+          outcome: 'success',
+          previousValue: 'approved',
+          newValue: 'completed'
+        });
       }
     }
 
@@ -43,7 +49,7 @@ export function registerAdminBookingRoutes(app: Express) {
     res.json({ success: true, bookings: filtered });
   });
 
-  app.post('/api/admin/bookings', requireOwner, (req, res) => {
+  app.post('/api/admin/bookings', requirePermission('bookings.create'), (req, res) => {
     const result = validateNewBooking(req.body, { actor: 'admin' });
     if (!result.ok || !result.booking) {
       return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
@@ -51,11 +57,17 @@ export function registerAdminBookingRoutes(app: Express) {
 
     const newBooking = result.booking;
     bookings.unshift(newBooking);
-    addLog(
+    logFromRequest(
+      res,
       'BOOKING_CREATE',
-      'Admin',
       `Manual booking created for ${newBooking.visitorName} on ${newBooking.visitDate} (${newBooking.status})`,
-      newBooking.id
+      newBooking.id,
+      'success',
+      {
+        targetType: 'booking',
+        targetId: newBooking.id,
+        newValue: { status: newBooking.status, visitDate: newBooking.visitDate, timeSlotStart: newBooking.timeSlotStart }
+      }
     );
 
     res.status(201).json({
@@ -65,7 +77,7 @@ export function registerAdminBookingRoutes(app: Express) {
     });
   });
 
-  app.patch('/api/bookings/:id/status', requireOwner, (req, res) => {
+  app.patch('/api/bookings/:id/status', requireAuth, (req, res) => {
     const { id } = req.params;
     const { status, adminNotes } = req.body || {};
 
@@ -73,11 +85,24 @@ export function registerAdminBookingRoutes(app: Express) {
       return res.status(400).json({ success: false, error: 'Status booking tidak valid.' });
     }
 
+    const permission =
+      status === 'approved'
+        ? 'bookings.approve'
+        : status === 'declined'
+          ? 'bookings.decline'
+          : status === 'cancelled'
+            ? 'bookings.cancel'
+            : status === 'completed'
+              ? 'bookings.complete'
+              : 'bookings.edit';
+    if (!requestHasPermission(res, permission)) return denyPermission(res, permission);
+
     const booking = bookings.find(b => b.id === id);
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking tidak ditemukan' });
     }
 
+    const previousStatus = booking.status;
     const transition = canTransitionBookingStatus({
       config: getSystemConfig(),
       currentStatus: booking.status,
@@ -93,17 +118,21 @@ export function registerAdminBookingRoutes(app: Express) {
       booking.adminNotes = String(adminNotes);
     }
 
-    addLog(
+    logFromRequest(
+      res,
       'STATUS_CHANGE',
-      'Admin',
       `Booking ${id} status changed to ${status}${adminNotes ? ` (${adminNotes})` : ''}`,
-      id
+      id,
+      'success',
+      { targetType: 'booking', targetId: id, previousValue: previousStatus, newValue: status }
     );
 
     res.json({ success: true, booking });
   });
 
-  app.patch('/api/bookings/:id/schedule', requireOwner, (req, res) => {
+  app.patch('/api/bookings/:id/schedule', requireAuth, (req, res) => {
+    if (!requestHasPermission(res, 'bookings.reschedule')) return denyPermission(res, 'bookings.reschedule');
+
     const systemConfig = getSystemConfig();
     if (systemConfig.allowPendingScheduleEdit !== true) {
       return res.status(403).json({ success: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' });
@@ -174,11 +203,18 @@ export function registerAdminBookingRoutes(app: Express) {
     booking.timeSlotStart = selectedSlot.start;
     booking.timeSlotEnd = selectedSlot.end;
 
-    addLog(
+    logFromRequest(
+      res,
       'SCHEDULE_CHANGE',
-      'Admin',
       `Booking ${id} schedule changed from ${previousVisitDate} ${previousStart}-${previousEnd} to ${visitDate} ${selectedSlot.start}-${selectedSlot.end}`,
-      id
+      id,
+      'success',
+      {
+        targetType: 'booking',
+        targetId: id,
+        previousValue: { visitDate: previousVisitDate, timeSlotStart: previousStart, timeSlotEnd: previousEnd },
+        newValue: { visitDate, timeSlotStart: selectedSlot.start, timeSlotEnd: selectedSlot.end }
+      }
     );
 
     // Email notification to registrar is handled by the Google Apps Script webhook mode.

@@ -56,8 +56,21 @@ function getSettingsSheet_() {
   return getOrCreateSheet_(SETTINGS_SHEET_NAME, ["Key", "Value", "Description", "Last Updated"]);
 }
 
+/**
+ * ActivityLogs schema.
+ *
+ * The first seven columns keep their historical positions so older readers and
+ * six-column sheets remain valid. RBAC audit fields are appended after Details;
+ * `getOrCreateSheet_` fills the new headers without reordering existing data.
+ */
+var ACTIVITY_LOG_HEADERS = [
+  "Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details",
+  "Actor User ID", "Actor Google Subject ID", "Actor Email", "Actor Display Name",
+  "Actor Username", "Actor Role", "Target Type", "Target ID", "Previous Value",
+  "New Value", "Request ID", "Outcome", "IP Address", "User Agent"
+];
+
 function getLogsSheet_() {
-  var headers = ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details"];
   var ss = getSpreadsheet();
   var sheet = ss.getSheetByName(LOGS_SHEET_NAME);
   if (sheet && sheet.getLastColumn() === 6) {
@@ -69,7 +82,7 @@ function getLogsSheet_() {
       sheet.getRange(1, 6).setValue("Status").setFontWeight("bold").setBackground("#FCE4EC");
     }
   }
-  return getOrCreateSheet_(LOGS_SHEET_NAME, headers);
+  return getOrCreateSheet_(LOGS_SHEET_NAME, ACTIVITY_LOG_HEADERS);
 }
 
 function getErrorLogsSheet_() {
@@ -106,7 +119,14 @@ function initialSetup() {
   getSettingsSheet_();
   getLogsSheet_();
   getErrorLogsSheet_();
+  if (typeof getAdminUsersSheet_ === "function") getAdminUsersSheet_();
+  if (typeof getRolesSheet_ === "function") getRolesSheet_();
+  if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();
+  if (typeof getAdminSessionsSheet_ === "function") getAdminSessionsSheet_();
   ensureAdminKey_();
+  if (typeof ensureDefaultRoles_ === "function") ensureDefaultRoles_();
+  if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
+  if (typeof pruneExpiredSessionRows_ === "function") pruneExpiredSessionRows_();
   try {
     setupDailyTrigger();
   } catch (e) {

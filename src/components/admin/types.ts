@@ -11,7 +11,7 @@ import type {
   SystemConfig
 } from '@/src/types/booking';
 
-export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'logs' | 'config' | 'sheets';
+export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'logs' | 'config' | 'sheets' | 'access';
 
 export type StatusFilter = string;
 
@@ -32,9 +32,16 @@ export interface AdminDashboardProps {
   lastSyncedAt?: number | null;
   adminDataReady?: boolean;
   isAuthenticated: boolean;
-  /** Owner can write; viewer is read-only (enforced by the backend too). */
+  /** Legacy coarse role retained for compatibility. */
   adminRole?: AdminRole;
+  /** Authenticated admin identity/permissions from the server session. */
+  sessionUser?: { id?: string; email?: string; displayName?: string; roleId?: string; roleName?: string; permissions?: string[] } | null;
+  /** Permission check for presentation only; backend re-checks every request. */
+  hasPermission?: (permission: string) => boolean;
+  isDemo?: boolean;
+  accessApi?: import('@/src/types/rbac').AccessApi;
   onLogin: (key: string) => Promise<AdminLoginResult>;
+  onGoogleLogin?: (credential: string) => Promise<AdminLoginResult>;
   onSetWebhookUrl: (url: string) => void;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;

@@ -22,7 +22,6 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - [Data modes](#data-modes)
 - [Configuration reference](#configuration-reference)
 - [Security model](#security-model)
-  - [Read-only viewer key (`ADMIN_VIEWER_KEY`)](#read-only-viewer-key-admin_viewer_key)
 - [Sheets created by `initialSetup`](#sheets-created-by-initialsetup)
 - [Webhook API](#webhook-api)
 - [Generating `Code.gs`](#generating-codegs)
@@ -54,11 +53,11 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 **Admin (`/buna/`)**
 
-- Key-only login; the key never reaches the browser. An optional read-only **viewer** key can be
-  provisioned through `ADMIN_VIEWER_KEY` (GAS Script Property / Express env); when unset, only the
-  owner key works.
-- Six tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
-  **Log Aktivitas**, **Konfigurasi Sistem**, **Google Sheets & Script**.
+- Google Sign-In (Google Identity Services) for admin authentication. No passwords are stored.
+- Configurable RBAC (Super Admin, Administrator, Booking Manager, Viewer, custom roles) with backend-enforced permissions.
+- **Akses & Peran** tab for user/role management: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions.
+- Seven tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
+  **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
 - KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
 - Desktop table and responsive card layout for bookings (tablet vertical orientation pairs Kapasitas/Daftar Reservasi and Hasil Reservasi/Jadwal Terdekat in equal 2-column rows with scrollable panes; table on tablet landscape/desktop), with approve / decline / complete / cancel / schedule actions and detail views. Booking cards preserve status/action rules (including `no_show`).
 - Global admin search / command palette (`Ctrl/⌘+K` or `/`/`F`) for bookings (name, email, WhatsApp, ID, confirmation code), navigation (tabs/config sections), and quick actions. Supports bilingual keywords (Bahasa/English) and advanced filters such as `leo status:selesai`, `email:`, `wa:`, `name:`.
@@ -72,8 +71,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display, public self-service) — no code changes required.
 - CSV export of filtered bookings from **Daftar Reservasi** and of filtered audit rows from
   **Log Aktivitas** (client-side downloads).
-- Activity log viewer with search, action/actor/date filters and pagination (webhook and API modes;
-  browser-local mode has no server audit trail).
+- Activity log viewer with search, action/actor/date/outcome/target filters, expandable audit detail, and pagination (webhook and API modes; browser-local mode has no server audit trail).
 
 **Backend automations (Apps Script)**
 
@@ -290,93 +288,32 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 
 ## Security model
 
-**Apps Script (production)**
+- **Google Sign-In + RBAC**: admins authenticate with Google Identity Services. The backend verifies the Google ID token (`aud/iss/exp/email_verified/sub`) and maps it to a provisioned `AdminUsers` record. No Google password/token is stored as an app credential.
+- **Backend-enforced authorization**: every protected Apps Script action and Express route checks the session and required permission. Frontend checks are presentation-only.
+- **Bootstrap Super Admin**: `optikalbahari@gmail.com` is provisioned idempotently (Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` / env). It cannot be claimed by typing the email and cannot be removed/demoted/suspended as the last active Super Admin.
+- **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`.
+- **Legacy key auth migration bridge**: `ADMIN_KEY`/`admin_login` is retained only for controlled migration. Apps Script uses `LEGACY_KEY_AUTH_ENABLED`; Express disables legacy key auth in production by default. Disable it after Google Sign-In validation.
+- **Audit trail**: ActivityLogs records actor identity, role, target, previous/new values, request ID, outcome, and request metadata where available. Sensitive values are not logged.
+- **Rate limiting**: Apps Script caches failed login attempts and blocks repeated failures. Express applies per-IP limits.
+- **Public endpoint scoping**: public routes only expose slot occupancy/availability and explicit self-service lookup/cancel/reschedule endpoints. Admin data and mutations require a valid session + permission.
+- **Error sanitization**: API responses do not leak stack traces.
+- **XSS prevention**: email templates are rendered through `DOMPurify`.
+- **Browser-local mode**: data stays in the browser and is explicitly labeled demo/local. It is not a real Super Admin account and not a production security boundary.
 
-- `initialSetup` generates a random 24-character `ADMIN_KEY` stored in Script Properties.
-  Run `showAdminKey` in the editor to read it.
-- The key is verified **server-side**; the browser receives only a session token
-  (`CacheService`) and never the key itself. New sessions use
-  `securitySettings.sessionTimeoutHours` (1–168 h, default 6 h).
-- An optional `ADMIN_VIEWER_KEY` Script Property grants a **read-only** role: the session can load
-  the dashboard, calendar, and logs, but every write (`save_config`, `update_status`,
-  `update_booking_schedule`, `admin_create_booking`, `send_test_email`) is rejected with
-  `code: "FORBIDDEN"`. When the property is absent, viewer login is disabled.
-- Brute-force protection is global because Apps Script has no client IP: 5 failed attempts
-  lock the endpoint for 15 minutes (`code: "LOCKED_OUT"`).
-- `rotateAdminKey()` writes a new key, logs a `KEY_ROTATION` entry, and emails the new key to
-  the configured admin address. Existing tokens stay valid until their configured session TTL expires.
-- Failed logins, lockouts, config saves, status changes, and booking creation are written to
-  `ActivityLogs`; caught exceptions go to `ErrorLogs` (message + stack). `get_logs` serves the
-  filtered/paginated audit list used by the **Log Aktivitas** tab.
-- `securitySettings.auditRetentionDays` enables pruning of `ActivityLogs`/`ErrorLogs` by the daily
-  trigger. `0` (default) keeps every row, preserving pre-upgrade behavior.
-- Public writes are validated server-side for required fields, ISO date validity, operating
-  days, blocked dates, lead time, slot capacity, and daily capacity.
-- Booking creation is idempotent per ID + email: a retry returns the saved row, while a
-  different email always receives a fresh booking ID.
-
-**Express (self-hosted)**
-
-- `ADMIN_KEY` comes from the environment (`rans2026` when unset) and is verified server-side.
-- Optional `ADMIN_VIEWER_KEY` creates read-only sessions; viewer calls to mutating routes return
-  `403 FORBIDDEN`.
-- Bearer sessions are held in memory; new sessions honor `securitySettings.sessionTimeoutHours`
-  (8 h fallback).
-- Per-IP lockout: 8 failed attempts → 10-minute `429 RATE_LIMITED`.
-- JSON bodies are capped at 256 KB; `X-Content-Type-Options: nosniff` and
-  `Referrer-Policy: same-origin` are set on every response.
-
-**Browser-local mode** is not a security boundary. The local key is a fixed development
-constant and the data never leaves the browser.
-
-### Read-only viewer key (`ADMIN_VIEWER_KEY`)
-
-Use this when staff need to see bookings, the calendar, and activity logs without changing
-anything. The viewer key is a deployment secret: it is not exposed in the admin config UI and must
-never be committed to the repository.
-
-1. **Generate a strong value** — use a different value from `ADMIN_KEY`:
-
-   ```bash
-   openssl rand -hex 24
-   # or, without OpenSSL:
-   node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
-   ```
-
-2. **Webhook mode (Apps Script)** — deploy the current `Code.gs` (`2.3.0` or newer) first, then in
-   the Apps Script editor open **Project Settings → Script Properties → Add script property**:
-   - **Property**: `ADMIN_VIEWER_KEY`
-   - **Value**: the generated key
-
-   Save. Script Property changes take effect immediately; no new deployment is needed after the
-   supporting code is live. If the property is absent or empty, viewer login is disabled.
-
-3. **API/self-hosted mode (Express)** — set the environment variable before starting the server:
-
-   ```bash
-   ADMIN_KEY="owner-secret" ADMIN_VIEWER_KEY="viewer-secret" npm run dev
-   ```
-
-   `server.ts` does not auto-load `.env`, so set it in the shell or in your hosting provider's
-   environment settings.
-
-4. **Log in** at `/buna/` with the viewer key. The dashboard shows **Mode hanya-baca**, and the
-   server rejects writes (`save_config`, status/schedule changes, manual bookings, test email, and
-   Sheets/webhook settings) with `code: "FORBIDDEN"`.
-
-5. **Revoke access** by deleting/emptying the property or environment variable. This blocks new
-   viewer logins; already-issued viewer sessions stay valid until their session TTL expires.
-
----
+> **Security warning:** browser-local mode and legacy key bridge are convenience/migration paths, not production auth. Use Google Sign-In over HTTPS in production. See [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md).
 
 ## Sheets created by `initialSetup`
 
-| Sheet | Columns |
+| Sheet | Purpose |
 | --- | --- |
-| `Bookings` | Booking ID, Timestamp, Nama Pengunjung, Email, WhatsApp, Organisasi, Tanggal Kunjungan, Jam Mulai, Jam Selesai, Jumlah Pengunjung, Tujuan, Catatan/Donasi, Status, Admin Notes, Kode Konfirmasi, Reminder Sent, Thank You Sent, Consent Version, Calendar Event ID, Calendar Synced At, Calendar ID, Actual Visitor Count, Attendance Status, Attended At, Attendance Notes |
-| `Settings` | Key, Value, Description, Last Updated |
-| `ActivityLogs` | Log ID, Timestamp, Action, Booking ID, Actor, Status, Details |
-| `ErrorLogs` | Log ID, Timestamp, Severity, Action, Booking ID, Message, Stack |
+| `Bookings` | Booking records, consent, calendar sync, and attendance fields. |
+| `Settings` | Key/value runtime configuration. |
+| `ActivityLogs` | Audit trail. Historical columns preserved; RBAC audit columns appended (actor identity, target, previous/new value, request ID, outcome, IP/UA). |
+| `ErrorLogs` | Captured backend errors (message + stack). |
+| `AdminUsers` | Provisioned admin accounts mapped to verified Google identities. |
+| `Roles` | Role definitions. |
+| `RolePermissions` | Role-permission assignments. |
+| `AdminSessions` | Issued user session registry for revocation/audit. |
 
 Payments are not handled anywhere in this system; donations are recorded as free-text notes
 only.
@@ -387,26 +324,29 @@ only.
 
 > Full developer reference: [docs/API.md](./docs/API.md) (webhook actions, local Express endpoints, auth, errors, request/response shapes, examples).
 
-`doPost` accepts a JSON body with an `action` field:
+`doPost` accepts a JSON body with an `action` field. Full reference: [docs/API.md](./docs/API.md).
 
 | Action | Auth | Purpose |
 | --- | --- | --- |
 | `ping_test` | none | Health check; returns spreadsheet name and `version` |
-| `admin_login` | key | Returns a session token |
-| `admin_logout` | token | Removes the session |
-| `get_admin_data` | token | Full config + all bookings |
-| `get_logs` | token | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
-| `save_config` | token (owner) | Persists config and returns the value read back from `Settings` |
-| `send_test_email` | token (owner) | Sends a test of the provided email template (subject/body) to the configured **Email Pengurus** (`contactEmail`) |
-| `test_calendar_connection` | token | Tests configured/default Google Calendar connectivity |
-| `sync_booking_calendar` | token (owner) | Manual calendar lifecycle sync/resync for a booking |
-| `create_booking` | none | Validates and appends a booking, then sends notifications |
-| `admin_create_booking` | token (owner) | Creates a booking from admin dashboard |
-| `update_status` | token (owner) | Updates status; sends relevant email and performs calendar lifecycle sync |
-| `update_booking_schedule` | token (owner) | Reschedules pending/approved booking (approved requires `allowApprovedScheduleEdit`), validates slot/capacity, notifies, syncs calendar |
-| `lookup_public_booking` | booking ID + confirmation code | Public self-service lookup; returns sanitized booking + permissions |
-| `public_cancel_booking` | booking ID + confirmation code | Public self-service cancel (policy-gated), calendar sync/log |
-| `public_reschedule_booking` | booking ID + confirmation code | Public self-service reschedule (policy-gated), validates public slot/capacity, notifies/syncs/logs |
+| `admin_google_login` | Google credential | Verify Google ID token, provision/map admin user, create session |
+| `get_auth_me` | token | Current authenticated user + permissions |
+| `admin_login` | key (legacy bridge) | Legacy key-login migration bridge; disabled when `LEGACY_KEY_AUTH_ENABLED=false` |
+| `admin_logout` | token | Revokes current session |
+| `get_admin_data` | token + `bookings.view`/related | Full config + bookings for admin dashboard |
+| `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
+| `save_config` | token + `config.edit` | Persists config and returns value read back from `Settings` |
+| `send_test_email` | token + `emails.send_test` | Sends a test email template to configured contact/admin email |
+| `test_calendar_connection` | token + `config.manage_integrations` | Tests Google Calendar connectivity |
+| `sync_booking_calendar` | token + `calendar.manage` | Manual calendar sync/resync for a booking |
+| `create_booking` | none | Public booking submission |
+| `admin_create_booking` | token + `bookings.create` | Creates booking from admin dashboard |
+| `update_status` | token + booking status permission | Updates status/admin notes; email/calendar side effects as configured |
+| `update_booking_schedule` | token + `bookings.reschedule` | Reschedules booking with slot/capacity validation |
+| `list_admin_users` / `create_admin_user` / `update_admin_user` / `delete_admin_user` | token + `users.*` | Admin user management |
+| `revoke_admin_sessions` | token + `system.manage_sessions` | Revoke sessions for a user |
+| `list_roles` / `upsert_role` / `delete_role` | token + `roles.*` | Role management |
+| `lookup_public_booking` / `public_cancel_booking` / `public_reschedule_booking` | booking ID + confirmation code | Public self-service (policy-gated) |
 
 `doGet` returns the public config plus sanitized availability and `version`. The current Apps Script
 `APP_VERSION` is `2.3.0` (see `src/utils/gas/00-header-and-constants.gs` / generated
@@ -460,16 +400,17 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - For a standalone script created at `script.google.com`, set `SPREADSHEET_ID` in the canonical
   template and regenerate (or regenerate with the env var above) so the deployed `Code.gs` contains the correct value.
 
-### 3. Authorize and read the admin key
+### 3. Authorize, set Script Properties, and bootstrap auth
 
 - Select `testRun` (or `initialSetup`) in the function dropdown and click **Run**.
 - **Review Permissions → Select account → Advanced → Go to … (unsafe) → Allow**.
-- `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs`, and installs
-  the hourly automation trigger.
-- Select `showAdminKey` and click **Run**. Copy the `ADMIN_KEY` from the execution log.
-- Optional: add a read-only `ADMIN_VIEWER_KEY` Script Property (see
-  [Read-only viewer key](#read-only-viewer-key-admin_viewer_key)). Generate a separate secret and
-  do not reuse `ADMIN_KEY`.
+- `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, and `AdminSessions`, and installs the hourly automation trigger.
+- In **Project Settings → Script properties**, set:
+  - `GOOGLE_OAUTH_CLIENT_ID` = your OAuth Web Client ID (must match frontend `VITE_GOOGLE_CLIENT_ID`).
+  - `BOOTSTRAP_SUPERADMIN_EMAIL` = `optikalbahari@gmail.com` (optional; this is the default).
+  - `LEGACY_KEY_AUTH_ENABLED` = `false` after Google Sign-In is validated (optional during migration).
+- Ensure `appsscript.json` includes required scopes, especially `https://www.googleapis.com/auth/script.external_request` for Google ID token verification. Reauthorize and deploy a **New version** after manifest changes.
+- Legacy key bridge (optional migration only): `showAdminKey` / `ADMIN_KEY` / `ADMIN_VIEWER_KEY` remain available only when legacy bridge is enabled. Prefer Google Sign-In + RBAC.
 
 ### 4. Deploy as a web app
 
@@ -488,13 +429,12 @@ update an existing `/exec` deployment.
 ### 5. Connect the application
 
 - Open `/buna/`.
-- Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec`
-  URL, or paste it in **Google Sheets & Script → URL Webhook**.
-- Click **Simpan & Uji Koneksi** (login screen) or **Uji Koneksi (Test Ping)** followed by
-  **Simpan URL**.
-- Enter the `ADMIN_KEY` and log in.
+- Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec` URL, or paste it in **Google Sheets & Script → URL Webhook**.
+- Click **Simpan & Uji Koneksi** (login screen) or **Uji Koneksi (Test Ping)** followed by **Simpan URL**.
+- Sign in with **Continue with Google** using a provisioned active admin account. The bootstrap Super Admin (`optikalbahari@gmail.com` by default) is provisioned idempotently by the backend.
+- After validation, provision other users/roles in **Akses & Peran** and disable legacy key auth.
 
-The public form, confirmation emails, and Google Calendar are now connected.
+The public form, confirmation emails, Google Calendar, RBAC, and audit trail are now connected.
 
 ---
 
@@ -530,15 +470,17 @@ npm run dev
 
 - App: <http://localhost:3000>
 - Admin: <http://localhost:3000/buna/>
-- Default local admin key: `rans2026` (override with `ADMIN_KEY`; optional read-only key with
-  `ADMIN_VIEWER_KEY`)
+- Primary admin auth: **Google Sign-In + RBAC** (configure `VITE_GOOGLE_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_ID`).
+- Legacy local key bridge (optional, migration/dev only): `ADMIN_KEY` / `ADMIN_VIEWER_KEY`. Express disables legacy key auth in production by default; set `RANS_DEV_AUTH=true` only for explicit temporary dev bridge.
 - Vite runs in middleware mode inside Express, so the local API is available.
 
 Production build for the self-hosted mode:
 
 ```bash
 npm run build
-ADMIN_KEY="choose-a-strong-key" NODE_ENV=production npm start
+VITE_GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com" \
+GOOGLE_OAUTH_CLIENT_ID="your-client-id.apps.googleusercontent.com" \
+NODE_ENV=production npm start
 ```
 
 `NODE_ENV=production` serves `dist/` and SPA-falls back to `index.html`. Express keeps data in
@@ -560,17 +502,28 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | GET | `/api/slots?date=YYYY-MM-DD` | — | Slot/capacity for a date |
 | GET | `/api/calendar-summary?year=&month=` | — | Per-day capacity map |
 | POST | `/api/bookings` | — | Public booking submission |
-| POST | `/api/admin/login` | key | Returns token + role |
+| POST | `/api/admin/google-login` | Google credential | Verify Google ID token, create RBAC session |
+| GET | `/api/admin/me` | bearer | Current authenticated user + permissions |
+| POST | `/api/admin/login` | key | Legacy dev/migration bridge (disabled in production by default) |
 | POST | `/api/admin/logout` | bearer | Ends session |
-| GET | `/api/bookings` | bearer | Full bookings (admin) |
-| POST | `/api/admin/bookings` | bearer (owner) | Manual admin booking |
-| PATCH | `/api/bookings/:id/status` | bearer (owner) | Status/admin notes |
-| PATCH | `/api/bookings/:id/schedule` | bearer (owner) | Reschedule booking |
-| PUT | `/api/config` | bearer (owner) | Save config |
-| GET | `/api/logs` | bearer | Audit logs (filters/pagination) |
-| GET | `/api/apps-script/code` | bearer | Rendered `Code.gs` |
-| POST | `/api/sheets/test-webhook` | bearer (owner) | Webhook ping proxy |
-| POST | `/api/admin/email/test` | bearer (owner) | Not supported in local mode (501) |
+| GET | `/api/admin/users` | bearer + `users.view` | List admin users |
+| POST | `/api/admin/users` | bearer + `users.create` | Create admin user |
+| PATCH | `/api/admin/users/:id` | bearer + `users.edit` | Update/suspend/assign role |
+| DELETE | `/api/admin/users/:id` | bearer + `users.delete` | Delete admin user |
+| POST | `/api/admin/users/:id/revoke-sessions` | bearer + `system.manage_sessions` | Revoke user sessions |
+| GET | `/api/admin/roles` | bearer + `roles.view` | List roles |
+| POST | `/api/admin/roles` | bearer + `roles.create` | Create role |
+| PATCH | `/api/admin/roles/:id` | bearer + `roles.edit` | Update role |
+| DELETE | `/api/admin/roles/:id` | bearer + `roles.delete` | Delete role |
+| GET | `/api/bookings` | bearer + `bookings.view` | Full bookings (admin) |
+| POST | `/api/admin/bookings` | bearer + `bookings.create` | Manual admin booking |
+| PATCH | `/api/bookings/:id/status` | bearer + status permission | Status/admin notes |
+| PATCH | `/api/bookings/:id/schedule` | bearer + `bookings.reschedule` | Reschedule booking |
+| PUT | `/api/config` | bearer + `config.edit` | Save config |
+| GET | `/api/logs` | bearer + `audit.view` | Audit logs (filters/pagination) |
+| GET | `/api/apps-script/code` | bearer + `system.view` | Rendered `Code.gs` |
+| POST | `/api/sheets/test-webhook` | bearer + `config.manage_integrations` | Webhook ping proxy |
+| POST | `/api/admin/email/test` | bearer + `emails.send_test` | Not supported in local mode (501) |
 
 ---
 
@@ -592,8 +545,12 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 | Variable | Used by | Effect |
 | --- | --- | --- |
-| `ADMIN_KEY` | `server.ts` | Express admin key; falls back to `rans2026` |
-| `ADMIN_VIEWER_KEY` | `server.ts` | Optional read-only admin key; unset disables viewer logins |
+| `VITE_GOOGLE_CLIENT_ID` | frontend | Public Google OAuth Web Client ID for GIS sign-in. |
+| `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / Apps Script bootstrap | Initial Super Admin email; defaults to `optikalbahari@gmail.com`. |
+| `RANS_DEV_AUTH` | Express | Legacy key-login bridge. Disabled in production by default; set `true` only for explicit dev migration. |
+| `ADMIN_KEY` | `server.ts` / Apps Script legacy bridge | Legacy owner key; keep for controlled migration only. |
+| `ADMIN_VIEWER_KEY` | `server.ts` / Apps Script legacy bridge | Optional legacy read-only key. |
 | `PORT` | `server.ts` | HTTP port (default `3000`) |
 | `NODE_ENV` | `server.ts` | `production` serves `dist/` |
 | `VITE_WEBHOOK_URL` | `src/utils/appPersistence.ts` (Vite build) | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito; redeploy required after changing |
@@ -625,20 +582,17 @@ copy changes.
 
 ### 3. Admin login fails
 
-- Confirm the URL ends in `/exec` and is deployed with access **Anyone**.
-- If ping says *"versi deployment masih lama (tidak melaporkan versi)"*, redeploy a new version.
-- `Action tidak dikenal` / `unknown action` means the deployment predates `admin_login` or
-  `save_config`; redeploy.
-- Re-run `showAdminKey` and confirm there are no spaces in the pasted key.
-- Sessions expire after `securitySettings.sessionTimeoutHours` (default 6 hours; Express falls
-  back to 8 hours).
-- In browser-local mode the key is `rans2026`, not the Apps Script key.
+- Confirm `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` is configured for the correct OAuth Web client and frontend origin.
+- Confirm the admin email is provisioned in **Akses & Peran** (or bootstrap Super Admin exists) and status is active.
+- For Apps Script webhook mode, confirm the URL ends in `/exec` and is deployed as a **New version**.
+- If using legacy bridge, confirm `LEGACY_KEY_AUTH_ENABLED` / `RANS_DEV_AUTH` is intentionally enabled.
+- Browser-local mode is demo only and does not verify Google accounts.
 
 ### 4. `LOCKED_OUT` / too many attempts
 
-- Apps Script locks the endpoint globally for 15 minutes after 5 failures.
-- Express locks a single IP for 10 minutes after 8 failures.
-- Wait for the lockout, or run `rotateAdminKey()` and log in with the new key.
+- Apps Script legacy login locks the endpoint globally for 15 minutes after 5 failures.
+- Express legacy login locks a single IP for 10 minutes after 8 failures.
+- Google Sign-In failures should be checked against OAuth client ID, origin, token expiry, and admin account provisioning.
 
 ### 5. Ping returns HTML or "bukan JSON"
 

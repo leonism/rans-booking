@@ -13,6 +13,8 @@ interface UseAdminSyncArgs {
   setLastSyncedAt: Dispatch<SetStateAction<number | null>>;
   setAdminDataReady: Dispatch<SetStateAction<boolean>>;
   setSyncError: Dispatch<SetStateAction<string>>;
+  /** Applies refreshed identity/permissions from the server to the active session. */
+  onAuthUser?: (user: AdminSession['user']) => void;
 }
 
 /**
@@ -25,7 +27,8 @@ export function useAdminSync({
   setPublicBookings,
   setLastSyncedAt,
   setAdminDataReady,
-  setSyncError
+  setSyncError,
+  onAuthUser
 }: UseAdminSyncArgs) {
   const refreshAdminData = useCallback(
     async (
@@ -42,6 +45,9 @@ export function useAdminSync({
           if (data.config) {
             setConfig(previous => mergeRemoteConfig(previous, data.config, options));
           }
+          if (onAuthUser && data.auth && data.auth.user) {
+            onAuthUser(data.auth.user);
+          }
           const list = Array.isArray(data.bookings)
             ? data.bookings.map((item: any) => normalizeBooking(item))
             : [];
@@ -53,12 +59,16 @@ export function useAdminSync({
         }
 
         if (activeSession.mode === 'api') {
-          const [data, configData] = await Promise.all([
+          const [data, configData, meData] = await Promise.all([
             fetchJson('/api/bookings', { headers: authHeader(activeSession.token) }),
-            fetchJson('/api/config')
+            fetchJson('/api/config'),
+            fetchJson('/api/admin/me', { headers: authHeader(activeSession.token) }).catch(() => null)
           ]);
           if (configData?.config) {
             setConfig(previous => mergeRemoteConfig(previous, configData.config, options));
+          }
+          if (onAuthUser && meData?.user) {
+            onAuthUser(meData.user);
           }
           const list = Array.isArray(data.bookings)
             ? data.bookings.map((item: any) => normalizeBooking(item))
@@ -87,7 +97,7 @@ export function useAdminSync({
         return null;
       }
     },
-    [getWebhookUrl, setAdminDataReady, setBookings, setConfig, setLastSyncedAt, setPublicBookings, setSyncError]
+    [getWebhookUrl, setAdminDataReady, setBookings, setConfig, setLastSyncedAt, setPublicBookings, setSyncError, onAuthUser]
   );
 
   return { refreshAdminData };

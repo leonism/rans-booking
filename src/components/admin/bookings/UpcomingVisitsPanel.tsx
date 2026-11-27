@@ -11,11 +11,11 @@ interface UpcomingVisitsPanelProps {
   config: SystemConfig;
   onOpenCalendar: () => void;
   onDetail: (booking: Booking) => void;
-  onApprove: (id: string) => void;
-  onComplete: (id: string) => void;
-  onCancel: (id: string) => void;
-  onDecline: (booking: Booking) => void;
-  onEdit: (booking: Booking) => void;
+  onApprove?: (id: string) => void;
+  onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onDecline?: (booking: Booking) => void;
+  onEdit?: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
   pendingBookingId?: string | null;
   pendingAction?: BookingStatus | null;

@@ -30,10 +30,28 @@ export function readStoredSession(): AdminSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.token === 'string' && parsed.mode) {
+      const user =
+        parsed.user && typeof parsed.user === 'object' && typeof parsed.user.roleId === 'string'
+          ? {
+              id: String(parsed.user.id || ''),
+              email: String(parsed.user.email || ''),
+              displayName: String(parsed.user.displayName || ''),
+              username: parsed.user.username ? String(parsed.user.username) : undefined,
+              roleId: String(parsed.user.roleId || ''),
+              roleName: String(parsed.user.roleName || ''),
+              status: (parsed.user.status === 'suspended' ? 'suspended' : 'active') as 'active' | 'suspended',
+              permissions: Array.isArray(parsed.user.permissions)
+                ? parsed.user.permissions.map((p: unknown) => String(p))
+                : []
+            }
+          : undefined;
       return {
         token: parsed.token,
         mode: parsed.mode as DataMode,
-        role: parsed.role === 'viewer' ? 'viewer' : 'owner'
+        role: parsed.role === 'viewer' ? 'viewer' : 'owner',
+        user,
+        expiresInSeconds: Number(parsed.expiresInSeconds) || undefined,
+        demo: parsed.demo === true
       };
     }
   } catch {

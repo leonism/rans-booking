@@ -83,38 +83,42 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 
 ## Authentication and authorization
 
-### Admin roles
+### Admin identity (Google Sign-In + RBAC)
 
-| Role | How obtained | Capabilities |
-| --- | --- | --- |
-| `owner` | Login with `ADMIN_KEY` | Full admin read/write access allowed by backend |
-| `viewer` | Login with `ADMIN_VIEWER_KEY` (if configured) | Read-only admin access; mutating actions/routes return `FORBIDDEN` |
+- Primary admin auth: `admin_google_login` (webhook) / `POST /api/admin/google-login` (Express) with a Google ID credential.
+- Backend verifies `aud`, `iss`, `exp`, `email_verified`, and `sub`, then maps the email/subject to an active `AdminUsers` record.
+- Sessions are server-side opaque tokens. Frontend stores only the session token in `sessionStorage`.
+- Every protected action/route checks session validity and required permission. Frontend permission checks are presentation-only.
 
-Viewer key is optional. If not configured, viewer login is disabled.
+### Roles and permissions
+
+Default roles: **Super Admin**, **Administrator**, **Booking Manager**, **Viewer**. Custom roles are supported.
+Super Admin has all permissions and is protected. The last active Super Admin cannot be demoted, suspended, or deleted.
+
+Permission groups include dashboard, bookings, calendar, emails, config, audit, users, roles, and system. See `docs/AUTHENTICATION.md` for the full matrix.
 
 ### Webhook sessions
 
-- Login action: `admin_login` with `{ action, key }`.
-- Success returns `{ success, token, role, expiresInSeconds }`.
-- Admin actions pass `sessionToken` (or `token`) in the POST payload.
-- Session TTL comes from `securitySettings.sessionTimeoutHours` for new sessions (Apps Script default fallback 6h).
-- Expired/invalid session returns `AUTH_REQUIRED`.
+- Login: `admin_google_login` with `{ action, credential }`.
+- Current user: `get_auth_me` with `{ action, token }`.
+- Logout: `admin_logout`.
+- Admin actions pass `token`/`sessionToken`.
+- TTL follows `securitySettings.sessionTimeoutHours`.
 
 ### Local API sessions
 
-- Login endpoint: `POST /api/admin/login` with `{ key }`.
-- Success returns `{ success, token, role, expiresInSeconds }`.
-- Send token as `Authorization: Bearer <token>`.
-- `requireAuth` protects read endpoints; `requireOwner` protects mutating endpoints.
+- Login: `POST /api/admin/google-login` with `{ credential }`.
+- Current user: `GET /api/admin/me` with bearer token.
+- Logout: `POST /api/admin/logout`.
+- Bearer token required for admin routes; route middleware enforces specific permissions.
+
+### Legacy key bridge
+
+`admin_login` / `POST /api/admin/login` exists only for controlled migration. Disable after Google Sign-In validation (`LEGACY_KEY_AUTH_ENABLED=false`, Express production default disabled).
 
 ### Public self-service auth
 
-Public self-service endpoints/actions require **both**:
-
-- `bookingId`
-- `confirmationCode`
-
-They do not use admin session tokens. Returned booking data is sanitized.
+Public self-service endpoints/actions require `bookingId` + `confirmationCode`. They do not use admin session tokens and return sanitized booking data.
 
 ## Error model
 
@@ -225,6 +229,38 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 - Calendar date: `YYYY-MM-DD` local date, never derived with UTC slicing.
 - Time: `HH:mm` 24-hour.
 - `dateFormat`/`timeFormat` in config affect display only.
+
+### Admin RBAC (Webhook)
+
+| Action | Auth | Purpose |
+| --- | --- | --- |
+| `admin_google_login` | Google credential | Verify Google ID token and create RBAC session |
+| `get_auth_me` | token | Current authenticated user + permissions |
+| `list_admin_users` | `users.view` | List admin users |
+| `create_admin_user` | `users.create` | Create admin user |
+| `update_admin_user` | `users.edit`/`users.suspend`/`users.assign_roles` | Update user, status, or role |
+| `delete_admin_user` | `users.delete` | Delete user (guards last Super Admin/self) |
+| `list_roles` | `roles.view` | List roles |
+| `upsert_role` | `roles.create`/`roles.edit` + `roles.assign_permissions` | Create or update role |
+| `delete_role` | `roles.delete` | Delete unused non-protected role |
+| `list_admin_sessions` | `system.manage_sessions` | List active user sessions |
+| `revoke_admin_sessions` | `system.manage_sessions` | Revoke active sessions for a user |
+
+### Admin RBAC (Express)
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/admin/google-login` | Google credential | Verify Google ID token and create RBAC session |
+| GET | `/api/admin/me` | bearer | Current authenticated user + permissions |
+| GET | `/api/admin/users` | `users.view` | List users |
+| POST | `/api/admin/users` | `users.create` | Create user |
+| PATCH | `/api/admin/users/:id` | `users.edit` | Update user |
+| DELETE | `/api/admin/users/:id` | `users.delete` | Delete user |
+| POST | `/api/admin/users/:id/revoke-sessions` | `system.manage_sessions` | Revoke sessions |
+| GET | `/api/admin/roles` | `roles.view` | List roles |
+| POST | `/api/admin/roles` | `roles.create` | Create role |
+| PATCH | `/api/admin/roles/:id` | `roles.edit` | Update role |
+| DELETE | `/api/admin/roles/:id` | `roles.delete` | Delete role |
 
 ## Webhook API (Google Apps Script)
 
