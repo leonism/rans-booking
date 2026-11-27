@@ -59,8 +59,13 @@ function getScriptCapabilities_() {
     completionMode: typeof autoCompleteExpiredBookings_ === "function",
     activityLogs: typeof handleGetLogs_ === "function",
     auditRetention: typeof pruneAuditLogs_ === "function",
+    auditRbacFields: typeof ACTIVITY_LOG_HEADERS !== "undefined" && ACTIVITY_LOG_HEADERS.length >= 21,
     dailyDigest: typeof sendDailyDigest_ === "function",
-    adminRoles: typeof getSessionRole_ === "function"
+    adminRoles: typeof getSessionRole_ === "function",
+    googleAuth: typeof handleAdminGoogleLogin_ === "function" && typeof verifyGoogleIdToken_ === "function",
+    userManagement: typeof handleListAdminUsers_ === "function",
+    roleManagement: typeof handleListRoles_ === "function",
+    sessionRegistry: typeof revokeUserSessions_ === "function"
   };
 }
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
@@ -75,12 +80,19 @@ var SETTINGS_CHUNK_SUFFIX = "__PART";
 var SETTINGS_MAX_CHUNKS = 40;
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var ADMIN_VIEWER_KEY_PROPERTY = "ADMIN_VIEWER_KEY";
+var GOOGLE_OAUTH_CLIENT_ID_PROPERTY = "GOOGLE_OAUTH_CLIENT_ID";
+var BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY = "BOOTSTRAP_SUPERADMIN_EMAIL";
+var LEGACY_KEY_AUTH_ENABLED_PROPERTY = "LEGACY_KEY_AUTH_ENABLED";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
 var SETTINGS_SHEET_NAME = "Settings";
 var LOGS_SHEET_NAME = "ActivityLogs";
 var ERROR_LOGS_SHEET_NAME = "ErrorLogs";
+var ADMIN_USERS_SHEET_NAME = "AdminUsers";
+var ROLES_SHEET_NAME = "Roles";
+var ROLE_PERMISSIONS_SHEET_NAME = "RolePermissions";
+var ADMIN_SESSIONS_SHEET_NAME = "AdminSessions";
 var LOGIN_ATTEMPT_CACHE_PREFIX = "rans_login_attempt_";
 var LOGIN_LOCKOUT_CACHE_PREFIX = "rans_login_lockout_";
 var MAX_LOGIN_ATTEMPTS = 5;

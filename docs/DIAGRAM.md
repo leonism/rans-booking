@@ -239,7 +239,7 @@ journey
   section Access
     Open /buna/: 5: Admin
     Set webhook URL if needed (recovery on login screen): 3: Admin
-    Enter admin key and login: 4: Admin, Backend
+    Sign in with Google (provisioned RBAC account): 4: Admin, Backend
     Restore session / refresh admin data: 4: Admin, System
   section Monitor
     View KPI cards and sync status: 5: Admin

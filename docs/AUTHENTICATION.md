@@ -1,0 +1,313 @@
+# Authentication, RBAC, and Audit Trail
+
+This document describes the Google Sign-In authentication model, configurable Role-Based Access Control (RBAC), and administrative audit trail implemented for RAnS Booking.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Authentication Architecture](#authentication-architecture)
+  - [Google Sign-In Flow](#google-sign-in-flow)
+  - [Token Verification](#token-verification)
+  - [Sessions](#sessions)
+  - [Legacy Key Auth Migration Bridge](#legacy-key-auth-migration-bridge)
+- [Bootstrap Super Admin](#bootstrap-super-admin)
+- [RBAC Model](#rbac-model)
+  - [Default Roles](#default-roles)
+  - [Permission Catalog](#permission-catalog)
+  - [Authorization Rules](#authorization-rules)
+- [Audit Trail](#audit-trail)
+  - [ActivityLogs Schema](#activitylogs-schema)
+  - [Logged Actions](#logged-actions)
+  - [Backward Compatibility](#backward-compatibility)
+- [Admin UI](#admin-ui)
+- [Google OAuth Setup](#google-oauth-setup)
+- [Apps Script Properties](#apps-script-properties)
+- [Deployment Steps](#deployment-steps)
+- [Migration and Rollback](#migration-and-rollback)
+- [Security Notes](#security-notes)
+- [Limitations](#limitations)
+
+## Overview
+
+RAnS Booking uses **Google Identity Services (GIS)** for admin authentication. Passwords are never stored or accepted. The backend verifies the Google ID token independently and maps the verified Google identity to an admin account provisioned in `AdminUsers`.
+
+Authorization is **backend-enforced RBAC**. Frontend permission checks are presentation-only. Every protected operation in Apps Script and Express resolves the acting identity from the server session and checks the required permission.
+
+## Authentication Architecture
+
+### Google Sign-In Flow
+
+1. Admin opens `/buna/` and clicks **Continue with Google**.
+2. GIS returns a Google ID credential (JWT) to the frontend.
+3. Frontend sends the credential to the backend (`admin_google_login` webhook action or `POST /api/admin/google-login`).
+4. Backend verifies the token, finds the matching active admin account, creates a server-side session, and returns the session token + user identity/permissions.
+5. Frontend stores only the session token in `sessionStorage`; it never stores the Google credential as an auth secret.
+
+### Token Verification
+
+Both backends independently verify:
+
+- `aud` matches configured `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID`
+- `iss` is `accounts.google.com` or `https://accounts.google.com`
+- `exp` is in the future
+- `email_verified` is true
+- `email` and `sub` are present
+
+Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`. Express uses the same tokeninfo endpoint.
+
+### Sessions
+
+- Sessions are server-side. Apps Script stores session payload in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
+- Session expiry is controlled by `securitySettings.sessionTimeoutHours` (existing config).
+- User sessions are revoked on logout, suspension, role/permission changes affecting the user, and administrative session revocation.
+- Concurrent sessions are allowed; revocation targets a user's active sessions.
+- `GET /api/admin/me` / `get_auth_me` returns the current authenticated identity and permissions.
+
+### Legacy Key Auth Migration Bridge
+
+Legacy `ADMIN_KEY` / `admin_login` remains only as a controlled migration bridge.
+
+- **Apps Script**: controlled by Script Property `LEGACY_KEY_AUTH_ENABLED`. Set to `false` after Google Sign-In is verified in production.
+- **Express**: disabled in production by default. In development it is enabled unless `RANS_DEV_AUTH=false`. It can be explicitly enabled with `RANS_DEV_AUTH=true`.
+- Legacy sessions are labeled clearly in audit logs as legacy owner/viewer sessions.
+- Do not use legacy key auth as a permanent production mechanism.
+
+## Bootstrap Super Admin
+
+The initial Super Admin is provisioned idempotently:
+
+- Email: `optikalbahari@gmail.com`
+- Apps Script Script Property: `BOOTSTRAP_SUPERADMIN_EMAIL` (optional; defaults to the email above)
+- Express env: `BOOTSTRAP_SUPERADMIN_EMAIL`
+
+Behavior:
+
+- Created/ensured during `initialSetup` and admin-auth flows as needed.
+- No password, no invitation, no self-registration.
+- The email cannot be claimed by merely typing it; the Google token must verify to the same email/sub and the account must exist/be active.
+- The bootstrap Super Admin cannot be demoted, suspended, or deleted if they are the last active Super Admin.
+
+## RBAC Model
+
+### Default Roles
+
+| Role | Description | Notes |
+| --- | --- | --- |
+| **Super Admin** | Full system access | Protected. Cannot be deleted. Has all permissions. |
+| **Administrator** | Operational admin access | Cannot manage role permissions/sessions deletion by default; configurable. |
+| **Booking Manager** | Booking/calendar/email operations | No config/system/user-role management. |
+| **Viewer** | Read-only monitoring | View/export permissions only. |
+
+### Permission Catalog
+
+| Group | Permissions |
+| --- | --- |
+| Dashboard | `dashboard.view`, `dashboard.export` |
+| Bookings | `bookings.view`, `bookings.create`, `bookings.edit`, `bookings.delete`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` |
+| Calendar | `calendar.view`, `calendar.manage`, `calendar.block_dates` |
+| Email | `emails.view`, `emails.edit_templates`, `emails.send_test` |
+| Configuration | `config.view`, `config.edit`, `config.manage_integrations`, `config.manage_security` |
+| Activity Logs | `audit.view`, `audit.export` |
+| User Management | `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` |
+| Role Management | `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` |
+| System | `system.view`, `system.manage`, `system.manage_sessions` |
+
+### Authorization Rules
+
+- Backend checks permission on every protected request.
+- Actor identity comes from the verified server session, never from client-supplied actor fields.
+- Super Admin always has full access.
+- Last active Super Admin cannot be demoted, suspended, or deleted.
+- Users cannot self-delete through the admin UI/API.
+- Role deletion is blocked for protected roles and roles assigned to users.
+- Permission/role/status changes revoke affected active sessions for immediate effect.
+
+## Audit Trail
+
+### ActivityLogs Schema
+
+Existing columns are preserved in order:
+
+1. `Log ID`
+2. `Timestamp`
+3. `Action`
+4. `Booking ID`
+5. `Actor`
+6. `Status`
+7. `Details`
+
+New columns appended for backward-compatible migration:
+
+8. `Actor User ID`
+9. `Actor Google Subject ID`
+10. `Actor Email`
+11. `Actor Display Name`
+12. `Actor Username`
+13. `Actor Role`
+14. `Target Type`
+15. `Target ID`
+16. `Previous Value`
+17. `New Value`
+18. `Request ID`
+19. `Outcome`
+20. `IP Address`
+21. `User Agent`
+
+### Logged Actions
+
+The audit log includes authentication, authorization, access management, and operational events, including:
+
+- `AUTH_LOGIN_SUCCESS`, `AUTH_LOGIN_FAILED`, `AUTH_LOGOUT`, `AUTH_ACCESS_DENIED`, `AUTH_SESSION_REVOKED`
+- `USER_CREATED`, `USER_UPDATED`, `USER_SUSPENDED`, `USER_ACTIVATED`, `USER_ROLE_CHANGED`, `USER_DELETED`
+- `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED`
+- `SUPERADMIN_CREATED`
+- Existing booking/config/email/calendar/system events (`STATUS_CHANGE`, `SCHEDULE_CHANGE`, `CONFIG_UPDATE`, etc.)
+
+### Backward Compatibility
+
+- Existing 6/7-column sheets are migrated in place by Apps Script header logic.
+- Historical rows remain readable; missing new fields render as `-` in the UI.
+- CSV export includes new fields.
+- Retention/pruning continues to work on the `Timestamp` column.
+
+## Admin UI
+
+- **Login**: Google Sign-In only in production webhook/API mode. Browser-local mode is explicitly labeled as demo/local and does not grant a real Super Admin account.
+- **Akses & Peran** tab: manage users and roles (visible based on permissions).
+- **Log Aktivitas**: shows actor identity, role, target, outcome, previous/new values, request metadata, and expandable details; supports filters and CSV export.
+
+## Google OAuth Setup
+
+### Where to get `VITE_GOOGLE_CLIENT_ID`
+
+The value is the **OAuth 2.0 Client ID** from Google Cloud Console. Creating it is **free** for normal Google Sign-In use.
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/).
+2. Select or create a project.
+3. Configure the **OAuth consent screen** (APIs & Services → OAuth consent screen) if needed.
+   - For testing, External consent with your account added as a Test User is usually enough.
+4. Go to **APIs & Services → Credentials**.
+5. Click **+ Create Credentials → OAuth client ID**.
+6. Choose **Application type: Web application**.
+7. Add **Authorized JavaScript origins**:
+   - `http://localhost:3000` (local dev)
+   - Your production frontend origin, e.g. `https://yourdomain.com`
+8. Click **Create**.
+9. Copy the **Client ID**. It looks like:
+   ```text
+   123456789012-abcdefghijklmno.apps.googleusercontent.com
+   ```
+   Use the **Client ID** only. Do **not** put the Client Secret in the frontend.
+
+### Configure it in RAnS Booking
+
+Set the same Client ID in all relevant places:
+
+- **Frontend env** (`.env.local` / `.env`, restart dev server after changing):
+  ```env
+  VITE_GOOGLE_CLIENT_ID=123456789012-abcdefghijklmno.apps.googleusercontent.com
+  ```
+- **Apps Script Script Property**: `GOOGLE_OAUTH_CLIENT_ID=<same Client ID>`
+- **Express env**: `GOOGLE_OAUTH_CLIENT_ID=<same Client ID>`
+- **Optional runtime config**: `googleOAuthClientId` in system config
+
+### Common error
+
+If `/buna` shows:
+
+> Google OAuth Client ID belum dikonfigurasi. Set `VITE_GOOGLE_CLIENT_ID` atau isi `googleOAuthClientId` di konfigurasi sistem.
+
+It means the frontend cannot find a Client ID. Add `VITE_GOOGLE_CLIENT_ID` to `.env.local`, restart `npm run dev`, or set `googleOAuthClientId` in the loaded system config. Also ensure the backend has `GOOGLE_OAUTH_CLIENT_ID` for token verification.
+
+## Apps Script Properties
+
+Set in **Apps Script → Project Settings → Script properties**:
+
+| Property | Required | Description |
+| --- | --- | --- |
+| `GOOGLE_OAUTH_CLIENT_ID` | Yes (Google auth) | OAuth Web Client ID used to verify `aud`. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Optional | Defaults to `optikalbahari@gmail.com`. |
+| `LEGACY_KEY_AUTH_ENABLED` | Optional | `true/false`. Set `false` after Google Sign-In validation. |
+| `ADMIN_KEY` | Legacy bridge | Existing legacy owner key; keep secret; rotate/disable after migration. |
+| `ADMIN_VIEWER_KEY` | Legacy bridge | Optional legacy read-only key. |
+
+## Apps Script Manifest (`appsscript.json`)
+
+If you see `UrlFetchApp.fetch` permission errors during Google Sign-In, ensure the Apps Script manifest includes the required scopes. In Apps Script editor: **Project Settings → Show “appsscript.json” manifest file in editor**.
+
+Example manifest:
+
+```json
+{
+  "timeZone": "Asia/Jakarta",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "webapp": {
+    "executeAs": "USER_DEPLOYING",
+    "access": "ANYONE_ANONYMOUS"
+  }
+}
+```
+
+> The key scope for Google ID token verification is `https://www.googleapis.com/auth/script.external_request`. After changing the manifest or permissions, run a function to reauthorize and deploy a **New version** of the web app.
+
+## Deployment Steps
+
+1. Run locally:
+   ```bash
+   npm run build:gas
+   npm run lint
+   npm test
+   npm run build
+   ```
+2. In Apps Script, paste the regenerated `google-apps-script/Code.gs`.
+3. Set Script Properties (`GOOGLE_OAUTH_CLIENT_ID`, optionally `BOOTSTRAP_SUPERADMIN_EMAIL`).
+4. Run `initialSetup()` once to ensure sheets/roles/bootstrap user exist.
+5. Deploy as **Web app** using a **New version**. Pasting code does not update an existing `/exec` deployment.
+6. In the admin Config tab or env, set the webhook URL and Google Client ID.
+7. Sign in with `optikalbahari@gmail.com` and verify access.
+8. Create additional admin users and assign roles.
+9. After validation, set `LEGACY_KEY_AUTH_ENABLED=false`.
+
+## Migration and Rollback
+
+### Migration
+
+1. Deploy new code as a new Apps Script version.
+2. Keep legacy key auth enabled temporarily.
+3. Configure Google OAuth Client ID.
+4. Verify `optikalbahari@gmail.com` can sign in as Super Admin.
+5. Provision AdminUsers and assign roles.
+6. Confirm audit logs record actor identity and permission changes.
+7. Disable legacy key auth.
+
+### Rollback
+
+- **Auth rollback (temporary)**: re-enable `LEGACY_KEY_AUTH_ENABLED=true` only for emergency recovery, then fix Google auth and disable again.
+- **Code rollback**: redeploy the previous Apps Script version in the Apps Script deployment UI.
+- **Data rollback**: AdminUsers/Roles/RolePermissions/AdminSessions are additive sheets. Existing Bookings/Settings/ActivityLogs remain intact. Do not delete old audit columns.
+
+## Security Notes
+
+- No Google password/token is stored as an app credential.
+- Session token is stored in `sessionStorage`; GIS credential is used only for login exchange.
+- Backend is authoritative for identity and permissions.
+- All protected routes/actions require valid session + permission.
+- Audit logs record denied access, privileged changes, and auth lifecycle events.
+- Browser-local mode is not a production security boundary.
+- Apps Script webhooks cannot reliably capture end-user IP/User-Agent; those fields may be blank in GAS webhook mode.
+
+## Limitations
+
+- Express RBAC store is in-memory and intended for development/self-hosted parity; production durable storage is Google Sheets via Apps Script.
+- Apps Script execution model has limited request metadata (no reliable end-user IP/User-Agent).
+- Session revocation for GAS user sessions relies on CacheService token removal plus AdminSessions registry; natural expiry still applies.
+- Google OAuth Client ID must be configured for each frontend origin/environment.

@@ -80,6 +80,7 @@ var DEFAULT_CONFIG = {
   "maxBookingAdvanceDays": 90,
   "googleSheetWebhookUrl": "",
   "googleSheetId": "",
+  "googleOAuthClientId": "",
   "emailNotificationAdmin": true,
   "emailNotificationVisitor": true,
   "reminderLeadHours": 24,
@@ -267,8 +268,13 @@ function getScriptCapabilities_() {
     completionMode: typeof autoCompleteExpiredBookings_ === "function",
     activityLogs: typeof handleGetLogs_ === "function",
     auditRetention: typeof pruneAuditLogs_ === "function",
+    auditRbacFields: typeof ACTIVITY_LOG_HEADERS !== "undefined" && ACTIVITY_LOG_HEADERS.length >= 21,
     dailyDigest: typeof sendDailyDigest_ === "function",
-    adminRoles: typeof getSessionRole_ === "function"
+    adminRoles: typeof getSessionRole_ === "function",
+    googleAuth: typeof handleAdminGoogleLogin_ === "function" && typeof verifyGoogleIdToken_ === "function",
+    userManagement: typeof handleListAdminUsers_ === "function",
+    roleManagement: typeof handleListRoles_ === "function",
+    sessionRegistry: typeof revokeUserSessions_ === "function"
   };
 }
 var SETTINGS_CONFIG_KEY = "SYSTEM_CONFIG";
@@ -283,12 +289,19 @@ var SETTINGS_CHUNK_SUFFIX = "__PART";
 var SETTINGS_MAX_CHUNKS = 40;
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var ADMIN_VIEWER_KEY_PROPERTY = "ADMIN_VIEWER_KEY";
+var GOOGLE_OAUTH_CLIENT_ID_PROPERTY = "GOOGLE_OAUTH_CLIENT_ID";
+var BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY = "BOOTSTRAP_SUPERADMIN_EMAIL";
+var LEGACY_KEY_AUTH_ENABLED_PROPERTY = "LEGACY_KEY_AUTH_ENABLED";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
 var SETTINGS_SHEET_NAME = "Settings";
 var LOGS_SHEET_NAME = "ActivityLogs";
 var ERROR_LOGS_SHEET_NAME = "ErrorLogs";
+var ADMIN_USERS_SHEET_NAME = "AdminUsers";
+var ROLES_SHEET_NAME = "Roles";
+var ROLE_PERMISSIONS_SHEET_NAME = "RolePermissions";
+var ADMIN_SESSIONS_SHEET_NAME = "AdminSessions";
 var LOGIN_ATTEMPT_CACHE_PREFIX = "rans_login_attempt_";
 var LOGIN_LOCKOUT_CACHE_PREFIX = "rans_login_lockout_";
 var MAX_LOGIN_ATTEMPTS = 5;
@@ -458,8 +471,21 @@ function getSettingsSheet_() {
   return getOrCreateSheet_(SETTINGS_SHEET_NAME, ["Key", "Value", "Description", "Last Updated"]);
 }
 
+/**
+ * ActivityLogs schema.
+ *
+ * The first seven columns keep their historical positions so older readers and
+ * six-column sheets remain valid. RBAC audit fields are appended after Details;
+ * `getOrCreateSheet_` fills the new headers without reordering existing data.
+ */
+var ACTIVITY_LOG_HEADERS = [
+  "Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details",
+  "Actor User ID", "Actor Google Subject ID", "Actor Email", "Actor Display Name",
+  "Actor Username", "Actor Role", "Target Type", "Target ID", "Previous Value",
+  "New Value", "Request ID", "Outcome", "IP Address", "User Agent"
+];
+
 function getLogsSheet_() {
-  var headers = ["Log ID", "Timestamp", "Action", "Booking ID", "Actor", "Status", "Details"];
   var ss = getSpreadsheet();
   var sheet = ss.getSheetByName(LOGS_SHEET_NAME);
   if (sheet && sheet.getLastColumn() === 6) {
@@ -471,7 +497,7 @@ function getLogsSheet_() {
       sheet.getRange(1, 6).setValue("Status").setFontWeight("bold").setBackground("#FCE4EC");
     }
   }
-  return getOrCreateSheet_(LOGS_SHEET_NAME, headers);
+  return getOrCreateSheet_(LOGS_SHEET_NAME, ACTIVITY_LOG_HEADERS);
 }
 
 function getErrorLogsSheet_() {
@@ -508,7 +534,14 @@ function initialSetup() {
   getSettingsSheet_();
   getLogsSheet_();
   getErrorLogsSheet_();
+  if (typeof getAdminUsersSheet_ === "function") getAdminUsersSheet_();
+  if (typeof getRolesSheet_ === "function") getRolesSheet_();
+  if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();
+  if (typeof getAdminSessionsSheet_ === "function") getAdminSessionsSheet_();
   ensureAdminKey_();
+  if (typeof ensureDefaultRoles_ === "function") ensureDefaultRoles_();
+  if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
+  if (typeof pruneExpiredSessionRows_ === "function") pruneExpiredSessionRows_();
   try {
     setupDailyTrigger();
   } catch (e) {
@@ -589,7 +622,497 @@ function getAdminKey_() {
   return key;
 }
 
-/* ============================== HTTP ROUTES ============================= */
+/* ========================= RBAC / GOOGLE AUTH =========================== */
+
+var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "optikalbahari@gmail.com";
+
+var PERMISSION_IDS_ = [
+  "dashboard.view", "dashboard.export",
+  "bookings.view", "bookings.create", "bookings.edit", "bookings.delete", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
+  "calendar.view", "calendar.manage", "calendar.block_dates",
+  "emails.view", "emails.edit_templates", "emails.send_test",
+  "config.view", "config.edit", "config.manage_integrations", "config.manage_security",
+  "audit.view", "audit.export",
+  "users.view", "users.create", "users.edit", "users.suspend", "users.delete", "users.assign_roles",
+  "roles.view", "roles.create", "roles.edit", "roles.delete", "roles.assign_permissions",
+  "system.view", "system.manage", "system.manage_sessions"
+];
+
+function getDefaultRoles_() {
+  var all = PERMISSION_IDS_.slice();
+  return [
+    {
+      id: "role_super_admin",
+      name: "Super Admin",
+      description: "Akses penuh sistem. Tidak dapat dihapus.",
+      permissions: all,
+      isSystem: true,
+      protected: true
+    },
+    {
+      id: "role_administrator",
+      name: "Administrator",
+      description: "Administrasi operasional penuh kecuali manajemen peran/sistem sensitif tertentu.",
+      permissions: all.filter(function (p) {
+        return (p.indexOf("roles.") !== 0 || p === "roles.view") && p !== "system.manage_sessions" && p !== "users.delete";
+      }),
+      isSystem: true,
+      protected: false
+    },
+    {
+      id: "role_booking_manager",
+      name: "Booking Manager",
+      description: "Mengelola reservasi, kalender, dan komunikasi operasional.",
+      permissions: [
+        "dashboard.view",
+        "bookings.view", "bookings.create", "bookings.edit", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
+        "calendar.view", "calendar.manage", "calendar.block_dates",
+        "emails.view", "emails.send_test",
+        "audit.view"
+      ],
+      isSystem: true,
+      protected: false
+    },
+    {
+      id: "role_viewer",
+      name: "Viewer",
+      description: "Akses baca-saja untuk pemantauan.",
+      permissions: ["dashboard.view", "bookings.view", "calendar.view", "emails.view", "config.view", "audit.view", "users.view", "roles.view", "system.view"],
+      isSystem: true,
+      protected: false
+    }
+  ];
+}
+
+function getAdminUsersSheet_() {
+  return getOrCreateSheet_(ADMIN_USERS_SHEET_NAME, [
+    "User ID", "Google Subject ID", "Email", "Display Name", "Username",
+    "Role ID", "Account Status", "Created At", "Created By", "Updated At", "Updated By",
+    "Last Login At", "Last Login IP", "Notes"
+  ]);
+}
+
+function getRolesSheet_() {
+  return getOrCreateSheet_(ROLES_SHEET_NAME, [
+    "Role ID", "Name", "Description", "Is System", "Protected", "Created At", "Created By", "Updated At", "Updated By"
+  ]);
+}
+
+function getRolePermissionsSheet_() {
+  return getOrCreateSheet_(ROLE_PERMISSIONS_SHEET_NAME, [
+    "Role ID", "Permission ID"
+  ]);
+}
+
+function getAdminSessionsSheet_() {
+  return getOrCreateSheet_(ADMIN_SESSIONS_SHEET_NAME, [
+    "Token", "User ID", "Email", "Created At", "Expires At", "Revoked At", "IP Address", "User Agent"
+  ]);
+}
+
+/**
+ * Records a newly issued token so it can be revoked before natural expiry.
+ * The cache remains the hot-path source of truth; the sheet is the registry
+ * used for administrative revocation.
+ */
+function registerSession_(token, session, ttlSeconds, meta) {
+  try {
+    if (!token || !session || session.type !== "user") return;
+    meta = meta || {};
+    var now = new Date();
+    var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
+    getAdminSessionsSheet_().appendRow([
+      token,
+      session.userId || "",
+      session.email || "",
+      now.toISOString(),
+      expiresAt.toISOString(),
+      "",
+      meta.ipAddress || "",
+      meta.userAgent || ""
+    ]);
+  } catch (e) {
+    Logger.log("registerSession_ warning: " + e.toString());
+  }
+}
+
+function markSessionRevoked_(token) {
+  try {
+    if (!token) return;
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var now = new Date().toISOString();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0] || "") !== String(token)) continue;
+      if (!data[i][5]) sheet.getRange(i + 1, 6).setValue(now);
+      break;
+    }
+  } catch (e) {
+    Logger.log("markSessionRevoked_ warning: " + e.toString());
+  }
+}
+
+/** Removes every cached session token for a user and marks registry rows revoked. */
+function revokeUserSessions_(userId, reason) {
+  var target = String(userId || "").trim();
+  if (!target) return 0;
+  var removed = 0;
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var now = new Date().toISOString();
+    var cache = CacheService.getScriptCache();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][1] || "") !== target) continue;
+      var token = String(data[i][0] || "");
+      if (!token) continue;
+      if (!data[i][5]) {
+        cache.remove(SESSION_CACHE_PREFIX + token);
+        sheet.getRange(i + 1, 6).setValue(now);
+        removed++;
+      }
+    }
+  } catch (e) {
+    Logger.log("revokeUserSessions_ warning: " + e.toString());
+  }
+  if (removed > 0) {
+    appendLog_("AUTH_SESSION_REVOKED", "System", "Revoked " + removed + " session(s) for user " + target + (reason ? ": " + reason : ""), "", "success");
+  }
+  return removed;
+}
+
+function pruneExpiredSessionRows_() {
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var now = Date.now();
+    var cutoff = now - 7 * 24 * 60 * 60 * 1000;
+    for (var i = data.length - 1; i >= 1; i--) {
+      var expires = new Date(data[i][4]).getTime();
+      var revoked = String(data[i][5] || "").trim();
+      if ((Number.isFinite(expires) && expires < cutoff) || (revoked && new Date(revoked).getTime() < cutoff)) {
+        sheet.deleteRow(i + 1);
+      }
+    }
+  } catch (e) {
+    Logger.log("pruneExpiredSessionRows_ warning: " + e.toString());
+  }
+}
+
+function normalizeEmail_(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function getScriptProperty_(key) {
+  try {
+    return String(PropertiesService.getScriptProperties().getProperty(key) || "").trim();
+  } catch (e) {
+    return "";
+  }
+}
+
+function getGoogleOAuthClientId_() {
+  return getScriptProperty_(GOOGLE_OAUTH_CLIENT_ID_PROPERTY);
+}
+
+function getBootstrapSuperAdminEmail_() {
+  return normalizeEmail_(getScriptProperty_(BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY) || BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL);
+}
+
+function isLegacyKeyAuthEnabled_() {
+  var raw = getScriptProperty_(LEGACY_KEY_AUTH_ENABLED_PROPERTY).toLowerCase();
+  if (!raw) return true; // safe default during migration; disable explicitly after Google auth is configured
+  return raw === "true" || raw === "1" || raw === "yes";
+}
+
+function ensureDefaultRoles_() {
+  var rolesSheet = getRolesSheet_();
+  var permsSheet = getRolePermissionsSheet_();
+  var roleData = rolesSheet.getDataRange().getValues();
+  var existingRoleIds = {};
+  for (var i = 1; i < roleData.length; i++) {
+    var rid = String(roleData[i][0] || "").trim();
+    if (rid) existingRoleIds[rid] = i + 1;
+  }
+  var permData = permsSheet.getDataRange().getValues();
+  var existingPerms = {};
+  for (var p = 1; p < permData.length; p++) {
+    var prid = String(permData[p][0] || "").trim();
+    var pid = String(permData[p][1] || "").trim();
+    if (!prid || !pid) continue;
+    existingPerms[prid + "::" + pid] = true;
+  }
+
+  var defaults = getDefaultRoles_();
+  var now = new Date().toISOString();
+  var wrote = false;
+  for (var d = 0; d < defaults.length; d++) {
+    var role = defaults[d];
+    if (!existingRoleIds[role.id]) {
+      rolesSheet.appendRow([
+        role.id, role.name, role.description || "", role.isSystem ? true : false, role.protected ? true : false,
+        now, "system", now, "system"
+      ]);
+      wrote = true;
+    }
+    for (var k = 0; k < role.permissions.length; k++) {
+      var key = role.id + "::" + role.permissions[k];
+      if (!existingPerms[key]) {
+        permsSheet.appendRow([role.id, role.permissions[k]]);
+        existingPerms[key] = true;
+        wrote = true;
+      }
+    }
+  }
+  if (wrote) clearRbacCache_();
+}
+
+var RBAC_ROLES_CACHE_KEY_ = "rbac_roles_v1";
+var RBAC_USERS_CACHE_KEY_ = "rbac_users_v1";
+var RBAC_CACHE_TTL_SEC_ = 120;
+
+function clearRbacCache_() {
+  try {
+    CacheService.getScriptCache().removeAll([RBAC_ROLES_CACHE_KEY_, RBAC_USERS_CACHE_KEY_]);
+  } catch (e) {}
+}
+
+function readRoles_() {
+  try {
+    var cached = CacheService.getScriptCache().get(RBAC_ROLES_CACHE_KEY_);
+    if (cached) return JSON.parse(cached);
+  } catch (e) {}
+  ensureDefaultRoles_();
+  try {
+    var cached2 = CacheService.getScriptCache().get(RBAC_ROLES_CACHE_KEY_);
+    if (cached2) return JSON.parse(cached2);
+  } catch (e) {}
+
+  var roleData = getRolesSheet_().getDataRange().getValues();
+  var permData = getRolePermissionsSheet_().getDataRange().getValues();
+  var permsByRole = {};
+  for (var p = 1; p < permData.length; p++) {
+    var rid = String(permData[p][0] || "").trim();
+    var pid = String(permData[p][1] || "").trim();
+    if (!rid || !pid) continue;
+    if (!permsByRole[rid]) permsByRole[rid] = [];
+    if (permsByRole[rid].indexOf(pid) === -1) permsByRole[rid].push(pid);
+  }
+  var roles = [];
+  for (var i = 1; i < roleData.length; i++) {
+    var row = roleData[i];
+    var id = String(row[0] || "").trim();
+    if (!id) continue;
+    roles.push({
+      id: id,
+      name: String(row[1] || "").trim(),
+      description: String(row[2] || "").trim(),
+      isSystem: row[3] === true || String(row[3]).toLowerCase() === "true",
+      protected: row[4] === true || String(row[4]).toLowerCase() === "true",
+      createdAt: toIsoString_(row[5]),
+      createdBy: String(row[6] || ""),
+      updatedAt: toIsoString_(row[7]),
+      updatedBy: String(row[8] || ""),
+      permissions: permsByRole[id] || []
+    });
+  }
+  try { CacheService.getScriptCache().put(RBAC_ROLES_CACHE_KEY_, JSON.stringify(roles), RBAC_CACHE_TTL_SEC_); } catch (e) {}
+  return roles;
+}
+
+function getRoleById_(roleId) {
+  var roles = readRoles_();
+  for (var i = 0; i < roles.length; i++) {
+    if (roles[i].id === roleId) return roles[i];
+  }
+  return null;
+}
+
+function getAdminUsers_() {
+  try {
+    var cached = CacheService.getScriptCache().get(RBAC_USERS_CACHE_KEY_);
+    if (cached) return JSON.parse(cached);
+  } catch (e) {}
+  getAdminUsersSheet_();
+  ensureDefaultRoles_();
+
+  var data = getAdminUsersSheet_().getDataRange().getValues();
+  var users = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    var id = String(row[0] || "").trim();
+    if (!id) continue;
+    users.push({
+      id: id,
+      googleSubjectId: String(row[1] || "").trim(),
+      email: normalizeEmail_(row[2]),
+      displayName: String(row[3] || "").trim(),
+      username: String(row[4] || "").trim(),
+      roleId: String(row[5] || "").trim(),
+      status: String(row[6] || "").trim().toLowerCase() === "suspended" ? "suspended" : "active",
+      createdAt: toIsoString_(row[7]),
+      createdBy: String(row[8] || ""),
+      updatedAt: toIsoString_(row[9]),
+      updatedBy: String(row[10] || ""),
+      lastLoginAt: toIsoString_(row[11]),
+      lastLoginIp: String(row[12] || "").trim(),
+      notes: String(row[13] || "").trim()
+    });
+  }
+  try { CacheService.getScriptCache().put(RBAC_USERS_CACHE_KEY_, JSON.stringify(users), RBAC_CACHE_TTL_SEC_); } catch (e) {}
+  return users;
+}
+
+function findAdminUserByEmail_(email) {
+  var target = normalizeEmail_(email);
+  if (!target) return null;
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) {
+    if (normalizeEmail_(users[i].email) === target) return users[i];
+  }
+  return null;
+}
+
+function findAdminUserBySubject_(sub) {
+  var target = String(sub || "").trim();
+  if (!target) return null;
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) {
+    if (String(users[i].googleSubjectId || "").trim() === target) return users[i];
+  }
+  return null;
+}
+
+function findAdminUserById_(userId) {
+  var target = String(userId || "").trim();
+  if (!target) return null;
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].id === target) return users[i];
+  }
+  return null;
+}
+
+function writeAdminUserRow_(user) {
+  var sheet = getAdminUsersSheet_();
+  var data = sheet.getDataRange().getValues();
+  var rowValues = [
+    user.id || "",
+    user.googleSubjectId || "",
+    normalizeEmail_(user.email),
+    user.displayName || "",
+    user.username || "",
+    user.roleId || "",
+    user.status === "suspended" ? "suspended" : "active",
+    user.createdAt || new Date().toISOString(),
+    user.createdBy || "",
+    user.updatedAt || new Date().toISOString(),
+    user.updatedBy || "",
+    user.lastLoginAt || "",
+    user.lastLoginIp || "",
+    user.notes || ""
+  ];
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0] || "").trim() === String(user.id)) {
+      sheet.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
+      clearRbacCache_();
+      return user;
+    }
+  }
+  sheet.appendRow(rowValues);
+  clearRbacCache_();
+  return user;
+}
+
+function ensureBootstrapSuperAdmin_() {
+  ensureDefaultRoles_();
+  var bootstrapEmail = getBootstrapSuperAdminEmail_();
+  if (!bootstrapEmail) return null;
+
+  var existing = findAdminUserByEmail_(bootstrapEmail);
+  var now = new Date().toISOString();
+  if (existing) {
+    // Never silently downgrade an existing Super Admin; ensure active/protected owner exists.
+    var changed = false;
+    if (existing.roleId !== "role_super_admin") {
+      existing.roleId = "role_super_admin";
+      changed = true;
+    }
+    if (existing.status !== "active") {
+      existing.status = "active";
+      changed = true;
+    }
+    if (!existing.displayName) { existing.displayName = "Super Admin"; changed = true; }
+    if (changed) {
+      existing.updatedAt = now;
+      existing.updatedBy = "system:bootstrap";
+      writeAdminUserRow_(existing);
+      appendLog_("SUPERADMIN_BOOTSTRAP_ENSURED", "System", "Bootstrap Super Admin ensured for " + bootstrapEmail, "", "success");
+    }
+    return existing;
+  }
+
+  var user = {
+    id: "usr-" + Utilities.getUuid(),
+    googleSubjectId: "",
+    email: bootstrapEmail,
+    displayName: "Optikal Bahari Super Admin",
+    username: "optikalbahari",
+    roleId: "role_super_admin",
+    status: "active",
+    createdAt: now,
+    createdBy: "system:bootstrap",
+    updatedAt: now,
+    updatedBy: "system:bootstrap",
+    lastLoginAt: "",
+    lastLoginIp: "",
+    notes: "Initial bootstrap Super Admin"
+  };
+  writeAdminUserRow_(user);
+  appendLog_("SUPERADMIN_BOOTSTRAP_CREATED", "System", "Bootstrap Super Admin provisioned for " + bootstrapEmail, "", "success");
+  return user;
+}
+
+function verifyGoogleIdToken_(credential) {
+  var idToken = String(credential || "").trim();
+  if (!idToken) throw new Error("Google credential is required.");
+
+  var response = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), {
+    muteHttpExceptions: true
+  });
+  var code = response.getResponseCode();
+  var text = response.getContentText() || "";
+  var payload;
+  try { payload = JSON.parse(text); } catch (e) { payload = null; }
+  if (code < 200 || code >= 300 || !payload || payload.error_description || payload.error) {
+    throw new Error("Invalid Google token.");
+  }
+
+  var aud = String(payload.aud || "").trim();
+  var iss = String(payload.iss || "").trim();
+  var exp = Number(payload.exp || 0);
+  var email = normalizeEmail_(payload.email);
+  var emailVerified = String(payload.email_verified || "").toLowerCase() === "true";
+  var sub = String(payload.sub || "").trim();
+
+  var allowedAud = getGoogleOAuthClientId_();
+  if (!allowedAud) throw new Error("GOOGLE_OAUTH_CLIENT_ID is not configured.");
+  if (aud !== allowedAud) throw new Error("Invalid Google token audience.");
+  if (iss !== "accounts.google.com" && iss !== "https://accounts.google.com") throw new Error("Invalid Google token issuer.");
+  if (!exp || exp * 1000 <= Date.now()) throw new Error("Google token expired.");
+  if (!emailVerified) throw new Error("Google email is not verified.");
+  if (!email) throw new Error("Google email missing.");
+  if (!sub) throw new Error("Google subject missing.");
+
+  return {
+    sub: sub,
+    email: email,
+    emailVerified: emailVerified,
+    name: String(payload.name || "").trim(),
+    picture: String(payload.picture || "").trim(),
+    hd: String(payload.hd || "").trim()
+  };
+}/* ============================== HTTP ROUTES ============================= */
 
 function doGet(e) {
   try {
@@ -687,38 +1210,79 @@ function getPublicConfig_() {
   return safe;
 }
 
+function isReadOnlyAction_(action) {
+  return {
+    ping_test: true,
+    get_auth_me: true,
+    get_logs: true,
+    list_admin_users: true,
+    list_roles: true,
+    list_admin_sessions: true
+  }[String(action || "")] === true;
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   var locked = false;
-  try {
-    locked = lock.tryLock(15000);
-  } catch (lockErr) {
-    locked = false;
-  }
-  if (!locked) {
-    return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
-  }
+  var shouldLock = true;
+  var payload = null;
+  var action = "";
 
   try {
     if (!e || !e.postData || !e.postData.contents) {
       return jsonResponse_({ success: false, error: "Tidak ada payload data yang diterima" });
     }
-
-    var payload;
     try {
       payload = JSON.parse(e.postData.contents);
     } catch (parseErr) {
       return jsonResponse_({ success: false, error: "Format JSON payload tidak valid" });
     }
 
-    var action = String(payload.action || "");
+    action = String(payload.action || "");
+    shouldLock = !isReadOnlyAction_(action);
+    if (shouldLock) {
+      try {
+        locked = lock.tryLock(15000);
+      } catch (lockErr) {
+        locked = false;
+      }
+      if (!locked) {
+        return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
+      }
+    }
+
     Logger.log("[DIAG] doPost action=" + action + " bookingId=" + String(payload.bookingId || "") + " status=" + String(payload.status || "") + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification);
+
+    // Resolve the authenticated actor once per request. appendLog_ reads this
+    // context so every audit row is attributed to the real admin, not a
+    // frontend-supplied name. Apps Script does not expose the caller IP or
+    // User-Agent reliably, so those fields stay blank in webhook mode.
+    var auditToken = "";
+    try { auditToken = getSessionToken_(payload); } catch (auditErr) { auditToken = ""; }
+    setAuditRequestContext_({
+      requestId: "req-" + Utilities.getUuid(),
+      token: auditToken,
+      actor: auditToken ? getSessionActor_(auditToken) : null,
+      ipAddress: "",
+      userAgent: ""
+    });
 
     if (action === "ping_test") return handlePing_();
     if (action === "admin_login") return handleAdminLogin_(payload);
+    if (action === "admin_google_login") return handleAdminGoogleLogin_(payload);
+    if (action === "get_auth_me") return handleGetAuthMe_(payload);
     if (action === "admin_logout") return handleAdminLogout_(payload);
     if (action === "get_admin_data") return handleGetAdminData_(payload);
     if (action === "get_logs") return handleGetLogs_(payload);
+    if (action === "list_admin_users") return handleListAdminUsers_(payload);
+    if (action === "create_admin_user") return handleCreateAdminUser_(payload);
+    if (action === "update_admin_user") return handleUpdateAdminUser_(payload);
+    if (action === "delete_admin_user") return handleDeleteAdminUser_(payload);
+    if (action === "list_roles") return handleListRoles_(payload);
+    if (action === "upsert_role") return handleUpsertRole_(payload);
+    if (action === "delete_role") return handleDeleteRole_(payload);
+    if (action === "revoke_admin_sessions") return handleRevokeAdminSessions_(payload);
+    if (action === "list_admin_sessions") return handleListAdminSessions_(payload);
     if (action === "save_config") return handleSaveConfig_(payload);
     if (action === "create_booking") return handleCreateBooking_(payload);
     if (action === "admin_create_booking") return handleAdminCreateBooking_(payload);
@@ -756,6 +1320,14 @@ function handlePing_() {
 }
 
 function handleAdminLogin_(payload) {
+  if (typeof isLegacyKeyAuthEnabled_ === "function" && !isLegacyKeyAuthEnabled_()) {
+    return jsonResponse_({
+      success: false,
+      code: "LEGACY_AUTH_DISABLED",
+      error: "Login kunci legacy dinonaktifkan. Gunakan Masuk dengan Google."
+    });
+  }
+
   var key = String(payload.key || "").trim();
   var cache = CacheService.getScriptCache();
 
@@ -802,35 +1374,541 @@ function handleAdminLogin_(payload) {
   var config = getSystemConfig_();
   var token = createSession_(config, role);
   var expiresInSeconds = typeof getSessionTtlSeconds_ === "function" ? getSessionTtlSeconds_(config) : SESSION_TTL_SECONDS;
-  appendLog_("ADMIN_LOGIN", role === "owner" ? "Admin" : "Admin (viewer)", "Admin login successful", "");
+  appendLog_("AUTH_LOGIN_SUCCESS", role === "owner" ? "Admin" : "Admin (viewer)", "Legacy key login successful (" + role + ")", "", "success", {
+    targetType: "session",
+    outcome: "success"
+  });
   return jsonResponse_({ success: true, token: token, role: role, expiresInSeconds: expiresInSeconds });
+}
+
+function handleAdminGoogleLogin_(payload) {
+  var credential = String(payload.credential || payload.idToken || "").trim();
+  if (!credential) {
+    return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Google credential is required." });
+  }
+
+  try {
+    if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
+    var google = verifyGoogleIdToken_(credential);
+    var user = findAdminUserBySubject_(google.sub) || findAdminUserByEmail_(google.email);
+    if (!user) {
+      appendLog_("AUTH_LOGIN_FAILED", "System", "Unauthorized Google login attempt: " + google.email, "", "failed");
+      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Akun Google ini tidak memiliki akses admin." });
+    }
+
+    if (user.status !== "active") {
+      appendLog_("AUTH_LOGIN_FAILED", user.displayName || user.email, "Suspended account login attempt: " + user.email, "", "failed");
+      return jsonResponse_({ success: false, code: "ACCOUNT_SUSPENDED", error: "Akun admin dinonaktifkan." });
+    }
+
+    var now = new Date().toISOString();
+    var changed = false;
+    if (!user.googleSubjectId) { user.googleSubjectId = google.sub; changed = true; }
+    if (user.googleSubjectId !== google.sub && normalizeEmail_(user.email) === google.email) {
+      user.googleSubjectId = google.sub; changed = true;
+    }
+    if (google.name && !user.displayName) { user.displayName = google.name; changed = true; }
+    user.lastLoginAt = now;
+    user.updatedAt = now;
+    user.updatedBy = "system:google-login";
+    writeAdminUserRow_(user);
+
+    var role = getRoleById_(user.roleId);
+    if (!role) {
+      appendLog_("AUTH_LOGIN_FAILED", user.displayName || user.email, "Role not found for " + user.email, "", "failed");
+      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Role akun admin tidak valid." });
+    }
+
+    var config = getSystemConfig_();
+    var token = createUserSession_(config, user, role, {
+      ipAddress: String(payload.ipAddress || ""),
+      userAgent: String(payload.userAgent || "")
+    });
+    var expiresInSeconds = typeof getSessionTtlSeconds_ === "function" ? getSessionTtlSeconds_(config) : SESSION_TTL_SECONDS;
+    appendLog_("AUTH_LOGIN_SUCCESS", user.displayName || user.email, "Google login successful for " + user.email, "", "success", {
+      targetType: "user",
+      targetId: user.id,
+      outcome: "success",
+      newValue: { roleId: role.id, email: user.email }
+    });
+
+    return jsonResponse_({
+      success: true,
+      token: token,
+      expiresInSeconds: expiresInSeconds,
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName || "",
+        username: user.username || "",
+        roleId: role.id,
+        roleName: role.name,
+        status: user.status,
+        permissions: role.permissions || []
+      }
+    });
+  } catch (err) {
+    appendLog_("AUTH_LOGIN_FAILED", "System", "Google login failed: " + String(err && err.message ? err.message : err), "", "failed");
+    return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Login Google gagal: " + String(err && err.message ? err.message : err) });
+  }
+}
+
+function handleGetAuthMe_(payload) {
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+
+  if (session.type === "user") {
+    var user = findAdminUserById_(session.userId);
+    if (!user || user.status !== "active") return authRequired_("Sesi tidak valid atau akun dinonaktifkan.");
+    var role = getRoleById_(user.roleId);
+    if (!role) return authRequired_("Role akun tidak valid.");
+    return jsonResponse_({
+      success: true,
+      authenticated: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName || "",
+        username: user.username || "",
+        roleId: role.id,
+        roleName: role.name,
+        status: user.status,
+        permissions: role.permissions || []
+      }
+    });
+  }
+
+  // Legacy session
+  return jsonResponse_({
+    success: true,
+    authenticated: true,
+    legacy: true,
+    user: {
+      id: "legacy",
+      email: "",
+      displayName: session.role === "viewer" ? "Admin (legacy viewer)" : "Admin (legacy)",
+      username: "",
+      roleId: session.role === "viewer" ? "legacy_viewer" : "legacy_owner",
+      roleName: session.role === "viewer" ? "Legacy Viewer" : "Legacy Owner",
+      status: "active",
+      permissions: session.role === "owner" ? ["*"] : []
+    }
+  });
+}
+
+function safeUserPublic_(user, role) {
+  return {
+    id: user.id,
+    googleSubjectId: user.googleSubjectId || "",
+    email: user.email,
+    displayName: user.displayName || "",
+    username: user.username || "",
+    roleId: user.roleId,
+    roleName: role ? role.name : "",
+    status: user.status,
+    createdAt: user.createdAt || "",
+    createdBy: user.createdBy || "",
+    updatedAt: user.updatedAt || "",
+    updatedBy: user.updatedBy || "",
+    lastLoginAt: user.lastLoginAt || "",
+    lastLoginIp: user.lastLoginIp || "",
+    notes: user.notes || "",
+    permissions: role && Array.isArray(role.permissions) ? role.permissions : []
+  };
+}
+
+function handleListAdminUsers_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "users.view");
+  if (!auth.ok) return auth.response;
+  var roles = readRoles_();
+  var roleMap = {};
+  for (var i = 0; i < roles.length; i++) roleMap[roles[i].id] = roles[i];
+  var users = getAdminUsers_().map(function (u) { return safeUserPublic_(u, roleMap[u.roleId]); });
+  return jsonResponse_({ success: true, users: users });
+}
+
+function handleCreateAdminUser_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "users.create");
+  if (!auth.ok) return auth.response;
+
+  var email = normalizeEmail_(payload.email);
+  var displayName = String(payload.displayName || "").trim();
+  var username = String(payload.username || "").trim();
+  var roleId = String(payload.roleId || "").trim();
+  var status = String(payload.status || "active").trim().toLowerCase() === "suspended" ? "suspended" : "active";
+
+  if (!email || email.indexOf("@") === -1) return jsonResponse_({ success: false, error: "Email Google wajib diisi." });
+  if (!displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
+  var role = getRoleById_(roleId);
+  if (!role) return jsonResponse_({ success: false, error: "Role tidak valid." });
+  if (roleId === "role_super_admin") {
+    var saAuth = requirePermission_(token, "users.assign_roles");
+    if (!saAuth.ok) return saAuth.response;
+  }
+
+  var existing = findAdminUserByEmail_(email);
+  if (existing) return jsonResponse_({ success: false, error: "Email sudah terdaftar sebagai akun admin." });
+
+  var actor = getSessionActor_(token);
+  var now = new Date().toISOString();
+  var user = {
+    id: "usr-" + Utilities.getUuid(),
+    googleSubjectId: "",
+    email: email,
+    displayName: displayName,
+    username: username,
+    roleId: roleId,
+    status: status,
+    createdAt: now,
+    createdBy: actor && actor.email ? actor.email : (actor && actor.displayName ? actor.displayName : "Admin"),
+    updatedAt: now,
+    updatedBy: actor && actor.email ? actor.email : (actor && actor.displayName ? actor.displayName : "Admin"),
+    lastLoginAt: "",
+    lastLoginIp: "",
+    notes: String(payload.notes || "").trim()
+  };
+  writeAdminUserRow_(user);
+  appendLog_(
+    roleId === "role_super_admin" ? "SUPERADMIN_CREATED" : "USER_CREATED",
+    actor ? (actor.displayName || actor.email || "Admin") : "Admin",
+    "Created admin user " + email + " role=" + roleId,
+    "",
+    "success",
+    {
+      targetType: "user",
+      targetId: user.id,
+      outcome: "success",
+      newValue: { email: email, roleId: roleId, status: status }
+    }
+  );
+  return jsonResponse_({ success: true, user: safeUserPublic_(user, role) });
+}
+
+function handleUpdateAdminUser_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "users.edit");
+  if (!auth.ok) return auth.response;
+
+  var userId = String(payload.userId || payload.id || "").trim();
+  var user = findAdminUserById_(userId);
+  if (!user) return jsonResponse_({ success: false, error: "User admin tidak ditemukan." });
+
+  var actor = getSessionActor_(token);
+  var before = JSON.parse(JSON.stringify(user));
+
+  if (payload.displayName !== undefined) user.displayName = String(payload.displayName || "").trim();
+  if (payload.username !== undefined) user.username = String(payload.username || "").trim();
+  if (payload.notes !== undefined) user.notes = String(payload.notes || "").trim();
+
+  if (payload.roleId !== undefined) {
+    var roleAuth = requirePermission_(token, "users.assign_roles");
+    if (!roleAuth.ok) return roleAuth.response;
+    var nextRoleId = String(payload.roleId || "").trim();
+    var nextRole = getRoleById_(nextRoleId);
+    if (!nextRole) return jsonResponse_({ success: false, error: "Role tidak valid." });
+    user.roleId = nextRoleId;
+  }
+
+  if (payload.status !== undefined) {
+    var statusAuth = requirePermission_(token, "users.suspend");
+    if (!statusAuth.ok) return statusAuth.response;
+    user.status = String(payload.status).toLowerCase() === "suspended" ? "suspended" : "active";
+  }
+
+  // Prevent removing/demoting last active Super Admin
+  if (before.roleId === "role_super_admin" && (user.roleId !== "role_super_admin" || user.status !== "active")) {
+    var users = getAdminUsers_();
+    var activeSAs = 0;
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var isTarget = u.id === user.id;
+      var roleIdToCheck = isTarget ? user.roleId : u.roleId;
+      var statusToCheck = isTarget ? user.status : u.status;
+      if (roleIdToCheck === "role_super_admin" && statusToCheck === "active") activeSAs++;
+    }
+    if (activeSAs < 1) {
+      return jsonResponse_({ success: false, error: "Tidak dapat menurunkan/menonaktifkan Super Admin aktif terakhir." });
+    }
+  }
+
+  user.updatedAt = new Date().toISOString();
+  user.updatedBy = actor && actor.email ? actor.email : (actor && actor.displayName ? actor.displayName : "Admin");
+  writeAdminUserRow_(user);
+
+  var roleOrStatusChanged = before.roleId !== user.roleId || before.status !== user.status;
+  if (roleOrStatusChanged) {
+    // Revoke existing sessions so the new role/status takes effect immediately.
+    revokeUserSessions_(user.id, "role or status changed");
+  }
+
+  var action = "USER_UPDATED";
+  if (before.status !== user.status) action = user.status === "suspended" ? "USER_SUSPENDED" : "USER_ACTIVATED";
+  if (before.roleId !== user.roleId) action = "USER_ROLE_CHANGED";
+  appendLog_(
+    action,
+    actor ? (actor.displayName || actor.email || "Admin") : "Admin",
+    "Updated admin user " + user.email + " (" + user.id + ")",
+    "",
+    "success",
+    {
+      targetType: "user",
+      targetId: user.id,
+      outcome: "success",
+      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName },
+      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName }
+    }
+  );
+
+  var role = getRoleById_(user.roleId);
+  return jsonResponse_({ success: true, user: safeUserPublic_(user, role) });
+}
+
+function handleDeleteAdminUser_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "users.delete");
+  if (!auth.ok) return auth.response;
+
+  var userId = String(payload.userId || payload.id || "").trim();
+  var user = findAdminUserById_(userId);
+  if (!user) return jsonResponse_({ success: false, error: "User admin tidak ditemukan." });
+
+  var actor = getSessionActor_(token);
+  if (actor && actor.userId === user.id) {
+    return jsonResponse_({ success: false, error: "Tidak dapat menghapus akun Anda sendiri." });
+  }
+
+  // Never delete the last active Super Admin (also covers the bootstrap owner).
+  var users = getAdminUsers_();
+  var remainingSuperAdmins = 0;
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].id === user.id) continue;
+    if (users[i].roleId === "role_super_admin" && users[i].status === "active") remainingSuperAdmins++;
+  }
+  if (user.roleId === "role_super_admin" && remainingSuperAdmins < 1) {
+    return jsonResponse_({ success: false, error: "Tidak dapat menghapus Super Admin aktif terakhir." });
+  }
+
+  revokeUserSessions_(user.id, "account deleted");
+  var sheet = getAdminUsersSheet_();
+  var data = sheet.getDataRange().getValues();
+  for (var r = data.length - 1; r >= 1; r--) {
+    if (String(data[r][0] || "") === user.id) sheet.deleteRow(r + 1);
+  }
+  if (typeof clearRbacCache_ === "function") clearRbacCache_();
+  appendLog_("USER_DELETED", actor ? (actor.displayName || actor.email || "Admin") : "Admin", "Deleted admin user " + user.email + " (" + user.id + ")", "", "success", {
+    targetType: "user",
+    targetId: user.id,
+    outcome: "success",
+    previousValue: { email: user.email, roleId: user.roleId, status: user.status }
+  });
+  return jsonResponse_({ success: true });
+}
+
+function handleListRoles_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "roles.view");
+  if (!auth.ok) return auth.response;
+  return jsonResponse_({ success: true, roles: readRoles_() });
+}
+
+function handleUpsertRole_(payload) {
+  var token = getSessionToken_(payload);
+  var isCreate = !String(payload.id || payload.roleId || "").trim();
+  var auth = requirePermission_(token, isCreate ? "roles.create" : "roles.edit");
+  if (!auth.ok) return auth.response;
+  var permAuth = requirePermission_(token, "roles.assign_permissions");
+  if (!permAuth.ok) return permAuth.response;
+
+  var rolesSheet = getRolesSheet_();
+  var permsSheet = getRolePermissionsSheet_();
+  var roles = readRoles_();
+  var roleId = String(payload.id || payload.roleId || "").trim();
+  if (!roleId) roleId = "role_" + Utilities.getUuid().slice(0, 8);
+  var existing = null;
+  for (var i = 0; i < roles.length; i++) if (roles[i].id === roleId) existing = roles[i];
+  if (existing && existing.protected && roleId === "role_super_admin") {
+    // Allow name/desc update but keep full permissions/protected
+  }
+
+  var name = String(payload.name || (existing ? existing.name : "")).trim();
+  var description = String(payload.description || (existing ? existing.description : "")).trim();
+  if (!name) return jsonResponse_({ success: false, error: "Nama role wajib diisi." });
+  var permissions = Array.isArray(payload.permissions) ? payload.permissions.map(function (p) { return String(p); }).filter(function (p) { return PERMISSION_IDS_.indexOf(p) !== -1; }) : (existing ? existing.permissions : []);
+  if (roleId === "role_super_admin") permissions = PERMISSION_IDS_.slice();
+
+  var actor = getSessionActor_(token);
+  var now = new Date().toISOString();
+  var data = rolesSheet.getDataRange().getValues();
+  var rowFound = -1;
+  for (var r = 1; r < data.length; r++) if (String(data[r][0] || "") === roleId) { rowFound = r + 1; break; }
+  var rowValues = [roleId, name, description, existing ? existing.isSystem : false, existing ? existing.protected : false, existing ? existing.createdAt : now, existing ? existing.createdBy : (actor ? actor.email || actor.displayName : "Admin"), now, actor ? actor.email || actor.displayName : "Admin"];
+  if (rowFound > 0) rolesSheet.getRange(rowFound, 1, 1, rowValues.length).setValues([rowValues]);
+  else rolesSheet.appendRow(rowValues);
+
+  // replace permissions
+  var permData = permsSheet.getDataRange().getValues();
+  for (var p = permData.length - 1; p >= 1; p--) {
+    if (String(permData[p][0] || "") === roleId) permsSheet.deleteRow(p + 1);
+  }
+  for (var k = 0; k < permissions.length; k++) permsSheet.appendRow([roleId, permissions[k]]);
+  if (typeof clearRbacCache_ === "function") clearRbacCache_();
+
+  // Permission changes take effect immediately: revoke sessions for users on this role.
+  var roleUsers = getAdminUsers_();
+  for (var ru = 0; ru < roleUsers.length; ru++) {
+    if (roleUsers[ru].roleId === roleId) revokeUserSessions_(roleUsers[ru].id, "role permissions changed");
+  }
+
+  appendLog_(
+    isCreate ? "ROLE_CREATED" : "ROLE_UPDATED",
+    actor ? (actor.displayName || actor.email || "Admin") : "Admin",
+    "Upserted role " + name + " (" + roleId + ")",
+    "",
+    "success",
+    {
+      targetType: "role",
+      targetId: roleId,
+      outcome: "success",
+      previousValue: existing ? { name: existing.name, permissions: existing.permissions } : null,
+      newValue: { name: name, permissions: permissions }
+    }
+  );
+  return jsonResponse_({ success: true, role: { id: roleId, name: name, description: description, permissions: permissions, isSystem: existing ? existing.isSystem : false, protected: existing ? existing.protected : false } });
+}
+
+function handleDeleteRole_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "roles.delete");
+  if (!auth.ok) return auth.response;
+  var roleId = String(payload.roleId || payload.id || "").trim();
+  var role = getRoleById_(roleId);
+  if (!role) return jsonResponse_({ success: false, error: "Role tidak ditemukan." });
+  if (role.protected || roleId === "role_super_admin") return jsonResponse_({ success: false, error: "Role terlindungi tidak dapat dihapus." });
+  var users = getAdminUsers_();
+  for (var i = 0; i < users.length; i++) if (users[i].roleId === roleId) return jsonResponse_({ success: false, error: "Role masih digunakan oleh akun admin." });
+
+  var rolesSheet = getRolesSheet_();
+  var data = rolesSheet.getDataRange().getValues();
+  for (var r = data.length - 1; r >= 1; r--) if (String(data[r][0] || "") === roleId) rolesSheet.deleteRow(r + 1);
+  var permsSheet = getRolePermissionsSheet_();
+  var permData = permsSheet.getDataRange().getValues();
+  for (var p = permData.length - 1; p >= 1; p--) if (String(permData[p][0] || "") === roleId) permsSheet.deleteRow(p + 1);
+  if (typeof clearRbacCache_ === "function") clearRbacCache_();
+  var actor = getSessionActor_(token);
+  appendLog_("ROLE_DELETED", actor ? (actor.displayName || actor.email || "Admin") : "Admin", "Deleted role " + role.name + " (" + roleId + ")", "", "success", {
+    targetType: "role",
+    targetId: roleId,
+    outcome: "success",
+    previousValue: { name: role.name, permissions: role.permissions }
+  });
+  return jsonResponse_({ success: true });
 }
 
 function handleAdminLogout_(payload) {
   var token = getSessionToken_(payload);
   if (token) {
+    var actor = getSessionActor_(token);
     CacheService.getScriptCache().remove(SESSION_CACHE_PREFIX + token);
+    if (typeof markSessionRevoked_ === "function") markSessionRevoked_(token);
+    appendLog_("AUTH_LOGOUT", actor ? (actor.displayName || actor.email || "Admin") : "Admin", "Admin logged out", "", "success", {
+      targetType: "session",
+      outcome: "success"
+    });
   }
   return jsonResponse_({ success: true });
 }
 
+function handleListAdminSessions_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "system.manage_sessions");
+  if (!auth.ok) return auth.response;
+
+  var userId = String(payload.userId || "").trim();
+  var sheet = getAdminSessionsSheet_();
+  var data = sheet.getDataRange().getValues();
+  var now = Date.now();
+  var sessions = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    if (userId && String(row[1] || "") !== userId) continue;
+    var expiresAt = String(row[4] || "");
+    var revokedAt = String(row[5] || "");
+    var expired = new Date(expiresAt).getTime() <= now;
+    if (revokedAt || expired) continue;
+    sessions.push({
+      tokenPreview: String(row[0] || "").slice(0, 8) + "…",
+      userId: String(row[1] || ""),
+      email: String(row[2] || ""),
+      createdAt: String(row[3] || ""),
+      expiresAt: expiresAt,
+      ipAddress: String(row[6] || ""),
+      userAgent: String(row[7] || "")
+    });
+  }
+  return jsonResponse_({ success: true, sessions: sessions });
+}
+
+function handleRevokeAdminSessions_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "system.manage_sessions");
+  if (!auth.ok) return auth.response;
+
+  var userId = String(payload.userId || "").trim();
+  if (!userId) return jsonResponse_({ success: false, error: "User ID wajib diisi." });
+  if (userId === auth.user.id) {
+    return jsonResponse_({ success: false, error: "Tidak dapat mencabut sesi akun Anda sendiri dari sini. Gunakan Keluar." });
+  }
+  var removed = revokeUserSessions_(userId, "administrative revocation");
+  appendLog_("AUTH_SESSION_REVOKED", "Admin", "Revoked sessions for user " + userId, "", "success", {
+    targetType: "user",
+    targetId: userId,
+    outcome: "success",
+    newValue: { revokedSessions: removed }
+  });
+  return jsonResponse_({ success: true, revoked: removed });
+}
+
 function handleGetAdminData_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type === "user") {
+    var auth = requirePermission_(token, "dashboard.view");
+    if (!auth.ok) return auth.response;
+  }
   try {
     autoCompleteExpiredBookings_(getSystemConfig_());
   } catch (autoErr) {
     appendErrorLog_("WARN", "handleGetAdminData_:autoComplete", "", autoErr.toString(), autoErr && autoErr.stack ? autoErr.stack : "");
   }
+
+  var authUser = null;
+  if (session.type === "user") {
+    var u = findAdminUserById_(session.userId);
+    var r = u ? getRoleById_(u.roleId) : null;
+    if (u && r) authUser = safeUserPublic_(u, r);
+  }
+
   return jsonResponse_({
     success: true,
     version: APP_VERSION,
     config: getSystemConfig_(),
-    bookings: getAllBookings_()
+    bookings: getAllBookings_(),
+    auth: authUser ? { user: authUser } : undefined
   });
 }
 
 function handleGetLogs_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type === "user") {
+    var auth = requirePermission_(token, "audit.view");
+    if (!auth.ok) return auth.response;
+  }
   try {
     var result = getActivityLogs_({
       limit: payload.limit,
@@ -839,7 +1917,9 @@ function handleGetLogs_(payload) {
       actor: payload.actor,
       search: payload.search,
       from: payload.from,
-      to: payload.to
+      to: payload.to,
+      outcome: payload.outcome,
+      targetType: payload.targetType
     });
     return jsonResponse_({ success: true, logs: result.logs, total: result.total });
   } catch (err) {
@@ -849,8 +1929,15 @@ function handleGetLogs_(payload) {
 }
 
 function handleSaveConfig_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type === "user") {
+    var auth = requirePermission_(token, "config.edit");
+    if (!auth.ok) return auth.response;
+  } else {
+    if (!hasWriteAccess_(token)) return writeAccessRequired_();
+  }
   var config = payload.config;
   if (!config || typeof config !== "object") {
     return jsonResponse_({ success: false, error: "Payload konfigurasi tidak valid." });
@@ -887,7 +1974,12 @@ function handleSaveConfig_(payload) {
       config: persisted
     });
   }
-  appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "");
+  appendLog_("CONFIG_UPDATE", "Admin", "Configuration saved from dashboard", "", "success", {
+    targetType: "config",
+    targetId: "system",
+    outcome: "success",
+    newValue: { updatedAt: saved.updatedAt }
+  });
   return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt, verified: true });
 }
 
@@ -942,8 +2034,9 @@ function handleCreateBooking_(payload) {
 }
 
 function handleAdminCreateBooking_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "bookings.create");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
   var result = buildValidatedBooking_(payload.booking || {}, { actor: "admin", config: config, bookingsList: getAllBookings_() });
@@ -976,7 +2069,12 @@ function handleAdminCreateBooking_(payload) {
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
-    appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id);
+    appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id, "success", {
+      targetType: "booking",
+      targetId: booking.id,
+      outcome: "success",
+      newValue: { status: booking.status, visitDate: booking.visitDate, timeSlotStart: booking.timeSlotStart }
+    });
   } catch (notifyErr) {
     appendErrorLog_("WARN", "handleAdminCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     Logger.log("Notification warning (admin booking saved): " + notifyErr.toString());
@@ -990,14 +2088,20 @@ function handleAdminCreateBooking_(payload) {
 }
 
 function handleUpdateStatus_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
-
+  var token = getSessionToken_(payload);
   var targetId = String(payload.bookingId || "").trim();
   var newStatus = String(payload.status || "").trim();
   var adminNotes = payload.adminNotes === undefined ? undefined : String(payload.adminNotes);
   var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
   Logger.log("[DIAG] handleUpdateStatus_ bookingId=" + targetId + " status=" + newStatus + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification + " skipNotification=" + skipNotification);
+
+  var statusPermission = "bookings.edit";
+  if (newStatus === "approved") statusPermission = "bookings.approve";
+  else if (newStatus === "declined") statusPermission = "bookings.decline";
+  else if (newStatus === "cancelled") statusPermission = "bookings.cancel";
+  else if (newStatus === "completed") statusPermission = "bookings.complete";
+  var auth = requirePermission_(token, statusPermission);
+  if (!auth.ok) return auth.response;
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -1063,7 +2167,13 @@ function handleUpdateStatus_(payload) {
       Logger.log("Notification warning (status updated): " + notifyErr.toString());
     }
 
-    appendLog_("STATUS_CHANGE", "Admin", "Booking " + targetId + " -> " + newStatus, targetId);
+    appendLog_("STATUS_CHANGE", "Admin", "Booking " + targetId + " -> " + newStatus, targetId, "success", {
+      targetType: "booking",
+      targetId: targetId,
+      outcome: "success",
+      previousValue: currentBooking.status,
+      newValue: newStatus
+    });
     return jsonResponse_({ success: true, booking: updated });
   }
 
@@ -1071,8 +2181,9 @@ function handleUpdateStatus_(payload) {
 }
 
 function handleUpdateBookingSchedule_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "bookings.reschedule");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
 
@@ -1192,7 +2303,13 @@ function handleUpdateBookingSchedule_(payload) {
       Logger.log("Schedule change notification warning: " + notifyErr.toString());
     }
 
-    appendLog_("SCHEDULE_CHANGE", "Admin", "Booking " + targetId + " schedule changed from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
+    appendLog_("SCHEDULE_CHANGE", "Admin", "Booking " + targetId + " schedule changed from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId, "success", {
+      targetType: "booking",
+      targetId: targetId,
+      outcome: "success",
+      previousValue: { visitDate: previousVisitDate, timeSlotStart: previousStart, timeSlotEnd: previousEnd },
+      newValue: { visitDate: visitDate, timeSlotStart: selectedSlot.start, timeSlotEnd: selectedSlot.end }
+    });
     return jsonResponse_({ success: true, booking: updated });
   }
 
@@ -1435,20 +2552,85 @@ function getSessionTtlSeconds_(config) {
   return SESSION_TTL_SECONDS;
 }
 
-function createSession_(config, role) {
+function getSessionToken_(payload) {
+  if (!payload) return "";
+  return String(payload.token || payload.sessionToken || "");
+}
+
+function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
-    JSON.stringify({ role: role === "viewer" ? "viewer" : "owner" }),
+    JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
     ttl
   );
   return token;
 }
 
-function getSessionToken_(payload) {
-  if (!payload) return "";
-  return String(payload.token || payload.sessionToken || "");
+function createUserSession_(config, user, role, meta) {
+  var token = Utilities.getUuid().replace(/-/g, "");
+  var ttl = getSessionTtlSeconds_(config);
+  var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+  var session = {
+    type: "user",
+    userId: user.id,
+    googleSubjectId: user.googleSubjectId || "",
+    email: user.email,
+    displayName: user.displayName || "",
+    username: user.username || "",
+    roleId: user.roleId || (role ? role.id : ""),
+    roleName: role ? role.name : "",
+    permissions: permissions,
+    role: isSuperAdminRoleId_(user.roleId) || hasAnyWritePermission_(permissions) ? "owner" : "viewer"
+  };
+  CacheService.getScriptCache().put(
+    SESSION_CACHE_PREFIX + token,
+    JSON.stringify(session),
+    ttl
+  );
+  if (typeof registerSession_ === "function") registerSession_(token, session, ttl, meta || {});
+  return token;
+}
+
+// Backward-compatible alias for existing callers.
+function createSession_(config, role) {
+  return createLegacySession_(config, role);
+}
+
+function getSession_(token) {
+  if (!token) return null;
+  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
+  if (!raw) return null;
+  if (raw === "1") return { type: "legacy", role: "owner", permissions: [] };
+  try {
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { type: "legacy", role: "owner", permissions: [] };
+    if (parsed.type === "user") {
+      parsed.permissions = Array.isArray(parsed.permissions) ? parsed.permissions : [];
+      parsed.role = parsed.role === "viewer" ? "viewer" : "owner";
+      return parsed;
+    }
+    return {
+      type: "legacy",
+      role: parsed.role === "viewer" ? "viewer" : "owner",
+      permissions: []
+    };
+  } catch (e) {
+    return { type: "legacy", role: "owner", permissions: [] };
+  }
+}
+
+function isSuperAdminRoleId_(roleId) {
+  return String(roleId || "") === "role_super_admin";
+}
+
+function hasAnyWritePermission_(permissions) {
+  for (var i = 0; i < (permissions || []).length; i++) {
+    var p = String(permissions[i] || "");
+    if (p.indexOf(".view") === -1) return true;
+  }
+  return false;
 }
 
 /**
@@ -1456,39 +2638,128 @@ function getSessionToken_(payload) {
  * upgrade does not log anybody out.
  */
 function getSessionRole_(token) {
-  if (!token) return "";
-  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
-  if (!raw) return "";
-  if (raw === "1") return "owner";
-  try {
-    var parsed = JSON.parse(raw);
-    return parsed && parsed.role === "viewer" ? "viewer" : "owner";
-  } catch (e) {
-    return "owner";
-  }
+  var session = getSession_(token);
+  return session ? session.role : "";
 }
 
 function isValidSession_(token) {
-  return getSessionRole_(token) !== "";
+  return getSession_(token) !== null;
+}
+
+function getSessionActor_(token) {
+  var session = getSession_(token);
+  if (!session) return null;
+  if (session.type === "user") {
+    return {
+      userId: session.userId || "",
+      googleSubjectId: session.googleSubjectId || "",
+      email: session.email || "",
+      displayName: session.displayName || "",
+      username: session.username || "",
+      roleId: session.roleId || "",
+      roleName: session.roleName || ""
+    };
+  }
+  return {
+    userId: "",
+    googleSubjectId: "",
+    email: "",
+    displayName: session.role === "viewer" ? "Admin (legacy viewer)" : "Admin (legacy)",
+    username: "",
+    roleId: session.role === "viewer" ? "legacy_viewer" : "legacy_owner",
+    roleName: session.role === "viewer" ? "Legacy Viewer" : "Legacy Owner"
+  };
 }
 
 function hasWriteAccess_(token) {
-  return getSessionRole_(token) === "owner";
+  var session = getSession_(token);
+  if (!session) return false;
+  if (session.type === "user") {
+    // Owner-level legacy compatibility for existing callers: any non-view-only permission grants write in old checks.
+    return session.role === "owner" || hasAnyWritePermission_(session.permissions);
+  }
+  return session.role === "owner";
+}
+
+function sessionHasPermission_(token, permission) {
+  var session = getSession_(token);
+  if (!session) return false;
+  if (session.type !== "user") {
+    // Legacy sessions: owner has full access, viewer has read-only style permissions.
+    if (session.role === "owner") return true;
+    return String(permission || "").indexOf(".view") !== -1 || String(permission || "").indexOf(".export") !== -1;
+  }
+  if (isSuperAdminRoleId_(session.roleId)) return true;
+  return (session.permissions || []).indexOf(permission) !== -1;
+}
+
+function requirePermission_(token, permission) {
+  var session = getSession_(token);
+  if (!session) {
+    logAccessDenied_(permission, "Sesi tidak valid");
+    return { ok: false, response: authRequired_() };
+  }
+  if (session.type === "user") {
+    var user = findAdminUserById_(session.userId);
+    if (!user) {
+      logAccessDenied_(permission, "Akun admin tidak ditemukan");
+      return { ok: false, response: authRequired_("Akun admin tidak ditemukan.") };
+    }
+    if (user.status !== "active") {
+      logAccessDenied_(permission, "Akun dinonaktifkan");
+      return { ok: false, response: forbidden_("Akun admin dinonaktifkan.") };
+    }
+    var role = getRoleById_(user.roleId);
+    var perms = role && Array.isArray(role.permissions) ? role.permissions : [];
+    if (!isSuperAdminRoleId_(user.roleId) && perms.indexOf(permission) === -1) {
+      logAccessDenied_(permission, "Izin tidak dimiliki");
+      return { ok: false, response: forbidden_("Anda tidak memiliki izin untuk tindakan ini.") };
+    }
+    // Re-read the role on every request so permission changes apply immediately.
+    session.permissions = perms;
+    session.roleName = role ? role.name : session.roleName;
+    session.roleId = user.roleId;
+    return { ok: true, session: session, user: user, role: role };
+  }
+  // Legacy session fallback
+  if (!sessionHasPermission_(token, permission)) {
+    logAccessDenied_(permission, "Sesi legacy tidak memiliki izin");
+    return { ok: false, response: forbidden_("Anda tidak memiliki izin untuk tindakan ini.") };
+  }
+  return { ok: true, session: session, user: null, role: null };
+}
+
+function logAccessDenied_(permission, reason) {
+  try {
+    appendLog_(
+      "AUTH_ACCESS_DENIED",
+      "System",
+      "Akses ditolak untuk izin " + String(permission || "-") + (reason ? " (" + reason + ")" : ""),
+      "",
+      "failed"
+    );
+  } catch (e) {
+    // Never let audit logging break authorization.
+  }
 }
 
 function writeAccessRequired_() {
+  return forbidden_("Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan.");
+}
+
+function forbidden_(message) {
   return jsonResponse_({
     success: false,
     code: "FORBIDDEN",
-    error: "Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan."
+    error: message || "Anda tidak memiliki izin untuk tindakan ini."
   });
 }
 
-function authRequired_() {
+function authRequired_(message) {
   return jsonResponse_({
     success: false,
     code: "AUTH_REQUIRED",
-    error: "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
+    error: message || "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
   });
 }
 
@@ -1664,6 +2935,9 @@ function compactConfigForStorage_(config) {
   }
   if (storable.googleSheetId === DEFAULT_CONFIG.googleSheetId) {
     delete storable.googleSheetId;
+  }
+  if (storable.googleOAuthClientId === DEFAULT_CONFIG.googleOAuthClientId) {
+    delete storable.googleOAuthClientId;
   }
   try {
     if (JSON.stringify(storable.visitPurposes || []) === JSON.stringify(DEFAULT_CONFIG.visitPurposes || [])) {
@@ -2537,6 +3811,7 @@ function mergeConfig_(base, override) {
   result.timezone = normalizeTimezone_(override.timezone || base.timezone || result.timezone);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.confirmationCodePrefix = normalizeConfirmationCodePrefix_(override.confirmationCodePrefix || base.confirmationCodePrefix);
+  result.googleOAuthClientId = String(override.googleOAuthClientId != null ? override.googleOAuthClientId : (base.googleOAuthClientId || "")).trim();
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
   result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
@@ -3417,8 +4692,9 @@ function sendAdminBookingNotification_(booking, config) {
 }
 
 function handleSendTestEmail_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "emails.send_test");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
   var toEmail = String(config.contactEmail || "").trim();
@@ -3765,7 +5041,9 @@ function createCalendarEvent_(booking, config) {
 }
 
 function handleTestCalendarConnection_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "calendar.manage");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
   var requestedId = String(payload.calendarId == null ? "" : payload.calendarId).trim();
@@ -3809,8 +5087,9 @@ function handleTestCalendarConnection_(payload) {
 }
 
 function handleSyncBookingCalendar_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "calendar.manage");
+  if (!auth.ok) return auth.response;
 
   var bookingId = String(payload.bookingId || "").trim();
   if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -4160,13 +5439,38 @@ function getActivityLogs_(filters) {
   var search = String(filters.search || "").trim().toLowerCase();
   var from = String(filters.from || "").trim();
   var to = String(filters.to || "").trim();
+  var outcomeFilter = String(filters.outcome || "").trim().toLowerCase();
+  var targetTypeFilter = String(filters.targetType || "").trim().toLowerCase();
+  var logs = [];
+  var totalMatches = 0;
 
-  var data = getLogsSheet_().getDataRange().getValues();
-  var rows = [];
+  var sheet = getLogsSheet_();
+  var hasFilters = !!(action || actor || search || from || to || outcomeFilter || targetTypeFilter);
+  var data;
+  var fastPath = false;
+  var fastTotal = 0;
+  if (!hasFilters) {
+    var lastRow = sheet.getLastRow();
+    fastTotal = Math.max(0, lastRow - 1);
+    var endRow = lastRow - offset;
+    var startRow = Math.max(2, endRow - limit + 1);
+    var numRows = endRow >= 2 ? (endRow - startRow + 1) : 0;
+    var headerRow = sheet.getRange(1, 1, 1, Math.max(1, sheet.getLastColumn())).getValues()[0];
+    var tailRows = numRows > 0 ? sheet.getRange(startRow, 1, numRows, sheet.getLastColumn()).getValues() : [];
+    data = [headerRow].concat(tailRows);
+    fastPath = true;
+  } else {
+    data = sheet.getDataRange().getValues();
+  }
 
   // Header-aware column mapping (backward compatible with old 6-col layout).
   var header = (data.length > 0 && data[0]) ? data[0] : [];
-  var col = { id: 0, timestamp: 1, action: 2, bookingId: 3, actor: 4, status: -1, details: 5 };
+  var col = {
+    id: 0, timestamp: 1, action: 2, bookingId: 3, actor: 4, status: -1, details: 5,
+    actorUserId: -1, actorGoogleSubjectId: -1, actorEmail: -1, actorDisplayName: -1,
+    actorUsername: -1, actorRole: -1, targetType: -1, targetId: -1,
+    previousValue: -1, newValue: -1, requestId: -1, outcome: -1, ipAddress: -1, userAgent: -1
+  };
   var hasHeader = false;
   for (var h = 0; h < header.length; h++) {
     var label = String(header[h] == null ? "" : header[h]).trim().toLowerCase();
@@ -4177,6 +5481,20 @@ function getActivityLogs_(filters) {
     else if (label === "actor") { col.actor = h; hasHeader = true; }
     else if (label === "status") { col.status = h; hasHeader = true; }
     else if (label === "details" || label === "detail") { col.details = h; hasHeader = true; }
+    else if (label === "actor user id") { col.actorUserId = h; }
+    else if (label === "actor google subject id") { col.actorGoogleSubjectId = h; }
+    else if (label === "actor email") { col.actorEmail = h; }
+    else if (label === "actor display name") { col.actorDisplayName = h; }
+    else if (label === "actor username") { col.actorUsername = h; }
+    else if (label === "actor role") { col.actorRole = h; }
+    else if (label === "target type") { col.targetType = h; }
+    else if (label === "target id") { col.targetId = h; }
+    else if (label === "previous value") { col.previousValue = h; }
+    else if (label === "new value") { col.newValue = h; }
+    else if (label === "request id") { col.requestId = h; }
+    else if (label === "outcome") { col.outcome = h; }
+    else if (label === "ip address") { col.ipAddress = h; }
+    else if (label === "user agent") { col.userAgent = h; }
   }
   // Old 6-column rows have no Status column: [id, ts, action, bookingId, actor, details].
   if (!hasHeader && header.length <= 6) {
@@ -4184,7 +5502,14 @@ function getActivityLogs_(filters) {
     col.details = 5;
   }
 
-  for (var i = 1; i < data.length; i++) {
+  function cellAt(row, index) {
+    if (index < 0 || index >= row.length) return "";
+    return row[index];
+  }
+
+  // Scan newest-first (sheet is append-ordered) so we only materialize the
+  // requested page while still counting total matches for pagination.
+  for (var i = data.length - 1; i >= 1; i--) {
     var row = data[i];
     if (!row[col.id] && !row[col.action]) continue;
     var timestampRaw = row[col.timestamp];
@@ -4200,26 +5525,92 @@ function getActivityLogs_(filters) {
       details = String(row[5] || "");
     }
 
-    if (action && rowAction.toUpperCase() !== action) continue;
-    if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
-    if (from && day && day < from) continue;
-    if (to && day && day > to) continue;
-    if (search) {
-      var haystack = (rowAction + " " + rowActor + " " + rowStatus + " " + details + " " + bookingId).toLowerCase();
-      if (haystack.indexOf(search) === -1) continue;
+    var actorUserId = String(cellAt(row, col.actorUserId) || "");
+    var actorGoogleSubjectId = String(cellAt(row, col.actorGoogleSubjectId) || "");
+    var actorEmail = String(cellAt(row, col.actorEmail) || "");
+    var actorDisplayName = String(cellAt(row, col.actorDisplayName) || "");
+    var actorUsername = String(cellAt(row, col.actorUsername) || "");
+    var actorRole = String(cellAt(row, col.actorRole) || "");
+    var targetType = String(cellAt(row, col.targetType) || "");
+    var targetId = String(cellAt(row, col.targetId) || "");
+    var previousValue = String(cellAt(row, col.previousValue) || "");
+    var newValue = String(cellAt(row, col.newValue) || "");
+    var requestId = String(cellAt(row, col.requestId) || "");
+    var outcome = String(cellAt(row, col.outcome) || "");
+    var ipAddress = String(cellAt(row, col.ipAddress) || "");
+    var userAgent = String(cellAt(row, col.userAgent) || "");
+
+    if (!fastPath) {
+      if (action && rowAction.toUpperCase() !== action) continue;
+      if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
+      if (outcomeFilter && outcome.toLowerCase() !== outcomeFilter) continue;
+      if (targetTypeFilter && targetType.toLowerCase() !== targetTypeFilter) continue;
+      if (from && day && day < from) continue;
+      if (to && day && day > to) continue;
+      if (search) {
+        var haystack = (
+          rowAction + " " + rowActor + " " + rowStatus + " " + details + " " + bookingId + " " +
+          actorEmail + " " + actorDisplayName + " " + actorUsername + " " + actorRole + " " +
+          targetType + " " + targetId + " " + previousValue + " " + newValue + " " + outcome
+        ).toLowerCase();
+        if (haystack.indexOf(search) === -1) continue;
+      }
+
+      if (totalMatches >= offset && logs.length < limit) {
+        logs.push({
+          id: String(row[col.id] || ""),
+          timestamp: timestamp,
+          action: rowAction,
+          actor: rowActor,
+          status: rowStatus,
+          details: details,
+          bookingId: bookingId,
+          actorUserId: actorUserId,
+          actorGoogleSubjectId: actorGoogleSubjectId,
+          actorEmail: actorEmail,
+          actorDisplayName: actorDisplayName,
+          actorUsername: actorUsername,
+          actorRole: actorRole,
+          targetType: targetType,
+          targetId: targetId,
+          previousValue: previousValue,
+          newValue: newValue,
+          requestId: requestId,
+          outcome: outcome,
+          ipAddress: ipAddress,
+          userAgent: userAgent
+        });
+      }
+      totalMatches++;
+      continue;
     }
-    rows.push({
+
+    // Fast path: data already contains only the requested page window.
+    logs.push({
       id: String(row[col.id] || ""),
       timestamp: timestamp,
       action: rowAction,
       actor: rowActor,
       status: rowStatus,
       details: details,
-      bookingId: bookingId
+      bookingId: bookingId,
+      actorUserId: actorUserId,
+      actorGoogleSubjectId: actorGoogleSubjectId,
+      actorEmail: actorEmail,
+      actorDisplayName: actorDisplayName,
+      actorUsername: actorUsername,
+      actorRole: actorRole,
+      targetType: targetType,
+      targetId: targetId,
+      previousValue: previousValue,
+      newValue: newValue,
+      requestId: requestId,
+      outcome: outcome,
+      ipAddress: ipAddress,
+      userAgent: userAgent
     });
   }
-  rows.reverse();
-  return { logs: rows.slice(offset, offset + limit), total: rows.length };
+  return { logs: logs, total: fastPath ? fastTotal : totalMatches };
 }
 
 // Backward-compatible helper: reminder emails now use the visitReminder template.
@@ -4235,16 +5626,114 @@ function jsonResponse_(data) {
   return output;
 }
 
-function appendLog_(action, actor, details, bookingId, status) {
+/* ============================ AUDIT CONTEXT ============================ */
+
+/**
+ * Per-execution audit context. Apps Script serves one request per execution, so
+ * a module-level value is safe and lets every appendLog_ call attribute the
+ * real authenticated actor without threading a token through every helper.
+ */
+var ACTIVE_AUDIT_CONTEXT_ = null;
+
+function setAuditRequestContext_(context) {
+  ACTIVE_AUDIT_CONTEXT_ = context || null;
+}
+
+function getAuditRequestContext_() {
+  return ACTIVE_AUDIT_CONTEXT_;
+}
+
+function resolveActorAttribution_(actorLabel, context) {
+  var label = String(actorLabel || "").trim();
+  var actor = context && context.actor ? context.actor : null;
+  var isGenericAdmin =
+    !label ||
+    label === "Admin" ||
+    label === "Admin (viewer)" ||
+    label === "Admin (legacy)" ||
+    label === "Admin (legacy viewer)";
+
+  if (actor) {
+    var display = actor.displayName || actor.email || "Admin";
+    return {
+      label: isGenericAdmin ? display : label,
+      userId: actor.userId || "",
+      googleSubjectId: actor.googleSubjectId || "",
+      email: actor.email || "",
+      displayName: actor.displayName || "",
+      username: actor.username || "",
+      role: actor.roleId || actor.roleName || ""
+    };
+  }
+
+  return {
+    label: label || "System",
+    userId: "",
+    googleSubjectId: "",
+    email: "",
+    displayName: label || "System",
+    username: "",
+    role: ""
+  };
+}
+
+function outcomeFromStatus_(status, action) {
+  var key = String(status || "").trim().toLowerCase();
+  var act = String(action || "").toUpperCase();
+  if (key === "failed" || key === "failure" || key === "error") return "failure";
+  if (key === "skipped") return "skipped";
+  if (key === "sent" || key === "success" || key === "ok") return "success";
+  if (act.indexOf("FAILED") !== -1 || act.indexOf("DENIED") !== -1 || act.indexOf("LOCKOUT") !== -1) {
+    return "failure";
+  }
+  return "success";
+}
+
+function stringifyLogValue_(value) {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "string") return value;
   try {
+    return JSON.stringify(value);
+  } catch (e) {
+    return String(value);
+  }
+}
+
+/**
+ * Appends one audit row. `meta` carries structured target/change/outcome data;
+ * actor identity is resolved from the authenticated request context whenever
+ * the caller passes the generic "Admin" label.
+ */
+function appendLog_(action, actor, details, bookingId, status, meta) {
+  try {
+    var context = getAuditRequestContext_();
+    meta = meta || {};
+    var attr = resolveActorAttribution_(actor, context);
+    var targetType = String(meta.targetType || (bookingId ? "booking" : ""));
+    var targetId = meta.targetId != null ? String(meta.targetId) : (bookingId ? String(bookingId) : "");
+    var outcome = String(meta.outcome || outcomeFromStatus_(status, action));
     getLogsSheet_().appendRow([
-      "log-" + Date.now(),
+      "log-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
       new Date().toISOString(),
       action,
       bookingId || "",
-      actor,
+      attr.label,
       status || "",
-      details
+      details,
+      attr.userId,
+      attr.googleSubjectId,
+      attr.email,
+      attr.displayName,
+      attr.username,
+      attr.role,
+      targetType,
+      targetId,
+      stringifyLogValue_(meta.previousValue),
+      stringifyLogValue_(meta.newValue),
+      meta.requestId || (context && context.requestId) || "",
+      outcome,
+      meta.ipAddress || (context && context.ipAddress) || "",
+      meta.userAgent || (context && context.userAgent) || ""
     ]);
   } catch (e) {
     Logger.log("appendLog_ warning: " + e.toString());

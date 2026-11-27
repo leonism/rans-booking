@@ -55,6 +55,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   // Apps Script deployment. The admin sets it in Google Sheets settings.
   googleSheetWebhookUrl: '',
   googleSheetId: '',
+  googleOAuthClientId: '',
   emailNotificationAdmin: true,
   emailNotificationVisitor: true,
   reminderLeadHours: 24,

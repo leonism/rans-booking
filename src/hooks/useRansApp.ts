@@ -19,6 +19,8 @@ import { useEmailActions } from '@/src/hooks/rans/useEmailActions';
 import { usePublicBookingActions } from '@/src/hooks/rans/usePublicBookingActions';
 import { useCapacitySummary } from '@/src/hooks/rans/useCapacitySummary';
 import { useActivityLogs } from '@/src/hooks/rans/useActivityLogs';
+import { useAdminAccess } from '@/src/hooks/rans/useAdminAccess';
+import { isDemoSession, sessionCan } from '@/src/utils/rbac';
 
 /**
  * Root application state. Each concern lives in `hooks/rans/*`, while this
@@ -46,6 +48,42 @@ export function useRansApp() {
 
   const getWebhookUrl = useCallback(() => {
     return configRef.current.googleSheetWebhookUrl || '';
+  }, []);
+
+  /**
+   * Applies the authoritative identity/permissions returned by the server to
+   * the active session. Called after every admin sync so role changes and
+   * revocations take effect without a re-login.
+   */
+  const handleAuthUser = useCallback((user: AdminSession['user']) => {
+    if (!user) return;
+    setSession((previous) => {
+      if (!previous) return previous;
+      const nextRole = user.roleId === 'role_super_admin' || (user.permissions || []).some((p) => !p.endsWith('.view'))
+        ? 'owner'
+        : 'viewer';
+      const prevUser = previous.user;
+      const sameUser =
+        prevUser?.id === user.id &&
+        prevUser?.email === user.email &&
+        prevUser?.displayName === user.displayName &&
+        prevUser?.roleId === user.roleId &&
+        prevUser?.roleName === user.roleName &&
+        prevUser?.status === user.status &&
+        previous.role === nextRole &&
+        Array.isArray(prevUser?.permissions) &&
+        Array.isArray(user.permissions) &&
+        prevUser.permissions.length === user.permissions.length &&
+        prevUser.permissions.every((p, i) => p === user.permissions![i]);
+      if (sameUser) return previous;
+      const next: AdminSession = {
+        ...previous,
+        user,
+        role: nextRole
+      };
+      persistSession(next);
+      return next;
+    });
   }, []);
 
   // Persist config locally so the form survives reloads/offline use.
@@ -87,7 +125,8 @@ export function useRansApp() {
     setPublicBookings: feed.setPublicBookings,
     setLastSyncedAt,
     setAdminDataReady,
-    setSyncError
+    setSyncError,
+    onAuthUser: handleAuthUser
   });
 
   const clearAdminState = useCallback(() => {
@@ -115,7 +154,7 @@ export function useRansApp() {
     clearAdminState
   });
 
-  const { handleAdminLogin, handleAdminLogout, refreshAdmin } = useAdminSessionActions({
+  const { handleAdminLogin, handleAdminGoogleLogin, handleAdminLogout, refreshAdmin } = useAdminSessionActions({
     session,
     dataMode: feed.dataMode,
     loadPublicData: feed.loadPublicData,
@@ -188,8 +227,19 @@ export function useRansApp() {
     handleAuthFailure
   });
 
+  const accessApi = useAdminAccess({
+    session,
+    getWebhookUrl,
+    handleAuthFailure
+  });
+
   const isAuthenticated = !!session;
   const adminRole: AdminRole = session?.role === 'viewer' ? 'viewer' : 'owner';
+  const sessionUser = session?.user ?? null;
+  const hasPermission = useCallback(
+    (permission: string) => sessionCan(session, permission),
+    [session]
+  );
 
   return {
     // view & UI state
@@ -213,11 +263,16 @@ export function useRansApp() {
     publicDataReady: feed.publicDataReady,
     isAuthenticated,
     adminRole,
+    sessionUser,
+    hasPermission,
+    isDemo: isDemoSession(session),
+    accessApi,
     pendingCount,
     whatsappNumber,
     // actions
     fetchActivityLogs,
     handleAdminLogin,
+    handleAdminGoogleLogin,
     handleAdminLogout,
     handleSetWebhookUrl,
     handleUpdateConfig,

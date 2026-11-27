@@ -1,6 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { AdminLoginResult, AdminSession, Booking, DataMode } from '@/src/types/booking';
 import { LOCAL_ADMIN_KEY } from '@/src/utils/appConstants';
+import {
+  LOCAL_DEMO_PERMISSIONS,
+  LOCAL_DEMO_ROLE_ID,
+  LOCAL_DEMO_ROLE_NAME
+} from '@/src/data/rbac';
 import { authHeader, callWebhook, fetchJson } from '@/src/utils/apiClient';
 import { persistSession, readStoredBookings } from '@/src/utils/appPersistence';
 
@@ -85,9 +90,25 @@ export function useAdminSessionActions({
         return { ok: true };
       }
 
-      // Fully local mode: the data never leaves this browser.
+      // Fully local mode: the data never leaves this browser. This is an
+      // explicit demo identity, not a provisioned Super Admin account.
       if (key === LOCAL_ADMIN_KEY) {
-        const activeSession: AdminSession = { token: 'local', mode: 'local', role: 'owner' };
+        const activeSession: AdminSession = {
+          token: 'local',
+          mode: 'local',
+          role: 'owner',
+          demo: true,
+          user: {
+            id: 'local-demo',
+            email: '',
+            displayName: 'Demo Lokal',
+            username: 'demo',
+            roleId: LOCAL_DEMO_ROLE_ID,
+            roleName: LOCAL_DEMO_ROLE_NAME,
+            status: 'active',
+            permissions: [...LOCAL_DEMO_PERMISSIONS]
+          }
+        };
         setSession(activeSession);
         persistSession(activeSession);
         setBookings(readStoredBookings());
@@ -99,6 +120,67 @@ export function useAdminSessionActions({
       return {
         ok: false,
         message: error instanceof Error ? error.message : 'Gagal masuk ke dashboard.'
+      };
+    }
+  };
+
+  const handleAdminGoogleLogin = async (credential: string): Promise<AdminLoginResult> => {
+    setSyncError('');
+    const url = getWebhookUrl();
+    let mode = dataMode;
+    if (!mode) mode = await loadPublicData();
+
+    try {
+      if (mode === 'webhook' || url) {
+        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
+        const data = await callWebhook(url, { action: 'admin_google_login', credential });
+        if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+        const activeSession: AdminSession = {
+          token: String(data.token),
+          mode: 'webhook',
+          role: data.user?.roleId === 'role_super_admin' || (data.user?.permissions || []).some((p: string) => !p.endsWith('.view')) ? 'owner' : 'viewer',
+          user: data.user,
+          expiresInSeconds: Number(data.expiresInSeconds) || undefined
+        };
+        setSession(activeSession);
+        persistSession(activeSession);
+        const result = await refreshAdminData(activeSession, { authoritative: true });
+        if (result === 'auth-failed') {
+          clearAdminState();
+          return { ok: false, message: 'Sesi admin tidak valid.' };
+        }
+        return { ok: true };
+      }
+
+      if (mode === 'api') {
+        const data = await fetchJson('/api/admin/google-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential })
+        });
+        if (!data?.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+        const activeSession: AdminSession = {
+          token: String(data.token),
+          mode: 'api',
+          role: data.user?.roleId === 'role_super_admin' || (data.user?.permissions || []).some((p: string) => !p.endsWith('.view')) ? 'owner' : 'viewer',
+          user: data.user,
+          expiresInSeconds: Number(data.expiresInSeconds) || undefined
+        };
+        setSession(activeSession);
+        persistSession(activeSession);
+        const result = await refreshAdminData(activeSession, { authoritative: true });
+        if (result === 'auth-failed') {
+          clearAdminState();
+          return { ok: false, message: 'Sesi admin tidak valid.' };
+        }
+        return { ok: true };
+      }
+
+      return { ok: false, message: 'Google login membutuhkan mode webhook atau API.' };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Gagal masuk dengan Google.'
       };
     }
   };
@@ -130,5 +212,5 @@ export function useAdminSessionActions({
     if (result === 'auth-failed') handleAuthFailure();
   };
 
-  return { handleAdminLogin, handleAdminLogout, refreshAdmin };
+  return { handleAdminLogin, handleAdminGoogleLogin, handleAdminLogout, refreshAdmin };
 }

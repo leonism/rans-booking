@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AdminDashboardProps } from '@/src/components/admin/types';
+import type { AdminDashboardProps, AdminTabId } from '@/src/components/admin/types';
 import { X } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
 import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
@@ -18,6 +18,7 @@ import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
 import { ConfigTab } from '@/src/components/admin/config/ConfigTab';
 import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
 import { ActivityLogsTab } from '@/src/components/admin/logs/ActivityLogsTab';
+import { AccessTab } from '@/src/components/admin/access/AccessTab';
 import { GlobalSearchPalette } from '@/src/components/admin/search/GlobalSearchPalette';
 import { useGlobalSearch } from '@/src/components/admin/search/useGlobalSearch';
 import { buildBookingItems, buildFeatureItems, type ConfigSubTabId, type SearchItem } from '@/src/components/admin/search/searchIndex';
@@ -36,7 +37,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   adminDataReady = false,
   isAuthenticated,
   adminRole = 'owner',
+  sessionUser = null,
+  hasPermission,
+  isDemo = false,
+  accessApi,
   onLogin,
+  onGoogleLogin,
   onSetWebhookUrl,
   onUpdateConfig,
   onUpdateBookingStatus,
@@ -62,26 +68,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const toggleSearchRef = useRef<() => void>(() => {});
   const openSearchRef = useRef<() => void>(() => {});
 
+  const can = useCallback(
+    (permission: string) => (typeof hasPermission === 'function' ? hasPermission(permission) : adminRole !== 'viewer'),
+    [hasPermission, adminRole]
+  );
+
+  const allowedTabs = useMemo<AdminTabId[]>(() => {
+    const tabs: AdminTabId[] = [];
+    if (can('bookings.view')) tabs.push('bookings');
+    if (can('calendar.view')) tabs.push('calendar');
+    if (can('emails.view')) tabs.push('emails');
+    if (can('audit.view')) tabs.push('logs');
+    if (can('users.view') || can('roles.view')) tabs.push('access');
+    if (can('config.view')) tabs.push('config');
+    if (can('system.view') || can('config.manage_integrations')) tabs.push('sheets');
+    return tabs.length ? tabs : ['bookings'];
+  }, [can]);
+
+  useEffect(() => {
+    if (!allowedTabs.includes(state.activeTab)) {
+      state.setActiveTab(allowedTabs[0]);
+    }
+  }, [allowedTabs, state]);
+
+  const canCreateBooking = can('bookings.create');
+  const isReadOnly = !can('bookings.edit') && !canCreateBooking && !can('config.edit');
+
   const shortcuts = useAdminKeyboardShortcuts({
     onFocusSearch: () => {
-      state.setActiveTab('bookings');
+      if (allowedTabs.includes('bookings')) state.setActiveTab('bookings');
       openSearchRef.current();
     },
     onToggleGlobalSearch: () => toggleSearchRef.current(),
-    onCreateBooking: adminRole === 'viewer' ? undefined : () => state.setIsCreateOpen(true),
+    onCreateBooking: canCreateBooking ? () => state.setIsCreateOpen(true) : undefined,
     onRefresh: onRefresh ? () => { void onRefresh(); } : undefined,
-    onSelectTab: (tab) => state.setActiveTab(tab)
+    onSelectTab: (tab) => {
+      if (allowedTabs.includes(tab)) state.setActiveTab(tab);
+    }
   });
 
   const featureItems = useMemo(
     () =>
       buildFeatureItems({
-        adminRole,
+        adminRole: isReadOnly ? 'viewer' : 'owner',
         canRefresh: !!onRefresh,
         canLogout: !!onLogout,
         canExportCsv: bookings.length > 0
       }),
-    [adminRole, onRefresh, onLogout, bookings.length]
+    [isReadOnly, onRefresh, onLogout, bookings.length]
   );
 
   const bookingItems = useMemo(() => buildBookingItems(bookings, config), [bookings, config]);
@@ -109,7 +143,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (item.disabled) return;
       switch (item.actionId) {
         case 'create-booking':
-          if (adminRole !== 'viewer') state.setIsCreateOpen(true);
+          if (canCreateBooking) state.setIsCreateOpen(true);
           break;
         case 'refresh':
           if (onRefresh) void onRefresh();
@@ -133,7 +167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           break;
       }
     },
-    [state, adminRole, onRefresh, onLogout, shortcuts]
+    [state, canCreateBooking, onRefresh, onLogout, shortcuts]
   );
 
   const globalSearch = useGlobalSearch({
@@ -175,7 +209,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         webhookUrl={config.googleSheetWebhookUrl || ''}
         dataMode={dataMode}
         syncError={syncError}
-        onLogin={onLogin}
+        googleClientId={config.googleOAuthClientId}
+        onGoogleLogin={onGoogleLogin || (async () => ({ ok: false, message: 'Google login belum tersedia.' }))}
         onSetWebhookUrl={onSetWebhookUrl}
       />
     );
@@ -190,9 +225,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }`}
     >
       <div className="space-y-4 sm:space-y-5">
-        {activeTab === 'bookings' ? (
+        {activeTab === 'bookings' || activeTab === 'emails' || activeTab === 'logs' || activeTab === 'config' || activeTab === 'sheets' ? (
           <AdminHeader
             contactEmail={config.contactEmail}
+            loggedInEmail={sessionUser?.email}
+            loggedInName={sessionUser?.displayName}
             dataMode={dataMode}
             lastSyncedAt={lastSyncedAt}
             isLoading={!adminDataReady}
@@ -202,6 +239,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="hidden md:block">
             <AdminHeader
               contactEmail={config.contactEmail}
+              loggedInEmail={sessionUser?.email}
+              loggedInName={sessionUser?.displayName}
               dataMode={dataMode}
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
@@ -212,7 +251,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {syncError && <SyncErrorBanner message={syncError} onClose={onClearSyncError} />}
 
-        {adminRole === 'viewer' && (
+        {isDemo && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-xs text-violet-900 sm:text-[13px]"
+          >
+            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[10px] font-bold text-white">
+              i
+            </span>
+            <span className="leading-relaxed">
+              <strong className="font-semibold">Mode demo lokal.</strong> Data hanya tersimpan di browser perangkat ini.
+              Ini bukan akun Super Admin dan tidak terhubung ke verifikasi Google atau backend.
+            </span>
+          </div>
+        )}
+
+        {isReadOnly && !isDemo && (
           <div
             role="status"
             className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 sm:text-[13px]"
@@ -221,8 +275,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               i
             </span>
             <span className="leading-relaxed">
-              <strong className="font-semibold">Mode hanya-baca.</strong> Akun ini dapat melihat data, kalender,
-              dan log aktivitas, tetapi semua perubahan (status, jadwal, konfigurasi, email uji) ditolak oleh server.
+              <strong className="font-semibold">Akses terbatas.</strong> Beberapa tindakan disembunyikan atau dinonaktifkan
+              sesuai izin akun Anda. Server tetap memverifikasi setiap permintaan.
             </span>
           </div>
         )}
@@ -254,10 +308,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             bookingsCount={bookings.length}
             pendingCount={pendingCount}
             onSelect={setActiveTab}
-            onCreateBooking={adminRole === 'viewer' ? undefined : () => state.setIsCreateOpen(true)}
+            onCreateBooking={canCreateBooking ? () => state.setIsCreateOpen(true) : undefined}
             onRefresh={onRefresh}
             onLogout={onLogout}
             isLoading={!adminDataReady}
+            allowedTabs={allowedTabs}
           />
         </div>
 
@@ -280,6 +335,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               requestedBookingId={requestedBookingId}
               onRequestedBookingHandled={() => setRequestedBookingId(null)}
               onOpenGlobalSearch={globalSearch.openPalette}
+              canWrite={can('bookings.edit') || can('bookings.approve') || can('bookings.decline') || can('bookings.cancel') || can('bookings.complete')}
+              canReschedule={can('bookings.reschedule')}
             />
           )}
 
@@ -292,7 +349,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateBookingStatus={onUpdateBookingStatus}
               onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
               onSyncBookingCalendar={onSyncBookingCalendar}
-              readOnly={adminRole === 'viewer'}
+              readOnly={!can('calendar.manage') && !can('calendar.block_dates')}
             />
           )}
 
@@ -305,12 +362,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               dataMode={dataMode}
               isLoading={!adminDataReady}
-              readOnly={adminRole === 'viewer'}
+              readOnly={!can('emails.edit_templates')}
+              canSendTest={can('emails.send_test')}
             />
           )}
 
           {activeTab === 'logs' && onFetchActivityLogs && (
             <ActivityLogsTab onFetchLogs={onFetchActivityLogs} />
+          )}
+
+          {activeTab === 'access' && accessApi && (
+            <AccessTab
+              session={{
+                token: sessionUser?.id || '',
+                mode: dataMode || 'webhook',
+                user: sessionUser
+                  ? {
+                      id: sessionUser.id || '',
+                      email: sessionUser.email || '',
+                      displayName: sessionUser.displayName || '',
+                      roleId: sessionUser.roleId || '',
+                      roleName: sessionUser.roleName || '',
+                      status: 'active',
+                      permissions: (sessionUser.permissions as string[]) || []
+                    }
+                  : undefined,
+                demo: isDemo
+              }}
+              accessApi={accessApi}
+              isDemo={isDemo}
+            />
           )}
 
           {activeTab === 'config' && (
@@ -322,7 +403,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               dataMode={dataMode}
               isLoading={!adminDataReady}
-              readOnly={adminRole === 'viewer'}
+              readOnly={!can('config.edit')}
               requestedSubTab={requestedConfigSubTab}
               onRequestedSubTabHandled={() => setRequestedConfigSubTab(null)}
             />
@@ -335,14 +416,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onUpdateConfig={onUpdateConfig}
               hasUnsavedChanges={state.hasUnsavedConfigChanges}
               isLoading={!adminDataReady}
-              readOnly={adminRole === 'viewer'}
+              readOnly={!can('config.edit') && !can('config.manage_integrations')}
             />
           )}
         </div>
       </div>
 
       {/* One manual-booking action for the whole dashboard; modals (z-50) cover it. */}
-      {adminRole !== 'viewer' && (
+      {canCreateBooking && (
         <AdminFab ready={adminDataReady} onClick={() => state.setIsCreateOpen(true)} />
       )}
 

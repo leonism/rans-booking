@@ -10,20 +10,85 @@ function getSessionTtlSeconds_(config) {
   return SESSION_TTL_SECONDS;
 }
 
-function createSession_(config, role) {
+function getSessionToken_(payload) {
+  if (!payload) return "";
+  return String(payload.token || payload.sessionToken || "");
+}
+
+function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
-    JSON.stringify({ role: role === "viewer" ? "viewer" : "owner" }),
+    JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
     ttl
   );
   return token;
 }
 
-function getSessionToken_(payload) {
-  if (!payload) return "";
-  return String(payload.token || payload.sessionToken || "");
+function createUserSession_(config, user, role, meta) {
+  var token = Utilities.getUuid().replace(/-/g, "");
+  var ttl = getSessionTtlSeconds_(config);
+  var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+  var session = {
+    type: "user",
+    userId: user.id,
+    googleSubjectId: user.googleSubjectId || "",
+    email: user.email,
+    displayName: user.displayName || "",
+    username: user.username || "",
+    roleId: user.roleId || (role ? role.id : ""),
+    roleName: role ? role.name : "",
+    permissions: permissions,
+    role: isSuperAdminRoleId_(user.roleId) || hasAnyWritePermission_(permissions) ? "owner" : "viewer"
+  };
+  CacheService.getScriptCache().put(
+    SESSION_CACHE_PREFIX + token,
+    JSON.stringify(session),
+    ttl
+  );
+  if (typeof registerSession_ === "function") registerSession_(token, session, ttl, meta || {});
+  return token;
+}
+
+// Backward-compatible alias for existing callers.
+function createSession_(config, role) {
+  return createLegacySession_(config, role);
+}
+
+function getSession_(token) {
+  if (!token) return null;
+  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
+  if (!raw) return null;
+  if (raw === "1") return { type: "legacy", role: "owner", permissions: [] };
+  try {
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { type: "legacy", role: "owner", permissions: [] };
+    if (parsed.type === "user") {
+      parsed.permissions = Array.isArray(parsed.permissions) ? parsed.permissions : [];
+      parsed.role = parsed.role === "viewer" ? "viewer" : "owner";
+      return parsed;
+    }
+    return {
+      type: "legacy",
+      role: parsed.role === "viewer" ? "viewer" : "owner",
+      permissions: []
+    };
+  } catch (e) {
+    return { type: "legacy", role: "owner", permissions: [] };
+  }
+}
+
+function isSuperAdminRoleId_(roleId) {
+  return String(roleId || "") === "role_super_admin";
+}
+
+function hasAnyWritePermission_(permissions) {
+  for (var i = 0; i < (permissions || []).length; i++) {
+    var p = String(permissions[i] || "");
+    if (p.indexOf(".view") === -1) return true;
+  }
+  return false;
 }
 
 /**
@@ -31,39 +96,128 @@ function getSessionToken_(payload) {
  * upgrade does not log anybody out.
  */
 function getSessionRole_(token) {
-  if (!token) return "";
-  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
-  if (!raw) return "";
-  if (raw === "1") return "owner";
-  try {
-    var parsed = JSON.parse(raw);
-    return parsed && parsed.role === "viewer" ? "viewer" : "owner";
-  } catch (e) {
-    return "owner";
-  }
+  var session = getSession_(token);
+  return session ? session.role : "";
 }
 
 function isValidSession_(token) {
-  return getSessionRole_(token) !== "";
+  return getSession_(token) !== null;
+}
+
+function getSessionActor_(token) {
+  var session = getSession_(token);
+  if (!session) return null;
+  if (session.type === "user") {
+    return {
+      userId: session.userId || "",
+      googleSubjectId: session.googleSubjectId || "",
+      email: session.email || "",
+      displayName: session.displayName || "",
+      username: session.username || "",
+      roleId: session.roleId || "",
+      roleName: session.roleName || ""
+    };
+  }
+  return {
+    userId: "",
+    googleSubjectId: "",
+    email: "",
+    displayName: session.role === "viewer" ? "Admin (legacy viewer)" : "Admin (legacy)",
+    username: "",
+    roleId: session.role === "viewer" ? "legacy_viewer" : "legacy_owner",
+    roleName: session.role === "viewer" ? "Legacy Viewer" : "Legacy Owner"
+  };
 }
 
 function hasWriteAccess_(token) {
-  return getSessionRole_(token) === "owner";
+  var session = getSession_(token);
+  if (!session) return false;
+  if (session.type === "user") {
+    // Owner-level legacy compatibility for existing callers: any non-view-only permission grants write in old checks.
+    return session.role === "owner" || hasAnyWritePermission_(session.permissions);
+  }
+  return session.role === "owner";
+}
+
+function sessionHasPermission_(token, permission) {
+  var session = getSession_(token);
+  if (!session) return false;
+  if (session.type !== "user") {
+    // Legacy sessions: owner has full access, viewer has read-only style permissions.
+    if (session.role === "owner") return true;
+    return String(permission || "").indexOf(".view") !== -1 || String(permission || "").indexOf(".export") !== -1;
+  }
+  if (isSuperAdminRoleId_(session.roleId)) return true;
+  return (session.permissions || []).indexOf(permission) !== -1;
+}
+
+function requirePermission_(token, permission) {
+  var session = getSession_(token);
+  if (!session) {
+    logAccessDenied_(permission, "Sesi tidak valid");
+    return { ok: false, response: authRequired_() };
+  }
+  if (session.type === "user") {
+    var user = findAdminUserById_(session.userId);
+    if (!user) {
+      logAccessDenied_(permission, "Akun admin tidak ditemukan");
+      return { ok: false, response: authRequired_("Akun admin tidak ditemukan.") };
+    }
+    if (user.status !== "active") {
+      logAccessDenied_(permission, "Akun dinonaktifkan");
+      return { ok: false, response: forbidden_("Akun admin dinonaktifkan.") };
+    }
+    var role = getRoleById_(user.roleId);
+    var perms = role && Array.isArray(role.permissions) ? role.permissions : [];
+    if (!isSuperAdminRoleId_(user.roleId) && perms.indexOf(permission) === -1) {
+      logAccessDenied_(permission, "Izin tidak dimiliki");
+      return { ok: false, response: forbidden_("Anda tidak memiliki izin untuk tindakan ini.") };
+    }
+    // Re-read the role on every request so permission changes apply immediately.
+    session.permissions = perms;
+    session.roleName = role ? role.name : session.roleName;
+    session.roleId = user.roleId;
+    return { ok: true, session: session, user: user, role: role };
+  }
+  // Legacy session fallback
+  if (!sessionHasPermission_(token, permission)) {
+    logAccessDenied_(permission, "Sesi legacy tidak memiliki izin");
+    return { ok: false, response: forbidden_("Anda tidak memiliki izin untuk tindakan ini.") };
+  }
+  return { ok: true, session: session, user: null, role: null };
+}
+
+function logAccessDenied_(permission, reason) {
+  try {
+    appendLog_(
+      "AUTH_ACCESS_DENIED",
+      "System",
+      "Akses ditolak untuk izin " + String(permission || "-") + (reason ? " (" + reason + ")" : ""),
+      "",
+      "failed"
+    );
+  } catch (e) {
+    // Never let audit logging break authorization.
+  }
 }
 
 function writeAccessRequired_() {
+  return forbidden_("Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan.");
+}
+
+function forbidden_(message) {
   return jsonResponse_({
     success: false,
     code: "FORBIDDEN",
-    error: "Akun ini hanya memiliki akses baca. Hubungi pemilik sistem untuk melakukan perubahan."
+    error: message || "Anda tidak memiliki izin untuk tindakan ini."
   });
 }
 
-function authRequired_() {
+function authRequired_(message) {
   return jsonResponse_({
     success: false,
     code: "AUTH_REQUIRED",
-    error: "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
+    error: message || "Sesi admin tidak valid atau sudah kedaluwarsa. Silakan masuk kembali."
   });
 }
 
@@ -239,6 +393,9 @@ function compactConfigForStorage_(config) {
   }
   if (storable.googleSheetId === DEFAULT_CONFIG.googleSheetId) {
     delete storable.googleSheetId;
+  }
+  if (storable.googleOAuthClientId === DEFAULT_CONFIG.googleOAuthClientId) {
+    delete storable.googleOAuthClientId;
   }
   try {
     if (JSON.stringify(storable.visitPurposes || []) === JSON.stringify(DEFAULT_CONFIG.visitPurposes || [])) {
@@ -1112,6 +1269,7 @@ function mergeConfig_(base, override) {
   result.timezone = normalizeTimezone_(override.timezone || base.timezone || result.timezone);
   result.bookingCodePrefix = normalizeBookingCodePrefix_(override.bookingCodePrefix || base.bookingCodePrefix);
   result.confirmationCodePrefix = normalizeConfirmationCodePrefix_(override.confirmationCodePrefix || base.confirmationCodePrefix);
+  result.googleOAuthClientId = String(override.googleOAuthClientId != null ? override.googleOAuthClientId : (base.googleOAuthClientId || "")).trim();
   result.allowPendingScheduleEdit = override.allowPendingScheduleEdit === true || override.allowPendingScheduleEdit === "true";
   result.allowApprovedScheduleEdit = override.allowApprovedScheduleEdit === true || override.allowApprovedScheduleEdit === "true";
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);

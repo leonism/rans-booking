@@ -156,8 +156,9 @@ function sendAdminBookingNotification_(booking, config) {
 }
 
 function handleSendTestEmail_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "emails.send_test");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
   var toEmail = String(config.contactEmail || "").trim();
@@ -504,7 +505,9 @@ function createCalendarEvent_(booking, config) {
 }
 
 function handleTestCalendarConnection_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "calendar.manage");
+  if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
   var requestedId = String(payload.calendarId == null ? "" : payload.calendarId).trim();
@@ -548,8 +551,9 @@ function handleTestCalendarConnection_(payload) {
 }
 
 function handleSyncBookingCalendar_(payload) {
-  if (!isValidSession_(getSessionToken_(payload))) return authRequired_();
-  if (!hasWriteAccess_(getSessionToken_(payload))) return writeAccessRequired_();
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "calendar.manage");
+  if (!auth.ok) return auth.response;
 
   var bookingId = String(payload.bookingId || "").trim();
   if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -899,13 +903,38 @@ function getActivityLogs_(filters) {
   var search = String(filters.search || "").trim().toLowerCase();
   var from = String(filters.from || "").trim();
   var to = String(filters.to || "").trim();
+  var outcomeFilter = String(filters.outcome || "").trim().toLowerCase();
+  var targetTypeFilter = String(filters.targetType || "").trim().toLowerCase();
+  var logs = [];
+  var totalMatches = 0;
 
-  var data = getLogsSheet_().getDataRange().getValues();
-  var rows = [];
+  var sheet = getLogsSheet_();
+  var hasFilters = !!(action || actor || search || from || to || outcomeFilter || targetTypeFilter);
+  var data;
+  var fastPath = false;
+  var fastTotal = 0;
+  if (!hasFilters) {
+    var lastRow = sheet.getLastRow();
+    fastTotal = Math.max(0, lastRow - 1);
+    var endRow = lastRow - offset;
+    var startRow = Math.max(2, endRow - limit + 1);
+    var numRows = endRow >= 2 ? (endRow - startRow + 1) : 0;
+    var headerRow = sheet.getRange(1, 1, 1, Math.max(1, sheet.getLastColumn())).getValues()[0];
+    var tailRows = numRows > 0 ? sheet.getRange(startRow, 1, numRows, sheet.getLastColumn()).getValues() : [];
+    data = [headerRow].concat(tailRows);
+    fastPath = true;
+  } else {
+    data = sheet.getDataRange().getValues();
+  }
 
   // Header-aware column mapping (backward compatible with old 6-col layout).
   var header = (data.length > 0 && data[0]) ? data[0] : [];
-  var col = { id: 0, timestamp: 1, action: 2, bookingId: 3, actor: 4, status: -1, details: 5 };
+  var col = {
+    id: 0, timestamp: 1, action: 2, bookingId: 3, actor: 4, status: -1, details: 5,
+    actorUserId: -1, actorGoogleSubjectId: -1, actorEmail: -1, actorDisplayName: -1,
+    actorUsername: -1, actorRole: -1, targetType: -1, targetId: -1,
+    previousValue: -1, newValue: -1, requestId: -1, outcome: -1, ipAddress: -1, userAgent: -1
+  };
   var hasHeader = false;
   for (var h = 0; h < header.length; h++) {
     var label = String(header[h] == null ? "" : header[h]).trim().toLowerCase();
@@ -916,6 +945,20 @@ function getActivityLogs_(filters) {
     else if (label === "actor") { col.actor = h; hasHeader = true; }
     else if (label === "status") { col.status = h; hasHeader = true; }
     else if (label === "details" || label === "detail") { col.details = h; hasHeader = true; }
+    else if (label === "actor user id") { col.actorUserId = h; }
+    else if (label === "actor google subject id") { col.actorGoogleSubjectId = h; }
+    else if (label === "actor email") { col.actorEmail = h; }
+    else if (label === "actor display name") { col.actorDisplayName = h; }
+    else if (label === "actor username") { col.actorUsername = h; }
+    else if (label === "actor role") { col.actorRole = h; }
+    else if (label === "target type") { col.targetType = h; }
+    else if (label === "target id") { col.targetId = h; }
+    else if (label === "previous value") { col.previousValue = h; }
+    else if (label === "new value") { col.newValue = h; }
+    else if (label === "request id") { col.requestId = h; }
+    else if (label === "outcome") { col.outcome = h; }
+    else if (label === "ip address") { col.ipAddress = h; }
+    else if (label === "user agent") { col.userAgent = h; }
   }
   // Old 6-column rows have no Status column: [id, ts, action, bookingId, actor, details].
   if (!hasHeader && header.length <= 6) {
@@ -923,7 +966,14 @@ function getActivityLogs_(filters) {
     col.details = 5;
   }
 
-  for (var i = 1; i < data.length; i++) {
+  function cellAt(row, index) {
+    if (index < 0 || index >= row.length) return "";
+    return row[index];
+  }
+
+  // Scan newest-first (sheet is append-ordered) so we only materialize the
+  // requested page while still counting total matches for pagination.
+  for (var i = data.length - 1; i >= 1; i--) {
     var row = data[i];
     if (!row[col.id] && !row[col.action]) continue;
     var timestampRaw = row[col.timestamp];
@@ -939,26 +989,92 @@ function getActivityLogs_(filters) {
       details = String(row[5] || "");
     }
 
-    if (action && rowAction.toUpperCase() !== action) continue;
-    if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
-    if (from && day && day < from) continue;
-    if (to && day && day > to) continue;
-    if (search) {
-      var haystack = (rowAction + " " + rowActor + " " + rowStatus + " " + details + " " + bookingId).toLowerCase();
-      if (haystack.indexOf(search) === -1) continue;
+    var actorUserId = String(cellAt(row, col.actorUserId) || "");
+    var actorGoogleSubjectId = String(cellAt(row, col.actorGoogleSubjectId) || "");
+    var actorEmail = String(cellAt(row, col.actorEmail) || "");
+    var actorDisplayName = String(cellAt(row, col.actorDisplayName) || "");
+    var actorUsername = String(cellAt(row, col.actorUsername) || "");
+    var actorRole = String(cellAt(row, col.actorRole) || "");
+    var targetType = String(cellAt(row, col.targetType) || "");
+    var targetId = String(cellAt(row, col.targetId) || "");
+    var previousValue = String(cellAt(row, col.previousValue) || "");
+    var newValue = String(cellAt(row, col.newValue) || "");
+    var requestId = String(cellAt(row, col.requestId) || "");
+    var outcome = String(cellAt(row, col.outcome) || "");
+    var ipAddress = String(cellAt(row, col.ipAddress) || "");
+    var userAgent = String(cellAt(row, col.userAgent) || "");
+
+    if (!fastPath) {
+      if (action && rowAction.toUpperCase() !== action) continue;
+      if (actor && rowActor.toLowerCase().indexOf(actor) === -1) continue;
+      if (outcomeFilter && outcome.toLowerCase() !== outcomeFilter) continue;
+      if (targetTypeFilter && targetType.toLowerCase() !== targetTypeFilter) continue;
+      if (from && day && day < from) continue;
+      if (to && day && day > to) continue;
+      if (search) {
+        var haystack = (
+          rowAction + " " + rowActor + " " + rowStatus + " " + details + " " + bookingId + " " +
+          actorEmail + " " + actorDisplayName + " " + actorUsername + " " + actorRole + " " +
+          targetType + " " + targetId + " " + previousValue + " " + newValue + " " + outcome
+        ).toLowerCase();
+        if (haystack.indexOf(search) === -1) continue;
+      }
+
+      if (totalMatches >= offset && logs.length < limit) {
+        logs.push({
+          id: String(row[col.id] || ""),
+          timestamp: timestamp,
+          action: rowAction,
+          actor: rowActor,
+          status: rowStatus,
+          details: details,
+          bookingId: bookingId,
+          actorUserId: actorUserId,
+          actorGoogleSubjectId: actorGoogleSubjectId,
+          actorEmail: actorEmail,
+          actorDisplayName: actorDisplayName,
+          actorUsername: actorUsername,
+          actorRole: actorRole,
+          targetType: targetType,
+          targetId: targetId,
+          previousValue: previousValue,
+          newValue: newValue,
+          requestId: requestId,
+          outcome: outcome,
+          ipAddress: ipAddress,
+          userAgent: userAgent
+        });
+      }
+      totalMatches++;
+      continue;
     }
-    rows.push({
+
+    // Fast path: data already contains only the requested page window.
+    logs.push({
       id: String(row[col.id] || ""),
       timestamp: timestamp,
       action: rowAction,
       actor: rowActor,
       status: rowStatus,
       details: details,
-      bookingId: bookingId
+      bookingId: bookingId,
+      actorUserId: actorUserId,
+      actorGoogleSubjectId: actorGoogleSubjectId,
+      actorEmail: actorEmail,
+      actorDisplayName: actorDisplayName,
+      actorUsername: actorUsername,
+      actorRole: actorRole,
+      targetType: targetType,
+      targetId: targetId,
+      previousValue: previousValue,
+      newValue: newValue,
+      requestId: requestId,
+      outcome: outcome,
+      ipAddress: ipAddress,
+      userAgent: userAgent
     });
   }
-  rows.reverse();
-  return { logs: rows.slice(offset, offset + limit), total: rows.length };
+  return { logs: logs, total: fastPath ? fastTotal : totalMatches };
 }
 
 // Backward-compatible helper: reminder emails now use the visitReminder template.
@@ -974,16 +1090,114 @@ function jsonResponse_(data) {
   return output;
 }
 
-function appendLog_(action, actor, details, bookingId, status) {
+/* ============================ AUDIT CONTEXT ============================ */
+
+/**
+ * Per-execution audit context. Apps Script serves one request per execution, so
+ * a module-level value is safe and lets every appendLog_ call attribute the
+ * real authenticated actor without threading a token through every helper.
+ */
+var ACTIVE_AUDIT_CONTEXT_ = null;
+
+function setAuditRequestContext_(context) {
+  ACTIVE_AUDIT_CONTEXT_ = context || null;
+}
+
+function getAuditRequestContext_() {
+  return ACTIVE_AUDIT_CONTEXT_;
+}
+
+function resolveActorAttribution_(actorLabel, context) {
+  var label = String(actorLabel || "").trim();
+  var actor = context && context.actor ? context.actor : null;
+  var isGenericAdmin =
+    !label ||
+    label === "Admin" ||
+    label === "Admin (viewer)" ||
+    label === "Admin (legacy)" ||
+    label === "Admin (legacy viewer)";
+
+  if (actor) {
+    var display = actor.displayName || actor.email || "Admin";
+    return {
+      label: isGenericAdmin ? display : label,
+      userId: actor.userId || "",
+      googleSubjectId: actor.googleSubjectId || "",
+      email: actor.email || "",
+      displayName: actor.displayName || "",
+      username: actor.username || "",
+      role: actor.roleId || actor.roleName || ""
+    };
+  }
+
+  return {
+    label: label || "System",
+    userId: "",
+    googleSubjectId: "",
+    email: "",
+    displayName: label || "System",
+    username: "",
+    role: ""
+  };
+}
+
+function outcomeFromStatus_(status, action) {
+  var key = String(status || "").trim().toLowerCase();
+  var act = String(action || "").toUpperCase();
+  if (key === "failed" || key === "failure" || key === "error") return "failure";
+  if (key === "skipped") return "skipped";
+  if (key === "sent" || key === "success" || key === "ok") return "success";
+  if (act.indexOf("FAILED") !== -1 || act.indexOf("DENIED") !== -1 || act.indexOf("LOCKOUT") !== -1) {
+    return "failure";
+  }
+  return "success";
+}
+
+function stringifyLogValue_(value) {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "string") return value;
   try {
+    return JSON.stringify(value);
+  } catch (e) {
+    return String(value);
+  }
+}
+
+/**
+ * Appends one audit row. `meta` carries structured target/change/outcome data;
+ * actor identity is resolved from the authenticated request context whenever
+ * the caller passes the generic "Admin" label.
+ */
+function appendLog_(action, actor, details, bookingId, status, meta) {
+  try {
+    var context = getAuditRequestContext_();
+    meta = meta || {};
+    var attr = resolveActorAttribution_(actor, context);
+    var targetType = String(meta.targetType || (bookingId ? "booking" : ""));
+    var targetId = meta.targetId != null ? String(meta.targetId) : (bookingId ? String(bookingId) : "");
+    var outcome = String(meta.outcome || outcomeFromStatus_(status, action));
     getLogsSheet_().appendRow([
-      "log-" + Date.now(),
+      "log-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
       new Date().toISOString(),
       action,
       bookingId || "",
-      actor,
+      attr.label,
       status || "",
-      details
+      details,
+      attr.userId,
+      attr.googleSubjectId,
+      attr.email,
+      attr.displayName,
+      attr.username,
+      attr.role,
+      targetType,
+      targetId,
+      stringifyLogValue_(meta.previousValue),
+      stringifyLogValue_(meta.newValue),
+      meta.requestId || (context && context.requestId) || "",
+      outcome,
+      meta.ipAddress || (context && context.ipAddress) || "",
+      meta.userAgent || (context && context.userAgent) || ""
     ]);
   } catch (e) {
     Logger.log("appendLog_ warning: " + e.toString());

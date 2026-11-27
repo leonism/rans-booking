@@ -91,6 +91,9 @@ interface BookingsTabProps {
   requestedBookingId?: string | null;
   onRequestedBookingHandled?: () => void;
   onOpenGlobalSearch?: () => void;
+  /** Presentation-only permission hint; backend remains authoritative. */
+  canWrite?: boolean;
+  canReschedule?: boolean;
 }
 
 export const BookingsTab: React.FC<BookingsTabProps> = ({
@@ -109,7 +112,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   onOpenCalendar,
   requestedBookingId = null,
   onRequestedBookingHandled,
-  onOpenGlobalSearch
+  onOpenGlobalSearch,
+  canWrite = true,
+  canReschedule = true
 }) => {
   const view = useBookingsView({
     config,
@@ -117,8 +122,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     searchQuery,
     statusFilter,
     sortBy,
-    onUpdateBookingStatus,
-    onUpdateBookingSchedule,
+    onUpdateBookingStatus: canWrite ? onUpdateBookingStatus : async () => false,
+    onUpdateBookingSchedule: canReschedule ? onUpdateBookingSchedule : async () => ({ ok: false, message: 'Tidak memiliki izin reschedule.' }),
     onSyncBookingCalendar
   });
   const capacityMobileId = useId();
@@ -216,13 +221,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               pagedBookings={view.pagedBookings}
               pendingBookingId={view.pendingBookingId}
               pendingAction={view.pendingAction}
-              onApprove={view.handleApprove}
-              onComplete={view.handleComplete}
-              onCancel={view.handleCancel}
-              onDecline={view.setDeclineTarget}
-              onEdit={view.setEditTarget}
+              onApprove={canWrite ? view.handleApprove : undefined}
+              onComplete={canWrite ? view.handleComplete : undefined}
+              onCancel={canWrite ? view.handleCancel : undefined}
+              onDecline={canWrite ? view.setDeclineTarget : undefined}
+              onEdit={canReschedule ? view.setEditTarget : undefined}
               onDetail={view.openDetail}
-              onMarkNoShow={view.handleMarkNoShow}
+              onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
               filteredCount={view.filteredBookings.length}
               page={view.page}
               totalPages={view.totalPages}
@@ -243,12 +248,12 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 config={config}
                 onOpenCalendar={onOpenCalendar}
                 onDetail={view.openDetail}
-                onApprove={view.handleApprove}
-                onComplete={view.handleComplete}
-                onCancel={view.handleCancel}
-                onDecline={view.setDeclineTarget}
-                onEdit={view.setEditTarget}
-                onMarkNoShow={view.handleMarkNoShow}
+                onApprove={canWrite ? view.handleApprove : undefined}
+                onComplete={canWrite ? view.handleComplete : undefined}
+                onCancel={canWrite ? view.handleCancel : undefined}
+                onDecline={canWrite ? view.setDeclineTarget : undefined}
+                onEdit={canReschedule ? view.setEditTarget : undefined}
+                onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
@@ -264,11 +269,11 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           booking={view.selectedBookingDetail}
           config={config}
           isBusy={view.pendingBookingId === view.selectedBookingDetail.id}
-          onApprove={view.handleApprove}
-          onComplete={view.handleComplete}
-          onCancel={view.handleCancel}
-          onDecline={view.setDeclineTarget}
-          onMarkNoShow={view.handleMarkNoShow}
+          onApprove={canWrite ? view.handleApprove : undefined}
+          onComplete={canWrite ? view.handleComplete : undefined}
+          onCancel={canWrite ? view.handleCancel : undefined}
+          onDecline={canWrite ? view.setDeclineTarget : undefined}
+          onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
           onSyncCalendar={onSyncBookingCalendar}
           onClose={() => view.setSelectedBookingId(null)}
         />

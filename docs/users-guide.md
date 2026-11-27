@@ -40,6 +40,7 @@ Panduan ini menjelaskan cara menggunakan aplikasi **Rans Booking** untuk dua kel
      - [5.4.7 Subtab: Keamanan & Tampilan](#547-subtab-keamanan--tampilan)
    - [5.5 Modul: Log Aktivitas](#55-modul-log-aktivitas)
    - [5.6 Modul: Google Sheets & Script](#56-modul-google-sheets--script)
+   - [5.7 Modul: Akses & Peran](#57-modul-akses--peran)
 6. [Skenario penggunaan umum](#6-skenario-penggunaan-umum)
 7. [FAQ & pemecahan masalah pengguna](#7-faq--pemecahan-masalah-pengguna)
 8. [Referensi dokumen terkait](#8-referensi-dokumen-terkait)
@@ -64,13 +65,14 @@ Lihat alur visual di [`DIAGRAM.md`](./DIAGRAM.md).
 | Peran | URL | Keterangan |
 | --- | --- | --- |
 | Pengunjung (publik) | `/` | Formulir/wizard pemesanan kunjungan |
-| Pengurus/Buna (admin) | `/buna/` | Portal admin (memerlukan kunci admin) |
-| Pengurus baca-saja (viewer) | `/buna/` | Opsional; memakai kunci viewer terpisah bila dikonfigurasi backend |
+| Pengurus/Buna (admin) | `/buna/` | Portal admin dengan Google Sign-In + RBAC |
+| Akun baca-saja / terbatas | `/buna/` | Role/permission ditentukan oleh Super Admin (mis. Viewer, Booking Manager, custom role) |
 
 Catatan:
-- Kunci viewer hanya aktif jika backend menyediakan `ADMIN_VIEWER_KEY` (Script Property Apps Script atau variabel lingkungan Express). Tanpa itu, hanya kunci pemilik yang bisa masuk.
-- Tampilan dan fitur mengikuti konfigurasi yang aktif (jam operasional, kuota, mode persetujuan, template email, dll.).
-- Ketersediaan slot dihitung dari aturan sistem dan data reservasi yang berlaku; sistem backend tetap memvalidasi ulang saat pengajuan.
+- Login admin menggunakan **Google Sign-In**. Tidak ada password/sistem undangan; akun harus diprovinsi oleh Super Admin di **Akses & Peran**.
+- Bootstrap Super Admin default: `optikalbahari@gmail.com` (idempoten, dikonfigurasi lewat Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` / env).
+- Tampilan dan fitur mengikuti konfigurasi aktif dan permission akun yang login.
+- Ketersediaan slot dihitung dari aturan sistem dan data reservasi yang berlaku; backend tetap memvalidasi ulang saat pengajuan.
 
 ---
 
@@ -211,12 +213,13 @@ Bagian ini menjelaskan cara masuk, memahami dashboard, menjalankan aksi reservas
 
 | Sub-modul | Fungsi | Apa yang diharapkan |
 |---|---|---|
-| Login kunci admin | Autentikasi pengurus | Kunci diverifikasi di backend; browser menerima token sesi, bukan kunci mentah |
-| Login kunci viewer (opsional) | Akses baca-saja | Hanya tersedia jika `ADMIN_VIEWER_KEY` dikonfigurasi; data bisa dilihat, aksi tulis ditolak |
+| Google Sign-In | Autentikasi pengurus | Frontend mendapat Google ID credential, backend memverifikasi token (`aud/iss/exp/email_verified/sub`) dan memetakan ke akun admin aktif yang diprovinsi |
+| RBAC & permission | Otorisasi berbasis peran | Tab/aksi hanya tampil jika permission ada; backend tetap menolak aksi yang tidak diizinkan |
+| Bootstrap Super Admin | Akses awal aman | `optikalbahari@gmail.com` (default) diprovinsi idempoten sebagai Super Admin; tidak bisa diklaim hanya dengan mengetik email |
 | Pemulihan koneksi webhook | Memperbaiki URL `/exec` saat login gagal/sync bermasalah | Admin dapat mengatur URL webhook dari layar login tanpa sesi aktif |
-| Sesi kedaluwarsa | Keamanan sesi | Jika token kedaluwarsa, admin diminta login ulang |
+| Sesi & revokasi | Keamanan sesi | Sesi kedaluwarsa mengikuti `securitySettings.sessionTimeoutHours`; logout/suspend/perubahan role-permission dapat mencabut sesi |
 
-**Contoh:** Admin mengganti deployment Apps Script. Login lama gagal sync; admin membuka panel koneksi di layar login, menempel URL `/exec` baru, menguji koneksi, lalu login kembali.
+**Contoh:** Super Admin login dengan Google, membuka **Akses & Peran**, memprovinsi akun `staff@...` sebagai Booking Manager. Saat role diubah atau akun di-suspend, sesi aktif akun tersebut dicabut dan akses ditolak pada permintaan berikutnya.
 
 ### 4.2 Navigasi utama dashboard
 
@@ -226,7 +229,7 @@ Bagian ini menjelaskan cara masuk, memahami dashboard, menjalankan aksi reservas
 |---|---|---|
 | Header & status sync | Menunjukkan mode data, status sinkron, waktu sync terakhir | Admin tahu apakah data berasal dari webhook/API/local dan apakah sinkron berhasil |
 | Kartu KPI | Ringkasan operasional cepat | Pending, terjadwal, pengunjung hari ini, mode persetujuan; dapat dipakai sebagai konteks/filter cepat |
-| Tab admin | Navigasi modul kerja | 6 tab: Daftar Reservasi, Kalender & Kepadatan, Template Email Notifikasi, Log Aktivitas, Konfigurasi Sistem, Google Sheets & Script |
+| Tab admin | Navigasi modul kerja | 7 tab: Daftar Reservasi, Kalender & Kepadatan, Template Email Notifikasi, Log Aktivitas, Akses & Peran, Konfigurasi Sistem, Google Sheets & Script (ditampilkan sesuai permission) |
 | FAB Tambah Reservasi | Input reservasi manual | Tersedia dari dashboard; membuka modal pembuatan booking |
 | Refresh/Logout | Kontrol sesi dan data | Refresh memuat ulang data; logout mengakhiri sesi dan membersihkan cache PII sesuai aturan |
 | Pencarian global (Command Palette) | Cari & navigasi cepat | `Ctrl/⌘+K` atau klik field pencarian di toolbar Reservasi membuka pencarian global. Mencari reservasi (nama, email, WhatsApp, ID, kode konfirmasi), tab/halaman admin, sub-bagian konfigurasi, dan aksi cepat. Mendukung Bahasa + English dan filter lanjutan seperti `leo status:selesai`, `email:budi`, `wa:0812`. |
@@ -563,6 +566,27 @@ Modul integrasi dan pemulihan koneksi backend Apps Script.
 
 - **Setelah update kode GAS:** Admin menjalankan `npm run build:gas`, paste `Code.gs`, deploy New version, lalu test ping dari tab ini. Diharapkan: ping sukses, versi deployment sesuai, dan aksi admin seperti `save_config`/`get_logs` berfungsi.
 
+### 5.7 Modul: Akses & Peran
+
+Modul RBAC untuk mengelola akun admin, role, permission, dan revokasi sesi.
+
+#### Sub-modul
+
+| Sub-modul | Fungsi | Apa yang diharapkan |
+|---|---|---|
+| Akun Admin | Daftar/provisi akun | Super Admin dapat menambah akun Google (email), set display name/username, assign role, suspend/activate, delete, dan cabut sesi |
+| Peran & Izin | Kelola role RBAC | Buat/edit/hapus custom role; set permission granular; Super Admin tetap protected |
+| Sesi | Kontrol akses aktif | Logout, suspend, role/permission change, atau revoke admin mencabut sesi aktif |
+| Audit | Jejak perubahan akses | Perubahan user/role/permission/login/logout/denied access tercatat di Log Aktivitas |
+
+#### Contoh use case
+
+- **Menambah pengurus baru:** Super Admin buka **Akses & Peran** → tambah email Google `petugas@contoh.com` → assign role Booking Manager. Diharapkan: petugas dapat login dengan Google Sign-In dan hanya melihat/menjalankan aksi sesuai permission.
+- **Menonaktifkan akun:** Super Admin suspend akun. Diharapkan: sesi aktif dicabut, akun tidak bisa login/mengakses aksi protected.
+- **Role custom:** Super Admin membuat role "Koordinator Kalender" dengan permission calendar/emails terbatas. Diharapkan: backend menolak aksi di luar permission meski UI dimanipulasi.
+
+> Catatan: Bootstrap Super Admin default `optikalbahari@gmail.com` diprovinsi idempoten dan tidak dapat dihapus/didemote/suspended jika itu adalah Super Admin aktif terakhir.
+
 ---
 
 ## 6. Skenario penggunaan umum
@@ -627,3 +651,16 @@ Dokumen FAQ mencakup: pertanyaan pengunjung, admin/pengurus, konfigurasi/email/k
 - [`DIAGRAM.md`](./DIAGRAM.md) — diagram alur/journey publik dan admin
 - [`DESIGN.md`](./DESIGN.md) — panduan desain/UI
 - [`email-templates.md`](./email-templates.md) — referensi materi template email
+
+### 2.4 Akses & Peran
+
+Tab **Akses & Peran** (terlihat sesuai izin) digunakan untuk:
+
+- Menambah akun admin berdasarkan email Google.
+- Mengubah nama tampilan, username, role, dan status aktif/suspended.
+- Mencabut sesi aktif pengguna.
+- Menghapus akun admin (dengan perlindungan last active Super Admin / self-delete).
+- Membuat, mengubah, dan menghapus role custom.
+- Menetapkan izin granular per role.
+
+Setiap perubahan akses dicatat di **Log Aktivitas**.

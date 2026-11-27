@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { registerAdminAuthRoutes } from './server/routes/adminAuthRoutes.js';
 import { registerAdminBookingRoutes } from './server/routes/adminBookingRoutes.js';
 import { registerAdminConfigRoutes } from './server/routes/adminConfigRoutes.js';
+import { registerAdminUserRoutes } from './server/routes/adminUserRoutes.js';
 import { registerPublicRoutes } from './server/routes/publicRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -21,11 +22,12 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Route groups. Auth is enforced inside the admin modules via `requireAuth`.
+// Route groups. Auth is enforced inside the admin modules via `requirePermission`.
 registerPublicRoutes(app);
 registerAdminAuthRoutes(app);
 registerAdminBookingRoutes(app);
 registerAdminConfigRoutes(app);
+registerAdminUserRoutes(app);
 
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //
 
@@ -45,8 +47,13 @@ async function startServer() {
   }
 
   app.listen(PORT, () => {
-    if (isProduction && !process.env.ADMIN_KEY) {
-      console.warn('[security] ADMIN_KEY is not set; the default local key is in use.');
+    if (!process.env.GOOGLE_OAUTH_CLIENT_ID) {
+      console.warn(
+        '[security] GOOGLE_OAUTH_CLIENT_ID is not set; Google Sign-In verification will fail until configured.'
+      );
+    }
+    if (isProduction && !process.env.RANS_DEV_AUTH) {
+      console.log('[security] Legacy key login is disabled in production. Use Google Sign-In.');
     }
     console.log(
       `Rumah Anak Surga server running on http://localhost:${PORT} (${isProduction ? 'production' : 'development'}, api mode)`

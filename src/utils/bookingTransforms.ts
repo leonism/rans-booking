@@ -111,6 +111,9 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     googleSheetWebhookUrl: typeof safe.googleSheetWebhookUrl === 'string'
       ? safe.googleSheetWebhookUrl
       : DEFAULT_CONFIG.googleSheetWebhookUrl,
+    googleOAuthClientId: typeof safe.googleOAuthClientId === 'string'
+      ? safe.googleOAuthClientId.trim()
+      : String(DEFAULT_CONFIG.googleOAuthClientId || ''),
     emailTemplates: {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl.approvalNotification || {}) },
@@ -349,6 +352,9 @@ export function mergeRemoteConfig(
   }
   if (!merged.googleSheetId) {
     merged.googleSheetId = previous.googleSheetId;
+  }
+  if (!merged.googleOAuthClientId) {
+    merged.googleOAuthClientId = (previous as any).googleOAuthClientId || '';
   }
   return merged;
 }

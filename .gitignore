@@ -6,6 +6,7 @@ coverage/
 .impeccable
 *.log
 .env*
+.env.example
 !.env.example
 AGENTS.md
 .impeccable

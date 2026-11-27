@@ -1,0 +1,284 @@
+import type { Express } from 'express';
+import { randomUUID } from 'node:crypto';
+import { PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '../../src/data/rbac.js';
+import type { AdminAccountStatus, AdminUser, PermissionId } from '../../src/types/rbac.js';
+import { logFromRequest, requirePermission, type RequestActor } from '../auth.js';
+import {
+  adminUsers,
+  canRemoveOrDemoteLastSuperAdmin,
+  findUserByEmail,
+  findUserById,
+  getRole,
+  normalizeEmail,
+  publicUser,
+  revokeUserSessions,
+  roles
+} from '../rbac.js';
+import { sessions } from '../state.js';
+
+const ALL_PERMISSIONS: PermissionId[] = PERMISSION_CATALOG.map((p) => p.id);
+
+function actorOf(res: any): RequestActor {
+  return res.locals.actor as RequestActor;
+}
+
+export function registerAdminUserRoutes(app: Express) {
+  app.get('/api/admin/users', requirePermission('users.view'), (_req, res) => {
+    const users = [...adminUsers.values()].map(publicUser);
+    res.json({ success: true, users });
+  });
+
+  app.post('/api/admin/users', requirePermission('users.create'), (req, res) => {
+    const email = normalizeEmail(req.body?.email);
+    const displayName = String(req.body?.displayName || '').trim();
+    const username = String(req.body?.username || '').trim();
+    const roleId = String(req.body?.roleId || '').trim();
+    const status: AdminAccountStatus = String(req.body?.status || 'active').toLowerCase() === 'suspended' ? 'suspended' : 'active';
+
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ success: false, error: 'Email Google wajib diisi.' });
+    }
+    if (!displayName) {
+      return res.status(400).json({ success: false, error: 'Nama tampilan wajib diisi.' });
+    }
+    const role = getRole(roleId);
+    if (!role) {
+      return res.status(400).json({ success: false, error: 'Role tidak valid.' });
+    }
+    if (findUserByEmail(email)) {
+      return res.status(409).json({ success: false, error: 'Email sudah terdaftar sebagai akun admin.' });
+    }
+    if (roleId === SUPER_ADMIN_ROLE_ID && !actorOf(res).roleId) {
+      return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
+    }
+
+    const actor = actorOf(res);
+    const now = new Date().toISOString();
+    const user: AdminUser = {
+      id: `usr-${randomUUID()}`,
+      googleSubjectId: '',
+      email,
+      displayName,
+      username,
+      roleId,
+      status,
+      createdAt: now,
+      createdBy: actor.email || actor.displayName,
+      updatedAt: now,
+      updatedBy: actor.email || actor.displayName,
+      lastLoginAt: '',
+      notes: String(req.body?.notes || '').trim()
+    };
+    adminUsers.set(user.id, user);
+
+    logFromRequest(
+      res,
+      roleId === SUPER_ADMIN_ROLE_ID ? 'SUPERADMIN_CREATED' : 'USER_CREATED',
+      `Created admin user ${email} role=${roleId}`,
+      '',
+      'success',
+      { targetType: 'user', targetId: user.id, newValue: { email, roleId, status } }
+    );
+    res.status(201).json({ success: true, user: publicUser(user) });
+  });
+
+  app.patch('/api/admin/users/:id', requirePermission('users.edit'), (req, res) => {
+    const user = findUserById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, error: 'User admin tidak ditemukan.' });
+
+    const before = { ...user };
+    if (req.body?.displayName !== undefined) user.displayName = String(req.body.displayName || '').trim();
+    if (req.body?.username !== undefined) user.username = String(req.body.username || '').trim();
+    if (req.body?.notes !== undefined) user.notes = String(req.body.notes || '').trim();
+
+    if (req.body?.roleId !== undefined) {
+      const nextRole = getRole(String(req.body.roleId || '').trim());
+      if (!nextRole) return res.status(400).json({ success: false, error: 'Role tidak valid.' });
+      const actor = actorOf(res);
+      if (nextRole.id === SUPER_ADMIN_ROLE_ID && !actor.permissions?.includes('users.assign_roles') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+        return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
+      }
+      user.roleId = nextRole.id;
+    }
+
+    if (req.body?.status !== undefined) {
+      user.status = String(req.body.status).toLowerCase() === 'suspended' ? 'suspended' : 'active';
+    }
+
+    const users = [...adminUsers.values()];
+    if (!canRemoveOrDemoteLastSuperAdmin(users, user.id, user.roleId, user.status)) {
+      return res.status(409).json({
+        success: false,
+        error: 'Tidak dapat menurunkan atau menonaktifkan Super Admin aktif terakhir.'
+      });
+    }
+
+    user.updatedAt = new Date().toISOString();
+    user.updatedBy = actorOf(res).email || actorOf(res).displayName;
+    adminUsers.set(user.id, user);
+
+    const roleOrStatusChanged = before.roleId !== user.roleId || before.status !== user.status;
+    if (roleOrStatusChanged) revokeUserSessions(user.id);
+
+    let action = 'USER_UPDATED';
+    if (before.status !== user.status) action = user.status === 'suspended' ? 'USER_SUSPENDED' : 'USER_ACTIVATED';
+    if (before.roleId !== user.roleId) action = 'USER_ROLE_CHANGED';
+
+    logFromRequest(res, action, `Updated admin user ${user.email} (${user.id})`, '', 'success', {
+      targetType: 'user',
+      targetId: user.id,
+      previousValue: { roleId: before.roleId, status: before.status, displayName: before.displayName },
+      newValue: { roleId: user.roleId, status: user.status, displayName: user.displayName }
+    });
+    res.json({ success: true, user: publicUser(user) });
+  });
+
+  app.delete('/api/admin/users/:id', requirePermission('users.delete'), (req, res) => {
+    const user = findUserById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, error: 'User admin tidak ditemukan.' });
+
+    const actor = actorOf(res);
+    if (actor.userId && actor.userId === user.id) {
+      return res.status(409).json({ success: false, error: 'Tidak dapat menghapus akun Anda sendiri.' });
+    }
+
+    const remaining = [...adminUsers.values()].filter((u) => u.id !== user.id);
+    if (user.roleId === SUPER_ADMIN_ROLE_ID && remaining.every((u) => u.roleId !== SUPER_ADMIN_ROLE_ID || u.status !== 'active')) {
+      return res.status(409).json({ success: false, error: 'Tidak dapat menghapus Super Admin aktif terakhir.' });
+    }
+
+    revokeUserSessions(user.id);
+    adminUsers.delete(user.id);
+    logFromRequest(res, 'USER_DELETED', `Deleted admin user ${user.email} (${user.id})`, '', 'success', {
+      targetType: 'user',
+      targetId: user.id,
+      previousValue: { email: user.email, roleId: user.roleId, status: user.status }
+    });
+    res.json({ success: true });
+  });
+
+  app.post('/api/admin/users/:id/revoke-sessions', requirePermission('system.manage_sessions'), (req, res) => {
+    const user = findUserById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, error: 'User admin tidak ditemukan.' });
+    const actor = actorOf(res);
+    if (actor.userId === user.id) {
+      return res.status(409).json({ success: false, error: 'Tidak dapat mencabut sesi akun Anda sendiri dari sini.' });
+    }
+    const removed = revokeUserSessions(user.id);
+    logFromRequest(res, 'AUTH_SESSION_REVOKED', `Revoked sessions for ${user.email}`, '', 'success', {
+      targetType: 'user',
+      targetId: user.id,
+      newValue: { revokedSessions: removed }
+    });
+    res.json({ success: true, revoked: removed });
+  });
+
+  app.get('/api/admin/sessions', requirePermission('system.manage_sessions'), (req, res) => {
+    const userId = String(req.query.userId || '').trim();
+    const now = Date.now();
+    const list = [...sessions.entries()]
+      .filter(([, s]) => s.expiresAt > now && (!userId || s.userId === userId))
+      .map(([token, s]) => ({
+        tokenPreview: `${token.slice(0, 8)}…`,
+        userId: s.userId || '',
+        email: s.email || '',
+        displayName: s.displayName || '',
+        expiresAt: new Date(s.expiresAt).toISOString(),
+        roleId: s.roleId || s.role
+      }));
+    res.json({ success: true, sessions: list });
+  });
+
+  app.get('/api/admin/roles', requirePermission('roles.view'), (_req, res) => {
+    res.json({ success: true, roles: [...roles.values()] });
+  });
+
+  app.post('/api/admin/roles', requirePermission('roles.create'), (req, res) => {
+    const actor = actorOf(res);
+    if (!actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+      return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan izin role.' });
+    }
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ success: false, error: 'Nama role wajib diisi.' });
+    const id = `role_${randomUUID().slice(0, 8)}`;
+    const permissions = normalizePermissions(req.body?.permissions);
+    const now = new Date().toISOString();
+    const role = {
+      id,
+      name,
+      description: String(req.body?.description || '').trim(),
+      permissions,
+      isSystem: false,
+      protected: false,
+      createdAt: now,
+      createdBy: actor.email || actor.displayName,
+      updatedAt: now,
+      updatedBy: actor.email || actor.displayName
+    };
+    roles.set(id, role);
+    logFromRequest(res, 'ROLE_CREATED', `Created role ${name} (${id})`, '', 'success', {
+      targetType: 'role',
+      targetId: id,
+      newValue: { name, permissions }
+    });
+    res.status(201).json({ success: true, role });
+  });
+
+  app.patch('/api/admin/roles/:id', requirePermission('roles.edit'), (req, res) => {
+    const role = roles.get(req.params.id);
+    if (!role) return res.status(404).json({ success: false, error: 'Role tidak ditemukan.' });
+    const actor = actorOf(res);
+    if (!actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
+      return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan izin role.' });
+    }
+
+    const before = { name: role.name, permissions: [...role.permissions] };
+    if (req.body?.name !== undefined) role.name = String(req.body.name || '').trim() || role.name;
+    if (req.body?.description !== undefined) role.description = String(req.body.description || '').trim();
+    if (role.id === SUPER_ADMIN_ROLE_ID) {
+      role.permissions = [...ALL_PERMISSIONS];
+      role.protected = true;
+    } else if (req.body?.permissions !== undefined) {
+      role.permissions = normalizePermissions(req.body.permissions);
+    }
+    role.updatedAt = new Date().toISOString();
+    role.updatedBy = actor.email || actor.displayName;
+
+    // Permission changes take effect immediately for every user on this role.
+    for (const user of adminUsers.values()) {
+      if (user.roleId === role.id) revokeUserSessions(user.id);
+    }
+
+    logFromRequest(res, 'ROLE_UPDATED', `Updated role ${role.name} (${role.id})`, '', 'success', {
+      targetType: 'role',
+      targetId: role.id,
+      previousValue: before,
+      newValue: { name: role.name, permissions: role.permissions }
+    });
+    res.json({ success: true, role });
+  });
+
+  app.delete('/api/admin/roles/:id', requirePermission('roles.delete'), (req, res) => {
+    const role = roles.get(req.params.id);
+    if (!role) return res.status(404).json({ success: false, error: 'Role tidak ditemukan.' });
+    if (role.protected || role.id === SUPER_ADMIN_ROLE_ID) {
+      return res.status(409).json({ success: false, error: 'Role terlindungi tidak dapat dihapus.' });
+    }
+    if ([...adminUsers.values()].some((u) => u.roleId === role.id)) {
+      return res.status(409).json({ success: false, error: 'Role masih digunakan oleh akun admin.' });
+    }
+    roles.delete(role.id);
+    logFromRequest(res, 'ROLE_DELETED', `Deleted role ${role.name} (${role.id})`, '', 'success', {
+      targetType: 'role',
+      targetId: role.id,
+      previousValue: { name: role.name, permissions: role.permissions }
+    });
+    res.json({ success: true });
+  });
+}
+
+function normalizePermissions(raw: unknown): PermissionId[] {
+  if (!Array.isArray(raw)) return [];
+  const allowed = new Set(ALL_PERMISSIONS);
+  return raw.map((p) => String(p)).filter((p): p is PermissionId => allowed.has(p as PermissionId));
+}

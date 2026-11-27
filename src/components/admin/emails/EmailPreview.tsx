@@ -10,6 +10,7 @@ interface EmailPreviewProps {
   body: string;
   previewHtml: string;
   onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
+  canSendTest?: boolean;
 }
 
 export const EmailPreview: React.FC<EmailPreviewProps> = ({
@@ -17,7 +18,8 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
   subject,
   body,
   previewHtml,
-  onSendTestEmail
+  onSendTestEmail,
+  canSendTest = true
 }) => {
   const contactEmail = config.contactEmail || '';
   const [sendState, setSendState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -79,9 +81,15 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
             <button
               type="button"
               onClick={handleSendTest}
-              disabled={sendState === 'sending' || !contactEmail}
+              disabled={sendState === 'sending' || !contactEmail || !canSendTest}
+              title={
+                !canSendTest
+                  ? 'Anda tidak memiliki izin mengirim email uji.'
+                  : contactEmail
+                    ? `Kirim uji coba ke ${contactEmail}`
+                    : 'Email Pengurus belum diatur'
+              }
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]"
-              title={contactEmail ? `Kirim uji coba ke ${contactEmail}` : 'Email Pengurus belum diatur'}
             >
               {sendState === 'sending' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

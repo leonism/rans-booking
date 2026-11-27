@@ -36,6 +36,7 @@ Runtime data modes are resolved automatically (no build-time flag):
 
 Key references:
 - `README.md` — operations/deployment/config/troubleshooting
+- `docs/AUTHENTICATION.md` — Google Sign-In, RBAC, bootstrap, audit, migration, security
 - `docs/ARCHITECTURE.md` — architecture, contracts, invariants
 - `docs/DIAGRAM.md` — flows/journeys
 - `docs/DESIGN.md` — UI/design rules
@@ -127,10 +128,14 @@ Create a local `.env` from `.env.example` when needed, or set variables in your 
 | Variable | File / where to set | Required | Purpose | Notes |
 | --- | --- | --- | --- | --- |
 | `VITE_WEBHOOK_URL` | `.env`, CI/build env | Recommended for static prod | Build-time fallback Apps Script `/exec` URL | Vite env is **build-time only**. Redeploy frontend after changing. Used for fresh browser/incognito before webhook is set in `/buna`. |
+| `VITE_GOOGLE_CLIENT_ID` | `.env`, CI/build env | Required for Google Sign-In | Public Google OAuth Web Client ID | Vite env is **build-time only**. Restart dev server/redeploy after changing. See [docs/AUTHENTICATION.md](./AUTHENTICATION.md#google-oauth-setup). |
+| `GOOGLE_OAUTH_CLIENT_ID` | Express env / Apps Script Script Property | Required for Google Sign-In verification | Backend audience verification for Google ID tokens | Must match the same OAuth Web Client ID. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express env / Apps Script Script Property | Optional | Initial Super Admin email | Defaults to `optikalbahari@gmail.com`. |
+| `RANS_DEV_AUTH` | Express env | Optional | Legacy key-login bridge control | Disabled in production by default. Use only for controlled migration/dev. |
 | `SPREADSHEET_ID` | shell/CI env before `npm run build:gas` | Optional (standalone GAS) | Baked into generated `Code.gs` for standalone scripts | Edit/run in build environment; do not commit secrets unnecessarily. |
 | `ADMIN_EMAIL` | shell/CI env before `npm run build:gas` | Recommended | Baked into generated `Code.gs` as default admin/contact email | Falls back to `DEFAULT_CONFIG.contactEmail` if unset. |
-| `ADMIN_KEY` | Express env | Required for real self-hosted/API mode | Owner admin key for local Express API | Default dev fallback is `rans2026` if unset; change it. Not used by GAS webhook auth. |
-| `ADMIN_VIEWER_KEY` | Express env | Optional | Read-only Express admin key | Unset disables viewer login. |
+| `ADMIN_KEY` | Express env / Apps Script legacy bridge | Migration only | Legacy owner admin key | Keep for controlled migration; disable legacy auth after Google Sign-In validation. |
+| `ADMIN_VIEWER_KEY` | Express env / Apps Script legacy bridge | Optional | Legacy read-only admin key | Prefer RBAC Viewer accounts. |
 | `PORT` | Express env | Optional | HTTP port | Default `3000`. |
 | `NODE_ENV` | Express env | Optional | `development` / `production` | `production` serves `dist/` and SPA fallback. |
 | `DISABLE_HMR` | dev env | Optional | Disable Vite HMR/file watching | Useful in hosted editing environments. |
@@ -179,18 +184,50 @@ Set in Apps Script: **Project Settings → Script Properties**.
 
 | Property | Required | Purpose |
 | --- | --- | --- |
-| `ADMIN_KEY` | Created by setup | Owner admin key. Created by `initialSetup` if missing; retrieve with `showAdminKey`; rotate with `rotateAdminKey()`. |
-| `ADMIN_VIEWER_KEY` | Optional | Read-only admin key. If unset/empty, viewer login is disabled. |
+| `GOOGLE_OAUTH_CLIENT_ID` | Yes (Google auth) | OAuth Web Client ID for verifying Google ID tokens. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Optional | Initial Super Admin email. Defaults to `optikalbahari@gmail.com`. |
+| `LEGACY_KEY_AUTH_ENABLED` | Optional | `true`/`false`. Set `false` after Google Sign-In is validated. |
+| `ADMIN_KEY` | Legacy bridge | Legacy owner admin key. Created by `initialSetup` if missing; retrieve with `showAdminKey`; rotate with `rotateAdminKey()`. |
+| `ADMIN_VIEWER_KEY` | Optional | Legacy read-only admin key. Prefer RBAC Viewer accounts. |
+
+#### `appsscript.json` manifest
+
+Ensure the Apps Script manifest includes required scopes (especially `script.external_request` for Google token verification):
+
+```json
+{
+  "timeZone": "Asia/Jakarta",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "webapp": {
+    "executeAs": "USER_DEPLOYING",
+    "access": "ANYONE_ANONYMOUS"
+  }
+}
+```
+
+After manifest/scope changes: run a function to reauthorize, then deploy a **New version**.
 
 ### 5.6 First-install checklist
 
+- [ ] Create a Google OAuth Web Client ID and add authorized JS origins (see [docs/AUTHENTICATION.md](./AUTHENTICATION.md#google-oauth-setup)).
+- [ ] Set `VITE_GOOGLE_CLIENT_ID` in frontend build env and `GOOGLE_OAUTH_CLIENT_ID` in Apps Script Script Properties / Express env.
 - [ ] Update canonical defaults in `src/data/defaultConfig.ts` (org name, address, phone, email, booking prefix).
 - [ ] Set `ADMIN_EMAIL` and `SPREADSHEET_ID` (if needed) before `npm run build:gas` for initial GAS generation.
 - [ ] Set `VITE_WEBHOOK_URL` in build env for static deployment (or configure webhook in `/buna/` after deploy).
 - [ ] Review `src/data/publicContent.ts`, `src/utils/emailSignature.ts`, `src/components/layout/footerContent.ts`, and i18n/template branding strings for deployment-specific values.
 - [ ] Run `npm run build:gas` and deploy the generated `google-apps-script/Code.gs` as a **new web app version**.
-- [ ] Run `initialSetup`, grant permissions, retrieve `ADMIN_KEY`, optionally set `ADMIN_VIEWER_KEY`.
-- [ ] Log in to `/buna/`, set webhook URL if needed, verify connection, and save runtime config.
+- [ ] Run `initialSetup`, grant permissions, set Script Properties, and confirm bootstrap Super Admin (`optikalbahari@gmail.com` by default).
+- [ ] Log in to `/buna/` with Google, set webhook URL if needed, verify connection, and save runtime config.
+- [ ] Provision admin users/roles in **Akses & Peran**, then disable legacy key auth after validation.
 - [ ] Confirm public contact info, booking URL, WhatsApp number, email templates, and location/map links in the live UI.
 
 ## 6. Local development
@@ -212,17 +249,20 @@ Common variables (see `.env.example` and `README.md` for full context). For the 
 
 | Variable | Purpose | Notes |
 | --- | --- | --- |
+| `VITE_GOOGLE_CLIENT_ID` | Frontend Google OAuth Web Client ID | Build-time Vite env; restart dev server/redeploy after changing. |
+| `GOOGLE_OAUTH_CLIENT_ID` | Backend Google ID token audience verification | Must match `VITE_GOOGLE_CLIENT_ID`. Apps Script uses Script Property. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Initial Super Admin email | Defaults to `optikalbahari@gmail.com`. |
+| `RANS_DEV_AUTH` | Legacy key-login bridge (Express) | Disabled in production by default. |
 | `PORT` | Server port | default `3000` |
 | `NODE_ENV` | `development` / `production` | affects Vite middleware vs static serving |
-| `ADMIN_KEY` | Admin key for local Express API mode | falls back to dev default `rans2026` if unset (change for real use) |
-| `ADMIN_VIEWER_KEY` | Optional read-only admin key for local Express API mode | unset disables viewer logins; viewer cannot mutate data |
+| `ADMIN_KEY` | Legacy admin key bridge | Keep for controlled migration only. |
+| `ADMIN_VIEWER_KEY` | Legacy read-only key | Prefer RBAC Viewer accounts. |
 | `DISABLE_HMR` | Disable Vite HMR/watch | useful in hosted editing environments |
 | `VITE_WEBHOOK_URL` | Build-time fallback Apps Script `/exec` URL | useful for staging/production so fresh browsers/incognito load public config without setting webhook in `/buna`; Vite env is build-time, redeploy required after changes |
 | `SPREADSHEET_ID` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
 | `ADMIN_EMAIL` | Injected into generated Apps Script template during `build:gas` (when used) | optional build-time input |
-| `GEMINI_API_KEY`, `APP_URL` | AI Studio/template-related envs (if applicable to your deployment workflow) | see `.env.example` |
 
-> In webhook mode, the admin key used by the app is the **Apps Script Script Property** key (not `ADMIN_KEY` from `.env`).
+> In webhook mode, admin authentication uses Google Sign-In + RBAC. Legacy Apps Script key auth is controlled by `LEGACY_KEY_AUTH_ENABLED`.
 
 > Runtime configuration (including notifications/calendar/automation, public content, security/session timeout, consent version, and audit retention) is persisted in backend settings/storage and normalized by the app/GAS. Optional daily admin digest is off by default; audit retention `0` keeps logs forever. After changing GAS source behavior, rebuild and deploy a new `/exec` version.
 

@@ -374,6 +374,8 @@ export interface SystemConfig {
   maxBookingAdvanceDays: number;
   googleSheetWebhookUrl: string;
   googleSheetId: string;
+  /** Public Google OAuth Web Client ID used for Google Sign-In. */
+  googleOAuthClientId?: string;
   emailNotificationAdmin: boolean;
   emailNotificationVisitor: boolean;
   reminderLeadHours: number;
@@ -437,28 +439,63 @@ export interface TimeSlotOption {
 /** Where the app is currently reading and writing data from. */
 export type DataMode = 'api' | 'webhook' | 'local';
 
-/** Coarse admin permission level: viewers can read but never write. */
-export type AdminRole = 'owner' | 'viewer';
+/** Legacy coarse admin permission level; new sessions use roleId + permissions. */
+export type AdminRole = 'owner' | 'viewer' | 'super_admin' | 'administrator' | 'booking_manager' | string;
+
+export interface AdminSessionUser {
+  id: string;
+  email: string;
+  displayName: string;
+  username?: string;
+  roleId: string;
+  roleName: string;
+  status?: 'active' | 'suspended';
+  permissions: string[];
+}
 
 export interface AdminSession {
   token: string;
   mode: DataMode;
-  /** Defaults to owner for legacy sessions that predate role support. */
-  role?: AdminRole;
+  /** Legacy coarse role; derived from permissions for compatibility. */
+  role?: 'owner' | 'viewer';
+  user?: AdminSessionUser;
+  expiresInSeconds?: number;
+  /**
+   * True for the browser-local demo session. It is explicitly labelled in the
+   * UI and never claims to be a real Super Admin account.
+   */
+  demo?: boolean;
 }
 
 export type ActivityLogStatus = 'sent' | 'skipped' | 'failed' | '';
+export type AuditOutcome = 'success' | 'failure' | 'skipped' | '';
 
 /** One row from the backend ActivityLogs sheet / local audit trail. */
 export interface ActivityLogEntry {
   id: string;
   timestamp: string;
   action: string;
+  /** Display label for the acting identity (name, email, Public, Automation, System). */
   actor: string;
   /** Delivery/outcome status for log rows that represent an operation (e.g. email automation). */
   status?: ActivityLogStatus | string;
   details: string;
   bookingId?: string;
+  /** Structured actor attribution (added by the RBAC audit schema). */
+  actorUserId?: string;
+  actorGoogleSubjectId?: string;
+  actorEmail?: string;
+  actorDisplayName?: string;
+  actorUsername?: string;
+  actorRole?: string;
+  targetType?: string;
+  targetId?: string;
+  previousValue?: string;
+  newValue?: string;
+  requestId?: string;
+  outcome?: AuditOutcome | string;
+  ipAddress?: string;
+  userAgent?: string;
 }
 
 export interface ActivityLogQuery {
@@ -471,6 +508,10 @@ export interface ActivityLogQuery {
   from?: string;
   /** ISO date (YYYY-MM-DD), inclusive. */
   to?: string;
+  /** Filter by success/failure outcome. */
+  outcome?: string;
+  /** Filter by target resource type (booking, user, role, config…). */
+  targetType?: string;
 }
 
 export interface ActivityLogResult {

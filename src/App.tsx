@@ -168,7 +168,12 @@ export default function App() {
               onFetchActivityLogs={app.fetchActivityLogs}
               isAuthenticated={app.isAuthenticated}
               adminRole={app.adminRole}
+              sessionUser={app.sessionUser}
+              hasPermission={app.hasPermission}
+              isDemo={app.isDemo}
+              accessApi={app.accessApi}
               onLogin={app.handleAdminLogin}
+              onGoogleLogin={app.handleAdminGoogleLogin}
               onSetWebhookUrl={app.handleSetWebhookUrl}
               onRefresh={app.refreshAdmin}
               onLogout={app.handleAdminLogout}

@@ -9,7 +9,8 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
-  Settings
+  Settings,
+  Shield
 } from 'lucide-react';
 import type { AdminTabId } from '@/src/components/admin/types';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -32,6 +33,8 @@ interface AdminTabsProps {
   onRefresh?: () => Promise<void> | void;
   onLogout?: () => void;
   isLoading?: boolean;
+  /** Tabs the current session is allowed to see. Defaults to all tabs. */
+  allowedTabs?: AdminTabId[];
 }
 
 const TABS: Array<{
@@ -44,6 +47,7 @@ const TABS: Array<{
   { id: 'calendar', label: 'Kalender & Kepadatan', shortLabel: 'Kalender', icon: CalendarCheck },
   { id: 'emails', label: 'Template Email Notifikasi', shortLabel: 'Email', icon: Mail },
   { id: 'logs', label: 'Log Aktivitas', shortLabel: 'Log', icon: History },
+  { id: 'access', label: 'Akses & Peran', shortLabel: 'Akses', icon: Shield },
   { id: 'config', label: 'Konfigurasi Sistem', shortLabel: 'Config', icon: Settings },
   { id: 'sheets', label: 'Google Sheets & Script', shortLabel: 'Sheets', icon: Database }
 ];
@@ -58,7 +62,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   onCreateBooking,
   onRefresh,
   onLogout,
-  isLoading = false
+  isLoading = false,
+  allowedTabs
 }) => {
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreRendered, setMoreRendered] = useState(false);
@@ -135,6 +140,9 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
     }
   };
 
+  const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
+  const moreTabs = visibleTabs.filter((tab) => tab.id !== 'bookings' && tab.id !== 'calendar');
+
   const mobileNavItemBase =
     'relative flex min-h-[54px] min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1 text-[10px] font-medium leading-tight tracking-tight transition-colors duration-150 min-[360px]:text-[11px] min-[360px]:tracking-normal focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-primary';
   const mobileIconWrap = (active: boolean) =>
@@ -162,7 +170,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 className="flex min-w-max flex-nowrap items-center gap-0.5"
                 indicatorClassName="rounded-xl bg-brand-light/70"
               >
-                {TABS.map(tab => {
+                {visibleTabs.map(tab => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
                   return (
@@ -233,7 +241,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               >
                 <div className="overflow-hidden">
                   <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
-                    {MORE_TABS.map(tab => {
+                    {moreTabs.map(tab => {
                       const Icon = tab.icon;
                       const isActive = activeTab === tab.id;
                       return (
@@ -277,7 +285,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
             )}
 
             <div className="flex items-stretch gap-0.5">
-              {TABS.filter(tab => tab.id === 'bookings' || tab.id === 'calendar').map(tab => {
+              {visibleTabs.filter(tab => tab.id === 'bookings' || tab.id === 'calendar').map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 const showBadge = tab.id === 'bookings' && pendingCount > 0;
@@ -350,9 +358,9 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 aria-haspopup="menu"
                 aria-label="Menu lainnya"
                 title="Menu lainnya"
-                className={`${mobileNavItemBase} ${moreOpen || ['emails', 'config', 'sheets'].includes(activeTab) ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
+                className={`${mobileNavItemBase} ${moreOpen || moreTabs.some((t) => t.id === activeTab) ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
               >
-                <span className={mobileIconWrap(moreOpen || ['emails', 'config', 'sheets'].includes(activeTab))}>
+                <span className={mobileIconWrap(moreOpen || moreTabs.some((t) => t.id === activeTab))}>
                   <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="max-w-full truncate px-0">Lainnya</span>

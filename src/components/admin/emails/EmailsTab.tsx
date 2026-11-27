@@ -21,6 +21,7 @@ interface EmailsTabProps {
   dataMode?: DataMode | null;
   isLoading?: boolean;
   readOnly?: boolean;
+  canSendTest?: boolean;
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
@@ -31,7 +32,8 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   hasUnsavedChanges = false,
   dataMode = null,
   isLoading = false,
-  readOnly = false
+  readOnly = false,
+  canSendTest = true
 }) => {
   const [selectedEmailTab, setSelectedEmailTab] = useState<EmailTemplateKey>('pendingRegistration');
   const [emailEditorMode, setEmailEditorMode] = useState<EmailEditorMode>('preview');
@@ -317,6 +319,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             body={safeBody}
             previewHtml={previewHtml}
             onSendTestEmail={onSendTestEmail}
+            canSendTest={canSendTest && !readOnly}
           />
         </div>
       </div>

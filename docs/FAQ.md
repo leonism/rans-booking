@@ -69,7 +69,7 @@ A: Ikuti status resmi reservasi Anda. Jika status masih `pending`, tunggu keputu
 ## 2. Untuk admin/pengurus
 
 **Q: Tidak bisa login / sesi habis terus.**  
-A: Pastikan kunci admin benar, koneksi webhook/backend aktif, dan sesi belum kedaluwarsa. Jika URL webhook salah, perbaiki dari layar login lalu coba lagi.
+A: Pastikan Anda login dengan akun Google yang sudah diprovinsi di **Akses & Peran** dan berstatus aktif. Periksa `VITE_GOOGLE_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_ID`, authorized JavaScript origins, koneksi webhook/backend, dan versi deployment Apps Script. Sesi bisa berakhir karena kedaluwarsa (`securitySettings.sessionTimeoutHours`), logout, suspend, perubahan role/permission, atau revokasi sesi oleh admin. Jika memakai legacy key bridge, pastikan bridge memang diaktifkan sementara.
 
 **Q: Data tidak sinkron atau muncul pesan error sinkronisasi.**  
 A: Klik **Segarkan**. Jika mode webhook, periksa URL `/exec`, status deployment Apps Script, izin script, dan konektivitas. Mode webhook tidak otomatis jatuh ke mode lokal untuk mencegah data usang.
@@ -107,8 +107,8 @@ A: Tidak. Menutup tanggal/blokir tanggal mencegah reservasi baru pada tanggal te
 **Q: Bisakah admin membuat booking di luar aturan publik?**  
 A: Tergantung konfigurasi pengecualian admin (mis. lead time/slot/day override, blocked-slot override) dan aturan yang masih berlaku. Backend tetap memvalidasi; pengecualian hanya berlaku jika secara eksplisit diizinkan oleh konfigurasi.
 
-**Q: Mengapa tombol simpan/ubah status tidak bisa ditekan?**  
-A: Akun Anda kemungkinan masuk sebagai **viewer** (baca-saja). Hubungi pemilik sistem bila Anda memerlukan akses ubah. Server juga akan menolak permintaan ubah dari sesi viewer.
+**Q: Mengapa tombol simpan/ubah status/tambah akun tidak bisa ditekan?**  
+A: Akun Anda mungkin tidak memiliki permission RBAC yang diperlukan (mis. role Viewer atau custom role terbatas). UI menyembunyikan/menonaktifkan aksi berdasarkan permission, tetapi backend tetap menjadi otoritas dan akan menolak permintaan tanpa permission. Hubungi Super Admin untuk penyesuaian role/permission.
 
 **Q: Kapan "Blokir Tanggal Ini" / "Tutup Jadwal Tanggal Ini" berguna?**  
 A: Gunakan untuk penutupan ad-hoc pada tanggal tertentu saat Anda sedang meninjau hari itu di **Kalender & Kepadatan → Rincian Harian**. Contoh: kegiatan internal mendadak, maintenance, darurat operasional, atau kebutuhan menahan reservasi baru pada tanggal spesifik. Aksi ini menambahkan blokir tanggal eksplisit sehingga tanggal tidak bisa dipilih untuk reservasi baru; reservasi yang sudah ada tidak otomatis dibatalkan dan bisa dibuka kembali kapan saja.

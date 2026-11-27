@@ -39,7 +39,9 @@ export function useActivityLogs({ session, getWebhookUrl, handleAuthFailure }: U
             actor: query.actor,
             search: query.search,
             from: query.from,
-            to: query.to
+            to: query.to,
+            outcome: query.outcome,
+            targetType: query.targetType
           });
           return {
             logs: Array.isArray(data.logs) ? data.logs : [],

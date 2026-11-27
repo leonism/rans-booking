@@ -1,3 +1,15 @@
+
+## Authentication and RBAC
+
+- **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
+- **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
+- **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
+- **Bootstrap**: `optikalbahari@gmail.com` provisioned idempotently as Super Admin.
+- **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
+- **Migration bridge**: legacy key auth is controlled and should be disabled after Google Sign-In validation.
+
+See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
+
 # Architecture — Rans Booking
 
 How the Rans Booking system is put together: the layers, who owns state, how a booking travels
@@ -226,7 +238,7 @@ AdminDashboard
    BookingsTab / CalendarTab / EmailsTab / ConfigTab / SheetsTab
    GlobalSearchPalette         Ctrl/⌘+K command palette: bookings, navigation, quick actions
    CreateBookingModal          one FAB, available on every tab
-   Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–6 tabs, ? help dialog
+   Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–7 tabs, ? help dialog
 ```
 
 Tabs:
@@ -554,23 +566,15 @@ format, WhatsApp 9–15 digits, `YYYY-MM-DD` date that round-trips, `HH:mm` slot
 per-slot cap, selected slot available with enough remaining capacity, and the day's remaining
 quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 1000 chars.
 
-### 6.3 Auth, sessions, and lockout
+### 6.3 Auth, sessions, and RBAC
 
-- `ADMIN_KEY` lives in **Script Properties**, created on demand by `ensureAdminKey_`. `showAdminKey`
-  logs it; `rotateAdminKey` replaces it and tries to email the new value to `contactEmail`.
-- An optional `ADMIN_VIEWER_KEY` Script Property enables read-only logins. Session records store
-  `{ role: "owner" | "viewer" }`; legacy `"1"` cache values are treated as owner so upgrades do not
-  log anyone out. Missing/empty viewer key disables viewer logins.
-- Sessions are random UUIDs stored in `CacheService` under `rans_admin_session_<token>`. New
-  sessions use `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). There is no
-  server-side user table.
-- Mutating handlers (`save_config`, `admin_create_booking`, `update_status`,
-  `update_booking_schedule`, `send_test_email`) require owner role and return
-  `code: "FORBIDDEN"` for viewers. Read handlers (`get_admin_data`, `get_logs`) accept both roles.
-- Brute-force protection is **global**, not per-IP (Apps Script has no client IP): 5 failed attempts
-  trip a `rans_login_lockout_global` key for 15 minutes and return `code: "LOCKED_OUT"`.
-- Admin-only handlers return `code: "AUTH_REQUIRED"` with HTTP 200; the client maps that to an
-  expired session.
+- **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
+- **Bootstrap Super Admin**: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
+- **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
+- **Sessions**: random UUIDs stored in `CacheService` and tracked in `AdminSessions` sheet for revocation/audit. Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
+- **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
+- **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
+- **Lockout**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
 
 ### 6.4 Sheets schema
 
@@ -578,10 +582,14 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 
 | Sheet | Contents |
 | --- | --- |
-| `Bookings` | 18 columns: ID, timestamp, name, email, WhatsApp, organisation, visit date, start, end, count, purpose, notes, status, admin notes, confirmation code, reminder flag, thank-you flag, consent version |
-| `Settings` | Key/value rows; the full config JSON lives under `SYSTEM_CONFIG` |
-| `ActivityLogs` | Append-only audit trail (`BOOKING_CREATE`, `STATUS_CHANGE`, `CONFIG_UPDATE`, `DAILY_DIGEST`, `AUDIT_PRUNE`, auth events, …) |
-| `ErrorLogs` | Severity/action/booking/message/stack for failed or partial operations |
+| `Bookings` | Booking records: ID, timestamp, identity/contact, visit date/start/end, count, purpose, notes, status, admin notes, confirmation code, reminder/thank-you flags, consent version, and calendar sync fields. |
+| `Settings` | Key/value rows; full config JSON lives under `SYSTEM_CONFIG`. |
+| `ActivityLogs` | Append-only audit trail. Historical columns preserved; RBAC audit columns appended: actor user/subject/email/display/username/role, target type/id, previous/new value, request ID, outcome, IP address, user agent. |
+| `ErrorLogs` | Severity/action/booking/message/stack for failed or partial operations. |
+| `AdminUsers` | Provisioned admin accounts mapped to verified Google identity (`googleSubjectId`, email, display name, username, role, status, audit timestamps, last login). No passwords. |
+| `Roles` | Role definitions (id, name, description, system/protected flags, audit timestamps). |
+| `RolePermissions` | Role-permission assignments (`roleId`, `permissionId`). |
+| `AdminSessions` | Issued session registry for revocation/audit (session token/id metadata, user, role, issued/expires/revoked timestamps). |
 
 `getOrCreateSheet_` appends headers added by newer releases (e.g. the consent column) to existing
 sheets without reordering or rewriting data rows. `rowToBooking_` still tolerates short rows, so a
@@ -675,22 +683,26 @@ All state is in memory.
 | Route | Auth | Notes |
 | --- | --- | --- |
 | `GET /api/health` | — | Mode probe used only when no webhook is configured |
-| `GET /api/config` | — | Full local config |
+| `GET /api/config` | — | Public/local config |
 | `GET /api/public/bookings` | — | Sanitised capacity rows |
 | `GET /api/slots?date=` | — | Slots + daily capacity (shared slot engine) |
 | `GET /api/calendar-summary?year&month` | — | Per-day capacity map |
-| `POST /api/bookings` | — | Validates with the shared slot engine / server validation |
-| `POST /api/admin/login` | key | Bearer token + role; TTL follows security/session settings |
-| `POST /api/admin/logout` | token | |
-| `GET /api/bookings` | token | Optional `status`, `date` filters |
-| `POST /api/admin/bookings` | token (owner) | Manual admin booking |
-| `PATCH /api/bookings/:id/status` | token (owner) | Status + admin notes |
-| `PATCH /api/bookings/:id/schedule` | token (owner) | Reschedule booking |
-| `PUT /api/config` | token (owner) | Stamps `updatedAt`, normalises, read-back semantics apply |
-| `GET /api/logs` | token | Audit entries with `limit`/`offset` and `action`/`actor`/`search`/`from`/`to` filters |
-| `GET /api/apps-script/code` | token | Rendered `Code.gs` from canonical GAS modules |
-| `POST /api/sheets/test-webhook` | token (owner) | `ping_test` proxy with parsed response |
-| `POST /api/admin/email/test` | token (owner) | Returns 501 — email needs Apps Script |
+| `POST /api/bookings` | — | Public booking submission |
+| `POST /api/admin/google-login` | Google credential | Verify Google ID token, create RBAC session |
+| `GET /api/admin/me` | bearer | Current user + permissions |
+| `POST /api/admin/login` | key (legacy bridge) | Legacy dev/migration only; disabled in production by default |
+| `POST /api/admin/logout` | bearer | Revoke session |
+| `GET /api/admin/users` / `POST` / `PATCH /:id` / `DELETE /:id` | bearer + `users.*` | Admin user management |
+| `POST /api/admin/users/:id/revoke-sessions` | bearer + `system.manage_sessions` | Revoke user sessions |
+| `GET /api/admin/roles` / `POST` / `PATCH /:id` / `DELETE /:id` | bearer + `roles.*` | Role management |
+| `GET /api/bookings` | bearer + `bookings.view` | Full bookings |
+| `POST /api/admin/bookings` | bearer + `bookings.create` | Manual admin booking |
+| `PATCH /api/bookings/:id/status` | bearer + status permission | Status/admin notes |
+| `PATCH /api/bookings/:id/schedule` | bearer + `bookings.reschedule` | Reschedule booking |
+| `PUT /api/config` | bearer + `config.edit` | Save config |
+| `GET /api/logs` | bearer + `audit.view` | Audit logs |
+| `GET /api/apps-script/code` | bearer + `system.view` | Rendered `Code.gs` |
+| `POST /api/sheets/test-webhook` | bearer + `config.manage_integrations` | Webhook ping proxy |
 
 Hardening in place: `express.json({ limit: '256kb' })`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, per-IP lockout after 8 failed logins for 10 minutes, and
@@ -709,38 +721,29 @@ deployments that genuinely want an ephemeral demo.
 Trust boundaries:
 
 ```
-untrusted browser ──► public actions: doGet, create_booking, POST /api/bookings, /api/slots
-admin browser ──────► token-gated reads: get_admin_data, get_logs, /api/bookings, /api/logs, /api/apps-script/code
-                      owner-only writes: save_config, update_status, update_booking_schedule,
-                      admin_create_booking, send_test_email, PUT /api/config, /api/admin/bookings,
-                      PATCH /api/bookings/:id/{status,schedule}, /api/sheets/test-webhook,
-                      /api/admin/email/test
+untrusted browser ──► public: doGet, create_booking, public self-service lookup/cancel/reschedule
+admin browser ──────► Google ID credential -> admin_google_login -> session token
+                      session + permission checks on every protected action/route
+                      RBAC: users/roles/permissions managed by Super Admin
 Apps Script ────────► Google Sheets / Gmail / Calendar (script authorization)
 ```
 
 What is protected:
 
-- Public endpoints can **create** a booking but cannot read PII, config internals, or the sheet ID.
-- Every write that mutates existing data requires a valid owner session token. Viewer sessions are
-  read-only on both backends; the server, not the UI banner, is the enforcement point.
-- Audit rows are available only to authenticated sessions and can be paginated/filtered/exported;
-  optional retention pruning is controlled by `securitySettings.auditRetentionDays`.
-- Booking state transitions are validated against `VALID_STATUSES`; purposes against
-  `VALID_PURPOSES`; visitor counts against live capacity.
-- Brute-force limits exist on both backends (global on Apps Script, per-IP on Express).
-- Dates are validated by round-trip, so `2026-02-31` is rejected rather than silently rolled over.
-- The webhook uses `text/plain` bodies to avoid a CORS preflight, so the browser's origin cannot be
-  used as a security control; authorization rests on the session token, not the `Origin` header.
+- Public endpoints can create bookings and perform explicit self-service actions (booking ID + confirmation code), but cannot read admin PII/config internals.
+- Every protected admin action requires a valid session and backend permission check. Frontend checks are presentation-only.
+- Super Admin bootstrap is idempotent and protected; last active Super Admin cannot be removed/demoted/suspended.
+- Sessions are revoked on logout, suspension, role/permission change, and admin revocation; TTL follows `securitySettings.sessionTimeoutHours`.
+- Audit rows record actor identity, target, previous/new values, request ID, outcome; IP/UA are best-effort (unavailable in GAS webhook mode).
+- Booking state transitions and input validation are enforced server-side.
 
 Known limits, by design:
 
-- The Apps Script `/exec` URL and the admin key are the only production secrets. Anyone with the
-  key can read PII; rotate with `rotateAdminKey` if it leaks.
-- `local` mode is **not** authentication. The key is a constant in the bundle and all data lives in
-  the visitor's browser.
-- There is no server-side rate limit on public booking creation beyond Apps Script's own quotas.
-- Cached admin data in `localStorage` is removed on logout or auth failure, but it exists while a
-  session is active.
+- Google OAuth client ID configuration and authorized origins must be correct; misconfiguration blocks login.
+- GAS webhook cannot reliably capture end-user IP/User-Agent.
+- `local` browser mode is demo/local only, not real authentication.
+- Legacy key bridge should be disabled after Google Sign-In validation.
+- There is no dedicated server-side rate limit on public booking creation beyond Apps Script quotas/platform behavior.
 
 ---
 

@@ -25,11 +25,11 @@ interface BookingTableProps {
   bookings: Booking[];
   config: SystemConfig;
   pendingBookingId?: string | null;
-  onApprove: (id: string) => void;
-  onComplete: (id: string) => void;
-  onCancel: (id: string) => void;
-  onDecline: (booking: Booking) => void;
-  onEdit: (booking: Booking) => void;
+  onApprove?: (id: string) => void;
+  onComplete?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onDecline?: (booking: Booking) => void;
+  onEdit?: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
 }
@@ -76,14 +76,14 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   id: 'approve',
                   label: 'Setujui kunjungan',
                   icon: Check,
-                  onSelect: () => onApprove(b.id)
+                  onSelect: () => onApprove?.(b.id)
                 });
                 if (config.allowPendingScheduleEdit) {
                   menuItems.push({
                     id: 'edit-schedule',
                     label: 'Ubah jadwal',
                     icon: CalendarClock,
-                    onSelect: () => onEdit(b)
+                    onSelect: () => onEdit?.(b)
                   });
                 }
                 menuItems.push({
@@ -91,7 +91,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   label: 'Tolak kunjungan',
                   icon: XCircle,
                   destructive: true,
-                  onSelect: () => onDecline(b)
+                  onSelect: () => onDecline?.(b)
                 });
               } else if (b.status === 'approved') {
                 if (config.allowApprovedScheduleEdit) {
@@ -99,7 +99,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     id: 'edit-schedule',
                     label: 'Ubah jadwal',
                     icon: CalendarClock,
-                    onSelect: () => onEdit(b)
+                    onSelect: () => onEdit?.(b)
                   });
                 }
                 menuItems.push({
@@ -107,7 +107,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   label: 'Tandai selesai hadir',
                   icon: CheckCircle2,
                   destructive: true,
-                  onSelect: () => onComplete(b.id)
+                  onSelect: () => onComplete?.(b.id)
                 });
                 if (onMarkNoShow) {
                   menuItems.push({
@@ -123,7 +123,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   label: 'Batalkan kunjungan',
                   icon: Ban,
                   destructive: true,
-                  onSelect: () => onCancel(b.id)
+                  onSelect: () => onCancel?.(b.id)
                 });
               }
               menuItems.push({
