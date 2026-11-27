@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { CalendarDays, ChevronDown, Clock, Star, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { resolvePurposeLabel } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTime } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTime, normalizeTimezone } from '@/src/utils/date';
 
 interface BookingScheduleProps {
   booking: Booking;
@@ -64,7 +64,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
                 <Clock className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
                 <span className={`min-w-0 whitespace-nowrap font-medium text-slate-600 ${secondaryTextClass}`}>
                   {timeRange}
-                  <span className="ml-1 font-normal text-slate-400">{config.timezone || 'WIB'}</span>
+                  <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
                 </span>
               </div>
             </div>

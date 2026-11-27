@@ -1,3 +1,4 @@
+import { normalizeTimezone } from '@/src/utils/date';
 import type { DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { getGlobalAvailability } from '@/src/data/mockDatabase';
 
@@ -24,7 +25,7 @@ export function slotsFromAvailability(
     return {
       start: slot.start,
       end: slot.end,
-      formatted: `${slot.start} - ${slot.end} ${config.timezone || 'WIB'}`,
+      formatted: `${slot.start} - ${slot.end} ${normalizeTimezone(config.timezone)}`,
       currentBookedVisitors: Math.max(0, maxPerSlot - remaining),
       remainingCapacity: remaining,
       isAvailable: !!slot.isAvailable,

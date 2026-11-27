@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar as CalendarIcon, CalendarPlus, Check, CheckCircle2, Copy, ExternalLink, Share2 } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
-import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { downloadIcsFile, generateGoogleCalendarUrl, getWhatsAppShareUrl } from '@/src/components/wizard/wizardUtils';
 
@@ -119,7 +119,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
             <div>
               <span className="text-slate-500 block">{t('wizard.sessionTime')}</span>
               <span className="font-semibold text-slate-900">
-                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
+                {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}
               </span>
             </div>
             <div>

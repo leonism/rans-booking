@@ -30,6 +30,12 @@ const ACTION_OPTIONS = [
   'BOOKING_CREATE',
   'STATUS_CHANGE',
   'SCHEDULE_CHANGE',
+  'EMAIL_PENDING_REGISTRATION',
+  'EMAIL_APPROVAL',
+  'EMAIL_SCHEDULE_CHANGE',
+  'EMAIL_REJECTION',
+  'EMAIL_REMINDER',
+  'EMAIL_THANK_YOU',
   'EMAIL_TEST',
   'SLA_REMINDER',
   'DAILY_DIGEST',
@@ -46,6 +52,12 @@ const ACTION_LABELS: Record<string, string> = {
   BOOKING_CREATE: 'Reservasi dibuat',
   STATUS_CHANGE: 'Perubahan status',
   SCHEDULE_CHANGE: 'Perubahan jadwal',
+  EMAIL_PENDING_REGISTRATION: 'Email registrasi masuk',
+  EMAIL_APPROVAL: 'Email jadwal disetujui',
+  EMAIL_SCHEDULE_CHANGE: 'Email perubahan jadwal',
+  EMAIL_REJECTION: 'Email jadwal ditolak',
+  EMAIL_REMINDER: 'Email pengingat (reminder)',
+  EMAIL_THANK_YOU: 'Email terima kasih (post-visit)',
   EMAIL_TEST: 'Uji email',
   SLA_REMINDER: 'Pengingat SLA',
   DAILY_DIGEST: 'Ringkasan harian',
@@ -56,8 +68,27 @@ const ACTION_LABELS: Record<string, string> = {
   KEY_ROTATION: 'Rotasi kunci'
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  sent: 'Terkirim',
+  skipped: 'Dilewati',
+  failed: 'Gagal'
+};
+
 function actionLabel(action: string): string {
   return ACTION_LABELS[action] || action || '-';
+}
+
+function statusLabel(status?: string): string {
+  const key = String(status || '').trim().toLowerCase();
+  return STATUS_LABELS[key] || (status ? String(status) : '-');
+}
+
+function statusBadgeClass(status?: string): string {
+  const key = String(status || '').trim().toLowerCase();
+  if (key === 'sent') return 'bg-emerald-50 text-emerald-700 ring-emerald-200/70';
+  if (key === 'failed') return 'bg-red-50 text-red-700 ring-red-200/70';
+  if (key === 'skipped') return 'bg-amber-50 text-amber-700 ring-amber-200/70';
+  return 'bg-slate-100 text-slate-600 ring-slate-200/70';
 }
 
 function formatTimestamp(value: string): string {
@@ -79,13 +110,14 @@ function escapeCsvCell(value: unknown): string {
 }
 
 function downloadLogsCsv(logs: ActivityLogEntry[]) {
-  const headers = ['ID', 'Waktu', 'Aksi', 'Aktor', 'Booking ID', 'Detail'];
+  const headers = ['ID', 'Waktu', 'Aksi', 'Aktor', 'Booking ID', 'Status', 'Detail'];
   const rows = logs.map((log) => [
     log.id,
     log.timestamp,
     log.action,
     log.actor,
     log.bookingId || '',
+    log.status || '',
     log.details
   ]);
   const csv = '\ufeff' + [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
@@ -307,23 +339,23 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
               </label>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-brand-primary px-3.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark sm:text-[13px]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark sm:px-3.5 sm:text-[13px]"
             >
               <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              Terapkan filter
+              <span className="whitespace-nowrap">Terapkan filter</span>
             </button>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:text-[13px]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:px-3.5 sm:text-[13px]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset
+              <span className="whitespace-nowrap">Reset</span>
             </button>
-            <span className="ml-auto text-xs text-slate-500" aria-live="polite">
+            <span className="ml-auto shrink-0 whitespace-nowrap text-xs text-slate-500" aria-live="polite">
               {isLoading ? 'Memuat…' : `${total} entri`}
             </span>
           </div>
@@ -359,50 +391,44 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
 
       {!unsupported && !isLoading && logs.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
-          <table className="hidden w-full min-w-[640px] border-collapse text-left lg:table">
-            <thead className="bg-slate-50 text-2xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="w-full min-w-[860px] border-collapse text-left">
+            <thead className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-2xs">
               <tr>
-                <th scope="col" className="px-3 py-2.5">Waktu</th>
-                <th scope="col" className="px-3 py-2.5">Aksi</th>
-                <th scope="col" className="px-3 py-2.5">Aktor</th>
-                <th scope="col" className="px-3 py-2.5">Booking</th>
-                <th scope="col" className="px-3 py-2.5">Detail</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Waktu</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aksi</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aktor</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Booking</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Status</th>
+                <th scope="col" className="px-2.5 py-2 sm:px-3 sm:py-2.5">Detail</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+            <tbody className="divide-y divide-slate-100 text-[11px] text-slate-700 sm:text-xs">
               {logs.map((log) => (
-                <tr key={`${log.id}-${log.timestamp}`} className="align-top hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-3 py-3 text-slate-500">{formatTimestamp(log.timestamp)}</td>
-                  <td className="px-3 py-3">
+                <tr key={`${log.id}-${log.timestamp}`} className="align-middle hover:bg-slate-50/70">
+                  <td className="whitespace-nowrap px-2.5 py-2 text-slate-500 sm:px-3 sm:py-2.5">{formatTimestamp(log.timestamp)}</td>
+                  <td className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">
                     <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
                       {actionLabel(log.action)}
                     </span>
                   </td>
-                  <td className="px-3 py-3 font-medium text-slate-700">{log.actor || '-'}</td>
-                  <td className="px-3 py-3 font-mono text-[11px] text-slate-600">{log.bookingId || '-'}</td>
-                  <td className="px-3 py-3 leading-relaxed text-slate-600">{log.details || '-'}</td>
+                  <td className="whitespace-nowrap px-2.5 py-2 font-medium text-slate-700 sm:px-3 sm:py-2.5">{log.actor || '-'}</td>
+                  <td className="whitespace-nowrap px-2.5 py-2 font-mono text-[10px] text-slate-600 sm:px-3 sm:py-2.5 sm:text-[11px]">{log.bookingId || '-'}</td>
+                  <td className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">
+                    {log.status ? (
+                      <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${statusBadgeClass(log.status)}`}>
+                        {statusLabel(log.status)}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">-</span>
+                    )}
+                  </td>
+                  <td className="min-w-[220px] px-2.5 py-2 leading-relaxed text-slate-600 sm:px-3 sm:py-2.5" title={log.details || '-'}>
+                    <span className="block max-w-[420px] truncate xl:max-w-[560px]">{log.details || '-'}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-
-          <ul className="divide-y divide-slate-100 lg:hidden">
-            {logs.map((log) => (
-              <li key={`${log.id}-${log.timestamp}`} className="p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                    {actionLabel(log.action)}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-slate-500">{formatTimestamp(log.timestamp)}</span>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{log.details || '-'}</p>
-                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                  <span>Aktor: <span className="font-medium text-slate-700">{log.actor || '-'}</span></span>
-                  {log.bookingId ? <span className="font-mono">Booking: {log.bookingId}</span> : null}
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       ) : null}
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import { getDailyCapacity, normalizeTimeSlotBlockers } from '@/src/data/mockDatabase';
-import { combineDateTime, todayString } from '@/src/utils/date';
+import { combineDateTime, todayString, normalizeTimezone } from '@/src/utils/date';
 import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
 import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
 
@@ -408,8 +408,8 @@ export function useBookingsView({
     blockers.length === 0
       ? 'Tanpa waktu blokir terjadwal.'
       : blockers.length === 1
-      ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} ${config.timezone || 'WIB'}.`
-      : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} ${config.timezone || 'WIB'}.`;
+      ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} ${normalizeTimezone(config.timezone)}.`
+      : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} ${normalizeTimezone(config.timezone)}.`;
 
   const maxVisitorsToday = Number(config.maxVisitorsPerDay) || 25;
   const todayUsedPercent = maxVisitorsToday > 0 ? Math.min(100, Math.round((todayVisitors / maxVisitorsToday) * 100)) : 0;

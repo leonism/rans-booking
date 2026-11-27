@@ -449,8 +449,8 @@ Mengatur kapan kunjungan bisa dipesan dan kapan ditutup.
 | **Hari & Jam Operasional per Hari** | Toggle hari aktif, jam khusus per hari, reset ke default | Mengatur hari buka/tutup dan jam berbeda per hari | Senin tutup, Sabtu buka 09:00-12:00 saja | Hari tutup tidak bisa dipilih; Sabtu hanya menampilkan slot dalam jam khusus |
 | **Waktu Blokir Slot Kunjungan** | Tambah/hapus waktu blokir (jam mulai-selesai, alasan/label) | Menutup rentang waktu tertentu dalam hari operasional (mis. istirahat balita, ibadah, rapat rutin) | Tambah blokir 11:00-13:00 "Istirahat balita" | Slot yang overlap dengan blokir menjadi tidak tersedia; kapasitas harian efektif ikut berkurang untuk saran max pengunjung/hari |
 | **Kebijakan Waktu Blokir** | Izinkan override blokir, siapa yang boleh override, syarat aktor, peringatan, apakah kuota slot/harian tetap diterapkan | Mengatur apakah admin tertentu boleh memesan di slot terblokir dengan guardrail | Aktifkan override untuk owner admin saja, tetap terapkan kuota slot & harian, tampilkan peringatan | Admin publik tetap tidak bisa pilih slot blokir; admin berizin bisa override dengan peringatan; tanggal diblokir/hari tutup/slot lewat tetap tidak bisa dioverride |
+| **Penutupan & Blokir Tanggal** | Blokir tanggal penuh hari (simpan langsung) + blokir rentang jam pada tanggal tertentu (draft, simpan via Simpan Konfigurasi) | Mengelola penutupan penuh hari dan penutupan sebagian jam pada tanggal spesifik | Tutup 2026-12-25 penuh hari "Libur Natal"; blokir 2026-11-28 09:00–10:00 "Acara internal" | Tanggal penuh hari tidak bisa dipilih; blokir jam tertentu hanya menutup slot yang overlap pada tanggal itu. Validasi mencegah overlap dengan blokir harian/tanggal penuh hari/pola berulang. Booking existing tidak otomatis dibatalkan. |
 | **Penutupan Berulang** | Pola berulang (mis. hari/minggu tertentu), alasan, aktif/nonaktif | Menutup jadwal berulang tanpa menambah tanggal satu per satu | Tutup setiap hari Senin untuk deep clean | Kalender menampilkan konteks tutup berulang; wizard tidak menerima booking; di Rincian Harian tampil sebagai read-only context |
-| **Tanggal Diblokir / Ditutup** | Tambah/hapus tanggal spesifik + alasan | Mengelola blokir tanggal eksplisit (libur, agenda internal, darurat) | Tambah 2026-12-25 "Libur Natal" | Tanggal tersebut tidak bisa dipilih untuk reservasi baru; booking existing tidak otomatis dibatalkan; bisa dihapus untuk membuka kembali |
 
 #### 5.4.2 Subtab: Alur Reservasi
 
@@ -514,7 +514,7 @@ Mengatur sesi, consent, retensi audit, dan format tampilan.
 | Sub-sub modul | Field/kontrol utama | Fungsi | Contoh use case | Apa yang diharapkan |
 |---|---|---|---|---|
 | **Sesi & Persetujuan** | Batas waktu sesi admin (jam), versi teks persetujuan (consent), retensi log audit (hari) | Keamanan sesi dan kepatuhan data | Set session 8 jam, consent `v2`, retensi 365 hari | Sesi baru mengikuti TTL baru; booking baru mencatat consent version; log lama dipangkas oleh otomasi terjadwal per jam saat `auditRetentionDays > 0` (`0` = simpan selamanya) |
-| **Format Tanggal & Jam** | Format tanggal, format jam | Mengubah tampilan tanggal/jam di UI | Ubah ke `DD/MM/YYYY` dan `HH:mm` | Tampilan berubah di admin/publik; nilai tersimpan tetap ISO `YYYY-MM-DD` dan `HH:mm` |
+| **Format Tanggal, Jam & Zona Waktu** | Format tanggal, format jam, zona waktu (WIB/WITA/WIT) | Mengubah tampilan tanggal/jam/zona waktu di UI, email, dan ekspor | Ubah ke `DD/MM/YYYY`, `HH:mm`, dan `WITA` | Tampilan berubah di admin/publik; data tanggal/jam tetap `YYYY-MM-DD` dan `HH:mm`. Zona waktu adalah label/offset tampilan (default WIB/GMT+7); logika penjadwalan inti tetap berbasis asumsi operasional saat ini. |
 
 ### 5.5 Modul: Log Aktivitas
 
@@ -524,14 +524,27 @@ Modul audit untuk investigasi operasional dan kepatuhan proses.
 
 | Sub-modul | Fungsi | Apa yang diharapkan |
 |---|---|---|
-| Daftar log | Menampilkan aktivitas terbaru | Login, config save, booking create/status/schedule, email test, SLA/digest/prune terlihat sebagai entri |
-| Filter & pencarian | Mempersempit jejak | Filter action/actor/date/keyword membantu investigasi cepat |
+| Daftar log | Menampilkan aktivitas terbaru | Kolom: **Waktu, Aksi, Aktor, Booking, Status, Detail**. Status menampilkan hasil operasi seperti pengiriman email (`Terkirim`, `Dilewati`, `Gagal`) bila relevan. |
+| Filter & pencarian | Mempersempit jejak | Filter action/actor/date/keyword membantu investigasi cepat; pencarian juga mencakup status/detail |
 | Paginasi & refresh | Navigasi data besar | Admin dapat pindah halaman dan memuat ulang |
-| Ekspor CSV | Ambil data audit | Ekspor hasil filter (dibatasi 200 baris terbaru per ekspor) |
+| Ekspor CSV | Ambil data audit | Ekspor hasil filter (dibatasi 200 baris terbaru per ekspor), termasuk kolom Status |
+
+#### Log email otomatisasi siklus hidup
+
+Email otomatis ke pendaftar dicatat ke Log Aktivitas dengan aksi dan status informatif:
+
+| Siklus | Aksi log | Keterangan status |
+|---|---|---|
+| Registrasi Masuk | `EMAIL_PENDING_REGISTRATION` | `Terkirim` saat email terkirim, `Dilewati` jika dinonaktifkan/email tidak valid, `Gagal` jika pengiriman error |
+| Jadwal Disetujui | `EMAIL_APPROVAL` | Sama seperti di atas |
+| Perubahan Jadwal | `EMAIL_SCHEDULE_CHANGE` | Sama seperti di atas |
+| Jadwal Ditolak | `EMAIL_REJECTION` | Sama seperti di atas |
+| Pengingat (Reminder) | `EMAIL_REMINDER` | Sama seperti di atas |
+| Terima Kasih (Post-Visit) | `EMAIL_THANK_YOU` | Sama seperti di atas |
 
 #### Contoh use case
 
-- **Investigasi status berubah:** Pengunjung mengaku belum dapat email approval. Admin filter action `STATUS_CHANGE` dan cari Booking ID. Diharapkan: terlihat siapa mengubah status, kapan, dan detailnya; admin lalu cek tab email/config jika perlu.
+- **Investigasi status berubah:** Pengunjung mengaku belum dapat email approval. Admin filter action `STATUS_CHANGE` dan/atau `EMAIL_APPROVAL`, lalu cari Booking ID. Diharapkan: terlihat siapa mengubah status, kapan, status pengiriman email (`Terkirim/Dilewati/Gagal`), dan detail alasan/subjeknya.
 
 ### 5.6 Modul: Google Sheets & Script
 

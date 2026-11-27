@@ -11,6 +11,42 @@ This project has **two backend interfaces** with similar domain behavior but dif
 
 > Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
 
+## Table of Contents
+
+- [Overview](#overview)
+  - [Webhook mode (recommended production)](#webhook-mode-recommended-production)
+  - [Local Express mode](#local-express-mode)
+- [Authentication and authorization](#authentication-and-authorization)
+  - [Admin roles](#admin-roles)
+  - [Webhook sessions](#webhook-sessions)
+  - [Local API sessions](#local-api-sessions)
+  - [Public self-service auth](#public-self-service-auth)
+- [Error model](#error-model)
+  - [Webhook error shape](#webhook-error-shape)
+  - [Local Express error shape](#local-express-error-shape)
+- [Common data shapes](#common-data-shapes)
+  - [Booking (full admin shape)](#booking-full-admin-shape)
+  - [Sanitized public booking](#sanitized-public-booking)
+  - [Slot availability item](#slot-availability-item)
+  - [Date/time contract](#datetime-contract)
+- [Webhook API (Google Apps Script)](#webhook-api-google-apps-script)
+  - [Transport conventions](#transport-conventions)
+  - [`GET /exec` — public feed](#get-exec-public-feed)
+  - [`POST /exec` actions](#post-exec-actions)
+  - [Action details](#action-details)
+- [Local Express API](#local-express-api)
+  - [Local transport conventions](#local-transport-conventions)
+  - [Endpoint reference](#endpoint-reference)
+  - [Notable local behavior differences](#notable-local-behavior-differences)
+- [Security and operational notes](#security-and-operational-notes)
+- [Examples](#examples)
+  - [Webhook: test connection](#webhook-test-connection)
+  - [Webhook: admin login](#webhook-admin-login)
+  - [Webhook: get admin data](#webhook-get-admin-data)
+  - [Local API: login and fetch bookings](#local-api-login-and-fetch-bookings)
+  - [Local API: public slots](#local-api-public-slots)
+- [Related docs](#related-docs)
+
 ## TOC (Table of Contents)
 
 - [Overview](#overview)
@@ -317,8 +353,24 @@ Request:
 Success:
 
 ```json
-{ "success": true, "logs": [ /* ActivityLogEntry[] */ ], "total": 123 }
+{
+  "success": true,
+  "logs": [
+    {
+      "id": "log-...",
+      "timestamp": "2026-11-12T03:00:00.000Z",
+      "action": "EMAIL_APPROVAL",
+      "actor": "Admin",
+      "status": "sent",
+      "details": "Jadwal Disetujui untuk ... — Subjek: ...",
+      "bookingId": "RANS-202611-001"
+    }
+  ],
+  "total": 123
+}
 ```
+
+`status` is optional for legacy/general log rows and used by email automation lifecycle logs (`sent`, `skipped`, `failed`).
 
 #### `save_config`
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, CalendarClock, Loader2 } from 'lucide-react';
 import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { generateTimeSlots } from '@/src/data/mockDatabase';
-import { formatDisplayTimeRange, todayString } from '@/src/utils/date';
+import { formatDisplayTimeRange, todayString, normalizeTimezone } from '@/src/utils/date';
 import { useBottomSheet } from '@/src/hooks/useBottomSheet';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 
@@ -129,7 +129,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
               <div className="text-xs font-medium text-slate-500">Jadwal saat ini</div>
               <div className="mt-0.5 font-medium text-slate-900">
-                {booking.visitDate} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
+                {booking.visitDate} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}
               </div>
             </div>
 

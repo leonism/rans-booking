@@ -14,6 +14,48 @@ This document is the **code-level companion** to the other docs:
 
 ---
 
+## Table of Contents
+
+- [1. System context](#1-system-context)
+- [2. Runtime topology: the three data modes](#2-runtime-topology-the-three-data-modes)
+- [3. Frontend architecture](#3-frontend-architecture)
+  - [3.1 Boot chain](#31-boot-chain)
+  - [3.2 State ownership](#32-state-ownership)
+  - [3.3 Read lifecycle](#33-read-lifecycle)
+  - [3.4 Public surface](#34-public-surface)
+  - [3.5 Admin surface](#35-admin-surface)
+  - [3.6 i18n and UI hooks](#36-i18n-and-ui-hooks)
+  - [3.7 Keyboard shortcuts and accessibility](#37-keyboard-shortcuts-and-accessibility)
+- [4. Domain model and invariants](#4-domain-model-and-invariants)
+  - [4.1 Core types (`src/types/booking.ts`)](#41-core-types-srctypesbookingts)
+  - [4.2 Defaults and normalisation](#42-defaults-and-normalisation)
+  - [4.3 Date contract](#43-date-contract)
+  - [4.4 Slot and capacity engine](#44-slot-and-capacity-engine)
+  - [4.5 Booking identity](#45-booking-identity)
+- [5. Data access, persistence, and conflicts](#5-data-access-persistence-and-conflicts)
+  - [5.1 Transport (`src/utils/apiClient.ts`)](#51-transport-srcutilsapiclientts)
+  - [5.2 Local storage keys](#52-local-storage-keys)
+  - [5.3 Config conflict resolution](#53-config-conflict-resolution)
+  - [5.4 PII boundary](#54-pii-boundary)
+- [6. Google Apps Script backend (default production)](#6-google-apps-script-backend-default-production)
+  - [6.1 Source pipeline](#61-source-pipeline)
+  - [6.2 HTTP surface](#62-http-surface)
+  - [6.3 Auth, sessions, and lockout](#63-auth-sessions-and-lockout)
+  - [6.4 Sheets schema](#64-sheets-schema)
+  - [6.5 Side effects](#65-side-effects)
+  - [6.6 Scheduled jobs and maintenance](#66-scheduled-jobs-and-maintenance)
+- [7. Express backend (local development and self-hosting)](#7-express-backend-local-development-and-self-hosting)
+- [8. Security model](#8-security-model)
+- [9. Configuration edit flow](#9-configuration-edit-flow)
+- [10. Build and release pipeline](#10-build-and-release-pipeline)
+  - [Scripts (`package.json`)](#scripts-packagejson)
+  - [Vite](#vite)
+  - [Precompression](#precompression)
+  - [CI (`validate.yml`)](#ci-validateyml)
+- [11. Extension recipes](#11-extension-recipes)
+- [12. Invariants and known constraints](#12-invariants-and-known-constraints)
+- [13. Related documentation](#13-related-documentation)
+
 ## 1. System context
 
 Rumah Anak Surga (RAnS) is a home for abandoned infants and toddlers in Semarang. The product has
@@ -203,7 +245,7 @@ Tabs:
   confirmed/pending visitor metrics, slot-time breakdown, next approved visit, and historical
   performance for past open days (`x/y`, occupancy %, selesai/disetujui/ditolak/dibatalkan). Admins
   can block/unblock a full date from **Rincian Harian** (explicit blocked dates; recurring closures
-  remain read-only context). This is a quick operational shortcut for the selected date; the full explicit blocked-date list is managed in **Konfigurasi Sistem → Ketersediaan → Tanggal Diblokir / Ditutup**. Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
+  remain read-only context). This is a quick operational shortcut for the selected date; the full explicit blocked-date and date-specific time-slot blocker list is managed in **Konfigurasi Sistem → Ketersediaan → Penutupan & Blokir Tanggal**. Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
   (scrollable on desktop at `lg+`).
 - **Emails** — template selector, editor, preview, test send.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
@@ -321,7 +363,7 @@ deployment:
 Calendar dates are **local** `YYYY-MM-DD` strings. `src/utils/date.ts` is the only place allowed to
 produce them (`todayString`, `toLocalDateString`, `addDays`, `parseDateString`). Never use
 `toISOString().split('T')[0]`: in UTC+7 it returns the previous day between 00:00 and 06:59.
-`dateFormat` is display-only; stored values stay ISO.
+`dateFormat`, `timeFormat`, and `timezone` are display/export-only; stored dates stay ISO `YYYY-MM-DD` and times stay `HH:mm`. Default timezone is `WIB` (GMT+7).
 
 ### 4.4 Slot and capacity engine
 

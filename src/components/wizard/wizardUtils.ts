@@ -1,6 +1,6 @@
 import type { Booking, SystemConfig, VisitPurposeOption } from '@/src/types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeCalendarEventSettings, resolvePurposeLabel } from '@/src/data/mockDatabase';
-import { formatDisplayDate, formatDisplayTimeRange, toLocalDateString, toWhatsAppNumber } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, toLocalDateString, toWhatsAppNumber, normalizeTimezone } from '@/src/utils/date';
 
 export function purposeLabel(
   t: (path: string, vars?: Record<string, string | number>) => any,
@@ -41,7 +41,7 @@ function buildCalendarVars(
     bookingId: b.id || '',
     visitDate: formatDisplayDate(b.visitDate, config.dateFormat),
     timeSlot: formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat),
-    timezone: config.timezone || 'WIB',
+    timezone: normalizeTimezone(config.timezone),
     visitorCount: String(b.visitorCount || ''),
     purpose,
     donationNotes: b.donationNotes || '-',
@@ -94,7 +94,7 @@ export function getWhatsAppShareUrl(
           date: formatDisplayDate(b.visitDate, config.dateFormat),
           start: b.timeSlotStart,
           end: b.timeSlotEnd,
-          timezone: config.timezone || 'WIB',
+          timezone: normalizeTimezone(config.timezone),
           count: b.visitorCount,
           purpose: purposeLabel(t, b.purpose, config.visitPurposes)
         })

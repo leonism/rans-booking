@@ -57,12 +57,19 @@ export type AuditLog = ActivityLogEntry;
 
 export const activityLogs: AuditLog[] = [];
 
-export function addLog(action: string, actor: string, details: string, bookingId?: string) {
+export function addLog(
+  action: string,
+  actor: string,
+  details: string,
+  bookingId?: string,
+  status?: string
+) {
   activityLogs.unshift({
     id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     timestamp: new Date().toISOString(),
     action,
     actor,
+    status: status || '',
     details,
     bookingId
   });
@@ -121,7 +128,7 @@ export function queryActivityLogs(filters: ActivityLogFilters = {}) {
     if (from && day && day < from) return false;
     if (to && day && day > to) return false;
     if (search) {
-      const haystack = `${log.action} ${log.actor} ${log.details} ${log.bookingId || ''}`.toLowerCase();
+      const haystack = `${log.action} ${log.actor} ${log.status || ''} ${log.details} ${log.bookingId || ''}`.toLowerCase();
       if (haystack.indexOf(search) === -1) return false;
     }
     return true;
