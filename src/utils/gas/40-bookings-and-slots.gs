@@ -430,6 +430,12 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var startMinutes = timeToMinutes_(effectiveHours.start || config.operatingHoursStart || "09:00");
   var endMinutes = timeToMinutes_(effectiveHours.end || config.operatingHoursEnd || "16:30");
   var blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
+  var dateSpecific = normalizeDateSpecificTimeSlotBlockers_(config.dateSpecificTimeSlotBlockers);
+  for (var ds = 0; ds < dateSpecific.length; ds++) {
+    if (String(dateSpecific[ds].date || '') === String(dateStr || '')) {
+      blockers.push({ id: dateSpecific[ds].id, label: dateSpecific[ds].reason || 'Waktu Tidak Tersedia', startTime: dateSpecific[ds].startTime, endTime: dateSpecific[ds].endTime });
+    }
+  }
   var interval = Number(config.slotIntervalMinutes) || 60;
   if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
     return slots;

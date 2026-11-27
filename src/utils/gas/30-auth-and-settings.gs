@@ -204,6 +204,7 @@ function getSystemConfig_() {
   }
   merged.operatingHoursByDay = normalizeOperatingHoursByDay_(merged.operatingHoursByDay);
   merged.recurringBlockedDates = normalizeRecurringBlockedDates_(merged.recurringBlockedDates);
+  merged.dateSpecificTimeSlotBlockers = normalizeDateSpecificTimeSlotBlockers_(merged.dateSpecificTimeSlotBlockers);
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
@@ -251,6 +252,11 @@ function compactConfigForStorage_(config) {
   } catch (e) {
     // Keep timeSlotBlockers if comparison fails.
   }
+  try {
+    if (JSON.stringify(storable.dateSpecificTimeSlotBlockers || []) === JSON.stringify(DEFAULT_CONFIG.dateSpecificTimeSlotBlockers || [])) {
+      delete storable.dateSpecificTimeSlotBlockers;
+    }
+  } catch (e) {}
   try {
     if (JSON.stringify(storable.operatingHoursByDay || {}) === JSON.stringify(DEFAULT_CONFIG.operatingHoursByDay || {})) {
       delete storable.operatingHoursByDay;
@@ -334,6 +340,7 @@ function saveSystemConfig_(config) {
     merged.breakStartTime = primaryBlocker.startTime;
     merged.breakEndTime = primaryBlocker.endTime;
   }
+  merged.dateSpecificTimeSlotBlockers = normalizeDateSpecificTimeSlotBlockers_(merged.dateSpecificTimeSlotBlockers);
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
   merged.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(merged.maxBookingAdvanceDays);
@@ -502,6 +509,30 @@ function normalizeTimeSlotBlockers_(value, legacyStart, legacyEnd) {
   }
 
   return JSON.parse(JSON.stringify(defaults));
+}
+
+function normalizeDateSpecificTimeSlotBlockers_(value) {
+  if (!Array.isArray(value)) return [];
+  var seen = {};
+  var out = [];
+  for (var i = 0; i < value.length; i++) {
+    var item = value[i];
+    if (!item || typeof item !== "object") continue;
+    var date = String(item.date || "").trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    var startTime = normalizeTimeHHmm_(item.startTime || item.start);
+    var endTime = normalizeTimeHHmm_(item.endTime || item.end);
+    if (!startTime || !endTime) continue;
+    if (timeToMinutes_(startTime) >= timeToMinutes_(endTime)) continue;
+    var reason = String(item.reason || item.label || "").trim() || "Waktu Tidak Tersedia";
+    var id = String(item.id || "").trim() || slugifyBlockerId_(date + "-" + startTime + "-" + endTime) || ("date-blocker-" + (out.length + 1));
+    id = id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || ("date-blocker-" + (out.length + 1));
+    var baseId = id; var n = 2;
+    while (seen[id]) id = baseId + "-" + (n++);
+    seen[id] = true;
+    out.push({ id: id, date: date, startTime: startTime, endTime: endTime, reason: reason });
+  }
+  return out;
 }
 
 function normalizeOperationPolicies_(value) {
@@ -1145,6 +1176,13 @@ function mergeConfig_(base, override) {
     result.breakStartTime = primaryBlocker.startTime;
     result.breakEndTime = primaryBlocker.endTime;
   }
+  var overrideHasDateSpecificBlockers = Array.isArray(override.dateSpecificTimeSlotBlockers);
+  var baseHasDateSpecificBlockers = Array.isArray(base.dateSpecificTimeSlotBlockers);
+  result.dateSpecificTimeSlotBlockers = normalizeDateSpecificTimeSlotBlockers_(
+    overrideHasDateSpecificBlockers
+      ? override.dateSpecificTimeSlotBlockers
+      : (baseHasDateSpecificBlockers ? base.dateSpecificTimeSlotBlockers : result.dateSpecificTimeSlotBlockers)
+  );
 
   result.operationPolicies = normalizeOperationPolicies_(override.operationPolicies || base.operationPolicies);
 

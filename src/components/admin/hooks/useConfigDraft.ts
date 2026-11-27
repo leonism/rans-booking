@@ -17,6 +17,8 @@ import {
 } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
 import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
+import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
+import { normalizeBookingCodePrefix, normalizeCapacityThresholds, normalizeConfirmationCodePrefix } from '@/src/utils/bookingTransforms';
 
 /** Ensures email templates, arrays, and display formats are valid before the config reaches the form. */
 export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
@@ -31,9 +33,15 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     config.breakEndTime ?? DEFAULT_CONFIG.breakEndTime
   );
   const primaryBlocker = timeSlotBlockers[0];
+  const maxBookingAdvanceDaysRaw = Number((config as any).maxBookingAdvanceDays ?? DEFAULT_CONFIG.maxBookingAdvanceDays ?? 90);
+  const maxBookingAdvanceDays = Number.isFinite(maxBookingAdvanceDaysRaw)
+    ? Math.min(365, Math.max(1, Math.floor(maxBookingAdvanceDaysRaw)))
+    : (Number(DEFAULT_CONFIG.maxBookingAdvanceDays) || 90);
   return {
     ...DEFAULT_CONFIG,
     ...config,
+    bookingCodePrefix: normalizeBookingCodePrefix((config as any).bookingCodePrefix),
+    confirmationCodePrefix: normalizeConfirmationCodePrefix((config as any).confirmationCodePrefix),
     dateFormat: normalizeDateFormat(config.dateFormat),
     timeFormat: normalizeTimeFormat(config.timeFormat),
     operatingDays: normalizeOperatingDays(config.operatingDays),
@@ -42,11 +50,14 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     completionMode: config.completionMode === 'manual' ? 'manual' : 'automatic',
     allowPendingScheduleEdit: config.allowPendingScheduleEdit === true,
     allowApprovedScheduleEdit: config.allowApprovedScheduleEdit === true,
+    maxBookingAdvanceDays,
+    capacityThresholds: normalizeCapacityThresholds((config as any).capacityThresholds),
     blockedDates: Array.isArray(config.blockedDates) ? config.blockedDates : DEFAULT_CONFIG.blockedDates,
     recurringBlockedDates: normalizeRecurringBlockedDates(config.recurringBlockedDates),
     breakStartTime: primaryBlocker?.startTime || config.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || config.breakEndTime || DEFAULT_CONFIG.breakEndTime,
     timeSlotBlockers,
+    dateSpecificTimeSlotBlockers: normalizeDateSpecificTimeSlotBlockers((config as any).dateSpecificTimeSlotBlockers),
     visitPurposes: normalizeVisitPurposes(config.visitPurposes),
     visitorFormPolicy: normalizeVisitorFormPolicy(config.visitorFormPolicy),
     approvalWorkflow: normalizeApprovalWorkflow(config.approvalWorkflow),

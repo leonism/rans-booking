@@ -11,6 +11,7 @@ import { DEFAULT_PUBLIC_CONTENT } from '@/src/data/publicContent';
 import { DEFAULT_RECURRING_BLOCKED_DATES } from '@/src/data/recurringBlockedDates';
 import { DEFAULT_SECURITY_SETTINGS } from '@/src/data/securitySettings';
 import { DEFAULT_TIME_SLOT_BLOCKERS } from '@/src/data/timeSlotBlockers';
+import { DEFAULT_DATE_SPECIFIC_TIME_SLOT_BLOCKERS } from '@/src/data/dateSpecificTimeSlotBlockers';
 import { DEFAULT_VISITOR_FORM_POLICY } from '@/src/data/visitorFormPolicy';
 import { DEFAULT_VISIT_PURPOSES } from '@/src/data/visitPurposes';
 
@@ -34,6 +35,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   breakStartTime: '11:00',
   breakEndTime: '13:00',
   timeSlotBlockers: DEFAULT_TIME_SLOT_BLOCKERS.map((b) => ({ ...b })),
+  dateSpecificTimeSlotBlockers: DEFAULT_DATE_SPECIFIC_TIME_SLOT_BLOCKERS.map((b) => ({ ...b })),
   operatingDays: [0, 1, 2, 3, 4, 5, 6], // Sunday, Tuesday to Saturday (Monday closed for deep clean)
   operatingHoursByDay: { ...DEFAULT_OPERATING_HOURS_BY_DAY },
   approvalMode: 'manual', // 'manual' | 'auto_confirm'

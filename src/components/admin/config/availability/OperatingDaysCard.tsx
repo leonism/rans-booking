@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data/mockDatabase';
 import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
@@ -29,7 +29,14 @@ function normalizeHHmmLocal(value: unknown): string {
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 }
 
+function toMinutes(t: string) {
+  const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return NaN;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
 export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
+  const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
   const safeDays = normalizeOperatingDays(localConfig.operatingDays);
   const byDay = normalizeOperatingHoursByDay(localConfig.operatingHoursByDay);
   const globalStart = String(localConfig.operatingHoursStart || '09:00');
@@ -48,13 +55,36 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
   };
 
   const updateDayHours = (dayId: number, patch: { start?: string; end?: string }) => {
+    const key = String(dayId);
+    const current = byDay[key] || { start: globalStart, end: globalEnd };
+    const nextStart = patch.start !== undefined ? patch.start : current.start;
+    const nextEnd = patch.end !== undefined ? patch.end : current.end;
+    const sMin = toMinutes(nextStart);
+    const eMin = toMinutes(nextEnd);
+    if (Number.isFinite(sMin) && Number.isFinite(eMin) && eMin <= sMin) {
+      setDayErrors((prev) => ({ ...prev, [dayId]: `Jam selesai harus lebih lambat dari jam buka (${nextStart}–${nextEnd}).` }));
+      setLocalConfig((prev) => {
+        const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
+        const prevCurrent = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
+        const next = {
+          start: patch.start !== undefined ? patch.start : prevCurrent.start,
+          end: patch.end !== undefined ? patch.end : prevCurrent.end
+        };
+        return { ...prev, operatingHoursByDay: { ...prevByDay, [key]: next } };
+      }); // allow intermediate edits
+      return;
+    }
+    setDayErrors((prev) => {
+      if (!prev[dayId]) return prev;
+      const { [dayId]: _removed, ...rest } = prev;
+      return rest;
+    });
     setLocalConfig((prev) => {
-      const key = String(dayId);
       const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
-      const current = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
+      const prevCurrent = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
       const next = {
-        start: patch.start !== undefined ? patch.start : current.start,
-        end: patch.end !== undefined ? patch.end : current.end
+        start: patch.start !== undefined ? patch.start : prevCurrent.start,
+        end: patch.end !== undefined ? patch.end : prevCurrent.end
       };
       return { ...prev, operatingHoursByDay: { ...prevByDay, [key]: next } };
     });
@@ -186,6 +216,9 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                         </div>
                       </div>
                     </div>
+                    {dayErrors[day.id] ? (
+                      <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
+                    ) : null}
                     {!isCustom ? (
                       <p className="mt-2 text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
                     ) : null}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
@@ -9,7 +9,30 @@ interface OperatingHoursCardProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localConfig, setLocalConfig }) => (
+function toMinutes(t: string) {
+  const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return NaN;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localConfig, setLocalConfig }) => {
+  const [timeError, setTimeError] = useState('');
+
+  const updateHours = (patch: { operatingHoursStart?: string; operatingHoursEnd?: string }) => {
+    const start = patch.operatingHoursStart ?? localConfig.operatingHoursStart;
+    const end = patch.operatingHoursEnd ?? localConfig.operatingHoursEnd;
+    const sMin = toMinutes(start);
+    const eMin = toMinutes(end);
+    if (Number.isFinite(sMin) && Number.isFinite(eMin) && eMin <= sMin) {
+      setTimeError(`Jam selesai harus lebih lambat dari jam buka (${start}–${end}).`);
+      setLocalConfig((prev) => ({ ...prev, ...patch })); // allow intermediate edits
+      return;
+    }
+    setTimeError('');
+    setLocalConfig((prev) => ({ ...prev, ...patch }));
+  };
+
+  return (
   <SectionCard
     id="operating-hours"
     title="Interval Slot & Jam Operasional Default"
@@ -49,9 +72,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
             <input
               type="time"
               value={localConfig.operatingHoursStart}
-              onChange={(e) =>
-                setLocalConfig((prev) => ({ ...prev, operatingHoursStart: e.target.value }))
-              }
+              onChange={(e) => updateHours({ operatingHoursStart: e.target.value })}
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>
@@ -63,9 +84,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
             <input
               type="time"
               value={localConfig.operatingHoursEnd}
-              onChange={(e) =>
-                setLocalConfig((prev) => ({ ...prev, operatingHoursEnd: e.target.value }))
-              }
+              onChange={(e) => updateHours({ operatingHoursEnd: e.target.value })}
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
             />
           </div>
@@ -89,10 +108,12 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
             />
           </div>
         </div>
+        {timeError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{timeError}</p>}
         <p className="mt-3 text-xs leading-snug text-slate-500 sm:text-[13px]">
           Interval slot menentukan opsi waktu yang ditampilkan di formulir booking publik.
         </p>
       </div>
     </div>
   </SectionCard>
-);
+  );
+};

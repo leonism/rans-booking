@@ -70,6 +70,16 @@ export function validateNewBooking(
   if (!isValidDateString(visitDate)) {
     return { ok: false, error: 'Tanggal kunjungan tidak valid.' };
   }
+  const maxAdvanceDays = Math.min(365, Math.max(1, Math.floor(Number(cfg.maxBookingAdvanceDays) || 90)));
+  const todayJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [ty, tm, td] = todayJakarta.split('-').map(Number);
+  const [vy, vm, vd] = visitDate.split('-').map(Number);
+  const todayJakartaDate = new Date(ty, tm - 1, td);
+  const parsedVisitDate = new Date(vy, vm - 1, vd);
+  const diffDays = Math.round((parsedVisitDate.getTime() - todayJakartaDate.getTime()) / 86400000);
+  if (actor === 'public' && diffDays > maxAdvanceDays) {
+    return { ok: false, error: `Tanggal kunjungan hanya dapat dipilih hingga ${maxAdvanceDays} hari ke depan.` };
+  }
   if (organization.length > 150) {
     return { ok: false, error: 'Nama organisasi terlalu panjang (maksimal 150 karakter).' };
   }

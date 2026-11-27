@@ -151,7 +151,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (cancelled) return;
       const el = document.getElementById(requestedConfigSectionId);
       if (el) {
-        const toggle = el.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+        const section = el.closest('section[data-config-section]') ?? el;
+        const toggle = (section.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')
+          ?? el.querySelector<HTMLButtonElement>('button[aria-expanded="false"]'));
         if (toggle) toggle.click();
         window.requestAnimationFrame(() => {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });

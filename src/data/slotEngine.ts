@@ -6,6 +6,7 @@ import { getEffectiveOperatingHoursForDay } from '@/src/data/operatingHours';
 import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
 import { normalizeOperationPolicies } from '@/src/data/operationPolicies';
 import { normalizeTimeSlotBlockers } from '@/src/data/timeSlotBlockers';
+import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
 
 interface GlobalAvailability {
   available: boolean;
@@ -99,13 +100,25 @@ export function generateTimeSlots(
     : { start: config.operatingHoursStart || '09:00', end: config.operatingHoursEnd || '16:30' };
   const startTotalMinutes = timeToMinutes(effectiveHours.start || config.operatingHoursStart || '09:00');
   const endTotalMinutes = timeToMinutes(effectiveHours.end || config.operatingHoursEnd || '16:30');
-  const blockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
+  const recurringBlockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
     .map((b) => ({
       ...b,
       startMinutes: timeToMinutes(b.startTime),
       endMinutes: timeToMinutes(b.endTime)
     }))
     .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
+  const dateSpecificBlockers = normalizeDateSpecificTimeSlotBlockers(config.dateSpecificTimeSlotBlockers)
+    .filter((b) => b.date === dateStr)
+    .map((b) => ({
+      id: b.id,
+      label: b.reason || 'Waktu Tidak Tersedia',
+      startTime: b.startTime,
+      endTime: b.endTime,
+      startMinutes: timeToMinutes(b.startTime),
+      endMinutes: timeToMinutes(b.endTime)
+    }))
+    .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
+  const blockers = [...recurringBlockers, ...dateSpecificBlockers];
   const interval = Number(config.slotIntervalMinutes) || 60;
 
   if (
