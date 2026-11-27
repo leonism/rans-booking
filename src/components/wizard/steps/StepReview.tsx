@@ -96,7 +96,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
             <span className="text-slate-500 block">{t('wizard.visitTimeLabel')}</span>
             <span className="font-semibold text-brand-dark font-mono">
               {selectedSlot
-                ? `${formatDisplayTimeRange(selectedSlot.start, selectedSlot.end, config.timeFormat)} WIB`
+                ? `${formatDisplayTimeRange(selectedSlot.start, selectedSlot.end, config.timeFormat)} {config.timezone || 'WIB'}`
                 : ''}
             </span>
           </div>

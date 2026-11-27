@@ -129,7 +129,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
               <div className="text-xs font-medium text-slate-500">Jadwal saat ini</div>
               <div className="mt-0.5 font-medium text-slate-900">
-                {booking.visitDate} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} WIB
+                {booking.visitDate} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {config.timezone || 'WIB'}
               </div>
             </div>
 

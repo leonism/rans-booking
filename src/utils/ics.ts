@@ -51,6 +51,7 @@ function buildCalendarVars(booking: Booking, config: SystemConfig): Record<strin
     bookingId: booking.id || '',
     visitDate: formatDisplayDate(booking.visitDate, config.dateFormat),
     timeSlot: formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat),
+    timezone: config.timezone || 'WIB',
     visitorCount: String(booking.visitorCount || ''),
     purpose,
     donationNotes: booking.donationNotes || '-',
@@ -65,9 +66,10 @@ export function buildBookingIcs(booking: Booking, config: SystemConfig): string 
   const { visitDate, timeSlotStart, timeSlotEnd } = booking;
   if (!visitDate || !timeSlotStart || !timeSlotEnd) return null;
 
-  // Booking times are WIB (UTC+7).
-  const start = new Date(`${visitDate}T${timeSlotStart}:00+07:00`);
-  const end = new Date(`${visitDate}T${timeSlotEnd}:00+07:00`);
+  // Booking times use the configured display timezone (default WIB/UTC+7).
+  const tzOffset = config.timezone === 'WITA' ? '+08:00' : config.timezone === 'WIT' ? '+09:00' : '+07:00';
+  const start = new Date(`${visitDate}T${timeSlotStart}:00${tzOffset}`);
+  const end = new Date(`${visitDate}T${timeSlotEnd}:00${tzOffset}`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
 
   const uid = `${booking.id || 'booking'}@rumah-anak-surga`;
@@ -133,9 +135,10 @@ export function openBookingGoogleCalendar(booking: Booking, config: SystemConfig
   const { visitDate, timeSlotStart, timeSlotEnd } = booking;
   if (!visitDate || !timeSlotStart || !timeSlotEnd || typeof window === 'undefined') return;
 
-  // Booking times are WIB (UTC+7).
-  const start = new Date(`${visitDate}T${timeSlotStart}:00+07:00`);
-  const end = new Date(`${visitDate}T${timeSlotEnd}:00+07:00`);
+  // Booking times use the configured display timezone (default WIB/UTC+7).
+  const tzOffset = config.timezone === 'WITA' ? '+08:00' : config.timezone === 'WIT' ? '+09:00' : '+07:00';
+  const start = new Date(`${visitDate}T${timeSlotStart}:00${tzOffset}`);
+  const end = new Date(`${visitDate}T${timeSlotEnd}:00${tzOffset}`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
 
   const cal = normalizeCalendarEventSettings(config.calendarSettings, config);

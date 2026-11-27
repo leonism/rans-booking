@@ -408,8 +408,8 @@ export function useBookingsView({
     blockers.length === 0
       ? 'Tanpa waktu blokir terjadwal.'
       : blockers.length === 1
-      ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} WIB.`
-      : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} WIB.`;
+      ? `${blockers[0].label} ${blockers[0].startTime}–${blockers[0].endTime} ${config.timezone || 'WIB'}.`
+      : `Waktu blokir: ${blockers.map((b) => `${b.label} ${b.startTime}–${b.endTime}`).join(', ')} ${config.timezone || 'WIB'}.`;
 
   const maxVisitorsToday = Number(config.maxVisitorsPerDay) || 25;
   const todayUsedPercent = maxVisitorsToday > 0 ? Math.min(100, Math.round((todayVisitors / maxVisitorsToday) * 100)) : 0;

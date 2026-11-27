@@ -24,7 +24,7 @@ export function slotsFromAvailability(
     return {
       start: slot.start,
       end: slot.end,
-      formatted: `${slot.start} - ${slot.end} WIB`,
+      formatted: `${slot.start} - ${slot.end} ${config.timezone || 'WIB'}`,
       currentBookedVisitors: Math.max(0, maxPerSlot - remaining),
       remainingCapacity: remaining,
       isAvailable: !!slot.isAvailable,

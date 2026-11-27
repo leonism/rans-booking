@@ -1,4 +1,4 @@
-import type { DateFormat, TimeFormat } from '@/src/types/booking';
+import type { DateFormat, TimeFormat, TimezoneOption } from '@/src/types/booking';
 
 /**
  * Date helpers that work in the user's local timezone.
@@ -113,6 +113,27 @@ export const TIME_FORMAT_OPTIONS: Array<{
 export function normalizeTimeFormat(value: unknown): TimeFormat {
   const found = TIME_FORMAT_OPTIONS.find(option => option.value === value);
   return found ? found.value : DEFAULT_TIME_FORMAT;
+}
+
+export const DEFAULT_TIMEZONE: TimezoneOption = 'WIB';
+
+export const TIMEZONE_OPTIONS: Array<{ value: TimezoneOption; label: string; offset: string }> = [
+  { value: 'WIB', label: 'WIB — Waktu Indonesia Barat', offset: 'GMT+7' },
+  { value: 'WITA', label: 'WITA — Waktu Indonesia Tengah', offset: 'GMT+8' },
+  { value: 'WIT', label: 'WIT — Waktu Indonesia Timur', offset: 'GMT+9' }
+];
+
+export function normalizeTimezone(value: unknown): TimezoneOption {
+  const raw = String(value ?? '').trim().toUpperCase();
+  if (raw === 'GMT+7' || raw === 'UTC+7' || raw === 'ASIA/JAKARTA') return 'WIB';
+  if (raw === 'GMT+8' || raw === 'UTC+8' || raw === 'ASIA/MAKASSAR') return 'WITA';
+  if (raw === 'GMT+9' || raw === 'UTC+9' || raw === 'ASIA/JAYAPURA') return 'WIT';
+  const found = TIMEZONE_OPTIONS.find(option => option.value === raw);
+  return found ? found.value : DEFAULT_TIMEZONE;
+}
+
+export function formatTimezoneLabel(value: unknown): string {
+  return normalizeTimezone(value);
 }
 
 /**

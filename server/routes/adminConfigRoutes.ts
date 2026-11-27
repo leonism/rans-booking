@@ -17,7 +17,7 @@ import {
 } from '../../src/data/mockDatabase.js';
 import { normalizeDateSpecificTimeSlotBlockers } from '../../src/data/dateSpecificTimeSlotBlockers.js';
 import { normalizeCapacityThresholds } from '../../src/utils/bookingTransforms.js';
-import { normalizeDateFormat, normalizeTimeFormat } from '../../src/utils/date.js';
+import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '../../src/utils/date.js';
 import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
 import { requireAuth, requireOwner } from '../auth.js';
 import { addLog, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
@@ -77,6 +77,7 @@ export function registerAdminConfigRoutes(app: Express) {
         req.body.allowApprovedScheduleEdit === true || req.body.allowApprovedScheduleEdit === 'true',
       dateFormat: normalizeDateFormat(req.body.dateFormat ?? systemConfig.dateFormat),
       timeFormat: normalizeTimeFormat(req.body.timeFormat ?? systemConfig.timeFormat),
+      timezone: normalizeTimezone(req.body.timezone ?? systemConfig.timezone),
       operatingDays: normalizeOperatingDays(req.body.operatingDays ?? systemConfig.operatingDays),
       slotIntervalMinutes: normalizeBoundedInt(req.body.slotIntervalMinutes ?? systemConfig.slotIntervalMinutes, Number(DEFAULT_CONFIG.slotIntervalMinutes) || 60, 15, 240),
       maxVisitorsPerSlot: normalizeBoundedInt(req.body.maxVisitorsPerSlot ?? systemConfig.maxVisitorsPerSlot, Number(DEFAULT_CONFIG.maxVisitorsPerSlot) || 10, 1, 500),

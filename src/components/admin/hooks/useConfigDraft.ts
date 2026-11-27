@@ -16,7 +16,7 @@ import {
   normalizeVisitorFormPolicy
 } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
-import { normalizeDateFormat, normalizeTimeFormat } from '@/src/utils/date';
+import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '@/src/utils/date';
 import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
 import { normalizeBookingCodePrefix, normalizeCapacityThresholds, normalizeConfirmationCodePrefix } from '@/src/utils/bookingTransforms';
 
@@ -44,6 +44,7 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
     confirmationCodePrefix: normalizeConfirmationCodePrefix((config as any).confirmationCodePrefix),
     dateFormat: normalizeDateFormat(config.dateFormat),
     timeFormat: normalizeTimeFormat(config.timeFormat),
+    timezone: normalizeTimezone((config as any).timezone),
     operatingDays: normalizeOperatingDays(config.operatingDays),
     operatingHoursByDay: normalizeOperatingHoursByDay(config.operatingHoursByDay),
     approvalMode: config.approvalMode === 'auto_confirm' ? 'auto_confirm' : 'manual',

@@ -73,6 +73,9 @@ export type DateFormat =
  */
 export type TimeFormat = 'HH:mm' | 'HH.mm' | 'h:mm A';
 
+/** Display-only timezone label. Stored times remain HH:mm in the configured operating timezone. */
+export type TimezoneOption = 'WIB' | 'WITA' | 'WIT';
+
 export interface Booking {
   id: string;
   createdAt: string;
@@ -340,6 +343,8 @@ export interface SystemConfig {
   dateFormat: DateFormat;
   /** Display-only format; stored times stay HH:mm. */
   timeFormat: TimeFormat;
+  /** Display-only timezone label used in UI/emails/exports. Default WIB (UTC+7). */
+  timezone?: TimezoneOption;
   operatingHoursStart: string; // "09:00"
   operatingHoursEnd: string; // "16:30"
   /** Legacy single break window; kept in sync with the first time slot blocker. */

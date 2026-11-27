@@ -23,7 +23,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
                 <li><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                 <li><strong>Tanggal:</strong> {{visitDate}}</li>
-                <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                <li><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
                 <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
@@ -81,7 +81,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
                 <li><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
                 <li><strong>Tanggal:</strong> {{visitDate}}</li>
-                <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                <li><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
                 <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>
@@ -137,8 +137,8 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Perubahan Jadwal</p>
               <ul style="margin:0;padding-left:18px;">
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
-                <li><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} · {{previousTimeSlot}} WIB</li>
-                <li><strong>Jadwal Baru:</strong> {{visitDate}} · {{timeSlot}} WIB</li>
+                <li><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} · {{previousTimeSlot}}</li>
+                <li><strong>Jadwal Baru:</strong> {{visitDate}} · {{timeSlot}}</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
               </ul>
@@ -184,7 +184,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <ul style="margin:0;padding-left:18px;">
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
                 <li><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
-                <li><strong>Waktu:</strong> {{timeSlot}} WIB</li>
+                <li><strong>Waktu:</strong> {{timeSlot}}</li>
                 <li><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
               </ul>
             </div>
@@ -233,7 +233,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <ul style="margin:0;padding-left:18px;">
                 <li><strong>Kode Booking:</strong> {{bookingId}}</li>
                 <li><strong>Tanggal:</strong> {{visitDate}}</li>
-                <li><strong>Waktu Sesi:</strong> {{timeSlot}} WIB</li>
+                <li><strong>Waktu Sesi:</strong> {{timeSlot}}</li>
                 <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>
                 <li><strong>Lokasi:</strong> {{orgAddress}}</li>
                 <li><strong>Google Maps:</strong><a href="https://maps.google.com/?q=Rumah+Anak+Surga+Semarang+Bangetayu+Wetan" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Rumah Anak Surga Semarang</a></li>

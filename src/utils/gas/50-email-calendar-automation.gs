@@ -1,11 +1,13 @@
 /* ================================ EMAIL ================================ */
 
 function buildTemplateVars_(b, config, extra) {
+  var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var vars = {
     visitorName: b.visitorName || "",
     bookingId: b.id || "",
     visitDate: formatDisplayDate_(b.visitDate, config.dateFormat),
-    timeSlot: formatTimeForDisplay_(b.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(b.timeSlotEnd, config.timeFormat),
+    timeSlot: formatTimeForDisplay_(b.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(b.timeSlotEnd, config.timeFormat) + " " + tz,
+    timezone: tz,
     visitorCount: String(b.visitorCount || ""),
     purpose: getPurposeLabel_(b.purpose, config),
     donationNotes: b.donationNotes || "-",
@@ -90,7 +92,7 @@ function sendAdminBookingNotification_(booking, config) {
     "WhatsApp: " + booking.whatsapp + "\n" +
     "Organisasi: " + (booking.organization || "-") + "\n" +
     "Tanggal: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
-    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
+    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " " + (typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB")) + "\n" +
     "Jumlah: " + booking.visitorCount + " orang\n" +
     "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
     "Catatan Donasi: " + (booking.donationNotes || "-") + "\n" +
@@ -140,9 +142,10 @@ function handleSendTestEmail_(payload) {
     status: "pending"
   };
 
+  var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var sampleExtra = {
     previousVisitDate: formatDisplayDate_("2026-11-10", config.dateFormat),
-    previousTimeSlot: formatTimeForDisplay_("09:00", config.timeFormat) + " - " + formatTimeForDisplay_("10:00", config.timeFormat)
+    previousTimeSlot: formatTimeForDisplay_("09:00", config.timeFormat) + " - " + formatTimeForDisplay_("10:00", config.timeFormat) + " " + tz
   };
   var vars = buildTemplateVars_(sampleBooking, config, sampleExtra);
   var subject = renderTemplate_(subjectTemplate, vars);
@@ -173,8 +176,9 @@ function sendDeclineEmail_(booking, reason, config) {
 function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config) {
   if (!booking || !booking.email || booking.email.indexOf("@") === -1) return;
 
+  var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
-  var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat);
+  var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat) + " " + tz;
   sendTemplateEmail_("scheduleChange", booking, config, {
     previousVisitDate: oldDate,
     previousTimeSlot: oldTime
@@ -257,8 +261,9 @@ function resolveBookingCalendar_(config) {
 function buildBookingCalendarPayload_(booking, config) {
   var cfg = config || getSystemConfig_();
   var calSettings = getCalendarSettings_(cfg);
-  var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00+07:00");
-  var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00+07:00");
+  var tzOffset = (typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : "WIB") === "WITA" ? "+08:00" : ((typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : "WIB") === "WIT" ? "+09:00" : "+07:00");
+  var startDateTime = new Date(booking.visitDate + "T" + booking.timeSlotStart + ":00" + tzOffset);
+  var endDateTime = new Date(booking.visitDate + "T" + booking.timeSlotEnd + ":00" + tzOffset);
   var marker = "RAnS Booking ID: " + booking.id;
   var vars = buildTemplateVars_(booking, cfg);
   var title = renderTemplate_(calSettings.titleTemplate || "Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)", vars);
@@ -660,7 +665,7 @@ function runDailyAutomations() {
                     "ID: " + booking.id + "\n" +
                     "Nama: " + (booking.visitorName || "-") + "\n" +
                     "Tanggal Kunjungan: " + formatDisplayDate_(booking.visitDate, config.dateFormat) + "\n" +
-                    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " WIB\n" +
+                    "Waktu: " + formatTimeForDisplay_(booking.timeSlotStart, config.timeFormat) + " - " + formatTimeForDisplay_(booking.timeSlotEnd, config.timeFormat) + " " + (typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB")) + "\n" +
                     "Jumlah: " + (booking.visitorCount || "-") + " orang\n" +
                     "Tujuan: " + getPurposeLabel_(booking.purpose, config) + "\n" +
                     "Dibuat: " + (booking.createdAt || "-") + "\n\n" +

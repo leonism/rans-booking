@@ -266,7 +266,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                 >
                   <div className="flex items-center justify-between mb-1 gap-2">
                     <span className="font-bold text-xs font-mono">
-                      {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} WIB
+                      {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)} {config.timezone || 'WIB'}
                     </span>
                     {slot.isAvailable ? (
                       slot.warning ? (
