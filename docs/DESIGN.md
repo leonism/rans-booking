@@ -701,7 +701,7 @@ Shortcuts are active in the admin dashboard (`/buna/`). Single-key shortcuts are
 | `/` or `F` | Open global search | Opens same palette/search flow. |
 | `N` | Create new booking | Owner only; action should be unavailable/disabled for viewer role. |
 | `R` | Refresh admin data | Re-fetches/syncs dashboard data. |
-| `1`–`6` | Switch admin tab | Maps to Bookings, Calendar, Emails, Logs, Config, Sheets. |
+| `1`–`7` | Switch admin tab | Maps to Bookings, Calendar, Emails, Logs, Access, Config, Sheets. |
 | `?` | Toggle shortcut help dialog | `Esc` closes it. |
 | `Esc` | Close dialog/palette | Applies to dialogs/modals/palette; focus returns to trigger where applicable. |
 

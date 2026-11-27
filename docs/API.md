@@ -238,7 +238,7 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | `get_auth_me` | token | Current authenticated user + permissions |
 | `list_admin_users` | `users.view` | List admin users |
 | `create_admin_user` | `users.create` | Create admin user |
-| `update_admin_user` | `users.edit`/`users.suspend`/`users.assign_roles` | Update user, status, or role |
+| `update_admin_user` | auth required; `users.edit` for other users, self can edit own `displayName`/`username`, `users.suspend` for status, `users.assign_roles` for role | Update user profile/status/role. Username: required, 3–32, `[A-Za-z0-9._-]`, unique case-insensitive. |
 | `delete_admin_user` | `users.delete` | Delete user (guards last Super Admin/self) |
 | `list_roles` | `roles.view` | List roles |
 | `upsert_role` | `roles.create`/`roles.edit` + `roles.assign_permissions` | Create or update role |
@@ -254,7 +254,7 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | GET | `/api/admin/me` | bearer | Current authenticated user + permissions |
 | GET | `/api/admin/users` | `users.view` | List users |
 | POST | `/api/admin/users` | `users.create` | Create user |
-| PATCH | `/api/admin/users/:id` | `users.edit` | Update user |
+| PATCH | `/api/admin/users/:id` | auth; self can edit own `displayName`/`username`, else `users.edit`; `users.assign_roles` for role; `users.suspend` for status | Update user |
 | DELETE | `/api/admin/users/:id` | `users.delete` | Delete user |
 | POST | `/api/admin/users/:id/revoke-sessions` | `system.manage_sessions` | Revoke sessions |
 | GET | `/api/admin/roles` | `roles.view` | List roles |

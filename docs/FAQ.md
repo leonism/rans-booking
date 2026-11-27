@@ -110,6 +110,9 @@ A: Tergantung konfigurasi pengecualian admin (mis. lead time/slot/day override, 
 **Q: Mengapa tombol simpan/ubah status/tambah akun tidak bisa ditekan?**  
 A: Akun Anda mungkin tidak memiliki permission RBAC yang diperlukan (mis. role Viewer atau custom role terbatas). UI menyembunyikan/menonaktifkan aksi berdasarkan permission, tetapi backend tetap menjadi otoritas dan akan menolak permintaan tanpa permission. Hubungi Super Admin untuk penyesuaian role/permission.
 
+**Q: Bisakah saya mengubah nama tampilan/username saya sendiri?**  
+A: Bisa. Di **Akses & Peran → Akun Admin**, cari baris **Akun Anda** lalu klik **Edit profil**. Anda dapat mengubah **Nama tampilan** dan **Username** tanpa permission `users.edit`. Username wajib 3–32 karakter, hanya huruf/angka/titik (`.`)/underscore (`_`)/strip (`-`), tanpa spasi, dan harus unik. Perubahan role/status/user lain tetap memerlukan permission admin yang sesuai.
+
 **Q: Kapan "Blokir Tanggal Ini" / "Tutup Jadwal Tanggal Ini" berguna?**  
 A: Gunakan untuk penutupan ad-hoc pada tanggal tertentu saat Anda sedang meninjau hari itu di **Kalender & Kepadatan → Rincian Harian**. Contoh: kegiatan internal mendadak, maintenance, darurat operasional, atau kebutuhan menahan reservasi baru pada tanggal spesifik. Aksi ini menambahkan blokir tanggal eksplisit sehingga tanggal tidak bisa dipilih untuk reservasi baru; reservasi yang sudah ada tidak otomatis dibatalkan dan bisa dibuka kembali kapan saja.
 

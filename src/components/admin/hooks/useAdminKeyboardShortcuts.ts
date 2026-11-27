@@ -9,7 +9,7 @@ type ShortcutHandlers = {
   onSelectTab?: (tab: AdminTabId) => void;
 };
 
-const TABS: AdminTabId[] = ['bookings', 'calendar', 'emails', 'logs', 'config', 'sheets'];
+const TABS: AdminTabId[] = ['bookings', 'calendar', 'emails', 'logs', 'access', 'config', 'sheets'];
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -72,7 +72,7 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
         }
         return;
       }
-      if (/^[1-6]$/.test(key)) {
+      if (/^[1-7]$/.test(key)) {
         const tab = TABS[Number(key) - 1];
         if (tab && handlers.onSelectTab) {
           e.preventDefault();
@@ -92,7 +92,7 @@ export const ADMIN_SHORTCUTS: Array<{ keys: string; description: string }> = [
   { keys: '/ atau F', description: 'Buka pencarian global / Open global search' },
   { keys: 'N', description: 'Buat reservasi baru / New booking' },
   { keys: 'R', description: 'Muat ulang data / Refresh data' },
-  { keys: '1–6', description: 'Pindah tab admin / Switch admin tab' },
+  { keys: '1–7', description: 'Pindah tab admin / Switch admin tab' },
   { keys: '?', description: 'Tampilkan/sembunyikan pintasan / Toggle shortcuts' },
   { keys: 'Esc', description: 'Tutup dialog/pintasan / Close dialog' }
 ];

@@ -17,6 +17,10 @@ const FUSE_KEYFRAMES = `
 }
 `;
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export const UndoToast: React.FC<UndoToastProps> = ({
   message,
   onUndo,
@@ -25,10 +29,13 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   durationMs = 8000,
 }) => {
   const [paused, setPaused] = useState(false);
+  const [closing, setClosing] = useState(false);
   const remainingRef = useRef(durationMs);
   const startedAtRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expiredRef = useRef(false);
+  const closingRef = useRef(false);
   const onDismissRef = useRef(onDismiss);
 
   onDismissRef.current = onDismiss;
@@ -40,19 +47,34 @@ export const UndoToast: React.FC<UndoToastProps> = ({
     }
   }, []);
 
+  const requestDismiss = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    clearTimer();
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (prefersReducedMotion()) {
+      onDismissRef.current();
+      return;
+    }
+    closeTimerRef.current = setTimeout(() => {
+      onDismissRef.current();
+    }, 150);
+  }, [clearTimer]);
+
   const startTimer = useCallback(() => {
     clearTimer();
-    if (expiredRef.current || remainingRef.current <= 0) return;
+    if (expiredRef.current || remainingRef.current <= 0 || closingRef.current) return;
     startedAtRef.current = Date.now();
     timerRef.current = setTimeout(() => {
       expiredRef.current = true;
       timerRef.current = null;
-      onDismissRef.current();
+      requestDismiss();
     }, remainingRef.current);
-  }, [clearTimer]);
+  }, [clearTimer, requestDismiss]);
 
   const pauseTimer = useCallback(() => {
-    if (expiredRef.current) return;
+    if (expiredRef.current || closingRef.current) return;
     if (startedAtRef.current !== null) {
       const elapsed = Date.now() - startedAtRef.current;
       remainingRef.current = Math.max(0, remainingRef.current - elapsed);
@@ -63,7 +85,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   }, [clearTimer]);
 
   const resumeTimer = useCallback(() => {
-    if (expiredRef.current) return;
+    if (expiredRef.current || closingRef.current) return;
     setPaused(false);
     startTimer();
   }, [startTimer]);
@@ -71,16 +93,23 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   useEffect(() => {
     remainingRef.current = durationMs;
     expiredRef.current = false;
+    closingRef.current = false;
+    setClosing(false);
     setPaused(false);
     startTimer();
-    return clearTimer;
+    return () => {
+      clearTimer();
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
   }, [durationMs, startTimer, clearTimer]);
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="group fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg sm:bottom-6"
+      className={`group fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg sm:bottom-6 motion-reduce:animate-none ${
+        closing ? 'animate-toast-exit' : 'animate-toast-enter'
+      }`}
       data-paused={paused ? 'true' : 'false'}
       onMouseEnter={pauseTimer}
       onMouseLeave={resumeTimer}
@@ -126,7 +155,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
         </button>
         <button
           type="button"
-          onClick={onDismiss}
+          onClick={requestDismiss}
           aria-label="Tutup notifikasi urungkan"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
         >

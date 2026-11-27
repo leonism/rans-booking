@@ -217,19 +217,6 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
             <TooltipTrigger>
               <button
                 type="button"
-                onClick={handleAdd}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Tambah</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent showArrow>Tambah waktu blokir slot</TooltipContent>
-          </Tooltip>
-          <Tooltip placement="top">
-            <TooltipTrigger>
-              <button
-                type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-controls={contentId}
@@ -323,6 +310,21 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           <p className="text-xs leading-snug text-slate-500">
             Slot yang tumpang tindih dengan waktu blokir akan ditandai tidak tersedia beserta labelnya. Waktu blokir tidak boleh bertumpang tindih dengan waktu blokir lain. Perubahan berlaku setelah konfigurasi disimpan.
           </p>
+          </div>
+          <div className="flex justify-end">
+            <Tooltip placement="top">
+              <TooltipTrigger>
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Tambah</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent showArrow>Tambah waktu blokir slot</TooltipContent>
+            </Tooltip>
           </div>
         </div>
       ) : null}

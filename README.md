@@ -38,40 +38,33 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 ## Features
 
-**Public (`/`)**
+### Public (`/`)
 
-- Four-step wizard: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
-- On-the-fly field validation before **Selanjutnya/Next** (name, email format, WhatsApp number, required/adaptable fields such as organization/donation notes, date/slot/consent), with errors clearing as values become valid.
-- Live availability driven by operating days, blocked dates, lead time, slot capacity,
-  daily capacity, and the toddlers' 11:00–13:00 rest window.
-- Success screen with copyable booking code + confirmation code, Google Calendar link, `.ics` download, and a
-  pre-filled WhatsApp confirmation message (optionally driven by an admin-defined template).
-- Optional **public self-service** (if enabled): visitors can look up/cancel/reschedule their booking with booking ID + confirmation code. If a looked-up booking is already `completed`, the modal offers a localized CTA to create a new reservation.
-- Visit guidelines and donation wish-list modal (scrollable, mobile-responsive), plus a location/contact modal.
-- Optional **Public Content** overrides for the wizard hero title/subtitle, maintenance banner,
-  success message, donation link, and info strip.
+- **4-step wizard**: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
+- **On-the-fly validation** before advancing (name, email format, WhatsApp, required/adaptable fields, date/slot/consent).
+- **Live availability** driven by operating days, blocked dates, lead time, slot/day capacity, and rest/break windows.
+- **Success screen** with copyable Booking ID + Confirmation Code, Google Calendar link, `.ics` download, and pre-filled WhatsApp message.
+- **Public self-service (optional)**: lookup/cancel/reschedule by Booking ID + Confirmation Code. Completed bookings can show a CTA to create a new reservation.
+- **Public content**: guidelines, donation wish-list, location/contact modal, configurable hero/banner/success/donation/map/WhatsApp template.
 
-**Admin (`/buna/`)**
+### Admin (`/buna/`)
 
-- Google Sign-In (Google Identity Services) for admin authentication. No passwords are stored.
-- Configurable RBAC (Super Admin, Administrator, Booking Manager, Viewer, custom roles) with backend-enforced permissions.
-- **Akses & Peran** tab for user/role management: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions.
-- Seven tabs: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**,
-  **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
-- KPI cards (pending, scheduled, today's visitors, approval mode) that double as filters.
-- Desktop table and responsive card layout for bookings (tablet vertical orientation pairs Kapasitas/Daftar Reservasi and Hasil Reservasi/Jadwal Terdekat in equal 2-column rows with scrollable panes; table on tablet landscape/desktop), with approve / decline / complete / cancel / schedule actions and detail views. Booking cards preserve status/action rules (including `no_show`).
-- Global admin search / command palette (`Ctrl/⌘+K` or `/`/`F`) for bookings (name, email, WhatsApp, ID, confirmation code), navigation (tabs/config sections), and quick actions. Supports bilingual keywords (Bahasa/English) and advanced filters such as `leo status:selesai`, `email:`, `wa:`, `name:`.
-- Admin keyboard shortcuts for common actions (`Ctrl/⌘+K` global search, `N` new booking, `R` refresh, `1`–`6` switch tabs, `?` shortcut help, `Esc` close dialog), with `aria-keyshortcuts` on common controls.
-- Approved booking reschedule is available when `allowApprovedScheduleEdit` is enabled; schedule changes notify visitors and upsert synced calendar events. If date/start/end are unchanged, the UI blocks submit and the backend returns `success: true, unchanged: true` with no write/email/log.
-- Booking detail modal shows Google Calendar sync status and a manual **Resync Kalender** action (webhook mode).
-- Admin **Urungkan** (undo) restores the previous status and `adminNotes`; undo actions pass `skipNotification` so notification emails are not resent, while calendar sync still runs.
-- Calendar & capacity view: **Bulan/Minggu/Agenda** modes, configurable capacity thresholds, richer daily metrics (confirmed/pending visitors), slot-time breakdown, and full-day block/unblock from **Rincian Harian**. Closing a date creates an explicit block so it cannot be selected for new reservations (existing bookings are not auto-cancelled). Past open days show recorded historical occupancy (`x/y`) in muted cells, and **Rincian Harian** includes a historical performance breakdown.
-- Sidebar panels for **Kapasitas Hari Ini** and **Jadwal Terdekat**; long booking-card lists (calendar **Daftar Reservasi** and **Jadwal Terdekat**) are scrollable on desktop.
-- Editable email templates with live preview and variable insertion.
-- Runtime configuration (availability, quotas, identity/form, notifications/calendar/automation, public content, security, display, public self-service) — no code changes required.
-- CSV export of filtered bookings from **Daftar Reservasi** and of filtered audit rows from
-  **Log Aktivitas** (client-side downloads).
-- Activity log viewer with search, action/actor/date/outcome/target filters, expandable audit detail, and pagination (webhook and API modes; browser-local mode has no server audit trail).
+- **Google Sign-In + RBAC**: no app passwords; backend-enforced permissions. Default roles: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
+- **7 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
+- **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. Users can edit their own **Nama tampilan** and **Username** (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
+- **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
+- **Calendar & capacity**: Bulan/Minggu/Agenda, capacity thresholds, slot breakdown, block/unblock full dates, historical occupancy for past open days.
+- **Global search / command palette** (`Ctrl/⌘+K`, `/`, `F`): bookings, navigation, quick actions; bilingual keywords and filters (`status:`, `email:`, `wa:`, `name:`, `id:`). Includes Akses & Peran/Akun Admin/Peran & Izin.
+- **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`6`, `?`, `Esc` (typing-aware; permission-aware actions).
+- **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
+- **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; filters, pagination, CSV export.
+
+### Backend Automations (Apps Script)
+
+- Transactional emails for pending/approval/schedule change/rejection/reminder/thank-you (policy-gated).
+- Google Calendar lifecycle sync (create/update/delete by status/schedule).
+- Hourly automation trigger: reminders, auto-completion, thank-you catch-up, SLA reminders, optional daily digest, audit retention pruning.
+- Durable Sheets: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`.
 
 **Backend automations (Apps Script)**
 
@@ -90,13 +83,13 @@ Shortcuts are active in the admin dashboard (`/buna/`) and are ignored while typ
 
 | Shortcut | Action | Notes |
 | --- | --- | --- |
-| `Ctrl/⌘ + K` | Open global search / command palette | Also works while focus is in non-typing contexts; closes/opens palette. |
-| `/` or `F` | Open global search | Focuses the booking/global search flow. |
-| `N` | Create new booking | Owner only; disabled for viewer sessions. |
-| `R` | Refresh admin data | Re-syncs bookings/config/logs from active backend. |
-| `1`–`6` | Switch admin tab | 1 Daftar Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Konfigurasi, 6 Sheets & Script. |
-| `?` | Toggle shortcut help | Opens/closes the in-app shortcuts dialog. |
-| `Esc` | Close dialog / palette | Also closes modals and the shortcut help dialog. |
+| `Ctrl/⌘ + K` | Open global search / command palette | Also opens/closes the palette. |
+| `/` or `F` | Open global search | Focuses the search flow. |
+| `N` | Create new booking | Only when the user has booking-create permission. |
+| `R` | Refresh admin data | Re-syncs from active backend. |
+| `1`–`7` | Switch admin tab | 1 Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Akses & Peran, 6 Konfigurasi, 7 Sheets & Script. |
+| `?` | Toggle shortcut help | Opens/closes in-app shortcuts dialog. |
+| `Esc` | Close dialog / palette | Also closes modals/help. |
 
 ### Global search query syntax
 
@@ -438,6 +431,33 @@ The public form, confirmation emails, Google Calendar, RBAC, and audit trail are
 
 ---
 
+## Frontend deployment (Cloudflare Pages / Vercel)
+
+The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna/` and deep links.
+
+### Cloudflare Pages
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Env vars:** `VITE_GOOGLE_CLIENT_ID`, `VITE_WEBHOOK_URL` (recommended)
+- **SPA fallback:** `public/_redirects` is included in repo (`/* /index.html 200`).
+
+### Vercel
+
+- **Framework preset:** Vite
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Env vars:** `VITE_GOOGLE_CLIENT_ID`, `VITE_WEBHOOK_URL` (recommended)
+- **SPA fallback:** add `vercel.json` if missing:
+
+```json
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
+```
+
+> After changing `VITE_*` variables, rebuild/redeploy. Add production/staging origins to Google OAuth Authorized JavaScript origins.
+
 ## Manual deployment
 
 Apps Script is deployed by hand; nothing in this repository pushes to Google.
@@ -545,18 +565,19 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 | Variable | Used by | Effect |
 | --- | --- | --- |
-| `VITE_GOOGLE_CLIENT_ID` | frontend | Public Google OAuth Web Client ID for GIS sign-in. |
-| `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / Apps Script bootstrap | Initial Super Admin email; defaults to `optikalbahari@gmail.com`. |
+| `VITE_GOOGLE_CLIENT_ID` | Frontend build | Public Google OAuth Web Client ID for GIS sign-in. **Build-time**; rebuild/redeploy after change. |
+| `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. Must match frontend Client ID. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express env / Apps Script Script Property | Initial Super Admin email. Code default: `optikalbahari@gmail.com`. For production handover, set explicitly (e.g. `bookings@rumahanaksurga.com`). |
+| `VITE_WEBHOOK_URL` | Frontend build | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito. Redeploy after change. |
 | `RANS_DEV_AUTH` | Express | Legacy key-login bridge. Disabled in production by default; set `true` only for explicit dev migration. |
-| `ADMIN_KEY` | `server.ts` / Apps Script legacy bridge | Legacy owner key; keep for controlled migration only. |
-| `ADMIN_VIEWER_KEY` | `server.ts` / Apps Script legacy bridge | Optional legacy read-only key. |
-| `PORT` | `server.ts` | HTTP port (default `3000`) |
-| `NODE_ENV` | `server.ts` | `production` serves `dist/` |
-| `VITE_WEBHOOK_URL` | `src/utils/appPersistence.ts` (Vite build) | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito; redeploy required after changing |
-| `SPREADSHEET_ID` | `scripts/build-apps-script.ts` | Bakes the spreadsheet ID into `Code.gs` |
-| `ADMIN_EMAIL` | `scripts/build-apps-script.ts` | Bakes the admin notification address |
-| `DISABLE_HMR` | `vite.config.ts` | Set `true` to disable HMR and file watching |
+| `LEGACY_KEY_AUTH_ENABLED` | Apps Script Script Property | Legacy key bridge for Apps Script; set `false` after Google Sign-In validation. |
+| `ADMIN_KEY` | Express / Apps Script legacy bridge | Legacy owner key; migration only. |
+| `ADMIN_VIEWER_KEY` | Express / Apps Script legacy bridge | Optional legacy read-only key; prefer RBAC Viewer. |
+| `PORT` | `server.ts` | HTTP port (default `3000`). |
+| `NODE_ENV` | `server.ts` | `production` serves `dist/`. |
+| `SPREADSHEET_ID` | `build:gas` | Bakes spreadsheet ID into generated `Code.gs` (optional). |
+| `ADMIN_EMAIL` | `build:gas` | Bakes admin notification address into generated `Code.gs` (optional). |
+| `DISABLE_HMR` | `vite.config.ts` | Set `true` to disable HMR and file watching. |
 
 ---
 
@@ -616,12 +637,13 @@ copy changes.
 
 ## Related documentation
 
-- [`docs/FAQ.md`](./docs/FAQ.md) — frequently asked questions and troubleshooting for public users and admins.
-- [`docs/API.md`](./docs/API.md) — developer API reference for webhook actions and local Express endpoints.
-- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — layers, data modes, state ownership, backend
-  contracts, security model, and build pipeline.
-- [`docs/DESIGN.md`](./docs/DESIGN.md) — brand tokens, typography, component patterns, motion,
-  accessibility, and content voice.
-- [`docs/DIAGRAM.md`](./docs/DIAGRAM.md) — user-flow and journey diagrams (public and admin).
-- `google-apps-script/Code.gs` — generated, ready-to-paste backend.
-- `src/utils/gas/*.gs` — canonical backend source modules.
+- [`docs/installation.md`](./docs/installation.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
+- [`docs/users-guide.md`](./docs/users-guide.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
+- [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Google Sign-In, RBAC, bootstrap Super Admin, sessions, audit trail.
+- [`docs/API.md`](./docs/API.md) — webhook actions and local Express endpoints.
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system architecture, contracts, invariants.
+- [`docs/DIAGRAM.md`](./docs/DIAGRAM.md) — flow and journey diagrams.
+- [`docs/FAQ.md`](./docs/FAQ.md) — FAQ and troubleshooting.
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — design system and accessibility rules.
+- [`docs/email-templates.md`](./docs/email-templates.md) — email template reference.
+- [`docs/marketing.md`](./docs/marketing.md) — product/marketing overview.

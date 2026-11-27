@@ -50,48 +50,56 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
         />
       </button>
 
-      {open ? (
-        <div id={contentId} className={compact ? 'mt-2' : 'mt-2.5'}>
-          <div className={`grid grid-cols-[minmax(0,1.15fr)_1px_minmax(0,1fr)] items-start ${compact ? 'gap-x-2.5' : 'gap-x-3'}`}>
-            <div className="min-w-0 space-y-2">
-              <div className="flex items-start gap-2">
-                <CalendarDays className={`${iconClass} mt-0.5 shrink-0 text-emerald-700/70`} aria-hidden="true" />
-                <span className={`min-w-0 font-semibold leading-snug tracking-tight text-slate-900 ${mainTextClass}`}>
-                  {formatDisplayDate(booking.visitDate, config.dateFormat)}
-                </span>
+      <div
+        id={contentId}
+        aria-hidden={!open}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className={compact ? 'pt-2' : 'pt-2.5'}>
+            <div className={`grid grid-cols-[minmax(0,1.15fr)_1px_minmax(0,1fr)] items-start ${compact ? 'gap-x-2.5' : 'gap-x-3'}`}>
+              <div className="min-w-0 space-y-2">
+                <div className="flex items-start gap-2">
+                  <CalendarDays className={`${iconClass} mt-0.5 shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                  <span className={`min-w-0 font-semibold leading-snug tracking-tight text-slate-900 ${mainTextClass}`}>
+                    {formatDisplayDate(booking.visitDate, config.dateFormat)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                  <span className={`min-w-0 whitespace-nowrap font-medium text-slate-600 ${secondaryTextClass}`}>
+                    {timeRange}
+                    <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
-                <span className={`min-w-0 whitespace-nowrap font-medium text-slate-600 ${secondaryTextClass}`}>
-                  {timeRange}
-                  <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
-                </span>
-              </div>
-            </div>
 
-            <span className="self-stretch w-px rounded-full bg-emerald-600/15" aria-hidden="true" />
+              <span className="self-stretch w-px rounded-full bg-emerald-600/15" aria-hidden="true" />
 
-            <div className="min-w-0 space-y-2">
-              <div className="flex items-center gap-2">
-                <Users className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
-                <span className={`min-w-0 truncate tabular-nums text-slate-600 ${secondaryTextClass}`}>
-                  <span className={`font-semibold text-slate-900 ${mainTextClass}`}>{booking.visitorCount}</span>
-                  <span className="ml-1">orang</span>
-                </span>
-              </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <Star className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
-                <span
-                  className={`inline-flex max-w-full min-w-0 items-center rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 ${compact ? 'text-[11px]' : 'text-[12px]'}`}
-                  title={purpose}
-                >
-                  <span className="truncate">{purpose}</span>
-                </span>
+              <div className="min-w-0 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Users className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                  <span className={`min-w-0 truncate tabular-nums text-slate-600 ${secondaryTextClass}`}>
+                    <span className={`font-semibold text-slate-900 ${mainTextClass}`}>{booking.visitorCount}</span>
+                    <span className="ml-1">orang</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Star className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
+                  <span
+                    className={`inline-flex max-w-full min-w-0 items-center rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+                    title={purpose}
+                  >
+                    <span className="truncate">{purpose}</span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      ) : null}
+      </div>
     </section>
   );
 };
