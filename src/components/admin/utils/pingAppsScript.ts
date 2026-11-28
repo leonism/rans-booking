@@ -6,6 +6,9 @@ interface AppsScriptPingPayload {
   message?: string;
   version?: string;
   buildId?: string;
+  buildTimestamp?: string;
+  buildProgress?: string;
+  serverTime?: string;
   capabilities?: Record<string, boolean>;
 }
 
@@ -58,19 +61,36 @@ export async function pingAppsScript(url: string): Promise<PingResult> {
       // new deployment version does. These flags are computed from the code that
       // actually runs, so a truncated paste is detected too.
       if (!data.capabilities || !data.capabilities.chunkedConfigStorage) {
+        const extra = [
+          data.buildProgress ? `Build: ${data.buildProgress}` : data.buildId ? `Build ID: ${data.buildId}` : '',
+          data.serverTime ? `Server time: ${data.serverTime}` : ''
+        ].filter(Boolean).join(' · ');
         return {
           success: false,
           version: data.version,
           buildId: data.buildId,
+          buildTimestamp: data.buildTimestamp,
+          buildProgress: data.buildProgress,
+          serverTime: data.serverTime,
           message:
-            'Webhook aktif, tetapi deployment belum menjalankan penyimpanan konfigurasi terbaru (baris EMAIL_TEMPLATE_* + pemecahan sel >40.000 karakter). Tempel ulang seluruh isi Code.gs (jangan terpotong), lalu Deploy > Kelola deployment > ikon pensil > Versi: Versi baru > Deploy.'
+            'Webhook aktif, tetapi deployment belum menjalankan penyimpanan konfigurasi terbaru (baris EMAIL_TEMPLATE_* + pemecahan sel >40.000 karakter). Tempel ulang seluruh isi Code.gs (jangan terpotong), lalu Deploy > Kelola deployment > ikon pensil > Versi: Versi baru > Deploy.' +
+            (extra ? ` (${extra})` : '')
         };
       }
+      const baseMessage = data.message || 'Webhook Apps Script aktif dan merespons normal.';
+      const details: string[] = [];
+      if (data.buildProgress && !baseMessage.includes(data.buildProgress)) details.push(`Build: ${data.buildProgress}`);
+      else if (!data.buildProgress && data.buildId && !baseMessage.includes(data.buildId)) details.push(`Build ID: ${data.buildId}`);
+      if (data.serverTime && !baseMessage.includes(data.serverTime)) details.push(`Server time: ${data.serverTime}`);
+      if (data.buildTimestamp && !baseMessage.includes(data.buildTimestamp) && !(data.buildProgress || '').includes(data.buildTimestamp)) details.push(`Built: ${data.buildTimestamp}`);
       return {
         success: true,
-        message: data.message || 'Webhook Apps Script aktif dan merespons normal.',
+        message: details.length ? `${baseMessage} (${details.join(' · ')})` : baseMessage,
         version: data.version,
-        buildId: data.buildId
+        buildId: data.buildId,
+        buildTimestamp: data.buildTimestamp,
+        buildProgress: data.buildProgress,
+        serverTime: data.serverTime
       };
     }
     return { success: false, message: data.error || 'Webhook merespons, tetapi menolak ping test.' };

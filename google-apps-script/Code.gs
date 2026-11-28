@@ -243,7 +243,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.2";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.169.20261128-145129";
+var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 14:51:29 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #169 (Sat, 2026-11-28 14:51:29 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -808,7 +810,8 @@ function refreshUserSessionProfiles_(userId, profile) {
         session.email = String(profile.email || session.email || "");
         var ttl = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
         if (!isFinite(ttl) || ttl <= 0) ttl = defaultTtl;
-        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), ttl);
+        var cacheTtl = Math.min(21600, ttl);
+        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), cacheTtl);
         updated++;
       } catch (e) {}
     }
@@ -816,6 +819,58 @@ function refreshUserSessionProfiles_(userId, profile) {
     Logger.log("refreshUserSessionProfiles_ warning: " + e.toString());
   }
   return updated;
+}
+
+function rehydrateUserSessionFromRegistry_(token) {
+  var t = String(token || "").trim();
+  if (!t) return null;
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var nowMs = Date.now();
+    var row = null;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0] || "") === t) { row = data[i]; break; }
+    }
+    if (!row) return null;
+
+    var revokedAt = String(row[5] || "").trim();
+    if (revokedAt) return null;
+
+    var expiresMs = new Date(row[4]).getTime();
+    if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
+
+    var userId = String(row[1] || "").trim();
+    var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
+    if (!user) return null;
+    if (String(user.status || "active").toLowerCase() === "suspended") return null;
+
+    var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
+    var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+    var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
+    var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+
+    var session = {
+      type: "user",
+      userId: user.id || userId,
+      googleSubjectId: user.googleSubjectId || "",
+      email: user.email || String(row[2] || ""),
+      displayName: user.displayName || "",
+      username: user.username || "",
+      roleId: user.roleId || (role ? role.id : ""),
+      roleName: role ? role.name : "",
+      permissions: permissions,
+      role: isSuperAdmin || hasWrite ? "owner" : "viewer"
+    };
+
+    var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
+    var cacheTtl = Math.min(21600, remainingSeconds);
+    CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + t, JSON.stringify(session), cacheTtl);
+    return session;
+  } catch (e) {
+    Logger.log("rehydrateUserSessionFromRegistry_ warning: " + e.toString());
+    return null;
+  }
 }
 
 function pruneExpiredSessionRows_() {
@@ -1389,12 +1444,20 @@ function doPost(e) {
 
 function handlePing_() {
   var ss = getSpreadsheet();
+  var buildTimestamp = (typeof SCRIPT_BUILD_TIMESTAMP !== "undefined" && SCRIPT_BUILD_TIMESTAMP) ? String(SCRIPT_BUILD_TIMESTAMP) : "";
+  var buildProgress = (typeof SCRIPT_BUILD_PROGRESS !== "undefined" && SCRIPT_BUILD_PROGRESS) ? String(SCRIPT_BUILD_PROGRESS) : "";
+  var serverNow = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "EEE, yyyy-MM-dd HH:mm:ss z");
   return jsonResponse_({
     success: true,
-    message: "Pong! Google Apps Script webhook aktif dan merespons normal.",
+    message: "Pong! Google Apps Script webhook aktif dan merespons normal." +
+      (buildProgress ? " Build: " + buildProgress + "." : "") +
+      (serverNow ? " Server time: " + serverNow + "." : ""),
     spreadsheetName: ss.getName(),
     version: APP_VERSION,
     buildId: SCRIPT_BUILD_ID,
+    buildTimestamp: buildTimestamp,
+    buildProgress: buildProgress,
+    serverTime: serverNow,
     capabilities: getScriptCapabilities_(),
     timestamp: new Date().toISOString()
   });
@@ -2679,10 +2742,11 @@ function getSessionToken_(payload) {
 function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
+  var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
     JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
-    ttl
+    cacheTtl
   );
   return token;
 }
@@ -2703,10 +2767,11 @@ function createUserSession_(config, user, role, meta) {
     permissions: permissions,
     role: isSuperAdminRoleId_(user.roleId) || hasAnyWritePermission_(permissions) ? "owner" : "viewer"
   };
+  var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
     JSON.stringify(session),
-    ttl
+    cacheTtl
   );
   if (typeof registerSession_ === "function") registerSession_(token, session, ttl, meta || {});
   return token;
@@ -2720,7 +2785,13 @@ function createSession_(config, role) {
 function getSession_(token) {
   if (!token) return null;
   var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
-  if (!raw) return null;
+  if (!raw) {
+    if (typeof rehydrateUserSessionFromRegistry_ === "function") {
+      var rehydrated = rehydrateUserSessionFromRegistry_(token);
+      if (rehydrated) return rehydrated;
+    }
+    return null;
+  }
   if (raw === "1") return { type: "legacy", role: "owner", permissions: [] };
   try {
     var parsed = JSON.parse(raw);

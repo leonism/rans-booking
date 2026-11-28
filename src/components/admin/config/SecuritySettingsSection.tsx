@@ -31,13 +31,13 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sesi Admin</p>
-              <p className="mt-0.5 text-xs text-slate-500">Kontrol durasi sesi login admin yang baru dibuat.</p>
+              <p className="mt-0.5 text-xs text-slate-500">Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint
                   label="Batas waktu sesi admin (jam)"
-                  hint="Durasi sesi login admin baru (1–168 jam). Berlaku pada sesi yang dibuat setelah konfigurasi disimpan; mode webhook/GAS dan Express mengikuti nilai ini."
+                  hint="Durasi sesi portal admin setelah autentikasi Google Sign-In (1–168 jam). Google memverifikasi identitas saat login; pengaturan ini menentukan berapa lama sesi portal admin tetap aktif. Berlaku untuk sesi baru setelah konfigurasi disimpan; mode webhook/GAS dan Express mengikuti nilai ini."
                 />
                 <input
                   type="number"
