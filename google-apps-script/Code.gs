@@ -249,9 +249,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.171.20261128-194740";
-var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 19:47:40 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #171 (Sat, 2026-11-28 19:47:40 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.173.20261128-195157";
+var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 19:51:57 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #173 (Sat, 2026-11-28 19:51:57 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
