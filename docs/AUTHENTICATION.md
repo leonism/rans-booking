@@ -43,6 +43,27 @@ Authorization is **backend-enforced RBAC**. Frontend permission checks are prese
 4. Backend verifies the token, finds the matching active admin account, creates a server-side session, and returns the session token + user identity/permissions.
 5. Frontend stores only the session token in `sessionStorage`; it never stores the Google credential as an auth secret.
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Admin as Admin Browser (/buna)
+  participant GIS as Google Identity Services
+  participant FE as RAnS Frontend
+  participant BE as Apps Script / Express
+  participant Store as AdminUsers + Session Store
+
+  Admin->>GIS: Click "Continue with Google"
+  GIS-->>FE: ID credential (JWT)
+  FE->>BE: admin_google_login / POST /api/admin/google-login {credential}
+  BE->>BE: Verify aud/iss/exp/email_verified/sub
+  BE->>Store: Find active AdminUser by sub/email
+  Store-->>BE: Admin user + role
+  BE->>Store: Create server-side session
+  BE-->>FE: {token, user, permissions, expiresInSeconds}
+  FE->>FE: Store session token in sessionStorage
+  FE-->>Admin: Authenticated dashboard
+```
+
 ### Token Verification
 
 Both backends independently verify:
@@ -90,6 +111,39 @@ Behavior:
 - For Google Workspace handovers, set the Script Property/env before first production sign-in and deploy the current Apps Script version.
 
 ## RBAC Model
+
+```mermaid
+mindmap
+  root((RBAC))
+    Identity
+      Google Sign-In
+      Verified ID token
+      AdminUsers mapping
+    Roles
+      Super Admin
+      Administrator
+      Booking Manager
+      Viewer
+      Custom roles
+    Permissions
+      Dashboard
+      Bookings
+      Calendar
+      Email
+      Config
+      Audit
+      Users
+      Roles
+      System
+    Enforcement
+      Backend checks session
+      Required permission per action
+      Frontend presentation only
+    Audit
+      ActivityLogs
+      Actor/target/outcome
+      Access denied events
+```
 
 ### Default Roles
 
@@ -297,6 +351,22 @@ Example manifest:
 - **Auth rollback (temporary)**: re-enable `LEGACY_KEY_AUTH_ENABLED=true` only for emergency recovery, then fix Google auth and disable again.
 - **Code rollback**: redeploy the previous Apps Script version in the Apps Script deployment UI.
 - **Data rollback**: AdminUsers/Roles/RolePermissions/AdminSessions are additive sheets. Existing Bookings/Settings/ActivityLogs remain intact. Do not delete old audit columns.
+
+```mermaid
+flowchart TD
+  A[Deploy new auth/RBAC version] --> B[Legacy key bridge temporarily enabled]
+  B --> C{Google Sign-In verified?}
+  C -- No --> D[Fix OAuth/client/origin/provisioning]
+  D --> C
+  C -- Yes --> E[Provision users/roles<br/>Verify audit logs]
+  E --> F[Disable legacy key auth]
+  F --> G{Production issue?}
+  G -- No --> H[Normal operation]
+  G -- Yes --> I{Issue type}
+  I -->|Auth emergency| J[Temporarily enable legacy bridge<br/>Recover, then disable again]
+  I -->|Code regression| K[Redeploy previous Apps Script version]
+  I -->|Data concern| L[Keep additive RBAC sheets<br/>Do not delete audit history]
+```
 
 ## Security Notes
 

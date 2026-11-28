@@ -57,6 +57,20 @@
 
 Use this checklist when receiving the project from DevOps.
 
+```mermaid
+flowchart TD
+  A[Receive handover] --> B[Access: repo, Google Cloud, Workspace,<br/>Sheet, Apps Script, hosting]
+  B --> C[Configure OAuth + env vars]
+  C --> D[Generate/paste Code.gs + initialSetup]
+  D --> E[Deploy /exec New version]
+  E --> F[Deploy frontend with SPA fallback]
+  F --> G[Test /buna login + webhook ping]
+  G --> H{All checks pass?}
+  H -- No --> I[Fix config/deploy/permissions]
+  I --> G
+  H -- Yes --> J[Provision admins/roles<br/>Disable legacy key auth<br/>Document handover package]
+```
+
 - [ ] Git repo access granted (branch `rbac` / agreed production branch).
 - [ ] Google Workspace admin access granted (or someone who can create OAuth clients / manage users).
 - [ ] Google Cloud project access granted (or a new project prepared).
@@ -653,6 +667,22 @@ Use `/buna` → **System Configuration**. A save is only considered successful w
 ---
 
 ## 14. Troubleshooting
+
+```mermaid
+flowchart TD
+  A[Issue] --> B{Where?}
+  B -->|Login/OAuth| C{Symptom}
+  C -->|Client ID missing| C1[Set VITE_GOOGLE_CLIENT_ID<br/>Rebuild/redeploy]
+  C -->|origin_mismatch| C2[Add exact origin in Google Cloud]
+  C -->|Access denied| C3[Check AdminUsers/provisioning<br/>bootstrap email/status]
+  B -->|/buna blank/404| D[Add SPA fallback<br/>_redirects or vercel.json]
+  B -->|Webhook/data sync| E{Symptom}
+  E -->|Unknown action/missing feature| E1[Paste latest Code.gs<br/>Deploy New version]
+  E -->|Not syncing across devices| E2[Check webhook URL, ping,<br/>verified save, mode]
+  E -->|UrlFetchApp error| E3[Add script.external_request scope<br/>Reauthorize + deploy]
+  B -->|Email| F[Check Gmail permission,<br/>template, notification toggle,<br/>Execution/ErrorLogs]
+  B -->|Env change not visible| G[VITE_* is build-time<br/>Rebuild/redeploy]
+```
 
 | Symptom | Common cause | Fix |
 |---|---|---|

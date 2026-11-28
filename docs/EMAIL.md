@@ -16,6 +16,24 @@
 - **Fallback `{{bookingURL}}`:** Jika `publicContent.bookingUrl` kosong/tidak diisi, sistem memakai fallback `https://rans-booking.pages.dev/` saat membangun variabel template (GAS) dan preview.
 - **Undo admin:** Aksi **Urungkan** mengirim `skipNotification=true` sehingga email notifikasi status/perubahan jadwal tidak dikirim ulang; sinkronisasi kalender tetap berjalan.
 
+```mermaid
+flowchart TD
+  A[Event booking] --> B{Tipe event}
+  B -->|Submit baru| C{Status awal}
+  C -->|pending| D[Registrasi Masuk]
+  C -->|approved/auto-confirm| E[Jadwal Disetujui]
+  B -->|Status berubah| F{Status baru}
+  F -->|approved| E
+  F -->|declined| G[Jadwal Ditolak]
+  F -->|completed & eligible| H[Terima Kasih Post-Visit]
+  F -->|no_show/cancelled admin| I[Tidak ada email status]
+  F -->|cancelled guest self-service| J[Pembatalan Jadwal]
+  B -->|Jadwal berubah| K{skipNotification?}
+  K -->|No| L[Perubahan Jadwal]
+  K -->|Yes/Undo| M[Tidak ada email notifikasi]
+  B -->|Automation| N[Pengingat / thank-you catch-up]
+```
+
 ---
 
 ## Registrasi Masuk (Pending)

@@ -1,7 +1,10 @@
 # Rans Booking — Deployment & Operations Guide
 
-Visitor booking system for **Rumah Anak Surga (RAnS) Semarang**, a home for abandoned
-infants and toddlers.
+**RAnS Booking** is a visitor reservation and operations system built for **Rumah Anak Surga (RAnS) Semarang**, a home that cares for abandoned infants and toddlers. It provides a simple, respectful way for families, communities, and donors to plan a visit, while helping the RAnS team coordinate schedules around the children's daily routines and caregiving needs.
+
+The system combines a public booking experience with an admin portal for day-to-day operations. Visitors can check availability, submit a reservation request, and receive clear confirmation details, while administrators can review bookings, manage capacity and calendar exceptions, send notifications, and maintain an audit trail of operational activity.
+
+Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run with low operational overhead: a Google Sheets + Google Apps Script backend provides durable storage, email, and calendar automation, with optional local/self-hosted Express modes for development.
 
 | Entry point | URL |
 | --- | --- |

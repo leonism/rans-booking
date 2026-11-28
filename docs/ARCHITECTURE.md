@@ -115,6 +115,18 @@ Mode selection is **not** a build-time flag. It is resolved at runtime in
 | 2 | `api` | No webhook URL **and** `GET /api/health` succeeds within 3 s | In-memory Express state | `POST /api/admin/login` |
 | 3 | `local` | Neither of the above | `localStorage` in this browser | Hard-coded local key |
 
+```mermaid
+flowchart TD
+  A[App start / loadPublicData] --> B{googleSheetWebhookUrl set?}
+  B -- Yes --> C[Use webhook mode]
+  C --> D{GET /exec reachable?}
+  D -- Yes --> E[Load public config/bookings/availability]
+  D -- No --> F[Stay in webhook mode<br/>Show sync error; do not fallback]
+  B -- No --> G{GET /api/health ok within 3s?}
+  G -- Yes --> H[Use local API mode]
+  G -- No --> I[Use browser-local mode]
+```
+
 Resolution details that matter:
 
 - The webhook URL is **preferred even if unreachable**. A failed `GET` to Apps Script is logged and
@@ -399,6 +411,21 @@ A slot is unavailable when, in priority order:
 4. the day's counted visitors already meet `maxVisitorsPerDay`
 5. `remaining <= 0`
 
+```mermaid
+flowchart TD
+  S[Evaluate slot candidate] --> D{Date available globally?}
+  D -- No --> U1[Unavailable: past/closed/blocked]
+  D -- Yes --> B{Overlaps break/blocker?}
+  B -- Yes --> U2[Unavailable: break/blocker]
+  B -- No --> L{Before lead time?}
+  L -- Yes --> U3[Unavailable: lead time]
+  L -- No --> C{Day capacity full?}
+  C -- Yes --> U4[Unavailable: daily capacity]
+  C -- No --> R{remaining <= 0?}
+  R -- Yes --> U5[Unavailable: slot full]
+  R -- No --> A[Available]
+```
+
 Each option carries `isAvailable` and the human-readable `reason` shown in the UI.
 
 `getDailyCapacity` produces the calendar/day state: `past`, `closed`, `full`, `moderate`, or
@@ -479,6 +506,19 @@ ignore every saved setting.
    always wins, healing `localStorage` rows that older builds stamped with a future timestamp.
 5. Preserves `googleSheetWebhookUrl`, `googleSheetId`, and `emailTemplates` whenever the incoming
    payload omits them, so the 60-second public refresh cannot wipe values it never receives.
+
+```mermaid
+flowchart TD
+  A[Incoming remote config] --> B{Valid object?}
+  B -- No --> X[Ignore]
+  B -- Yes --> C{authoritative?}
+  C -- Yes --> M[Apply server snapshot<br/>Heal stale local cache]
+  C -- No --> D{remote.updatedAt < local.updatedAt?}
+  D -- Yes --> X
+  D -- No (equal or newer) --> M
+  M --> P[Preserve omitted webhook/sheet/template fields<br/>if payload does not carry them]
+  P --> Z[Adopt merged config]
+```
 
 Unsaved admin edits are protected by `useConfigDraft` (it only adopts an incoming config when the
 draft is clean), not by dropping the server payload.
@@ -634,6 +674,21 @@ Email and calendar work is best-effort and never blocks the write:
 - **Undo (`skipNotification=true`)** — admin undo actions can pass `skipNotification` to status/schedule
   update handlers; notification emails for that update are skipped, but calendar lifecycle sync still runs.
   The client also restores the booking's previous `adminNotes` when undoing status/schedule actions.
+
+```mermaid
+flowchart TD
+  E[Booking write event] --> T{Type}
+  T -->|Create| C[Pending/Approval email by mode<br/>Admin new-booking notify<br/>Calendar if approved]
+  T -->|Status change| S{Status}
+  S -->|approved| SA[Approval email + calendar upsert]
+  S -->|completed| SC[Thank-you if eligible + flag]
+  S -->|declined| SD[Rejection email + calendar remove]
+  S -->|no_show| SN[No status email + calendar sync/remove]
+  S -->|cancelled admin| SX[No status email + calendar sync/remove]
+  S -->|cancelled guest self-service| SG[Cancellation email + calendar sync/remove]
+  T -->|Schedule change| R[Schedule-change email + calendar upsert]
+  T -->|Undo skipNotification| U[Skip notification emails<br/>Still run calendar sync]
+```
 
 Daily automations may also send pending-SLA admin reminders (if configured/enabled) and respect
 reminder/thank-you event and automation toggles. Notification/calendar behavior in local/API/browser
