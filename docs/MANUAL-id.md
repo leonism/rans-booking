@@ -128,6 +128,22 @@ Setelah login, layout utama:
 
 Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, Apps Script, webhook, dan bootstrap Super Admin ke `bookings@rumahanaksurga.com`.
 
+```mermaid
+flowchart TD
+  A[Buka /buna] --> B[Login Google<br/>akun yang diprovinsi]
+  B --> C{Login berhasil?}
+  C -- Tidak --> D[Cek OAuth/client/origin<br/>provisioning, status akun]
+  D --> B
+  C -- Ya --> E[Cek koneksi backend/webhook]
+  E --> F{Ping/sync OK?}
+  F -- Tidak --> G[Perbaiki webhook URL / deploy / izin]
+  G --> E
+  F -- Ya --> H[Verifikasi profil di Akses & Peran]
+  H --> I[Tambah user dan tetapkan role]
+  I --> J[Tinjau config, template, dan keamanan]
+  J --> K[Siap operasi harian]
+```
+
 ### Langkah 1 — Buka Portal Admin
 
 1. Buka `https://<domain-anda>/buna`.
@@ -252,6 +268,28 @@ Buka tab **Konfigurasi Sistem**. Konfigurasi ini adalah sumber aturan operasiona
 ### 7.1 Dari Halaman Publik `/`
 
 Ini alur saat tamu membuat booking.
+
+```mermaid
+flowchart TD
+  V1[Tamu buka /] --> V2[Isi wizard & submit]
+  V2 --> V3{Validasi backend/kapasitas OK?}
+  V3 -- Tidak --> V4[Tampilkan error, minta pilih slot/data lain]
+  V3 -- Ya --> V5{Mode persetujuan}
+  V5 -- Manual --> V6[Booking pending<br/>Email pending jika aktif]
+  V5 -- Auto-confirm --> V7[Booking approved<br/>Email persetujuan/kalender jika aktif]
+  V6 --> A1[Admin review di Daftar Reservasi]
+  V7 --> A1
+  A1 --> A2{Aksi admin}
+  A2 -->|Approve| A3[Disetujui + email/kalender]
+  A2 -->|Decline| A4[Ditolak + email penolakan]
+  A2 -->|Reschedule| A5[Jadwal berubah + email reschedule/kalender]
+  A2 -->|Complete| A6[Selesai + thank-you jika eligible]
+  A2 -->|Cancel/No Show| A7[Dibatalkan/No Show + sinkron kalender]
+  V6 --> S1{Self-service publik aktif?}
+  V7 --> S1
+  S1 -- Ya --> S2[Tamu bisa lookup/cancel/reschedule<br/>dengan Booking ID + Kode Konfirmasi]
+  S1 -- Tidak --> S3[Hubungi admin untuk perubahan]
+```
 
 #### Langkah Pengunjung
 
@@ -400,6 +438,22 @@ id:RANS-202611-001
 ---
 
 ## 10. Troubleshooting Cepat untuk Pengguna
+
+```mermaid
+flowchart TD
+  A[Masalah dilaporkan] --> B{Kategori}
+  B -->|Login / akses| C{Apa yang terjadi?}
+  C -->|Tidak bisa login| C1[Cek akun diprovinsi & aktif<br/>OAuth client/origin, domain benar]
+  C -->|Login tapi aksi hilang/403| C2[Cek role/permission<br/>Minta Super Admin]
+  B -->|Operasional booking| D{Apa yang terjadi?}
+  D -->|Tidak bisa approve/ubah| D1[Cek eligibility status, permission,<br/>validasi slot/capacity]
+  D -->|Aksi salah| D2[Gunakan toast Undo jika tersedia<br/>Atau koreksi dengan aksi yang tepat]
+  B -->|Config / sync| E{Apa yang terjadi?}
+  E -->|Config tidak tersimpan| E1[Cari pesan simpan terverifikasi<br/>Cek koneksi webhook/backend]
+  E -->|Data beda antar perangkat| E2[Pastikan webhook URL sama<br/>Bukan mode local]
+  B -->|Email / kalender| F[Cek toggle/template notifikasi<br/>Izin Gmail, ErrorLogs/Execution log<br/>Calendar ID & status sinkron]
+  B -->|/buna blank atau 404| G[Masalah SPA fallback/deploy<br/>Hubungi SysAdmin]
+```
 
 | Masalah | Cek cepat |
 |---|---|

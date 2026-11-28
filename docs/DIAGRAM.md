@@ -12,6 +12,7 @@ Visual guide to the main user flows and journeys in Rans Booking, for both **pub
 - [2. Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
 - [3. Public booking flow (wizard & validation)](#3-public-booking-flow-wizard-validation)
 - [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage-cancel-reschedule)
+- [3c. End-to-end booking lifecycle (visitor + admin)](#3c-end-to-end-booking-lifecycle-visitor-admin)
 - [4. Booking lifecycle & status transitions](#4-booking-lifecycle-status-transitions)
 - [4b. Email notification flow on status/schedule changes](#4b-email-notification-flow-on-statusschedule-changes)
 - [5. Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
@@ -131,6 +132,72 @@ flowchart TD
   L -->|ok| M[Update jadwal + email perubahan + calendar sync/log]
   L -->|fail| I
 ```
+
+## 3c. End-to-end booking lifecycle (visitor + admin)
+
+Single flow showing the full booking cycle from public visit to closure, including visitor and admin/system actions.
+
+```mermaid
+flowchart TD
+  subgraph V[Visitor / Pengunjung]
+    V1[Buka URL publik /] --> V2[Isi wizard & pilih slot tersedia]
+    V2 --> V3[Kirim reservasi]
+    V3 --> V4{Mode approval}
+    V4 -->|Manual| V5[Terima email Registrasi Masuk<br/>status: Menunggu]
+    V4 -->|Auto-confirm| V6[Terima email Persetujuan<br/>status: Disetujui]
+    V5 --> V7{Kelola reservasi?<br/>Self-service aktif + ID + Kode Konfirmasi}
+    V6 --> V7
+    V7 -->|Reschedule| V8[Ajukan jadwal baru]
+    V8 --> V9[Terima email Perubahan Jadwal<br/>jika notifikasi aktif]
+    V9 --> V7
+    V7 -->|Cancel oleh tamu| V10[Isi alasan bila wajib<br/>Kirim pembatalan]
+    V10 --> V11[Terima email Pembatalan Jadwal<br/>status: Dibatalkan]
+    V7 -->|Tidak ada aksi| V12[Datang sesuai jadwal]
+    V12 --> V13[Terima email Terima Kasih<br/>setelah kunjungan selesai, jika eligible]
+  end
+
+  subgraph A[Admin & Sistem / Backend]
+    A1[Terima reservasi baru] --> A2[Kirim notifikasi admin new booking<br/>jika aktif]
+    A2 --> A3{Status awal}
+    A3 -->|pending| A4[Review di /buna]
+    A3 -->|approved| A5[Buat/update event kalender]
+    A4 --> A6{Keputusan admin}
+    A6 -->|Approve| A7[Kirim email Persetujuan<br/>Update kalender]
+    A6 -->|Decline| A8[Kirim email Penolakan<br/>Hapus/sync kalender]
+    A6 -->|Reschedule| A9[Validasi slot/kapasitas<br/>Kirim email Perubahan Jadwal<br/>Sync kalender]
+    A6 -->|Cancel admin| A10[Tidak ada email status<br/>Sync kalender]
+    A7 --> A11[Booking disetujui]
+    A9 --> A4
+    A11 --> A12{Hasil kunjungan}
+    A12 -->|Complete / auto-complete| A13[Kirim Terima Kasih jika eligible<br/>Pertahankan/sync kalender]
+    A12 -->|No-show| A14[Tidak ada email status<br/>Sync kalender]
+    A12 -->|Cancel admin| A10
+    A5 --> A11
+    V8 --> A15[Validasi self-service reschedule<br/>slot/kapasitas/policy]
+    A15 -->|ok| A9
+    A15 -->|gagal| V8
+    V10 --> A16[Validasi self-service cancel<br/>policy/alasan]
+    A16 -->|ok| A17[Kirim email Pembatalan Jadwal<br/>Status cancelled<br/>Sync kalender]
+    A16 -->|gagal| V10
+  end
+
+  V3 --> A1
+  V5 --> A4
+  V6 --> A5
+  V11 --> A18[Siklus ditutup: Dibatalkan]
+  V13 --> A19[Siklus ditutup: Selesai]
+  A8 --> A20[Siklus ditutup: Ditolak]
+  A10 --> A18
+  A13 --> A19
+  A14 --> A21[Siklus ditutup: No-show]
+  A17 --> A18
+```
+
+Notes:
+- **Guest self-service** actions depend on policy flags (`publicSelfServiceEnabled`, cancel/reschedule enabled) and Booking ID + Confirmation Code.
+- **Cancellation email** is sent for guest self-service cancellation when the visitor cancellation event is enabled; admin-initiated cancellation/no-show does not send a status notification email.
+- **Calendar lifecycle sync** still runs for status/schedule changes, including undo flows (`skipNotification` skips notification emails, not calendar sync).
+- **Reminder email** and SLA/daily digest admin automations may also occur between approval and visit, depending on config.
 
 ## 4. Booking lifecycle & status transitions
 

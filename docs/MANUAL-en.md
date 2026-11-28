@@ -128,6 +128,22 @@ After login, the main layout:
 
 This scenario assumes the SysAdmin has already set up Google OAuth, Apps Script, webhook, and bootstrap Super Admin to `bookings@rumahanaksurga.com`.
 
+```mermaid
+flowchart TD
+  A[Open /buna] --> B[Sign in with Google<br/>provisioned account]
+  B --> C{Login successful?}
+  C -- No --> D[Check OAuth/client/origin<br/>provisioning, account status]
+  D --> B
+  C -- Yes --> E[Check backend/webhook connection]
+  E --> F{Ping/sync OK?}
+  F -- No --> G[Fix webhook URL / deploy / permissions]
+  G --> E
+  F -- Yes --> H[Verify profile in Access & Roles]
+  H --> I[Add users and assign roles]
+  I --> J[Review config, templates, and security]
+  J --> K[Ready for daily operations]
+```
+
 ### Step 1 — Open the Admin Portal
 
 1. Open `https://<your-domain>/buna`.
@@ -252,6 +268,28 @@ Open the **System Configuration** tab. This configuration is the source of opera
 ### 7.1 From the Public Page `/`
 
 This is the flow when a visitor creates a booking.
+
+```mermaid
+flowchart TD
+  V1[Visitor opens /] --> V2[Fill wizard & submit]
+  V2 --> V3{Backend validation/capacity OK?}
+  V3 -- No --> V4[Show error, ask to pick another slot/data]
+  V3 -- Yes --> V5{Approval mode}
+  V5 -- Manual --> V6[Pending booking<br/>Pending email if enabled]
+  V5 -- Auto-confirm --> V7[Approved booking<br/>Approval email/calendar if enabled]
+  V6 --> A1[Admin reviews in Reservations]
+  V7 --> A1
+  A1 --> A2{Admin action}
+  A2 -->|Approve| A3[Approved + email/calendar]
+  A2 -->|Decline| A4[Declined + rejection email]
+  A2 -->|Reschedule| A5[Schedule changed + reschedule email/calendar]
+  A2 -->|Complete| A6[Completed + thank-you if eligible]
+  A2 -->|Cancel/No Show| A7[Cancelled/No Show + calendar sync]
+  V6 --> S1{Public self-service enabled?}
+  V7 --> S1
+  S1 -- Yes --> S2[Visitor can lookup/cancel/reschedule<br/>by Booking ID + Confirmation Code]
+  S1 -- No --> S3[Contact admin for changes]
+``` 
 
 #### Visitor Steps
 
@@ -400,6 +438,22 @@ id:RANS-202611-001
 ---
 
 ## 10. Quick Troubleshooting for Users
+
+```mermaid
+flowchart TD
+  A[Problem reported] --> B{Category}
+  B -->|Login / access| C{What happens?}
+  C -->|Cannot sign in| C1[Check provisioned active account<br/>OAuth client/origin, correct domain]
+  C -->|Signed in but action missing/403| C2[Check role/permission<br/>Ask Super Admin]
+  B -->|Booking operation| D{What happens?}
+  D -->|Cannot approve/change| D1[Check status eligibility, permission,<br/>slot/capacity validation]
+  D -->|Wrong action done| D2[Use Undo toast if available<br/>Otherwise correct with proper action]
+  B -->|Config / sync| E{What happens?}
+  E -->|Config not saved| E1[Look for verified save message<br/>Check webhook/backend connection]
+  E -->|Data differs across devices| E2[Confirm same webhook URL<br/>Not in local mode]
+  B -->|Email / calendar| F[Check notification toggle/template<br/>Gmail permission, ErrorLogs/Execution log<br/>Calendar ID & sync status]
+  B -->|/buna blank or 404| G[SPA fallback/deploy issue<br/>Contact SysAdmin]
+```
 
 | Problem | Quick check |
 |---|---|

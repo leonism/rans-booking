@@ -94,6 +94,32 @@ Masalah ini bukan karena tim tidak bekerja keras. Masalahnya adalah **prosesnya 
 
 Rans Booking menyatukan seluruh alur kunjungan dalam satu sistem yang mudah digunakan.
 
+```mermaid
+mindmap
+  root((Rans Booking))
+    Pengunjung
+      Booking online
+      Slot jelas
+      Konfirmasi & kode
+      Self-service
+    Pengurus
+      Dashboard
+      Approve/Reject/Reschedule
+      Kapasitas & kalender
+      Template email
+      Audit log
+    Organisasi
+      Proses profesional
+      Data rapi
+      Koordinasi ringan
+      Keputusan cepat
+    Platform
+      React SPA
+      Google Sheets
+      Apps Script
+      Gmail & Calendar
+```
+
 ### Untuk pengunjung
 - Memesan jadwal kunjungan secara online, kapan saja.
 - Melihat slot yang tersedia dengan aturan yang jelas.

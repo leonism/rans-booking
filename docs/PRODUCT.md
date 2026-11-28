@@ -19,7 +19,35 @@
 
 ## Platform
 
-web
+RAnS Booking is a visitor reservation and operations platform for Rumah Anak Surga (RAnS) Semarang. It runs as a web React SPA for public visitors and administrators, backed by Google Apps Script and Google Sheets, with Google Calendar and email integrations.
+
+```mermaid
+mindmap
+  root((RAnS Booking))
+    Public Visitors
+      Booking wizard
+      Availability
+      Confirmation
+      Self-service
+    Admins / Pengurus
+      Dashboard
+      Booking operations
+      Calendar & density
+      Email templates
+      Logs & RBAC
+      Configuration
+    Backend
+      Google Apps Script
+      Google Sheets
+      Gmail
+      Google Calendar
+    Principles
+      Dignity
+      Clarity
+      Operational calm
+      Security
+      Auditability
+```
 
 ## Users
 

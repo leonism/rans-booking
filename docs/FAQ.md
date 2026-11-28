@@ -18,6 +18,17 @@ Kumpulan pertanyaan umum dan pemecahan masalah untuk pengguna **Rans Booking** (
 
 ## 1. Untuk pengunjung
 
+```mermaid
+flowchart TD
+  A[Masalah pengunjung] --> B{Jenis}
+  B -->|Tidak bisa pilih slot| C[Cek tanggal tutup/blokir<br/>kuota, lead time, jeda]
+  B -->|Belum dapat email| D[Cek spam, email benar<br/>toggle notifikasi, log]
+  B -->|Ingin ubah/batal| E{Self-service aktif & eligible?}
+  E -- Ya --> F[Gunakan Kelola Reservasi<br/>Booking ID + Kode Konfirmasi]
+  E -- Tidak --> G[Hubungi pengurus RAnS<br/>dengan Booking ID]
+  B -->|Kode konfirmasi hilang| H[Cek email/screenshot<br/>atau verifikasi manual via pengurus]
+```
+
 **Q: Kenapa tanggal/slot tidak bisa dipilih?**  
 A: Slot bisa tidak tersedia karena tanggal lewat, hari tutup, tanggal diblokir (eksplisit/berulang), kuota slot/harian penuh, waktu jeda/istirahat/blokir waktu, atau belum memenuhi batas waktu pemesanan (lead time). Coba tanggal/jam lain.
 
@@ -67,6 +78,20 @@ A: Self-service publik saat ini difokuskan pada lookup/cancel/reschedule (sesuai
 A: Ikuti status resmi reservasi Anda. Jika status masih `pending`, tunggu keputusan pengurus. Cek layar sukses, folder spam, dan hubungi pengurus dengan Booking ID jika perlu klarifikasi.
 
 ## 2. Untuk admin/pengurus
+
+```mermaid
+flowchart TD
+  A[Masalah admin] --> B{Kategori}
+  B -->|Login/akses| C{Gejala}
+  C -->|Tidak bisa login Google| C1[Cek akun diprovinsi/aktif<br/>Cek OAuth Client ID & origin]
+  C -->|403/izin ditolak| C2[Cek role/permission<br/>Hubungi Super Admin]
+  B -->|Operasional booking| D{Gejala}
+  D -->|Tidak bisa approve/edit| D1[Cek status, permission,<br/>slot/capacity/rule]
+  D -->|Perlu batalkan aksi| D2[Gunakan Urungkan/Undo<br/>jika toast tersedia]
+  B -->|Data/config| E{Gejala}
+  E -->|Config tidak tersimpan| E1[Cek pesan save verified<br/>Cek webhook/koneksi]
+  E -->|Data beda perangkat| E2[Cek webhook URL sama<br/>mode bukan local]
+```
 
 **Q: Tidak bisa login / sesi habis terus.**  
 A: Pastikan Anda login dengan akun Google yang sudah diprovinsi di **Akses & Peran** dan berstatus aktif. Periksa `VITE_GOOGLE_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_ID`, authorized JavaScript origins, koneksi webhook/backend, dan versi deployment Apps Script. Sesi bisa berakhir karena kedaluwarsa (`securitySettings.sessionTimeoutHours`), logout, suspend, perubahan role/permission, atau revokasi sesi oleh admin. Jika memakai legacy key bridge, pastikan bridge memang diaktifkan sementara.
@@ -121,6 +146,17 @@ A: Keduanya terkait blokir tanggal eksplisit, tetapi alur kerjanya berbeda. **Bl
 
 ## 3. Konfigurasi, email, kalender, dan integrasi
 
+```mermaid
+flowchart TD
+  A[Masalah config/integrasi] --> B{Jenis}
+  B -->|Config save| C[Pastikan pesan tersimpan & terverifikasi<br/>Jangan tutup tab saat menyimpan]
+  B -->|Email| D{Gejala}
+  D -->|Email tidak terkirim| D1[Cek toggle notifikasi/event<br/>Template & Gmail permission<br/>ErrorLogs/Execution log]
+  D -->|Undo kirim email lagi| D2[Undo pakai skipNotification<br/>email tidak dikirim ulang]
+  B -->|Kalender| E[Cek sinkronisasi kalender aktif<br/>Gunakan Resync Kalender<br/>Cek Calendar ID/izin]
+  B -->|Webhook/Sheets| F[Gunakan URL /exec<br/>Deploy New version setelah update Code.gs]
+```
+
 **Q: Kenapa setelah update `Code.gs` fitur baru tetap “Action tidak dikenal”?**  
 A: Menempel kode ke editor Apps Script saja belum cukup. Anda harus **Deploy → Manage deployments → Edit → New version → Deploy** agar URL `/exec` menjalankan versi terbaru. Setelah itu, lakukan test ping/refresh admin.
 
@@ -156,6 +192,15 @@ A: Perubahan konfigurasi memengaruhi validasi/ketersediaan untuk booking baru at
 
 ## 4. Keamanan, akses, dan privasi
 
+```mermaid
+flowchart TD
+  A[Masalah akses/keamanan] --> B{Gejala}
+  B -->|Tidak bisa login| C[Cek akun diprovinsi/aktif<br/>OAuth Client ID & origin<br/>Webhook/backend]
+  B -->|Sesi cepat habis| D[Cek sessionTimeoutHours<br/>logout/suspend/perubahan role<br/>revokasi sesi]
+  B -->|Aksi ditolak 403| E[Cek permission role<br/>Backend enforcement adalah sumber kebenaran]
+  B -->|Khawatir privasi data| F[PII publik disanitasi<br/>Ekspor CSV hanya ke lokasi tepercaya<br/>Audit retention sesuai konfigurasi]
+```
+
 **Q: Bagaimana login admin bekerja?**  
 A: Admin login menggunakan **Google Sign-In**. Backend memverifikasi Google ID token dan memetakan email ke akun `AdminUsers` yang aktif. Browser menyimpan token sesi aplikasi (bukan password Google); sesi dapat kedaluwarsa sesuai `securitySettings.sessionTimeoutHours` dan dicabut saat logout/suspensi/perubahan role/perizinan.
 
@@ -172,6 +217,14 @@ A: Tergantung `securitySettings.auditRetentionDays`. Nilai `0` berarti simpan se
 A: Ya. CSV booking/log dapat berisi data operasional atau PII. Simpan hanya di lokasi tepercaya, batasi akses, dan hapus sesuai kebijakan internal organisasi.
 
 ## 5. Pencarian global, pintasan, dan aksesibilitas
+
+```mermaid
+flowchart TD
+  A[Butuh cari/navigasi cepat] --> B{Kebutuhan}
+  B -->|Cari booking/entitas| C[Ctrl/Cmd+K atau / atau F<br/>Gunakan filter: status:, email:, wa:, id:]
+  B -->|Shortcut tidak jalan| D[Pastikan fokus tidak di input/textarea/select<br/>Cek dialog/palette sedang terbuka]
+  B -->|Aksesibilitas keyboard| E[Tab/Shift+Tab, Esc, Enter/Space<br/>Dialog focus trap, skip link, aria labels]
+```
 
 **Q: Bagaimana cara cepat mencari booking tanpa scroll tabel?**  
 A: Gunakan `Ctrl/⌘+K` atau `/`/`F` untuk membuka pencarian global. Anda bisa mencari nama, email, WhatsApp, ID, atau memakai filter seperti `leo status:selesai`, `email:budi`, `wa:0812`.

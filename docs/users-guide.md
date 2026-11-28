@@ -4,6 +4,21 @@ A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
 
 ## For Visitors (Public `/`)
 
+```mermaid
+flowchart TD
+  A[Open /] --> B[Fill 4-step wizard]
+  B --> C[Submit booking]
+  C --> D{Approved automatically?}
+  D -- No --> E[Pending - wait for admin]
+  D -- Yes --> F[Approved - receive confirmation]
+  E --> G[Receive email / check status]
+  F --> G
+  G --> H{Need change?}
+  H -->|Self-service enabled| I[Manage booking with ID + Confirmation Code]
+  I --> J[Cancel or Reschedule]
+  H -->|No| K[Visit as scheduled]
+```
+
 1. Open the main page at `/`.
 2. Complete the **4-step wizard**:
    - **Personal Information**: name, email, WhatsApp number, and other required details.

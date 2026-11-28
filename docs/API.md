@@ -90,6 +90,27 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 - Sessions are server-side opaque tokens. Frontend stores only the session token in `sessionStorage`.
 - Every protected action/route checks session validity and required permission. Frontend permission checks are presentation-only.
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant FE as Admin FE
+  participant GIS as Google Identity Services
+  participant API as Webhook/Express
+  participant RBAC as AdminUsers/Roles/Session
+
+  FE->>GIS: Request Google credential
+  GIS-->>FE: ID credential JWT
+  FE->>API: admin_google_login {credential}
+  API->>API: Verify aud/iss/exp/email_verified/sub
+  API->>RBAC: Resolve active user + role + permissions
+  RBAC-->>API: Authorized admin identity
+  API->>RBAC: Create session token
+  API-->>FE: token + user + permissions
+  FE->>API: Protected action with session token
+  API->>RBAC: Validate session + permission
+  API-->>FE: Authorized response / 401/403
+```
+
 ### Roles and permissions
 
 Default roles: **Super Admin**, **Administrator**, **Booking Manager**, **Viewer**. Custom roles are supported.
@@ -464,6 +485,18 @@ Owner-only. Same validation family, actor is admin. Returns created booking.
 
 Owner-only.
 
+```mermaid
+flowchart TD
+  A[update_status request] --> B[Validate session + permission]
+  B --> C[Validate booking/status/notes rules]
+  C --> D{skipNotification?}
+  D -- Yes --> E[Skip status notification emails]
+  D -- No --> F[Send status email by event/status policy]
+  E --> G[Run calendar lifecycle sync]
+  F --> G
+  G --> H[Write audit log + return booking]
+```
+
 Request:
 
 ```json
@@ -576,6 +609,16 @@ Success:
 
 #### `public_cancel_booking`
 
+```mermaid
+flowchart TD
+  A[public_cancel_booking] --> B[Validate public self-service enabled + ID/confirmation code]
+  B --> C[Check cancel policy/status/reason]
+  C --> D[Update status to cancelled]
+  D --> E[Sync calendar lifecycle]
+  E --> F[Send cancellation email if enabled]
+  F --> G[Return sanitized booking + message]
+```
+
 Request:
 
 ```json
@@ -590,6 +633,16 @@ Request:
 Policy-gated by `approvalWorkflow.publicSelfServiceEnabled` and `publicCancelEnabled` (and status rules).
 
 #### `public_reschedule_booking`
+
+```mermaid
+flowchart TD
+  A[public_reschedule_booking] --> B[Validate self-service/reschedule enabled<br/>and ID+confirmation code]
+  B --> C[Validate target slot/capacity/rules]
+  C --> D[Update booking schedule]
+  D --> E[Send schedule-change email if enabled]
+  E --> F[Sync calendar lifecycle]
+  F --> G[Return sanitized booking + message]
+```
 
 Request:
 

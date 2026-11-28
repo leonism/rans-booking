@@ -55,7 +55,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
         >
           {config.publicContent?.successMessage?.trim()
             ? config.publicContent.successMessage
-            : `${String(t('wizard.successDesc', { email: '' })).split('{email}')[0]}${String(t('wizard.successDesc', { email: '' })).split('{email}')[1] || ''} ${t('wizard.successSpamNote')} ${t('wizard.successContactNote')}`}
+            : `${t('wizard.successDesc', { email: booking.email })} ${t('wizard.successSpamNote')} ${t('wizard.successContactNote')}`}
         </p>
 
         <div
