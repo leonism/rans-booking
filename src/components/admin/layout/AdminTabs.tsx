@@ -8,7 +8,7 @@ import {
   Mail,
   MoreHorizontal,
   Plus,
-  RefreshCw,
+  Search,
   Settings,
   Shield
 } from 'lucide-react';
@@ -32,6 +32,7 @@ interface AdminTabsProps {
   onCreateBooking?: () => void;
   canCreateBooking?: boolean;
   onRefresh?: () => Promise<void> | void;
+  onOpenSearch?: () => void;
   onLogout?: () => void;
   isLoading?: boolean;
   /** Tabs the current session is allowed to see. Defaults to all tabs. */
@@ -62,7 +63,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   onSelect,
   onCreateBooking,
   canCreateBooking = true,
-  onRefresh,
+  onRefresh: _onRefresh,
+  onOpenSearch,
   onLogout,
   isLoading = false,
   allowedTabs
@@ -70,7 +72,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreRendered, setMoreRendered] = useState(false);
   const [moreClosing, setMoreClosing] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const moreCloseTimerRef = useRef<number | null>(null);
   const moreOpenRef = useRef(moreOpen);
@@ -117,30 +118,16 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   useEffect(() => {
     if (!moreOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (navRef.current?.contains(event.target as Node)) return;
-      setMoreOpen(false);
-    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMoreOpen(false);
     };
-    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [moreOpen]);
 
-  const handleRefresh = async () => {
-    if (!onRefresh || isRefreshing) return;
-    setIsRefreshing(true);
-    try {
-      await onRefresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+
 
   const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
   const moreTabs = visibleTabs.filter(
@@ -255,7 +242,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                           tabIndex={moreOpen && !moreClosing ? 0 : -1}
                           onClick={() => {
                             onSelect(tab.id);
-                            setMoreOpen(false);
                           }}
                           aria-current={isActive ? 'page' : undefined}
                           className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
@@ -272,7 +258,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                         type="button"
                         tabIndex={moreOpen && !moreClosing ? 0 : -1}
                         onClick={() => {
-                          setMoreOpen(false);
                           onLogout();
                         }}
                         className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
@@ -299,7 +284,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     type="button"
                     onClick={() => {
                       onSelect(tab.id);
-                      setMoreOpen(false);
                     }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
@@ -324,7 +308,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     disabled={!canCreateBooking}
                     onClick={() => {
                       if (!canCreateBooking || !onCreateBooking) return;
-                      setMoreOpen(false);
                       onCreateBooking();
                     }}
                     aria-label={canCreateBooking ? 'Tambah reservasi manual' : 'Tambah reservasi manual (tidak tersedia untuk peran Anda)'}
@@ -346,19 +329,16 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setMoreOpen(false);
-                  void handleRefresh();
+                  onOpenSearch?.();
                 }}
-                disabled={!onRefresh || isRefreshing}
-                aria-label="Muat ulang data"
-                aria-keyshortcuts="R"
-                title="Muat ulang data (R)"
-                className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 disabled:opacity-50`}
+                aria-label="Cari"
+                title="Cari"
+                className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
               >
                 <span className={mobileIconWrap(false)}>
-                  <RefreshCw className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <Search className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="max-w-full truncate px-0">Refresh</span>
+                <span className="max-w-full truncate px-0">Cari</span>
               </button>
 
               <button

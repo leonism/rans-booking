@@ -7,9 +7,11 @@ import {
   Download,
   Filter,
   History,
+  MoreHorizontal,
   RefreshCw,
   RotateCcw,
-  Search
+  Search,
+  X
 } from 'lucide-react';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import type {
@@ -130,13 +132,12 @@ function outcomeBadgeClass(outcome?: string): string {
 function formatTimestamp(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value || '-';
-  return date.toLocaleString('id-ID', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${yyyy}-${hh}.${min}`;
 }
 
 function escapeCsvCell(value: unknown): string {
@@ -213,6 +214,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
   const [unsupported, setUnsupported] = useState(false);
   const [notice, setNotice] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [detailLog, setDetailLog] = useState<ActivityLogEntry | null>(null);
 
   const query = useMemo<ActivityLogQuery>(
     () => ({
@@ -250,6 +252,15 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!detailLog) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDetailLog(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [detailLog]);
 
   const applyFilters = (event: React.FormEvent) => {
     event.preventDefault();
@@ -438,15 +449,16 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
 
       {!unsupported && !isLoading && logs.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
-          <table className="w-full min-w-[1040px] border-collapse text-left">
+          <table className="w-full min-w-full border-collapse text-left md:min-w-[1040px]">
             <thead className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-2xs">
               <tr>
                 <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Waktu</th>
                 <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aksi</th>
                 <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aktor</th>
-                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Target</th>
-                <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Outcome</th>
-                <th scope="col" className="px-2.5 py-2 sm:px-3 sm:py-2.5">Detail</th>
+                <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Target</th>
+                <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Outcome</th>
+                <th scope="col" className="hidden px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Detail</th>
+                <th scope="col" className="whitespace-nowrap px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">Detail</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-[11px] text-slate-700 sm:text-xs">
@@ -467,15 +479,15 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
                         <div className="font-medium text-slate-700">{actorPrimary}</div>
                         {actorSecondary ? <div className="text-[10px] text-slate-500">{actorSecondary}</div> : null}
                       </td>
-                      <td className="whitespace-nowrap px-2.5 py-2 font-mono text-[10px] text-slate-600 sm:px-3 sm:py-2.5 sm:text-[11px]">{target}</td>
-                      <td className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">
+                      <td className="hidden whitespace-nowrap px-2.5 py-2 font-mono text-[10px] text-slate-600 sm:px-3 sm:py-2.5 sm:text-[11px] md:table-cell">{target}</td>
+                      <td className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">
                         {outcome ? (
                           <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${outcomeBadgeClass(outcome)}`}>
                             {statusLabel(outcome)}
                           </span>
                         ) : <span className="text-slate-400">-</span>}
                       </td>
-                      <td className="min-w-[260px] px-2.5 py-2 leading-relaxed text-slate-600 sm:px-3 sm:py-2.5">
+                      <td className="hidden min-w-[260px] px-2.5 py-2 leading-relaxed text-slate-600 sm:px-3 sm:py-2.5 md:table-cell">
                         <button
                           type="button"
                           onClick={() => setExpandedId(expanded ? null : log.id)}
@@ -488,9 +500,19 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
                           {expanded ? <ChevronUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" /> : <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />}
                         </button>
                       </td>
+                      <td className="px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">
+                        <button
+                          type="button"
+                          onClick={() => setDetailLog(log)}
+                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                          aria-label={`Lihat detail log ${actionLabel(log.action)}`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </td>
                     </tr>
                     {expanded && (
-                      <tr className="bg-slate-50/60">
+                      <tr className="hidden bg-slate-50/60 md:table-row">
                         <td colSpan={6} className="px-3 py-3 text-[11px] text-slate-600 sm:text-xs">
                           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                             <div><span className="font-medium text-slate-700">Detail:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
@@ -523,6 +545,55 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             <button type="button" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={!canNext} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
               Berikutnya <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+          </div>
+        </div>
+      ) : null}
+
+      {detailLog ? (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Detail log aktivitas"
+          onClick={() => setDetailLog(null)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200/80 sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-slate-900">Detail Log Aktivitas</h3>
+                <p className="mt-0.5 text-xs text-slate-500">{formatTimestamp(detailLog.timestamp)}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailLog(null)}
+                aria-label="Tutup detail log"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 sm:text-[13px]">
+              <div><span className="font-medium text-slate-700">Aksi:</span> <span className="break-words">{actionLabel(detailLog.action)}</span></div>
+              <div><span className="font-medium text-slate-700">Outcome:</span> {(() => {
+                const outcome = detailLog.outcome || (detailLog.status ? (detailLog.status === 'failed' ? 'failure' : detailLog.status === 'sent' ? 'success' : detailLog.status) : '');
+                return outcome ? <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${outcomeBadgeClass(outcome)}`}>{statusLabel(outcome)}</span> : '-';
+              })()}</div>
+              <div><span className="font-medium text-slate-700">Aktor:</span> <span className="break-words">{detailLog.actorDisplayName || detailLog.actor || '-'}</span></div>
+              <div><span className="font-medium text-slate-700">Email aktor:</span> <span className="break-all">{detailLog.actorEmail || '-'}</span></div>
+              <div><span className="font-medium text-slate-700">Role aktor:</span> {detailLog.actorRole || '-'}</div>
+              <div><span className="font-medium text-slate-700">Actor ID:</span> <span className="break-all">{detailLog.actorUserId || '-'}</span></div>
+              <div><span className="font-medium text-slate-700">Target:</span> <span className="break-all">{[detailLog.targetType, detailLog.targetId || detailLog.bookingId].filter(Boolean).join(': ') || '-'}</span></div>
+              <div><span className="font-medium text-slate-700">Request ID:</span> <span className="break-all">{detailLog.requestId || '-'}</span></div>
+              <div><span className="font-medium text-slate-700">IP:</span> <span className="break-all">{detailLog.ipAddress || 'Tidak tersedia (webhook)'}</span></div>
+              <div className="sm:col-span-2"><span className="font-medium text-slate-700">User Agent:</span> <span className="break-all">{detailLog.userAgent || '-'}</span></div>
+              <div className="sm:col-span-2"><span className="font-medium text-slate-700">Detail:</span> <span className="whitespace-pre-wrap break-words">{detailLog.details || '-'}</span></div>
+              <div className="sm:col-span-2"><span className="font-medium text-slate-700">Previous:</span> <span className="whitespace-pre-wrap break-all">{detailLog.previousValue || '-'}</span></div>
+              <div className="sm:col-span-2"><span className="font-medium text-slate-700">New:</span> <span className="whitespace-pre-wrap break-all">{detailLog.newValue || '-'}</span></div>
+            </div>
           </div>
         </div>
       ) : null}
