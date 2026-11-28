@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Ban, CalendarX2, Clock3, FileText, List, LockOpen, Users } from 'lucide-react';
+import { Ban, CalendarX2, Clock3, FileText, Home, LockOpen, Users } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '@/src/utils/date';
@@ -305,7 +305,7 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
     <div className={`rounded-none border-0 bg-transparent px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-2 px-4 sm:px-5 md:px-0">
         <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-          <List className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+          <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
           <span>Daftar Reservasi</span>
         </h2>
         {dayBookings.length > 0 && (

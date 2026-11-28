@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Calendar as CalendarIcon,
   CalendarCheck,
   Database,
   History,
+  Home,
   LogOut,
   Mail,
   MoreHorizontal,
@@ -45,7 +45,7 @@ const TABS: Array<{
   shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'bookings', label: 'Daftar Reservasi', shortLabel: 'Reservasi', icon: CalendarIcon },
+  { id: 'bookings', label: 'Daftar Reservasi', shortLabel: 'Reservasi', icon: Home },
   { id: 'calendar', label: 'Kalender & Kepadatan', shortLabel: 'Kalender', icon: CalendarCheck },
   { id: 'emails', label: 'Template Email Notifikasi', shortLabel: 'Email', icon: Mail },
   { id: 'logs', label: 'Log Aktivitas', shortLabel: 'Log', icon: History },

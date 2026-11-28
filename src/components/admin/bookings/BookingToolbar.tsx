@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Search } from 'lucide-react';
+import { Download, Home } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -77,7 +77,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch ipad-mini-portrait:flex-col ipad-mini-portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-            <Search className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+            <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
             <span>Daftar Reservasi</span>
           </h2>
           <p className="mt-0.5 max-w-prose text-[12px] leading-[1.4] text-slate-500 sm:text-[13px]">
