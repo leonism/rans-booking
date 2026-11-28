@@ -559,7 +559,7 @@ byte-identical rendered code.
 | `test_calendar_connection` | session | `handleTestCalendarConnection_` | Test configured/default Google Calendar connectivity |
 | `sync_booking_calendar` | session (owner) | `handleSyncBookingCalendar_` | Manual booking calendar lifecycle sync/resync |
 | `lookup_public_booking` | none (booking ID + confirmation code) | `handleLookupPublicBooking_` | Public self-service lookup; returns sanitized booking + permissions |
-| `public_cancel_booking` | none (booking ID + confirmation code) | `handlePublicCancelBooking_` | Public self-service cancel (policy-gated), calendar sync/log |
+| `public_cancel_booking` | none (booking ID + confirmation code) | `handlePublicCancelBooking_` | Public self-service cancel (policy-gated), cancellation email when enabled, calendar sync/log |
 | `public_reschedule_booking` | none (booking ID + confirmation code) | `handlePublicRescheduleBooking_` | Public self-service reschedule (policy-gated), validate public slot/capacity, notify/calendar sync/log |
 
 Validation for `create_booking` (`buildValidatedBooking_`) mirrors the client: name 3–120, email
@@ -629,7 +629,7 @@ Email and calendar work is best-effort and never blocks the write:
   `completed`.
 - **Status → declined** — rejection email (if enabled), including `adminNotes` when required/configured.
 - **Status → no_show** — no status notification email; calendar lifecycle sync still runs.
-- **Status → cancelled** — no status notification email; calendar lifecycle sync still runs.
+- **Status → cancelled** — admin-initiated cancellation sends no status notification email; guest self-service cancellation (`public_cancel_booking`) sends the `cancellation` template when the visitor cancellation event is enabled. Calendar lifecycle sync still runs in both cases.
 - **Schedule change** — schedule-change email (if enabled) + calendar lifecycle sync/upsert.
 - **Undo (`skipNotification=true`)** — admin undo actions can pass `skipNotification` to status/schedule
   update handlers; notification emails for that update are skipped, but calendar lifecycle sync still runs.

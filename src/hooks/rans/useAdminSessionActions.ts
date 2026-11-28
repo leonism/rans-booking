@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { AdminLoginResult, AdminSession, Booking, DataMode } from '@/src/types/booking';
-import { LOCAL_ADMIN_KEY } from '@/src/utils/appConstants';
+import { LOCAL_ADMIN_KEY, STORAGE_KEYS } from '@/src/utils/appConstants';
 import {
   LOCAL_DEMO_PERMISSIONS,
   LOCAL_DEMO_ROLE_ID,
@@ -189,6 +189,11 @@ export function useAdminSessionActions({
     const current = session;
     clearAdminState();
     setSyncError('');
+    try {
+      localStorage.setItem(STORAGE_KEYS.logoutBroadcast, String(Date.now()));
+    } catch {
+      // ignore
+    }
 
     if (current?.mode === 'webhook') {
       const url = getWebhookUrl();

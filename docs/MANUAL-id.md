@@ -274,7 +274,7 @@ Pengunjung mendapat layar sukses berisi Booking ID + Kode Konfirmasi.
 
 - **Booking berhasil (pending):** Tamu memilih slot tersedia, submit, status `pending`, admin melihat booking baru di Daftar Reservasi.
 - **Booking ditolak karena slot penuh:** Saat submit, backend memvalidasi ulang dan menolak jika slot baru saja penuh. Tamu diminta pilih slot lain.
-- **Self-service (jika aktif):** Tamu bisa lookup/cancel/reschedule dengan Booking ID + Kode Konfirmasi.
+- **Self-service (jika aktif):** Tamu bisa lookup/cancel/reschedule dengan Booking ID + Kode Konfirmasi. Pembatalan oleh tamu mengirim email konfirmasi pembatalan jika event notifikasi aktif.
 
 ### 7.2 Dari Portal Admin `/buna`
 
@@ -340,8 +340,9 @@ Jika salah klik aksi status, gunakan **Urungkan** dari toast (jika tersedia). Un
 
 ### Template Email Notifikasi
 
-- Edit subject/body template.
-- Gunakan variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{bookingURL}}`.
+- Edit subject/body template (7 template: Registrasi Masuk, Persetujuan, Perubahan Jadwal, **Batal Jadwal**, Penolakan, Pengingat, Terima Kasih/Post-Visit).
+- Template **Batal Jadwal** dikirim saat tamu membatalkan reservasi sendiri melalui layanan mandiri publik (jika event pembatalan aktif).
+- Gunakan variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{adminNotes}}`, `{{bookingURL}}`.
 - Preview dan kirim test email sebelum dipakai.
 - Simpan dengan verifikasi.
 

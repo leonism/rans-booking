@@ -274,7 +274,7 @@ Visitors get a success screen containing Booking ID + Confirmation Code.
 
 - **Successful booking (pending):** Visitor selects an available slot, submits, status becomes `pending`, admin sees the new booking in Reservations.
 - **Booking rejected because slot is full:** On submit, backend revalidates and rejects if the slot just became full. Visitor is asked to choose another slot.
-- **Self-service (if enabled):** Visitor can lookup/cancel/reschedule with Booking ID + Confirmation Code.
+- **Self-service (if enabled):** Visitor can lookup/cancel/reschedule with Booking ID + Confirmation Code. Guest-initiated cancellation sends a cancellation confirmation email when the notification event is enabled.
 
 ### 7.2 From the Admin Portal `/buna`
 
@@ -340,8 +340,9 @@ If you click a status action by mistake, use **Undo** from the toast (if availab
 
 ### Email Notification Templates
 
-- Edit subject/body templates.
-- Use variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{bookingURL}}`.
+- Edit subject/body templates (7 templates: Pending Registration, Approval, Reschedule, **Cancellation**, Rejection, Reminder, Thank You/Post-Visit).
+- The **Cancellation** template is sent when a guest cancels their own reservation through public self-service (if the cancellation event is enabled).
+- Use variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{adminNotes}}`, `{{bookingURL}}`.
 - Preview and send test emails before use.
 - Save with verification.
 

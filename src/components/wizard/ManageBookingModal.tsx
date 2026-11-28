@@ -60,6 +60,8 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
   const [rescheduleMode, setRescheduleMode] = useState(false);
   const [visitDate, setVisitDate] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const requireCancelReason = config.approvalWorkflow?.requireCancelReason === true;
 
   const bookingsExcludingTarget = useMemo(
     () => managedBooking ? existingBookings.filter(b => b.id !== managedBooking.id) : existingBookings,
@@ -81,7 +83,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
       if (!result.ok || !result.booking) {
         setManagedBooking(null);
         setPermissions(null);
-        setError(result.error || 'Reservasi tidak ditemukan.');
+        setError(result.error || t('wizard.lookupNotFound'));
         return;
       }
       setManagedBooking(result.booking);
@@ -89,6 +91,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
       setVisitDate(result.booking.visitDate || '');
       setSelectedSlot(null);
       setRescheduleMode(false);
+      setCancelReason('');
     } finally {
       setLookupBusy(false);
     }
@@ -96,18 +99,24 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   const handleCancel = async () => {
     if (!managedBooking) return;
+    const reason = cancelReason.trim();
+    if (requireCancelReason && !reason) {
+      setError(t('wizard.cancelReasonRequired'));
+      return;
+    }
     setError('');
     setMessage('');
     setActionBusy(true);
     try {
-      const result = await onCancel(managedBooking.id, confirmationCode.trim());
+      const result = await onCancel(managedBooking.id, confirmationCode.trim(), reason);
       if (!result.ok) {
-        setError(result.error || 'Gagal membatalkan reservasi.');
+        setError(result.error || t('wizard.cancelBookingFailed'));
         return;
       }
       if (result.booking) setManagedBooking(result.booking);
       setPermissions(prev => prev ? { ...prev, canCancel: false, canReschedule: false } : prev);
-      setMessage(result.message || 'Reservasi berhasil dibatalkan.');
+      setMessage(result.message || t('wizard.cancelBookingSuccess'));
+      setCancelReason('');
     } finally {
       setActionBusy(false);
     }
@@ -115,7 +124,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   const handleReschedule = async () => {
     if (!managedBooking || !selectedSlot) {
-      setError('Pilih tanggal dan slot waktu baru.');
+      setError(t('wizard.rescheduleSelectSlot'));
       return;
     }
     setError('');
@@ -124,13 +133,13 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
     try {
       const result = await onReschedule(managedBooking.id, confirmationCode.trim(), visitDate, selectedSlot.start);
       if (!result.ok) {
-        setError(result.error || 'Gagal mengubah jadwal reservasi.');
+        setError(result.error || t('wizard.rescheduleFailed'));
         return;
       }
       if (result.booking) setManagedBooking(result.booking);
       setRescheduleMode(false);
       setSelectedSlot(null);
-      setMessage(result.message || 'Jadwal reservasi berhasil diperbarui.');
+      setMessage(result.message || t('wizard.rescheduleSuccess'));
     } finally {
       setActionBusy(false);
     }
@@ -203,6 +212,22 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
             <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{managedBooking.visitorName}</span></div>
             <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
           </div>
+
+          {permissions?.canCancel && (
+            <div>
+              <label htmlFor="manage-cancel-reason" className="mb-1 block text-xs font-medium text-slate-600">
+                {t('wizard.cancelReasonLabel')}{requireCancelReason ? ' *' : ''}
+              </label>
+              <textarea
+                id="manage-cancel-reason"
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                rows={2}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                placeholder={requireCancelReason ? t('wizard.cancelReasonPlaceholderRequired') : t('wizard.cancelReasonPlaceholder')}
+              />
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {permissions?.canReschedule && (

@@ -147,6 +147,17 @@ export function useRansApp() {
     setSyncError('Sesi admin sudah berakhir. Silakan masuk kembali.');
   }, [clearAdminState]);
 
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEYS.logoutBroadcast) return;
+      if (!session) return;
+      clearAdminState();
+      setSyncError('Sesi admin telah diakhiri di tab lain. Silakan masuk kembali.');
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [session, clearAdminState]);
+
   // Initial data load + session restore + periodic refresh.
   useInitialRansLoad({
     loadPublicData: feed.loadPublicData,

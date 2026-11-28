@@ -156,11 +156,11 @@ A: Perubahan konfigurasi memengaruhi validasi/ketersediaan untuk booking baru at
 
 ## 4. Keamanan, akses, dan privasi
 
-**Q: Apa bedanya akun owner dan viewer di admin?**  
-A: Owner bisa melihat dan melakukan aksi tulis sesuai izin. Viewer hanya bisa melihat data; aksi tulis (ubah status, simpan config, reschedule, test email, dll.) ditolak server dengan `FORBIDDEN`.
+**Q: Bagaimana login admin bekerja?**  
+A: Admin login menggunakan **Google Sign-In**. Backend memverifikasi Google ID token dan memetakan email ke akun `AdminUsers` yang aktif. Browser menyimpan token sesi aplikasi (bukan password Google); sesi dapat kedaluwarsa sesuai `securitySettings.sessionTimeoutHours` dan dicabut saat logout/suspensi/perubahan role/perizinan.
 
-**Q: Apakah kunci admin disimpan di browser?**  
-A: Tidak. Kunci diverifikasi di backend; browser menerima token sesi. Token dapat kedaluwarsa sesuai `securitySettings.sessionTimeoutHours`.
+**Q: Apa bedanya Super Admin, Administrator, Booking Manager, dan Viewer?**  
+A: Ini peran bawaan RBAC. **Super Admin** punya akses penuh termasuk manajemen akses. **Administrator** mengelola operasional/config tapi Peran & Izin bersifat baca-saja. **Booking Manager** fokus operasi booking. **Viewer** baca-saja. Izin akhir tetap ditegakkan backend; UI hanya menyembunyikan/menonaktifkan aksi.
 
 **Q: Apakah data pengunjung terlihat di halaman publik?**  
 A: Data publik disanitasi untuk kebutuhan ketersediaan/operasional publik. PII lengkap (detail kontak/admin notes penuh, dll.) hanya tersedia melalui akses admin yang terautentikasi.

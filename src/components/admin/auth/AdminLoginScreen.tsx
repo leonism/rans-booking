@@ -78,6 +78,8 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   const [gisReady, setGisReady] = useState(false);
   const [bootstrapping, setBootstrapping] = useState(true);
   const buttonRef = useRef<HTMLDivElement | null>(null);
+  const onGoogleLoginRef = useRef(onGoogleLogin);
+  onGoogleLoginRef.current = onGoogleLogin;
   const clientId = String(googleClientId || (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '').trim();
 
   useEffect(() => {
@@ -106,6 +108,24 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 
   useEffect(() => {
     if (!gisReady || !clientId || !buttonRef.current || !window.google?.accounts?.id) return;
+    let lastRenderedWidth = 0;
+    const renderGoogleButton = (force = false) => {
+      const container = buttonRef.current;
+      if (!container || !window.google?.accounts?.id) return;
+      const containerWidth = Math.max(240, Math.min(400, Math.floor(container.clientWidth || 320)));
+      if (!force && lastRenderedWidth === containerWidth && container.childElementCount > 0) return;
+      lastRenderedWidth = containerWidth;
+      container.innerHTML = '';
+      window.google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        logo_alignment: 'left',
+        width: containerWidth
+      });
+    };
+
     try {
       window.google.accounts.id.initialize({
         client_id: clientId,
@@ -118,7 +138,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           setIsLoggingIn(true);
           setAuthError('');
           try {
-            const result = await onGoogleLogin(credential);
+            const result = await onGoogleLoginRef.current(credential);
             if (!result.ok) setAuthError(result.message || 'Login Google gagal.');
           } catch (error) {
             setAuthError(error instanceof Error ? error.message : 'Login Google gagal.');
@@ -131,20 +151,19 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         cancel_on_tap_outside: true,
         context: 'signin'
       });
-      buttonRef.current.innerHTML = '';
-      const containerWidth = Math.max(240, Math.min(320, buttonRef.current.clientWidth || 320));
-      window.google.accounts.id.renderButton(buttonRef.current, {
-        theme: 'outline',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        logo_alignment: 'left',
-        width: containerWidth
-      });
+      renderGoogleButton();
+
+      // Re-render when container width changes (mobile rotation/responsive layout)
+      // so the invisible GIS iframe covers the full visible button area.
+      const resizeObserver = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => renderGoogleButton())
+        : null;
+      resizeObserver?.observe(buttonRef.current);
+      return () => resizeObserver?.disconnect();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Gagal menginisialisasi Google Sign-In.');
     }
-  }, [gisReady, clientId, onGoogleLogin]);
+  }, [gisReady, clientId]);
 
   const handleSaveConnection = async () => {
     const url = webhookInput.trim();
@@ -198,8 +217,8 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 Masuk menggunakan akun Google yang telah diberi akses oleh Super Admin.
               </p>
             </div>
-            <div className="space-y-1">
-              <div className="rounded-2xl p-4">
+            <div className="space-y-3">
+              <div className="rounded-2xl px-4 pt-4 pb-0">
                 {!clientId ? (
                   <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
                     Google OAuth Client ID belum dikonfigurasi. Set `VITE_GOOGLE_CLIENT_ID` atau isi `googleOAuthClientId` di konfigurasi sistem.
@@ -221,7 +240,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                       </div>
                       <div
                         ref={buttonRef}
-                        className="absolute inset-0 overflow-hidden rounded-full opacity-0 [&_iframe]:h-full [&_iframe]:w-full [&>div]:!w-full"
+                        className="absolute inset-0 overflow-hidden rounded-full opacity-[0.01] [&_iframe]:h-full [&_iframe]:w-full [&>div]:!w-full"
                         aria-label="Continue with Google"
                       />
                     </div>
@@ -232,15 +251,12 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               {authError ? (
                 <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{authError}</p>
               ) : null}
-              {syncError ? (
-                <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">{syncError}</p>
-              ) : null}
             </div>
           </>
         )}
 
         {!bootstrapping && (
-          <details className="mx-4 -mt-1">
+          <details className="mx-4 mt-3">
             <summary className="flex h-11 cursor-pointer select-none items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
               Setting
             </summary>
@@ -279,9 +295,15 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         )}
 
         {!bootstrapping && isLoggingIn ? (
-          <p className="mx-4 mt-2 flex items-center justify-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
+          <p className="mx-4 mt-3 flex items-center justify-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
             <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
             <span className="animate-pulse">Memverifikasi akun Google…</span>
+          </p>
+        ) : null}
+
+        {!bootstrapping && syncError ? (
+          <p role="alert" className="mx-4 mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
+            {syncError}
           </p>
         ) : null}
 

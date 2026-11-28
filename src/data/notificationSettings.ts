@@ -4,6 +4,7 @@ const DEFAULT_VISITOR_EVENTS: VisitorNotificationEvents = {
   pendingRegistration: true,
   approval: true,
   scheduleChange: true,
+  cancellation: true,
   rejection: true,
   reminder: true,
   thankYou: true
@@ -46,6 +47,7 @@ function normalizeVisitorEvents(value: unknown, fallback: VisitorNotificationEve
     pendingRegistration: bool(raw.pendingRegistration, fallback.pendingRegistration),
     approval: bool(raw.approval, fallback.approval),
     scheduleChange: bool(raw.scheduleChange, fallback.scheduleChange),
+    cancellation: bool(raw.cancellation, fallback.cancellation),
     rejection: bool(raw.rejection, fallback.rejection),
     reminder: bool(raw.reminder, fallback.reminder),
     thankYou: bool(raw.thankYou, fallback.thankYou)

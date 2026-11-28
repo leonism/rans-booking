@@ -93,6 +93,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
           approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
           scheduleChange: { ...defTemplates.scheduleChange, ...(prevTemplates.scheduleChange || {}) },
+          cancellation: { ...defTemplates.cancellation, ...(prevTemplates.cancellation || {}) },
           rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
           visitReminder: { ...defTemplates.visitReminder, ...(prevTemplates.visitReminder || {}) },
           thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
@@ -118,6 +119,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           pendingRegistration: { ...defTemplates.pendingRegistration, ...(prevTemplates.pendingRegistration || {}) },
           approvalNotification: { ...defTemplates.approvalNotification, ...(prevTemplates.approvalNotification || {}) },
           scheduleChange: { ...defTemplates.scheduleChange, ...(prevTemplates.scheduleChange || {}) },
+          cancellation: { ...defTemplates.cancellation, ...(prevTemplates.cancellation || {}) },
           rejectionNotification: { ...defTemplates.rejectionNotification, ...(prevTemplates.rejectionNotification || {}) },
           visitReminder: { ...defTemplates.visitReminder, ...(prevTemplates.visitReminder || {}) },
           thankYouNote: { ...defTemplates.thankYouNote, ...(prevTemplates.thankYouNote || {}) },
@@ -159,6 +161,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
         pendingRegistration: { ...defTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...defTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
         scheduleChange: { ...defTemplates.scheduleChange, ...(currentTemplates.scheduleChange || {}) },
+        cancellation: { ...defTemplates.cancellation, ...(currentTemplates.cancellation || {}) },
         rejectionNotification: { ...defTemplates.rejectionNotification, ...(currentTemplates.rejectionNotification || {}) },
         visitReminder: { ...defTemplates.visitReminder, ...(currentTemplates.visitReminder || {}) },
         thankYouNote: { ...defTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }

@@ -120,20 +120,24 @@ For detailed UI/accessibility rules, see [`docs/DESIGN.md`](./docs/DESIGN.md#11-
 
 ## Tech stack
 
+RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets durable backend, plus an optional Express server for local/self-hosted development.
+
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| **Frontend framework** | [React 19](https://react.dev/) + React DOM | SPA with public wizard and admin dashboard. |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) | Type-checked with `tsc --noEmit`. |
-| **Build tool** | [Vite 8](https://vite.dev/) | Dev server and production build; `@vitejs/plugin-react` for React support. |
-| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling via `@tailwindcss/vite`; design tokens in `src/index.css`. |
-| **Icons** | [Lucide React](https://lucide.dev/) | Icon set used across public/admin UI. |
-| **Animation** | [Motion](https://motion.dev/) | UI motion/animation primitives. |
-| **Charts** | [Recharts](https://recharts.org/) | Dashboard/chart visualizations where used. |
+| **Frontend framework** | [React 19](https://react.dev/) + React DOM | Single-page app with public booking wizard (`/`) and admin portal (`/buna/`). |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) | Strict-ish app code checked with `tsc --noEmit` (`npm run lint`). |
+| **Build tool** | [Vite 8](https://vite.dev/) | Dev server and production build; `@vitejs/plugin-react` for React/Fast Refresh. |
+| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling via `@tailwindcss/vite`; design tokens and CSS variables in `src/index.css`. |
+| **UI primitives/icons** | [Lucide React](https://lucide.dev/), custom UI components | Lucide icons; shared primitives in `src/components/ui/*`. |
+| **Animation** | [Motion](https://motion.dev/) | Motion primitives for UI transitions where used. |
+| **Charts** | [Recharts](https://recharts.org/) | Charting library available for dashboard visualizations. |
+| **Auth (admin)** | [Google Identity Services](https://developers.google.com/identity/gsi/web) + backend RBAC | Frontend gets GIS credential; Apps Script/Express verify ID token and enforce sessions/permissions. |
 | **Local/self-hosted server** | [Express 4](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
-| **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) backed by Google Sheets, Gmail, and Google Calendar. |
-| **Data storage (by mode)** | Google Sheets / in-memory / browser storage | Durable webhook mode uses Sheets; local API uses memory; browser-local uses `localStorage`/`sessionStorage`. |
+| **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) for bookings, config, RBAC, audit logs, email, and calendar automation. |
+| **Data/storage** | Google Sheets, `localStorage`/`sessionStorage`, in-memory | Sheets are durable production storage; browser-local is demo fallback; Express local API is in-memory. |
+| **External Google services** | Gmail / MailApp, Google Calendar, Sheets API via Apps Script | Transactional emails, calendar sync, and durable spreadsheet persistence. |
 | **Testing** | Node test runner + `tsx` | `npm test` runs `tsx --test tests/*.test.ts`. |
-| **Compression/build scripts** | Node scripts (`tsx`) | `build:gas` renders `Code.gs`; `compress` writes `.br`, `.zst`, `.gz` assets. |
+| **Build/deploy tooling** | Node scripts, Cloudflare Pages/Vercel (static SPA) | `build:gas` renders `Code.gs`; `compress` emits `.br/.zst/.gz`; SPA rewrites needed for `/buna/`. |
 
 ---
 
@@ -290,7 +294,7 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 - **Rate limiting**: Apps Script caches failed login attempts and blocks repeated failures. Express applies per-IP limits.
 - **Public endpoint scoping**: public routes only expose slot occupancy/availability and explicit self-service lookup/cancel/reschedule endpoints. Admin data and mutations require a valid session + permission.
 - **Error sanitization**: API responses do not leak stack traces.
-- **XSS prevention**: email templates are rendered through `DOMPurify`.
+- **XSS / template safety**: public/admin surfaces render user content through React by default; admin email template bodies are edited as HTML and should only be managed by trusted admins.
 - **Browser-local mode**: data stays in the browser and is explicitly labeled demo/local. It is not a real Super Admin account and not a production security boundary.
 
 > **Security warning:** browser-local mode and legacy key bridge are convenience/migration paths, not production auth. Use Google Sign-In over HTTPS in production. See [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md).
@@ -645,5 +649,5 @@ copy changes.
 - [`docs/DIAGRAM.md`](./docs/DIAGRAM.md) — flow and journey diagrams.
 - [`docs/FAQ.md`](./docs/FAQ.md) — FAQ and troubleshooting.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — design system and accessibility rules.
-- [`docs/email-templates.md`](./docs/email-templates.md) — email template reference.
+- [`docs/EMAIL.md`](./docs/EMAIL.md) — email template reference.
 - [`docs/marketing.md`](./docs/marketing.md) — product/marketing overview.

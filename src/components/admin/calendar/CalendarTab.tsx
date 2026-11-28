@@ -316,7 +316,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                     <span className={`relative inline-flex h-2 w-2 rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].inner}`} />
                   </span>
                   {lastSyncedAt
-                    ? `Sinkron ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSyncedAt))}`
+                    ? `Sinkron ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSyncedAt)).replace(/(\d{1,2})\.(\d{2})$/, '$1:$2')}`
                     : 'Sinkron -'}
                 </span>
               </div>

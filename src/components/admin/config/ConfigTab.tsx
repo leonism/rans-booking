@@ -163,6 +163,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         pendingRegistration: { ...baseTemplates.pendingRegistration, ...(currentTemplates.pendingRegistration || {}) },
         approvalNotification: { ...baseTemplates.approvalNotification, ...(currentTemplates.approvalNotification || {}) },
         scheduleChange: { ...baseTemplates.scheduleChange, ...(currentTemplates.scheduleChange || {}) },
+        cancellation: { ...baseTemplates.cancellation, ...(currentTemplates.cancellation || {}) },
         rejectionNotification: { ...baseTemplates.rejectionNotification, ...(currentTemplates.rejectionNotification || {}) },
         visitReminder: { ...baseTemplates.visitReminder, ...(currentTemplates.visitReminder || {}) },
         thankYouNote: { ...baseTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }
