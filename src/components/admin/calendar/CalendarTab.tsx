@@ -330,7 +330,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                 role="tab"
                 aria-selected={viewMode === id}
                 onClick={() => setViewMode(id)}
-                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors sm:flex-none sm:text-[13px] ${
+                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none sm:text-[13px] ${
                   viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

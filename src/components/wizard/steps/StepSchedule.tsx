@@ -247,7 +247,12 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             {t('wizard.noSlots')}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+            role="group"
+            aria-label={t('wizard.selectTime', { minutes: config.slotIntervalMinutes })}
+            aria-describedby={errors.selectedSlot ? 'selectedSlot-error' : undefined}
+          >
             {availableSlots.map((slot) => {
               const isSelected = selectedSlot?.start === slot.start;
               return (
@@ -294,7 +299,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             })}
           </div>
         )}
-        {errors.selectedSlot && <p className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>}
+        {errors.selectedSlot && <p id="selectedSlot-error" className="text-xs text-red-500 mt-1">{errors.selectedSlot}</p>}
       </div>
 
       <div className="pt-2">
@@ -321,6 +326,8 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             checked={consentChecked}
             onChange={(e) => onConsentChange(e.target.checked)}
             onBlur={() => onFieldBlur?.('consentChecked')}
+            aria-invalid={!!errors.consentChecked}
+            aria-describedby={errors.consentChecked ? 'consentChecked-error' : undefined}
             className="mt-0.5 w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300"
           />
           <div className="text-xs text-slate-700 leading-relaxed">
@@ -328,7 +335,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             {t('wizard.consentText')}
           </div>
         </label>
-        {errors.consentChecked && <p className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>}
+        {errors.consentChecked && <p id="consentChecked-error" className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>}
       </div>
     </div>
   );

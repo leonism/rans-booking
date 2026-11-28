@@ -477,18 +477,20 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
 
       {canViewUsers && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 font-jakarta shadow-sm sm:p-5">
-          <div className="mb-4">
+          <div className="mb-4 hidden md:block">
             <div className="flex flex-wrap items-center gap-2">
-              <Users className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-              <h3 className="font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Akun Admin</h3>
-              <Tooltip>
-                <TooltipTrigger>
-                  <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
-                    <Info className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
-              </Tooltip>
+              <Users className="hidden h-4 w-4 shrink-0 text-brand-dark md:block" aria-hidden="true" />
+              <h3 className="hidden font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:block">Akun Admin</h3>
+              <span className="hidden md:inline-flex">
+                <Tooltip>
+                  <TooltipTrigger>
+                    <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
+                      <Info className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
+                </Tooltip>
+              </span>
               <div className="ml-auto">
                 <Tooltip>
                   <TooltipTrigger>
@@ -503,7 +505,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 </Tooltip>
               </div>
             </div>
-            <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-500">
+            <p className="mt-0.5 hidden text-[12px] leading-[1.4] text-slate-500 md:block">
               Kelola akun admin, peran, status akses, dan sesi login.
             </p>
           </div>
@@ -515,7 +517,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   Email Google
                   <Tooltip>
                     <TooltipTrigger>
-                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600" aria-label="Info Email Google"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                      <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Email Google"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-[18rem] text-left">Gunakan email Google yang akan dipakai untuk login. Akun hanya bisa masuk jika email ini terdaftar dan aktif.</TooltipContent>
                   </Tooltip>
@@ -535,7 +537,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   Role
                   <Tooltip>
                     <TooltipTrigger>
-                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600" aria-label="Info Role"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                      <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Role"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-[18rem] text-left">Role menentukan paket izin. Pilih role sesuai tanggung jawab; izin detail bisa dilihat di bagian Peran & Izin.</TooltipContent>
                   </Tooltip>
@@ -758,7 +760,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
                       </TooltipTrigger>
                       <TooltipContent>Peran menentukan izin yang dimiliki akun.</TooltipContent>
                     </Tooltip>
@@ -766,7 +768,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
                       </TooltipTrigger>
                       <TooltipContent>Aktif bisa login; Suspended diblokir sampai diaktifkan kembali.</TooltipContent>
                     </Tooltip>
@@ -774,7 +776,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                   <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.04em]">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-400" aria-hidden="true" /></span>
+                        <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
                       </TooltipTrigger>
                       <TooltipContent>Waktu terakhir akun berhasil login dengan Google.</TooltipContent>
                     </Tooltip>
@@ -975,7 +977,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
               <h3 className="font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Peran & Izin</h3>
               <Tooltip>
                 <TooltipTrigger>
-                  <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Peran & Izin">
+                  <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Peran & Izin">
                     <Info className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </TooltipTrigger>

@@ -69,7 +69,7 @@ export const CopyBookingIdButton: React.FC<CopyBookingIdButtonProps> = ({
             void handleCopy();
           }}
           aria-label={copied === 'done' ? 'Nomor registrasi tersalin' : label}
-          className={`inline-flex items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
+          className={`inline-flex items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
             copied === 'done' ? 'text-emerald-600 hover:text-emerald-700' : ''
           } ${copied === 'error' ? 'text-red-600 hover:text-red-700' : ''} ${className || 'h-8 w-8'}`}
         >

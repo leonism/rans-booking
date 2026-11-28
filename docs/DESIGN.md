@@ -46,25 +46,6 @@ disagree, the code wins — then update this file.
 - [15. File map](#15-file-map)
 - [16. Known gaps and next steps](#16-known-gaps-and-next-steps)
 
-## TOC (Table of Contents)
-
-1. [Product context](#1-product-context)
-2. [Design principles](#2-design-principles)
-3. [Brand](#3-brand)
-4. [Color](#4-color)
-5. [Typography](#5-typography)
-6. [Space, radius, elevation](#6-space-radius-elevation)
-7. [Layout & responsive](#7-layout--responsive)
-8. [Components](#8-components)
-9. [Forms and validation](#9-forms-and-validation)
-10. [Motion](#10-motion)
-11. [Accessibility](#11-accessibility)
-12. [Content and voice](#12-content-and-voice)
-13. [Public vs admin](#13-public-vs-admin)
-14. [Do / Don't](#14-do--dont)
-15. [File map](#15-file-map)
-16. [Known gaps and next steps](#16-known-gaps-and-next-steps)
-
 ---
 
 ## 1. Product context
@@ -128,8 +109,8 @@ Defined as Tailwind v4 theme variables in `src/index.css`:
 
 ```css
 @theme {
-  --color-brand-primary: #D81B60;
-  --color-brand-dark:    #C2185B;
+  --color-brand-primary: #BD428D;
+  --color-brand-dark:    #AA428D;
   --color-brand-darker:  #A01349; /* darker hover/pressed accent where needed */
   --color-brand-light:   #FCE4EC;
   --color-brand-soft:    #FFF0F5;
@@ -139,8 +120,8 @@ Defined as Tailwind v4 theme variables in `src/index.css`:
 
 | Token | Hex | Use | Contrast |
 | --- | --- | --- | --- |
-| `brand-primary` | `#D81B60` | Primary buttons, active tab, selected date/slot, focus ring base, required asterisk | ≈4.9:1 on white — passes AA for normal text |
-| `brand-dark` | `#C2185B` | Hover/pressed states, emphasised links, booking IDs | ≈5.9:1 on white |
+| `brand-primary` | `#BD428D` | Primary buttons, active tab, selected date/slot, focus ring base, required asterisk | Verify AA contrast on white when used for normal text |
+| `brand-dark` | `#AA428D` | Hover/pressed states, emphasised links, booking IDs | Verify AA contrast on white when used for normal text |
 | `brand-darker` | `#A01349` | Deeper hover state for select rose text accents | decorative/contextual |
 | `brand-light` | `#FCE4EC` | Icon tiles, soft section backgrounds, sheet header fill | decorative |
 | `brand-soft` | `#FFF0F5` | Email template callout backgrounds | decorative |
@@ -397,11 +378,13 @@ exception and always carry a tooltip + `aria-label`.
 | Link | `text-xs font-semibold text-brand-dark hover:underline` | inline navigation |
 
 - Press feedback: `active:scale-95` on mobile-facing buttons.
+- Focus: interactive buttons/controls should expose `focus-visible` outlines (`focus-visible:outline-2 focus-visible:outline-offset-*`) in an appropriate contrast color.
 - Disabled: `disabled:opacity-60 disabled:cursor-not-allowed`.
 - Loading: keep the label ("Memverifikasi kunci...", "Memproses Reservasi...") and add
   `w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin`.
 - Destructive actions never sit flush against the primary action without `gap-2` and a
   secondary style.
+- Confirm dialogs (`ConfirmDialog`) use semantic confirm tones: `danger` = red, `warning` = amber, `default` = brand; cancel stays secondary.
 
 **Create-booking action.** "Tambah reservasi" is a single owner action rendered in two places:
 
@@ -625,7 +608,7 @@ server, so a save confirmation is a statement about system state. It must be tru
 ### 8.10 Empty states
 
 Centred icon (`w-8 h-8 text-slate-300 mb-2`) plus one sentence in
-`text-xs text-slate-400`. Empty states explain what will appear, not that something failed.
+`text-xs text-slate-500`. Empty states explain what will appear, not that something failed.
 
 ---
 
@@ -720,11 +703,13 @@ Supported filter keys: `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`what
 ### 11.2 Accessibility baseline (already in place)
 
 - `lang="id"` on `<html>`; meaningful `alt` text on the logo.
+- Skip link is present (`Lewati ke konten utama`) targeting `main#main-content`.
 - Every input has a visible, associated label.
-- Modals/dialogs use `role="dialog"`, `aria-modal`, labelled titles, `Esc` close, focus trap, scroll lock, and focus restoration to the trigger.
+- Modals/dialogs use `role="dialog"`, `aria-modal`, labelled titles, `Esc` close, focus trap, scroll lock, and focus restoration to the trigger (including admin shortcuts dialog via `useAnimatedDialog`/`useDialogA11y`).
 - Password visibility toggle has an `aria-label`; icon buttons carry `title`/accessible naming where implemented.
-- Focus is visible on inputs: `focus:ring-2` plus border color change.
-- Placeholders and metadata pass AA (`slate-500` on white, ~4.8:1).
+- Focus is visible on inputs: `focus:ring-2` plus border color change; key buttons/controls use `focus-visible` outlines.
+- Wizard validation errors are programmatically associated where implemented (`aria-invalid`, `aria-describedby`, stable error IDs).
+- Placeholders and readable metadata pass AA (`slate-500` on white, ~4.8:1); `slate-400` is reserved for icons/inactive states.
 - Status uses text + color, never color alone.
 - Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
 - Color contrast for brand text on white passes AA.
@@ -733,9 +718,9 @@ Supported filter keys: `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`what
 
 ### 11.3 Gaps to close when touching a screen
 
-- No `aria-live` region for save confirmations, copy confirmations, or submission errors.
+- `aria-live` coverage is partial — key toasts/errors announce (`role="status"` / `role="alert"` in wizard/admin feedback), but not every confirmation surface in the dashboard has been audited.
 - Icon-only table buttons rely on `title`/`aria-label` inconsistently — standardise on `aria-label`.
-- No skip link, and the sticky header does not expose the current page (`aria-current`).
+- The sticky header does not expose the current page (`aria-current`).
 - Disabled dates/slots are only visually distinct; announce the reason text.
 - The navbar wordmark button removes its focus outline with no replacement.
 
@@ -841,9 +826,7 @@ tables.
 1. **`aria-live` coverage** — key toasts/errors now announce (`role="status"` / `role="alert"`
    on copy, save, and submit feedback in wizard and admin), but not every confirmation surface
    in the dashboard has been audited.
-2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, and header/modals
-   have press feedback and focus-visible treatment; extend the same treatment to remaining form
-   and utility controls for full consistency.
+2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, header/modals, wizard actions, confirm dialogs, logs/calendar/booking toolbar controls, and key admin utility buttons now have press feedback and/or `focus-visible` treatment; continue auditing remaining form and utility controls for full consistency.
 3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/gas/*.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
 4. **Table density** — the desktop booking table now gets full width until `xl` and fits at 1024 px;
    long visitor notes still truncate by design (they open in the detail modal).

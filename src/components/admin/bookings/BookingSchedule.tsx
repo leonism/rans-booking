@@ -32,14 +32,14 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
   return (
     <section
       aria-label="Jadwal kunjungan"
-      className={`rounded-[14px] border border-emerald-200/70 bg-emerald-50/70 ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
+      className={`rounded-panel border border-emerald-200/70 bg-emerald-50/70 ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex w-full items-center justify-between gap-2 text-left"
+        className="flex w-full items-center justify-between gap-2 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
       >
         <span className={`font-semibold uppercase tracking-[0.08em] text-slate-500 ${headerTextClass}`}>
           Jadwal Kunjungan
@@ -71,7 +71,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
                   <Clock className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
                   <span className={`min-w-0 whitespace-nowrap font-medium text-slate-600 ${secondaryTextClass}`}>
                     {timeRange}
-                    <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
+                    <span className="ml-1 font-normal text-slate-500">{normalizeTimezone(config.timezone)}</span>
                   </span>
                 </div>
               </div>

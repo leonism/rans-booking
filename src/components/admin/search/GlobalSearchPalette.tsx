@@ -138,7 +138,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
             aria-autocomplete="list"
             role="combobox"
             aria-expanded={hasResults}
-            className="h-10 w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none sm:text-[15px]"
+            className="h-10 w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 outline-none sm:text-[15px]"
           />
           <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Esc</kbd>
         </div>
@@ -153,7 +153,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
               <p className="mt-1 text-[clamp(11px,2.9vw,12px)] leading-relaxed text-slate-500">
                 Coba: nama tamu, email, WhatsApp, ID reservasi, "kalender", "config", "buat reservasi"
               </p>
-              <p className="mt-1 text-[clamp(10px,2.6vw,11px)] leading-relaxed text-slate-400">
+              <p className="mt-1 text-[clamp(10px,2.6vw,11px)] leading-relaxed text-slate-500">
                 Filter lanjutan: <code className="rounded bg-slate-100 px-1 py-0.5">leo status:selesai</code>, <code className="rounded bg-slate-100 px-1 py-0.5">email:budi</code>, <code className="rounded bg-slate-100 px-1 py-0.5">wa:0812</code>
               </p>
             </div>
@@ -207,7 +207,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                           </span>
                           {item.subtitle && <span className="block truncate text-xs text-slate-500">{item.subtitle}</span>}
                           {item.kind === 'booking' && item.contactLabel && (
-                            <span className="block truncate text-[11px] text-slate-400">{item.contactLabel}</span>
+                            <span className="block truncate text-[11px] text-slate-500">{item.contactLabel}</span>
                           )}
                         </span>
                         {isActive && !disabled && <CornerDownLeft className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />}

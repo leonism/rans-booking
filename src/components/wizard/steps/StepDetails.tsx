@@ -178,7 +178,12 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
           infoLabel={t('common.info')}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs">
+          <div
+            className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1 shadow-2xs"
+            role="group"
+            aria-label={t('wizard.visitorCountLabel')}
+            aria-describedby={errors.visitorCount ? 'visitorCount-error' : undefined}
+          >
             <button
               type="button"
               onClick={() => onVisitorCountChange(Math.max(minVisitors, visitorCount - 1))}
@@ -204,7 +209,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               : `Batas tujuan: ${minVisitors}-${effectiveMax} orang`}
           </span>
         </div>
-        {errors.visitorCount && <p className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>}
+        {errors.visitorCount && <p id="visitorCount-error" className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>}
         {visitorCount >= 6 && (
           <p className="text-xs text-amber-700 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-200">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -245,6 +250,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               onBlur={() => onFieldBlur?.('donationNotes')}
               rows={3}
               placeholder={t('wizard.donationNotesPlaceholder')}
+              aria-invalid={!!errors.donationNotes}
+              aria-describedby={errors.donationNotes ? 'donationNotes-error' : undefined}
               className={`w-full p-3 pr-10 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                 errors.donationNotes ? 'border-red-500' : 'border-slate-200'
               }`}
@@ -256,7 +263,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               </div>
             )}
           </div>
-          {errors.donationNotes && <p className="text-xs text-red-500 mt-1">{errors.donationNotes}</p>}
+          {errors.donationNotes && <p id="donationNotes-error" className="text-xs text-red-500 mt-1">{errors.donationNotes}</p>}
         </div>
       )}
     </div>

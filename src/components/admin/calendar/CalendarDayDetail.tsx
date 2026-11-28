@@ -137,7 +137,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-slate-900">
               {capacity.totalVisitors}
-              <span className="text-sm font-medium text-slate-400"> / {maxVisitors}</span>
+              <span className="text-sm font-medium text-slate-500"> / {maxVisitors}</span>
             </span>
           </div>
           <span className="text-right text-[11px] text-slate-500">
@@ -246,7 +246,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
       {onUpdateConfig && !readOnly && !isPast && (
         <div className="mt-3">
           {explicitBlocked ? (
-            <button type="button" onClick={() => void handleUnblockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 disabled:opacity-60">
+            <button type="button" onClick={() => void handleUnblockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:opacity-60">
               <LockOpen className="h-4 w-4" aria-hidden="true" />
               {isSavingBlock ? 'Menyimpan…' : 'Buka Kembali Tanggal'}
             </button>
@@ -257,10 +257,10 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
                 <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>Alasan penutupan</label>
                 <input id={`block-reason-${selectedDate}`} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contoh: Kegiatan internal yayasan" />
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => void handleBlockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
+                  <button type="button" onClick={() => void handleBlockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 disabled:opacity-60">
                     <Ban className="h-4 w-4" aria-hidden="true" />{isSavingBlock ? 'Menyimpan…' : 'Blokir Tanggal'}
                   </button>
-                  <button type="button" onClick={() => setShowBlockForm(false)} className="inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                  <button type="button" onClick={() => setShowBlockForm(false)} className="inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Batal</button>
                 </div>
                 {dayBookings.filter((b) => b.status === 'approved' || b.status === 'pending').length > 0 && (
                   <p className="text-[11px] text-red-700">Ada reservasi aktif pada tanggal ini. Pastikan ditangani sebelum menutup.</p>
@@ -268,7 +268,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
               </div>
             ) : (
               <div className="space-y-1.5">
-                <button type="button" onClick={() => setShowBlockForm(true)} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200">
+                <button type="button" onClick={() => setShowBlockForm(true)} className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">
                   <Ban className="h-4 w-4" aria-hidden="true" />Blokir Tanggal Ini
                 </button>
                 <p className="px-1 text-[11px] leading-relaxed text-slate-500">Menutup tanggal agar tidak bisa dipilih untuk reservasi baru.</p>

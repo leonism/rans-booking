@@ -31,7 +31,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
           <h3 className={KPI_CARD_LABEL}>Tujuan Kunjungan</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{purposeTotal}</span>
-            <span className="text-[11px] font-medium text-slate-400 sm:text-xs">30 hari</span>
+            <span className="text-[11px] font-medium text-slate-500 sm:text-xs">30 hari</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-violet-50 text-violet-600 ring-violet-100`}>

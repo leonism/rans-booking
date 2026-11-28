@@ -154,7 +154,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   {booking.email}
                 </a>
               ) : (
-                <span className="mt-0.5 block text-slate-400">—</span>
+                <span className="mt-0.5 block text-slate-500">—</span>
               )}
             </div>
             <div>
@@ -171,7 +171,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   {formatWhatsappDisplay(booking.whatsapp)}
                 </a>
               ) : (
-                <span className="mt-0.5 block text-slate-400">—</span>
+                <span className="mt-0.5 block text-slate-500">—</span>
               )}
             </div>
             <div>

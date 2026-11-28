@@ -51,7 +51,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
           <button
             type="button"
             onClick={onManageBooking}
-            className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark"
+            className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
           >
             {t('wizard.manageBookingLink')}
           </button>
@@ -84,7 +84,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
               type="button"
               onClick={onBack}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
             >
               <ChevronLeft className="w-4 h-4" />
               {t('wizard.back')}
@@ -97,7 +97,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
             <button
               type="button"
               onClick={onNext}
-              className="px-6 py-2.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-1.5 shadow-sm"
+              className="px-6 py-2.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
             >
               {t('wizard.continue')}
               <ChevronRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
               type="button"
               onClick={onSubmit}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-2 shadow-md disabled:opacity-50 disabled:active:scale-100"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[var(--scale-press)] inline-flex items-center gap-2 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:opacity-50 disabled:active:scale-100"
             >
               {isSubmitting ? (
                 <>

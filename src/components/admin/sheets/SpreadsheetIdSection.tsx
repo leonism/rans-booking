@@ -78,7 +78,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             if (saveState === 'error' || saveState === 'success') setSaveState('idle');
           }}
           placeholder="Contoh: 1B720VxQYyT5f8..."
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
         />
         <button
           type="button"
