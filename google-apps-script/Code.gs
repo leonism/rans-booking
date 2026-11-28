@@ -243,9 +243,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.169.20261128-145129";
-var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 14:51:29 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #169 (Sat, 2026-11-28 14:51:29 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.170.20261128-164037";
+var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 16:40:37 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #170 (Sat, 2026-11-28 16:40:37 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -719,14 +719,15 @@ function getAdminSessionsSheet_() {
  */
 function registerSession_(token, session, ttlSeconds, meta) {
   try {
-    if (!token || !session || session.type !== "user") return;
+    if (!token || !session) return;
+    var sessionType = session.type === "user" ? "user" : "legacy";
     meta = meta || {};
     var now = new Date();
     var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
     getAdminSessionsSheet_().appendRow([
       token,
-      session.userId || "",
-      session.email || "",
+      sessionType === "user" ? (session.userId || "") : "__legacy__",
+      sessionType === "user" ? (session.email || "") : (session.role === "viewer" ? "viewer" : "owner"),
       now.toISOString(),
       expiresAt.toISOString(),
       "",
@@ -841,27 +842,38 @@ function rehydrateUserSessionFromRegistry_(token) {
     if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
 
     var userId = String(row[1] || "").trim();
-    var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
-    if (!user) return null;
-    if (String(user.status || "active").toLowerCase() === "suspended") return null;
+    var legacyRoleHint = String(row[2] || "").trim().toLowerCase();
 
-    var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
-    var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
-    var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
-    var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+    var session;
+    if (userId === "__legacy__") {
+      session = {
+        type: "legacy",
+        role: legacyRoleHint === "viewer" ? "viewer" : "owner",
+        permissions: []
+      };
+    } else {
+      var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
+      if (!user) return null;
+      if (String(user.status || "active").toLowerCase() === "suspended") return null;
 
-    var session = {
-      type: "user",
-      userId: user.id || userId,
-      googleSubjectId: user.googleSubjectId || "",
-      email: user.email || String(row[2] || ""),
-      displayName: user.displayName || "",
-      username: user.username || "",
-      roleId: user.roleId || (role ? role.id : ""),
-      roleName: role ? role.name : "",
-      permissions: permissions,
-      role: isSuperAdmin || hasWrite ? "owner" : "viewer"
-    };
+      var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
+      var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+      var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
+      var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+
+      session = {
+        type: "user",
+        userId: user.id || userId,
+        googleSubjectId: user.googleSubjectId || "",
+        email: user.email || legacyRoleHint,
+        displayName: user.displayName || "",
+        username: user.username || "",
+        roleId: user.roleId || (role ? role.id : ""),
+        roleName: role ? role.name : "",
+        permissions: permissions,
+        role: isSuperAdmin || hasWrite ? "owner" : "viewer"
+      };
+    }
 
     var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
     var cacheTtl = Math.min(21600, remainingSeconds);
@@ -2743,11 +2755,13 @@ function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
+  var session = { type: "legacy", role: role === "viewer" ? "viewer" : "owner" };
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
-    JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
+    JSON.stringify(session),
     cacheTtl
   );
+  if (typeof registerSession_ === "function") registerSession_(token, session, ttl, {});
   return token;
 }
 

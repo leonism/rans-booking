@@ -141,8 +141,16 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
   const header = (
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
       <div>
-        <DrawerTitle id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</DrawerTitle>
-        <DrawerDescription className="mt-1 text-sm text-slate-500">{t('wizard.manageBookingDesc')}</DrawerDescription>
+        {isMobile ? (
+          <DrawerTitle id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</DrawerTitle>
+        ) : (
+          <h2 id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</h2>
+        )}
+        {isMobile ? (
+          <DrawerDescription className="mt-1 text-sm text-slate-500">{t('wizard.manageBookingDesc')}</DrawerDescription>
+        ) : (
+          <p className="mt-1 text-sm text-slate-500">{t('wizard.manageBookingDesc')}</p>
+        )}
       </div>
       {isMobile ? (
         <DrawerClose asChild>
@@ -280,19 +288,23 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm animate-fade sm:overflow-y-auto ${desktopClosing ? 'animate-fade-out' : ''}`}
-      onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}
     >
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="manage-booking-title"
-        tabIndex={-1}
-        className={`relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        className="flex min-h-full items-center justify-center p-4"
+        onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
       >
-        {header}
-        {body}
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="manage-booking-title"
+          tabIndex={-1}
+          className={`relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        >
+          {header}
+          {body}
+        </div>
       </div>
     </div>
   );

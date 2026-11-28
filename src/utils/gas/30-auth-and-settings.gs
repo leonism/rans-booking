@@ -19,11 +19,13 @@ function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
+  var session = { type: "legacy", role: role === "viewer" ? "viewer" : "owner" };
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
-    JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
+    JSON.stringify(session),
     cacheTtl
   );
+  if (typeof registerSession_ === "function") registerSession_(token, session, ttl, {});
   return token;
 }
 

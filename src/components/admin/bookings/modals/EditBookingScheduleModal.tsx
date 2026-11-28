@@ -101,13 +101,26 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
     <div className="border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <DrawerTitle id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
-            <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-            <span>Ubah Jadwal Reservasi</span>
-          </DrawerTitle>
-          <DrawerDescription className="mt-1 text-sm leading-snug text-slate-500">
-            Ubah tanggal dan jam untuk reservasi <span className="font-medium text-slate-700">{booking.id}</span> ({booking.visitorName}). Pendaftar akan menerima email pemberitahuan.
-          </DrawerDescription>
+          {isMobile ? (
+            <DrawerTitle id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+              <span>Ubah Jadwal Reservasi</span>
+            </DrawerTitle>
+          ) : (
+            <h2 id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+              <span>Ubah Jadwal Reservasi</span>
+            </h2>
+          )}
+          {isMobile ? (
+            <DrawerDescription className="mt-1 text-sm leading-snug text-slate-500">
+              Ubah tanggal dan jam untuk reservasi <span className="font-medium text-slate-700">{booking.id}</span> ({booking.visitorName}). Pendaftar akan menerima email pemberitahuan.
+            </DrawerDescription>
+          ) : (
+            <p className="mt-1 text-sm leading-snug text-slate-500">
+              Ubah tanggal dan jam untuk reservasi <span className="font-medium text-slate-700">{booking.id}</span> ({booking.visitorName}). Pendaftar akan menerima email pemberitahuan.
+            </p>
+          )}
         </div>
         {isMobile ? (
           <DrawerClose asChild>
@@ -237,19 +250,23 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm animate-fade sm:overflow-y-auto ${desktopClosing ? 'animate-fade-out' : ''}`}
-      onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}
     >
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="edit-schedule-title"
-        tabIndex={-1}
-        className={`relative flex max-h-[var(--size-modal-max-h)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        className="flex min-h-full items-center justify-center p-4"
+        onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
       >
-        {header}
-        {body}
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-schedule-title"
+          tabIndex={-1}
+          className={`relative flex max-h-[var(--size-modal-max-h)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        >
+          {header}
+          {body}
+        </div>
       </div>
     </div>
   );

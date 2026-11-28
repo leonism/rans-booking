@@ -41,10 +41,11 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 }) => {
   const [open, setOpen] = useState(true);
   const contentId = useId();
+  const isEmpty = !isLoading && bookings.length === 0;
 
   return (
-    <section className={`flex flex-col rounded-none border-0 bg-transparent md:max-h-[38rem] md:overflow-hidden ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${className}`.trim()}>
-      <div className="flex items-center justify-between gap-3 border-b-0 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5">
+    <section className={`flex flex-col md:max-h-[38rem] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
+      <div className={`flex items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5 ${isEmpty ? 'border-b border-slate-100' : 'border-b-0'}`}>
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
             <Skeleton className="h-4 w-28 sm:h-[15px] sm:w-32" />
@@ -69,10 +70,10 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             <button
               type="button"
               onClick={onOpenCalendar}
-              className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
+              className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark lg:px-3 lg:py-1.5 lg:text-xs"
             >
               <span>Kalender</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-3 w-3 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
             </button>
           )}
           <Tooltip placement="top">
@@ -95,7 +96,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 
       <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:flex md:flex-1 md:flex-col ipad-mini-portrait:flex ipad-mini-portrait:flex-1 ipad-mini-portrait:flex-col md:p-5 ${open ? '' : 'md:hidden'}`}>
         <ScrollShadow className="md:min-h-0 md:flex-1 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1" shadowColor="white">
-          <div className="space-y-2.5 pr-1">
+          <div className={`pr-1 ${isEmpty ? 'flex min-h-0 flex-1 flex-col md:h-full' : 'space-y-2.5'}`}>
             {isLoading ? (
               <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -103,7 +104,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                 ))}
               </div>
             ) : bookings.length === 0 ? (
-              <div className="mx-4 rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0">
+              <div className="mx-4 flex min-h-[10rem] flex-1 flex-col items-center justify-center rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0 md:min-h-0">
                 <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
                 <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
                 <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>

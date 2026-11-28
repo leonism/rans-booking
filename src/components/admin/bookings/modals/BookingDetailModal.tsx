@@ -87,10 +87,20 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   const header = (
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
       <div className="min-w-0">
-        <DrawerTitle id="booking-detail-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
-          Rincian Reservasi
-        </DrawerTitle>
-        <DrawerDescription className="sr-only">Detail reservasi pengunjung</DrawerDescription>
+        {isMobile ? (
+          <DrawerTitle id="booking-detail-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            Rincian Reservasi
+          </DrawerTitle>
+        ) : (
+          <h2 id="booking-detail-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            Rincian Reservasi
+          </h2>
+        )}
+        {isMobile ? (
+          <DrawerDescription className="sr-only">Detail reservasi pengunjung</DrawerDescription>
+        ) : (
+          <p className="sr-only">Detail reservasi pengunjung</p>
+        )}
         <div className="mt-0.5 flex items-center gap-1">
           <p className="font-mono text-xs font-medium text-brand-dark">{booking.id}</p>
           <span className="hidden lg:inline-flex">
@@ -352,22 +362,26 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) dismissDesktop();
-      }}
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}
     >
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="booking-detail-title"
-        tabIndex={-1}
-        className={`relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        className="flex min-h-full items-center justify-center p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dismissDesktop();
+        }}
       >
-        {header}
-        {body}
-        {footer}
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-detail-title"
+          tabIndex={-1}
+          className={`relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+        >
+          {header}
+          {body}
+          {footer}
+        </div>
       </div>
     </div>
   );
