@@ -159,6 +159,7 @@ export interface EmailTemplates {
   pendingRegistration: EmailTemplateItem;
   approvalNotification: EmailTemplateItem;
   scheduleChange: EmailTemplateItem;
+  cancellation: EmailTemplateItem;
   rejectionNotification: EmailTemplateItem;
   visitReminder: EmailTemplateItem;
   thankYouNote: EmailTemplateItem;
@@ -168,6 +169,7 @@ export interface VisitorNotificationEvents {
   pendingRegistration: boolean;
   approval: boolean;
   scheduleChange: boolean;
+  cancellation: boolean;
   rejection: boolean;
   reminder: boolean;
   thankYou: boolean;

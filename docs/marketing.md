@@ -165,7 +165,7 @@ Saat memilih sistem operasional, tampilan menarik saja tidak cukup. Yang lebih p
 
 Rans Booking dibangun dengan pendekatan yang mengutamakan kestabilan:
 - **Aturan divalidasi dengan ketat** — slot, kapasitas, tanggal, dan kebijakan diperiksa sebelum reservasi diterima.
-- **Alur admin aman** — akses admin dilindungi, sesi dikelola, dan tersedia opsi akses baca-saja untuk pemantauan.
+- **Alur admin aman** — login admin menggunakan Google Sign-In + RBAC (peran & izin), sesi dikelola, dan tersedia peran baca-saja untuk pemantauan.
 - **Pencatatan aktivitas jelas** — perubahan penting tercatat sehingga mudah ditelusuri.
 - **Komunikasi dan kalender tetap sinkron** — perubahan status/jadwal dapat memicu pembaruan notifikasi dan kalender sesuai konfigurasi.
 - **Dirancang untuk pemakaian nyata** — dari alur publik, dashboard admin, hingga otomatisasi harian, sistem ini disiapkan untuk bekerja konsisten.

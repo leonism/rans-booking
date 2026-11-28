@@ -40,6 +40,7 @@ function visitorEventKeyForTemplate_(templateKey) {
     pendingRegistration: "pendingRegistration",
     approvalNotification: "approval",
     scheduleChange: "scheduleChange",
+    cancellation: "cancellation",
     rejectionNotification: "rejection",
     visitReminder: "reminder",
     thankYouNote: "thankYou"
@@ -52,6 +53,7 @@ function lifecycleEmailMeta_(templateKey) {
     pendingRegistration: { action: "EMAIL_PENDING_REGISTRATION", label: "Registrasi Masuk" },
     approvalNotification: { action: "EMAIL_APPROVAL", label: "Jadwal Disetujui" },
     scheduleChange: { action: "EMAIL_SCHEDULE_CHANGE", label: "Perubahan Jadwal" },
+    cancellation: { action: "EMAIL_CANCELLATION", label: "Batal Jadwal" },
     rejectionNotification: { action: "EMAIL_REJECTION", label: "Jadwal Ditolak" },
     visitReminder: { action: "EMAIL_REMINDER", label: "Pengingat (Reminder)" },
     thankYouNote: { action: "EMAIL_THANK_YOU", label: "Terima Kasih (Post-Visit)" }

@@ -39,7 +39,7 @@ test('default config still exposes every email template', () => {
   assert.deepEqual(DEFAULT_CONFIG.emailTemplates, DEFAULT_EMAIL_TEMPLATES);
   assert.deepEqual(
     Object.keys(DEFAULT_CONFIG.emailTemplates!).sort(),
-    ['approvalNotification', 'pendingRegistration', 'rejectionNotification', 'scheduleChange', 'thankYouNote', 'visitReminder']
+    ['approvalNotification', 'cancellation', 'pendingRegistration', 'rejectionNotification', 'scheduleChange', 'thankYouNote', 'visitReminder']
   );
   for (const template of Object.values(DEFAULT_CONFIG.emailTemplates!)) {
     assert.ok(template.subject.length > 0);

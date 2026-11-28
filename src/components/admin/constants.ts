@@ -51,18 +51,23 @@ export const EMAIL_TEMPLATE_OPTIONS: Array<{ id: EmailTemplateKey; title: string
     desc: 'Pemberitahuan saat reservasi menunggu diubah oleh pengurus'
   },
   {
+    id: 'cancellation',
+    title: '4. Batal Jadwal (Cancellation)',
+    desc: 'Konfirmasi saat pengunjung membatalkan reservasi melalui layanan mandiri'
+  },
+  {
     id: 'rejectionNotification',
-    title: '4. Jadwal Ditolak (Rejected)',
+    title: '5. Jadwal Ditolak (Rejected)',
     desc: 'Pemberitahuan saat jadwal kunjungan belum dapat disetujui'
   },
   {
     id: 'visitReminder',
-    title: '5. Pengingat (Reminder)',
+    title: '6. Pengingat (Reminder)',
     desc: 'Pengingat otomatis sebelum jadwal kunjungan yang telah disetujui'
   },
   {
     id: 'thankYouNote',
-    title: '6. Terima Kasih (Post-Visit)',
+    title: '7. Terima Kasih (Post-Visit)',
     desc: 'Apresiasi & doa setelah kunjungan selesai'
   }
 ];

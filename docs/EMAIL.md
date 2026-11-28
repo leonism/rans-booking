@@ -5,9 +5,10 @@
 1. [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
 2. [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)
 3. [Perubahan Jadwal (Reschedule)](#perubahan-jadwal-reschedule)
-4. [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
-5. [Pengingat (Reminder)](#pengingat-reminder)
-6. [Terima kasih (post visit)](#terima-kasih-post-visit)
+4. [Batal Jadwal (Cancellation)](#pembatalan-jadwal-cancellation)
+5. [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
+6. [Pengingat (Reminder)](#pengingat-reminder)
+7. [Terima kasih (post visit)](#terima-kasih-post-visit)
 
 ## Catatan perilaku template
 
@@ -603,6 +604,198 @@
                 {{orgName}}<br>
                 {{orgAddress}}<br>
                 WhatsApp: {{orgPhone}}
+              </p>
+            </td>
+          </tr>
+        </table>
+        <!--[if mso]>
+        </td></tr></table>
+        <![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+```
+
+## Batal Jadwal (Cancellation)
+
+**Kapan dikirim:** Saat pengunjung membatalkan reservasi sendiri melalui layanan mandiri publik (self-service) dan event notifikasi pembatalan aktif. Email ini dikonfirmasi untuk pembatalan yang dipicu tamu; kalender tetap disinkronkan sebagai bagian dari siklus hidup reservasi.
+
+```html
+<!DOCTYPE html>
+<html lang="id" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Pembatalan Reservasi Kunjungan - Rumah Anak Surga Semarang</title>
+  <style type="text/css">
+    body, table, td, p, a, li {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table, td {
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+    img {
+      -ms-interpolation-mode: bicubic;
+      border: 0;
+      outline: none;
+      text-decoration: none;
+    }
+
+    /* Tablet (<= 640px) */
+    @media only screen and (max-width: 640px) {
+      .email-wrapper {
+        padding: 14px 10px !important;
+      }
+      .email-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 14px !important;
+      }
+    }
+
+    /* Mobile (<= 480px) */
+    @media only screen and (max-width: 480px) {
+      .email-wrapper {
+        padding: 10px 6px !important;
+      }
+      .email-header {
+        padding: 20px 18px !important;
+      }
+      .email-header-title {
+        font-size: 19px !important;
+        line-height: 1.3 !important;
+      }
+      .email-body {
+        padding: 22px 18px !important;
+      }
+      .email-footer {
+        padding: 0 18px 22px !important;
+      }
+      .info-box {
+        padding: 14px 16px !important;
+      }
+      .cta-button {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
+        padding: 13px 16px !important;
+      }
+      .social-cell {
+        display: inline-block !important;
+        width: 46% !important;
+        padding: 6px 8px 6px 0 !important;
+        box-sizing: border-box !important;
+      }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #fff7fa; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #334155;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #fff7fa; border-collapse: collapse;">
+    <tr>
+      <td align="center" class="email-wrapper" style="padding: 24px 16px;">
+        <!--[if mso]>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640"><tr><td>
+        <![endif]-->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="email-container" style="max-width: 640px; width: 100%; margin: 0 auto; background-color: #ffffff; border: 1px solid #f1d4e1; border-radius: 16px; overflow: hidden; border-collapse: separate;">
+          <!-- Header -->
+          <tr>
+            <td class="email-header" style="background-color: #BD428D; background: linear-gradient(135deg, #BD428D, #AA428D); padding: 24px 28px; color: #ffffff; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse;">
+                <tr>
+                  <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
+                    <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
+                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                    </div>
+                  </td>
+                  <td style="vertical-align: middle;">
+                    <p style="margin: 0 0 4px; font-size: 13px; letter-spacing: 0.06em; opacity: 0.95; color: #ffffff;">Rumah Anak Surga Semarang</p>
+                    <h2 class="email-header-title" style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.4; letter-spacing: 0.01em; color: #ffffff;">Pembatalan Reservasi Kunjungan</h2>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td class="email-body" style="padding: 28px; font-size: 15px; line-height: 1.85; letter-spacing: 0.01em; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #334155;">
+              <p style="margin: 0 0 16px;">Halo <strong>{{visitorName}}</strong>,</p>
+              <p style="margin: 0 0 20px; line-height: 1.85;">Reservasi kunjungan Anda ke Rumah Anak Surga Semarang telah <strong style="color: #9d174d;">DIBATALKAN</strong> sesuai permintaan Anda melalui layanan mandiri. Berikut rincian reservasi yang dibatalkan:</p>
+
+              <div class="info-box" style="background-color: #fff0f5; border: 1px solid #f3bfd4; border-radius: 12px; padding: 18px 20px; margin: 0 0 22px;">
+                <p style="margin: 0 0 12px; font-weight: 700; color: #9d174d; letter-spacing: 0.01em;">Rincian Reservasi</p>
+                <ul style="margin: 0; padding-left: 20px; line-height: 1.9;">
+                  <li style="margin-bottom: 4px;"><strong>Kode Booking:</strong> {{bookingId}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Tanggal Kunjungan:</strong> {{visitDate}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Waktu:</strong> {{timeSlot}}</li>
+                  <li style="margin-bottom: 4px;"><strong>Jumlah Pengunjung:</strong> {{visitorCount}} orang</li>
+                  <li style="word-break: break-word;"><strong>Lokasi:</strong> {{orgAddress}}</li>
+                </ul>
+              </div>
+
+              <div class="info-box" style="background-color: #f8fafc; border-left: 4px solid #D81B60; border-radius: 8px; padding: 16px 18px; margin: 0 0 22px; line-height: 1.85;">
+                <p style="margin: 0 0 8px; font-weight: 700; color: #0f172a;">Alasan/Catatan Pembatalan</p>
+                <p style="margin: 0; color: #475569; line-height: 1.85; word-break: break-word;">{{adminNotes}}</p>
+              </div>
+
+              <p style="margin: 0 0 12px; line-height: 1.85;">Jika Anda ingin menjadwalkan kunjungan kembali, silakan ajukan reservasi baru melalui <a href="{{bookingURL}}" target="_blank" rel="noreferrer" style="color: #BD428D; font-weight: 600; text-decoration: none;">{{bookingURL}}</a>.</p>
+              <p style="margin: 0 0 8px; line-height: 1.85;">Terima kasih atas perhatian dan niat baik Anda. Kami berharap dapat menyambut Anda di kesempatan lain.</p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="email-footer" style="padding: 0 28px 24px; font-size: 14px; line-height: 1.85; letter-spacing: 0.01em; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #334155;">
+              <p style="margin: 0 0 14px;">Salam hormat,<br>Pengurus Yayasan Rumah Anak Surga Semarang</p>
+              <hr style="border: none; border-top: 1px solid #f1c4d6; margin: 28px 0 20px;">
+              <p style="margin: 0 0 16px; color: #64748b;">
+                Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.
+              </p>
+              <p style="margin: 0 0 20px;">
+                <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" class="cta-button" style="display: inline-block; background-color: #BD428D; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; letter-spacing: 0.02em;">Kunjungi Website Resmi</a>
+              </p>
+              <p style="margin: 0 0 10px; font-size: 13px; color: #64748b;">Ikuti media sosial kami:</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; margin: 0;">
+                <tr>
+                  <td style="font-size: 0;">
+                    <span class="social-cell" style="display: inline-block; padding: 4px 14px 4px 0; vertical-align: middle;">
+                      <a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="color: #BD428D; text-decoration: none; font-size: 13px; font-weight: 600;">
+                        <img src="https://img.icons8.com/ios-filled/36/BD428D/instagram-new.png" alt="Instagram" width="18" height="18" style="display: inline-block; vertical-align: middle; border: 0; margin-right: 5px;">
+                        <span style="vertical-align: middle;">Instagram</span>
+                      </a>
+                    </span>
+                    <span class="social-cell" style="display: inline-block; padding: 4px 14px 4px 0; vertical-align: middle;">
+                      <a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="color: #BD428D; text-decoration: none; font-size: 13px; font-weight: 600;">
+                        <img src="https://img.icons8.com/ios-filled/36/BD428D/tiktok.png" alt="TikTok" width="18" height="18" style="display: inline-block; vertical-align: middle; border: 0; margin-right: 5px;">
+                        <span style="vertical-align: middle;">TikTok</span>
+                      </a>
+                    </span>
+                    <span class="social-cell" style="display: inline-block; padding: 4px 14px 4px 0; vertical-align: middle;">
+                      <a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="color: #BD428D; text-decoration: none; font-size: 13px; font-weight: 600;">
+                        <img src="https://img.icons8.com/ios-filled/36/BD428D/youtube-play.png" alt="YouTube" width="18" height="18" style="display: inline-block; vertical-align: middle; border: 0; margin-right: 5px;">
+                        <span style="vertical-align: middle;">YouTube</span>
+                      </a>
+                    </span>
+                    <span class="social-cell" style="display: inline-block; padding: 4px 0; vertical-align: middle;">
+                      <a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="color: #BD428D; text-decoration: none; font-size: 13px; font-weight: 600;">
+                        <img src="https://img.icons8.com/ios-filled/36/BD428D/facebook-new.png" alt="Facebook" width="18" height="18" style="display: inline-block; vertical-align: middle; border: 0; margin-right: 5px;">
+                        <span style="vertical-align: middle;">Facebook</span>
+                      </a>
+                    </span>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin: 18px 0 0; font-size: 13px; line-height: 1.8; color: #94a3b8; word-break: break-word;">
+                {{orgName}}<br>
+                WhatsApp: {{orgPhone}}<br>
+                {{orgAddress}}
               </p>
             </td>
           </tr>

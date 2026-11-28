@@ -19,6 +19,7 @@ export type EmailTemplateKey =
   | 'pendingRegistration'
   | 'approvalNotification'
   | 'scheduleChange'
+  | 'cancellation'
   | 'rejectionNotification'
   | 'visitReminder'
   | 'thankYouNote';

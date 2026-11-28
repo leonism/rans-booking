@@ -141,6 +141,7 @@ var DEFAULT_CONFIG = {
       "pendingRegistration": true,
       "approval": true,
       "scheduleChange": true,
+      "cancellation": true,
       "rejection": true,
       "reminder": true,
       "thankYou": true
@@ -224,6 +225,11 @@ var DEFAULT_CONFIG = {
       "description": "Dikirim saat pengurus mengubah tanggal/jam reservasi yang masih menunggu konfirmasi.",
       "body": "<div style=\"margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;\">\n        <div style=\"max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;\">\n          <div style=\"background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;\">\n            <p style=\"margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;\">Rumah Anak Surga Semarang</p>\n            <h2 style=\"margin:0;font-size:20px;line-height:1.3;\">Perubahan Jadwal Kunjungan</h2>\n          </div>\n          <div style=\"padding:24px;font-size:14px;line-height:1.7;\">\n            <p style=\"margin:0 0 12px;\">Halo <strong>{{visitorName}}</strong>,</p>\n            <p style=\"margin:0 0 16px;\">Jadwal reservasi kunjungan Anda (status: <strong>Menunggu Konfirmasi</strong>) telah diperbarui oleh pengurus. Berikut detail perubahannya:</p>\n            <div style=\"background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;\">\n              <p style=\"margin:0 0 8px;font-weight:700;color:#9d174d;\">Detail Perubahan Jadwal</p>\n              <ul style=\"margin:0;padding-left:18px;\">\n                <li><strong>Kode Booking:</strong> {{bookingId}}</li>\n                <li><strong>Jadwal Sebelumnya:</strong> {{previousVisitDate}} · {{previousTimeSlot}}</li>\n                <li><strong>Jadwal Baru:</strong> {{visitDate}} · {{timeSlot}}</li>\n                <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>\n                <li><strong>Lokasi:</strong> {{orgAddress}}</li>\n              </ul>\n            </div>\n            <p style=\"margin:0 0 12px;\">Reservasi Anda masih menunggu persetujuan. Jika jadwal baru ini sudah sesuai, Anda tidak perlu melakukan tindakan apa pun. Jika ada pertanyaan atau perlu penyesuaian, silakan hubungi pengurus.</p>\n          </div>\n          <div style=\"padding:0 24px 24px;font-size:13px;line-height:1.7;color:#334155;\">\n            <p style=\"margin:0 0 10px;white-space:pre-line;\">Salam hormat,\n      Pengurus Yayasan Rumah Anak Surga Semarang</p>\n            <p style=\"margin:0;\">Kontak WhatsApp Pengurus: {{orgPhone}}<br/>Alamat Panti: {{orgAddress}}</p>\n            <hr style=\"border:none;border-top:1px solid #f1c4d6;margin:24px 0 16px;\" />\n            <p style=\"margin:0 0 12px;color:#64748b;\">\n              Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.\n            </p>\n            <p style=\"margin:0 0 14px;\">\n              <a href=\"https://rumahanaksurga.com\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;\">Kunjungi Website Resmi</a>\n            </p>\n            <p style=\"margin:0 0 8px;font-size:12px;color:#64748b;\">Ikuti media sosial kami:</p>\n            <p style=\"margin:0;font-size:12px;line-height:1.8;\"><a href=\"https://www.instagram.com/rumahanaksurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">Instagram</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.tiktok.com/@rumahanaksurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">TikTok</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.youtube.com/@RumahAnakSurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">YouTube</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.facebook.com/rumahanaksurga/?locale=id_ID\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">Facebook</a></p>\n            <p style=\"margin:14px 0 0;font-size:12px;color:#94a3b8;\">\n              {{orgName}}<br/>\n              {{orgAddress}}<br/>\n              WhatsApp: {{orgPhone}}\n            </p>\n          </div>\n        </div>\n      </div>"
     },
+    "cancellation": {
+      "subject": "[RAnS] Pembatalan Reservasi Kunjungan - {{bookingId}}",
+      "description": "Dikirim saat pengunjung membatalkan reservasi melalui layanan mandiri publik.",
+      "body": "<div style=\"margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;\">\n        <div style=\"max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;\">\n          <div style=\"background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;\">\n            <p style=\"margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;\">Rumah Anak Surga Semarang</p>\n            <h2 style=\"margin:0;font-size:20px;line-height:1.3;\">Pembatalan Reservasi Kunjungan</h2>\n          </div>\n          <div style=\"padding:24px;font-size:14px;line-height:1.7;\">\n            <p style=\"margin:0 0 12px;\">Halo <strong>{{visitorName}}</strong>,</p>\n            <p style=\"margin:0 0 16px;\">Reservasi kunjungan Anda ke Rumah Anak Surga Semarang telah <strong style=\"color:#9d174d;\">DIBATALKAN</strong> sesuai permintaan Anda melalui layanan mandiri. Berikut rincian reservasi yang dibatalkan:</p>\n            <div style=\"background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;\">\n              <p style=\"margin:0 0 8px;font-weight:700;color:#9d174d;\">Rincian Reservasi</p>\n              <ul style=\"margin:0;padding-left:18px;\">\n                <li><strong>Kode Booking:</strong> {{bookingId}}</li>\n                <li><strong>Kode Konfirmasi:</strong> {{confirmationCode}}</li>\n                <li><strong>Tanggal:</strong> {{visitDate}}</li>\n                <li><strong>Waktu Sesi:</strong> {{timeSlot}}</li>\n                <li><strong>Jumlah Rombongan:</strong> {{visitorCount}} orang</li>\n                <li><strong>Lokasi:</strong> {{orgAddress}}</li>\n              </ul>\n            </div>\n            <div style=\"background:#f8fafc;border-left:4px solid #D81B60;border-radius:8px;padding:12px 14px;margin:0 0 16px;\">\n              <p style=\"margin:0;font-weight:700;color:#0f172a;\">Alasan/Catatan Pembatalan</p>\n              <p style=\"margin:6px 0 0;color:#475569;\">{{adminNotes}}</p>\n            </div>\n            <p style=\"margin:0 0 12px;\">Jika Anda ingin menjadwalkan kunjungan kembali, silakan ajukan reservasi baru melalui <a href=\"{{bookingURL}}\" style=\"color:#BD428D;font-weight:600;text-decoration:none;\">{{bookingURL}}</a>.</p>\n            <p style=\"margin:0 0 12px;\">Terima kasih atas perhatian dan niat baik Anda. Kami berharap dapat menyambut Anda di kesempatan lain.</p>\n          </div>\n          <div style=\"padding:0 24px 24px;font-size:13px;line-height:1.7;color:#334155;\">\n            <p style=\"margin:0 0 10px;white-space:pre-line;\">Salam hormat,\n      Pengurus Yayasan Rumah Anak Surga Semarang</p>\n            <p style=\"margin:0;\">Kontak WhatsApp Pengurus: {{orgPhone}}<br/>Alamat Panti: {{orgAddress}}</p>\n            <hr style=\"border:none;border-top:1px solid #f1c4d6;margin:24px 0 16px;\" />\n            <p style=\"margin:0 0 12px;color:#64748b;\">\n              Mari terus terhubung dan dukung adik-adik di Rumah Anak Surga Semarang.\n            </p>\n            <p style=\"margin:0 0 14px;\">\n              <a href=\"https://rumahanaksurga.com\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;\">Kunjungi Website Resmi</a>\n            </p>\n            <p style=\"margin:0 0 8px;font-size:12px;color:#64748b;\">Ikuti media sosial kami:</p>\n            <p style=\"margin:0;font-size:12px;line-height:1.8;\"><a href=\"https://www.instagram.com/rumahanaksurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">Instagram</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.tiktok.com/@rumahanaksurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">TikTok</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.youtube.com/@RumahAnakSurga\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">YouTube</a><span style=\"color:#cbd5e1;\">•</span><a href=\"https://www.facebook.com/rumahanaksurga/?locale=id_ID\" target=\"_blank\" rel=\"noreferrer\" style=\"display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;\">Facebook</a></p>\n            <p style=\"margin:14px 0 0;font-size:12px;color:#94a3b8;\">\n              {{orgName}}<br/>\n              {{orgAddress}}<br/>\n              WhatsApp: {{orgPhone}}\n            </p>\n          </div>\n        </div>\n      </div>"
+    },
     "rejectionNotification": {
       "subject": "[RAnS] Informasi Permohonan Kunjungan - {{bookingId}}",
       "description": "Dikirim saat pengurus belum dapat menyetujui jadwal permohonan kunjungan.",
@@ -243,9 +249,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.170.20261128-164037";
-var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 16:40:37 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #170 (Sat, 2026-11-28 16:40:37 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.171.20261128-194547";
+var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-11-28 19:45:47 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #171 (Sat, 2026-11-28 19:45:47 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -2513,27 +2519,37 @@ function handleUpdateBookingSchedule_(payload) {
 
 /* ========================= PUBLIC SELF-SERVICE ========================== */
 
+function getPublicLang_(payload) {
+  var raw = String((payload && (payload.lang || payload.locale)) || "id").toLowerCase();
+  return raw.indexOf("en") === 0 ? "en" : "id";
+}
+
+function publicMsg_(lang, id, en) {
+  return lang === "en" ? en : id;
+}
+
 function getPublicManageableBooking_(payload, config) {
   var cfg = config || getSystemConfig_();
+  var lang = getPublicLang_(payload);
   var workflow = typeof normalizeApprovalWorkflow_ === "function"
     ? normalizeApprovalWorkflow_(cfg.approvalWorkflow)
     : (cfg.approvalWorkflow || {});
   if (workflow.publicSelfServiceEnabled !== true) {
-    return { ok: false, error: "Layanan mandiri publik tidak tersedia." };
+    return { ok: false, error: publicMsg_(lang, "Layanan mandiri publik tidak tersedia.", "Public self-service is not available.") };
   }
 
   var bookingId = String(payload.bookingId || "").trim();
   var confirmationCode = String(payload.confirmationCode || "").trim();
   if (!bookingId || !confirmationCode) {
-    return { ok: false, error: "ID reservasi dan kode konfirmasi wajib diisi." };
+    return { ok: false, error: publicMsg_(lang, "ID reservasi dan kode konfirmasi wajib diisi.", "Booking ID and confirmation code are required.") };
   }
 
   var booking = findBookingById_(bookingId);
   if (!booking || String(booking.confirmationCode || "").trim() !== confirmationCode) {
-    return { ok: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." };
+    return { ok: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") };
   }
 
-  return { ok: true, booking: booking, config: cfg, workflow: workflow };
+  return { ok: true, booking: booking, config: cfg, workflow: workflow, lang: lang };
 }
 
 function sanitizePublicManagedBooking_(booking) {
@@ -2578,8 +2594,9 @@ function handlePublicCancelBooking_(payload) {
 
   var workflow = lookup.workflow;
   var config = lookup.config;
+  var lang = lookup.lang || getPublicLang_(payload);
   if (workflow.publicCancelEnabled !== true) {
-    return jsonResponse_({ success: false, error: "Pembatalan publik tidak diaktifkan." });
+    return jsonResponse_({ success: false, error: publicMsg_(lang, "Pembatalan publik tidak diaktifkan.", "Public cancellation is not enabled.") });
   }
 
   var targetId = String(lookup.booking.id || "").trim();
@@ -2590,18 +2607,18 @@ function handlePublicCancelBooking_(payload) {
     var current = rowToBooking_(data[i]);
     // Re-verify confirmation code against current row.
     if (String(current.confirmationCode || "").trim() !== String(payload.confirmationCode || "").trim()) {
-      return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") });
     }
     if (current.status === "cancelled") {
-      return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(current), message: "Reservasi sudah dibatalkan." });
+      return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(current), message: publicMsg_(lang, "Reservasi sudah dibatalkan.", "This booking has already been cancelled.") });
     }
     if (current.status !== "pending" && !(current.status === "approved" && workflow.allowCancelApproved !== false)) {
-      return jsonResponse_({ success: false, error: "Reservasi ini tidak dapat dibatalkan melalui layanan mandiri." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi ini tidak dapat dibatalkan melalui layanan mandiri.", "This booking cannot be cancelled through self-service.") });
     }
 
     var reason = String(payload.reason || "").trim();
     if (workflow.requireCancelReason === true && !reason) {
-      return jsonResponse_({ success: false, error: "Alasan pembatalan wajib diisi." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Alasan pembatalan wajib diisi.", "A cancellation reason is required.") });
     }
     var nextNotes = reason ? reason : (current.adminNotes || "");
 
@@ -2618,11 +2635,23 @@ function handlePublicCancelBooking_(payload) {
     } catch (syncErr) {
       appendErrorLog_("WARN", "handlePublicCancelBooking_:sync", targetId, String(syncErr), syncErr && syncErr.stack ? syncErr.stack : "");
     }
+    try {
+      if (typeof sendTemplateEmail_ === "function") {
+        var cancellationEmailSent = sendTemplateEmail_("cancellation", updated, config, null, { actor: "Public" });
+        if (!cancellationEmailSent) {
+          appendErrorLog_("INFO", "handlePublicCancelBooking_:email", targetId, "Cancellation email not sent (disabled, skipped, or failed). Check ActivityLogs for EMAIL_CANCELLATION.", "");
+        }
+      } else {
+        appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, "sendTemplateEmail_ is unavailable in this deployment.", "");
+      }
+    } catch (emailErr) {
+      appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
+    }
     appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
-    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: "Reservasi berhasil dibatalkan." });
+    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") });
   }
 
-  return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan." });
+  return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan.", "Booking not found.") });
 }
 
 function handlePublicRescheduleBooking_(payload) {
@@ -2631,8 +2660,9 @@ function handlePublicRescheduleBooking_(payload) {
 
   var workflow = lookup.workflow;
   var config = lookup.config;
+  var lang = lookup.lang || getPublicLang_(payload);
   if (workflow.publicRescheduleEnabled !== true) {
-    return jsonResponse_({ success: false, error: "Perubahan jadwal publik tidak diaktifkan." });
+    return jsonResponse_({ success: false, error: publicMsg_(lang, "Perubahan jadwal publik tidak diaktifkan.", "Public rescheduling is not enabled.") });
   }
 
   var targetId = String(lookup.booking.id || "").trim();
@@ -2641,10 +2671,10 @@ function handlePublicRescheduleBooking_(payload) {
   var skipNotification = payload.skipNotification === true || payload.skipNotification === "true";
   Logger.log("[DIAG] handlePublicUpdateBooking_ bookingId=" + targetId + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification + " skipNotification=" + skipNotification);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
-    return jsonResponse_({ success: false, error: "Tanggal kunjungan tidak valid." });
+    return jsonResponse_({ success: false, error: publicMsg_(lang, "Tanggal kunjungan tidak valid.", "Invalid visit date.") });
   }
   if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) {
-    return jsonResponse_({ success: false, error: "Slot waktu kunjungan tidak valid." });
+    return jsonResponse_({ success: false, error: publicMsg_(lang, "Slot waktu kunjungan tidak valid.", "Invalid visit time slot.") });
   }
 
   var sheet = getBookingSheet_();
@@ -2653,10 +2683,10 @@ function handlePublicRescheduleBooking_(payload) {
     if (String(data[i][0]) !== targetId) continue;
     var booking = rowToBooking_(data[i]);
     if (String(booking.confirmationCode || "").trim() !== String(payload.confirmationCode || "").trim()) {
-      return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") });
     }
     if (booking.status !== "pending" && booking.status !== "approved") {
-      return jsonResponse_({ success: false, error: "Reservasi ini tidak dapat diubah jadwalnya melalui layanan mandiri." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi ini tidak dapat diubah jadwalnya melalui layanan mandiri.", "This booking cannot be rescheduled through self-service.") });
     }
 
     var allBookings = getAllBookings_();
@@ -2671,10 +2701,10 @@ function handlePublicRescheduleBooking_(payload) {
       if (slots[k].start === timeSlotStart) { selectedSlot = slots[k]; break; }
     }
     if (!selectedSlot) {
-      return jsonResponse_({ success: false, error: "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut." });
+      return jsonResponse_({ success: false, error: publicMsg_(lang, "Slot waktu yang dipilih tidak tersedia pada tanggal tersebut.", "The selected time slot is not available on that date.") });
     }
     if (!selectedSlot.isAvailable) {
-      return jsonResponse_({ success: false, error: selectedSlot.reason || "Slot waktu yang dipilih tidak tersedia." });
+      return jsonResponse_({ success: false, error: selectedSlot.reason || publicMsg_(lang, "Slot waktu yang dipilih tidak tersedia.", "The selected time slot is not available.") });
     }
 
     var visitorCount = Number(booking.visitorCount) || 1;
@@ -2729,10 +2759,10 @@ function handlePublicRescheduleBooking_(payload) {
       appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     }
     appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
-    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: "Jadwal reservasi berhasil diperbarui." });
+    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") });
   }
 
-  return jsonResponse_({ success: false, error: "Reservasi tidak ditemukan." });
+  return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan.", "Booking not found.") });
 }
 /* ================================ AUTH ================================= */
 
@@ -3269,7 +3299,7 @@ function saveSystemConfig_(config) {
     "System configuration JSON (without email template bodies)"
   );
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "cancellation", "rejectionNotification", "visitReminder", "thankYouNote"];
   var templates = merged.emailTemplates || {};
   for (var i = 0; i < templateKeys.length; i++) {
     var templateKey = templateKeys[i];
@@ -3792,7 +3822,7 @@ function normalizeNotificationSettings_(value, config) {
   var defaults = {
     visitorEnabled: baseConfig.emailNotificationVisitor !== false,
     adminEnabled: baseConfig.emailNotificationAdmin !== false,
-    visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, rejection: true, reminder: true, thankYou: true },
+    visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, cancellation: true, rejection: true, reminder: true, thankYou: true },
     adminEvents: { newBooking: true, pendingSla: true, dailyDigest: false },
     adminRecipients: []
   };
@@ -3821,6 +3851,7 @@ function normalizeNotificationSettings_(value, config) {
       pendingRegistration: boolVal(veRaw.pendingRegistration, true),
       approval: boolVal(veRaw.approval, true),
       scheduleChange: boolVal(veRaw.scheduleChange, true),
+      cancellation: boolVal(veRaw.cancellation, true),
       rejection: boolVal(veRaw.rejection, true),
       reminder: boolVal(veRaw.reminder, true),
       thankYou: boolVal(veRaw.thankYou, true)
@@ -3987,7 +4018,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "cancellation", "rejectionNotification", "visitReminder", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};
@@ -4780,6 +4811,7 @@ function visitorEventKeyForTemplate_(templateKey) {
     pendingRegistration: "pendingRegistration",
     approvalNotification: "approval",
     scheduleChange: "scheduleChange",
+    cancellation: "cancellation",
     rejectionNotification: "rejection",
     visitReminder: "reminder",
     thankYouNote: "thankYou"
@@ -4792,6 +4824,7 @@ function lifecycleEmailMeta_(templateKey) {
     pendingRegistration: { action: "EMAIL_PENDING_REGISTRATION", label: "Registrasi Masuk" },
     approvalNotification: { action: "EMAIL_APPROVAL", label: "Jadwal Disetujui" },
     scheduleChange: { action: "EMAIL_SCHEDULE_CHANGE", label: "Perubahan Jadwal" },
+    cancellation: { action: "EMAIL_CANCELLATION", label: "Batal Jadwal" },
     rejectionNotification: { action: "EMAIL_REJECTION", label: "Jadwal Ditolak" },
     visitReminder: { action: "EMAIL_REMINDER", label: "Pengingat (Reminder)" },
     thankYouNote: { action: "EMAIL_THANK_YOU", label: "Terima Kasih (Post-Visit)" }

@@ -56,7 +56,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     ? new Intl.DateTimeFormat('id-ID', {
         dateStyle: 'medium',
         timeStyle: 'short'
-      }).format(new Date(lastSyncedAt))
+      }).format(new Date(lastSyncedAt)).replace(/(\d{1,2})\.(\d{2})$/, '$1:$2')
     : null;
 
   const networkHealth = useNetworkHealth();

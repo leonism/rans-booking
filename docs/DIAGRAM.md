@@ -19,19 +19,6 @@ Visual guide to the main user flows and journeys in Rans Booking, for both **pub
 - [7. Calendar & capacity interpretation flow](#7-calendar-capacity-interpretation-flow)
 - [8. Admin config save flow (authoritative persistence)](#8-admin-config-save-flow-authoritative-persistence)
 
-## TOC (Table of Contents)
-
-1. [System context & runtime data modes](#1-system-context--runtime-data-modes)
-2. [Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
-3. [Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
-   - [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage--cancel--reschedule)
-4. [Booking lifecycle & status transitions](#4-booking-lifecycle--status-transitions)
-   - [4b. Email notification flow on status/schedule changes](#4b-email-notification-flow-on-statusschedule-changes)
-5. [Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
-6. [Admin booking operations flow](#6-admin-booking-operations-flow)
-7. [Calendar & capacity interpretation flow](#7-calendar--capacity-interpretation-flow)
-8. [Admin config save flow (authoritative persistence)](#8-admin-config-save-flow-authoritative-persistence)
-
 ---
 
 ## 1. System context & runtime data modes
@@ -204,7 +191,8 @@ flowchart TD
   J -- No, eligible --> K[sendTemplateEmail_\nthankYouNote\nset thankYouSent]
   J -- Yes, skip --> L[No thank-you email]
   H -->|declined| M[sendTemplateEmail_\nrejectionNotification\ninclude adminNotes]
-  H -->|no_show / cancelled| N[No status notification email]
+  H -->|cancelled (guest self-service)| CXL[sendTemplateEmail_\ncancellation\nreason in adminNotes]
+  H -->|no_show / cancelled (admin)| N[No status notification email]
   H -->|pending / other valid| O[No status notification email]
 
   F -- Yes --> P[Skip schedule-change notification email]
@@ -214,6 +202,7 @@ flowchart TD
   K --> R
   L --> R
   M --> R
+  CXL --> R
   N --> R
   O --> R
   G --> R
@@ -292,7 +281,7 @@ flowchart TD
   H --> R[Side effects: rejection email]
   I --> S[Side effects: thank-you email if eligible]
   NS --> NS1[No status email; calendar sync]
-  J --> T[No status email; calendar sync]
+  J --> T[No status email (admin cancel); calendar sync]
   M --> P
   RC --> P
   P --> U[UI updates from refreshed/admin state]

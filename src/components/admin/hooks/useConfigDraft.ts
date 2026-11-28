@@ -72,6 +72,7 @@ export function normalizeConfigDraft(config: SystemConfig): SystemConfig {
       pendingRegistration: { ...defTpl.pendingRegistration, ...(rawTpl?.pendingRegistration || {}) },
       approvalNotification: { ...defTpl.approvalNotification, ...(rawTpl?.approvalNotification || {}) },
       scheduleChange: { ...defTpl.scheduleChange, ...(rawTpl?.scheduleChange || {}) },
+      cancellation: { ...defTpl.cancellation, ...(rawTpl?.cancellation || {}) },
       rejectionNotification: { ...defTpl.rejectionNotification, ...(rawTpl?.rejectionNotification || {}) },
       visitReminder: { ...defTpl.visitReminder, ...(rawTpl?.visitReminder || {}) },
       thankYouNote: { ...defTpl.thankYouNote, ...(rawTpl?.thankYouNote || {}) }

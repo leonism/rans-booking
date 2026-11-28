@@ -1,835 +1,1017 @@
 # Design System — Rans Booking
 
-A practical reference for the Rumah Anak Surga (RAnS) visitor booking interface. It documents
-what the product looks like today, so new screens stay consistent with the public wizard and
-the admin dashboard without re-deriving decisions from source files.
+**Status:** Production reference / single source of truth for TailwindCSS v4 UI implementation.  
+**Audience:** Human engineers and AI coding agents building or modifying UI in this repository.  
+**Last upgraded:** 2026-04-12
 
-**Source of truth:** `src/index.css` (design tokens, base layer, typeset), `index.html` (font and
-body defaults), and the components under `src/components/`. When this document and the code
-disagree, the code wins — then update this file.
+This document defines the visual language, tokens, component contracts, and implementation rules for the Rumah Anak Surga (RAnS) visitor booking product. It is intentionally concrete: values, classes, states, and accessibility requirements are specified so implementations do not drift.
+
+**Source of truth priority:**
+
+1. `src/index.css` — design tokens, base layer, motion, typeset, utilities.
+2. `index.html` — font loading, body defaults, metadata.
+3. `src/components/ui/*` and `src/components/**` — component implementation.
+4. This file — system contract. When code and this file disagree, fix code or update this file in the same change; never leave silent drift.
 
 ---
 
 ## Table of Contents
 
-- [1. Product context](#1-product-context)
-- [2. Design principles](#2-design-principles)
-- [3. Brand](#3-brand)
-- [4. Color](#4-color)
-  - [4.1 Brand tokens](#41-brand-tokens)
-  - [4.2 Neutrals](#42-neutrals)
-  - [4.3 Semantic status colors](#43-semantic-status-colors)
-  - [4.4 Rules](#44-rules)
-- [5. Typography](#5-typography)
-- [6. Space, radius, elevation](#6-space-radius-elevation)
-- [7. Layout & responsive](#7-layout-responsive)
-- [8. Components](#8-components)
-  - [8.1 Buttons](#81-buttons)
-  - [8.2 Inputs, selects, textareas](#82-inputs-selects-textareas)
-  - [8.3 Cards](#83-cards)
-  - [8.4 Status badges](#84-status-badges)
-  - [8.5 Tabs and stepper](#85-tabs-and-stepper)
-  - [8.6 Calendar](#86-calendar)
-  - [8.7 Modals](#87-modals)
-  - [8.8 Feedback](#88-feedback)
-  - [8.9 Tables and mobile cards](#89-tables-and-mobile-cards)
-  - [8.10 Empty states](#810-empty-states)
-- [9. Forms and validation](#9-forms-and-validation)
-- [10. Motion](#10-motion)
-- [11. Accessibility](#11-accessibility)
-  - [11.1 Keyboard shortcuts (admin)](#111-keyboard-shortcuts-admin)
-  - [11.2 Accessibility baseline (already in place)](#112-accessibility-baseline-already-in-place)
-  - [11.3 Gaps to close when touching a screen](#113-gaps-to-close-when-touching-a-screen)
-- [12. Content and voice](#12-content-and-voice)
-- [13. Public vs admin](#13-public-vs-admin)
-- [14. Do / Don't](#14-do-dont)
-- [15. File map](#15-file-map)
-- [16. Known gaps and next steps](#16-known-gaps-and-next-steps)
+- [1. System Philosophy & Anti-Slop Guardrails](#1-system-philosophy--anti-slop-guardrails)
+- [2. Token Architecture](#2-token-architecture)
+- [3. Typography System](#3-typography-system)
+- [4. Layout, Grid, Spacing & Elevation](#4-layout-grid-spacing--elevation)
+- [5. Motion & Micro-Interactions](#5-motion--micro-interactions)
+- [6. Component Specifications](#6-component-specifications)
+- [7. Multi-Component Patterns & Page Templates](#7-multi-component-patterns--page-templates)
+- [8. Tailwind Implementation & Governance Rules](#8-tailwind-implementation--governance-rules)
+- [9. Product Context, Brand & Content](#9-product-context-brand--content)
+- [10. File Map](#10-file-map)
+- [11. Audit & Changelog](#11-audit--changelog)
 
 ---
 
-## 1. Product context
+## 1. System Philosophy & Anti-Slop Guardrails
 
-| | |
-| --- | --- |
-| Organisation | Yayasan Rumah Anak Surga Semarang — a home for abandoned infants and toddlers |
-| Public users | Families, communities, and donors booking a visit |
-| Admin users | "Pengurus / Buna" — caregivers and administrators reviewing visits |
-| Core job (public) | Book a visit in under two minutes without disturbing the children's routine |
-| Core job (admin) | Decide on requests, see capacity, and adjust rules without a developer |
-| Tone | Warm, calm, respectful, competent. Never childish, never salesy. |
+### 1.1 Core Visual Personality
 
-The interface carries a sensitive subject. Restraint is a feature: the product should feel like
-a well-run institution, not a fundraising campaign.
+| Dimension | Rule | Measurable expression |
+| --- | --- | --- |
+| Personality | Warm, calm, respectful, competent. Institutional, not promotional. | One rose accent family, white/slate surfaces, no decorative illustration system. |
+| Tone | Quiet confidence; emotionally warm through copy, not color volume. | Brand rose used for interaction/identity; neutral slate for most UI. |
+| Trust | Operational clarity over visual novelty. | Visible labels, explicit status text, named save destinations, confirmation for irreversible actions. |
+| Restraint | Every visual effect must communicate state, hierarchy, or affordance. | No ambient animation, no decorative gradients except approved CTA/success moments. |
 
----
+### 1.2 Layout Density Philosophy
 
-## 2. Design principles
+| Surface | Density | Body text | Card padding | Typical layout |
+| --- | --- | --- | --- | --- |
+| Public wizard / public info | Airy | `text-sm leading-relaxed` (`--text-sm--line-height: 1.6`) | `p-6 sm:p-8` | Single column, max-w constrained, one primary action. |
+| Admin dashboard | Compact but readable | `text-xs`/`text-sm`, `--text-xs--line-height: 1.55` | `p-4`/`p-5`/`p-6` by panel | Dense tables/cards, multiple panels, repeated actions. |
+| Mobile admin | Compact with touch-safe targets | `text-xs`/`text-sm` | `p-4` | Cards replace tables below `lg`; touch targets >= 44px. |
 
-1. **Calm over decorative.** White surfaces, slate text, one rose accent. No illustration-heavy
-   sections, no gradients except the single primary CTA and the success badge.
-2. **One obvious next action per screen.** The wizard has exactly one primary button; the admin
-   dashboard has one primary save per tab.
-3. **Protect the children's routine.** Availability rules (rest window, lead time, capacity) are
-   surfaced as concrete, human explanations — never as raw error codes.
-4. **Warmth through language, not colour volume.** Indonesian copy does the emotional work;
-   the palette stays quiet.
-5. **Density is earned.** Public screens are airy (`p-6 sm:p-8`, `space-y-5`). Admin screens may
-   be dense (`text-xs`, compact tables) because they are used repeatedly by the same people.
-6. **Nothing irreversible without confirmation.** Declining requires a reason; destructive
-   actions are red and separated from primary actions.
-7. **Say where the data lives.** A save confirmation names its real destination (Google
-   Spreadsheet, local server, or this browser only) and only appears once the server has
-   confirmed the stored value. Optimistic UI is for responsiveness, never for claiming
-   persistence.
+### 1.3 Hierarchy Principles
 
----
+1. **One primary action per view.** A screen/step/modal footer has at most one filled primary action. Secondary actions are outline/ghost/secondary.
+2. **Status is semantic, never color-only.** Every status includes text label; badges also include a dot/icon where implemented.
+3. **Readability before density.** Metadata must pass WCAG AA contrast. `text-slate-500` is the default readable metadata color; `text-slate-400` is decorative/inactive only.
+4. **Numbers align.** Any updating/comparable number uses `tabular-nums` and usually `font-mono` for IDs/times/counts.
+5. **Persistence is truthful.** Success feedback appears only after server-confirmed persistence when a backend is expected.
 
-## 3. Brand
+### 1.4 Anti-Patterns ("Never Do")
 
-- **Name forms:** "Rumah Anak Surga" in navigation and headings; "Rumah Anak Surga Semarang" on
-  first mention and in emails; "RAnS" only in compact/internal contexts.
-- **Logo:** `public/assets/img/rumahanaksurga_09862866.png`. Always rendered inside a white
-  or `bg-brand-light` tile with `rounded-xl` and `object-contain`; never recoloured, cropped, or
-  stretched. Sizes in use: 16 px (inline badge), 20 px (footer), 40 px (modal headers), 64 px
-  (login card).
-- **Favicon/app icons:** the `android-chrome-*`, `favicon-*`, and `apple-touch-icon` set in
-  `public/assets/img/`, wired in `index.html`.
-- **External identity:** `0812-2605-7151` (display) → `wa.me/6281226057151` (link);
-  `rans@rumahanaksurga.com`.
-- **Do not** invent alternate logos, taglines, or English brand names.
+| Anti-pattern | Why banned | Do instead |
+| --- | --- | --- |
+| Arbitrary Tailwind values for recurring styling (`w-[347px]`, `text-[15px]`, `rounded-[13px]`, ad-hoc hex) | Creates drift and unreviewable visual debt. | Use tokens/theme utilities or add a named token in `@theme`/`:root`. Existing arbitrary values are migration targets. |
+| Multiple accent hues/gradients | Breaks brand restraint and creates template-like UI. | Use rose brand tokens + slate neutrals + semantic status colors. Only primary CTA/success badge may use approved gradient/glow. |
+| Heavy drop shadows for ordinary surfaces | Makes UI noisy and inconsistent. | Use `shadow-2xs`/`shadow-sm`/`shadow-card`/`shadow-elevated`; reserve `shadow-xl` for modals. |
+| Color-only status | Fails accessibility and operational clarity. | Always pair status color with text label; add icon/dot where space allows. |
+| Raw ISO dates/times to end users | Hard to read; locale-inconsistent. | Use `formatDisplayDate`, `formatDisplayTimeRange`, configured timezone label. |
+| Removing focus outlines without replacement | Keyboard accessibility regression. | Use `focus-visible:outline-2 focus-visible:outline-offset-2` with semantic/brand outline color. |
+| Generic error copy (`Terjadi kesalahan`, `Invalid`) | Not actionable. | State what failed and what to do next in Indonesian, formal/warm. |
+| Two filled primary buttons side by side | Breaks action hierarchy. | One primary; others secondary/outline/ghost/destructive as appropriate. |
+| Nesting cards deeply | Creates visual noise and spacing confusion. | Max one nested card level; use inner panels (`bg-slate-50/70 ring-1 ring-inset ring-slate-200/60 rounded-panel`). |
+| Animating layout properties for decoration | Janky and distracting. | Animate opacity/transform/color/shadow only; exception: stepper progress width. |
+| Using `text-slate-400` for readable text | Contrast risk (~2.6:1 on white). | Use `text-slate-500` or darker for readable metadata. |
+| Uppercasing sentences or body copy | Reduces readability. | Uppercase only for 11px micro labels with tracking. |
 
 ---
+## 2. Token Architecture
 
-## 4. Color
+### 2.1 Tier Model
 
-### 4.1 Brand tokens
+| Tier | Purpose | Source | Rule |
+| --- | --- | --- | --- |
+| Tier 1 — Primitive | Raw scales and brand primitives. | `@theme` in `src/index.css` | No component logic. Values are physical (color, px/rem, ms, easing). |
+| Tier 2 — Semantic | Intent-based tokens for surfaces/text/borders/status/interaction. | `:root` / `.dark` CSS custom properties (target architecture) + current Tailwind slate/brand usage | Components should consume semantic tokens/utilities; avoid direct primitive hex in component code. |
+| Tier 3 — Component | Scoped overrides for specific component families. | Component classes / scoped CSS vars | Only when Tier 2 is insufficient; must reference Tier 1/2 tokens. |
 
-Defined as Tailwind v4 theme variables in `src/index.css`:
+> **Current state:** Tier 1 is implemented in `src/index.css`. Tier 2 semantic aliases are partially implicit through Tailwind utilities (`bg-white`, `text-slate-900`, `bg-brand-primary`) and typeset CSS variables. This section defines the canonical semantic contract; new/refactored components should prefer semantic utilities/tokens. Dark mode mappings are specified as a ready contract because `@custom-variant dark` exists, but dark theme is not currently a shipped product surface.
+
+### 2.2 Tier 1 — Primitive Palette & Scales (`@theme`)
+
+#### Brand & Chart Primitives
 
 ```css
 @theme {
+  /* Brand */
   --color-brand-primary: #BD428D;
   --color-brand-dark:    #AA428D;
-  --color-brand-darker:  #A01349; /* darker hover/pressed accent where needed */
+  --color-brand-darker:  #A01349;
   --color-brand-light:   #FCE4EC;
   --color-brand-soft:    #FFF0F5;
   --color-brand-accent:  #E91E63;
+
+  /* Chart / status visualization */
+  --color-chart-primary:   var(--color-brand-primary);
+  --color-chart-approved:  #E0428D;
+  --color-chart-completed: #00C100;
+  --color-chart-declined:  #FFC100;
+  --color-chart-cancelled: #64748b;
+  --color-chart-accent:    #E24CF0;
+  --color-chart-muted:     #94a3b8;
 }
 ```
 
-| Token | Hex | Use | Contrast |
+#### Neutral Primitive Usage (Tailwind Slate)
+
+| Primitive | Typical use | Contrast note |
+| --- | --- | --- |
+| `slate-50` | Canvas/subtle fill | Decorative/background. |
+| `slate-100` | Subtle fill, dividers, muted badges | Decorative/background. |
+| `slate-200` | Default borders, dividers | Border only; not text. |
+| `slate-300` | Stronger border/inactive icon | Non-text or inactive. |
+| `slate-400` | Decorative icon/inactive | **Do not use for readable text** (~2.6:1 on white). |
+| `slate-500` | Readable metadata/placeholder | ~4.8:1 on white; AA for normal text. |
+| `slate-600` | Body/supporting text | AA. |
+| `slate-700` | Strong body/secondary heading | AA. |
+| `slate-800` | Labels/strong text | AA. |
+| `slate-900` | Primary headings/text | AA. |
+| `white` | Surface | — |
+
+#### Typography Primitives
+
+```css
+@theme {
+  --font-sans:    "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs--line-height: 1.55;
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.65;
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-2xs--line-height: 1.5;
+  --text-3xs: 0.625rem;  /* 10px, retired for UI */
+  --text-3xs--line-height: 1.5;
+}
+```
+
+#### Radius, Size, Z, and Layout Primitives
+
+```css
+@theme {
+  --radius-card: 1.25rem;  /* 20px */
+  --radius-panel: 0.875rem; /* 14px */
+  --size-icon-whatsapp: 2.45rem;
+  --size-stepper-track-offset: 18px;
+  --size-stepper-track-span: 36px;
+  --size-date-chip-min: 70px;
+  --size-col-action: 1%;
+  --size-booking-name-max: 190px;
+  --size-booking-org-max: 150px;
+  --size-pagination-min: 4.5rem;
+  --size-modal-max-h: 90vh;
+  --size-editor-min-h: 260px;
+  --size-editor-h: 340px;
+  --size-preview-h: 380px;
+  --size-hero-mobile: 1.75rem;
+  --space-fab-offset: 1.25rem;
+  --z-above: 1;
+  --z-above-2: 2;
+  --z-menu: 45;
+  --z-toast: 60;
+  --outline-offset-tight: -2px;
+  --scale-press: 0.98;
+  --scale-press-sm: 0.97;
+  --scale-press-xs: 0.99;
+  --scale-lift: 1.01;
+  --delay-0: 0ms;
+  --delay-1: 50ms;
+  --delay-2: 100ms;
+  --delay-3: 150ms;
+}
+```
+
+#### Elevation Primitives
+
+```css
+@theme {
+  --shadow-surface:      0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-surface-hover:0 8px 24px -16px rgba(15, 23, 42, 0.18);
+  --shadow-card:         0 1px 3px rgba(15, 23, 42, 0.05), 0 0 0 0.5px rgba(15, 23, 42, 0.03);
+  --shadow-elevated:     0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -24px rgba(15, 23, 42, 0.2);
+  --shadow-navbar:       0 1px 6px -2px rgba(15, 23, 42, 0.08);
+  --shadow-bottom-nav:   0 8px 24px -8px rgba(15, 23, 42, 0.18);
+  --shadow-fab:          0 8px 24px -8px rgba(189, 66, 141, 0.55);
+  --shadow-fab-hover:    0 12px 28px -10px rgba(189, 66, 141, 0.6);
+  --shadow-fab-dock:     0 6px 18px -6px rgba(189, 66, 141, 0.65);
+  --shadow-tab-indicator:inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+```
+
+#### Motion Primitives
+
+```css
+@theme {
+  --ease-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-ripple: cubic-bezier(0, 0, 0.2, 1);
+  --ease-linear-out: ease-out;
+  --ease-linear-in: ease-in;
+
+  --duration-120: 120ms;
+  --duration-150: 150ms;
+  --duration-180: 180ms;
+  --duration-200: 200ms;
+  --duration-220: 220ms;
+  --duration-1800: 1.8s;
+
+  --motion-opacity-0: 0;
+  --motion-opacity-1: 1;
+  --motion-opacity-ripple-start: 0.55;
+  --motion-distance-4: 4px;
+  --motion-distance-6: 6px;
+  --motion-distance-8: 8px;
+  --motion-distance-10: 10px;
+  --motion-distance-neg-4: -4px;
+  --motion-distance-neg-6: -6px;
+  --motion-distance-neg-8: -8px;
+  --motion-distance-neg-10: -10px;
+  --motion-scale-1: 1;
+  --motion-scale-pop-in: 0.96;
+  --motion-scale-pop-out: 0.97;
+  --motion-scale-ripple-end: 1.9;
+}
+```
+
+### 2.3 Tier 2 — Semantic Tokens (Theme-Aware Contract)
+
+The semantic layer is the target contract for all new/refactored UI. Values below map to current light-theme implementation.
+
+```css
+:root {
+  /* Surfaces */
+  --color-bg-canvas: var(--color-slate-50);
+  --color-bg-surface: #FFFFFF;
+  --color-bg-surface-elevated: #FFFFFF;
+  --color-bg-surface-sunken: var(--color-slate-50);
+  --color-bg-surface-muted: var(--color-slate-100);
+  --color-bg-overlay: rgba(15, 23, 42, 0.50);
+
+  /* Text */
+  --color-text-primary: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-600);
+  --color-text-muted: var(--color-slate-500);
+  --color-text-subtle: var(--color-slate-400); /* icons/inactive only */
+  --color-text-inverse: #FFFFFF;
+  --color-text-link: var(--color-brand-dark);
+  --color-text-link-hover: var(--color-brand-primary);
+
+  /* Borders / focus */
+  --color-border-subtle: color-mix(in srgb, var(--color-slate-200) 80%, transparent);
+  --color-border-default: var(--color-slate-200);
+  --color-border-strong: var(--color-slate-300);
+  --color-border-focus: var(--color-brand-primary);
+
+  /* Interactive / brand */
+  --color-accent-primary: var(--color-brand-primary);
+  --color-accent-primary-hover: var(--color-brand-dark);
+  --color-accent-primary-active: var(--color-brand-darker);
+  --color-accent-subtle: var(--color-brand-light);
+  --color-accent-soft: var(--color-brand-soft);
+  --color-accent-contrast: #FFFFFF;
+
+  /* Status */
+  --color-success-bg: var(--color-emerald-50);
+  --color-success-text: var(--color-emerald-800);
+  --color-success-border: color-mix(in srgb, var(--color-emerald-200) 80%, transparent);
+  --color-warning-bg: var(--color-amber-50);
+  --color-warning-text: var(--color-amber-800);
+  --color-warning-border: color-mix(in srgb, var(--color-amber-200) 80%, transparent);
+  --color-danger-bg: var(--color-red-50);
+  --color-danger-text: var(--color-red-700);
+  --color-danger-border: color-mix(in srgb, var(--color-red-200) 80%, transparent);
+  --color-info-bg: var(--color-blue-50);
+  --color-info-text: var(--color-blue-800);
+  --color-info-border: color-mix(in srgb, var(--color-blue-200) 80%, transparent);
+}
+```
+
+#### Semantic Utility Mapping (Current / Target)
+
+| Semantic intent | Current Tailwind utility | Target semantic utility (when tokenized in `@theme`) |
+| --- | --- | --- |
+| Canvas | `bg-slate-50` | `bg-bg-canvas` |
+| Surface | `bg-white` | `bg-bg-surface` |
+| Elevated surface | `bg-white shadow-elevated` | `bg-bg-surface-elevated` |
+| Sunken/muted | `bg-slate-50`, `bg-slate-100` | `bg-bg-surface-sunken` / `bg-bg-surface-muted` |
+| Primary text | `text-slate-900` | `text-text-primary` |
+| Secondary text | `text-slate-600`/`text-slate-700` | `text-text-secondary` |
+| Muted text | `text-slate-500` | `text-text-muted` |
+| Default border | `border-slate-200` | `border-border-default` |
+| Focus ring | `ring-brand-primary/20`, `outline-brand-primary` | `ring-border-focus/*`, `outline-border-focus` |
+| Primary action | `bg-brand-primary text-white` | `bg-accent-primary text-accent-contrast` |
+
+### 2.4 Tier 3 — Component-Scoped Tokens
+
+| Component scope | Token / class contract | Notes |
+| --- | --- | --- |
+| Typeset | `--typeset-*` variables in `:root` and `.typeset-*` presets | Already implemented; do not hardcode typeset rhythm in components. |
+| Buttons | `buttonClasses()` variant/size maps | Uses Tier 1/2 brand/slate/status primitives. |
+| Badges | `TONES` map in `badge.tsx` | Status/background/ring combinations are component-scoped. |
+| Tabs | `.tabs*` classes + indicator CSS vars | Indicator motion uses motion tokens. |
+| Charts | `--color-chart-*` | Visualization-only; do not reuse as UI status text without contrast check. |
+| Overlays | `--overlay-scrim-rgb`, `--overlay-scrim-alpha`, `--color-bg-overlay` | Modal/drawer scrims. |
+
+### 2.5 Theme Switching Matrix (Light / Dark Contract)
+
+Dark mode is **not currently shipped**. The matrix below is the canonical mapping for future implementation. Components must use semantic roles so dark mode does not require per-component rewrites.
+
+| Semantic token | Light | Dark (target) | Usage |
 | --- | --- | --- | --- |
-| `brand-primary` | `#BD428D` | Primary buttons, active tab, selected date/slot, focus ring base, required asterisk | Verify AA contrast on white when used for normal text |
-| `brand-dark` | `#AA428D` | Hover/pressed states, emphasised links, booking IDs | Verify AA contrast on white when used for normal text |
-| `brand-darker` | `#A01349` | Deeper hover state for select rose text accents | decorative/contextual |
-| `brand-light` | `#FCE4EC` | Icon tiles, soft section backgrounds, sheet header fill | decorative |
-| `brand-soft` | `#FFF0F5` | Email template callout backgrounds | decorative |
-| `brand-accent` | `#E91E63` | Gradient end stop (`from-brand-dark to-brand-accent`) only | decorative |
+| `--color-bg-canvas` | `slate-50` | `slate-950` | App background. |
+| `--color-bg-surface` | `white` | `slate-900` | Cards, panels, inputs. |
+| `--color-bg-surface-elevated` | `white` | `slate-800` | Modals, popovers. |
+| `--color-bg-surface-sunken` | `slate-50` | `slate-950/60` | Inset panels, table headers. |
+| `--color-bg-overlay` | `rgba(15,23,42,.50)` | `rgba(2,6,23,.72)` | Modal/drawer scrim. |
+| `--color-text-primary` | `slate-900` | `slate-50` | Headings, primary values. |
+| `--color-text-secondary` | `slate-600` | `slate-300` | Body copy. |
+| `--color-text-muted` | `slate-500` | `slate-400` | Metadata; verify contrast in dark. |
+| `--color-text-inverse` | `white` | `slate-950` | Text on solid accent. |
+| `--color-border-subtle` | `slate-200/80` | `slate-700/70` | Card/panel border. |
+| `--color-border-default` | `slate-200` | `slate-700` | Inputs/dividers. |
+| `--color-border-strong` | `slate-300` | `slate-600` | Emphasis/active border. |
+| `--color-accent-primary` | `brand-primary` | `#D65BA8` (target, AA-checked) | Primary action/focus. |
+| `--color-accent-primary-hover` | `brand-dark` | `#E07AB7` (target) | Hover. |
+| `--color-accent-subtle` | `brand-light` | `rgba(189,66,141,.18)` | Selected/tinted surfaces. |
+| Status bg/text/border | light tint + dark text | dark tint + light text | Keep same semantic meaning; revalidate contrast. |
 
-**Convention:** prefer the generated token utilities (`bg-brand-primary`, `text-brand-dark`, `ring-brand-primary/20`, `from-brand-dark to-brand-accent`, etc.) over arbitrary hex values in component code. `src/index.css` is the single source of styling tokens (including motion and typeset numerics); avoid hardcoded styling values in components when a token/utility exists. Email/Apps Script HTML templates are a separate rendering surface and may still embed explicit color values for client compatibility.
+**Dark-mode implementation rules (when enabled):**
+- Add `.dark { ...semantic overrides... }` or theme-managed CSS variables; do not scatter ad-hoc `dark:` overrides for core surfaces/text.
+- Keep brand identity recognizable but adjust accent luminance for contrast.
+- Re-run WCAG AA contrast checks for text, focus rings, and status badges.
 
-### 4.2 Neutrals
+---
+## 3. Typography System
 
-| Role | Class |
+### 3.1 Font Families & Loading
+
+| Token | Family | Weights/styles loaded | Use | Fallback |
+| --- | --- | --- | --- | --- |
+| `--font-sans` | Instrument Sans | 400, 500, 600, 700 | Default UI/body, labels, buttons, tables, admin. | `ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif` |
+| `--font-jakarta` | Plus Jakarta Sans | 400, 500, 600, 700, 800 | Default `h1`–`h6` base style and selected branded headings. | `ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif` |
+| `--font-display` | Instrument Serif | 400 only | Display serif token for special editorial moments; **never fake bold**. | `ui-serif, Georgia, "Times New Roman", serif` |
+| `--font-mono` | JetBrains Mono | 400, 500, 600, 700 | IDs, confirmation codes, slots, dates/times, counts, tabular data. | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` |
+
+**Loading/usage rules:**
+- Fonts are loaded in `index.html` via Google Fonts. Keep `display=swap`.
+- `body { font-family: var(--font-sans); }` is the base.
+- `h1`–`h6` default to `var(--font-jakarta)` with `text-wrap: balance`.
+- `.font-display` has `font-synthesis-weight: none`; do not apply `font-bold` to Instrument Serif.
+- Use `tabular-nums` for all changing/comparable numeric data (KPI, capacity, counters, tables, timestamps).
+- Use `font-feature-settings` only when a specific OpenType behavior is required and documented; default is browser/font default.
+
+### 3.2 Type Scale Matrix
+
+| Role | Token / usage | Tailwind recipe | Weight | Tracking | Line-height | Max width / overflow |
+| --- | --- | --- | --- | --- | --- | --- |
+| Display XL | Hero/editorial, rare | `font-display text-4xl sm:text-5xl leading-[1.1] tracking-[-0.02em]` | 400 | -0.02em | 1.1 | `max-w-[18ch]`; balance |
+| Display LG | Hero/editorial, rare | `font-display text-3xl sm:text-4xl leading-[1.15] tracking-[-0.02em]` | 400 | -0.02em | 1.15 | `max-w-[20ch]` |
+| H1 | Page title | `font-jakarta text-[1.875rem] leading-[1.2] font-bold tracking-[-0.02em] text-slate-900` | 700 | -0.02em | 1.2 | `max-w-balance`; `text-wrap: balance` |
+| H2 | Section/card title | `font-jakarta text-xl leading-[1.25] font-bold tracking-[-0.015em] text-slate-900` | 700 | -0.015em | 1.25 | balance |
+| H3 | Subsection | `font-jakarta text-lg leading-[1.3] font-semibold tracking-[-0.01em] text-slate-900` | 600 | -0.01em | 1.3 | balance |
+| H4 | Card/block title | `font-jakarta text-base leading-[1.35] font-semibold tracking-[-0.01em] text-slate-900` | 600 | -0.01em | 1.35 | balance |
+| Body LG | Lead/public intro | `text-base text-slate-600 leading-[1.65]` | 400/500 | normal | 1.65 | `max-w-prose` or `max-w-2xl` |
+| Body MD | Default body | `text-sm text-slate-600 leading-[1.6]` | 400/500 | normal | 1.6 | `max-w-prose` for long copy |
+| Body SM | Compact admin/body | `text-xs text-slate-600 leading-[1.55]` | 400/500 | normal | 1.55 | `max-w-prose` for paragraphs; no arbitrary leading tighten |
+| Caption | Metadata/help | `text-xs text-slate-500 leading-[1.55]` | 400/500 | normal | 1.55 | `truncate`/`line-clamp-2` as needed |
+| Overline | Micro label | `text-2xs font-semibold uppercase tracking-[0.05em] text-slate-500` | 600 | 0.05em+ | 1.5 | single line, no sentence case |
+| Code/ID | Booking/code/time | `font-mono text-xs tabular-nums text-brand-dark` or `text-slate-800` | 400–600 | normal | 1.4–1.55 | `truncate`/`break-all` for long IDs only when necessary |
+| Metric/KPI | Dashboard number | `font-mono text-2xl font-bold tabular-nums tracking-tight text-slate-900` | 700 | tight | 1.2 | single line; `tabular-nums` mandatory |
+
+### 3.3 Contextual Pairing & Hierarchy Rules
+
+| Rule | Specification |
 | --- | --- |
-| Page background | `bg-slate-50` |
-| Surface / card | `bg-white` |
-| Border | `border-slate-200` |
-| Inner divider | `border-slate-100`, sometimes `border-slate-200/80` |
-| Heading text | `text-slate-900` |
-| Body text | `text-slate-600` / `text-slate-700` |
-| Secondary metadata | `text-slate-500` |
-| Disabled / decorative meta | `text-slate-400` |
-| Subtle fill | `bg-slate-50`, `bg-slate-100` |
+| Heading/body pairing | H1→Body LG/MD; H2→Body MD/SM; H3/H4→Body SM/Caption. Keep one step of contrast minimum in size or weight. |
+| Section heading + support | Title: `text-sm font-semibold text-slate-900`; support: `text-[11px] uppercase tracking-[0.05em] text-slate-500` only when truly a micro label. Prefer `text-2xs` token utility. |
+| Numeric data | Use `tabular-nums` for counts, percentages, prices-equivalent metrics, dates/times, slot occupancy, pagination. |
+| IDs/codes | `font-mono`, brand or slate depending on emphasis; pair with copy button where useful. |
+| Long text | Use `text-wrap: pretty` for paragraphs; `text-wrap: balance` for headings. Constrain reading width with `max-w-prose`/`max-w-xl`/`max-w-2xl`. |
+| Overflow | Single-line metadata: `truncate`. Secondary multi-line: `line-clamp-2`. User-entered notes/URLs/emails in tight containers: `break-words`; use `break-all` only for opaque IDs/codes. |
+| Uppercase threshold | Only for micro labels at 11px (`text-2xs`) or smaller legend text already tokenized; never uppercase sentences, button labels, or body content. |
+| Emphasis | Use weight/color contrast, not all-caps or decorative underline. Links may underline on hover/focus as per typeset. |
 
-`slate-400` is ≈2.6:1 on white and fails AA for text. Use it only for icons and genuinely
-inactive states; anything a user has to read (timestamps, helper text, empty states, labels)
-uses `slate-500` (≈4.8:1).
+### 3.4 Typeset (Rendered HTML/Markdown)
 
-Placeholders are themed once, globally, in `src/index.css`: `::placeholder` uses
-`--color-slate-500` with `opacity: var(--ui-opacity-full)` (tokenized). Tailwind's default is `currentColor` at 50%, which
-lands at ≈3.1:1 and fails AA.
+Use `Typeset` (`src/components/ui/Typeset.tsx`) or `.typeset` for rendered HTML/markdown content.
 
-### 4.3 Semantic status colors
+| Preset | Class | Leading | Flow | Use |
+| --- | --- | --- | --- | --- |
+| Default | `typeset` | 1.8 | 1.3em | General documents. |
+| Article | `typeset typeset-article` | 1.9 | 1.5em | Long-form public copy. |
+| Compact | `typeset typeset-compact` | 1.7 | 1em | Dialogs/admin panels/guidelines modal. |
+| Chat | `typeset typeset-chat` | 1.7 | 1.05em | Message/notification bodies. |
+| Large | `typeset typeset-large` | 1.95 | 1.75em | Accessibility/large-text opt-in. |
 
-| Meaning | Background / text / border |
-| --- | --- |
-| Pending / warning | `bg-amber-50 text-amber-800 ring-amber-200/80` (badge, amber dot) or `bg-amber-50 text-amber-800 border-amber-200` (banner) |
-| Approved / success | `bg-emerald-50 text-emerald-800 ring-emerald-200/80` (emerald dot) |
-| Completed / info | `bg-blue-50 text-blue-800 ring-blue-200/80` (blue dot) |
-| Declined / muted | `bg-slate-100 text-slate-600 ring-slate-200` (slate dot) |
-| Cancelled / destructive | `bg-red-50 text-red-700 ring-red-200/80` (red dot) |
-| Closed / blocked | `bg-slate-200 text-slate-500` |
-
-Status is never communicated by colour alone — every badge carries a text label **and** a
-solid icon circle (clock / check / x / ban) that repeats the status hue.
-
-Booking cards add a 3 px left accent rail that echoes the status (pending amber,
-approved emerald, completed blue, declined/cancelled neutral slate). The accent is
-decorative; the badge carries the meaning. The schedule panel tint follows the same state
-(pending amber, approved emerald-tinted soft panel, completed blue, terminal neutral). Cards
-can hide the accent in compact/read-only contexts (for example Jadwal Terdekat and Rincian
-Harian entries) while keeping the badge and schedule tint.
-
-### 4.4 Rules
-
-- One accent hue only. Do not add teal, purple, or indigo as a second brand colour.
-- Rose is for **interaction and identity**, not for large page backgrounds.
-- Error states use red; warnings use amber. Do not use rose for errors.
-- Do not place `brand-primary` text below 12 px on white unless the contrast has been checked
-  in context.
+**Typeset rules:**
+- Typeset uses `:where()` selectors in `components` layer so utility classes win.
+- Keep bespoke UI out of typeset rhythm with `not-typeset` or `data-not-typeset`.
+- Wide tables inside typeset use `.typeset-scroll`.
+- Typeset tokens are defined in `:root` (`--typeset-*`); adjust tokens, not literals.
 
 ---
+## 4. Layout, Grid, Spacing & Elevation
 
-## 5. Typography
+### 4.1 Spatial Rhythm
 
-**Families** — loaded from Google Fonts in `index.html` and exposed as theme tokens in `src/index.css`:
+Base spacing unit is 4px (Tailwind default scale). Use the ladder below; avoid one-off spacing unless tokenized.
 
-| Token | Family | Primary role |
+| Token/scale | px | Primary use |
 | --- | --- | --- |
-| `--font-sans` | Instrument Sans 400–700 | Body/UI text, labels, buttons, tables, admin UI |
-| `--font-jakarta` | Plus Jakarta Sans 400–800 | Default heading family (`h1`–`h6`) via base styles; available as `font-jakarta` |
-| `--font-display` | Instrument Serif 400 | Display serif token available in theme (not the default for base headings) |
-| `--font-mono` | JetBrains Mono 400–700 | Booking codes, phone numbers, counters, tabular data |
+| `1` | 4px | Icon gaps, tight inline spacing. |
+| `1.5` | 6px | Compact chip/badge gaps. |
+| `2` | 8px | Default inline gap, small padding. |
+| `3` | 12px | Input padding, compact stacks. |
+| `4` | 16px | Card padding compact/mobile, default gap. |
+| `5` | 20px | Admin panel padding. |
+| `6` | 24px | Default card padding, section gap. |
+| `8` | 32px | Public wizard padding (`sm:p-8`), large section gap. |
 
-`body` resolves to `--font-sans`. Prefer token utilities/classes over inline font stacks.
+| Context | Inner padding | Outer gap/stack | Notes |
+| --- | --- | --- | --- |
+| Public page | `px-4 sm:px-6` | `py-6 sm:py-8` | Max width constrained. |
+| Admin page | `px-4 sm:px-6 lg:px-8` | `py-6` | `max-w-7xl mx-auto`. |
+| Public wizard card | `p-6 sm:p-8` | `space-y-5` / `space-y-6` | One task per step. |
+| Admin panel/card | `p-4` compact, `p-5` default panel, `p-6` spacious | `space-y-4` / `space-y-5` | Density earned by repeated use. |
+| Form field stack | — | `space-y-4` or `gap-4` | Label/help/error belong to field. |
+| Inline controls | — | `gap-1.5`/`gap-2`/`gap-3` | Keep related actions grouped. |
+| Table cells | `px-3 py-2.5`/`px-4 py-3` by density | — | Preserve row scan rhythm. |
 
-**Heading defaults (base layer, `src/index.css`)**
+### 4.2 Grid & Container Rules
 
-- `h1`–`h6` use `font-family: var(--font-jakarta)`, `color: var(--color-slate-900)`, and `text-wrap: balance`.
-- Base sizes/weights (component utilities may override responsively): `h1` 1.875rem/700, `h2` 1.25rem/700, `h3` 1.125rem/600, `h4` 1rem/600, `h5` 0.9375rem/600, `h6` 0.875rem/600, with tuned line-heights and letter-spacing.
+| Area | Container / grid | Breakpoints | Behavior |
+| --- | --- | --- | --- |
+| Public wizard | `max-w-3xl mx-auto px-4 sm:px-6` | default/sm+ | Success: `max-w-2xl`. |
+| Public info cards | `max-w-4xl mx-auto grid md:grid-cols-3 gap-4` | md | Stack on mobile. |
+| Admin shell | `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6` | sm/lg | Bottom nav reserve on mobile. |
+| Admin KPI | `grid-cols-2 xl:grid-cols-4 gap-4` | xl | 2x2 on mobile/tablet, 4 on desktop. |
+| Bookings layout | Mobile/tablet card list; desktop split at `xl` | lg/xl | Table at `lg+`; cards below `lg`; tablet portrait uses deliberate pairings. |
+| Calendar | Stack <lg; split at lg | lg/xl | `lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]`. |
+| Forms | `grid-cols-1 sm:grid-cols-2 gap-4` | sm | Never pair below 640px. |
 
-| Role | Typical treatment | Notes |
+**Breakpoints (Tailwind defaults):** `sm:640px`, `md:768px`, `lg:1024px`, `xl:1280px`, `2xl:1536px`.  
+**Custom variants in repo:** `dark`, `ipad-mini-portrait`, `ipad-air-13-portrait`, `ipad-pro-13-portrait` (use sparingly, only for targeted device fixes).
+
+**Container query convention:** Use `@container` on reusable cards/widgets whose internal layout depends on available width, not viewport. Example: `BookingCard` uses `@container` and `@min-[300px]`-style adjustments for narrow cards.
+
+### 4.3 Elevation & Depth Model
+
+| Layer | Surface treatment | Shadow/token | Use |
+| --- | --- | --- | --- |
+| Canvas | `bg-slate-50` | none | App background. |
+| Default surface | `bg-white border border-slate-200/80` | `shadow-2xs` or `shadow-card` | Cards/panels. |
+| Hovered surface | same surface | `shadow-surface-hover` | Interactive cards only. |
+| Elevated overlay surface | `bg-white border border-slate-200` | `shadow-xl` / `shadow-elevated` | Modals, drawers, popovers. |
+| Sticky chrome | `bg-white/95 backdrop-blur-md border-b` | `shadow-navbar` | Navbar. |
+| Floating action | brand solid | `shadow-fab` / `shadow-fab-hover` | FAB/create action. |
+
+**Depth rules:**
+- Prefer hairline border + subtle shadow over large blurred shadow.
+- Do not stack multiple heavy shadows.
+- Colored shadows only for approved brand CTA/FAB/success badge (`shadow-rose-200`/FAB shadow tokens).
+- Overlay scrim uses `bg-slate-900/50` or `--color-bg-overlay`.
+
+### 4.4 Z-Index Scale
+
+| Token/value | Layer | Typical use |
 | --- | --- | --- |
-| Page/section/card headings | `h1`–`h6` base styles + component utilities | Jakarta Sans by default across viewports |
-| Body | `text-sm text-slate-600 leading-relaxed` | public |
-| Compact body | `text-xs text-slate-600 leading-relaxed` | admin |
-| Metadata | `text-xs text-slate-500` | 12 px; 11 px only for uppercase micro labels |
-| Micro label | `text-2xs uppercase tracking-wider font-semibold text-slate-500` | legend labels, never above a heading |
-| Label | `text-xs font-semibold text-slate-800` | form labels, always above the field |
-| Button | `text-xs font-semibold` / `font-bold` | |
-| Code / identifiers | `font-mono text-brand-dark`/`text-brand-primary` or `text-slate-800` | booking IDs, confirmation codes, slots, dates |
-| KPI number | `text-2xl font-bold font-mono tabular-nums` | prevents width jitter |
+| `z-0`/base | Base | Default flow. |
+| `--z-above` / `z-[1]` | Local raise | Internal element layering. |
+| `--z-above-2` / `z-[2]` | Local top | Tab indicator/scroll buttons. |
+| `z-30` | Floating shell | Desktop FAB. |
+| `z-40` | Sticky/fixed shell | Navbar, mobile bottom nav. |
+| `--z-menu` / `z-[45]` | Menus | Dropdowns/popovers/command surfaces. |
+| `z-50` | Modal/dialog | Dialogs, drawers, full-screen overlays. |
+| `--z-toast` / `z-[60]` | Toast | Non-blocking toasts/urgent overlays. |
 
-Guidelines:
-
-- `h1`–`h3` get `text-wrap: balance` and `p` gets `text-wrap: pretty` from the base layer.
-- No kicker or eyebrow above a heading. The heading carries its own weight.
-- Uppercase is reserved for 11 px legend labels. Never uppercase a sentence.
-- `text-3xs` (10 px) is retired. `text-2xs` (11 px) is the floor, and only for uppercase micro labels. Use tokenized `text-2xs`/`text-3xs` utilities instead of arbitrary pixel font-size classes.
-- Use `tabular-nums` for any number that updates (counters, capacity).
-- Keep line length comfortable: public copy is constrained to `max-w-xl` / `max-w-lg`.
-- Monetary values do not appear in the UI.
-
-**Small-copy leading** — small type carries most of the UI, so it gets extra air. Only the small
-line-heights are raised; heading sizes keep the tighter leading that ships with `text-lg` and up.
-
-| Utility | Token(s) | Size / line-height |
-| --- | --- | --- |
-| `text-3xs` | `--text-3xs`, `--text-3xs--line-height` | `0.625rem` / `1.5` (retired; avoid in UI) |
-| `text-2xs` | `--text-2xs`, `--text-2xs--line-height` | `0.6875rem` / `1.5` (micro labels only) |
-| `text-xs` | `--text-xs--line-height` | Tailwind size / `1.55` |
-| `text-sm` | `--text-sm--line-height` | Tailwind size / `1.6` |
-| `text-base` | `--text-base--line-height` | Tailwind size / `1.65` |
-
-`leading-relaxed`, `leading-tight`, and friends still override per element. Do not add
-`leading-*` to small body copy just to loosen it — the token already does that.
-
-**Rendered content (`typeset`)** — anything that renders HTML or markdown (guidelines copy, future
-docs, notification bodies) uses the vendored shadcn/typeset rules inside `src/index.css`
-(§3 "Typeset"). There is no separate stylesheet. Wrap the content in `<Typeset>` from
-`src/components/ui/Typeset.tsx`, or add `class="typeset"` directly.
-
-| Preset | Rhythm | Use |
-| --- | --- | --- |
-| *(default)* | `1.8` leading, `1.3em` flow | general documents |
-| `typeset-article` | `1.9` leading, `1.5em` flow | roomier long-form public pages |
-| `typeset-compact` | `1.7` leading, `1em` flow | dialogs, admin panels (e.g. `GuidelinesModal`, scrollable/responsive on mobile) |
-| `typeset-chat` | `1.7` leading, `1.05em` flow | message and notification bodies |
-| `typeset-large` | larger size, `1.95` leading | accessibility opt-in |
-
-- Size is inherited from the container (`--typeset-size: 1em`) and bumps `--typeset-mobile-scale`
-  (1.125×) below 48 rem. Presets change rhythm, not size.
-- The rhythm and element metrics are tokenized in `:root` (`--typeset-leading`, `--typeset-flow`, per-preset pairs, and semantic `--typeset-*` tokens for headings, inline semantics, spacing, borders, tables, etc.). Styling numerics in `src/index.css` (including motion primitives and decomposed composite values) are expressed as tokens — change tokens, not rule literals. `@media (min-width: 48rem)` keeps the literal breakpoint (CSS limitation) with `--ui-bp-md` as the canonical token.
-- Headings inside a typeset keep their own tight leading (`1.3`–`1.5`); only paragraphs, lists,
-  and tables get the looser body leading.
-- Body and heading families resolve to `--font-sans`, code to `--font-mono`, links to the rose
-  brand (`--color-brand-dark`, hover `--color-brand-primary`).
-- Typeset lives in the `components` layer with `:where()` selectors, so Tailwind utilities on an
-  element still win. Override a one-off value inline: `[--typeset-flow:1.75em]`.
-- Keep bespoke cards out of the rhythm with `not-typeset` (or `data-not-typeset`) on the element;
-  it covers the whole subtree. This is how the guidelines "needs" cards stay untouched.
-- Wrap wide tables in `.typeset-scroll` so they scroll instead of compressing.
+Do not invent arbitrary z-index values outside this scale.
 
 ---
+## 5. Motion & Micro-Interactions
 
-## 6. Space, radius, elevation
-
-**Spacing rhythm** — 2 px base with a 4/8/12/16/20/24 ladder.
-
-| Context | Value |
-| --- | --- |
-| Page padding | `px-4 sm:px-6 lg:px-8`, `py-6` (admin) / `py-6 sm:py-8` (public) |
-| Card padding | `p-4` (compact), `p-5` (admin panels), `p-6` (default), `sm:p-8` (public wizard) |
-| Section stack | `space-y-4` / `space-y-5` / `space-y-6` |
-| Inline group | `gap-1.5` / `gap-2` / `gap-3` |
-| Grid gap | `gap-4` mobile, `md:gap-6` desktop |
-
-**Radius**
-
-| Token | Size | Use |
-| --- | --- | --- |
-| `rounded-lg` | 8 px | small buttons, chips, inline controls |
-| `rounded-xl` | 12 px | inputs, buttons, admin cards |
-| `rounded-panel` | 14 px (`--radius-panel`) | inner panels inside a booking card (schedule, notes) |
-| `rounded-2xl` | 16 px | public cards, modals, tab content |
-| `rounded-card` | 20 px (`--radius-card`) | booking cards, mobile card shells |
-| `rounded-3xl` | 24 px | success card only |
-| `rounded-full` | — | badges, pills, stepper dots, create action |
-
-`--radius-card` and `--radius-panel` live in `src/index.css` §2 and are exposed as the
-`rounded-card` / `rounded-panel` utilities. Use them instead of arbitrary `rounded-[1.25rem]`
-values so the card silhouette changes in one place.
-
-**Elevation**
-
-| Class | Use |
-| --- | --- |
-| `shadow-2xs` | default card elevation (hairline) |
-| `shadow-sm` | primary cards, sticky navbar, submit buttons |
-| `shadow-md` | celebratory CTA / success badge |
-| `shadow-xl` | modals |
-| `shadow-rose-200` | the single success badge glow |
-
-Do not stack multiple shadows or add coloured shadows outside the success badge.
-
----
-
-## 7. Layout & responsive
-
-| Area | Container |
-| --- | --- |
-| Public wizard | `max-w-3xl mx-auto px-4 sm:px-6`; success `max-w-2xl` |
-| Public info cards | `max-w-4xl mx-auto` grid of 3, `md:grid-cols-3` |
-| Admin dashboard | `max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8` |
-| Navbar | `sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200` |
-| Footer | `bg-white border-t border-slate-200 py-6`, centred |
-
-Breakpoints follow Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
-
-Key responsive patterns:
-
-- **Tablet is a first-class layout**: mobile (<`md`), tablet (`md`–`<xl`), and desktop (`xl`+)
-  are treated as deliberate compositions. Tablet vertical orientation uses intentional 2-column
-  pairings; tablet landscape keeps horizontal space without compressing desktop table layouts.
-- **Bookings (tablet vertical orientation, `md:portrait`)**: **Kapasitas Hari Ini** and **Daftar Reservasi**
-  are paired in one 2-column row with equal width/height; **Hasil Reservasi** and **Jadwal Terdekat**
-  are paired in a second 2-column row with equal width/height. **Daftar Reservasi**, **Hasil Reservasi**,
-  and **Jadwal Terdekat** use constrained-height scrollable panes in vertical orientation so paired
-  cards stay balanced. Booking cards inside the list remain single-column for readability in the
-  half-width container.
-- **Bookings (landscape/desktop)**: table at `lg` and above (`hidden lg:block`), cards below
-  (`lg:hidden`). Both must stay in sync when fields change. Below `lg` the cards own the framing:
-  the list wrapper drops its border, rounding and padding (`border-0 md:overflow-hidden md:rounded-2xl md:bg-white md:ring-1 lg:...`) so you never see a card inside a card. Tablet landscape
-  stacks full-width for readability; `xl+` uses 2/3 list + sidebar split.
-- **Booking card internals** use container queries, not viewport breakpoints (`@container` on the
-  card). The schedule is a two-column tinted "boarding pass" panel split by a hairline divider
-  (date/time left, purpose pill + visitor count right); secondary copy (e.g. the "WIB" suffix and
-  ID pill padding) tightens below `@min-[300px]` so a 320 px card never overflows.
-- **Dashboard KPI grid**: `grid-cols-2` → `xl:grid-cols-4` — two cards per row on phones and
-  tablets (2×2), four on desktop. KPI chart height grows slightly at `lg` for wider tablet cards.
-- **Calendar**: stacked on mobile/tablet portrait, split at `lg` with
-  `lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]` (60/40
-  tablet landscape, 66/33 desktop). Week view uses responsive columns (`sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-7`); Agenda groups by date with 2-column card groups at `md` when full-width.
-- **Activity logs**: card list below `lg`; table at `lg+` inside `overflow-x-auto` with `min-w-[640px]`.
-- **Footer**: `sm:grid-cols-2 lg:grid-cols-3`; legal section spans full width on tablet (`sm:col-span-2 lg:col-span-1`).
-- **Tabs**: horizontal scroll (`overflow-x-auto scrollbar-none`), never wrapped. Status filter row follows the same rule.
-- **Admin masthead**: session actions sit in the navbar (see §8.1), and the "Pengurus Bertugas"
-  email block is `hidden sm:block` so phones only show the title and description.
-- **Forms**: `grid-cols-1 sm:grid-cols-2` for paired fields; never side-by-side below 640 px.
-
-Static utilities `scrollbar-none` (hide) and `scrollbar-thin` (thin) live in `src/index.css` §2;
-Tailwind ships neither without a plugin.
-
-Touch targets are at least 44 px on touch surfaces: `min-h-11` for buttons and 44 px rows in
-menus. Compact desktop-only icon buttons (the table's 28 px row actions) are the documented
-exception and always carry a tooltip + `aria-label`.
-
----
-
-## 8. Components
-
-### 8.1 Buttons
-
-| Variant | Classes | Used for |
-| --- | --- | --- |
-| Primary | `px-4 py-2 text-xs font-bold text-white bg-brand-primary hover:bg-brand-dark rounded-xl shadow-sm` | save, login, submit |
-| Primary (public CTA) | `px-6 py-2.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-dark rounded-xl shadow-sm` | wizard "Lanjutkan" |
-| Gradient CTA | `bg-gradient-to-r from-brand-dark to-brand-accent text-white font-bold shadow-md` | final submit only |
-| Secondary | `bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl` | cancel, detail |
-| Outline | `bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl shadow-2xs` | calendar links, secondary panel actions |
-| Destructive | `bg-red-600 text-white hover:bg-red-700 rounded-lg` | confirm decline |
-| Destructive soft | `bg-red-50 text-red-700 border border-red-200 hover:bg-red-100` | decline trigger |
-| Success | `bg-emerald-600 text-white hover:bg-emerald-700` | approve on mobile |
-| Icon-only | `p-1.5 rounded-lg bg-slate-50 border border-slate-200` | table row actions |
-| Floating (FAB) | `fixed bottom-[calc(1.25rem_+_env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary shadow-lg` | admin "Tambah reservasi" (all tabs) |
-| Navbar action chip | `inline-flex h-9 items-center rounded-lg bg-brand-primary px-2.5 text-2xs sm:text-xs font-semibold text-white shadow-sm hover:bg-brand-dark` | admin "Segarkan" / "Keluar" |
-| Link | `text-xs font-semibold text-brand-dark hover:underline` | inline navigation |
-
-- Press feedback: `active:scale-95` on mobile-facing buttons.
-- Focus: interactive buttons/controls should expose `focus-visible` outlines (`focus-visible:outline-2 focus-visible:outline-offset-*`) in an appropriate contrast color.
-- Disabled: `disabled:opacity-60 disabled:cursor-not-allowed`.
-- Loading: keep the label ("Memverifikasi kunci...", "Memproses Reservasi...") and add
-  `w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin`.
-- Destructive actions never sit flush against the primary action without `gap-2` and a
-  secondary style.
-- Confirm dialogs (`ConfirmDialog`) use semantic confirm tones: `danger` = red, `warning` = amber, `default` = brand; cancel stays secondary.
-
-**Create-booking action.** "Tambah reservasi" is a single owner action rendered in two places:
-
-- **Phones (< `md`)**: a 56 px rose circle docked in the center of the bottom navigation
-  (`AdminTabs`), 48 px below 360 px. It is part of the nav bar, not an overlay, so it can never
-  cover card actions or pagination. Tap target stays ≥ 48 px.
-- **Tablets and desktop (≥ `md`)**: the classic floating action button in `AdminDashboard`
-  (`fixed right-4 sm:right-6 bottom-safe-fab z-30 h-14 w-14 rounded-full`), hidden below `md`.
-
-Rules shared by both:
-
-- One action serves the whole admin shell: it lives in the shell, not in a tab, so "add a
-  booking" is reachable from bookings, calendar, emails, config and sheets. It opens
-  `CreateBookingModal` and, on success, switches to the bookings tab and shows the inline toast.
-- Shape: circle with a single `Plus` icon — no label. `aria-label` / `title` must make the
-  action unmistakable ("Tambah reservasi manual").
-- **Read-only/viewer sessions hide this action** (and the server rejects mutating requests); the UI
-  shows a "Mode hanya-baca" banner instead.
-- Layer: `z-30` (desktop FAB) or the nav bar's own layer (`z-40`); modals stay at `z-50` and
-  cover both. Never raise the create action above a modal.
-- The dashboard container keeps `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md` and
-  `md:pb-24` above, so neither variant covers the last row.
-- The public WhatsApp button (`src/App.tsx`) uses the same circle shape at `w-14 h-14`.
-
-**Navbar session actions.** In the admin view, the sticky navbar's top-right carries `Segarkan`
-(reload server data) and `Keluar` (end session) as rose chips that reuse the FAB colour, so the
-two actions read as one pair. Rules:
-
-- They render only when authenticated; `Navbar` receives `onRefresh` / `onLogout` as optional
-  props and App passes them only when `isAuthenticated` is true.
-- `Segarkan` owns its pending state inside the navbar (`RefreshCw` spins, button disabled
-  meanwhile); the dashboard header stays informational.
-- `Keluar` is intentionally the same rose fill — it is a session action, not a destructive one.
-- There is no separate "Kembali ke Beranda" button; the navbar wordmark already links home.
-
-### 8.2 Inputs, selects, textareas
-
-```
-w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl
-focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary
-```
-
-- Admin-context fields use `text-xs`; public fields use `text-sm`.
-- Icon leading inputs: `pl-9` with an absolutely positioned 16 px icon at `left-3`.
-- Error state: `border-red-500`, message `text-2xs text-red-500 mt-1`.
-- Labels always visible: `block text-xs font-semibold text-slate-800 mb-1`. Placeholders are
-  examples, never labels.
-- Required marker: `<span className="text-brand-primary">*</span>`.
-- Helper text: `text-2xs text-slate-500 mt-1`.
-- Time/date/number inputs stay native — no custom pickers.
-- Checkboxes: `mt-0.5` inside a `p-3 rounded-xl border border-slate-200 bg-slate-50` row with a
-  two-line explanation.
-
-### 8.3 Cards
-
-```
-bg-white rounded-card border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)]
-```
-
-`Card` from `src/components/ui/card.tsx` is the shell for booking cards. Inner blocks use
-`rounded-panel` with `bg-slate-50/70` + `ring-1 ring-inset ring-slate-200/60`. Avoid nesting
-cards more than one level deep. Section headers inside a card pair a `text-sm font-semibold
-text-slate-900` title with `text-[11px] uppercase tracking-[0.05em] text-slate-500` support
-text.
-
-### 8.4 Status badges
-
-`src/components/admin/shared/BookingStatusBadge.tsx` is the single source.
-
-| Status | Label | Classes |
-| --- | --- | --- |
-| `pending` | Menunggu | `bg-amber-50 text-amber-800 ring-amber-200/80` · amber dot |
-| `approved` | Disetujui | `bg-emerald-50 text-emerald-800 ring-emerald-200/80` · emerald dot |
-| `completed` | Selesai | `bg-blue-50 text-blue-800 ring-blue-200/80` · blue dot |
-| `declined` | Ditolak | `bg-slate-100 text-slate-600 ring-slate-200` · slate dot |
-| `cancelled` | Dibatalkan | `bg-red-50 text-red-700 ring-red-200/80` · red dot |
-
-Base: `inline-flex items-center gap-1.5 rounded-full font-semibold leading-none ring-1
-ring-inset`, `px-2 py-0.5 text-[11px]` (sm) or `px-2.5 py-1 text-[11px]` (md), plus a
-`h-1.5 w-1.5 rounded-full` dot in the status hue. Add a new status here — never inline badge
-styles. Filter chips in `STATUS_FILTER_OPTIONS` use the same labels.
-
-### 8.5 Tabs and stepper
-
-**Admin tabs** — desktop/tablet shows the full tablist (`role="tablist"`/`tab`, `px-3 py-2 text-xs font-semibold rounded-lg`): **Reservasi, Kalender, Email, Log Aktivitas, Config, Sheets**.
-
-- active: `text-brand-dark bg-brand-light`
-- inactive: `text-slate-600 hover:text-slate-900 hover:bg-slate-100`
-- counts: compact badges on the bookings tab (pending count when > 0, otherwise total). Pending and inactive-total badges use `bg-brand-primary text-white`; when the bookings tab is active and showing the total (no pending), the badge uses `bg-white/80 text-brand-dark`. Other tabs have no count badge.
-
-**Admin bottom navigation (phones)** — `AdminTabs` renders a fixed bar below `md`:
-
-- Container: `fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95
-  backdrop-blur-md`, padding `env(safe-area-inset-bottom)`.
-- Primary row: **Reservasi** and **Kalender** as direct destinations, a centered **create-booking**
-  action (owner sessions only, see §8.1), and a **More** toggle that expands **Email, Log, Config,
-  Sheets** (plus **Keluar** when available). Each item is a `min-h-[54px]` column with a 20 px icon
-  and an 11 px label; labels stay on one line at 320 px (10 px with tightened tracking below 360 px).
-- Active state: rose label plus a 2 px indicator at the top edge of the cell; the icon sits in a
-  `bg-brand-light/80` pill. The pending count badge rides the Reservasi icon.
-- Content containers reserve `pb-[calc(6.25rem+env(safe-area-inset-bottom))]` below `md`.
-
-**Public stepper** — 36 px circles on a 2 px track:
-
-- completed: `bg-brand-dark text-white ring-2 ring-white`, shows a check
-- current: `bg-brand-primary text-white ring-4 ring-rose-200 scale-105`
-- upcoming: `bg-white border border-slate-300 text-slate-400`
-- progress line: `h-0.5 bg-brand-primary` with `transition-all duration-300`
-- labels hidden below `sm`
-
-### 8.6 Calendar
-
-- View modes: **Bulan/Minggu/Agenda** (`CalendarTab`), switched by an in-panel segmented control.
-- **Month (grid)**: compact responsive cells (smaller on phones, larger at `sm/lg`), tinted/muted by status. Selected has `border-brand-primary`/brand ring; today is visually marked. Status tones: emerald (available), amber (moderate), red (full), slate (closed/past-muted). **Past open days** show recorded historical occupancy as `x/y` (muted); closed/blocked days show **Tutup**. Blocked date marker uses a red dot. Legend is mandatory under a `border-t`. Week starts Sunday (`Min … Sab`).
-- **Week**: 7 day cards with status tone, occupancy bar (`totalVisitors/maxVisitors`), active reservation count, and next approved/pending visit preview; selecting a day opens **Rincian Harian**.
-- **Agenda**: upcoming bookings grouped by date within selectable ranges (Hari Ini/Besok/7 Hari/30 Hari), rendered as compact read-only `BookingCard`s.
-- **Rincian Harian**: selected-date summary (date, *Hari ini*/*Riwayat*, status chip), capacity panel (progress/percent, remaining/quota context), confirmed/pending/total stats, and slot-time breakdown for non-past open days.
-  - For **past open days**, emphasizes recorded performance: "Tamu tercatat (riwayat)" `x/y`, muted progress, and **Performa historis** (`x/y · % okupansi`, selesai/disetujui/ditolak/dibatalkan).
-  - For non-historical days, shows operational context (e.g. remaining capacity / next approved visit; next-visit visitor name is a clickable pill that opens booking detail when handler is available).
-  - Admins can **Tutup Jadwal Tanggal Ini / Buka Kembali Tanggal** for explicit blocked dates (with reason form and active-booking warning); recurring closures are shown as read-only context.
-- **Daftar Reservasi** (day entries) renders compact, read-only `BookingCard`s with an informative empty state; on desktop (`lg+`) the list is wrapped in `ScrollArea` with a max height for long days. The panel shows skeleton/preload states while loading.
-
-### 8.7 Modals
-
-```
-fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs
-flex items-center justify-center p-4
-```
-
-Panel: `bg-white rounded-2xl max-w-md|lg|2xl w-full p-6 shadow-xl border border-slate-200
-relative outline-none`. Long-content modals (e.g. `GuidelinesModal`) use a flex column with
-`max-h-[calc(100dvh-...)]`, a shrink-0 header/footer, and a `min-h-0 flex-1 overflow-y-auto
-overscroll-contain` body so content scrolls inside the dialog on mobile. Overlay fades
-(`animate-fade` / `animate-fade-out`) and panel pops (`animate-pop` / `animate-pop-out`,
-150 ms exit). Close button top-right (`p-2 text-slate-500 hover:text-slate-700`, `aria-label`
-required). Footer actions are right-aligned with the primary action last.
-
-Every modal is a real dialog, not a styled overlay: `role="dialog"`, `aria-modal="true"`,
-`aria-labelledby` pointing at the panel title, and `tabIndex={-1}` on the panel.
-`useAnimatedDialog` (`src/hooks/useAnimatedDialog.ts`) wraps `useDialogA11y` to supply initial
-focus, Escape to close, the Tab trap, body scroll lock, focus restoration, and exit animation
-before unmount/callback. Add `data-autofocus` to the field that should receive focus first
-(e.g. the decline reason textarea).
-
-### 8.8 Feedback
-
-- Inline success/error banners appear **above** the form actions and are dismissible.
-- Toasts are inline pills next to the heading, not floating overlays:
-  `text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200`.
-- Copy actions always confirm in place ("Tersalin!") and reset after 3 seconds.
-- Sync errors use amber, not red, because the app can still operate with cached data.
-
-**Persistence feedback.** Configuration and email templates live in Google Sheets or the local
-server, so a save confirmation is a statement about system state. It must be true:
-
-- **Name the destination.** Use the resolved data mode: "Konfigurasi tersimpan ke Google
-  Spreadsheet.", "… ke server lokal.", or "… secara lokal di browser ini (belum ke Google
-  Spreadsheet)." Never use the last one as a success story when a backend is configured.
-- **Only claim server persistence when the server echoed the stored config.** If the request
-  succeeded but the response carries no stored config, keep the draft exactly as entered, show no
-  green success banner, and raise the amber "Perlu perhatian" banner with the reason and the next
-  step. Unconfirmed is not the same as saved.
-- **Never show success and "Ada perubahan yang belum disimpan" together.** After a successful
-  save, adopt the read-back config so the draft equals the canonical config and the hint clears.
-- **Keep the values on screen** (no form reset, no tab jump, no focus loss) so the admin can
-  verify what was saved — including after logging in on a different device, where the values come
-  from the stored Settings row, not from this browser's cache.
-- **Failure is red and actionable.** Keep the draft intact and name the next step: retry, check
-  the connection, or deploy a new Apps Script version when the backend lacks `save_config`.
-
-### 8.9 Tables and mobile cards
-
-- Table: `w-full text-left text-xs` in a `font-jakarta` container, head `bg-slate-50 border-b
-  border-slate-200` with uppercase micro-label columns, rows `divide-y divide-slate-200`, hover
-  `hover:bg-slate-50/80`. Shows at `lg` and above.
-- **Kode & Pengunjung:** booking ID is a compact brand pill (`font-mono`, brand-light background)
-  with a `CopyBookingIdButton`, followed by the visitor name as the primary anchor and secondary
-  organisation; contact/calendar shortcuts sit below.
-- **Jadwal & Status:** prominent date, readable mono/tabular time range with a lighter `WIB`, and
-  `BookingStatusBadge`.
-- **Jumlah & Tujuan:** emphasized tabular visitor count with lighter unit, purpose as a neutral
-  pill chip (resolved via `PURPOSE_LABELS` / config, never the raw enum), and truncated donation
-  notes when present. The last column is right-aligned status-aware actions plus **Detail** (FileText icon).
-- **Typography hierarchy (booking surfaces):** visitor name/date/visitor count carry primary emphasis;
-  organization/time/category/status are secondary; booking ID/notes/timezone/supporting metadata are
-  tertiary. Tabular numerals are used for dates/times/counts where appropriate.
-- **Hasil Reservasi** list: on mobile/tablet the section header (title/description) is hidden and
-  the list is always visible (no show/hide toggle); on `lg`+ the header remains. Loading states
-  use skeleton placeholders for both table and mobile cards.
-- Card list (`BookingMobileCards`) renders below `lg`. Each card is composed of single-purpose
-  pieces inside `Card` (`@container font-jakarta`, with an optional 3 px left status accent):
-  `BookingCardHeader` (compact ID pill + `CopyBookingIdButton` + status badge + overflow/kebab) →
-  `BookingCustomer` (primary visitor name, secondary organisation) → `BookingSchedule` (tinted
-  two-column panel: prominent date/tabular time left, purpose pill + emphasized visitor count right,
-  collapsible) → `BookingNotes` (when shown) → `BookingActions` (when shown).
-- `BookingCard` is reusable: it supports `compact`, `showNotes`, `showActions`, and `showAccent`
-  plus optional/no-op handlers so the same card can be rendered read-only. Mobile cards are compact
-  by default to reduce scan height while preserving status/action rules (including `no_show`).
-  **Jadwal Terdekat** and **Rincian Harian** use compact read-only cards (`showNotes={false}`,
-  `showActions={false}`, `showAccent={false}`) for consistent entry presentation.
-- `BookingActions` is a single row when shown: one status-aware primary button followed by
-  labelled contact shortcuts (WhatsApp, Email) when available. Pending → **Setujui Kunjungan**
-  (primary); approved → **Selesaikan Kunjungan** (primary); terminal → **Lihat Detail**. It
-  never invents a new handler — every control calls the existing
-  approve/complete/cancel/decline/detail callback and shares the tab's `pendingBookingId`.
-- The overflow menu (`BookingOverflowMenu`) is portalled, fixed-positioned from the trigger
-  rect, flips up near the viewport bottom, and closes on outside pointer-down, scroll, resize,
-  Escape or selection. It always includes **Lihat detail** for all statuses, plus
-  context-specific actions (ubah jadwal / tolak / batalkan when applicable) and contextual
-  actions ("Buka di Google Calendar", "Salin ID reservasi").
-- **Bookings sidebar panels:** **Jadwal Terdekat** lists upcoming approved visits as compact
-  `BookingCard` entries (collapsible, with skeleton loading) and links to the calendar; on desktop
-  (`lg+`) the list is wrapped in `ScrollArea` with a max height.
-  **Kapasitas Hari Ini** shows a status-toned occupancy summary (filled/max, status chip,
-  progress bar, disetujui/menunggu/sisa stats, next visit today and blocker summary) with
-  skeleton preloaders while loading.
-- Never hide a field on mobile that an admin needs to decide — reflow it instead. `CopyBookingIdButton`
-  is the shared copy affordance (with in-place feedback) used in table rows, card headers, and
-  the booking detail modal.
-
-### 8.10 Empty states
-
-Centred icon (`w-8 h-8 text-slate-300 mb-2`) plus one sentence in
-`text-xs text-slate-500`. Empty states explain what will appear, not that something failed.
-
----
-
-## 9. Forms and validation
-
-- Validation happens per step before advancing, and again on the server.
-- Errors are collected in a `Record<string, string>` and rendered under the field; never use a
-  single global alert for field errors.
-- Messages are specific and actionable:
-  - "Mohon masukkan nama lengkap Anda (minimal 3 karakter)."
-  - "Mohon masukkan nomor WhatsApp yang valid (contoh: 081234567890)."
-  - "Silakan pilih jam slot kunjungan yang tersedia."
-- Submission errors are shown above the submit button and preserve all entered values.
-- The consent checkbox is required and spells out the health and privacy protocol.
-- The visitor counter uses −/+ plus presets (2, 4, 6, 8, 10), clamped to
-  `config.maxVisitorsPerSlot`.
-- Groups of six or more trigger an amber advisory about a separate room.
-- Never clear the form on failure. Only reset after a successful submission, from the success
-  screen.
-
----
-
-## 10. Motion
-
-One authored moment per surface, not an effect on every element. Motion primitives are tokenized in `src/index.css` under `@theme` (durations `--duration-*`, decomposed easings `--ease-expo-*`/`--ease-ripple-*`, distances `--motion-distance-*`, scales `--motion-scale-*`, opacities `--motion-opacity-*`) and composed into animation tokens/keyframes:
+### 5.1 Motion Tokens
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--animate-enter` | `enter var(--duration-180) var(--ease-expo) both` — opacity + `translateY(var(--motion-distance-4))` | Wizard step change |
-| `--animate-enter-forward` / `--animate-enter-backward` | 180ms, directional X travel | Step travel (forward/back) |
-| `--animate-calendar-next` / `--animate-calendar-prev` | 200ms, directional X travel | Calendar month navigation |
-| `--animate-rise-in` | 220ms, gentle Y rise | Success/delight, staggerable |
-| `--animate-pop` | `pop var(--duration-200) var(--ease-expo) both` — opacity + `scale(var(--motion-scale-pop-in))` | Modal panels, success screen |
-| `--animate-fade` | `fade var(--duration-150) var(--ease-linear-out) both` — opacity only | Inline confirmations |
-| `--animate-exit` / `--animate-pop-out` / `--animate-fade-out` | 150ms ease-in | Exit transitions |
-| `--animate-whatsapp-ripple` | 1.8s ripple, decomposed easing | WhatsApp FAB pulse |
+| `--duration-120` | 120ms | Opacity micro feedback. |
+| `--duration-150` | 150ms | Standard color/opacity/exit. |
+| `--duration-180` | 180ms | Default entrances. |
+| `--duration-200` | 200ms | Pop/toast/calendar. |
+| `--duration-220` | 220ms | Rise-in / indicator move. |
+| `--duration-1800` | 1.8s | WhatsApp ripple (approved looping exception, subtle). |
+| `--ease-expo` | `cubic-bezier(0.23,1,0.32,1)` | Entrances, state shifts. |
+| `--ease-linear-out` | `ease-out` | Simple fades. |
+| `--ease-linear-in` | `ease-in` | Exits. |
 
-| Interaction | Treatment |
-| --- | --- |
-| Hover on interactive surfaces | `transition-colors`, 150 ms |
-| Press | `active:scale-95` |
-| Icon tile hover | `group-hover:scale-105` |
-| Step transition | `animate-enter` (+ directional variants) |
-| Modal entry | `animate-pop` (panel) + `animate-fade` (overlay) |
-| Modal exit | `animate-pop-out` + `animate-fade-out`, 150 ms |
-| Success screen | `animate-pop` / `animate-rise-in`, 200–220 ms |
-| Progress track | width transition, 300 ms |
-| Loading | `animate-spin` |
+### 5.2 Standard Recipes
 
-Rules:
-
-- Entrances use the tokenized exponential ease-out (`--ease-expo`), never `ease-in`.
-- Never `scale(0)`; the smallest entrance scale is `--motion-scale-pop-in` (0.96).
-- Never animate layout properties (`width`, `height`, `top`) except the stepper progress bar.
-- No parallax, scroll-jacking, or looping background motion. Nothing bounces indefinitely.
-- Do not animate data tables or list reordering.
-- `prefers-reduced-motion: reduce` removes movement for the authored motion animations (entrance, fade, pop, exit, and ripple) while keeping `animate-spin` and colour transitions, so the state change still reads.
-- Do not reintroduce `animate-in` / `fade-in` / `zoom-in-95` — those utilities need a plugin that is not installed and compile to nothing.
-
----
-
-## 11. Accessibility
-
-Target: **WCAG 2.1 AA**. Prefer fixing accessibility gaps while editing a component rather than in a separate sweep.
-
-### 11.1 Keyboard shortcuts (admin)
-
-Shortcuts are active in the admin dashboard (`/buna/`). Single-key shortcuts are ignored while typing in inputs, textareas, selects, or `contenteditable` fields, and ignored when modifier keys are used (except `Ctrl/⌘+K`).
-
-| Shortcut | Action | Implementation note |
+| Interaction | Tailwind / token recipe | Reduced motion |
 | --- | --- | --- |
-| `Ctrl/⌘ + K` | Open global search / command palette | Works as global command palette toggle; also announced via `aria-keyshortcuts`. |
-| `/` or `F` | Open global search | Opens same palette/search flow. |
-| `N` | Create new booking | Owner only; action should be unavailable/disabled for viewer role. |
-| `R` | Refresh admin data | Re-fetches/syncs dashboard data. |
-| `1`–`7` | Switch admin tab | Maps to Bookings, Calendar, Emails, Logs, Access, Config, Sheets. |
-| `?` | Toggle shortcut help dialog | `Esc` closes it. |
-| `Esc` | Close dialog/palette | Applies to dialogs/modals/palette; focus returns to trigger where applicable. |
+| Button/link color | `transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out` | `motion-reduce:transition-none` |
+| Press feedback | `active:scale-[0.99]` or `active:scale-95` for touch-heavy icon/chip; disable on disabled | `motion-reduce:active:scale-100` |
+| Focus ring | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary` | No motion change. |
+| Input focus | `transition-[color,box-shadow,border-color] focus:ring-2 focus:ring-brand-primary/15 focus:border-brand-primary` | `motion-reduce:transition-none` |
+| Modal overlay enter/exit | `animate-fade` / `animate-fade-out` | animation removed by media query. |
+| Modal panel enter/exit | `animate-pop` / `animate-pop-out` | animation removed. |
+| Toast enter/exit | `animate-toast-enter` / `animate-toast-exit` | animation removed. |
+| Wizard step | `animate-enter-forward` / `animate-enter-backward` | animation removed; content still swaps. |
+| Calendar month | `animate-calendar-next` / `animate-calendar-prev` | animation removed. |
+| Success/rise | `animate-rise-in` with delay tokens `--delay-*` | animation removed. |
+| Skeleton | `animate-pulse` | Keep unless explicitly replaced by static placeholder; pulse is low-risk, but consider static in strict reduced-motion contexts if needed. |
+| Spinner | `animate-spin` | Keep; communicates active process. |
 
-**Global search query syntax** (command palette / booking toolbar search trigger):
+### 5.3 Motion Rules
 
-| Example | Meaning |
-| --- | --- |
-| `leo status:selesai` | Free text + status filter. |
-| `nama:leo` / `name:leo` | Filter by visitor name. |
-| `email:budi` / `mail:...` | Filter by email. |
-| `wa:0812` / `whatsapp:...` / `phone:...` | Filter by WhatsApp/phone. |
-| `id:RANS-...` / `booking:...` | Filter by booking ID. |
-
-Supported filter keys: `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`. Quoted values are supported, e.g. `status:"tidak hadir"`.
-
-### 11.2 Accessibility baseline (already in place)
-
-- `lang="id"` on `<html>`; meaningful `alt` text on the logo.
-- Skip link is present (`Lewati ke konten utama`) targeting `main#main-content`.
-- Every input has a visible, associated label.
-- Modals/dialogs use `role="dialog"`, `aria-modal`, labelled titles, `Esc` close, focus trap, scroll lock, and focus restoration to the trigger (including admin shortcuts dialog via `useAnimatedDialog`/`useDialogA11y`).
-- Password visibility toggle has an `aria-label`; icon buttons carry `title`/accessible naming where implemented.
-- Focus is visible on inputs: `focus:ring-2` plus border color change; key buttons/controls use `focus-visible` outlines.
-- Wizard validation errors are programmatically associated where implemented (`aria-invalid`, `aria-describedby`, stable error IDs).
-- Placeholders and readable metadata pass AA (`slate-500` on white, ~4.8:1); `slate-400` is reserved for icons/inactive states.
-- Status uses text + color, never color alone.
-- Verify states are conveyed in words ("Tersedia", "Penuh", "Tutup").
-- Color contrast for brand text on white passes AA.
-- Reduced motion is honoured for authored motion animations (`prefers-reduced-motion: reduce`), while essential state feedback remains readable.
-- Common admin controls expose `aria-keyshortcuts`/titles where applicable.
-
-### 11.3 Gaps to close when touching a screen
-
-- `aria-live` coverage is partial — key toasts/errors announce (`role="status"` / `role="alert"` in wizard/admin feedback), but not every confirmation surface in the dashboard has been audited.
-- Icon-only table buttons rely on `title`/`aria-label` inconsistently — standardise on `aria-label`.
-- The sticky header does not expose the current page (`aria-current`).
-- Disabled dates/slots are only visually distinct; announce the reason text.
-- The navbar wordmark button removes its focus outline with no replacement.
+- Entrances use exponential ease-out or linear-out fade; **never** `ease-in` for entrances.
+- Exits are short (120–150ms) and use `ease-in`/fade-out.
+- Never animate from `scale(0)`; minimum entrance scale is `0.96`.
+- Never animate layout properties (`width`, `height`, `top`, `left`) except the stepper progress width.
+- No parallax, scroll-jacking, bouncing loops, or decorative background motion.
+- Do not animate data table row reordering.
+- All authored motion must have `prefers-reduced-motion: reduce` fallback. `src/index.css` already disables authored animation classes in reduced motion.
 
 ---
+## 6. Component Specifications
 
-## 12. Content and voice
+### 6.1 Button
 
-- **Language:** Indonesian, formal but warm. Always "Anda", never "kamu" or "kalian".
-- **Verbs:** use the concrete action — "Simpan Perubahan", "Salin Seluruh Kode",
-  "Uji Koneksi (Test Ping)", "Tandai Selesai Hadir".
-- **Nouns:** reservasi, kunjungan, pengurus, pengasuh, balita, bayi, panti, donasi, rombongan,
-  kuota.
-- **Avoid:** "user", "submit", "error", "invalid", "data tidak valid" as a standalone message.
-  Say what went wrong and what to do next.
-- **Brevity:** button labels ≤ 4 words, tab labels ≤ 4 words, helper text ≤ 2 lines.
-- **Status vocabulary** (must match the badge labels):
+**Intent:** Trigger an action. Use for commands, submits, confirmations, and modal/footer actions.  
+**Boundaries:** Use `a`/link for navigation. Use icon button only when action is universally understood and has `aria-label`. Do not use button for status badges or passive chips.
 
-| Internal | UI |
+**Anatomy:** Leading icon/spinner (optional) + label (required except icon-only) + trailing icon (optional).  
+**Touch target:** Minimum `min-h-11` (44px) for mobile/touch; `sm` size `min-h-9` only for dense desktop contexts with adequate spacing. Icon-only touch controls should be >= 44px on touch surfaces.
+
+**Variants & sizes (source: `src/components/ui/button.tsx`):**
+
+```ts
+const VARIANTS = {
+  primary: 'bg-brand-primary text-white shadow-sm hover:bg-brand-dark focus-visible:outline-brand-primary',
+  secondary: 'bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:outline-slate-500',
+  outline: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus-visible:outline-slate-400',
+  ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 focus-visible:outline-slate-400',
+  danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:outline-red-600',
+  'danger-soft': 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/70 hover:bg-red-100 focus-visible:outline-red-600',
+  success: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-emerald-700',
+};
+
+const SIZES = {
+  sm: 'min-h-9 rounded-lg px-2.5 text-xs',
+  md: 'min-h-11 rounded-xl px-3.5 text-sm',
+  lg: 'min-h-12 rounded-xl px-5 text-sm',
+};
+```
+
+**Base recipe:** `inline-flex items-center justify-center gap-2 font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100`.
+
+**State matrix:**
+
+| State | Classes / behavior | Notes |
+| --- | --- | --- |
+| Default | Variant + size classes | Label describes action. |
+| Hover | Variant hover classes | Color/background only; no layout shift. |
+| Active/pressed | `active:scale-[0.99]` (base) or `active:scale-95` for specific mobile CTA | Disabled removes press scale. |
+| Focus-visible | `focus-visible:outline-2 focus-visible:outline-offset-2` + variant outline color | Never remove. |
+| Disabled | `disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100` | Use `disabled` for native button; `aria-disabled` only when element must remain focusable and click is prevented in JS. |
+| Loading | `loading` prop sets `disabled` and `aria-busy`; renders `Loader2 animate-spin` | Keep label text; do not swap to ambiguous spinner-only unless icon-only with accessible name. |
+| Error/destructive confirm | `danger` or `danger-soft` | Destructive never adjacent to primary without gap and visual separation. |
+
+**Accessibility contract:** Native `<button type="button">` by default; `type="submit"` only in forms. Icon-only requires `aria-label`. Loading uses `aria-busy`. Toggle buttons use `aria-pressed` or appropriate ARIA pattern.
+
+### 6.2 Input / Select / Textarea
+
+**Intent:** Collect user input.  
+**Boundaries:** Use native `input type="date|time|number"` where appropriate. Use `NativeSelect` for simple selects; custom select/combobox only when native cannot meet requirement and full ARIA is implemented.
+
+**Anatomy:** Label (required, visible) + field + helper/error text + optional leading/trailing icon.  
+**Dimensions:** Default height `h-11` (44px touch target), compact `h-9`; radius `rounded-xl` (default) or `rounded-lg` (compact). Padding `px-3 py-2`.
+
+**Base field recipe:**
+
+```text
+w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+placeholder:text-slate-500 shadow-2xs
+transition-[color,box-shadow,border-color] outline-none
+focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60
+aria-invalid:border-red-500 aria-invalid:ring-red-500/20
+```
+
+**State matrix:**
+
+| State | Classes / behavior |
 | --- | --- |
-| `pending` | Pratinjau / filter "Menunggu" |
-| `approved` | Disetujui |
-| `completed` | Selesai |
-| `declined` | Ditolak |
-| `cancelled` | Dibatalkan / filter "Dibatalkan" |
-| `no_show` | Tidak Hadir |
+| Default | White bg, slate border, slate-900 text, slate-500 placeholder. |
+| Hover | May use `hover:border-slate-300` for non-filled controls; optional. |
+| Focus-visible/focus | `focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15`. |
+| Disabled | `disabled:opacity-60 disabled:cursor-not-allowed`; keep label readable. |
+| Read-only | `read-only:bg-slate-50 read-only:text-slate-600` if used. |
+| Error/invalid | `aria-invalid="true"`, red border/ring, error text `text-2xs text-red-500 mt-1` with `id` referenced by `aria-describedby`. |
+| Loading | Avoid blocking entire field; if value loading, use skeleton or disabled with explanation. |
+| Empty | Placeholder is example, not label. |
 
-- **Dates:** display via `formatDisplayDate()` with the configured format (default
-  `13 November 2026`). Never show raw ISO dates to visitors.
-- **Times:** `10:00 - 11:00 WIB`, always with `WIB` in public copy.
-- **Phone:** display `0812-2605-7151`; link `https://wa.me/6281226057151`.
-- **Email subjects:** prefix `[Rumah Anak Surga]`, include the booking code, and state the
-  status in words.
-- **Emojis:** only as static decoration in the success celebration (✨ 🎉). Nowhere else, and never animated.
+**Select (`src/components/ui/native-select.tsx`):** Wrap select in relative container, `appearance-none`, `pr-9`, ChevronDown icon `pointer-events-none`. Sizes `sm`/`default`.  
+**Textarea:** Same border/focus/invalid rules; min height by use case (`min-h-24` default), `resize-y` unless layout requires fixed.  
+**Label:** `block text-xs font-semibold text-slate-800 mb-1`. Required marker `<span className="text-brand-primary">*</span>`.
+
+**Accessibility contract:** Every input has visible label and `id`/`htmlFor`. Helper/error connected via `aria-describedby`. Invalid state sets `aria-invalid`. Group related controls with `fieldset`/`legend` where appropriate.
+
+### 6.3 Card
+
+**Intent:** Group related content into a scannable surface.  
+**Boundaries:** Do not nest cards more than one level deep. Use inner panel for subdivisions.
+
+**Anatomy:** Optional header (title/support/action), body, optional footer/actions.  
+**Recipe (`src/components/ui/card.tsx`):** `relative rounded-card border border-slate-200/70 bg-white shadow-card`.
+
+**Variants:**
+
+| Variant | Classes | Use |
+| --- | --- | --- |
+| Default | `rounded-card border border-slate-200/70 bg-white shadow-card` | Standard card. |
+| Panel | `rounded-panel bg-slate-50/70 ring-1 ring-inset ring-slate-200/60 p-4` | Inner panel inside card. |
+| Interactive | Add `transition-[box-shadow,border-color] duration-150 hover:shadow-surface-hover hover:border-slate-300/80` | Clickable/selectable cards only. |
+| Muted | `bg-slate-50 border-slate-200 shadow-none` | Secondary info. |
+
+**State matrix:** Default, hover (interactive only), focus-visible (if clickable, `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary`), disabled (reduced opacity, no pointer), loading (skeleton interior), empty (empty-state block inside card).
+
+**Accessibility:** Clickable card should be a button/link or contain a clear primary interactive element; avoid entire-card click with nested interactive controls unless carefully managed.
+
+### 6.4 Badge / Tag / Status Badge
+
+**Intent:** Compact status/metadata label.  
+**Boundaries:** Use badge for status/category/count; use button/chip for interactive filters.
+
+**Badge base (`src/components/ui/badge.tsx`):** `inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-tight ring-1 ring-inset`.
+
+**Tone map:**
+
+| Tone | Classes |
+| --- | --- |
+| neutral | `bg-white text-slate-600 ring-slate-200/80` |
+| brand | `bg-brand-soft text-brand-dark ring-brand-primary/15` |
+| success | `bg-emerald-50 text-emerald-700 ring-emerald-200/80` |
+| warning | `bg-amber-50 text-amber-800 ring-amber-200/80` |
+| danger | `bg-red-50 text-red-700 ring-red-200/80` |
+| info | `bg-blue-50 text-blue-700 ring-blue-200/80` |
+
+**Booking status badge (`BookingStatusBadge.tsx`) is canonical for booking statuses:**
+
+| Status | Label | Classes |
+| --- | --- | --- |
+| pending | Menunggu | `bg-amber-50 text-amber-800 ring-amber-200/80` |
+| approved | Disetujui | `bg-emerald-50 text-emerald-800 ring-emerald-200/80` |
+| completed | Selesai | `bg-blue-50 text-blue-800 ring-blue-200/80` |
+| declined | Ditolak | `bg-slate-100 text-slate-600 ring-slate-200` |
+| cancelled | Dibatalkan | `bg-red-50 text-red-700 ring-red-200/80` |
+
+**State matrix:** Default only for static badges. Interactive filter chips have hover/focus/selected states and `aria-pressed` or tab semantics as appropriate.
+
+**Accessibility:** Status never by color alone; label required. Dot/icon is decorative (`aria-hidden`) unless it carries unique meaning.
+
+### 6.5 Table
+
+**Intent:** Compare structured records in dense admin views.  
+**Boundaries:** Use cards below `lg` for booking lists; keep table at `lg+`. Do not hide decision-critical fields on mobile.
+
+**Anatomy:** Container (`overflow-x-auto`), table, thead, tbody, optional footer/pagination.  
+**Base recipe:** `w-full text-left text-xs`; head `bg-slate-50 border-b border-slate-200`; rows `divide-y divide-slate-200`; hover `hover:bg-slate-50/80`.
+
+**State matrix:**
+
+| State | Treatment |
+| --- | --- |
+| Default | Clear row separation, readable header. |
+| Hover row | Subtle bg change only. |
+| Selected row | `bg-brand-soft/40` or equivalent subtle tint; maintain contrast. |
+| Loading | Skeleton rows/cells preserving column widths. |
+| Empty | Empty-state row/cell spanning all columns. |
+| Error | Inline error banner above table; preserve last good data where possible. |
+| Sortable header | Button inside th, `aria-sort`, visible sort icon. |
+
+**Rules:** Numeric columns right-aligned with `tabular-nums`. Sticky header only when table scrolls and header remains clear. Long content truncates with tooltip/detail path. Minimum table width may be set for readability (`min-w-[640px]` pattern).
+
+**Accessibility:** Use semantic `<table><thead><th scope="col">`. Action buttons have `aria-label`. Do not use table for layout.
+
+### 6.6 Modal / Dialog / Drawer
+
+**Intent:** Focused task or confirmation requiring user attention.  
+**Boundaries:** Use modal for blocking decisions; drawer for contextual side panels; toast for non-blocking feedback.
+
+**Anatomy:** Scrim + panel + header/title + body + footer actions + close button.  
+**Modal recipe:** Scrim `fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4`; panel `bg-white rounded-2xl max-w-md|lg|2xl w-full p-6 shadow-xl border border-slate-200 relative outline-none`.
+
+**State matrix:**
+
+| State | Treatment |
+| --- | --- |
+| Open | `animate-fade` scrim, `animate-pop` panel; body scroll locked. |
+| Closing | `animate-fade-out` / `animate-pop-out`, then unmount. |
+| Loading submit | Primary action loading/disabled; cancel behavior explicit. |
+| Error | Inline error in modal body; keep entered values. |
+| Empty | Rare; show clear empty state. |
+
+**Accessibility contract:** `role="dialog"`, `aria-modal="true"`, `aria-labelledby`/`aria-describedby`. Initial focus on first meaningful control or `[data-autofocus]`. `Escape` closes unless destructive confirmation requires explicit choice. Tab trap active. Focus restored to trigger on close. Use `useDialogA11y`/`useAnimatedDialog`.
+
+### 6.7 Toast / Alert / Inline Feedback
+
+**Intent:** Communicate success, warning, error, or info.  
+**Boundaries:** Toast for transient non-blocking feedback; inline alert/banner for contextual persistent feedback; dialog for blocking decisions.
+
+**Inline alert recipe:** `rounded-xl border px-3 py-2 text-sm` with semantic tone.
+
+| Tone | Classes | Use |
+| --- | --- | --- |
+| Success | `bg-emerald-50 text-emerald-800 border-emerald-200` | Confirmed save/action. |
+| Warning | `bg-amber-50 text-amber-800 border-amber-200` | Caution/sync issue. |
+| Danger | `bg-red-50 text-red-800 border-red-200` | Error/failure. |
+| Info | `bg-blue-50 text-blue-800 border-blue-200` | Neutral information. |
+
+**Toast pattern:** Inline pill or floating toast with `role="status"` or `role="alert"` as appropriate. Floating toast uses `z-[60]`, `animate-toast-enter/exit`. Success toasts auto-dismiss only when non-critical; errors persist until dismissed.
+
+**Accessibility:** Success/info: `role="status"`/`aria-live="polite"`. Errors/warnings needing attention: `role="alert"` or `aria-live="assertive"` (use sparingly).
+
+### 6.8 Tabs
+
+**Intent:** Switch between peer views/panels.  
+**Boundaries:** Use tabs for same-level content; use navigation for route changes; use accordion for progressive disclosure.
+
+**Anatomy:** Tablist container + tabs + active indicator/pill + tabpanels.  
+**Implementation:** `src/components/ui/Tabs.tsx` with `Tabs.ListContainer`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel`.
+
+**State matrix:**
+
+| State | Treatment |
+| --- | --- |
+| Default | Inactive tab text `text-slate-600`, hover `hover:bg-slate-100 hover:text-slate-900`. |
+| Selected | `text-brand-dark bg-brand-light` or selected indicator style. |
+| Hover | Subtle background/text change. |
+| Focus-visible | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary`. |
+| Disabled | `disabled:opacity-50 disabled:cursor-not-allowed`; no selection change. |
+| Loading panel | Skeleton inside panel. |
+| Empty panel | Empty state inside panel. |
+
+**Accessibility:** `role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`, `aria-controls`, `aria-labelledby`, `aria-orientation`. Arrow-key navigation is recommended for tablists; if not implemented, ensure Tab key reaches tabs logically and document gap. Roving tabindex is preferred.
+
+### 6.9 Empty State
+
+**Intent:** Explain absence of data and next action.  
+**Boundaries:** Not for errors; not for loading.
+
+**Anatomy:** Icon/illustration placeholder (simple icon) + title/one-sentence explanation + optional action.  
+**Recipe:** Centered container, icon `w-8 h-8 text-slate-300 mb-2`, text `text-xs text-slate-500`, optional secondary/primary action below.
+
+**State matrix:** Default only. Action button follows button rules. Loading should use skeleton, not empty state.
+
+**Accessibility:** Text must explain what will appear. Icon decorative `aria-hidden`. Action button clear.
+
+### 6.10 Additional Primitives (In Codebase)
+
+| Component | Intent | Key rules |
+| --- | --- | --- |
+| `Switch` | Binary on/off setting. | `role="switch"`, `aria-checked`, keyboard Space/Enter, focus-visible outline, disabled opacity. Track `bg-brand-primary` on, `bg-slate-200` off. |
+| `Skeleton` | Loading placeholder. | `animate-pulse rounded-md bg-slate-200/80`; match target shape/size; no layout shift. |
+| `Tooltip` | Short contextual hint. | Not for critical info; keyboard/focus accessible; dismiss on Esc; avoid on touch-only critical actions. |
+| `Pagination` | Navigate paged data. | Current page indicated with `aria-current="page"`; prev/next disabled at bounds; use `tabular-nums`. |
+| `ScrollArea` | Managed scrolling container. | Visible/usable scroll behavior; preserve keyboard scroll; avoid hiding scrollbars where discoverability matters. |
+| `Drawer` | Side panel overlay. | Same dialog a11y contract as modal; focus trap, Esc close, restore focus. |
+| `Typeset` | Rendered markdown/HTML. | Use presets; do not style arbitrary rich text ad hoc. |
 
 ---
+## 7. Multi-Component Patterns & Page Templates
 
-## 13. Public vs admin
+### 7.1 Forms & Validation
+
+| Pattern | Rule |
+| --- | --- |
+| Label placement | Always visible above field. `text-xs font-semibold text-slate-800 mb-1`. Never placeholder-only. |
+| Required indicator | `<span className="text-brand-primary">*</span>` next to label; explain requiredness in form where needed. |
+| Helper text | `text-2xs text-slate-500 mt-1`; connected via `aria-describedby`. |
+| Inline error | `text-2xs text-red-500 mt-1`; field gets `aria-invalid="true"` and `aria-describedby` includes error id. |
+| Summary error | For multi-field/submit failures, show banner above submit button; keep focus management sensible. |
+| Validation timing | Per-step/field before advance; server validates again. Do not clear form on failure. |
+| Submit button | One primary submit; loading state keeps label and shows spinner; disabled while submitting. |
+| Read-only fields | Use disabled/read-only styling with explanation; maintain label visibility. |
+| Destructive form actions | Separate from primary submit, use danger/danger-soft, confirm if irreversible. |
+
+**Error message style:** Specific, actionable, Indonesian, formal/warm. Example: "Mohon masukkan nomor WhatsApp yang valid (contoh: 081234567890)."
+
+### 7.2 Data Display & Tables
+
+| Pattern | Rule |
+| --- | --- |
+| Header | `bg-slate-50`, sticky only when needed; clear column labels. |
+| Row density | Admin table default compact (`text-xs`, py 2.5–3). Do not over-compress below readability. |
+| Numeric alignment | Right-align numeric columns; `tabular-nums` for all numbers/dates/times/counts. |
+| Sorting | Sort control in header button with `aria-sort`, visible icon, and deterministic order. |
+| Pagination | Bottom of table/list; show range/count when available; prev/next disabled at bounds. |
+| Responsive overflow | Table in `overflow-x-auto`; below `lg` use card list for booking data. |
+| Empty/loading/error | Skeleton rows for loading; empty state for no data; inline banner for fetch error. |
+
+### 7.3 Feedback & Empty States
+
+| Pattern | Anatomy | Rules |
+| --- | --- | --- |
+| Zero-data empty state | Icon + short explanation + optional action | Explain what will appear; no blame/error tone. |
+| Error boundary/fetch error | Alert banner with reason and next action | Red/amber depending severity; keep retry path. |
+| Confirmation dialog | Title + consequence + cancel + confirm | Destructive confirm uses `danger`; default focus on safe action for destructive flows. |
+| Non-blocking toast | Brief message, optional undo, auto-dismiss if safe | `role="status"` polite; errors may persist. |
+| Success confirmation | Inline/banner/toast with truthful persistence message | Name destination; only after server-confirmed save. |
+
+### 7.4 Page Templates
+
+| Template | Structure | Notes |
+| --- | --- | --- |
+| Public wizard | Navbar + max-w-3xl stepper/content + footer | One primary CTA per step; airy spacing. |
+| Public success | Max-w-2xl centered card + next actions | Celebration restrained; copy/ICS/WhatsApp actions clear. |
+| Admin dashboard | Navbar + admin header + tab nav + content panels + FAB/bottom nav | Dense but readable; permission-aware actions. |
+| Admin modal workflow | Dialog with header/body/footer | Focus trap, escape, restore focus, no nested modal unless unavoidable. |
+| Settings/config | Sectioned panels, sticky/save feedback, read-back confirmation | Unsaved state visible; success/failure truthful. |
+
+---
+## 8. Tailwind Implementation & Governance Rules
+
+### 8.1 Utility Ordering & Composition
+
+| Rule | Specification |
+| --- | --- |
+| Class ordering | Use consistent grouping: layout → box model → typography → visual → interaction → state → responsive. If Prettier/Tailwind sorting plugin is added, follow it; until then, keep readable grouped order. |
+| Inline utilities vs extraction | Keep inline utilities for one-off/local composition. Extract when pattern repeats >=3 times, has variants/states, or needs accessibility behavior. |
+| `cn()` / `tailwind-merge` | Use `cn()`/`tailwind-merge` for component class composition where variant overrides are expected. Do not concatenate conflicting classes blindly. |
+| Arbitrary values | Avoid in components. Allowed only for truly one-off layout constraints not yet tokenized; add TODO/migrate to token if repeated. |
+| Token usage | Prefer theme tokens (`brand-*`, `radius-card`, `shadow-card`, `text-2xs`, motion tokens). For colors, prefer semantic role/Tailwind token over raw hex. |
+| CSS files | Keep global tokens in `src/index.css`. Component-specific complex patterns may use `@layer components` with tokenized values. |
+
+### 8.2 Accessibility Implementation Rules
+
+- **Keyboard:** All interactive controls reachable by Tab; visible focus; Escape closes overlays; dialogs trap focus and restore on close.
+- **ARIA:** Use semantic HTML first. Add ARIA only when needed. Icon-only controls need `aria-label`.
+- **Contrast:** WCAG AA minimum for normal text; verify brand text on white and status text/background pairs.
+- **Motion:** Respect `prefers-reduced-motion: reduce`; keep state changes understandable without motion.
+- **Status:** Never color-only. Include text labels and/or icons.
+- **Forms:** Visible labels, `aria-describedby`, `aria-invalid`, actionable errors.
+
+### 8.3 Keyboard Shortcuts (Admin)
+
+| Shortcut | Action | Notes |
+| --- | --- | --- |
+| `Ctrl/⌘+K` | Open global search/command palette | Toggle; `aria-keyshortcuts` where exposed. |
+| `/` or `F` | Open global search | Ignored while typing/modifier active. |
+| `N` | Create new booking | Permission-aware. |
+| `R` | Refresh admin data | Re-sync. |
+| `1`–`7` | Switch admin tabs | Reservasi, Kalender, Email, Log, Akses, Config, Sheets. |
+| `?` | Toggle shortcut help | `Esc` closes. |
+| `Esc` | Close dialog/palette | Restore focus to trigger. |
+
+### 8.4 Governance & Change Protocol
+
+| Change type | Process | Required checks |
+| --- | --- | --- |
+| New token | Add to `@theme`/`:root` with name, value, intent; update this doc table. | Contrast/usage review; no duplicate token. |
+| New component variant | Add variant recipe, states, accessibility contract in this doc and component code. | Visual QA at 375px/1280px; keyboard/focus; reduced motion. |
+| New component | Document intent, boundaries, anatomy, variants, states, a11y before/with implementation. | Reuse primitives first. |
+| Deprecation | Mark as deprecated in doc with replacement and migration note; remove after migration. | Search usages; update tests/docs. |
+| Breaking visual change | Update doc and affected screenshots/references in same PR. | Verify no drift in public wizard/admin dashboard. |
+
+**Versioning:** Design doc changes follow repo history. For major token/contract changes, add entry in Audit & Changelog.
+
+---
+### 6.11 Product-Specific Components
+
+#### Booking Status & Card System
+
+- **BookingStatusBadge** is the single source for booking status visuals. Do not inline status colors.
+- **BookingCard** composition: header (ID pill + copy + status + overflow) → customer → schedule → notes → actions. Supports compact/read-only/hidden-accent variants.
+- **Schedule panel** is a tinted "boarding pass" panel with date/time and purpose/count; use status-tinted background, hairline divider, `tabular-nums`.
+- **Overflow menu**: portalled, fixed-position, flips near viewport bottom, closes on outside click/scroll/resize/Escape/selection. Always includes "Lihat detail".
+
+#### Calendar
+
+- Views: Bulan/Minggu/Agenda. Month grid uses status-tinted cells; selected has brand border/ring; today marked.
+- Past open days show recorded historical occupancy `x/y` muted; closed/blocked show "Tutup".
+- Day detail shows capacity, stats, slot breakdown, and block/unblock admin action where permitted.
+- Legend is mandatory below month grid.
+
+#### Stepper (Public Wizard)
+
+- 36px circles on 2px track. Completed: `bg-brand-dark text-white`; current: `bg-brand-primary text-white ring-4 ring-rose-200 scale-105`; upcoming: white/slate border.
+- Progress line `h-0.5 bg-brand-primary transition-all duration-300`. Labels hidden below `sm`.
+
+#### Admin Shell
+
+- Desktop tabs: Reservasi, Kalender, Email, Log Aktivitas, Akses & Peran, Config, Sheets.
+- Mobile bottom nav: primary destinations + create action + More. Active state: rose label + top indicator + icon pill.
+- FAB/create action: 56px rose circle, `z-30` desktop, nav-docked mobile. Hidden for read-only/viewer. One action only.
+
+---
+## 9. Product Context, Brand & Content
+
+### 9.1 Product Context
+
+| | |
+| --- | --- |
+| Organisation | Yayasan Rumah Anak Surga Semarang — home for abandoned infants and toddlers. |
+| Public users | Families, communities, donors booking a visit. |
+| Admin users | Pengurus/Buna — caregivers and administrators. |
+| Public core job | Book a visit in under two minutes without disturbing the children's routine. |
+| Admin core job | Decide on requests, see capacity, and adjust rules without a developer. |
+| Tone | Warm, calm, respectful, competent. Never childish, never salesy. |
+
+### 9.2 Brand Rules
+
+- **Name forms:** "Rumah Anak Surga" in nav/headings; "Rumah Anak Surga Semarang" on first mention/emails; "RAnS" only in compact/internal contexts.
+- **Logo:** `public/assets/img/rumahanaksurga_09862866.png`. Render inside white or `bg-brand-light` tile with `rounded-xl` and `object-contain`; never recolor/crop/stretch.
+- **External identity:** display `0812-2605-7151`, link `https://wa.me/6281226057151`, email `rans@rumahanaksurga.com`.
+- **Do not** invent alternate logos, taglines, or English brand names.
+
+### 9.3 Content & Voice
+
+| Rule | Specification |
+| --- | --- |
+| Language | Indonesian, formal but warm. Use "Anda", never "kamu/kalian". |
+| Verbs | Concrete actions: "Simpan Perubahan", "Uji Koneksi (Test Ping)", "Tandai Selesai Hadir". |
+| Avoid | "user", "submit", "error", "invalid", generic "Terjadi kesalahan" without next step. |
+| Status vocabulary | `pending`=Menunggu, `approved`=Disetujui, `completed`=Selesai, `declined`=Ditolak, `cancelled`=Dibatalkan, `no_show`=Tidak Hadir. |
+| Dates/times | Display via configured format helpers; never raw ISO to visitors. Include timezone label (e.g. WIB) in public copy. |
+| Phone | Display `0812-2605-7151`; link `wa.me/6281226057151`. |
+| Emojis | Only static decoration in approved success celebration; never animated, never elsewhere. |
+
+### 9.4 Public vs Admin
 
 | | Public | Admin |
 | --- | --- | --- |
 | Goal | Confidence and completion | Speed and control |
-| Density | Airy, one task per step | Compact, multiple panels per tab |
-| Type | `text-sm` body, larger headings | `text-xs` body, `text-base` headings |
-| Colour | Rose as invitation, soft rose panels | Rose only for active state and key codes |
+| Density | Airy | Compact, repeat-use |
+| Type | `text-sm` body | `text-xs`/`text-sm` body |
+| Color | Rose as invitation | Rose as active/identity signal |
 | Feedback | Encouraging, explanatory | Terse, operational |
-| Errors | Explain the rule and the alternative | State the failure and the next action |
-| Motion | Slightly more (step, success) | Minimal |
+| Errors | Explain rule and alternative | State failure and next action |
 
-Do not port admin density into the public wizard, and do not port public whitespace into data
-tables.
-
----
-
-## 14. Do / Don't
+### 9.5 Do / Don't
 
 | Do | Don't |
 | --- | --- |
-| Use `bg-white` + `border-slate-200` + `shadow-2xs` for surfaces | Add glassmorphism, heavy blur, or coloured panels |
-| Keep one primary button per view | Put two filled rose buttons side by side |
-| Reuse `BookingStatusBadge` | Inline new status colours |
-| Show specific validation messages | Show `alert()` or generic "Terjadi kesalahan" |
-| Use `font-mono` for IDs, dates, slots | Use mono for body copy |
-| Keep the 4-step wizard order | Add a fifth step or reorder to start with scheduling |
-| Hide tab labels below `sm` only for the stepper | Wrap admin tabs onto two lines |
-| Use `title` **and** `aria-label` on icon buttons | Ship an icon-only button with neither |
-| Confirm declines with a reason field | Decline silently |
-| Test at 375 px and 1280 px | Assume desktop-only admin usage |
+| Use tokenized surfaces/borders/shadows | Add glassmorphism/heavy blur/random colored panels. |
+| Keep one primary button per view | Put two filled rose buttons side by side. |
+| Reuse `BookingStatusBadge` | Inline new status colors. |
+| Show specific validation messages | Use `alert()` or generic errors. |
+| Use `font-mono` + `tabular-nums` for IDs/dates/counts | Use mono for body copy. |
+| Test at 375px and 1280px | Assume desktop-only admin usage. |
+| Use `aria-label` on icon-only controls | Ship icon-only button without accessible name. |
+| Confirm declines/destructive actions | Decline or delete silently. |
 
 ---
-
-## 15. File map
+## 10. File Map
 
 | Concern | File(s) |
 | --- | --- |
-| Design tokens, base layer, typeset (`src/index.css` §1–§4) | `src/index.css` |
-| Typeset wrapper component | `src/components/ui/Typeset.tsx` |
-| Font, base body classes, metadata | `index.html` |
-| App shell, footer, page background | `src/App.tsx`, `src/components/layout/*` |
-| Navigation | `src/components/Navbar.tsx` |
-| Public wizard & flow | `src/components/wizard/BookingWizard.tsx`, `WizardLayout.tsx`, `WizardStepper.tsx`, `WizardSuccess.tsx`, `ManageBookingModal.tsx`, `steps/*`, `useBookingWizard.ts`, `availability.ts`, `wizardUtils.ts` |
-| Public info/modals | `src/components/public/PublicInfoStrip.tsx`, `src/components/GuidelinesModal.tsx`, `src/components/LocationModal.tsx` |
-| Root app state & runtime modules | `src/hooks/useRansApp.ts`, `src/hooks/rans/*` |
-| Admin shell/tabs/header/sync UI | `src/components/admin/AdminDashboard.tsx`, `layout/*`, `hooks/useConfigDraft.ts` |
-| Login/auth UI | `src/components/admin/auth/AdminLoginScreen.tsx` |
-| Dashboard/KPI UI | `src/components/admin/dashboard/*` (KPI components, toast/fab, state hooks) |
-| Bookings UI & modals | `src/components/admin/bookings/*` (toolbar/list/table/cards/panels, detail/decline/edit/create modals and create form steps); detail modal includes Google Calendar sync status + manual resync |
-| Calendar UI | `src/components/admin/calendar/*` (tab Month/Week/Agenda, grid, week/agenda views, day summary/bookings with slot breakdown, block/unblock, historical performance, desktop scroll) |
-| Email editor UI | `src/components/admin/emails/*` |
-| Config forms | `src/components/admin/config/*` (ConfigTab, subtabs, `shared/*`, `availability/*`, `quota/*`) |
-| Sheets integration UI | `src/components/admin/sheets/*` |
-| Shared admin/UI primitives | `src/components/admin/shared/BookingStatusBadge.tsx`, `src/components/ui/*` (`scroll-area.tsx`, `button.tsx`, `card.tsx`, etc.) |
-| Dialog a11y/presence hooks | `src/hooks/useDialogA11y.ts`, `src/hooks/useAnimatedDialog.ts` |
-| Domain/data layer (split) | `src/data/*` (`mockDatabase.ts` barrel, `slotEngine.ts`, `defaultConfig.ts`, etc.) |
-| i18n | `src/i18n/*`, `src/i18n/translations.ts` |
-| Utilities | `src/utils/date.ts`, `src/utils/bookingTransforms.ts`, `src/utils/apiClient.ts`, `src/utils/appPersistence.ts`, GAS template render/loaders in `src/utils/*` |
-| Local API server (split) | `server.ts`, `server/{state,auth,validation}.ts`, `server/routes/*` |
-| Canonical GAS source & build | `src/utils/gas/*.gs`, `scripts/build-apps-script.ts`, generated `google-apps-script/Code.gs` |
+| Design tokens, base, typeset, motion, utilities | `src/index.css` |
+| Font loading/body defaults | `index.html` |
+| UI primitives | `src/components/ui/button.tsx`, `badge.tsx`, `card.tsx`, `Tabs.tsx`, `native-select.tsx`, `switch.tsx`, `skeleton.tsx`, `tooltip.tsx`, `drawer.tsx`, `scroll-area.tsx`, `Pagination.tsx`, `Typeset.tsx` |
+| Dialog a11y/presence | `src/hooks/useDialogA11y.ts`, `src/hooks/useAnimatedDialog.ts` |
+| Admin shell | `src/components/admin/AdminDashboard.tsx`, `layout/*`, `AdminHeader.tsx`, `AdminTabs.tsx` |
+| Admin bookings | `src/components/admin/bookings/*` |
+| Admin calendar | `src/components/admin/calendar/*` |
+| Admin config/emails/logs/access/sheets | `src/components/admin/config/*`, `emails/*`, `logs/*`, `access/*`, `sheets/*` |
+| Public wizard | `src/components/wizard/*` |
+| Shared status | `src/components/admin/shared/BookingStatusBadge.tsx` |
+| Utilities | `src/utils/date.ts`, `src/utils/bookingTransforms.ts`, `src/utils/apiClient.ts` |
+| Canonical GAS source | `src/utils/gas/*.gs` (separate styling surface; may contain explicit HTML color values for email/client compatibility) |
 
 ---
 
-## 16. Known gaps and next steps
+## 11. Audit & Changelog
 
-1. **`aria-live` coverage** — key toasts/errors now announce (`role="status"` / `role="alert"`
-   on copy, save, and submit feedback in wizard and admin), but not every confirmation surface
-   in the dashboard has been audited.
-2. **Press/focus consistency** — primary CTAs, booking actions, tabs, filters, header/modals, wizard actions, confirm dialogs, logs/calendar/booking toolbar controls, and key admin utility buttons now have press feedback and/or `focus-visible` treatment; continue auditing remaining form and utility controls for full consistency.
-3. **Token adoption (remaining surfaces)** — app components now prefer `brand-*` token utilities and `text-2xs`/`text-3xs` over arbitrary hex/pixel classes, and `src/index.css` numerics/motion/typeset are tokenized. Remaining hardcoded styling lives mainly in email/HTML template strings (e.g. `src/data/mockDatabase.ts`, `src/utils/emailSignature.ts`, `src/utils/gas/*.gs`/generated GAS, email preview/editor snippets), docs examples, and some layout-specific arbitrary/inline values — extract into named tokens/constants where practical.
-4. **Table density** — the desktop booking table now gets full width until `xl` and fits at 1024 px;
-   long visitor notes still truncate by design (they open in the detail modal).
-5. **Motion polish** — modal exit/entrances and some purposeful feedback micro-interactions are in
-   place (e.g. save/copy confirmations and panel reveals); continue extending subtle, feedback-only
-   motion where it aids clarity (no decorative motion).
+### 11.1 Gaps Identified in Original `docs/DESIGN.md`
+
+| Gap | Impact | Resolution in this upgrade |
+| --- | --- | --- |
+| No explicit token tier architecture | Hard for humans/agents to know where to add tokens or how semantic theming works. | Added Tier 1/2/3 model with current primitives, semantic contract, component-scoped tokens, and theme matrix. |
+| No theme switching matrix | Dark mode readiness unclear; risk of scattered `dark:` overrides later. | Added Light/Dark semantic mapping table and implementation rules; marked dark as target/not shipped. |
+| Typography documented informally | Missing strict role matrix, max widths, overflow rules, pairing rules. | Added font loading/feature rules, full type scale matrix, pairing/overflow/tabular-nums rules. |
+| Component specs incomplete | Missing exhaustive state matrices, cva recipes, accessibility contracts for all primitives. | Added full specs for Button, Input/Select/Textarea, Card, Badge, Table, Modal/Drawer, Toast/Alert, Tabs, Empty State, plus additional primitives. |
+| Motion rules present but not fully systematized | Durations/easing recipes and reduced-motion mapping spread out. | Added motion token table, standard recipes, and reduced-motion rules. |
+| Layout/elevation/z-index not fully formalized | Risk of arbitrary spacing/shadows/z-index. | Added spatial rhythm, grid/container rules, elevation model, z-index scale. |
+| Governance/change protocol missing | New tokens/components could drift without review process. | Added utility composition, a11y implementation, shortcut map, and governance/change protocol. |
+| Some existing doc references arbitrary values as patterns | Encourages magic-number propagation. | Reframed as current implementation/migration targets; prescribed tokenized alternatives. |
+| Accessibility gaps listed but not tied to component contracts | Easy to miss during implementation. | Added per-component accessibility contracts and global a11y implementation rules. |
+
+### 11.2 Key Structural Improvements
+
+- Reorganized document into required system architecture: philosophy/guardrails, token architecture, typography, layout/elevation, motion, component specs, patterns, governance.
+- Preserved existing RAnS brand decisions: rose brand palette, Instrument Sans/Jakarta/Serif/JetBrains Mono, slate neutrals, warm/formal Indonesian voice, public-vs-admin density split.
+- Made component contracts explicit with intent, boundaries, anatomy, variants/sizes, state matrices, and accessibility requirements.
+- Added semantic token contract and dark-mode matrix to prevent future ad-hoc theme styling.
+- Added concrete anti-slop guardrails to reduce generic AI/template UI drift.
+- Added governance protocol for token/component changes, deprecation, and QA checks.
+
+### 11.3 Remaining Migration Gaps (Codebase)
+
+- **Semantic token adoption:** Many components still use direct Tailwind slate/brand classes; migrate to semantic tokens incrementally during touched-file refactors.
+- **Arbitrary value cleanup:** Some legacy arbitrary values remain in components; replace with tokens/utilities when touched.
+- **Dark mode:** Contract defined here but not shipped; requires token wiring, component audit, and contrast validation.
+- **A11y audit coverage:** `aria-live` coverage, icon-only label consistency, disabled-date/slot reason announcements, and tab roving tabindex should be audited.
+- **Email template styling:** GAS/email HTML templates are a separate rendering surface with explicit color values for client compatibility; keep aligned with brand tokens where practical.
+
+---

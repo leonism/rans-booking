@@ -533,7 +533,7 @@ function saveSystemConfig_(config) {
     "System configuration JSON (without email template bodies)"
   );
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "cancellation", "rejectionNotification", "visitReminder", "thankYouNote"];
   var templates = merged.emailTemplates || {};
   for (var i = 0; i < templateKeys.length; i++) {
     var templateKey = templateKeys[i];
@@ -1056,7 +1056,7 @@ function normalizeNotificationSettings_(value, config) {
   var defaults = {
     visitorEnabled: baseConfig.emailNotificationVisitor !== false,
     adminEnabled: baseConfig.emailNotificationAdmin !== false,
-    visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, rejection: true, reminder: true, thankYou: true },
+    visitorEvents: { pendingRegistration: true, approval: true, scheduleChange: true, cancellation: true, rejection: true, reminder: true, thankYou: true },
     adminEvents: { newBooking: true, pendingSla: true, dailyDigest: false },
     adminRecipients: []
   };
@@ -1085,6 +1085,7 @@ function normalizeNotificationSettings_(value, config) {
       pendingRegistration: boolVal(veRaw.pendingRegistration, true),
       approval: boolVal(veRaw.approval, true),
       scheduleChange: boolVal(veRaw.scheduleChange, true),
+      cancellation: boolVal(veRaw.cancellation, true),
       rejection: boolVal(veRaw.rejection, true),
       reminder: boolVal(veRaw.reminder, true),
       thankYou: boolVal(veRaw.thankYou, true)
@@ -1251,7 +1252,7 @@ function mergeConfig_(base, override) {
     if (Object.prototype.hasOwnProperty.call(override, key)) result[key] = override[key];
   }
 
-  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "rejectionNotification", "visitReminder", "thankYouNote"];
+  var templateKeys = ["pendingRegistration", "approvalNotification", "scheduleChange", "cancellation", "rejectionNotification", "visitReminder", "thankYouNote"];
   var baseTemplates = base.emailTemplates || {};
   var overrideTemplates = override.emailTemplates || {};
   result.emailTemplates = {};

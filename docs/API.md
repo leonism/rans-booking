@@ -315,7 +315,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `test_calendar_connection` | admin session | Test calendar connectivity | `sessionToken`, `calendarId?` | `calendarName`, `calendarId`, `message` |
 | `sync_booking_calendar` | owner | Manual calendar sync/resync for booking | `sessionToken`, `bookingId` | `booking` |
 | `lookup_public_booking` | booking ID + confirmation code | Public self-service lookup | `bookingId`, `confirmationCode` | sanitized `booking`, `permissions` |
-| `public_cancel_booking` | booking ID + confirmation code | Public self-service cancel | `bookingId`, `confirmationCode`, `reason?` | sanitized `booking`, `message` |
+| `public_cancel_booking` | booking ID + confirmation code | Public self-service cancel | `bookingId`, `confirmationCode`, `reason?`, `lang?` | sanitized `booking`, `message` |
 | `public_reschedule_booking` | booking ID + confirmation code | Public self-service reschedule | `bookingId`, `confirmationCode`, `visitDate`, `timeSlotStart` | sanitized `booking`, `message` |
 
 ### Action details
@@ -483,7 +483,8 @@ Side effects (best effort, config-dependent):
 - `approved` → `approvalNotification` email (if enabled).
 - `completed` → `thankYouNote` only when not already sent and `shouldSendThankYou_`/automation policy allows.
 - `declined` → `rejectionNotification` email (if enabled).
-- `no_show` / `cancelled` → no status notification email.
+- `no_show` → no status notification email.
+- `cancelled` → no status notification email for admin-initiated status updates; guest self-service cancellation via `public_cancel_booking` sends the `cancellation` template when enabled.
 - Calendar lifecycle sync still runs for status updates.
 - `skipNotification: true` skips status notification emails for that update (used by admin Undo), while keeping calendar lifecycle sync.
 
