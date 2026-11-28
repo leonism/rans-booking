@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Home } from 'lucide-react';
+import { Download, Home, Search } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -21,6 +21,8 @@ interface BookingToolbarProps {
   exportCount?: number;
   className?: string;
   onOpenGlobalSearch?: () => void;
+  /** Mobile-only content rendered inside the toolbar card (e.g. booking cards). */
+  mobileList?: React.ReactNode;
 }
 
 const SORT_OPTIONS: Array<{ id: BookingSortId; label: string }> = [
@@ -42,7 +44,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   exportDisabled = false,
   exportCount = 0,
   className = '',
-  onOpenGlobalSearch
+  onOpenGlobalSearch,
+  mobileList
 }) => {
   if (isLoading) {
     return (
@@ -86,6 +89,53 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
         </div>
 
         <div className="flex w-full shrink-0 flex-row flex-wrap items-center gap-2 sm:w-auto md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto lg:w-auto">
+          <div className="relative hidden min-w-0 md:block md:w-72 md:flex-none md:portrait:w-full md:portrait:basis-full ipad-mini-portrait:w-full ipad-mini-portrait:basis-full md:landscape:w-72 md:landscape:basis-auto">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            {onOpenGlobalSearch ? (
+              <button
+                type="button"
+                onClick={onOpenGlobalSearch}
+                aria-label="Buka pencarian global"
+                aria-keyshortcuts="Control+K Meta+K"
+                className={`flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors hover:bg-slate-50 hover:border-slate-300 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px] ${searchQuery ? 'pr-20 sm:pr-24' : 'pr-3'}`}
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {searchQuery ? (
+                    <span className="text-slate-900">{searchQuery}</span>
+                  ) : (
+                    'Cari reservasi, halaman, atau aksi...'
+                  )}
+                </span>
+                <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Ctrl/⌘ K</kbd>
+              </button>
+            ) : (
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => onSearchQueryChange(e.target.value)}
+                placeholder="Cari nama, email, WA..."
+                aria-label="Cari reservasi"
+                aria-keyshortcuts="/ F"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+              />
+            )}
+            {onOpenGlobalSearch && searchQuery ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSearchQueryChange('');
+                }}
+                aria-label="Hapus filter pencarian"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700 sm:right-[4.75rem]"
+              >
+                Hapus
+              </button>
+            ) : null}
+          </div>
           <label className="flex min-w-0 flex-1 items-center sm:flex-none md:portrait:w-full md:portrait:basis-full ipad-mini-portrait:w-full ipad-mini-portrait:basis-full md:landscape:w-auto md:landscape:basis-auto">
             <span className="sr-only">Urutkan</span>
             <NativeSelect
@@ -149,6 +199,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           </Tabs.List>
         </Tabs.ListContainer>
       </Tabs>
+      {mobileList ? <div className="md:hidden -mx-4 -mb-4 sm:-mx-5 sm:-mb-5">{mobileList}</div> : null}
     </div>
   );
 };

@@ -225,12 +225,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                         aria-label="Continue with Google"
                       />
                     </div>
-                    {isLoggingIn ? (
-                      <p className="flex items-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
-                        <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-                        <span>Memverifikasi akun Google…</span>
-                      </p>
-                    ) : null}
+                    {/* Verification status shown below Setting button */}
                   </div>
                 )}
               </div>
@@ -282,6 +277,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
             </div>
           </details>
         )}
+
+        {!bootstrapping && isLoggingIn ? (
+          <p className="mx-4 mt-2 flex items-center justify-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
+            <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
+            <span className="animate-pulse">Memverifikasi akun Google…</span>
+          </p>
+        ) : null}
 
         {!bootstrapping && (
           <div className="mt-4 pt-1 text-center">

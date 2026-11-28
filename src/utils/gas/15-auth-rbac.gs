@@ -93,14 +93,15 @@ function getAdminSessionsSheet_() {
  */
 function registerSession_(token, session, ttlSeconds, meta) {
   try {
-    if (!token || !session || session.type !== "user") return;
+    if (!token || !session) return;
+    var sessionType = session.type === "user" ? "user" : "legacy";
     meta = meta || {};
     var now = new Date();
     var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
     getAdminSessionsSheet_().appendRow([
       token,
-      session.userId || "",
-      session.email || "",
+      sessionType === "user" ? (session.userId || "") : "__legacy__",
+      sessionType === "user" ? (session.email || "") : (session.role === "viewer" ? "viewer" : "owner"),
       now.toISOString(),
       expiresAt.toISOString(),
       "",
@@ -215,27 +216,38 @@ function rehydrateUserSessionFromRegistry_(token) {
     if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
 
     var userId = String(row[1] || "").trim();
-    var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
-    if (!user) return null;
-    if (String(user.status || "active").toLowerCase() === "suspended") return null;
+    var legacyRoleHint = String(row[2] || "").trim().toLowerCase();
 
-    var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
-    var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
-    var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
-    var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+    var session;
+    if (userId === "__legacy__") {
+      session = {
+        type: "legacy",
+        role: legacyRoleHint === "viewer" ? "viewer" : "owner",
+        permissions: []
+      };
+    } else {
+      var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
+      if (!user) return null;
+      if (String(user.status || "active").toLowerCase() === "suspended") return null;
 
-    var session = {
-      type: "user",
-      userId: user.id || userId,
-      googleSubjectId: user.googleSubjectId || "",
-      email: user.email || String(row[2] || ""),
-      displayName: user.displayName || "",
-      username: user.username || "",
-      roleId: user.roleId || (role ? role.id : ""),
-      roleName: role ? role.name : "",
-      permissions: permissions,
-      role: isSuperAdmin || hasWrite ? "owner" : "viewer"
-    };
+      var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
+      var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+      var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
+      var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+
+      session = {
+        type: "user",
+        userId: user.id || userId,
+        googleSubjectId: user.googleSubjectId || "",
+        email: user.email || legacyRoleHint,
+        displayName: user.displayName || "",
+        username: user.username || "",
+        roleId: user.roleId || (role ? role.id : ""),
+        roleName: role ? role.name : "",
+        permissions: permissions,
+        role: isSuperAdmin || hasWrite ? "owner" : "viewer"
+      };
+    }
 
     var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
     var cacheTtl = Math.min(21600, remainingSeconds);

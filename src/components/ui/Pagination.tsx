@@ -35,36 +35,43 @@ export const Pagination: React.FC<PaginationProps> = ({
   return (
     <nav
       aria-label="Navigasi halaman reservasi"
-      className={`flex flex-col gap-2 border-t border-slate-100 bg-slate-50/30 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 ${className}`}
+      className={`flex flex-row items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/30 px-3 py-2.5 sm:px-4 sm:py-3 ${className}`}
     >
-      <p className="text-xs text-slate-500 sm:text-[13px]">
+      <p className="min-w-0 truncate text-[11px] text-slate-500 sm:text-[13px]">
         {from != null && to != null && totalItems != null ? (
           <>
             <span className="font-medium tabular-nums text-slate-700">
               {from}–{to}
             </span>{' '}
-            dari <span className="font-medium tabular-nums text-slate-700">{totalItems}</span> reservasi
+            <span className="hidden sm:inline">dari </span>
+            <span className="sm:hidden">/ </span>
+            <span className="font-medium tabular-nums text-slate-700">{totalItems}</span>
+            <span className="hidden sm:inline"> reservasi</span>
           </>
         ) : (
           <>
-            Halaman <span className="font-medium tabular-nums text-slate-700">{safePage}</span> dari{' '}
+            <span className="sm:hidden">Hal. </span>
+            <span className="hidden sm:inline">Halaman </span>
+            <span className="font-medium tabular-nums text-slate-700">{safePage}</span>{' '}
+            <span className="sm:hidden">/ </span>
+            <span className="hidden sm:inline">dari </span>
             <span className="font-medium tabular-nums text-slate-700">{safeTotalPages}</span>
           </>
         )}
       </p>
 
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() => onPageChange(safePage - 1)}
           disabled={!canPrev}
           aria-label="Halaman sebelumnya"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 transition-[color,background-color,transform,box-shadow] duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 transition-[color,background-color,transform,box-shadow] duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 sm:h-10 sm:w-10"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <span className="min-w-[4rem] text-center text-xs font-medium tabular-nums text-slate-600 sm:text-[13px]">
+        <span className="min-w-[3rem] text-center text-[11px] font-medium tabular-nums text-slate-600 sm:min-w-[4rem] sm:text-[13px]">
           {safePage} / {safeTotalPages}
         </span>
 
@@ -73,7 +80,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => onPageChange(safePage + 1)}
           disabled={!canNext}
           aria-label="Halaman berikutnya"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 transition-[color,background-color,transform,box-shadow] duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 ring-1 ring-slate-200 transition-[color,background-color,transform,box-shadow] duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 sm:h-10 sm:w-10"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

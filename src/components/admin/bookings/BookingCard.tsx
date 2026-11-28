@@ -15,6 +15,7 @@ interface BookingCardProps {
   showNotes?: boolean;
   showActions?: boolean;
   showAccent?: boolean;
+  hideBorder?: boolean;
   onApprove?: (id: string) => void;
   onComplete?: (id: string) => void;
   onCancel?: (id: string) => void;
@@ -57,6 +58,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   showNotes = true,
   showActions = true,
   showAccent = true,
+  hideBorder = false,
   onApprove = noopId,
   onComplete = noopId,
   onCancel = noopId,
@@ -70,9 +72,11 @@ export const BookingCard: React.FC<BookingCardProps> = ({
 
   return (
     <div
-      className={`@container relative overflow-hidden rounded-card border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[box-shadow,border-color] duration-200 hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] motion-reduce:transition-none ${
-        compact ? 'p-3' : 'p-3.5 sm:p-4'
-      }`}
+      className={`@container relative overflow-hidden rounded-card bg-white transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${
+        hideBorder
+          ? 'border border-transparent shadow-none hover:border-transparent hover:shadow-none'
+          : 'border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]'
+      } ${compact ? 'p-3' : 'p-3.5 sm:p-4'}`}
     >
       {showAccent && (
         <span

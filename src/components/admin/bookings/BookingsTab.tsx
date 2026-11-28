@@ -3,6 +3,9 @@ import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '
 import { BookingToolbar } from '@/src/components/admin/bookings/BookingToolbar';
 import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
 import { BookingsListSection } from '@/src/components/admin/bookings/BookingsListSection';
+import { BookingMobileCards } from '@/src/components/admin/bookings/BookingMobileCards';
+import { Pagination } from '@/src/components/ui/Pagination';
+import { BOOKINGS_PAGE_SIZE } from '@/src/components/admin/bookings/useBookingsView';
 import { CapacitySummarySection } from '@/src/components/admin/bookings/CapacitySummaryCard';
 import { UpcomingVisitsPanel } from '@/src/components/admin/bookings/UpcomingVisitsPanel';
 import { useBookingsView } from '@/src/components/admin/bookings/useBookingsView';
@@ -184,6 +187,23 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 {...capacityProps}
               />
             </div>
+            <div className="min-w-0 md:hidden">
+              <UpcomingVisitsPanel
+                bookings={view.upcomingApprovedBookings}
+                config={config}
+                onOpenCalendar={onOpenCalendar}
+                onDetail={view.openDetail}
+                onApprove={canWrite ? view.handleApprove : undefined}
+                onComplete={canWrite ? view.handleComplete : undefined}
+                onCancel={canWrite ? view.handleCancel : undefined}
+                onDecline={canWrite ? view.setDeclineTarget : undefined}
+                onEdit={canReschedule ? view.setEditTarget : undefined}
+                onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
+                pendingBookingId={view.pendingBookingId}
+                pendingAction={view.pendingAction}
+                isLoading={isLoading}
+              />
+            </div>
             <div className="min-w-0">
               <BookingToolbar
                 searchQuery={searchQuery}
@@ -199,6 +219,34 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 exportDisabled={isLoading || view.filteredBookings.length === 0}
                 exportCount={view.filteredBookings.length}
                 onOpenGlobalSearch={onOpenGlobalSearch}
+                mobileList={
+                  <>
+                    <BookingMobileCards
+                      bookings={view.pagedBookings}
+                      config={config}
+                      pendingBookingId={view.pendingBookingId}
+                      pendingAction={view.pendingAction}
+                      onApprove={canWrite ? view.handleApprove : undefined}
+                      onComplete={canWrite ? view.handleComplete : undefined}
+                      onCancel={canWrite ? view.handleCancel : undefined}
+                      onDecline={canWrite ? view.setDeclineTarget : undefined}
+                      onEdit={canReschedule ? view.setEditTarget : undefined}
+                      onDetail={view.openDetail}
+                      onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
+                    />
+                    {view.filteredBookings.length > 0 && (
+                      <div className="px-4 pb-4">
+                        <Pagination
+                          page={view.page}
+                          totalPages={view.totalPages}
+                          onPageChange={view.handlePageChange}
+                          totalItems={view.filteredBookings.length}
+                          pageSize={BOOKINGS_PAGE_SIZE}
+                        />
+                      </div>
+                    )}
+                  </>
+                }
               />
             </div>
           </div>
@@ -257,7 +305,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
-                className="md:portrait:h-full md:landscape:h-auto"
+                className="hidden md:block md:portrait:h-full md:landscape:h-auto"
               />
             </div>
           </div>

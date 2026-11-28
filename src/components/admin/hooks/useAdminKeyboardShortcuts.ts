@@ -25,8 +25,6 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
-
       const key = e.key.toLowerCase();
       const metaOrCtrl = e.metaKey || e.ctrlKey;
 
@@ -44,35 +42,38 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
         setHelpOpen(v => !v);
         return;
       }
-      if (key === 'escape' && helpOpen) {
-        e.preventDefault();
-        setHelpOpen(false);
+      if (key === 'escape') {
+        if (helpOpen) {
+          e.preventDefault();
+          setHelpOpen(false);
+        }
         return;
       }
       if (helpOpen) return;
+      if (e.defaultPrevented) return;
 
-      if (key === '/' || key === 'f') {
+      if (!e.shiftKey && (key === '/' || key === 'f')) {
         if (handlers.onFocusSearch) {
           e.preventDefault();
           handlers.onFocusSearch();
         }
         return;
       }
-      if (key === 'n') {
+      if (!e.shiftKey && key === 'n') {
         if (handlers.onCreateBooking) {
           e.preventDefault();
           handlers.onCreateBooking();
         }
         return;
       }
-      if (key === 'r') {
+      if (!e.shiftKey && key === 'r') {
         if (handlers.onRefresh) {
           e.preventDefault();
           handlers.onRefresh();
         }
         return;
       }
-      if (/^[1-7]$/.test(key)) {
+      if (!e.shiftKey && /^[1-7]$/.test(key)) {
         const tab = TABS[Number(key) - 1];
         if (tab && handlers.onSelectTab) {
           e.preventDefault();
