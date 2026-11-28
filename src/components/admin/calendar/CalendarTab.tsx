@@ -161,16 +161,10 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
       queuedUndoRef.current = null;
       undoQueuedConsumedRef.current = false;
       dismissUndoAction();
-    } else {
-      if (undoQueuedConsumedRef.current) {
-        undoQueuedConsumedRef.current = false;
-        undoActionRef.current = null;
-        setUndoAction(null);
-      } else {
-        const next = { id: Date.now(), message: undoMessage, run: undoRun };
-        undoActionRef.current = next;
-        setUndoAction(next);
-      }
+    } else if (undoQueuedConsumedRef.current) {
+      undoQueuedConsumedRef.current = false;
+      undoActionRef.current = null;
+      setUndoAction(null);
     }
     return ok;
   };
@@ -230,19 +224,6 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
       undoQueuedConsumedRef.current = false;
       undoActionRef.current = null;
       setUndoAction(null);
-    } else {
-      const nextUndo = {
-        id: Date.now(),
-        message: `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`,
-        run: async () => {
-          const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
-          if (!restore.ok) {
-            setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
-          }
-        },
-      };
-      undoActionRef.current = nextUndo;
-      setUndoAction(nextUndo);
     }
     return { ok: true };
   };
@@ -334,7 +315,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
               <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Kalender & Kepadatan</span>
             </h2>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[13px] md:block">
               Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.
             </p>
             {(dataMode || lastSyncedAt) && (

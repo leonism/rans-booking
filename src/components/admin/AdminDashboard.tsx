@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminDashboardProps, AdminTabId } from '@/src/components/admin/types';
-import { Database, History, Settings, X } from 'lucide-react';
+import { Database, History, Settings, Shield, X } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
 import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
 import { SyncErrorBanner } from '@/src/components/admin/layout/SyncErrorBanner';
@@ -226,7 +226,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }`}
     >
       <div className="space-y-4 sm:space-y-5">
-        {activeTab === 'bookings' || activeTab === 'emails' || activeTab === 'logs' || activeTab === 'config' || activeTab === 'sheets' ? (
+        {activeTab === 'bookings' || activeTab === 'emails' || activeTab === 'logs' || activeTab === 'config' || activeTab === 'sheets' || activeTab === 'access' ? (
           <AdminHeader
             contactEmail={config.contactEmail}
             loggedInEmail={sessionUser?.email}
@@ -243,13 +243,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ? 'Konfigurasi Sistem'
                   : activeTab === 'sheets'
                     ? 'Google Sheets & Apps Script'
-                    : undefined
+                    : activeTab === 'access'
+                      ? 'Akses & Peran'
+                      : undefined
             }
-            mobileSubtitle={
-              activeTab === 'logs'
-                ? 'Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.'
-                : undefined
-            }
+            mobileSubtitle={undefined}
             mobileIcon={
               activeTab === 'logs'
                 ? <History className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
@@ -257,7 +255,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
                   : activeTab === 'sheets'
                     ? <Database className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-                    : undefined
+                    : activeTab === 'access'
+                      ? <Shield className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                      : undefined
             }
           />
         ) : (

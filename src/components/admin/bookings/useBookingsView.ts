@@ -216,16 +216,10 @@ export function useBookingsView({
       queuedUndoRef.current = null;
       undoQueuedConsumedRef.current = false;
       dismissUndoAction();
-    } else {
-      if (undoQueuedConsumedRef.current) {
-        undoQueuedConsumedRef.current = false;
-        undoActionRef.current = null;
-        setUndoAction(null);
-      } else {
-        const next = { id: Date.now(), message: undoMessage, run: undoRun };
-        undoActionRef.current = next;
-        setUndoAction(next);
-      }
+    } else if (undoQueuedConsumedRef.current) {
+      undoQueuedConsumedRef.current = false;
+      undoActionRef.current = null;
+      setUndoAction(null);
     }
     return ok;
   };
@@ -358,19 +352,6 @@ export function useBookingsView({
       undoQueuedConsumedRef.current = false;
       undoActionRef.current = null;
       setUndoAction(null);
-    } else {
-      const nextUndo = {
-        id: Date.now(),
-        message: `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`,
-        run: async () => {
-          const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
-          if (!restore.ok) {
-            setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
-          }
-        },
-      };
-      undoActionRef.current = nextUndo;
-      setUndoAction(nextUndo);
     }
     return { ok: true };
   };

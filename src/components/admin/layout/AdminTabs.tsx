@@ -216,7 +216,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       <nav
         ref={navRef}
         aria-label="Navigasi admin"
-        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/80 bg-white/96 shadow-bottom-nav backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/60 bg-white/75 shadow-bottom-nav backdrop-blur-lg md:hidden"
       >
         {isLoading ? (
           <div
