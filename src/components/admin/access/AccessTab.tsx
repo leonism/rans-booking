@@ -439,72 +439,18 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3">
+      <div className="hidden items-start justify-between gap-3 md:flex">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900">
+            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <Shield className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
               <span>Akses & Peran</span>
             </h2>
-            <Tooltip>
-              <TooltipTrigger>
-                <button
-                  type="button"
-                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                  aria-label="Info Akses & Peran"
-                >
-                  <Info className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[20rem] text-left">
-                Kelola siapa yang bisa masuk ke portal admin, peran apa yang mereka miliki, dan izin apa saja yang boleh dilakukan. Perubahan sensitif dicatat di Log Aktivitas.
-              </TooltipContent>
-            </Tooltip>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 hidden text-sm text-slate-600 md:block">
             Kelola akun admin Google, peran, dan izin. Perubahan peran/suspensi mencabut sesi aktif.
           </p>
-          {(dataMode || lastSyncedAt) && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs md:hidden">
-              {dataMode ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
-                  {(() => {
-                    const health = getConnectionHealth(dataMode, lastSyncedAt, syncError);
-                    return (
-                      <span
-                        className="relative flex h-2 w-2 shrink-0"
-                        aria-hidden={health ? undefined : true}
-                        role={health ? 'img' : undefined}
-                        aria-label={health ? HEALTH_CLASS[health].label : undefined}
-                        title={health ? HEALTH_CLASS[health].label : undefined}
-                      >
-                        <span className={`absolute inline-flex h-full w-full rounded-full ${health ? HEALTH_CLASS[health].outer : 'bg-brand-primary/30'}`} />
-                        <span className={`relative inline-flex h-2 w-2 rounded-full ${health ? HEALTH_CLASS[health].inner : 'bg-brand-primary'}`} />
-                      </span>
-                    );
-                  })()}
-                  {DATA_MODE_LABEL[dataMode]}
-                </span>
-              ) : null}
-              {lastSyncedAt ? (
-                <span className="text-slate-500">
-                  Sinkron {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSyncedAt))}
-                </span>
-              ) : null}
-            </div>
-          )}
         </div>
-        <Tooltip>
-          <TooltipTrigger>
-            <span className="inline-flex">
-              <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                Segarkan
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Muat ulang daftar akun dan peran terbaru.</TooltipContent>
-        </Tooltip>
       </div>
 
       {notice ? (
@@ -532,7 +478,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       {canViewUsers && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 font-jakarta shadow-sm sm:p-5">
           <div className="mb-4">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Users className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
               <h3 className="font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Akun Admin</h3>
               <Tooltip>
@@ -543,6 +489,19 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 </TooltipTrigger>
                 <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
               </Tooltip>
+              <div className="ml-auto">
+                <Tooltip>
+                  <TooltipTrigger>
+                    <span className="inline-flex">
+                      <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+                        <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                        Segarkan
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Muat ulang daftar akun dan peran terbaru.</TooltipContent>
+                </Tooltip>
+              </div>
             </div>
             <p className="mt-0.5 text-[12px] leading-[1.4] text-slate-500">
               Kelola akun admin, peran, status akses, dan sesi login.
