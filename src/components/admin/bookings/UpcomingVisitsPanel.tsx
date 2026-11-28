@@ -3,7 +3,6 @@ import { ArrowRight, CalendarCheck, CalendarClock, ChevronDown } from 'lucide-re
 import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
-import { ScrollShadow } from '@/src/components/ui/scroll-shadow';
 import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 
 interface UpcomingVisitsPanelProps {
@@ -44,7 +43,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const isEmpty = !isLoading && bookings.length === 0;
 
   return (
-    <section className={`flex flex-col md:max-h-[38rem] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
+    <section className={`flex flex-col md:max-h-[38rem] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:landscape:h-[38rem] md:landscape:max-h-[38rem] md:landscape:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
       <div className={`flex items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5 ${isEmpty ? 'border-b border-slate-100' : 'border-b-0'}`}>
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
@@ -94,45 +93,46 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
         </div>
       </div>
 
-      <div id={contentId} className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:flex md:flex-1 md:flex-col ipad-mini-portrait:flex ipad-mini-portrait:flex-1 ipad-mini-portrait:flex-col md:p-5 ${open ? '' : 'md:hidden'}`}>
-        <ScrollShadow className="md:min-h-0 md:flex-1 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1" shadowColor="white">
-          <div className={`pr-1 ${isEmpty ? 'flex min-h-0 flex-1 flex-col md:h-full' : 'space-y-2.5'}`}>
-            {isLoading ? (
-              <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-44 w-full rounded-2xl" />
-                ))}
-              </div>
-            ) : bookings.length === 0 ? (
-              <div className="mx-4 flex min-h-[10rem] flex-1 flex-col items-center justify-center rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0 md:min-h-0">
-                <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-                <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
-                <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
-              </div>
-            ) : (
-              bookings.map((b) => (
-                <BookingCard
-                  key={b.id}
-                  booking={b}
-                  config={config}
-                  isBusy={pendingBookingId === b.id}
-                  pendingAction={pendingAction}
-                  compact
-                  showNotes={false}
-                  showActions={false}
-                  showAccent={false}
-                  onApprove={onApprove}
-                  onComplete={onComplete}
-                  onCancel={onCancel}
-                  onDecline={onDecline}
-                  onEdit={onEdit}
-                  onDetail={onDetail}
-                  onMarkNoShow={onMarkNoShow}
-                />
-              ))
-            )}
-          </div>
-        </ScrollShadow>
+      <div
+        id={contentId}
+        className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-5 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1 ipad-mini-portrait:overflow-y-auto ${open ? '' : 'md:hidden'}`}
+      >
+        <div className={`pr-1 ${isEmpty ? 'flex min-h-[10rem] flex-col justify-center md:min-h-full' : 'space-y-2.5'}`}>
+          {isLoading ? (
+            <div className="space-y-3" aria-busy="true" aria-label="Memuat jadwal terdekat">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-44 w-full rounded-2xl" />
+              ))}
+            </div>
+          ) : bookings.length === 0 ? (
+            <div className="mx-4 flex min-h-[10rem] flex-1 flex-col items-center justify-center rounded-xl bg-slate-50/70 px-4 py-8 text-center sm:mx-5 md:mx-0 md:min-h-0">
+              <CalendarCheck className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+              <p className="text-sm font-medium text-slate-700">Belum ada jadwal</p>
+              <p className="mt-0.5 text-xs text-slate-500">Kunjungan yang disetujui akan muncul di sini.</p>
+            </div>
+          ) : (
+            bookings.map((b) => (
+              <BookingCard
+                key={b.id}
+                booking={b}
+                config={config}
+                isBusy={pendingBookingId === b.id}
+                pendingAction={pendingAction}
+                compact
+                showNotes={false}
+                showActions={false}
+                showAccent={false}
+                onApprove={onApprove}
+                onComplete={onComplete}
+                onCancel={onCancel}
+                onDecline={onDecline}
+                onEdit={onEdit}
+                onDetail={onDetail}
+                onMarkNoShow={onMarkNoShow}
+              />
+            ))
+          )}
+        </div>
       </div>
     </section>
   );

@@ -187,23 +187,6 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 {...capacityProps}
               />
             </div>
-            <div className="min-w-0 md:hidden">
-              <UpcomingVisitsPanel
-                bookings={view.upcomingApprovedBookings}
-                config={config}
-                onOpenCalendar={onOpenCalendar}
-                onDetail={view.openDetail}
-                onApprove={canWrite ? view.handleApprove : undefined}
-                onComplete={canWrite ? view.handleComplete : undefined}
-                onCancel={canWrite ? view.handleCancel : undefined}
-                onDecline={canWrite ? view.setDeclineTarget : undefined}
-                onEdit={canReschedule ? view.setEditTarget : undefined}
-                onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
-                pendingBookingId={view.pendingBookingId}
-                pendingAction={view.pendingAction}
-                isLoading={isLoading}
-              />
-            </div>
             <div className="min-w-0">
               <BookingToolbar
                 searchQuery={searchQuery}
@@ -305,7 +288,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
-                className="hidden md:block md:portrait:h-full md:landscape:h-auto"
+                className="hidden md:flex md:portrait:h-full md:landscape:h-[38rem]"
               />
             </div>
           </div>
