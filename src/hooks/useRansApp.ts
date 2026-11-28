@@ -5,7 +5,8 @@ import {
   loadInitialState,
   persistBookings,
   persistConfig,
-  persistSession
+  persistSession,
+  readStoredSession
 } from '@/src/utils/appPersistence';
 import { useAppView } from '@/src/hooks/rans/useAppView';
 import { usePublicFeed } from '@/src/hooks/rans/usePublicFeed';
@@ -149,14 +150,40 @@ export function useRansApp() {
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEYS.logoutBroadcast) return;
-      if (!session) return;
-      clearAdminState();
-      setSyncError('Sesi admin telah diakhiri di tab lain. Silakan masuk kembali.');
+      if (event.key === STORAGE_KEYS.logoutBroadcast) {
+        if (!session) return;
+        clearAdminState();
+        setSyncError('Sesi admin telah diakhiri di tab lain. Silakan masuk kembali.');
+        return;
+      }
+
+      if (event.key !== STORAGE_KEYS.session) return;
+
+      // Session was cleared in another tab.
+      if (!event.newValue) {
+        if (!session) return;
+        clearAdminState();
+        setSyncError('Sesi admin telah diakhiri di tab lain. Silakan masuk kembali.');
+        return;
+      }
+
+      // Session was created/updated in another tab - sync into this tab.
+      const nextSession = readStoredSession();
+      if (!nextSession) return;
+      if (session?.token === nextSession.token && session?.mode === nextSession.mode) return;
+      setSession(nextSession);
+      setSyncError('');
+      void refreshAdminData(nextSession, { authoritative: true }).then((result) => {
+        if (result === 'auth-failed') {
+          clearAdminState();
+          setSyncError('Sesi admin sudah berakhir. Silakan masuk kembali.');
+        }
+      });
     };
+
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, [session, clearAdminState]);
+  }, [session, clearAdminState, refreshAdminData, setSession]);
 
   // Initial data load + session restore + periodic refresh.
   useInitialRansLoad({

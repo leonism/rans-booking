@@ -24,10 +24,8 @@ export function readStoredConfig(): SystemConfig {
   return DEFAULT_CONFIG;
 }
 
-export function readStoredSession(): AdminSession | null {
+function parseStoredSession(raw: string): AdminSession | null {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEYS.session);
-    if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.token === 'string' && parsed.mode) {
       const user =
@@ -60,6 +58,31 @@ export function readStoredSession(): AdminSession | null {
   return null;
 }
 
+export function readStoredSession(): AdminSession | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.session);
+    if (raw) {
+      const session = parseStoredSession(raw);
+      if (session) return session;
+    }
+  } catch {
+    // ignore
+  }
+  // Migrate legacy tab-scoped session so existing logged-in tabs/upgrades don't force logout.
+  try {
+    const legacyRaw = sessionStorage.getItem(STORAGE_KEYS.session);
+    if (!legacyRaw) return null;
+    const legacySession = parseStoredSession(legacyRaw);
+    if (!legacySession) return null;
+    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(legacySession));
+    sessionStorage.removeItem(STORAGE_KEYS.session);
+    return legacySession;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function readStoredBookings(): Booking[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.bookings);
@@ -73,8 +96,13 @@ export function readStoredBookings(): Booking[] {
 
 export function persistSession(session: AdminSession | null) {
   try {
-    if (session) sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
-    else sessionStorage.removeItem(STORAGE_KEYS.session);
+    if (session) {
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+    // Clean up legacy tab-scoped storage.
+    sessionStorage.removeItem(STORAGE_KEYS.session);
   } catch {
     // ignore
   }
