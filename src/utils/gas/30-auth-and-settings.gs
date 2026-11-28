@@ -18,10 +18,11 @@ function getSessionToken_(payload) {
 function createLegacySession_(config, role) {
   var token = Utilities.getUuid().replace(/-/g, "");
   var ttl = getSessionTtlSeconds_(config);
+  var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
     JSON.stringify({ type: "legacy", role: role === "viewer" ? "viewer" : "owner" }),
-    ttl
+    cacheTtl
   );
   return token;
 }
@@ -42,10 +43,11 @@ function createUserSession_(config, user, role, meta) {
     permissions: permissions,
     role: isSuperAdminRoleId_(user.roleId) || hasAnyWritePermission_(permissions) ? "owner" : "viewer"
   };
+  var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
     SESSION_CACHE_PREFIX + token,
     JSON.stringify(session),
-    ttl
+    cacheTtl
   );
   if (typeof registerSession_ === "function") registerSession_(token, session, ttl, meta || {});
   return token;
@@ -59,7 +61,13 @@ function createSession_(config, role) {
 function getSession_(token) {
   if (!token) return null;
   var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
-  if (!raw) return null;
+  if (!raw) {
+    if (typeof rehydrateUserSessionFromRegistry_ === "function") {
+      var rehydrated = rehydrateUserSessionFromRegistry_(token);
+      if (rehydrated) return rehydrated;
+    }
+    return null;
+  }
   if (raw === "1") return { type: "legacy", role: "owner", permissions: [] };
   try {
     var parsed = JSON.parse(raw);

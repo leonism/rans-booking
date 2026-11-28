@@ -184,7 +184,8 @@ function refreshUserSessionProfiles_(userId, profile) {
         session.email = String(profile.email || session.email || "");
         var ttl = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
         if (!isFinite(ttl) || ttl <= 0) ttl = defaultTtl;
-        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), ttl);
+        var cacheTtl = Math.min(21600, ttl);
+        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), cacheTtl);
         updated++;
       } catch (e) {}
     }
@@ -192,6 +193,58 @@ function refreshUserSessionProfiles_(userId, profile) {
     Logger.log("refreshUserSessionProfiles_ warning: " + e.toString());
   }
   return updated;
+}
+
+function rehydrateUserSessionFromRegistry_(token) {
+  var t = String(token || "").trim();
+  if (!t) return null;
+  try {
+    var sheet = getAdminSessionsSheet_();
+    var data = sheet.getDataRange().getValues();
+    var nowMs = Date.now();
+    var row = null;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0] || "") === t) { row = data[i]; break; }
+    }
+    if (!row) return null;
+
+    var revokedAt = String(row[5] || "").trim();
+    if (revokedAt) return null;
+
+    var expiresMs = new Date(row[4]).getTime();
+    if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
+
+    var userId = String(row[1] || "").trim();
+    var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
+    if (!user) return null;
+    if (String(user.status || "active").toLowerCase() === "suspended") return null;
+
+    var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
+    var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+    var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
+    var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+
+    var session = {
+      type: "user",
+      userId: user.id || userId,
+      googleSubjectId: user.googleSubjectId || "",
+      email: user.email || String(row[2] || ""),
+      displayName: user.displayName || "",
+      username: user.username || "",
+      roleId: user.roleId || (role ? role.id : ""),
+      roleName: role ? role.name : "",
+      permissions: permissions,
+      role: isSuperAdmin || hasWrite ? "owner" : "viewer"
+    };
+
+    var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
+    var cacheTtl = Math.min(21600, remainingSeconds);
+    CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + t, JSON.stringify(session), cacheTtl);
+    return session;
+  } catch (e) {
+    Logger.log("rehydrateUserSessionFromRegistry_ warning: " + e.toString());
+    return null;
+  }
 }
 
 function pruneExpiredSessionRows_() {

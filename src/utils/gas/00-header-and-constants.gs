@@ -34,7 +34,9 @@ var SPREADSHEET_ID = %%SPREADSHEET_ID_JSON%%;
 var DEFAULT_CONFIG = %%DEFAULT_CONFIG_JSON%%;
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-2026-11-20.2";
+var SCRIPT_BUILD_ID = %%BUILD_ID_JSON%%;
+var SCRIPT_BUILD_TIMESTAMP = %%BUILD_TIMESTAMP_JSON%%;
+var SCRIPT_BUILD_PROGRESS = %%BUILD_PROGRESS_JSON%%;
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even

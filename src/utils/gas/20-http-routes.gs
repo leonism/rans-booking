@@ -194,12 +194,20 @@ function doPost(e) {
 
 function handlePing_() {
   var ss = getSpreadsheet();
+  var buildTimestamp = (typeof SCRIPT_BUILD_TIMESTAMP !== "undefined" && SCRIPT_BUILD_TIMESTAMP) ? String(SCRIPT_BUILD_TIMESTAMP) : "";
+  var buildProgress = (typeof SCRIPT_BUILD_PROGRESS !== "undefined" && SCRIPT_BUILD_PROGRESS) ? String(SCRIPT_BUILD_PROGRESS) : "";
+  var serverNow = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "EEE, yyyy-MM-dd HH:mm:ss z");
   return jsonResponse_({
     success: true,
-    message: "Pong! Google Apps Script webhook aktif dan merespons normal.",
+    message: "Pong! Google Apps Script webhook aktif dan merespons normal." +
+      (buildProgress ? " Build: " + buildProgress + "." : "") +
+      (serverNow ? " Server time: " + serverNow + "." : ""),
     spreadsheetName: ss.getName(),
     version: APP_VERSION,
     buildId: SCRIPT_BUILD_ID,
+    buildTimestamp: buildTimestamp,
+    buildProgress: buildProgress,
+    serverTime: serverNow,
     capabilities: getScriptCapabilities_(),
     timestamp: new Date().toISOString()
   });

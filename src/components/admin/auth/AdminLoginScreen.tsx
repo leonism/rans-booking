@@ -158,9 +158,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
     setConnectionStatus({
       testing: false,
       success: result.success,
-      message: result.success
-        ? `${result.message}${result.version ? ` (versi ${result.version}${result.buildId ? ` · build ${result.buildId}` : ''})` : ''}`
-        : result.message
+      message: result.message
     });
   };
 

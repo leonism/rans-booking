@@ -64,6 +64,12 @@ export interface PingResult {
   version?: string;
   /** Deployment build identifier reported by the live Apps Script code. */
   buildId?: string;
+  /** Human-readable build timestamp embedded at build time. */
+  buildTimestamp?: string;
+  /** Human-readable build progress string (version + build number + timestamp). */
+  buildProgress?: string;
+  /** Server time reported by Apps Script at ping time. */
+  serverTime?: string;
 }
 
 export interface TestStatus {

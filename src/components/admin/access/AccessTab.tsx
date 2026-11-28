@@ -439,20 +439,6 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
 
   return (
     <div className="space-y-6">
-      <div className="hidden items-start justify-between gap-3 md:flex">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-              <Shield className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-              <span>Akses & Peran</span>
-            </h2>
-          </div>
-          <p className="mt-1 hidden text-sm text-slate-600 md:block">
-            Kelola akun admin Google, peran, dan izin. Perubahan peran/suspensi mencabut sesi aktif.
-          </p>
-        </div>
-      </div>
-
       {notice ? (
         <div
           role={notice.tone === 'error' ? 'alert' : 'status'}
@@ -479,16 +465,18 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
         <section className="rounded-2xl border border-slate-200 bg-white p-4 font-jakarta shadow-sm sm:p-5">
           <div className="mb-4 hidden md:block">
             <div className="flex flex-wrap items-center gap-2">
-              <Users className="hidden h-4 w-4 shrink-0 text-brand-dark md:block" aria-hidden="true" />
-              <h3 className="hidden font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:block">Akun Admin</h3>
+              <h2 className="hidden items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900 md:flex">
+                <Shield className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
+                <span>Akses &amp; Peran</span>
+              </h2>
               <span className="hidden md:inline-flex">
                 <Tooltip>
                   <TooltipTrigger>
-                    <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akun Admin">
+                    <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label="Info Akses &amp; Peran">
                       <Info className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-[20rem] text-left">Daftar orang yang bisa login ke portal admin. Tambah akun pakai email Google, atur peran, suspend, atau hapus jika perlu.</TooltipContent>
+                  <TooltipContent className="max-w-[20rem] text-left">Kelola siapa yang bisa masuk ke portal admin, peran apa yang mereka miliki, dan izin apa saja yang boleh dilakukan. Perubahan sensitif dicatat di Log Aktivitas.</TooltipContent>
                 </Tooltip>
               </span>
               <div className="ml-auto">
@@ -505,8 +493,8 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 </Tooltip>
               </div>
             </div>
-            <p className="mt-0.5 hidden text-[12px] leading-[1.4] text-slate-500 md:block">
-              Kelola akun admin, peran, status akses, dan sesi login.
+            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[13px] md:block">
+              Kelola akun admin Google, peran, dan izin. Perubahan peran/suspensi mencabut sesi aktif.
             </p>
           </div>
 
@@ -525,11 +513,27 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                 <input required type="email" value={userForm.email} onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
               </label>
               <label className="text-xs font-medium text-slate-700">
-                Nama tampilan
+                <span className="inline-flex items-center gap-1">
+                  Nama tampilan
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[18rem] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                  </Tooltip>
+                </span>
                 <input required value={userForm.displayName} onChange={(e) => setUserForm((p) => ({ ...p, displayName: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
               </label>
               <label className="text-xs font-medium text-slate-700">
-                Username
+                <span className="inline-flex items-center gap-1">
+                  Username
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[18rem] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                  </Tooltip>
+                </span>
                 <input required value={userForm.username} onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" autoComplete="off" spellCheck={false} />
               </label>
               <label className="text-xs font-medium text-slate-700">
@@ -626,7 +630,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                         {isSelf && editingProfileId === user.id ? (
                           <div className="mt-2 grid gap-2">
                             <label className="text-2xs font-medium text-slate-600">
-                              Nama tampilan
+                              <span className="inline-flex items-center gap-1">
+                                Nama tampilan
+                                <Tooltip>
+                                  <TooltipTrigger>
+                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-[18rem] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                                </Tooltip>
+                              </span>
                               <input
                                 value={profileDraft.displayName}
                                 onChange={(e) => setProfileDraft((p) => ({ ...p, displayName: e.target.value }))}
@@ -635,7 +647,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                               />
                             </label>
                             <label className="text-2xs font-medium text-slate-600">
-                              Username
+                              <span className="inline-flex items-center gap-1">
+                                Username
+                                <Tooltip>
+                                  <TooltipTrigger>
+                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-[18rem] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                                </Tooltip>
+                              </span>
                               <input
                                 value={profileDraft.username}
                                 onChange={(e) => setProfileDraft((p) => ({ ...p, username: e.target.value }))}
@@ -839,7 +859,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                               {isSelf && editingProfileId === user.id ? (
                                 <div className="mt-2 grid gap-2 sm:max-w-sm">
                                   <label className="text-2xs font-medium text-slate-600">
-                                    Nama tampilan
+                                    <span className="inline-flex items-center gap-1">
+                                      Nama tampilan
+                                      <Tooltip>
+                                        <TooltipTrigger>
+                                          <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-[18rem] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                                      </Tooltip>
+                                    </span>
                                     <input
                                       value={profileDraft.displayName}
                                       onChange={(e) => setProfileDraft((p) => ({ ...p, displayName: e.target.value }))}
@@ -848,7 +876,15 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
                                     />
                                   </label>
                                   <label className="text-2xs font-medium text-slate-600">
-                                    Username
+                                    <span className="inline-flex items-center gap-1">
+                                      Username
+                                      <Tooltip>
+                                        <TooltipTrigger>
+                                          <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-[18rem] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                                      </Tooltip>
+                                    </span>
                                     <input
                                       value={profileDraft.username}
                                       onChange={(e) => setProfileDraft((p) => ({ ...p, username: e.target.value }))}

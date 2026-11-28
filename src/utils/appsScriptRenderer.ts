@@ -4,6 +4,9 @@ export interface AppsScriptRenderOptions {
   sheetId?: string;
   adminEmail?: string;
   defaults: SystemConfig;
+  buildId?: string;
+  buildTimestamp?: string;
+  buildProgress?: string;
 }
 
 /**
@@ -27,11 +30,18 @@ export function renderAppsScriptSource(source: string, options: AppsScriptRender
     2
   );
 
+  const buildId = options.buildId || `rans-gas-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  const buildTimestamp = options.buildTimestamp || new Date().toISOString();
+  const buildProgress = options.buildProgress || buildId;
+
   return source
     .replace(/%%SPREADSHEET_ID_JSON%%/g, () => JSON.stringify(options.sheetId || ''))
     .replace(
       /%%ADMIN_EMAIL_JSON%%/g,
       () => JSON.stringify(options.adminEmail || options.defaults.contactEmail || 'optikalbahari@gmail.com')
     )
-    .replace(/%%DEFAULT_CONFIG_JSON%%/g, () => defaultConfigJson);
+    .replace(/%%DEFAULT_CONFIG_JSON%%/g, () => defaultConfigJson)
+    .replace(/%%BUILD_ID_JSON%%/g, () => JSON.stringify(buildId))
+    .replace(/%%BUILD_TIMESTAMP_JSON%%/g, () => JSON.stringify(buildTimestamp))
+    .replace(/%%BUILD_PROGRESS_JSON%%/g, () => JSON.stringify(buildProgress));
 }
