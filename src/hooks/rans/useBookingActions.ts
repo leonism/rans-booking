@@ -11,6 +11,7 @@ import type {
 import { ApiError, authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
 import { buildLocalBooking, normalizeBooking } from '@/src/utils/bookingTransforms';
 import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '@/src/data/mockDatabase';
+import posthog, { isPostHogConfigured } from '@/src/lib/posthog';
 
 interface UseBookingActionsArgs {
   bookings: Booking[];
@@ -41,6 +42,12 @@ export function useBookingActions({
   loadPublicData,
   handleAuthFailure
 }: UseBookingActionsArgs) {
+  const track = (event: string, properties: Record<string, string | number | boolean>) => {
+    if (!isPostHogConfigured) return;
+    posthog.capture(event, properties);
+    posthog.logger.info('booking workflow completed', { event_name: event, ...properties });
+  };
+
   const handleUpdateBookingStatus = async (
     id: string,
     status: BookingStatus,
@@ -80,6 +87,12 @@ export function useBookingActions({
             })
           );
         }
+        track('booking_status_updated', {
+          previous_status: bookings.find((booking) => booking.id === id)?.status || 'unknown',
+          new_status: status,
+          notification_skipped: Boolean(skipNotification),
+          data_mode: session.mode
+        });
         return true;
       }
 
@@ -98,9 +111,21 @@ export function useBookingActions({
             })
           );
         }
+        track('booking_status_updated', {
+          previous_status: bookings.find((booking) => booking.id === id)?.status || 'unknown',
+          new_status: status,
+          notification_skipped: Boolean(skipNotification),
+          data_mode: session.mode
+        });
         return true;
       }
 
+      track('booking_status_updated', {
+        previous_status: bookings.find((booking) => booking.id === id)?.status || 'unknown',
+        new_status: status,
+        notification_skipped: Boolean(skipNotification),
+        data_mode: session.mode
+      });
       return true;
     } catch (error) {
       setBookings(previous);
@@ -137,8 +162,17 @@ export function useBookingActions({
           const updated = normalizeBooking(data.booking);
           setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
           setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          track('booking_schedule_updated', {
+            booking_status: updated.status,
+            notification_skipped: Boolean(skipNotification),
+            data_mode: session.mode
+          });
           return { ok: true, booking: updated };
         }
+        track('booking_schedule_updated', {
+          notification_skipped: Boolean(skipNotification),
+          data_mode: session.mode
+        });
         return { ok: true };
       }
 
@@ -152,8 +186,17 @@ export function useBookingActions({
           const updated = normalizeBooking(data.booking);
           setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
           setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          track('booking_schedule_updated', {
+            booking_status: updated.status,
+            notification_skipped: Boolean(skipNotification),
+            data_mode: session.mode
+          });
           return { ok: true, booking: updated };
         }
+        track('booking_schedule_updated', {
+          notification_skipped: Boolean(skipNotification),
+          data_mode: session.mode
+        });
         return { ok: true };
       }
 
@@ -213,6 +256,11 @@ export function useBookingActions({
       };
       setBookings(prev => prev.map(b => (b.id === id ? updatedBooking : b)));
       setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate, timeSlotStart: slot.start, timeSlotEnd: slot.end } : b)));
+      track('booking_schedule_updated', {
+        booking_status: updatedBooking.status,
+        notification_skipped: Boolean(skipNotification),
+        data_mode: session.mode
+      });
       return { ok: true, booking: updatedBooking };
     } catch (error) {
       if (isAuthError(error)) {
@@ -259,6 +307,12 @@ export function useBookingActions({
       if (session || mode === 'local') {
         setBookings(prev => [booking, ...prev.filter(b => b.id !== booking.id)]);
       }
+      track('booking_submitted', {
+        purpose: booking.purpose,
+        visitor_count: booking.visitorCount,
+        booking_status: booking.status,
+        data_mode: mode
+      });
       return { ok: true, booking };
     } catch (error) {
       return {
@@ -341,6 +395,12 @@ export function useBookingActions({
 
       setPublicBookings((prev) => [booking, ...prev.filter((b) => b.id !== booking.id)]);
       setBookings((prev) => [booking, ...prev.filter((b) => b.id !== booking.id)]);
+      track('admin_booking_created', {
+        purpose: booking.purpose,
+        visitor_count: booking.visitorCount,
+        booking_status: booking.status,
+        data_mode: session.mode
+      });
       return { ok: true, booking };
     } catch (error) {
       if (isAuthError(error)) {
@@ -372,8 +432,10 @@ export function useBookingActions({
           const updated = normalizeBooking(data.booking);
           setBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
           setPublicBookings(prev => prev.map(b => (b.id === id ? normalizeBooking(data.booking, b) : b)));
+          track('booking_calendar_synced', { data_mode: session.mode, booking_status: updated.status });
           return { ok: true, booking: updated, message: data.message || 'Sinkronisasi kalender berhasil.' };
         }
+        track('booking_calendar_synced', { data_mode: session.mode });
         return { ok: true, message: data.message || 'Sinkronisasi kalender berhasil.' };
       }
 

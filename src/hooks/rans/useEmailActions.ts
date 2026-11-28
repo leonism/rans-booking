@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { AdminSession } from '@/src/types/booking';
 import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import posthog, { isPostHogConfigured } from '@/src/lib/posthog';
 
 interface UseEmailActionsArgs {
   session: AdminSession | null;
@@ -28,6 +29,7 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
           subject,
           body
         });
+        if (isPostHogConfigured) posthog.capture('test_email_sent', { data_mode: session.mode });
         return { ok: true, message: data?.message || 'Email uji coba berhasil dikirim.' };
       }
 
@@ -37,6 +39,7 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
           headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
           body: JSON.stringify({ subject, body })
         });
+        if (isPostHogConfigured) posthog.capture('test_email_sent', { data_mode: session.mode });
         return { ok: true, message: data?.message || 'Email uji coba berhasil dikirim.' };
       }
 
@@ -72,6 +75,7 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
           token: session.token,
           calendarId: String(calendarId || '').trim()
         });
+        if (isPostHogConfigured) posthog.capture('calendar_connection_tested', { data_mode: session.mode });
         return {
           ok: true,
           message: data?.message || 'Koneksi kalender berhasil.',

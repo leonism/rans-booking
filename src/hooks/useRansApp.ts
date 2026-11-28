@@ -22,6 +22,7 @@ import { useCapacitySummary } from '@/src/hooks/rans/useCapacitySummary';
 import { useActivityLogs } from '@/src/hooks/rans/useActivityLogs';
 import { useAdminAccess } from '@/src/hooks/rans/useAdminAccess';
 import { isDemoSession, sessionCan } from '@/src/utils/rbac';
+import posthog, { isPostHogConfigured } from '@/src/lib/posthog';
 
 /**
  * Root application state. Each concern lives in `hooks/rans/*`, while this
@@ -46,6 +47,7 @@ export function useRansApp() {
   const [syncError, setSyncError] = useState<string>('');
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [adminDataReady, setAdminDataReady] = useState<boolean>(false);
+  const identifiedUserIdRef = useRef<string | null>(null);
 
   const getWebhookUrl = useCallback(() => {
     return configRef.current.googleSheetWebhookUrl || '';
@@ -86,6 +88,20 @@ export function useRansApp() {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    const user = session?.user;
+    if (!isPostHogConfigured || !user?.id || identifiedUserIdRef.current === user.id) return;
+
+    if (identifiedUserIdRef.current) posthog.reset();
+
+    posthog.identify(user.id, {
+      ...(user.email ? { email: user.email } : {}),
+      ...(user.displayName ? { name: user.displayName } : {}),
+      ...(user.roleName ? { role: user.roleName } : {})
+    });
+    identifiedUserIdRef.current = user.id;
+  }, [session?.user]);
 
   // Persist config locally so the form survives reloads/offline use.
   useEffect(() => {
@@ -131,6 +147,8 @@ export function useRansApp() {
   });
 
   const clearAdminState = useCallback(() => {
+    if (isPostHogConfigured) posthog.reset();
+    identifiedUserIdRef.current = null;
     setSession(null);
     persistSession(null);
     setBookings([]);

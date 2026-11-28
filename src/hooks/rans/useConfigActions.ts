@@ -3,6 +3,7 @@ import type { AdminSession, DataMode, SystemConfig } from '@/src/types/booking';
 import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
 import { persistConfig } from '@/src/utils/appPersistence';
 import { mergeRemoteConfig, normalizeConfig } from '@/src/utils/bookingTransforms';
+import posthog, { isPostHogConfigured } from '@/src/lib/posthog';
 
 interface UseConfigActionsArgs {
   configRef: MutableRefObject<SystemConfig>;
@@ -77,10 +78,17 @@ export function useConfigActions({
       persistConfig(pointed);
     }
 
+    const trackConfigurationSaved = (dataMode: string) => {
+      if (isPostHogConfigured) {
+        posthog.capture('configuration_saved', { data_mode: dataMode, webhook_url_changed: urlChanged });
+      }
+    };
+
     // Local/browser-only mode has no server to call.
     if (!session || session.mode === 'local') {
       setConfig(stamped);
       persistConfig(stamped);
+      trackConfigurationSaved('local');
       return stamped;
     }
 
@@ -111,6 +119,7 @@ export function useConfigActions({
         setConfig(canonical);
         persistConfig(canonical);
         setSyncError('');
+        trackConfigurationSaved(session.mode);
         return canonical;
       }
 
@@ -127,6 +136,7 @@ export function useConfigActions({
       setConfig(canonical);
       persistConfig(canonical);
       setSyncError('');
+      trackConfigurationSaved(session.mode);
       return canonical;
     } catch (error) {
       if (isAuthError(error)) {

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,6 +7,7 @@ import { registerAdminBookingRoutes } from './server/routes/adminBookingRoutes.j
 import { registerAdminConfigRoutes } from './server/routes/adminConfigRoutes.js';
 import { registerAdminUserRoutes } from './server/routes/adminUserRoutes.js';
 import { registerPublicRoutes } from './server/routes/publicRoutes.js';
+import { initializePostHogLogs, shutdownPostHogLogs } from './server/posthogLogs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +15,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+const posthogLogger = initializePostHogLogs();
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '256kb' }));
@@ -46,7 +49,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     if (!process.env.GOOGLE_OAUTH_CLIENT_ID) {
       console.warn(
         '[security] GOOGLE_OAUTH_CLIENT_ID is not set; Google Sign-In verification will fail until configured.'
@@ -58,7 +61,20 @@ async function startServer() {
     console.log(
       `Rumah Anak Surga server running on http://localhost:${PORT} (${isProduction ? 'production' : 'development'}, api mode)`
     );
+    posthogLogger?.emit({
+      severityText: 'INFO',
+      body: 'booking API server started',
+      attributes: { environment: isProduction ? 'production' : 'development', transport: 'http' }
+    });
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      void shutdownPostHogLogs();
+    });
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 startServer().catch(err => {

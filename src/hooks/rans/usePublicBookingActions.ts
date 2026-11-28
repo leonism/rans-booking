@@ -4,6 +4,7 @@ import { callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
 import { normalizeBooking } from '@/src/utils/bookingTransforms';
 import { generateTimeSlots, isActiveBookingStatus, normalizeOperationPolicies } from '@/src/data/mockDatabase';
 import { useI18n } from '@/src/i18n/LanguageContext';
+import posthog, { isPostHogConfigured } from '@/src/lib/posthog';
 
 export interface PublicBookingPermissions {
   canCancel: boolean;
@@ -130,6 +131,10 @@ export function usePublicBookingActions({
           setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...updated, status: updated.status } : b)));
           setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, status: updated.status } : b)));
         }
+        if (isPostHogConfigured) {
+          posthog.capture('public_booking_cancelled', { data_mode: mode });
+          posthog.logger.info('public booking cancelled', { data_mode: mode });
+        }
         return { ok: true, booking: data.booking, message: data.message };
       }
 
@@ -150,6 +155,10 @@ export function usePublicBookingActions({
         const updated: Booking = { ...booking, status: 'cancelled', adminNotes: reason?.trim() ? reason.trim() : booking.adminNotes };
         setBookings(prev => prev.map(b => (b.id === id ? updated : b)));
         setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, status: 'cancelled' } : b)));
+        if (isPostHogConfigured) {
+          posthog.capture('public_booking_cancelled', { data_mode: mode });
+          posthog.logger.info('public booking cancelled', { data_mode: mode });
+        }
         return { ok: true, booking: updated as any, message: msg('Reservasi berhasil dibatalkan.', 'Booking cancelled successfully.') };
       }
 
@@ -185,6 +194,10 @@ export function usePublicBookingActions({
         if (data.booking) {
           setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...data.booking } : b)));
           setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate: data.booking.visitDate, timeSlotStart: data.booking.timeSlotStart, timeSlotEnd: data.booking.timeSlotEnd } : b)));
+        }
+        if (isPostHogConfigured) {
+          posthog.capture('public_booking_rescheduled', { data_mode: mode });
+          posthog.logger.info('public booking rescheduled', { data_mode: mode });
         }
         return { ok: true, booking: data.booking, message: data.message };
       }
@@ -223,6 +236,10 @@ export function usePublicBookingActions({
         const updated: Booking = { ...booking, visitDate, timeSlotStart: slot.start, timeSlotEnd: slot.end };
         setBookings(prev => prev.map(b => (b.id === id ? updated : b)));
         setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate, timeSlotStart: slot.start, timeSlotEnd: slot.end } : b)));
+        if (isPostHogConfigured) {
+          posthog.capture('public_booking_rescheduled', { data_mode: mode });
+          posthog.logger.info('public booking rescheduled', { data_mode: mode });
+        }
         return { ok: true, booking: updated as any, message: msg('Jadwal reservasi berhasil diperbarui.', 'Booking schedule updated successfully.') };
       }
 
