@@ -75,7 +75,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
               onChange={e => setDeclineReason(e.target.value)}
               data-autofocus
               placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-500 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
             />
           </div>
 

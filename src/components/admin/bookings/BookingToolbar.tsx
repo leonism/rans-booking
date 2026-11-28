@@ -108,7 +108,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onClick={onExportCsv}
               disabled={exportDisabled}
               title={exportDisabled ? 'Tidak ada data untuk diekspor' : `Ekspor ${exportCount} reservasi (hasil filter) ke CSV`}
-              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[13px]"
+              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[13px]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Ekspor CSV</span>

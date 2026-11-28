@@ -157,7 +157,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
           type="button"
           onClick={requestDismiss}
           aria-label="Tutup notifikasi urungkan"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

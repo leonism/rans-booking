@@ -233,7 +233,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
-        <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
+        <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
           <div className={`min-w-0 ${!readOnly && !(hasUnsavedChanges && saveState !== 'success') ? 'hidden md:block' : ''}`}>
             <div className="hidden md:block">
               <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">

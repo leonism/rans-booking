@@ -212,7 +212,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+            <div className="mt-8 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
               &copy; {new Date().getFullYear()} {orgName}
             </div>
           </>

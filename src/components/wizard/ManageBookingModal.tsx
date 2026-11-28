@@ -123,7 +123,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
     }
   };
 
-  const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
+  const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
 
   return (
     <div
@@ -148,7 +148,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
               <h3 id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</h3>
               <p className="mt-1 text-sm text-slate-500">{t('wizard.manageBookingDesc')}</p>
             </div>
-            <button type="button" onClick={dismiss} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label={t('common.close')}>
+            <button type="button" onClick={dismiss} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label={t('common.close')}>
               <X className="h-4 w-4" />
             </button>
           </div>

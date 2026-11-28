@@ -219,7 +219,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                     </span>
                     <span className="mt-0.5 block whitespace-nowrap text-[12px] font-medium text-slate-500">
                       <span className="font-mono tabular-nums">{formatDisplayTimeRange(b.timeSlotStart, b.timeSlotEnd, config.timeFormat)}</span>
-                      <span className="ml-1 font-normal text-slate-400">{normalizeTimezone(config.timezone)}</span>
+                      <span className="ml-1 font-normal text-slate-500">{normalizeTimezone(config.timezone)}</span>
                     </span>
                     <div className="mt-1.5">
                       <BookingStatusBadge status={b.status} />

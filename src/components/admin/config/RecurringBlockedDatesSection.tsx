@@ -221,7 +221,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Contoh: Rapat rutin pengurus"
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
                 />
               </div>
 

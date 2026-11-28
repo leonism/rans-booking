@@ -35,7 +35,7 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
           <h3 className={KPI_CARD_LABEL}>Kunjungan Mendatang</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{upcomingTotal}</span>
-            <span className="text-[11px] font-medium text-slate-400 sm:text-xs">tamu · 7 hari</span>
+            <span className="text-[11px] font-medium text-slate-500 sm:text-xs">tamu · 7 hari</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-emerald-50 text-emerald-600 ring-emerald-100`}>

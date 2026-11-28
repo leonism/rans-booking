@@ -76,7 +76,13 @@ export default function App() {
   const app = useRansApp();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-brand-dark">
+    <div className="min-h-dvh bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-brand-dark">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-dark focus:shadow-lg focus:ring-2 focus:ring-brand-primary"
+      >
+        Lewati ke konten utama
+      </a>
       <Navbar
         activeView={app.activeView}
         setActiveView={app.handleNavigate}
@@ -92,7 +98,7 @@ export default function App() {
         }
       />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {app.activeView === 'public' ? (
           app.publicDataReady ? (
             <div>

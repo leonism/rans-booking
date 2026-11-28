@@ -70,7 +70,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
 
   return (
     <div
-      className={`@container relative overflow-hidden rounded-[18px] border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[box-shadow,border-color] duration-200 hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] motion-reduce:transition-none ${
+      className={`@container relative overflow-hidden rounded-card border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[box-shadow,border-color] duration-200 hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] motion-reduce:transition-none ${
         compact ? 'p-3' : 'p-3.5 sm:p-4'
       }`}
     >

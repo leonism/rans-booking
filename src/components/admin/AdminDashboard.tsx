@@ -11,6 +11,7 @@ import { KpiCards } from '@/src/components/admin/dashboard/KpiCards';
 import { useAdminDashboardState } from '@/src/components/admin/dashboard/useAdminDashboardState';
 import { useAdminKpis } from '@/src/components/admin/dashboard/useAdminKpis';
 import { ADMIN_SHORTCUTS, useAdminKeyboardShortcuts } from '@/src/components/admin/hooks/useAdminKeyboardShortcuts';
+import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
 import { BookingsTab } from '@/src/components/admin/bookings/BookingsTab';
 import { CreateBookingModal } from '@/src/components/admin/bookings/modals/CreateBookingModal';
 import { CalendarTab } from '@/src/components/admin/calendar/CalendarTab';
@@ -24,6 +25,57 @@ import { useGlobalSearch } from '@/src/components/admin/search/useGlobalSearch';
 import { buildBookingItems, buildFeatureItems, type ConfigSubTabId, type SearchItem } from '@/src/components/admin/search/searchIndex';
 
 export type { AdminDashboardProps } from '@/src/components/admin/types';
+
+const AdminShortcutsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(
+    true,
+    onClose,
+    { controlled: false }
+  );
+
+  if (!mounted) return null;
+
+  return (
+    <div
+      className={`fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4 ${closing ? 'animate-fade-out' : 'animate-fade'}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pintasan keyboard"
+        tabIndex={-1}
+        className={`w-full max-w-md rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200/80 outline-none ${closing ? 'animate-pop-out' : 'animate-pop'}`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Pintasan keyboard</h2>
+            <p className="mt-0.5 text-sm text-slate-500">Aksi cepat untuk admin dashboard.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => requestClose()}
+            aria-label="Tutup pintasan keyboard"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <ul className="mt-4 space-y-2">
+          {ADMIN_SHORTCUTS.map((s) => (
+            <li key={s.keys} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-slate-700">{s.description}</span>
+              <kbd className="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200">{s.keys}</kbd>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
 
 /**
  * Admin shell. Tab/filter/toast state lives in `useAdminDashboardState`, KPI
@@ -499,41 +551,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       />
 
       {shortcuts.helpOpen && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pintasan keyboard"
-          onClick={() => shortcuts.setHelpOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200/80"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">Pintasan keyboard</h2>
-                <p className="mt-0.5 text-sm text-slate-500">Aksi cepat untuk admin dashboard.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => shortcuts.setHelpOpen(false)}
-                aria-label="Tutup pintasan keyboard"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <ul className="mt-4 space-y-2">
-              {ADMIN_SHORTCUTS.map((s) => (
-                <li key={s.keys} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-slate-700">{s.description}</span>
-                  <kbd className="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200">{s.keys}</kbd>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <AdminShortcutsDialog onClose={() => shortcuts.setHelpOpen(false)} />
       )}
     </div>
   );

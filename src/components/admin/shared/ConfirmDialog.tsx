@@ -19,9 +19,9 @@ interface ConfirmDialogProps {
 
 const CONFIRM_BUTTON_CLASSES: Record<ConfirmDialogTone, string> = {
   danger:
-    'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary',
+    'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
   warning:
-    'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary',
+    'bg-amber-600 text-white hover:bg-amber-700 focus-visible:outline-amber-600',
   default:
     'bg-brand-primary text-white hover:bg-brand-dark focus-visible:outline-brand-primary'
 };
@@ -92,7 +92,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               type="button"
               onClick={() => requestClose()}
               disabled={busy}
-              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {cancelLabel}
             </button>

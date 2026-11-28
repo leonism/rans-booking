@@ -187,7 +187,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             tamu · {monthStats.visits} {isPastMonth ? 'tercatat' : 'disetujui'}
             {!isPastMonth && monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 sm:hidden">Riwayat = tamu tercatat / kuota</p>
+          <p className="mt-0.5 text-[11px] text-slate-500 sm:hidden">Riwayat = tamu tercatat / kuota</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button

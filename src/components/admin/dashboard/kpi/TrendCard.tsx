@@ -33,7 +33,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
           <h3 className={KPI_CARD_LABEL}>Tren Registrasi</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{trendTotal}</span>
-            <span className="text-[11px] font-medium text-slate-400 sm:text-xs">7 hari</span>
+            <span className="text-[11px] font-medium text-slate-500 sm:text-xs">7 hari</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-rose-50 text-brand-primary ring-rose-100`}>

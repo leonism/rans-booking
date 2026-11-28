@@ -38,7 +38,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
   const completing = busy && (pendingAction === 'completed' || pendingAction === null);
   const approving = busy && (pendingAction === 'approved' || pendingAction === null);
 
-  const baseBtn = `inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[12px] px-2 text-[13px] font-semibold transition-[color,background-color,transform,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+  const baseBtn = `inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold transition-[color,background-color,transform,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 ${
     compact ? 'gap-1 px-1.5 text-[12px]' : ''
   }`;
   const iconClass = compact ? 'h-4 w-4 shrink-0' : 'h-[18px] w-[18px] shrink-0';

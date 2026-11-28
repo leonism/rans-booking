@@ -247,11 +247,11 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         )}
 
         {!bootstrapping && (
-          <details className="mt-5 rounded-2xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <summary className="cursor-pointer select-none text-xs font-medium text-slate-800 sm:text-[13px]">
-              Pengaturan Koneksi Google Apps Script
+          <details className="mx-4 -mt-1">
+            <summary className="flex h-11 cursor-pointer select-none items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+              Setting
             </summary>
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-2 space-y-2.5 px-1 pb-1">
               <LabelHint
                 htmlFor="admin-webhook-url"
                 label="URL Webhook Google Apps Script"
@@ -263,7 +263,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 value={webhookInput}
                 onChange={e => setWebhookInput(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
               />
               <button
                 type="button"

@@ -85,6 +85,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               }}
               onBlur={() => onFieldBlur?.('visitorName')}
               placeholder={t('wizard.fullNamePlaceholder')}
+              aria-invalid={!!errors.visitorName}
+              aria-describedby={errors.visitorName ? 'visitorName-error' : undefined}
               className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                 errors.visitorName ? 'border-red-500' : 'border-slate-200'
               }`}
@@ -96,7 +98,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               </div>
             )}
           </div>
-          {errors.visitorName && <p className="text-xs text-red-500 mt-1">{errors.visitorName}</p>}
+          {errors.visitorName && <p id="visitorName-error" className="text-xs text-red-500 mt-1">{errors.visitorName}</p>}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -119,6 +121,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 }}
                 onBlur={() => onFieldBlur?.('email')}
                 placeholder={t('wizard.emailPlaceholder')}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'email-error' : undefined}
                 className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.email ? 'border-red-500' : 'border-slate-200'
                 }`}
@@ -130,7 +134,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               </div>
               )}
             </div>
-            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+            {errors.email && <p id="email-error" className="text-xs text-red-500 mt-1">{errors.email}</p>}
           </div>
 
           <div>
@@ -152,6 +156,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 }}
                 onBlur={() => onFieldBlur?.('whatsapp')}
                 placeholder={t('wizard.whatsappPlaceholder')}
+                aria-invalid={!!errors.whatsapp}
+                aria-describedby={errors.whatsapp ? 'whatsapp-error' : undefined}
                 className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.whatsapp ? 'border-red-500' : 'border-slate-200'
                 }`}
@@ -163,7 +169,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               </div>
               )}
             </div>
-            {errors.whatsapp && <p className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>}
+            {errors.whatsapp && <p id="whatsapp-error" className="text-xs text-red-500 mt-1">{errors.whatsapp}</p>}
           </div>
         </div>
 
@@ -196,6 +202,8 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                 }}
                 onBlur={() => onFieldBlur?.('organization')}
                 placeholder={t('wizard.organizationPlaceholder')}
+                aria-invalid={!!errors.organization}
+                aria-describedby={errors.organization ? 'organization-error' : undefined}
                 className={`w-full pl-9 pr-9 py-2 text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors ${
                   errors.organization ? 'border-red-500' : 'border-slate-200'
                 }`}
@@ -207,7 +215,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               </div>
               )}
             </div>
-            {errors.organization && <p className="text-xs text-red-500 mt-1">{errors.organization}</p>}
+            {errors.organization && <p id="organization-error" className="text-xs text-red-500 mt-1">{errors.organization}</p>}
           </div>
         )}
       </div>
