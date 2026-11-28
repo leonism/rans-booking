@@ -4,17 +4,19 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "tsx --import ./instrument.ts server.ts",
     "build": "npm run build:gas && vite build && npm run compress",
     "build:gas": "tsx scripts/build-apps-script.ts",
     "compress": "tsx scripts/compress-dist.ts",
-    "start": "tsx server.ts",
+    "start": "tsx --import ./instrument.ts server.ts",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@sentry/node": "^11.20.0",
+    "@sentry/profiling-node": "^11.20.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "clsx": "^2.1.1",
@@ -41,5 +43,10 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@sentry/node-cpu-profiler@2.4.4": true,
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true
   }
 }

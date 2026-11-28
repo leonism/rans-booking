@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -28,6 +29,16 @@ registerAdminAuthRoutes(app);
 registerAdminBookingRoutes(app);
 registerAdminConfigRoutes(app);
 registerAdminUserRoutes(app);
+
+app.get("/debug-sentry", function mainHandler(_req, _res) {
+  // Send a log before throwing the error
+  Sentry.logger.info('User triggered test error', {
+    action: 'test_error_endpoint',
+  });
+  // Send a test metric before throwing the error
+  Sentry.metrics.count('test_counter', 1);
+  throw new Error("My first Sentry error!");
+});
 
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //
 
