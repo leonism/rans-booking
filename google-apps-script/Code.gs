@@ -1344,8 +1344,8 @@ function doPost(e) {
       requestId: "req-" + Utilities.getUuid(),
       token: auditToken,
       actor: auditToken ? getSessionActor_(auditToken) : null,
-      ipAddress: "",
-      userAgent: ""
+      ipAddress: String(payload.ipAddress || payload.clientIp || ""),
+      userAgent: String(payload.userAgent || payload.clientUserAgent || "").substring(0, 500)
     });
 
     if (action === "ping_test") return handlePing_();

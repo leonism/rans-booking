@@ -150,10 +150,10 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                 <Command className="h-5 w-5" aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-slate-700">Cari apa saja di admin</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[clamp(11px,2.9vw,12px)] leading-relaxed text-slate-500">
                 Coba: nama tamu, email, WhatsApp, ID reservasi, "kalender", "config", "buat reservasi"
               </p>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[clamp(10px,2.6vw,11px)] leading-relaxed text-slate-400">
                 Filter lanjutan: <code className="rounded bg-slate-100 px-1 py-0.5">leo status:selesai</code>, <code className="rounded bg-slate-100 px-1 py-0.5">email:budi</code>, <code className="rounded bg-slate-100 px-1 py-0.5">wa:0812</code>
               </p>
             </div>

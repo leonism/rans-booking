@@ -51,13 +51,17 @@ export async function fetchJson(
 
 export async function callWebhook(url: string, payload: unknown, timeoutMs: number = 25000): Promise<any> {
   if (!url) throw new ApiError('URL webhook Google Apps Script belum dikonfigurasi.', 'CONFIG');
+  const requestPayload =
+    payload && typeof payload === 'object' && !Array.isArray(payload)
+      ? { ...(payload as Record<string, unknown>), clientUserAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '' }
+      : payload;
   const data = await fetchJson(
     url,
     {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       redirect: 'follow',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(requestPayload)
     },
     timeoutMs
   );

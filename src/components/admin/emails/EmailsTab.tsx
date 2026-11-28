@@ -234,19 +234,21 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-              <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Template Email Notifikasi</span>
-            </h2>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
-              Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.
-            </p>
+          <div className={`min-w-0 ${!readOnly && !(hasUnsavedChanges && saveState !== 'success') ? 'hidden md:block' : ''}`}>
+            <div className="hidden md:block">
+              <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+                <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
+                <span>Template Email Notifikasi</span>
+              </h2>
+              <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+                Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.
+              </p>
+            </div>
             {readOnly && (
-              <p className="mt-1.5 text-xs font-medium text-sky-700">Mode hanya-baca: template tidak dapat disimpan.</p>
+              <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: template tidak dapat disimpan.</p>
             )}
             {!readOnly && hasUnsavedChanges && saveState !== 'success' && (
-              <p className="mt-1.5 text-xs font-medium text-amber-700">Ada perubahan template yang belum disimpan.</p>
+              <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan template yang belum disimpan.</p>
             )}
           </div>
 

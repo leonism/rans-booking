@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminDashboardProps, AdminTabId } from '@/src/components/admin/types';
-import { Database, History, Settings, Shield, X } from 'lucide-react';
+import { Database, History, Mail, Settings, Shield, X } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
 import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
 import { SyncErrorBanner } from '@/src/components/admin/layout/SyncErrorBanner';
@@ -239,25 +239,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             mobileTitle={
               activeTab === 'logs'
                 ? 'Log Aktivitas'
-                : activeTab === 'config'
-                  ? 'Konfigurasi Sistem'
-                  : activeTab === 'sheets'
-                    ? 'Google Sheets & Apps Script'
-                    : activeTab === 'access'
-                      ? 'Akses & Peran'
-                      : undefined
+                : activeTab === 'emails'
+                  ? 'Template Email Notifikasi'
+                  : activeTab === 'config'
+                    ? 'Konfigurasi Sistem'
+                    : activeTab === 'sheets'
+                      ? 'Google Sheets & Apps Script'
+                      : activeTab === 'access'
+                        ? 'Akses & Peran'
+                        : undefined
             }
             mobileSubtitle={undefined}
             mobileIcon={
               activeTab === 'logs'
                 ? <History className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-                : activeTab === 'config'
-                  ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-                  : activeTab === 'sheets'
-                    ? <Database className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-                    : activeTab === 'access'
-                      ? <Shield className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
-                      : undefined
+                : activeTab === 'emails'
+                  ? <Mail className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                  : activeTab === 'config'
+                    ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                    : activeTab === 'sheets'
+                      ? <Database className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                      : activeTab === 'access'
+                        ? <Shield className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+                        : undefined
             }
           />
         ) : (
@@ -337,6 +341,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onCreateBooking={() => state.setIsCreateOpen(true)}
             canCreateBooking={canCreateBooking}
             onRefresh={onRefresh}
+            onOpenSearch={globalSearch.openPalette}
             onLogout={onLogout}
             isLoading={!adminDataReady}
             allowedTabs={allowedTabs}

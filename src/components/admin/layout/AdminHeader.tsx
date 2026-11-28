@@ -2,6 +2,7 @@ import React from 'react';
 import { LayoutDashboard } from 'lucide-react';
 import type { DataMode } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
+import { useNetworkHealth, type NetworkHealth } from '@/src/hooks/useNetworkHealth';
 
 interface AdminHeaderProps {
   contactEmail: string;
@@ -17,12 +18,7 @@ interface AdminHeaderProps {
   mobileIcon?: React.ReactNode;
 }
 
-type ConnectionHealth = 'good' | 'warning' | 'bad';
-
-const CONNECTION_HEALTH_CLASS: Record<
-  ConnectionHealth,
-  { outer: string; inner: string; label: string }
-> = {
+const NETWORK_HEALTH_CLASS: Record<NetworkHealth, { outer: string; inner: string; label: string }> = {
   good: {
     outer: 'bg-emerald-500/30',
     inner: 'bg-emerald-500',
@@ -31,37 +27,13 @@ const CONNECTION_HEALTH_CLASS: Record<
   warning: {
     outer: 'bg-amber-500/30',
     inner: 'bg-amber-500',
-    label: 'Ada kendala koneksi'
+    label: 'Koneksi kurang stabil'
   },
   bad: {
     outer: 'bg-red-500/30',
     inner: 'bg-red-500',
     label: 'Koneksi terputus'
   }
-};
-
-function getWebhookConnectionHealth(
-  dataMode: DataMode | null | undefined,
-  lastSyncedAt: number | null | undefined,
-  syncError?: string
-): ConnectionHealth | null {
-  if (dataMode !== 'webhook') return null;
-
-  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-  const message = String(syncError || '').toLowerCase();
-  const disconnectedPattern =
-    /\b(timeout|timed out|melebihi batas waktu|gagal terhubung|tidak dapat terhubung|tidak dapat memuat data terbaru|tidak dapat dihubungi|network|offline|failed to fetch|load failed|fetch failed|econn|enotfound|etimedout|cors)\b/i;
-
-  if (isOffline || disconnectedPattern.test(message)) return 'bad';
-  if (message.trim()) return 'warning';
-  if (!lastSyncedAt) return 'warning';
-  return 'good';
-}
-
-const DATA_MODE_LABEL: Record<DataMode, string> = {
-  webhook: 'Google Sheets / Apps Script',
-  api: 'Server lokal',
-  local: 'Mode lokal (browser)'
 };
 
 /**
@@ -87,7 +59,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       }).format(new Date(lastSyncedAt))
     : null;
 
-  const connectionHealth = getWebhookConnectionHealth(dataMode, lastSyncedAt, syncError);
+  const networkHealth = useNetworkHealth();
 
   return (
     <div className="flex flex-col gap-2 pb-0.5 sm:pb-1 md:flex-row md:items-start md:justify-between md:gap-6">
@@ -138,30 +110,18 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             )}
             {(dataMode || syncedLabel) && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs">
-                {dataMode ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
-                    <span
-                      className="relative flex h-2 w-2 shrink-0"
-                      aria-hidden={connectionHealth ? undefined : true}
-                      role={connectionHealth ? 'img' : undefined}
-                      aria-label={connectionHealth ? CONNECTION_HEALTH_CLASS[connectionHealth].label : undefined}
-                      title={connectionHealth ? CONNECTION_HEALTH_CLASS[connectionHealth].label : undefined}
-                    >
-                      <span
-                        className={`absolute inline-flex h-full w-full rounded-full ${
-                          connectionHealth ? CONNECTION_HEALTH_CLASS[connectionHealth].outer : 'bg-brand-primary/30'
-                        }`}
-                      />
-                      <span
-                        className={`relative inline-flex h-2 w-2 rounded-full ${
-                          connectionHealth ? CONNECTION_HEALTH_CLASS[connectionHealth].inner : 'bg-brand-primary'
-                        }`}
-                      />
-                    </span>
-                    {DATA_MODE_LABEL[dataMode]}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
+                  <span
+                    className="relative flex h-2 w-2 shrink-0"
+                    role="img"
+                    aria-label={NETWORK_HEALTH_CLASS[networkHealth].label}
+                    title={NETWORK_HEALTH_CLASS[networkHealth].label}
+                  >
+                    <span className={`absolute inline-flex h-full w-full rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].outer}`} />
+                    <span className={`relative inline-flex h-2 w-2 rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].inner}`} />
                   </span>
-                ) : null}
-                {syncedLabel ? <span className="text-slate-500">Sinkron {syncedLabel}</span> : null}
+                  {syncedLabel ? `Sinkron ${syncedLabel}` : 'Sinkron -'}
+                </span>
               </div>
             )}
           </>
