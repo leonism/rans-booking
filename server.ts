@@ -1,7 +1,9 @@
 import * as Sentry from '@sentry/node';
 import express from 'express';
 import path from 'path';
+import { setupExpressErrorHandler } from 'posthog-node';
 import { fileURLToPath } from 'url';
+import { posthog } from './server/posthog.js';
 import { registerAdminAuthRoutes } from './server/routes/adminAuthRoutes.js';
 import { registerAdminBookingRoutes } from './server/routes/adminBookingRoutes.js';
 import { registerAdminConfigRoutes } from './server/routes/adminConfigRoutes.js';
@@ -55,6 +57,10 @@ async function startServer() {
     app.get('*', (_req, res) => {
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
+  }
+
+  if (posthog) {
+    setupExpressErrorHandler(posthog, app);
   }
 
   app.listen(PORT, () => {
