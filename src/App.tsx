@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { GuidelinesModal } from '@/src/components/GuidelinesModal';
 import { LocationModal } from '@/src/components/LocationModal';
 import { Navbar } from '@/src/components/Navbar';
+import { OpenGraphMeta } from '@/src/components/OpenGraphMeta';
 import { AppFooter } from '@/src/components/layout/AppFooter';
 import { PublicInfoStrip } from '@/src/components/public/PublicInfoStrip';
 import { WhatsAppFloatingButton } from '@/src/components/public/WhatsAppFloatingButton';
@@ -77,6 +78,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-brand-dark">
+      <OpenGraphMeta activeView={app.activeView} config={app.config} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-dark focus:shadow-lg focus:ring-2 focus:ring-brand-primary"

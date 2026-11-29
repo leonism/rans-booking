@@ -184,6 +184,8 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
   className = '',
   ...contentProps
 }) => {
+  const isOpen = variant === 'desktop' ? true : open;
+
   return (
     <section
       className={`${
@@ -207,24 +209,26 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
             <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
           </div>
         )}
-        <Tooltip placement="top">
-          <TooltipTrigger>
-            <button
-              type="button"
-              onClick={onToggle}
-              aria-expanded={open}
-              aria-controls={contentId}
-              aria-label={open ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
-              disabled={isLoading}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
-        </Tooltip>
+        {variant !== 'desktop' && (
+          <Tooltip placement="top">
+            <TooltipTrigger>
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-expanded={open}
+                aria-controls={contentId}
+                aria-label={open ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
+                disabled={isLoading}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
+          </Tooltip>
+        )}
       </div>
-      {open ? (
+      {isOpen ? (
         <div id={contentId} className="px-4 pb-4 sm:px-5 sm:pb-5">
           <CapacityCardContent isLoading={isLoading} {...contentProps} />
         </div>
