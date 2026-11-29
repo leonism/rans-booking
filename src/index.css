@@ -17,6 +17,7 @@
 @theme {
   --color-brand-primary: #BD428D;
   --color-brand-dark: #AA428D;
+  --color-brand-darker: #A01349;
   --color-brand-light: #FCE4EC;
   --color-brand-soft: #FFF0F5;
   --color-brand-accent: #E91E63;
@@ -46,7 +47,15 @@
   --text-2xs--line-height: 1.5;
   --text-3xs: 0.625rem;
   --text-3xs--line-height: 1.5;
-  --color-brand-darker: #A01349;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-20: 1.25rem;
 
   /* Layout & interaction tokens */
   --radius-card: 1.25rem;
@@ -63,6 +72,11 @@
   --size-editor-min-h: 260px;
   --size-editor-h: 340px;
   --size-preview-h: 380px;
+  --size-drawer-max-h: 92dvh;
+  --size-panel-scroll-h: 420px;
+  --size-tooltip-max: 18rem;
+  --size-tooltip-lg-max: 20rem;
+  --size-tap-target: 44px;
   --size-hero-mobile: 1.75rem;
   --space-fab-offset: 1.25rem;
   --z-above: 1;
@@ -506,6 +520,14 @@
 
 @utility bottom-safe-fab {
   bottom: calc(var(--space-fab-offset) + env(safe-area-inset-bottom));
+}
+
+@utility pb-safe-modal {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@utility pb-safe-dialog {
+  padding-bottom: max(0rem, env(safe-area-inset-bottom));
 }
 
 /* ==========================================================================

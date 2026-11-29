@@ -25,17 +25,17 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
     <div className="border-t border-slate-100 pt-3">
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <span className="block text-sm font-semibold text-slate-900 sm:text-[13px]">
+          <span className="block text-sm font-semibold text-slate-900 sm:text-[length:var(--text-13)]">
             Kode Sumber Google Apps Script (<code className="font-mono text-brand-dark">Code.gs</code>)
           </span>
-          <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Container-bound (dalam Sheet) maupun standalone.
           </span>
         </div>
         <button
           onClick={handleCopyAppsScript}
           aria-live="polite"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] sm:min-h-10 sm:text-[13px]"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] sm:min-h-10 sm:text-[length:var(--text-13)]"
         >
           {copiedCode ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
           <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>

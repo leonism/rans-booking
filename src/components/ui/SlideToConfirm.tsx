@@ -254,7 +254,7 @@ export const SlideToConfirm: React.FC<SlideToConfirmProps> = ({
       />
       <span
         ref={labelRef}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center px-14 text-center text-[13px] font-semibold text-white sm:text-sm"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center px-14 text-center text-[length:var(--text-13)] font-semibold text-white sm:text-sm"
       >
         {statusLabel}
       </span>

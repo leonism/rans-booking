@@ -43,7 +43,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
           <span className="h-1 w-10 rounded-full bg-slate-200" />
         </div>
         <div className="p-4 sm:p-6">
-          <h3 id="decline-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+          <h3 id="decline-booking-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
             Tolak Reservasi
           </h3>
           <p className="mt-1 text-sm leading-snug text-slate-500">
@@ -51,7 +51,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
           </p>
 
           <div className="mt-4">
-            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
               <label htmlFor="decline-reason">Alasan Penolakan</label>
               <Tooltip placement="top">
                 <TooltipTrigger>
@@ -63,7 +63,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
                   Jelaskan alasan penolakan secara singkat dan jelas. Pesan ini akan dikirimkan ke pengunjung.
                 </TooltipContent>
               </Tooltip>
@@ -80,18 +80,17 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
           </div>
 
           <div
-            className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
-            style={{ paddingBottom: 'max(0rem, env(safe-area-inset-bottom))' }}
+            className="mt-4 flex flex-col-reverse gap-2 pb-safe-dialog sm:flex-row sm:justify-end"
           >
             <button
               onClick={requestClose}
-              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.99]"
+              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[var(--scale-press-xs)]"
             >
               Batal
             </button>
             <button
               onClick={handleConfirm}
-              className="min-h-11 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99]"
+              className="min-h-11 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)]"
             >
               Konfirmasi Tolak
             </button>

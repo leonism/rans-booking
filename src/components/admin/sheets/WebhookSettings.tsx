@@ -15,7 +15,7 @@ interface WebhookSettingsProps {
 type SaveState = { state: 'idle' | 'saving' } | { state: 'success' | 'error'; message: string };
 
 const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
     <label htmlFor={htmlFor}>{label}</label>
     <Tooltip placement="top">
       <TooltipTrigger>
@@ -27,7 +27,7 @@ const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = (
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+      <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
         {hint}
       </TooltipContent>
     </Tooltip>
@@ -95,7 +95,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
             }
           }}
           placeholder="https://script.google.com/macros/s/.../exec"
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
         />
         <button
           type="button"

@@ -73,7 +73,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   hint="Jika aktif, reservasi yang memenuhi semua syarat yang dipilih akan langsung disetujui saat dibuat (termasuk saat mode dasar manual), selama validasi kapasitas/slot terpenuhi."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
                 Reservasi yang memenuhi syarat akan langsung disetujui.
               </span>
             </span>
@@ -112,7 +112,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   });
                 }}
                 disabled={!cond.enabled}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px] disabled:bg-slate-50"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)] disabled:bg-slate-50"
                 placeholder="Tidak dibatasi"
               />
             </div>
@@ -142,7 +142,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1.5 text-[length:var(--text-11)] leading-snug text-slate-500">
                 {(cond.allowedPurposeIds || []).length === 0
                   ? 'Semua tujuan diperbolehkan (jika syarat lain terpenuhi).'
                   : `${(cond.allowedPurposeIds || []).length} tujuan dipilih.`}
@@ -176,7 +176,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1.5 text-[length:var(--text-11)] leading-snug text-slate-500">
                 {(cond.allowedDays || []).length === 0
                   ? 'Semua hari diperbolehkan (jika syarat lain terpenuhi).'
                   : `${(cond.allowedDays || []).length} hari dipilih.`}

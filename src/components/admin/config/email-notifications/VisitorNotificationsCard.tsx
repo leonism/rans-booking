@@ -28,7 +28,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
               <span>Aktifkan email ke pengunjung</span>
               <InlineInfo label="Aktifkan email ke pengunjung" hint="Saklar utama untuk semua email transaksi ke pengunjung. Jika dimatikan, tidak ada email pengunjung yang dikirim meskipun event individual aktif. Gunakan saat maintenance komunikasi atau saat channel email belum siap." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk semua email pengunjung.</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Master toggle untuk semua email pengunjung.</span>
           </span>
           <Switch
             checked={notificationSettings.visitorEnabled}
@@ -47,7 +47,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
           {visitorEventLabels.map((item) => (
             <label key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>{item.label}</span>
                   <InlineInfo label={item.label} hint={item.hint} />
                 </span>

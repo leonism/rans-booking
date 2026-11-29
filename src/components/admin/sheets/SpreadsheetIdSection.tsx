@@ -35,7 +35,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
     <div className="space-y-3 rounded-xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+          <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
             <label htmlFor="google-sheet-id">
               Google Spreadsheet ID <span className="font-normal text-slate-500">(opsional jika container-bound)</span>
             </label>
@@ -49,7 +49,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
                   <Info className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+              <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
                 ID Spreadsheet tujuan sinkronisasi data. Wajib untuk Apps Script standalone; kosongkan jika script terikat langsung ke Spreadsheet (container-bound).
               </TooltipContent>
             </Tooltip>
@@ -78,14 +78,14 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             if (saveState === 'error' || saveState === 'success') setSaveState('idle');
           }}
           placeholder="Contoh: 1B720VxQYyT5f8..."
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
         />
         <button
           type="button"
           onClick={handleSaveSheetId}
           disabled={saveState === 'saving' || readOnly}
           title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan Spreadsheet ID.' : undefined}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveState === 'saving' ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

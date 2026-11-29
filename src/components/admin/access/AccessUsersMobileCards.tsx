@@ -82,7 +82,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                                   <TooltipTrigger>
                                     <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="max-w-[18rem] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
                                 </Tooltip>
                               </span>
                               <input
@@ -99,7 +99,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                                   <TooltipTrigger>
                                     <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="max-w-[18rem] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
                                 </Tooltip>
                               </span>
                               <input

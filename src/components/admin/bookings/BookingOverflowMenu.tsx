@@ -201,7 +201,7 @@ export const BookingOverflowMenu: React.FC<BookingOverflowMenuProps> = ({
                     item.onSelect();
                     close();
                   }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] motion-reduce:transition-none ${
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] motion-reduce:transition-none ${
                     item.destructive
                       ? 'text-red-700 hover:bg-red-50 focus-visible:outline-red-500'
                       : 'text-slate-700 hover:bg-slate-100 focus-visible:outline-brand-primary'

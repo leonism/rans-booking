@@ -83,7 +83,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
             <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
             <span>Daftar Reservasi</span>
           </h2>
-          <p className="mt-0.5 max-w-prose text-[12px] leading-[1.4] text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 max-w-prose text-[length:var(--text-12)] leading-[1.4] text-slate-500 sm:text-[length:var(--text-13)]">
             Kelola permohonan, status, dan jadwal kunjungan.
           </p>
         </div>
@@ -100,7 +100,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 onClick={onOpenGlobalSearch}
                 aria-label="Buka pencarian global"
                 aria-keyshortcuts="Control+K Meta+K"
-                className={`flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors hover:bg-slate-50 hover:border-slate-300 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px] ${searchQuery ? 'pr-20 sm:pr-24' : 'pr-3'}`}
+                className={`flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors hover:bg-slate-50 hover:border-slate-300 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)] ${searchQuery ? 'pr-20 sm:pr-24' : 'pr-3'}`}
               >
                 <span className="min-w-0 flex-1 truncate">
                   {searchQuery ? (
@@ -109,7 +109,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                     'Cari reservasi, halaman, atau aksi...'
                   )}
                 </span>
-                <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Ctrl/⌘ K</kbd>
+                <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[length:var(--text-10)] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Ctrl/⌘ K</kbd>
               </button>
             ) : (
               <input
@@ -119,7 +119,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 placeholder="Cari nama, email, WA..."
                 aria-label="Cari reservasi"
                 aria-keyshortcuts="/ F"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
             )}
             {onOpenGlobalSearch && searchQuery ? (
@@ -130,7 +130,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                   onSearchQueryChange('');
                 }}
                 aria-label="Hapus filter pencarian"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700 sm:right-[4.75rem]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-[length:var(--text-11)] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700 sm:right-[4.75rem]"
               >
                 Hapus
               </button>
@@ -158,7 +158,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onClick={onExportCsv}
               disabled={exportDisabled}
               title={exportDisabled ? 'Tidak ada data untuk diekspor' : `Ekspor ${exportCount} reservasi (hasil filter) ke CSV`}
-              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[13px]"
+              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[length:var(--text-13)]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Ekspor CSV</span>
@@ -181,13 +181,13 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 <Tabs.Tab
                   key={st.id}
                   id={st.id}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
                     isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${
+                    className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[length:var(--text-11)] font-semibold tabular-nums ${
                       isActive ? 'bg-brand-light text-brand-dark' : 'bg-white/80 text-slate-600'
                     }`}
                   >

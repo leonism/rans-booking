@@ -56,7 +56,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
               }}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Wajib Alasan saat Menolak</span>
                   <InlineInfo label="Wajib Alasan saat Menolak" hint="Jika aktif, admin harus mengisi catatan/alasan sebelum menolak reservasi. Alasan membantu audit dan dapat disertakan dalam email penolakan." />
                 </span>
@@ -77,7 +77,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
               }}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Wajib Alasan saat Membatalkan</span>
                   <InlineInfo label="Wajib Alasan saat Membatalkan" hint="Jika aktif, admin harus mengisi catatan/alasan saat membatalkan reservasi. Berguna untuk jejak operasional dan evaluasi pembatalan." />
                 </span>
@@ -98,7 +98,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
               }}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Izinkan Batalkan Reservasi Disetujui</span>
                   <InlineInfo label="Izinkan Batalkan Reservasi Disetujui" hint="Jika dinonaktifkan, reservasi berstatus Disetujui tidak dapat dibatalkan dari dasbor. Gunakan untuk mencegah pembatalan tidak sengaja pada jadwal yang sudah dikonfirmasi." />
                 </span>

@@ -120,7 +120,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               }}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Pengecualian admin: lewati batas minimal waktu</span>
                   <InlineInfo
                     label="Pengecualian batas minimal waktu pemesanan"
@@ -187,7 +187,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                       };
                     });
                   }}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                 />
                 <p className="mt-1.5 text-xs text-slate-500">Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.</p>
               </div>
@@ -199,7 +199,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 }}
               >
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                     <span>Pengecualian admin: lewati kuota per slot</span>
                     <InlineInfo
                       label="Pengecualian kuota per slot"
@@ -230,7 +230,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                   onChange={(e) =>
                     setLocalConfig((prev) => ({ ...prev, maxVisitorsPerDay: Number(e.target.value) }))
                   }
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                 />
                 {suggestedMaxVisitorsPerDay !== null && (
                   <p className="mt-1.5 text-xs text-slate-500">
@@ -246,7 +246,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 }}
               >
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                     <span>Pengecualian admin: lewati kuota harian</span>
                     <InlineInfo
                       label="Pengecualian kuota harian"

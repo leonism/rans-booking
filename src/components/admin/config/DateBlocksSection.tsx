@@ -26,11 +26,11 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Tanggal Libur & Pengecualian</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600">{localConfig.blockedDates.length}</span>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tanggal Libur & Pengecualian</h3>
+            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">{localConfig.blockedDates.length}</span>
             <InlineInfo label="Tanggal Libur & Pengecualian" hint="Blokir tanggal tertentu (libur, acara internal, renovasi) agar tidak bisa dipesan pengunjung. Anda juga bisa memblokir jam tertentu pada tanggal tertentu." />
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">Blokir tanggal penuh atau jam tertentu pada tanggal spesifik.</p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Blokir tanggal penuh atau jam tertentu pada tanggal spesifik.</p>
         </div>
         <Tooltip placement="top">
           <TooltipTrigger>
@@ -56,8 +56,8 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
 
           <div className="border-t border-slate-200/80 pt-5">
             <div className="mb-3">
-              <h4 className="text-xs font-semibold text-slate-900 sm:text-[13px]">Blokir Waktu pada Tanggal Tertentu</h4>
-              <p className="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">Blokir jam tertentu hanya untuk tanggal tertentu (bukan libur sehari penuh).</p>
+              <h4 className="text-xs font-semibold text-slate-900 sm:text-[length:var(--text-13)]">Blokir Waktu pada Tanggal Tertentu</h4>
+              <p className="mt-0.5 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">Blokir jam tertentu hanya untuk tanggal tertentu (bukan libur sehari penuh).</p>
             </div>
             <DateSpecificSlotBlocksPanel
               localConfig={localConfig} dateSpecificBlockers={vm.dateSpecificBlockers}

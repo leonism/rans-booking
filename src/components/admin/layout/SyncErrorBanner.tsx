@@ -16,7 +16,7 @@ export const SyncErrorBanner: React.FC<SyncErrorBannerProps> = ({ message, onClo
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
         <div className="min-w-0">
           <p className="font-semibold text-amber-900">Perlu perhatian</p>
-          <p className="mt-0.5 break-words leading-snug text-amber-800 sm:text-[13px]">{message}</p>
+          <p className="mt-0.5 break-words leading-snug text-amber-800 sm:text-[length:var(--text-13)]">{message}</p>
         </div>
       </div>
       <button

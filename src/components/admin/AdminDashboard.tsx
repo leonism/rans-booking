@@ -81,15 +81,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {syncError && <SyncErrorBanner message={syncError} onClose={onClearSyncError} />}
 
         {isDemo && (
-          <div role="status" className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-xs text-violet-900 sm:text-[13px]">
-            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[10px] font-bold text-white">i</span>
+          <div role="status" className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-xs text-violet-900 sm:text-[length:var(--text-13)]">
+            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[length:var(--text-10)] font-bold text-white">i</span>
             <span className="leading-relaxed"><strong className="font-semibold">Mode demo lokal.</strong> Data hanya tersimpan di browser perangkat ini. Ini bukan akun Super Admin dan tidak terhubung ke verifikasi Google atau backend.</span>
           </div>
         )}
 
         {isReadOnly && !isDemo && (
-          <div role="status" className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 sm:text-[13px]">
-            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-bold text-white">i</span>
+          <div role="status" className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 sm:text-[length:var(--text-13)]">
+            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[length:var(--text-10)] font-bold text-white">i</span>
             <span className="leading-relaxed"><strong className="font-semibold">Akses terbatas.</strong> Beberapa tindakan disembunyikan atau dinonaktifkan sesuai izin akun Anda. Server tetap memverifikasi setiap permintaan.</span>
           </div>
         )}

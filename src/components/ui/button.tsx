@@ -43,7 +43,7 @@ export function buttonClasses(
   className?: string
 ) {
   return cx(
-    'inline-flex items-center justify-center gap-2 font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100',
+    'inline-flex items-center justify-center gap-2 font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100',
     VARIANTS[variant],
     SIZES[size],
     className

@@ -22,7 +22,7 @@ export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking, compa
     <div className="min-w-0">
       <h3
         className={`break-words font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900 ${
-          compact ? 'text-[15px]' : 'text-[16px]'
+          compact ? 'text-[length:var(--text-15)]' : 'text-[length:var(--text-16)]'
         }`}
       >
         {booking.visitorName}
@@ -30,7 +30,7 @@ export const BookingCustomer: React.FC<BookingCustomerProps> = ({ booking, compa
       {booking.organization && (
         <p
           className={`flex items-center gap-1.5 leading-[1.4] text-slate-500 ${
-            compact ? 'mt-0.5 text-[12px]' : 'mt-1 text-[12px]'
+            compact ? 'mt-0.5 text-[length:var(--text-12)]' : 'mt-1 text-[length:var(--text-12)]'
           }`}
         >
           <OrgIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />

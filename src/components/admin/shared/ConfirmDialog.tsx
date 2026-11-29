@@ -73,7 +73,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <span className="h-1 w-10 rounded-full bg-slate-200" />
         </div>
         <div className="p-4 sm:p-6">
-          <h3 id={titleId} className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+          <h3 id={titleId} className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
             {title}
           </h3>
           {description ? (
@@ -85,14 +85,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           {children ? <div className="mt-4">{children}</div> : null}
 
           <div
-            className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
-            style={{ paddingBottom: 'max(0rem, env(safe-area-inset-bottom))' }}
+            className="mt-5 flex flex-col-reverse gap-2 pb-safe-dialog sm:flex-row sm:justify-end"
           >
             <button
               type="button"
               onClick={() => requestClose()}
               disabled={busy}
-              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {cancelLabel}
             </button>
@@ -101,7 +100,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               onClick={handleConfirm}
               disabled={busy || confirmDisabled}
               data-autofocus
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${CONFIRM_BUTTON_CLASSES[tone]}`}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${CONFIRM_BUTTON_CLASSES[tone]}`}
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               {confirmLabel}

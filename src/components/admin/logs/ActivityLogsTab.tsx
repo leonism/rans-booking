@@ -26,11 +26,11 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
       <div className="hidden flex-col gap-3 pb-3 md:flex sm:flex-row sm:items-start sm:justify-between sm:pb-4">
         <div className="hidden min-w-0 md:block">
-          <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+          <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <History className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>Log Aktivitas</span>
           </h2>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.
           </p>
         </div>
@@ -39,7 +39,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             type="button"
             onClick={() => void load()}
             disabled={isLoading || unsupported}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Segarkan</span>
@@ -48,7 +48,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             type="button"
             onClick={() => void exportLogs()}
             disabled={isLoading || isExporting || unsupported || total === 0}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{isExporting ? 'Mengekspor…' : 'Ekspor CSV'}</span>

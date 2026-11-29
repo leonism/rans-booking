@@ -105,8 +105,8 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
     <header className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
         <span
-          className={`inline-flex min-h-[28px] max-w-[12.5rem] items-center truncate rounded-lg bg-brand-light px-2.5 font-mono text-[11px] font-medium tracking-tight text-brand-dark ${
-            compact ? 'min-h-[26px] px-2 text-[10px]' : ''
+          className={`inline-flex min-h-[28px] max-w-[12.5rem] items-center truncate rounded-lg bg-brand-light px-2.5 font-mono text-[length:var(--text-11)] font-medium tracking-tight text-brand-dark ${
+            compact ? 'min-h-[26px] px-2 text-[length:var(--text-10)]' : ''
           }`}
           title={booking.id}
         >

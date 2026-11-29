@@ -41,7 +41,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 <span>Aktifkan email ke admin</span>
                 <InlineInfo label="Aktifkan email ke admin" hint="Saklar utama untuk notifikasi operasional ke pengurus. Jika dimatikan, alert reservasi baru/SLA/ringkasan harian tidak dikirim. Email kontak utama dan penerima tambahan tetap tersimpan untuk digunakan saat diaktifkan kembali." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Master toggle untuk semua notifikasi admin.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Master toggle untuk semua notifikasi admin.</span>
             </span>
             <Switch
               checked={notificationSettings.adminEnabled}
@@ -65,7 +65,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                   <div key={item.key} className={`rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5${isSla ? ' sm:col-span-2' : ''}`}>
                     <label className="flex items-center justify-between gap-3">
                       <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                           <span>{item.label}</span>
                           <InlineInfo label={item.label} hint={item.hint} />
                         </span>
@@ -111,7 +111,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                             ))}
                           </NativeSelect>
                         </div>
-                        <p className="text-[11px] leading-snug text-slate-500 sm:pb-2">
+                        <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:pb-2">
                           Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.
                         </p>
                       </div>

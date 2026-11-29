@@ -31,7 +31,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
           <h3 className={KPI_CARD_LABEL}>Tujuan Kunjungan</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{purposeTotal}</span>
-            <span className="text-[11px] font-medium text-slate-500 sm:text-xs">30 hari</span>
+            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">30 hari</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-violet-50 text-violet-600 ring-violet-100`}>
@@ -45,7 +45,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
       >
         {purposeBreakdown.map((item) => (
           <div key={item.purpose} role="listitem" className="flex items-center gap-2">
-            <span className="w-[4.5rem] shrink-0 truncate text-[10px] font-medium leading-none text-slate-600 sm:w-[5rem] sm:text-[11px]" title={item.label}>
+            <span className="w-[4.5rem] shrink-0 truncate text-[length:var(--text-10)] font-medium leading-none text-slate-600 sm:w-[5rem] sm:text-[length:var(--text-11)]" title={item.label}>
               {item.label}
             </span>
             <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 sm:h-2" aria-hidden="true">
@@ -54,7 +54,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
                 style={{ width: `${Math.max(item.count > 0 ? 8 : 0, (item.count / purposeMax) * 100)}%` }}
               />
             </div>
-            <span className="w-5 shrink-0 text-right text-[10px] font-semibold tabular-nums text-slate-700 sm:text-[11px]">
+            <span className="w-5 shrink-0 text-right text-[length:var(--text-10)] font-semibold tabular-nums text-slate-700 sm:text-[length:var(--text-11)]">
               {item.count}
             </span>
           </div>

@@ -21,7 +21,7 @@ interface EmailEditorProps {
 
 const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string; right?: React.ReactNode }> = ({ label, hint, htmlFor, right }) => (
   <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
       {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
       <Tooltip placement="top">
         <TooltipTrigger>
@@ -33,7 +33,7 @@ const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string; right
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </TooltipTrigger>
-        <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+        <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
           {hint}
         </TooltipContent>
       </Tooltip>
@@ -178,14 +178,14 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           htmlFor="email-template-subject"
           label="Subjek Email"
           hint="Judul/subjek email yang diterima penerima. Anda dapat menyisipkan variabel seperti {{bookingId}} atau {{visitorName}}."
-          right={<span className="text-[11px] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>}
+          right={<span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>}
         />
         <input
           id="email-template-subject"
           type="text"
           value={subject}
           onChange={(e) => onSubjectChange(e.target.value)}
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
         />
       </div>
 
@@ -203,7 +203,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             htmlFor="email-template-body"
             label="Isi Pesan (HTML & Variabel)"
             hint="Konten utama email. Mendukung HTML dan variabel template (mis. {{visitorName}}). Gunakan toolbar untuk menyisipkan format/variabel."
-            right={<span className="text-[11px] text-slate-500 sm:text-xs">Mendukung tag HTML & {'{{...}}'}</span>}
+            right={<span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Mendukung tag HTML & {'{{...}}'}</span>}
           />
           <textarea
             id="email-template-body"
@@ -220,14 +220,14 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             onSelect={updateSelection}
             onKeyUp={updateSelection}
             onClick={updateSelection}
-            className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
             placeholder="Ketik konten email atau gunakan toolbar di atas..."
           />
         </div>
       ) : (
         <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
-            <span className="flex items-center gap-1.5 font-medium text-slate-700 sm:text-[13px]">
+            <span className="flex items-center gap-1.5 font-medium text-slate-700 sm:text-[length:var(--text-13)]">
               <span>Editor Visual</span>
               <Tooltip placement="top">
                 <TooltipTrigger>
@@ -239,22 +239,22 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
                   Edit isi email secara visual (WYSIWYG). Perubahan disimpan sebagai HTML dan variabel template tetap dipertahankan.
                 </TooltipContent>
               </Tooltip>
             </span>
-            <span className="text-[11px] text-slate-500 sm:text-xs">Edit langsung · toolbar untuk format</span>
+            <span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Edit langsung · toolbar untuk format</span>
           </div>
           <div
             ref={visualRef}
             contentEditable
             suppressContentEditableWarning
             onInput={(e) => onBodyChange(e.currentTarget.innerHTML)}
-            className="min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+            className="min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
             aria-label="Editor visual isi email"
           />
-          <p className="text-[11px] leading-snug text-slate-500 sm:text-xs">
+          <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">
             Mengedit HTML template secara langsung. Variabel seperti <code className="font-mono">{'{{visitorName}}'}</code> tetap dipertahankan.
           </p>
         </div>
@@ -265,7 +265,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:text-[13px]"
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:text-[length:var(--text-13)]"
         >
           <RotateCcw className="h-4 w-4" />
           <span>Reset ke Default</span>
@@ -275,7 +275,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           <button
             type="button"
             onClick={onCopyHtml}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[13px]"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[length:var(--text-13)]"
           >
             <Code className="h-4 w-4" />
             <span>Salin HTML</span>
@@ -283,7 +283,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           <button
             type="button"
             onClick={onCopyRendered}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[13px]"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[length:var(--text-13)]"
           >
             <Copy className="h-4 w-4" />
             <span>Salin Teks</span>

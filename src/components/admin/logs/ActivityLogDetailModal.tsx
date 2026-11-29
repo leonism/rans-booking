@@ -37,9 +37,9 @@ export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ 
           </button>
         </div>
 
-        <div className="mt-4 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 sm:text-[13px]">
+        <div className="mt-4 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 sm:text-[length:var(--text-13)]">
           <div><span className="font-medium text-slate-700">Aksi:</span> <span className="break-words">{actionLabel(log.action)}</span></div>
-          <div><span className="font-medium text-slate-700">Outcome:</span> {outcome ? <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${outcomeBadgeClass(outcome)}`}>{statusLabel(outcome)}</span> : '-'}</div>
+          <div><span className="font-medium text-slate-700">Outcome:</span> {outcome ? <span className={`inline-flex rounded-md px-2 py-0.5 text-[length:var(--text-10)] font-semibold ring-1 sm:text-[length:var(--text-11)] ${outcomeBadgeClass(outcome)}`}>{statusLabel(outcome)}</span> : '-'}</div>
           <div><span className="font-medium text-slate-700">Aktor:</span> <span className="break-words">{log.actorDisplayName || log.actor || '-'}</span></div>
           <div><span className="font-medium text-slate-700">Email aktor:</span> <span className="break-all">{log.actorEmail || '-'}</span></div>
           <div><span className="font-medium text-slate-700">Role aktor:</span> {log.actorRole || '-'}</div>

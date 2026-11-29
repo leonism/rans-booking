@@ -13,7 +13,7 @@ interface ActivityLogTableProps {
 export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expandedId, setExpandedId, onOpenDetail }) => (
   <div className="overflow-x-auto rounded-xl border border-slate-200">
     <table className="w-full min-w-full border-collapse text-left md:min-w-[1040px]">
-      <thead className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-2xs">
+      <thead className="bg-slate-50 text-[length:var(--text-10)] font-semibold uppercase tracking-wider text-slate-500 sm:text-2xs">
         <tr>
           <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Waktu</th>
           <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aksi</th>
@@ -24,7 +24,7 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
           <th scope="col" className="whitespace-nowrap px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">Detail</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100 text-[11px] text-slate-700 sm:text-xs">
+      <tbody className="divide-y divide-slate-100 text-[length:var(--text-11)] text-slate-700 sm:text-xs">
         {logs.map((log) => {
           const expanded = expandedId === log.id;
           const actorPrimary = log.actorDisplayName || log.actor || '-';
@@ -40,12 +40,12 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
                 </td>
                 <td className="px-2.5 py-2 sm:px-3 sm:py-2.5">
                   <div className="font-medium text-slate-700">{actorPrimary}</div>
-                  {actorSecondary ? <div className="text-[10px] text-slate-500">{actorSecondary}</div> : null}
+                  {actorSecondary ? <div className="text-[length:var(--text-10)] text-slate-500">{actorSecondary}</div> : null}
                 </td>
-                <td className="hidden whitespace-nowrap px-2.5 py-2 font-mono text-[10px] text-slate-600 sm:px-3 sm:py-2.5 sm:text-[11px] md:table-cell">{target}</td>
+                <td className="hidden whitespace-nowrap px-2.5 py-2 font-mono text-[length:var(--text-10)] text-slate-600 sm:px-3 sm:py-2.5 sm:text-[length:var(--text-11)] md:table-cell">{target}</td>
                 <td className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">
                   {outcome ? (
-                    <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${outcomeBadgeClass(outcome)}`}>
+                    <span className={`inline-flex rounded-md px-2 py-0.5 text-[length:var(--text-10)] font-semibold ring-1 sm:text-[length:var(--text-11)] ${outcomeBadgeClass(outcome)}`}>
                       {statusLabel(outcome)}
                     </span>
                   ) : <span className="text-slate-500">-</span>}
@@ -76,7 +76,7 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
               </tr>
               {expanded && (
                 <tr className="hidden bg-slate-50/60 md:table-row">
-                  <td colSpan={6} className="px-3 py-3 text-[11px] text-slate-600 sm:text-xs">
+                  <td colSpan={6} className="px-3 py-3 text-[length:var(--text-11)] text-slate-600 sm:text-xs">
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       <div><span className="font-medium text-slate-700">Detail:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
                       <div><span className="font-medium text-slate-700">Actor ID:</span> {log.actorUserId || '-'}</div>

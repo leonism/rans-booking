@@ -41,7 +41,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
           <LabelHint htmlFor={newReasonId} label="Alasan" hint="Contoh: Libur Nasional, Renovasi, Agenda Internal." />
           <input id={newReasonId} type="text" value={newReason} onChange={(e) => setNewReason(e.target.value)} placeholder="Contoh: Libur Nasional" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
         </div>
-        <button type="button" onClick={onAdd} disabled={isSavingBlockedDate} aria-busy={isSavingBlockedDate} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+        <button type="button" onClick={onAdd} disabled={isSavingBlockedDate} aria-busy={isSavingBlockedDate} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
           {isSavingBlockedDate ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {isSavingBlockedDate ? 'Menyimpan...' : 'Tambah'}
         </button>
@@ -50,7 +50,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
     </div>
 
     <div>
-      <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[13px]">Daftar Tanggal Libur</label>
+      <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Tanggal Libur</label>
       <div className="space-y-2">
         {localConfig.blockedDates.length === 0 && (
           <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">Belum ada tanggal libur khusus.</p>

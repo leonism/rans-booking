@@ -30,7 +30,7 @@ export function NativeSelect({
         data-slot="native-select"
         data-size={size}
         className={cx(
-          'w-full min-w-0 appearance-none rounded-xl border border-slate-200 bg-white px-3 pr-9 text-sm text-slate-900 shadow-2xs transition-[color,box-shadow,border-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed sm:text-[13px]',
+          'w-full min-w-0 appearance-none rounded-xl border border-slate-200 bg-white px-3 pr-9 text-sm text-slate-900 shadow-2xs transition-[color,box-shadow,border-color] outline-none disabled:pointer-events-none disabled:cursor-not-allowed sm:text-[length:var(--text-13)]',
           'focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15',
           'aria-invalid:border-red-500 aria-invalid:ring-red-500/20',
           size === 'sm' ? 'h-9 rounded-lg py-1' : 'h-11 py-2',

@@ -4,7 +4,7 @@ import { AlertCircle } from 'lucide-react';
 export const TroubleshootingGuide: React.FC = () => {
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
+      <h3 className="text-[length:var(--text-11)] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
         Panduan Troubleshooting
       </h3>
 
@@ -15,7 +15,7 @@ export const TroubleshootingGuide: React.FC = () => {
             <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
             1. Kode di Apps Script Belum Diperbarui?
           </span>
-          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-800 sm:text-[13px]">
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-800 sm:text-[length:var(--text-13)]">
             <li>
               <strong>Belum ditempel:</strong> salin ulang <code className="font-mono">google-apps-script/Code.gs</code> ke editor Apps Script, lalu simpan.
             </li>
@@ -34,7 +34,7 @@ export const TroubleshootingGuide: React.FC = () => {
             <AlertCircle className="h-4 w-4 shrink-0 text-brand-dark" />
             2. Error di Apps Script Console?
           </span>
-          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 sm:text-[13px]">
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 sm:text-[length:var(--text-13)]">
             <li>
               <strong>Simpan dulu (Ctrl/Cmd+S):</strong> setelah paste <code className="font-mono">Code.gs</code>, simpan sebelum Deploy.
             </li>

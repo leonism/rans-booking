@@ -13,7 +13,7 @@ interface LabelHintProps {
  */
 export const LabelHint: React.FC<LabelHintProps> = ({ label, hint, htmlFor, className }) => (
   <span
-    className={`mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px] ${className || ''}`}
+    className={`mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)] ${className || ''}`}
   >
     {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
     <InlineInfo label={label} hint={hint} />

@@ -48,20 +48,20 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
           <input id={slotEndId} type="time" step={60} value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
         </div>
       </div>
-      <button type="button" onClick={onAdd} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] sm:w-auto">
+      <button type="button" onClick={onAdd} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">
         <Plus className="h-4 w-4" aria-hidden="true" /> Tambah Blokir Waktu
       </button>
       {slotError ? <p className="text-xs font-medium text-red-600">{slotError}</p> : null}
     </div>
 
     <div>
-      <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[13px]">Daftar Blokir Waktu Tanggal Tertentu</label>
+      <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Blokir Waktu Tanggal Tertentu</label>
       {dateSpecificBlockers.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">Belum ada blokir waktu untuk tanggal tertentu.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
           <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-[0.04em] text-slate-500">
+            <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[0.04em] text-slate-500">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Tanggal</th>
                 <th className="px-4 py-2.5 font-medium">Waktu</th>

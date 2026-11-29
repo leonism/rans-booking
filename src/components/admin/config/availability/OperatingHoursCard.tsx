@@ -73,7 +73,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
               type="time"
               value={localConfig.operatingHoursStart}
               onChange={(e) => updateHours({ operatingHoursStart: e.target.value })}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
             />
           </div>
           <div className="min-w-0">
@@ -85,7 +85,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
               type="time"
               value={localConfig.operatingHoursEnd}
               onChange={(e) => updateHours({ operatingHoursEnd: e.target.value })}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
             />
           </div>
           <div className="min-w-0">
@@ -104,12 +104,12 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
                 const next = Number.isFinite(raw) ? Math.min(365, Math.max(1, Math.floor(raw))) : (localConfig.maxBookingAdvanceDays || 90);
                 setLocalConfig((prev) => ({ ...prev, maxBookingAdvanceDays: next }));
               }}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
             />
           </div>
         </div>
         {timeError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{timeError}</p>}
-        <p className="mt-3 text-xs leading-snug text-slate-500 sm:text-[13px]">
+        <p className="mt-3 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
           Interval slot menentukan opsi waktu yang ditampilkan di formulir booking publik.
         </p>
       </div>

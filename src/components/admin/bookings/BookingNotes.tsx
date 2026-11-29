@@ -25,7 +25,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
   return (
     <section className={`rounded-xl bg-slate-100/80 ring-1 ring-inset ring-slate-200/60 ${compact ? 'px-3 py-2.5' : 'p-3'}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={`flex min-w-0 items-center gap-1.5 font-semibold uppercase tracking-[0.08em] text-slate-500 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
+        <span className={`flex min-w-0 items-center gap-1.5 font-semibold uppercase tracking-[0.08em] text-slate-500 ${compact ? 'text-[length:var(--text-11)]' : 'text-[length:var(--text-12)]'}`}>
           <MessageSquare className={compact ? 'h-3.5 w-3.5 shrink-0' : 'h-4 w-4 shrink-0'} aria-hidden="true" />
           <span className="truncate">Catatan / Donasi</span>
         </span>
@@ -47,7 +47,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
       </div>
       <p
         id={contentId}
-        className={`mt-1.5 break-words leading-[1.5] text-slate-600 text-[12px] ${
+        className={`mt-1.5 break-words leading-[1.5] text-slate-600 text-[length:var(--text-12)] ${
           needsToggle && !expanded ? 'line-clamp-2' : ''
         }`}
       >

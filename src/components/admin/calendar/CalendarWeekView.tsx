@@ -79,8 +79,8 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
     <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
-          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Mingguan</h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-[13px]">
+          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Mingguan</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">
             {weekStart ? formatDisplayDate(weekStart, config.dateFormat) : ''} – {weekEnd ? formatDisplayDate(weekEnd, config.dateFormat) : ''}
           </p>
         </div>
@@ -102,31 +102,31 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
               key={dateStr}
               type="button"
               onClick={() => onSelectDate(dateStr)}
-              className={`rounded-xl p-3 text-left ring-1 transition-[box-shadow,border-color,transform] duration-150 active:scale-[0.99] motion-reduce:active:scale-100 ${tone} ${
+              className={`rounded-xl p-3 text-left ring-1 transition-[box-shadow,border-color,transform] duration-150 active:scale-[var(--scale-press-xs)] motion-reduce:active:scale-100 ${tone} ${
                 isSelected ? 'ring-2 ring-brand-primary/40' : 'ring-inset'
               } ${isToday ? 'outline outline-1 outline-brand-primary/30' : ''}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">
+                <span className="text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">
                   {date.toLocaleDateString('id-ID', { weekday: 'short' })}
                 </span>
-                {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[10px] font-semibold text-white">Hari ini</span>}
+                {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold text-white">Hari ini</span>}
               </div>
               <div className="mt-1 flex items-end justify-between gap-2">
                 <span className="font-mono text-lg font-semibold text-slate-900">{date.getDate()}</span>
                 <span className={`h-2 w-2 rounded-full ${DOT[capacity.status] || DOT.available}`} aria-hidden="true" />
               </div>
-              <div className="mt-2 text-[11px] text-slate-600">
+              <div className="mt-2 text-[length:var(--text-11)] text-slate-600">
                 <span className="font-mono font-semibold text-slate-800">{capacity.totalVisitors}</span>/{maxVisitors} tamu
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/50">
                 <div className={`h-full rounded-full ${capacity.status === 'full' ? 'bg-red-500' : capacity.status === 'moderate' ? 'bg-amber-500' : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
               </div>
-              <div className="mt-2 text-[11px] text-slate-500">
+              <div className="mt-2 text-[length:var(--text-11)] text-slate-500">
                 {capacity.isClosedDay || capacity.isBlocked ? 'Tutup/libur' : `${upcomingCount} reservasi aktif`}
               </div>
               {upcoming && !capacity.isClosedDay && !capacity.isBlocked && (
-                <div className="mt-1 truncate text-[11px] text-slate-600">
+                <div className="mt-1 truncate text-[length:var(--text-11)] text-slate-600">
                   <span className="font-mono">{upcoming.timeSlotStart}</span> · {upcoming.visitorName}
                 </div>
               )}

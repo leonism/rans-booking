@@ -73,13 +73,13 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
       <div className={`rounded-xl p-3 ring-1 ${todayCapacityTone.panel}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Terisi Hari Ini</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Terisi Hari Ini</span>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{todayVisitors}</span>
               <span className="text-sm font-medium text-slate-500">/ {maxVisitorsToday} tamu</span>
             </div>
           </div>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${todayCapacityTone.chip}`}>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-semibold ring-1 ${todayCapacityTone.chip}`}>
             {todayCapacityTone.label}
           </span>
         </div>
@@ -93,19 +93,19 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Disetujui</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Disetujui</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayBookingsCount}</span>
-          <span className="text-[11px] text-slate-500">reservasi</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Menunggu</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Menunggu</span>
           <span className={`mt-0.5 block font-mono text-lg font-semibold tabular-nums ${todayPendingCount > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{todayPendingCount}</span>
-          <span className="text-[11px] text-slate-500">reservasi</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[10px] font-medium uppercase tracking-[0.04em] text-slate-500">Sisa Kuota</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Sisa Kuota</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayRemaining}</span>
-          <span className="text-[11px] text-slate-500">tamu</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">tamu</span>
         </div>
       </div>
 
@@ -123,12 +123,12 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
                       <button
                         type="button"
                         onClick={() => onDetail(currentTodayBooking)}
-                        className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                        className="rounded-full bg-brand-primary px-1.5 py-px text-[length:var(--text-11)] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                       >
                         {currentTodayBooking.visitorName}
                       </button>
                     ) : (
-                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
+                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[length:var(--text-11)] font-medium leading-5 text-white">
                         {currentTodayBooking.visitorName}
                       </span>
                     )}
@@ -147,12 +147,12 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
                       <button
                         type="button"
                         onClick={() => onDetail(nextTodayBooking)}
-                        className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                        className="rounded-full bg-brand-primary px-1.5 py-px text-[length:var(--text-11)] font-medium leading-5 text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                       >
                         {nextTodayBooking.visitorName}
                       </button>
                     ) : (
-                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[11px] font-medium leading-5 text-white">
+                      <span className="rounded-full bg-brand-primary px-1.5 py-px text-[length:var(--text-11)] font-medium leading-5 text-white">
                         {nextTodayBooking.visitorName}
                       </span>
                     )}
@@ -164,7 +164,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
         ) : (
           <p className="text-xs text-slate-600">Belum ada kunjungan disetujui terjadwal hari ini.</p>
         )}
-        <p className="text-[11px] leading-snug text-slate-500">{blockerSummary}</p>
+        <p className="text-[length:var(--text-11)] leading-snug text-slate-500">{blockerSummary}</p>
       </div>
     </div>
   );

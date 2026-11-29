@@ -90,7 +90,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               <div>
                 <span className="text-xs text-slate-500 block font-medium">{t('wizard.confirmationCode')}</span>
                 <span className="text-base font-semibold text-brand-primary font-mono">{booking.confirmationCode}</span>
-                <span className="mt-0.5 block text-[11px] text-slate-500">{t('wizard.confirmationCodeHint')}</span>
+                <span className="mt-0.5 block text-[length:var(--text-11)] text-slate-500">{t('wizard.confirmationCodeHint')}</span>
               </div>
               <button
                 type="button"

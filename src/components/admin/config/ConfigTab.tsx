@@ -67,11 +67,11 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
         <div className={`min-w-0 ${!readOnly && !(hasUnsavedChanges && saveState !== 'success') ? 'hidden md:block' : ''}`}>
           <div className="hidden md:block">
-            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+            <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <Settings className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Konfigurasi Sistem</span>
             </h2>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
               Atur ketersediaan, alur reservasi, kuota, identitas, notifikasi, konten publik, keamanan, dan tampilan.
             </p>
           </div>
@@ -84,7 +84,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           disabled={saveState === 'saving' || readOnly}
           aria-busy={saveState === 'saving' || undefined}
           title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
-          className={`inline-flex min-h-11 min-w-[11.75rem] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+          className={`inline-flex min-h-11 min-w-[11.75rem] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100 ${
             saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary'
           }`}
         >
@@ -113,7 +113,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             {CONFIG_SUBTABS.map(tab => {
               const isActive = activeSubTab === tab.id;
               return (
-                <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
+                <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
                   {tab.label}
                 </Tabs.Tab>
               );
