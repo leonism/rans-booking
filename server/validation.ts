@@ -1,4 +1,4 @@
-import type { Booking, NewBookingInput, SystemConfig, VisitPurposeOption } from '../src/types/booking.js';
+import type { Booking, NewBookingInput, SystemConfig, VisitPurposeOption } from '@/src/types/booking.js';
 import {
   generateTimeSlots,
   isActiveBookingStatus,
@@ -6,9 +6,9 @@ import {
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy,
   resolveInitialBookingStatus
-} from '../src/data/mockDatabase.js';
-import { isValidDateString } from '../src/utils/date.js';
-import { bookings, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix } from './state.js';
+} from '@/src/data/mockDatabase.js';
+import { isValidDateString } from '@/src/utils/date.js';
+import { bookings, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix } from '@/server/state.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

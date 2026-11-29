@@ -1,8 +1,8 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
-import { PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '../../src/data/rbac.js';
-import type { AdminAccountStatus, AdminUser, PermissionId } from '../../src/types/rbac.js';
-import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission, type RequestActor } from '../auth.js';
+import { PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '@/src/data/rbac.js';
+import type { AdminAccountStatus, AdminUser, PermissionId } from '@/src/types/rbac.js';
+import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission, type RequestActor } from '@/server/auth.js';
 import {
   adminUsers,
   canRemoveOrDemoteLastSuperAdmin,
@@ -13,8 +13,8 @@ import {
   publicUser,
   revokeUserSessions,
   roles
-} from '../rbac.js';
-import { sessions } from '../state.js';
+} from '@/server/rbac.js';
+import { sessions } from '@/server/state.js';
 
 const ALL_PERMISSIONS: PermissionId[] = PERMISSION_CATALOG.map((p) => p.id);
 const USERNAME_RE = /^[A-Za-z0-9._-]{3,32}$/;

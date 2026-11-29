@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildDefaultRoles, PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '../src/data/rbac.ts';
+import { buildDefaultRoles, PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '@/src/data/rbac.ts';
 import {
   canDeleteRole,
   canMutateSuperAdmin,
   isReadOnlyPermissions,
   sessionCan
-} from '../src/utils/rbac.ts';
-import type { AdminSession } from '../src/types/booking.ts';
+} from '@/src/utils/rbac.ts';
+import type { AdminSession } from '@/src/types/booking.ts';
 
 test('permission catalog includes required RBAC and audit permissions', () => {
   const ids = new Set(PERMISSION_CATALOG.map((p) => p.id));

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
-import { mergeRemoteConfig, normalizeConfig } from '../src/utils/bookingTransforms';
-import type { EmailTemplates, SystemConfig } from '../src/types/booking';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { mergeRemoteConfig, normalizeConfig } from '@/src/utils/bookingTransforms';
+import type { EmailTemplates, SystemConfig } from '@/src/types/booking';
 
 /**
  * Regression tests for the "config/templates do not show up after logging in

@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { AdminRole } from '../src/types/booking.js';
-import { addLog, sessions, type ServerSession } from './state.js';
-import { findUserById, getRole, normalizeEmail } from './rbac.js';
+import type { AdminRole } from '@/src/types/booking.js';
+import { addLog, sessions, type ServerSession } from '@/server/state.js';
+import { findUserById, getRole, normalizeEmail } from '@/server/rbac.js';
 
 export function getBearerToken(req: Request): string {
   const header = req.headers.authorization || '';

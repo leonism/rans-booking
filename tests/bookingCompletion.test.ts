@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isBookingDueForAutoCompletion } from '../src/utils/bookingCompletion';
+import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion';
 
 const base = {
   visitDate: '2026-11-19',

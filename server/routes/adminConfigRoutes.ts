@@ -14,13 +14,13 @@ import {
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
-} from '../../src/data/mockDatabase.js';
-import { normalizeDateSpecificTimeSlotBlockers } from '../../src/data/dateSpecificTimeSlotBlockers.js';
-import { normalizeCapacityThresholds } from '../../src/utils/bookingTransforms.js';
-import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '../../src/utils/date.js';
-import { generateAppsScriptCode } from '../../src/utils/appsScriptTemplate.server.js';
-import { logFromRequest, requirePermission } from '../auth.js';
-import { getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix, queryActivityLogs, setSystemConfig } from '../state.js';
+} from '@/src/data/mockDatabase.js';
+import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers.js';
+import { normalizeCapacityThresholds } from '@/src/utils/bookingTransforms.js';
+import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '@/src/utils/date.js';
+import { generateAppsScriptCode } from '@/src/utils/appsScriptTemplate.server.js';
+import { logFromRequest, requirePermission } from '@/server/auth.js';
+import { getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix, queryActivityLogs, setSystemConfig } from '@/server/state.js';
 
 function mergeEmailTemplates(base: any, override: any) {
   const keys = [

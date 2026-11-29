@@ -1,24 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_CONFIG } from '../src/data/defaultConfig';
+import { DEFAULT_CONFIG } from '@/src/data/defaultConfig';
 import {
   canTransitionBookingStatus,
   normalizeApprovalWorkflow,
   resolveInitialBookingStatus
-} from '../src/data/approvalWorkflow';
+} from '@/src/data/approvalWorkflow';
 import {
   getDefaultAutomationSettings,
   normalizeAutomationSettings,
   shouldSendThankYou
-} from '../src/data/automationSettings';
+} from '@/src/data/automationSettings';
 import {
   isAdminEventEnabled,
   isVisitorEventEnabled,
   normalizeNotificationSettings
-} from '../src/data/notificationSettings';
-import { isBookingDueForAutoCompletion } from '../src/utils/bookingCompletion';
-import type { SystemConfig } from '../src/types/booking';
+} from '@/src/data/notificationSettings';
+import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion';
+import type { SystemConfig } from '@/src/types/booking';
 
 function makeConfig(overrides: Partial<SystemConfig> = {}): SystemConfig {
   return {

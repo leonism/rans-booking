@@ -1,5 +1,5 @@
-import type { ActivityLogEntry, AdminRole, Booking, SystemConfig } from '../src/types/booking.js';
-import { DEFAULT_CONFIG } from '../src/data/mockDatabase.js';
+import type { ActivityLogEntry, AdminRole, Booking, SystemConfig } from '@/src/types/booking.js';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase.js';
 
 /**
  * In-memory state for local/self-hosted mode. Google Sheets is the durable

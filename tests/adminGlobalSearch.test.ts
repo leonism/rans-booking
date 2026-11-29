@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
-import type { Booking } from '../src/types/booking';
-import { normalizeSearchText, tokenizeQuery } from '../src/components/admin/search/searchUtils';
-import { buildBookingItems, buildFeatureItems, searchAdminItems } from '../src/components/admin/search/searchIndex';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import type { Booking } from '@/src/types/booking';
+import { normalizeSearchText, tokenizeQuery } from '@/src/components/admin/search/searchUtils';
+import { buildBookingItems, buildFeatureItems, searchAdminItems } from '@/src/components/admin/search/searchIndex';
 
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
   return {
