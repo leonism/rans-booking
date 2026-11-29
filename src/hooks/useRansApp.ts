@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import posthog from 'posthog-js';
 import type { AdminRole, AdminSession, Booking, SystemConfig } from '@/src/types/booking';
 import { STORAGE_KEYS } from '@/src/utils/appConstants';
 import {
@@ -58,6 +59,19 @@ export function useRansApp() {
    */
   const handleAuthUser = useCallback((user: AdminSession['user']) => {
     if (!user) return;
+    if (user.id) {
+      try {
+        posthog.identify(user.id, {
+          email: user.email || undefined,
+          name: user.displayName || undefined,
+          role: user.roleId || undefined,
+          role_name: user.roleName || undefined,
+          status: user.status || undefined
+        });
+      } catch {
+        // ignore
+      }
+    }
     setSession((previous) => {
       if (!previous) return previous;
       const nextRole = user.roleId === 'role_super_admin' || (user.permissions || []).some((p) => !p.endsWith('.view'))
@@ -86,6 +100,23 @@ export function useRansApp() {
       return next;
     });
   }, []);
+
+  // Keep PostHog identity in sync for restored/local sessions.
+  useEffect(() => {
+    const user = session?.user;
+    if (!user?.id) return;
+    try {
+      posthog.identify(user.id, {
+        email: user.email || undefined,
+        name: user.displayName || undefined,
+        role: user.roleId || undefined,
+        role_name: user.roleName || undefined,
+        status: user.status || undefined
+      });
+    } catch {
+      // ignore
+    }
+  }, [session?.user?.id, session?.user?.email, session?.user?.displayName, session?.user?.roleId, session?.user?.roleName, session?.user?.status]);
 
   // Persist config locally so the form survives reloads/offline use.
   useEffect(() => {
@@ -135,6 +166,11 @@ export function useRansApp() {
     persistSession(null);
     setBookings([]);
     setAdminDataReady(false);
+    try {
+      posthog.reset();
+    } catch {
+      // ignore
+    }
     try {
       localStorage.removeItem(STORAGE_KEYS.bookings);
       sessionStorage.removeItem('rans_admin_auth');
