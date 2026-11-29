@@ -4,9 +4,9 @@ import {
   buildDefaultRoles,
   PERMISSION_CATALOG,
   SUPER_ADMIN_ROLE_ID
-} from '../src/data/rbac.js';
-import type { AdminAccountStatus, AdminUser, PermissionId, RoleDefinition } from '../src/types/rbac.js';
-import { getSessionTtlMs, sessions } from './state.js';
+} from '@/src/data/rbac.js';
+import type { AdminAccountStatus, AdminUser, PermissionId, RoleDefinition } from '@/src/types/rbac.js';
+import { getSessionTtlMs, sessions } from '@/server/state.js';
 
 /**
  * In-memory RBAC store for the optional Express backend.

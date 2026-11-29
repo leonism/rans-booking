@@ -3,12 +3,12 @@ import express from 'express';
 import path from 'path';
 import { setupExpressErrorHandler } from 'posthog-node';
 import { fileURLToPath } from 'url';
-import { posthog } from './server/posthog.js';
-import { registerAdminAuthRoutes } from './server/routes/adminAuthRoutes.js';
-import { registerAdminBookingRoutes } from './server/routes/adminBookingRoutes.js';
-import { registerAdminConfigRoutes } from './server/routes/adminConfigRoutes.js';
-import { registerAdminUserRoutes } from './server/routes/adminUserRoutes.js';
-import { registerPublicRoutes } from './server/routes/publicRoutes.js';
+import { posthog } from '@/server/posthog.js';
+import { registerAdminAuthRoutes } from '@/server/routes/adminAuthRoutes.js';
+import { registerAdminBookingRoutes } from '@/server/routes/adminBookingRoutes.js';
+import { registerAdminConfigRoutes } from '@/server/routes/adminConfigRoutes.js';
+import { registerAdminUserRoutes } from '@/server/routes/adminUserRoutes.js';
+import { registerPublicRoutes } from '@/server/routes/publicRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

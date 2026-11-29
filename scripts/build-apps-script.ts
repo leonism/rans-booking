@@ -2,8 +2,8 @@ import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
-import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
-import { renderAppsScriptSource } from '../src/utils/appsScriptRenderer';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { renderAppsScriptSource } from '@/src/utils/appsScriptRenderer';
 
 /**
  * Generates google-apps-script/Code.gs by concatenating `src/utils/gas/*.gs`

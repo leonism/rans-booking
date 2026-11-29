@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
-import type { AdminRole } from '../../src/types/booking.js';
-import { getBearerToken, logFromRequest, requireAuth } from '../auth.js';
+import type { AdminRole } from '@/src/types/booking.js';
+import { getBearerToken, logFromRequest, requireAuth } from '@/server/auth.js';
 import {
   createUserSession,
   findUserByEmail,
@@ -9,14 +9,14 @@ import {
   getRole,
   publicUser,
   verifyGoogleIdToken
-} from '../rbac.js';
+} from '@/server/rbac.js';
 import {
   ADMIN_KEY,
   ADMIN_VIEWER_KEY,
   getSessionTtlMs,
   loginAttempts,
   sessions
-} from '../state.js';
+} from '@/server/state.js';
 
 /** Legacy key login is a development-only bridge, never a production fallback. */
 function legacyAuthEnabled(): boolean {

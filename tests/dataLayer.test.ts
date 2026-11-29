@@ -20,11 +20,11 @@ import {
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   shouldSendThankYou
-} from '../src/data/mockDatabase';
-import { DEFAULT_EMAIL_TEMPLATES } from '../src/data/emailTemplates';
-import { normalizeBooking } from '../src/utils/bookingTransforms';
-import { todayString } from '../src/utils/date';
-import { translations } from '../src/i18n/translations';
+} from '@/src/data/mockDatabase';
+import { DEFAULT_EMAIL_TEMPLATES } from '@/src/data/emailTemplates';
+import { normalizeBooking } from '@/src/utils/bookingTransforms';
+import { todayString } from '@/src/utils/date';
+import { translations } from '@/src/i18n/translations';
 
 /**
  * Smoke tests for the data-layer split.

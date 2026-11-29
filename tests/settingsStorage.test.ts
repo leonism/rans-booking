@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { DEFAULT_CONFIG } from '../src/data/mockDatabase';
-import { renderAppsScriptSource } from '../src/utils/appsScriptRenderer';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase';
+import { renderAppsScriptSource } from '@/src/utils/appsScriptRenderer';
 
 /**
  * Regression tests for the "Gagal menulis konfigurasi ke sheet Settings:

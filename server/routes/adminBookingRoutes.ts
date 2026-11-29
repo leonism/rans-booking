@@ -1,16 +1,16 @@
 import type { Express } from 'express';
-import type { BookingStatus } from '../../src/types/booking.js';
+import type { BookingStatus } from '@/src/types/booking.js';
 import {
   BOOKING_STATUSES,
   canTransitionBookingStatus,
   generateTimeSlots,
   isActiveBookingStatus,
   normalizeOperationPolicies
-} from '../../src/data/mockDatabase.js';
-import { isBookingDueForAutoCompletion } from '../../src/utils/bookingCompletion.js';
-import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission } from '../auth.js';
-import { addLog, bookings, getSystemConfig } from '../state.js';
-import { validateNewBooking } from '../validation.js';
+} from '@/src/data/mockDatabase.js';
+import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion.js';
+import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission } from '@/server/auth.js';
+import { addLog, bookings, getSystemConfig } from '@/server/state.js';
+import { validateNewBooking } from '@/server/validation.js';
 
 export function registerAdminBookingRoutes(app: Express) {
   app.get('/api/bookings', requirePermission('bookings.view'), (req, res) => {

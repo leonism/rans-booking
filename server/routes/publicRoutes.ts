@@ -1,8 +1,8 @@
 import type { Express } from 'express';
-import type { DailyCapacity } from '../../src/types/booking.js';
-import { generateTimeSlots, getDailyCapacity } from '../../src/data/mockDatabase.js';
-import { addLog, bookings, getSystemConfig, sanitizeBooking } from '../state.js';
-import { validateNewBooking } from '../validation.js';
+import type { DailyCapacity } from '@/src/types/booking.js';
+import { generateTimeSlots, getDailyCapacity } from '@/src/data/mockDatabase.js';
+import { addLog, bookings, getSystemConfig, sanitizeBooking } from '@/server/state.js';
+import { validateNewBooking } from '@/server/validation.js';
 
 function getPublicSystemConfig() {
   const config = getSystemConfig() as any;
