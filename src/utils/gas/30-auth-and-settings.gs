@@ -169,6 +169,14 @@ function requirePermission_(token, permission) {
   }
   if (session.type === "user") {
     var user = findAdminUserById_(session.userId);
+    var role = user ? getRoleById_(user.roleId) : null;
+    // Transient RBAC cache/sheet misses should not kick an active session out.
+    if ((!user || (user.roleId && !role)) && typeof clearRbacCache_ === "function") {
+      try { clearRbacCache_(); } catch (e) {}
+      user = findAdminUserById_(session.userId);
+      role = user ? getRoleById_(user.roleId) : null;
+    }
+
     if (!user) {
       logAccessDenied_(permission, "Akun admin tidak ditemukan");
       return { ok: false, response: authRequired_("Akun admin tidak ditemukan.") };
@@ -177,7 +185,7 @@ function requirePermission_(token, permission) {
       logAccessDenied_(permission, "Akun dinonaktifkan");
       return { ok: false, response: forbidden_("Akun admin dinonaktifkan.") };
     }
-    var role = getRoleById_(user.roleId);
+
     var perms = role && Array.isArray(role.permissions) ? role.permissions : [];
     if (!isSuperAdminRoleId_(user.roleId) && perms.indexOf(permission) === -1) {
       logAccessDenied_(permission, "Izin tidak dimiliki");

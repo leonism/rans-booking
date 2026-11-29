@@ -14,7 +14,7 @@ interface ActivityLogFiltersProps {
 
 export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters, setFilters, isLoading, total, onApply, onReset }) => (
   <form onSubmit={onApply} className="space-y-3 rounded-xl bg-slate-50/70 p-3 ring-1 ring-slate-200/70 sm:p-4">
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-700">Cari</span>
         <div className="relative">

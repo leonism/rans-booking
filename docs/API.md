@@ -47,24 +47,6 @@ This project has **two backend interfaces** with similar domain behavior but dif
   - [Local API: public slots](#local-api-public-slots)
 - [Related docs](#related-docs)
 
-## TOC (Table of Contents)
-
-- [Overview](#overview)
-- [Authentication and authorization](#authentication-and-authorization)
-- [Error model](#error-model)
-- [Common data shapes](#common-data-shapes)
-- [Webhook API (Google Apps Script)](#webhook-api-google-apps-script)
-  - [Transport conventions](#transport-conventions)
-  - [`GET /exec` — public feed](#get-exec--public-feed)
-  - [`POST /exec` actions](#post-exec-actions)
-  - [Public/admin action reference](#publicadmin-action-reference)
-- [Local Express API](#local-express-api)
-  - [Transport conventions](#local-transport-conventions)
-  - [Endpoint reference](#endpoint-reference)
-- [Security and operational notes](#security-and-operational-notes)
-- [Examples](#examples)
-- [Related docs](#related-docs)
-
 ## Overview
 
 ### Webhook mode (recommended production)

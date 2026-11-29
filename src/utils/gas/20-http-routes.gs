@@ -354,8 +354,13 @@ function handleGetAuthMe_(payload) {
 
   if (session.type === "user") {
     var user = findAdminUserById_(session.userId);
+    var role = user ? getRoleById_(user.roleId) : null;
+    if ((!user || (user.roleId && !role)) && typeof clearRbacCache_ === "function") {
+      try { clearRbacCache_(); } catch (e) {}
+      user = findAdminUserById_(session.userId);
+      role = user ? getRoleById_(user.roleId) : null;
+    }
     if (!user || user.status !== "active") return authRequired_("Sesi tidak valid atau akun dinonaktifkan.");
-    var role = getRoleById_(user.roleId);
     if (!role) return authRequired_("Role akun tidak valid.");
     return jsonResponse_({
       success: true,
