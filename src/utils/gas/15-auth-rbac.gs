@@ -89,27 +89,41 @@ function getAdminSessionsSheet_() {
 /**
  * Records a newly issued token so it can be revoked before natural expiry.
  * The cache remains the hot-path source of truth; the sheet is the registry
- * used for administrative revocation.
+ * used for administrative revocation. Retries once because a missing registry
+ * row causes premature logout when CacheService evicts early.
  */
 function registerSession_(token, session, ttlSeconds, meta) {
+  if (!token || !session) return;
+  var sessionType = session.type === "user" ? "user" : "legacy";
+  meta = meta || {};
+  var now = new Date();
+  var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
+  var row = [
+    token,
+    sessionType === "user" ? (session.userId || "") : "__legacy__",
+    sessionType === "user" ? (session.email || "") : (session.role === "viewer" ? "viewer" : "owner"),
+    now.toISOString(),
+    expiresAt.toISOString(),
+    "",
+    meta.ipAddress || "",
+    meta.userAgent || ""
+  ];
+
+  var lastErr = null;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      getAdminSessionsSheet_().appendRow(row);
+      return;
+    } catch (e) {
+      lastErr = e;
+      Utilities.sleep(200 * (attempt + 1));
+    }
+  }
+  Logger.log("registerSession_ warning: " + String(lastErr));
   try {
-    if (!token || !session) return;
-    var sessionType = session.type === "user" ? "user" : "legacy";
-    meta = meta || {};
-    var now = new Date();
-    var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
-    getAdminSessionsSheet_().appendRow([
-      token,
-      sessionType === "user" ? (session.userId || "") : "__legacy__",
-      sessionType === "user" ? (session.email || "") : (session.role === "viewer" ? "viewer" : "owner"),
-      now.toISOString(),
-      expiresAt.toISOString(),
-      "",
-      meta.ipAddress || "",
-      meta.userAgent || ""
-    ]);
-  } catch (e) {
-    Logger.log("registerSession_ warning: " + e.toString());
+    appendErrorLog_("WARN", "registerSession_", String(token).slice(0, 8) + "…", String(lastErr), lastErr && lastErr.stack ? lastErr.stack : "");
+  } catch (e2) {
+    Logger.log("registerSession_ error-log warning: " + String(e2));
   }
 }
 
@@ -199,64 +213,79 @@ function refreshUserSessionProfiles_(userId, profile) {
 function rehydrateUserSessionFromRegistry_(token) {
   var t = String(token || "").trim();
   if (!t) return null;
-  try {
-    var sheet = getAdminSessionsSheet_();
-    var data = sheet.getDataRange().getValues();
-    var nowMs = Date.now();
-    var row = null;
-    for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0] || "") === t) { row = data[i]; break; }
+
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      var sheet = getAdminSessionsSheet_();
+      var data = sheet.getDataRange().getValues();
+      var nowMs = Date.now();
+      var row = null;
+      for (var i = 1; i < data.length; i++) {
+        if (String(data[i][0] || "") === t) { row = data[i]; break; }
+      }
+      if (!row) return null;
+
+      var revokedAt = String(row[5] || "").trim();
+      if (revokedAt) return null;
+
+      var expiresMs = new Date(row[4]).getTime();
+      if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
+
+      var userId = String(row[1] || "").trim();
+      var legacyRoleHint = String(row[2] || "").trim().toLowerCase();
+
+      var session;
+      if (userId === "__legacy__") {
+        session = {
+          type: "legacy",
+          role: legacyRoleHint === "viewer" ? "viewer" : "owner",
+          permissions: []
+        };
+      } else {
+        var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
+        if (!user) {
+          // Transient sheet/cache miss: retry once before treating as invalid.
+          if (attempt === 0) {
+            Utilities.sleep(150);
+            continue;
+          }
+          return null;
+        }
+        if (String(user.status || "active").toLowerCase() === "suspended") return null;
+
+        var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
+        var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
+        var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
+        var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
+
+        session = {
+          type: "user",
+          userId: user.id || userId,
+          googleSubjectId: user.googleSubjectId || "",
+          email: user.email || legacyRoleHint,
+          displayName: user.displayName || "",
+          username: user.username || "",
+          roleId: user.roleId || (role ? role.id : ""),
+          roleName: role ? role.name : "",
+          permissions: permissions,
+          role: isSuperAdmin || hasWrite ? "owner" : "viewer"
+        };
+      }
+
+      var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
+      var cacheTtl = Math.min(21600, remainingSeconds);
+      CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + t, JSON.stringify(session), cacheTtl);
+      return session;
+    } catch (e) {
+      Logger.log("rehydrateUserSessionFromRegistry_ warning (attempt " + (attempt + 1) + "): " + e.toString());
+      if (attempt === 0) {
+        Utilities.sleep(150);
+        continue;
+      }
+      return null;
     }
-    if (!row) return null;
-
-    var revokedAt = String(row[5] || "").trim();
-    if (revokedAt) return null;
-
-    var expiresMs = new Date(row[4]).getTime();
-    if (!isFinite(expiresMs) || expiresMs <= nowMs) return null;
-
-    var userId = String(row[1] || "").trim();
-    var legacyRoleHint = String(row[2] || "").trim().toLowerCase();
-
-    var session;
-    if (userId === "__legacy__") {
-      session = {
-        type: "legacy",
-        role: legacyRoleHint === "viewer" ? "viewer" : "owner",
-        permissions: []
-      };
-    } else {
-      var user = typeof findAdminUserById_ === "function" ? findAdminUserById_(userId) : null;
-      if (!user) return null;
-      if (String(user.status || "active").toLowerCase() === "suspended") return null;
-
-      var role = typeof getRoleById_ === "function" ? getRoleById_(user.roleId) : null;
-      var permissions = role && Array.isArray(role.permissions) ? role.permissions : [];
-      var isSuperAdmin = typeof isSuperAdminRoleId_ === "function" ? isSuperAdminRoleId_(user.roleId) : String(user.roleId || "") === "role_super_admin";
-      var hasWrite = typeof hasAnyWritePermission_ === "function" ? hasAnyWritePermission_(permissions) : permissions.some(function (p) { return String(p || "").indexOf(".view") === -1; });
-
-      session = {
-        type: "user",
-        userId: user.id || userId,
-        googleSubjectId: user.googleSubjectId || "",
-        email: user.email || legacyRoleHint,
-        displayName: user.displayName || "",
-        username: user.username || "",
-        roleId: user.roleId || (role ? role.id : ""),
-        roleName: role ? role.name : "",
-        permissions: permissions,
-        role: isSuperAdmin || hasWrite ? "owner" : "viewer"
-      };
-    }
-
-    var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
-    var cacheTtl = Math.min(21600, remainingSeconds);
-    CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + t, JSON.stringify(session), cacheTtl);
-    return session;
-  } catch (e) {
-    Logger.log("rehydrateUserSessionFromRegistry_ warning: " + e.toString());
-    return null;
   }
+  return null;
 }
 
 function pruneExpiredSessionRows_() {

@@ -2,7 +2,7 @@
 
 **Document type:** Brand guidelines / visual identity / messaging reference  
 **Status:** Production reference for product, marketing, and external partners  
-**Last updated:** 2026-04-12  
+**Last updated:** 2026-11-29  
 **Applies to:** RAnS Booking public website, admin portal, email communications, social/marketing collateral, and partner-facing materials.
 
 This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, and behave across channels. It preserves the established product identity from the codebase and extends it into a practical brand system.
@@ -38,6 +38,7 @@ This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, a
 | **Primary promise** | Make visiting Rumah Anak Surga simple, respectful, and well-coordinated without disturbing the children's routine. |
 | **Brand personality** | Warm, calm, respectful, competent. |
 | **Brand posture** | Institutional, not promotional. Trustworthy, not flashy. |
+| **Confirmed contacts** | WhatsApp `0812-2605-7151` (`wa.me/6281226057151`); email `rans@rumahanaksurga.com`. Use only confirmed channels/assets. |
 
 ```mermaid
 mindmap
@@ -60,6 +61,7 @@ mindmap
       Public booking
       Admin operations
       Email communications
+      WhatsApp messaging
 ```
 
 ### 1.2 Mission
@@ -335,7 +337,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | --- | --- |
 | **Public product UI** | Airy layout, one primary action, warm-clear copy, accessible contrast, no decorative noise. |
 | **Admin product UI** | Compact but readable, operational clarity, status text+color, truthful save feedback. |
-| **Email** | Use RAnS name properly, clear subject/action, accessible HTML, brand-consistent tone. |
+| **Email** | Use RAnS name properly, clear subject/action, accessible HTML, and brand-consistent tone. Follow approved templates/tokens in `docs/EMAIL.md`. |
+| **WhatsApp/messaging** | Use confirmed contact channel; keep messages formal-warm, clear, and respectful. Include booking reference when relevant; avoid casual slang. |
 | **Marketing/social** | Respectful imagery, clear value, restrained rose/slate palette, no pity/sales pressure. |
 | **Docs/presentations** | Use brand typography hierarchy, clear tables, concrete examples, and neutral backgrounds. |
 | **External partners** | Share logo as-is, follow name usage, avoid recoloring or unofficial taglines. |
@@ -406,10 +409,12 @@ This appendix preserves the implementation-facing reference for engineers. It is
 | Admin shell | `src/components/admin/AdminDashboard.tsx`, `layout/*` |
 | Public wizard | `src/components/wizard/*` |
 | Date/format utils | `src/utils/date.ts` |
+| Email templates/branding | `docs/EMAIL.md` |
 
 ### 8.4 Technical Changelog (from prior design-system upgrade)
 
 - 2026-04-12: Upgraded design system into structured token/component contract; preserved RAnS brand identity.
 - 2026-04-12: Reframed this document as Brand Guidelines with brand positioning, logo rules, voice/tone, imagery direction, application governance, and technical appendix.
+- 2026-11-29: Added confirmed contact identity, WhatsApp messaging channel guidance, and email template reference from existing project docs.
 
 ---
