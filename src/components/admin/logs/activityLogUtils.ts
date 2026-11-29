@@ -1,0 +1,178 @@
+import type { ActivityLogEntry } from '@/src/types/booking';
+
+export const PAGE_SIZE = 50;
+export const EXPORT_LIMIT = 200;
+
+export const ACTION_OPTIONS = [
+  'AUTH_LOGIN_SUCCESS',
+  'AUTH_LOGIN_FAILED',
+  'AUTH_LOGOUT',
+  'AUTH_ACCESS_DENIED',
+  'AUTH_SESSION_REVOKED',
+  'USER_CREATED',
+  'USER_UPDATED',
+  'USER_SUSPENDED',
+  'USER_ACTIVATED',
+  'USER_ROLE_CHANGED',
+  'USER_DELETED',
+  'ROLE_CREATED',
+  'ROLE_UPDATED',
+  'ROLE_DELETED',
+  'SUPERADMIN_CREATED',
+  'CONFIG_UPDATE',
+  'BOOKING_CREATE',
+  'STATUS_CHANGE',
+  'SCHEDULE_CHANGE',
+  'EMAIL_PENDING_REGISTRATION',
+  'EMAIL_APPROVAL',
+  'EMAIL_SCHEDULE_CHANGE',
+  'EMAIL_REJECTION',
+  'EMAIL_REMINDER',
+  'EMAIL_THANK_YOU',
+  'EMAIL_TEST',
+  'SLA_REMINDER',
+  'DAILY_DIGEST',
+  'AUDIT_PRUNE',
+  'WEBHOOK_TEST',
+  'INIT',
+  'KEY_ROTATION'
+];
+
+export const ACTION_LABELS: Record<string, string> = {
+  AUTH_LOGIN_SUCCESS: 'Login berhasil',
+  AUTH_LOGIN_FAILED: 'Login gagal',
+  AUTH_LOGOUT: 'Logout',
+  AUTH_ACCESS_DENIED: 'Akses ditolak',
+  AUTH_SESSION_REVOKED: 'Sesi dicabut',
+  USER_CREATED: 'Akun dibuat',
+  USER_UPDATED: 'Akun diperbarui',
+  USER_SUSPENDED: 'Akun dinonaktifkan',
+  USER_ACTIVATED: 'Akun diaktifkan',
+  USER_ROLE_CHANGED: 'Role akun diubah',
+  USER_DELETED: 'Akun dihapus',
+  ROLE_CREATED: 'Role dibuat',
+  ROLE_UPDATED: 'Role diperbarui',
+  ROLE_DELETED: 'Role dihapus',
+  SUPERADMIN_CREATED: 'Super Admin dibuat',
+  ADMIN_LOGIN: 'Login admin (legacy)',
+  CONFIG_UPDATE: 'Ubah konfigurasi',
+  BOOKING_CREATE: 'Reservasi dibuat',
+  STATUS_CHANGE: 'Perubahan status',
+  SCHEDULE_CHANGE: 'Perubahan jadwal',
+  EMAIL_PENDING_REGISTRATION: 'Email registrasi masuk',
+  EMAIL_APPROVAL: 'Email jadwal disetujui',
+  EMAIL_SCHEDULE_CHANGE: 'Email perubahan jadwal',
+  EMAIL_REJECTION: 'Email jadwal ditolak',
+  EMAIL_REMINDER: 'Email pengingat (reminder)',
+  EMAIL_THANK_YOU: 'Email terima kasih (post-visit)',
+  EMAIL_TEST: 'Uji email',
+  SLA_REMINDER: 'Pengingat SLA',
+  DAILY_DIGEST: 'Ringkasan harian',
+  AUDIT_PRUNE: 'Pembersihan log',
+  AUTH_FAILED: 'Login gagal',
+  AUTH_LOCKOUT: 'Login terkunci',
+  WEBHOOK_TEST: 'Uji webhook',
+  INIT: 'Inisialisasi',
+  KEY_ROTATION: 'Rotasi kunci'
+};
+
+export const STATUS_LABELS: Record<string, string> = {
+  sent: 'Terkirim',
+  skipped: 'Dilewati',
+  failed: 'Gagal',
+  success: 'Sukses',
+  failure: 'Gagal'
+};
+
+export const OUTCOME_OPTIONS = ['', 'success', 'failure', 'skipped'];
+export const TARGET_TYPE_OPTIONS = ['', 'booking', 'user', 'role', 'config', 'session', 'permission', 'integration', 'system'];
+
+export function actionLabel(action: string): string {
+  return ACTION_LABELS[action] || action || '-';
+}
+
+export function statusLabel(status?: string): string {
+  const key = String(status || '').trim().toLowerCase();
+  return STATUS_LABELS[key] || (status ? String(status) : '-');
+}
+
+export function outcomeBadgeClass(outcome?: string): string {
+  const key = String(outcome || '').trim().toLowerCase();
+  if (key === 'success' || key === 'sent') return 'bg-emerald-50 text-emerald-700 ring-emerald-200/70';
+  if (key === 'failure' || key === 'failed') return 'bg-red-50 text-red-700 ring-red-200/70';
+  if (key === 'skipped') return 'bg-amber-50 text-amber-700 ring-amber-200/70';
+  return 'bg-slate-100 text-slate-600 ring-slate-200/70';
+}
+
+export function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value || '-';
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${yyyy}-${hh}.${min}`;
+}
+
+function escapeCsvCell(value: unknown): string {
+  const text = String(value ?? '');
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+export function downloadLogsCsv(logs: ActivityLogEntry[]) {
+  const headers = [
+    'ID', 'Waktu', 'Aksi', 'Aktor', 'Email Aktor', 'Role Aktor', 'User ID Aktor',
+    'Booking ID', 'Target Type', 'Target ID', 'Status', 'Outcome',
+    'Previous Value', 'New Value', 'Request ID', 'IP', 'User Agent', 'Detail'
+  ];
+  const rows = logs.map((log) => [
+    log.id,
+    log.timestamp,
+    log.action,
+    log.actor,
+    log.actorEmail || '',
+    log.actorRole || '',
+    log.actorUserId || '',
+    log.bookingId || '',
+    log.targetType || '',
+    log.targetId || '',
+    log.status || '',
+    log.outcome || '',
+    log.previousValue || '',
+    log.newValue || '',
+    log.requestId || '',
+    log.ipAddress || '',
+    log.userAgent || '',
+    log.details
+  ]);
+  const csv = '\ufeff' + [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `log-aktivitas-rans-${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export interface Filters {
+  search: string;
+  action: string;
+  actor: string;
+  from: string;
+  to: string;
+  outcome: string;
+  targetType: string;
+}
+
+export const EMPTY_FILTERS: Filters = { search: '', action: '', actor: '', from: '', to: '', outcome: '', targetType: '' };
+
+export function truncate(text: string, max = 80): string {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1)}…`;
+}

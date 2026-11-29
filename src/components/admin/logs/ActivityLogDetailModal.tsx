@@ -1,0 +1,58 @@
+import React from 'react';
+import { X } from 'lucide-react';
+import type { ActivityLogEntry } from '@/src/types/booking';
+import { actionLabel, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
+
+interface ActivityLogDetailModalProps {
+  log: ActivityLogEntry;
+  onClose: () => void;
+}
+
+export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ log, onClose }) => {
+  const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-4 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Detail log aktivitas"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200/80 sm:p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-slate-900">Detail Log Aktivitas</h3>
+            <p className="mt-0.5 text-xs text-slate-500">{formatTimestamp(log.timestamp)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup detail log"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 sm:text-[13px]">
+          <div><span className="font-medium text-slate-700">Aksi:</span> <span className="break-words">{actionLabel(log.action)}</span></div>
+          <div><span className="font-medium text-slate-700">Outcome:</span> {outcome ? <span className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px] ${outcomeBadgeClass(outcome)}`}>{statusLabel(outcome)}</span> : '-'}</div>
+          <div><span className="font-medium text-slate-700">Aktor:</span> <span className="break-words">{log.actorDisplayName || log.actor || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">Email aktor:</span> <span className="break-all">{log.actorEmail || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">Role aktor:</span> {log.actorRole || '-'}</div>
+          <div><span className="font-medium text-slate-700">Actor ID:</span> <span className="break-all">{log.actorUserId || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">Target:</span> <span className="break-all">{[log.targetType, log.targetId || log.bookingId].filter(Boolean).join(': ') || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">Request ID:</span> <span className="break-all">{log.requestId || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">IP:</span> <span className="break-all">{log.ipAddress || 'Tidak tersedia (webhook)'}</span></div>
+          <div className="sm:col-span-2"><span className="font-medium text-slate-700">User Agent:</span> <span className="break-all">{log.userAgent || '-'}</span></div>
+          <div className="sm:col-span-2"><span className="font-medium text-slate-700">Detail:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
+          <div className="sm:col-span-2"><span className="font-medium text-slate-700">Previous:</span> <span className="whitespace-pre-wrap break-all">{log.previousValue || '-'}</span></div>
+          <div className="sm:col-span-2"><span className="font-medium text-slate-700">New:</span> <span className="whitespace-pre-wrap break-all">{log.newValue || '-'}</span></div>
+        </div>
+      </div>
+    </div>
+  );
+};

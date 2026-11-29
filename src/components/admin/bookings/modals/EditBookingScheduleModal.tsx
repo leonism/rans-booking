@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, X } from 'lucide-react';
-import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { generateTimeSlots } from '@/src/data/mockDatabase';
+import type { Booking, SystemConfig } from '@/src/types/booking';
 import { formatDisplayTimeRange, todayString, normalizeTimezone } from '@/src/utils/date';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
+import { useEditBookingScheduleModal } from '@/src/components/admin/bookings/modals/useEditBookingScheduleModal';
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/src/components/ui/drawer';
 
 interface EditBookingScheduleModalProps {
@@ -42,58 +42,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
   const dialogRef = useDialogA11y<HTMLDivElement>(!isMobile && !desktopClosing, dismissDesktop);
   const formScrollRef = useRef<HTMLFormElement | null>(null);
 
-  const [visitDate, setVisitDate] = useState<string>(booking.visitDate);
-  const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitError, setSubmitError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const bookingsExcludingTarget = useMemo(
-    () => bookings.filter(b => b.id !== booking.id),
-    [bookings, booking.id]
-  );
-
-  const slots = useMemo(
-    () => (visitDate ? generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'admin' }) : []),
-    [visitDate, config, bookingsExcludingTarget]
-  );
-
-  useEffect(() => {
-    const matching = slots.find(s => s.start === booking.timeSlotStart && s.end === booking.timeSlotEnd);
-    setSelectedSlot(matching ?? null);
-  }, [slots, booking.timeSlotStart, booking.timeSlotEnd]);
-
-  const isUnchanged =
-    visitDate === booking.visitDate &&
-    selectedSlot?.start === booking.timeSlotStart &&
-    selectedSlot?.end === booking.timeSlotEnd;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitError('');
-    const errs: Record<string, string> = {};
-    if (!visitDate) errs.visitDate = 'Tanggal kunjungan wajib dipilih.';
-    if (!selectedSlot) errs.selectedSlot = 'Pilih slot waktu yang tersedia.';
-    if (visitDate && selectedSlot && isUnchanged) {
-      errs.selectedSlot = 'Jadwal belum berubah. Pilih tanggal atau jam yang berbeda.';
-    }
-    setErrors(errs);
-    if (Object.keys(errs).length > 0 || !selectedSlot) return;
-
-    setIsSubmitting(true);
-    try {
-      const result = await onSave(visitDate, selectedSlot.start);
-      if (result.ok) {
-        dismiss();
-      } else {
-        setSubmitError(result.error || 'Gagal memperbarui jadwal. Silakan coba lagi.');
-      }
-    } catch {
-      setSubmitError('Gagal memperbarui jadwal. Periksa koneksi lalu coba lagi.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const vm = useEditBookingScheduleModal({ booking, config, bookings, onSave, onDismiss: dismiss });
 
   const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
 
@@ -138,7 +87,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
   );
 
   const body = (
-    <form ref={formScrollRef} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <form ref={formScrollRef} onSubmit={vm.handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
           <div className="text-xs font-medium text-slate-500">Jadwal saat ini</div>
@@ -154,28 +103,28 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
           <input
             id="edit-visit-date"
             type="date"
-            value={visitDate}
+            value={vm.visitDate}
             min={todayString()}
-            onChange={e => setVisitDate(e.target.value)}
+            onChange={e => vm.setVisitDate(e.target.value)}
             className={inputClass}
           />
-          {errors.visitDate && <p className="mt-1 text-xs text-red-600">{errors.visitDate}</p>}
+          {vm.errors.visitDate && <p className="mt-1 text-xs text-red-600">{vm.errors.visitDate}</p>}
         </div>
 
         <div>
           <label className="mb-2 block text-xs font-medium text-slate-600">Pilih Slot Waktu *</label>
-          {slots.length === 0 ? (
+          {vm.slots.length === 0 ? (
             <p className="text-sm text-slate-500">Tidak ada slot untuk tanggal ini.</p>
           ) : (
             <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
-              {slots.map(slot => {
-                const isSelected = selectedSlot?.start === slot.start && selectedSlot?.end === slot.end;
+              {vm.slots.map(slot => {
+                const isSelected = vm.selectedSlot?.start === slot.start && vm.selectedSlot?.end === slot.end;
                 return (
                   <button
                     key={`${slot.start}-${slot.end}`}
                     type="button"
                     disabled={!slot.isAvailable}
-                    onClick={() => setSelectedSlot(slot)}
+                    onClick={() => vm.setSelectedSlot(slot)}
                     className={`min-h-[52px] rounded-xl border p-2.5 text-left transition-all ${
                       isSelected
                         ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/25'
@@ -197,18 +146,18 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
               })}
             </div>
           )}
-          {selectedSlot?.warning && (
+          {vm.selectedSlot?.warning && (
             <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              <span className="font-medium">Peringatan override:</span> {selectedSlot.warning}
+              <span className="font-medium">Peringatan override:</span> {vm.selectedSlot.warning}
             </div>
           )}
-          {errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{errors.selectedSlot}</p>}
+          {vm.errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{vm.errors.selectedSlot}</p>}
         </div>
 
-        {submitError && (
+        {vm.submitError && (
           <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200/70">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{submitError}</span>
+            <span>{vm.submitError}</span>
           </div>
         )}
       </div>
@@ -220,18 +169,18 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
         <button
           type="button"
           onClick={dismiss}
-          disabled={isSubmitting}
+          disabled={vm.isSubmitting}
           className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
         >
           Batal
         </button>
         <button
           type="submit"
-          disabled={isSubmitting || isUnchanged}
+          disabled={vm.isSubmitting || vm.isUnchanged}
           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60"
         >
-          {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarClock className="h-4 w-4" aria-hidden="true" />}
-          <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+          {vm.isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarClock className="h-4 w-4" aria-hidden="true" />}
+          <span>{vm.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
         </button>
       </div>
     </form>

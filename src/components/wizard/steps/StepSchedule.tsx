@@ -1,21 +1,13 @@
 import React from 'react';
 import { Calendar as CalendarIcon, Info } from 'lucide-react';
 import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { getDailyCapacity, getGlobalAvailability } from '@/src/data/mockDatabase';
+import { getDailyCapacity } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import type { NextDayOption } from '@/src/components/wizard/wizardUtils';
-
-type PublicAvailabilityMap = Record<string, Array<{
-  start: string;
-  end: string;
-  remainingCapacity: number;
-  isAvailable: boolean;
-  reason?: string;
-  warning?: string;
-}>>;
+import { dailyCapacityFromAvailability, localizeSlotReason, localizeSlotWarning, type PublicAvailabilityMap } from '@/src/components/wizard/steps/stepScheduleUtils';
 
 interface StepScheduleProps {
   config: SystemConfig;
@@ -54,43 +46,6 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: str
   </span>
 );
 
-function dailyCapacityFromAvailability(
-  dateStr: string,
-  config: SystemConfig,
-  slots: PublicAvailabilityMap[string]
-): DailyCapacity {
-  const globalState = getGlobalAvailability(dateStr, config);
-  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
-  const totalVisitors = slots.reduce((sum, slot) => {
-    const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
-    return sum + Math.max(0, maxPerSlot - remaining);
-  }, 0);
-
-  let status: DailyCapacity['status'] = 'available';
-  if (globalState.isPast) {
-    status = 'past';
-  } else if (globalState.isClosedDay || globalState.isBlocked) {
-    status = 'closed';
-  } else if (totalVisitors >= maxPerDay) {
-    status = 'full';
-  } else if (totalVisitors >= maxPerDay * 0.7) {
-    status = 'moderate';
-  }
-
-  return {
-    date: dateStr,
-    totalVisitors,
-    totalBookings: 0,
-    confirmedVisitors: totalVisitors,
-    pendingVisitors: 0,
-    isBlocked: globalState.isBlocked,
-    isPast: globalState.isPast,
-    isClosedDay: globalState.isClosedDay,
-    status
-  };
-}
-
 export const StepSchedule: React.FC<StepScheduleProps> = ({
   config,
   existingBookings,
@@ -115,42 +70,6 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
       return dailyCapacityFromAvailability(dateStr, config, availabilitySlots);
     }
     return getDailyCapacity(dateStr, config, existingBookings);
-  };
-
-  const localizeSlotReason = (reason?: string): string => {
-    const raw = String(reason || '').trim();
-    if (!raw) return '';
-    if (raw === 'Slot Penuh') return t('wizard.reasonSlotFull');
-    if (raw === 'Kapasitas Harian Terpenuhi') return t('wizard.reasonDayFull');
-    if (raw === 'Waktu sudah lewat') return t('wizard.reasonTimePassed');
-    if (raw === 'Tanggal sudah lewat') return t('wizard.reasonDatePast');
-    if (raw === 'Hari ini panti tutup untuk kunjungan publik') return t('wizard.reasonClosedDay');
-    if (raw === 'Tanggal ditutup untuk agenda internal') return t('wizard.reasonDateClosedDefault');
-    if (raw.startsWith('Tanggal ditutup:')) {
-      const suffix = raw.slice('Tanggal ditutup:'.length).trim();
-      return suffix ? `${t('wizard.reasonDateClosedPrefix')} ${suffix}` : t('wizard.reasonDateClosedDefault');
-    }
-    const tooSoon = raw.match(/^Minimal (\d+) jam sebelumnya$/);
-    if (tooSoon) return t('wizard.reasonTooSoon', { hours: tooSoon[1] });
-    return raw;
-  };
-
-  const localizeSlotWarning = (warning?: string): string => {
-    const raw = String(warning || '').trim();
-    if (!raw) return '';
-    const parts = raw.split(' • ').map((part) => {
-      const text = part.trim();
-      if (!text) return '';
-      if (text === 'Melewati batas minimal waktu pemesanan') return t('wizard.warningLeadTime');
-      if (text === 'Melewati kuota harian') return t('wizard.warningDailyCapacity');
-      if (text === 'Melewati kuota per slot') return t('wizard.warningSlotCapacity');
-      if (text.startsWith('Masuk waktu blokir:')) {
-        const suffix = text.slice('Masuk waktu blokir:'.length).trim();
-        return suffix ? `${t('wizard.warningBlockedSlotPrefix')} ${suffix}` : t('wizard.warningBlockedSlotPrefix');
-      }
-      return text;
-    }).filter(Boolean);
-    return parts.join(' • ');
   };
 
   return (
@@ -284,11 +203,11 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                         </span>
                       )
                     ) : (
-                      <span className="text-xs text-slate-500 italic">{localizeSlotReason(slot.reason) || t('wizard.unavailable')}</span>
+                      <span className="text-xs text-slate-500 italic">{localizeSlotReason(t as any, slot.reason) || t('wizard.unavailable')}</span>
                     )}
                   </div>
                   {slot.isAvailable && slot.warning ? (
-                    <span className="text-[11px] text-amber-700 block leading-snug">{localizeSlotWarning(slot.warning)}</span>
+                    <span className="text-[11px] text-amber-700 block leading-snug">{localizeSlotWarning(t as any, slot.warning)}</span>
                   ) : (
                     <span className="text-xs text-slate-500 block">
                       {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
