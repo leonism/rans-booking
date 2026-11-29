@@ -22,7 +22,7 @@ export const InlineInfo: React.FC<InlineInfoProps> = ({ label, hint }) => (
         <Info className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
     </TooltipTrigger>
-    <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+    <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
       {hint}
     </TooltipContent>
   </Tooltip>

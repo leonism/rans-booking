@@ -56,9 +56,9 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
       <div>
         {isMobile ? (
-          <DrawerTitle id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</DrawerTitle>
+          <DrawerTitle id="manage-booking-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</DrawerTitle>
         ) : (
-          <h2 id="manage-booking-title" className="text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</h2>
+          <h2 id="manage-booking-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">{t('wizard.manageBookingTitle')}</h2>
         )}
         {isMobile ? (
           <DrawerDescription className="mt-1 text-sm text-slate-500">{t('wizard.manageBookingDesc')}</DrawerDescription>
@@ -112,10 +112,10 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
       {vm.managedBooking && (
         <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{vm.managedBooking.id}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{vm.managedBooking.status}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{vm.managedBooking.visitorName}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(vm.managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(vm.managedBooking.timeSlotStart, vm.managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{vm.managedBooking.id}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{vm.managedBooking.status}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{vm.managedBooking.visitorName}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(vm.managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(vm.managedBooking.timeSlotStart, vm.managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
           </div>
 
           {vm.permissions?.canCancel && (
@@ -185,7 +185,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
                         }`}
                       >
                         <div className="font-mono text-xs font-semibold text-slate-900">{formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}</div>
-                        <div className="mt-0.5 text-[11px] leading-snug text-slate-500">{slot.isAvailable ? t('wizard.remaining', { count: slot.remainingCapacity }) : slot.reason || t('wizard.unavailable')}</div>
+                        <div className="mt-0.5 text-[length:var(--text-11)] leading-snug text-slate-500">{slot.isAvailable ? t('wizard.remaining', { count: slot.remainingCapacity }) : slot.reason || t('wizard.unavailable')}</div>
                       </button>
                     );
                   })}
@@ -208,7 +208,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
   if (isMobile) {
     return (
       <Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
-        <DrawerContent className="max-h-[92dvh]">
+        <DrawerContent className="max-h-[var(--size-drawer-max-h)]">
           {header}
           {body}
         </DrawerContent>
@@ -230,7 +230,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
           aria-modal="true"
           aria-labelledby="manage-booking-title"
           tabIndex={-1}
-          className={`relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
+          className={`relative flex max-h-[var(--size-modal-max-h)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}
         >
           {header}
           {body}

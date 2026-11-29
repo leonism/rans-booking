@@ -37,11 +37,11 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Pola Tanggal Berulang</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600">{vm.rules.length}</span>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Pola Tanggal Berulang</h3>
+            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">{vm.rules.length}</span>
             <InlineInfo label="Pola Tanggal Berulang" hint="Aturan berulang ini otomatis memblokir tanggal yang cocok (misalnya rapat bulanan). Pengunjung tidak bisa memesan pada tanggal tersebut." />
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">Aturan otomatis untuk memblokir tanggal yang berulang (rapat bulanan, rutinitas, dll).</p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aturan otomatis untuk memblokir tanggal yang berulang (rapat bulanan, rutinitas, dll).</p>
         </div>
         <Tooltip placement="top">
           <TooltipTrigger>
@@ -61,33 +61,33 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor={vm.patternTypeId} className="mb-1.5 block text-[11px] font-medium text-slate-600">Jenis Pola</label>
+                <label htmlFor={vm.patternTypeId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Jenis Pola</label>
                 <NativeSelect id={vm.patternTypeId} value={vm.patternType} onChange={(e) => { vm.setPatternType(e.target.value as 'day_of_month' | 'nth_weekday'); vm.setError(''); }} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
                   <NativeSelectOption value="day_of_month">Tanggal tertentu setiap bulan</NativeSelectOption>
                   <NativeSelectOption value="nth_weekday">Pola minggu + hari</NativeSelectOption>
                 </NativeSelect>
               </div>
               <div>
-                <label htmlFor={vm.reasonId} className="mb-1.5 block text-[11px] font-medium text-slate-600">Alasan</label>
+                <label htmlFor={vm.reasonId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Alasan</label>
                 <input id={vm.reasonId} type="text" value={vm.reason} onChange={(e) => vm.setReason(e.target.value)} placeholder="Contoh: Rapat bulanan" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
               </div>
 
               {vm.patternType === 'day_of_month' ? (
                 <div>
-                  <label htmlFor={vm.dayOfMonthId} className="mb-1.5 block text-[11px] font-medium text-slate-600">Tanggal (1-31)</label>
+                  <label htmlFor={vm.dayOfMonthId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Tanggal (1-31)</label>
                   <input id={vm.dayOfMonthId} type="number" min={1} max={31} value={vm.dayOfMonth} onChange={(e) => vm.setDayOfMonth(Number(e.target.value || 1))} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
-                  <p className="mt-1 text-[11px] text-slate-500">Jika bulan tidak memiliki tanggal ini (mis. 31), aturan otomatis dilewati pada bulan itu.</p>
+                  <p className="mt-1 text-[length:var(--text-11)] text-slate-500">Jika bulan tidak memiliki tanggal ini (mis. 31), aturan otomatis dilewati pada bulan itu.</p>
                 </div>
               ) : (
                 <>
                   <div>
-                    <label htmlFor={vm.nthId} className="mb-1.5 block text-[11px] font-medium text-slate-600">Minggu ke</label>
+                    <label htmlFor={vm.nthId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Minggu ke</label>
                     <NativeSelect id={vm.nthId} value={String(vm.nth)} onChange={(e) => vm.setNth((Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | -1) || 1)} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
                       {NTH_OPTIONS.map((opt) => <NativeSelectOption key={String(opt.value)} value={String(opt.value)}>{opt.label}</NativeSelectOption>)}
                     </NativeSelect>
                   </div>
                   <div>
-                    <label htmlFor={vm.weekdayId} className="mb-1.5 block text-[11px] font-medium text-slate-600">Hari</label>
+                    <label htmlFor={vm.weekdayId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Hari</label>
                     <NativeSelect id={vm.weekdayId} value={String(vm.weekday)} onChange={(e) => vm.setWeekday(Number(e.target.value || 0))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
                       {WEEKDAY_OPTIONS.map((opt) => <NativeSelectOption key={opt.value} value={String(opt.value)}>{opt.label}</NativeSelectOption>)}
                     </NativeSelect>
@@ -98,10 +98,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
 
             <div className="mt-3">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="block text-[11px] font-medium text-slate-600">Berlaku pada bulan (opsional)</span>
+                <span className="block text-[length:var(--text-11)] font-medium text-slate-600">Berlaku pada bulan (opsional)</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-500">{vm.monthsSummary}</span>
-                  <button type="button" onClick={() => vm.setMonths([])} className="text-[11px] font-medium text-slate-500 hover:text-slate-700">Reset bulan</button>
+                  <span className="text-[length:var(--text-11)] text-slate-500">{vm.monthsSummary}</span>
+                  <button type="button" onClick={() => vm.setMonths([])} className="text-[length:var(--text-11)] font-medium text-slate-500 hover:text-slate-700">Reset bulan</button>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -118,7 +118,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={vm.addRule} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] sm:w-auto sm:self-start">
+            <button type="button" onClick={vm.addRule} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto sm:self-start">
               <Plus className="h-4 w-4" aria-hidden="true" /> Tambah Aturan Berulang
             </button>
             <button type="button" onClick={() => vm.toggleMonth(-1)} className="hidden" />
@@ -126,7 +126,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           {vm.error ? <p className="text-xs font-medium text-red-600">{vm.error}</p> : null}
 
           <div>
-            <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[13px]">Aturan Aktif</label>
+            <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Aturan Aktif</label>
             {vm.rules.length === 0 ? (
               <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">Belum ada aturan berulang. Tambahkan pola di atas untuk memblokir tanggal secara otomatis.</p>
             ) : (
@@ -135,7 +135,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                   <div key={rule.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 sm:px-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.03em] text-slate-600">{ruleTypeLabel(rule)}</span>
+                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[length:var(--text-10)] font-semibold uppercase tracking-[0.03em] text-slate-600">{ruleTypeLabel(rule)}</span>
                         <span className="text-sm font-medium text-slate-800">{rule.reason}</span>
                       </div>
                       <p className="mt-0.5 text-xs leading-snug text-slate-500">{formatRuleSummary(rule)}</p>

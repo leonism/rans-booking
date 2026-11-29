@@ -29,7 +29,7 @@ export const BookingCodeCard: React.FC<BookingCodeCardProps> = ({ localConfig, s
           onChange={(e) =>
             setLocalConfig((prev) => ({ ...prev, bookingCodePrefix: e.target.value.toUpperCase() }))
           }
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
         />
       </div>
       <div className="min-w-0">
@@ -44,7 +44,7 @@ export const BookingCodeCard: React.FC<BookingCodeCardProps> = ({ localConfig, s
           onChange={(e) =>
             setLocalConfig((prev) => ({ ...prev, confirmationCodePrefix: e.target.value.toUpperCase() }))
           }
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
         />
       </div>
     </div>

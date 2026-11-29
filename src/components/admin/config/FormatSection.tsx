@@ -107,14 +107,14 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pratinjau</p>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <p className="text-xs leading-snug text-slate-600 sm:text-[13px]">
+              <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">
                 Tanggal hari ini: <span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>
-              <p className="text-xs leading-snug text-slate-600 sm:text-[13px]">
+              <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">
                 Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
               </p>
             </div>
-            <p className="mt-2 text-[11px] leading-snug text-slate-500">Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.</p>
+            <p className="mt-2 text-[length:var(--text-11)] leading-snug text-slate-500">Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.</p>
           </div>
         </div>
       </SectionCard>

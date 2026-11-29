@@ -82,8 +82,8 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
     <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
       <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Agenda</h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-[13px]">Kunjungan mendatang dikelompokkan berdasarkan tanggal.</p>
+          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Agenda</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">Kunjungan mendatang dikelompokkan berdasarkan tanggal.</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {ranges.map((r) => (

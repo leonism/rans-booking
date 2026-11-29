@@ -51,12 +51,12 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {isMobile ? (
-            <DrawerTitle id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            <DrawerTitle id="edit-schedule-title" className="flex items-center gap-2 text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
               <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Ubah Jadwal Reservasi</span>
             </DrawerTitle>
           ) : (
-            <h2 id="edit-schedule-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-slate-900 sm:text-lg">
+            <h2 id="edit-schedule-title" className="flex items-center gap-2 text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
               <CalendarClock className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Ubah Jadwal Reservasi</span>
             </h2>
@@ -138,7 +138,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
                     <div className="font-mono text-xs font-semibold text-slate-900">
                       {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}
                     </div>
-                    <div className={`mt-0.5 text-[11px] leading-snug ${slot.warning && slot.isAvailable ? 'text-amber-700' : 'text-slate-500'}`}>
+                    <div className={`mt-0.5 text-[length:var(--text-11)] leading-snug ${slot.warning && slot.isAvailable ? 'text-amber-700' : 'text-slate-500'}`}>
                       {slot.isAvailable ? slot.warning || `Sisa ${slot.remainingCapacity} org` : slot.reason || 'Tidak tersedia'}
                     </div>
                   </button>
@@ -163,8 +163,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
       </div>
 
       <div
-        className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-6"
-        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 pt-3 pb-safe-modal sm:flex-row sm:justify-end sm:px-6"
       >
         <button
           type="button"
@@ -177,7 +176,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
         <button
           type="submit"
           disabled={vm.isSubmitting || vm.isUnchanged}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:opacity-60"
         >
           {vm.isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarClock className="h-4 w-4" aria-hidden="true" />}
           <span>{vm.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
@@ -189,7 +188,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
   if (isMobile) {
     return (
       <Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
-        <DrawerContent className="max-h-[92dvh]">
+        <DrawerContent className="max-h-[var(--size-drawer-max-h)]">
           {header}
           {body}
         </DrawerContent>

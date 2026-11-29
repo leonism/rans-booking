@@ -25,8 +25,8 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Waktu Istirahat Harian</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600">
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Waktu Istirahat Harian</h3>
+            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">
               {vm.safeTimeSlotBlockers.length}
             </span>
             <Tooltip placement="top" delay={120}>
@@ -40,7 +40,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
               </TooltipContent>
             </Tooltip>
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Rentang waktu yang tidak dapat dipesan setiap hari.
           </p>
         </div>
@@ -56,21 +56,21 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       {open ? (
         <div className="space-y-5 px-4 pb-4 sm:px-5 sm:pb-5">
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-700 sm:text-[13px]">Tambah Waktu Istirahat</label>
+            <label className="block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Tambah Waktu Istirahat</label>
             <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:items-end">
               <input type="text" value={vm.label} onChange={(e) => vm.setLabel(e.target.value)} placeholder="Label (cth: Istirahat Sore)" aria-label="Label waktu istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 sm:min-w-0 sm:flex-[1_1_12rem]" />
               <div className="flex w-full items-end gap-2 sm:w-auto sm:shrink-0">
                 <div className="min-w-0 flex-1 sm:w-[7.5rem] sm:flex-none">
-                  <label htmlFor={vm.startId} className="mb-1 block text-[11px] font-medium text-slate-500 sm:hidden">Mulai</label>
+                  <label htmlFor={vm.startId} className="mb-1 block text-[length:var(--text-11)] font-medium text-slate-500 sm:hidden">Mulai</label>
                   <input id={vm.startId} type="time" step={60} value={vm.startTime} onChange={(e) => vm.setStartTime(e.target.value)} aria-label="Waktu mulai istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
                 </div>
                 <span className="shrink-0 pb-2.5 text-sm text-slate-400 sm:pb-2.5">–</span>
                 <div className="min-w-0 flex-1 sm:w-[7.5rem] sm:flex-none">
-                  <label htmlFor={vm.endId} className="mb-1 block text-[11px] font-medium text-slate-500 sm:hidden">Selesai</label>
+                  <label htmlFor={vm.endId} className="mb-1 block text-[length:var(--text-11)] font-medium text-slate-500 sm:hidden">Selesai</label>
                   <input id={vm.endId} type="time" step={60} value={vm.endTime} onChange={(e) => vm.setEndTime(e.target.value)} aria-label="Waktu selesai istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
                 </div>
               </div>
-              <button type="button" onClick={vm.addBlocker} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[0.99] sm:w-auto">
+              <button type="button" onClick={vm.addBlocker} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">
                 <Plus className="h-4 w-4" aria-hidden="true" /> Tambah
               </button>
             </div>
@@ -78,10 +78,10 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[13px]">Waktu Istirahat Aktif</label>
+            <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Waktu Istirahat Aktif</label>
             <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
               <table className="w-full min-w-[420px] text-left text-sm">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-[0.04em] text-slate-500">
+                <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[0.04em] text-slate-500">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Label</th>
                     <th className="px-4 py-2.5 font-medium">Waktu</th>

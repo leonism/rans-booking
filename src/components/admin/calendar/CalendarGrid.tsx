@@ -136,27 +136,27 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         >
           <span className="flex w-full items-start justify-between gap-0.5 leading-none">
             <span
-              className={`font-mono text-[11px] font-semibold sm:text-xs ${
+              className={`font-mono text-[length:var(--text-11)] font-semibold sm:text-xs ${
                 isToday ? 'rounded bg-brand-primary px-1 py-px text-white' : ''
               }`}
             >
               {day}
             </span>
             {dayCapacity.isBlocked && (
-              <span className="text-[10px] font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
+              <span className="text-[length:var(--text-10)] font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
                 ●
               </span>
             )}
           </span>
 
           {/* Phone: visitor count, or historical performance on past open days — the cell tint carries the status. */}
-          <span className="block truncate font-mono text-[11px] font-semibold leading-none sm:hidden">
+          <span className="block truncate font-mono text-[length:var(--text-11)] font-semibold leading-none sm:hidden">
             {mobileLabel}
           </span>
 
           {/* sm+: full "visitors / quota" or historical performance badge. */}
           <span
-            className={`hidden truncate rounded-md px-1.5 py-0.5 text-[11px] font-mono font-medium sm:block ${tone.badge}`}
+            className={`hidden truncate rounded-md px-1.5 py-0.5 text-[length:var(--text-11)] font-mono font-medium sm:block ${tone.badge}`}
           >
             {smLabel}
           </span>
@@ -179,15 +179,15 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       {/* Calendar Month Header */}
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
-          <h2 className="font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             {MONTH_NAMES[calMonth]} {calYear}
           </h2>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             <span className="font-semibold tabular-nums text-slate-700">{monthStats.visitors}</span>{' '}
             tamu · {monthStats.visits} {isPastMonth ? 'tercatat' : 'disetujui'}
             {!isPastMonth && monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 sm:hidden">Riwayat = tamu tercatat / kuota</p>
+          <p className="mt-0.5 text-[length:var(--text-11)] text-slate-500 sm:hidden">Riwayat = tamu tercatat / kuota</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
@@ -217,7 +217,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* Weekday Names */}
-      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
+      <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[length:var(--text-11)] font-medium text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
         {CALENDAR_WEEKDAYS.map(day => (
           <span key={day}>{day}</span>
         ))}
@@ -233,7 +233,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         {renderCalendarDays()}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-500 sm:mt-4 sm:text-xs">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-[length:var(--text-11)] text-slate-500 sm:mt-4 sm:text-xs">
         {legend.map(item => (
           <span key={item.key} className="flex items-center gap-1.5">
             <span className={`h-2 w-2 shrink-0 rounded-full ${DAY_TONES[item.key].dot}`} />
@@ -241,11 +241,11 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           </span>
         ))}
         <span className="flex items-center gap-1.5">
-          <span className="text-[10px] font-semibold leading-none text-red-600">●</span>
+          <span className="text-[length:var(--text-10)] font-semibold leading-none text-red-600">●</span>
           Diblokir
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="rounded bg-brand-primary px-1 py-px text-[10px] font-semibold leading-none text-white">N</span>
+          <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold leading-none text-white">N</span>
           Hari ini
         </span>
       </div>

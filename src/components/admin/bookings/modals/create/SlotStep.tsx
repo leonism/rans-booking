@@ -45,7 +45,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
                 <div className="font-mono text-xs font-semibold text-slate-900">
                   {formatDisplayTimeRange(slot.start, slot.end, config.timeFormat)}
                 </div>
-                <div className={`mt-0.5 text-[11px] leading-snug ${slot.warning && slot.isAvailable ? 'text-amber-700' : 'text-slate-500'}`}>
+                <div className={`mt-0.5 text-[length:var(--text-11)] leading-snug ${slot.warning && slot.isAvailable ? 'text-amber-700' : 'text-slate-500'}`}>
                   {slot.isAvailable
                     ? slot.warning || `Sisa ${slot.remainingCapacity} org`
                     : slot.reason || 'Tidak tersedia'}

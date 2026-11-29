@@ -36,7 +36,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, organizationName: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
             </div>
             <div>
@@ -50,7 +50,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, location: e.target.value }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
             </div>
           </div>
@@ -67,7 +67,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, contactPhone: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
             </div>
             <div>
@@ -81,7 +81,7 @@ export const IdentityFormSection: React.FC<IdentityFormSectionProps> = ({
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, contactEmail: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
             </div>
           </div>

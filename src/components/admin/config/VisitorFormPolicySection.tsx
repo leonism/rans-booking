@@ -44,13 +44,13 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Kebijakan Formulir Kunjungan</h3>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Kebijakan Formulir Kunjungan</h3>
             <InlineInfo
               label="Kebijakan Formulir Kunjungan"
               hint="Mengatur field organisasi/catatan donasi dan pencegahan duplikasi pada formulir reservasi publik. Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."
             />
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Atur kewajiban field dan pencegahan reservasi ganda untuk form publik.
           </p>
         </div>
@@ -93,7 +93,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                     <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
                   Jika tujuan kunjungan tertentu mewajibkan organisasi, field tetap wajib untuk tujuan tersebut.
                 </p>
               </div>
@@ -112,7 +112,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                     <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
                   Jika tujuan kunjungan tertentu mewajibkan catatan/donasi, field tetap wajib untuk tujuan tersebut.
                 </p>
               </div>
@@ -126,7 +126,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                   <span>Cegah pengajuan reservasi ganda (publik)</span>
                   <InlineInfo label="Cegah pengajuan reservasi ganda" hint="Menolak reservasi publik baru yang masih aktif (pending/approved) sesuai cakupan duplikasi yang dipilih." />
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
                   Menolak reservasi publik baru yang masih aktif sesuai cakupan deteksi duplikasi.
                 </span>
               </span>
@@ -152,7 +152,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                 <NativeSelectOption value="email_slot">Email + tanggal + slot waktu yang sama</NativeSelectOption>
                 <NativeSelectOption value="whatsapp_date">Nomor WhatsApp + tanggal yang sama</NativeSelectOption>
               </NativeSelect>
-              <p className="mt-1 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
                 Gunakan cakupan yang sesuai untuk mencegah pengajuan berulang tanpa menghambat kebutuhan operasional yang sah.
               </p>
             </div>

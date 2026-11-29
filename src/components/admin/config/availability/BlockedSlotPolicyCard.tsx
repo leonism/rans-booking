@@ -33,7 +33,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                   hint="Jika aktif, slot yang tumpang tindih dengan Waktu Blokir Slot Kunjungan dapat dipilih sesuai pengaturan aktor. Tidak berlaku untuk tanggal diblokir, hari non-operasional, atau slot yang sudah lewat."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
                 Izinkan pemilihan slot yang tumpang tindih dengan waktu blokir (bukan tanggal/hari tutup/slot lewat).
               </span>
             </span>
@@ -80,7 +80,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
               </div>
 
               <div className="rounded-lg border border-slate-200/80 bg-slate-50/40 p-3">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Peringatan slot waktu blokir</span>
                   <InlineInfo
                     label="Peringatan slot waktu blokir"
@@ -109,7 +109,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                 }}
               >
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                     <span>Tetap terapkan kuota per slot</span>
                     <InlineInfo label="Kuota per slot saat override waktu blokir" hint="Jika nonaktif (default), pemeriksaan kuota per slot diabaikan saat reservasi dibuat pada slot waktu blokir yang dioverride. Jika aktif, kuota per slot tetap diperiksa." />
                   </span>
@@ -132,7 +132,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                 }}
               >
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                     <span>Tetap terapkan kuota harian</span>
                     <InlineInfo label="Kuota harian saat override waktu blokir" hint="Jika nonaktif (default), pemeriksaan kuota harian diabaikan saat reservasi dibuat pada slot waktu blokir yang dioverride. Jika aktif, kuota harian tetap diperiksa." />
                   </span>

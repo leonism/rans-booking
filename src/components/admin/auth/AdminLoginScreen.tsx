@@ -15,7 +15,7 @@ interface AdminLoginScreenProps {
 }
 
 const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[13px]">
+  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
     {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
     <Tooltip placement="top">
       <TooltipTrigger>
@@ -27,7 +27,7 @@ const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = (
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+      <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
         {hint}
       </TooltipContent>
     </Tooltip>
@@ -140,13 +140,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 value={vm.webhookInput}
                 onChange={e => vm.setWebhookInput(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
               />
               <button
                 type="button"
                 onClick={() => void vm.handleSaveConnection()}
                 disabled={vm.connectionStatus.testing}
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 disabled:opacity-60 sm:text-[13px]"
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 disabled:opacity-60 sm:text-[length:var(--text-13)]"
               >
                 {vm.connectionStatus.testing ? 'Menguji koneksi…' : 'Simpan & Uji Koneksi'}
               </button>
@@ -172,7 +172,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 
         {!vm.bootstrapping && (
           <div className="mt-4 pt-1 text-center">
-            <p className="text-xs leading-snug text-slate-500 sm:text-[13px]">
+            <p className="text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
               {dataMode === 'local'
                 ? 'Mode lokal aktif: Google Sign-In membutuhkan backend webhook/API untuk verifikasi.'
                 : 'Akses diverifikasi oleh backend. Hanya akun Google yang diotorisasi yang dapat masuk.'}

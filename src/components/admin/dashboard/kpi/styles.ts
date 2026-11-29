@@ -1,7 +1,7 @@
 export const KPI_CARD_BASE =
   'group relative rounded-2xl bg-white p-3.5 shadow-surface ring-1 ring-slate-200/70 transition-[box-shadow,background-color,ring-color,transform,opacity] duration-150 hover:shadow-surface-hover sm:p-4';
 
-export const KPI_CARD_LABEL = 'text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 leading-snug';
+export const KPI_CARD_LABEL = 'text-[length:var(--text-11)] font-semibold uppercase tracking-[0.05em] text-slate-500 leading-snug';
 
 export const KPI_CARD_META = 'mt-1.5 text-xs leading-snug text-slate-500';
 

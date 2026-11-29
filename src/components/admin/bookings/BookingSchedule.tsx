@@ -24,9 +24,9 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
     config.timeFormat
   )}`;
 
-  const headerTextClass = 'text-[11px]';
-  const mainTextClass = compact ? 'text-[14px]' : 'text-[15px]';
-  const secondaryTextClass = 'text-[12px]';
+  const headerTextClass = 'text-[length:var(--text-11)]';
+  const mainTextClass = compact ? 'text-[length:var(--text-14)]' : 'text-[length:var(--text-15)]';
+  const secondaryTextClass = 'text-[length:var(--text-12)]';
   const iconClass = compact ? 'h-4 w-4' : 'h-[18px] w-[18px]';
 
   return (
@@ -89,7 +89,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
                 <div className="flex items-center gap-2 min-w-0">
                   <Star className={`${iconClass} shrink-0 text-emerald-700/70`} aria-hidden="true" />
                   <span
-                    className={`inline-flex max-w-full min-w-0 items-center rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+                    className={`inline-flex max-w-full min-w-0 items-center rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 ${compact ? 'text-[length:var(--text-11)]' : 'text-[length:var(--text-12)]'}`}
                     title={purpose}
                   >
                     <span className="truncate">{purpose}</span>

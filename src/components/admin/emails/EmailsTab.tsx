@@ -50,16 +50,16 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
         <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
           <div className={`min-w-0 ${!readOnly && !(hasUnsavedChanges && vm.saveState !== 'success') ? 'hidden md:block' : ''}`}>
             <div className="hidden md:block">
-              <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+              <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
                 <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
                 <span>Template Email Notifikasi</span>
               </h2>
-              <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.</p>
+              <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.</p>
             </div>
             {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: template tidak dapat disimpan.</p>}
             {!readOnly && hasUnsavedChanges && vm.saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan template yang belum disimpan.</p>}
           </div>
-          <button type="button" onClick={() => void vm.handleSaveEmailTemplates()} disabled={vm.saveState === 'saving' || readOnly} title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[13px]">
+          <button type="button" onClick={() => void vm.handleSaveEmailTemplates()} disabled={vm.saveState === 'saving' || readOnly} title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[length:var(--text-13)]">
             {vm.saveState === 'saving' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
             <span>{vm.saveState === 'saving' ? 'Menyimpan…' : 'Simpan Template'}</span>
           </button>

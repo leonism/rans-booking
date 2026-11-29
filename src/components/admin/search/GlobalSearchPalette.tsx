@@ -138,9 +138,9 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
             aria-autocomplete="list"
             role="combobox"
             aria-expanded={hasResults}
-            className="h-10 w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 outline-none sm:text-[15px]"
+            className="h-10 w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 outline-none sm:text-[length:var(--text-15)]"
           />
-          <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Esc</kbd>
+          <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[length:var(--text-11)] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Esc</kbd>
         </div>
 
         <div id={listId} role="listbox" aria-label="Hasil pencarian" className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
@@ -167,7 +167,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
 
           {groups.map((group) => (
             <div key={group.id} className="mb-2 last:mb-0">
-              <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+              <div className="px-2 py-1.5 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em] text-slate-500">
                 {group.label}
               </div>
               <ul role="group" aria-label={group.label} className="space-y-0.5">
@@ -199,7 +199,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                           <span className="flex items-center gap-2">
                             <span className="truncate text-sm font-medium">{item.title}</span>
                             {item.kind === 'booking' && (
-                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-10)] font-medium text-slate-600">
                                 <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[item.status] || 'bg-slate-400'}`} aria-hidden="true" />
                                 {item.statusLabel}
                               </span>
@@ -207,7 +207,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                           </span>
                           {item.subtitle && <span className="block truncate text-xs text-slate-500">{item.subtitle}</span>}
                           {item.kind === 'booking' && item.contactLabel && (
-                            <span className="block truncate text-[11px] text-slate-500">{item.contactLabel}</span>
+                            <span className="block truncate text-[length:var(--text-11)] text-slate-500">{item.contactLabel}</span>
                           )}
                         </span>
                         {isActive && !disabled && <CornerDownLeft className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />}
@@ -230,7 +230,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200/80 px-4 py-2.5 text-[11px] text-slate-500">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200/80 px-4 py-2.5 text-[length:var(--text-11)] text-slate-500">
           <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">↑↓</kbd> navigasi</span>
           <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Enter</kbd> pilih</span>
           <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Esc</kbd> tutup</span>

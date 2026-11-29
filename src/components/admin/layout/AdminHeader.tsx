@@ -75,7 +75,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <h1 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+            <h1 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               {mobileTitle ? (
                 <>
                   <span className="md:hidden inline-flex items-center gap-2">
@@ -96,7 +96,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             </h1>
             {mobileSubtitle ? (
               <>
-                <p className="mt-1.5 max-w-xl text-xs leading-snug text-slate-500 sm:text-[13px] md:hidden">
+                <p className="mt-1.5 max-w-xl text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)] md:hidden">
                   {mobileSubtitle}
                 </p>
                 <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
@@ -109,7 +109,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
               </p>
             )}
             {(dataMode || syncedLabel) && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
                   <span
                     className="relative flex h-2 w-2 shrink-0"
@@ -136,13 +136,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">Pengurus bertugas</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Pengurus bertugas</span>
             <span className="mt-0.5 block max-w-[16rem] truncate text-sm font-semibold text-slate-800">
               {loggedInName || loggedInEmail || contactEmail}
               {loggedInRole ? <span className="font-medium text-slate-500"> - {loggedInRole}</span> : null}
             </span>
             {loggedInName && loggedInEmail ? (
-              <span className="block max-w-[16rem] truncate text-[11px] text-slate-500">{loggedInEmail}</span>
+              <span className="block max-w-[16rem] truncate text-[length:var(--text-11)] text-slate-500">{loggedInEmail}</span>
             ) : null}
           </>
         )}

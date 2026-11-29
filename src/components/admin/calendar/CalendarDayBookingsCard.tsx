@@ -33,7 +33,7 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
           <span>Daftar Reservasi</span>
         </h2>
         {dayBookings.length > 0 && (
-          <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-white">
             {dayBookings.length} entri
           </span>
         )}

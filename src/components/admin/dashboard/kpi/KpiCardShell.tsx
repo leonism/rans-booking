@@ -27,8 +27,8 @@ export const KpiCardShell: React.FC<KpiCardShellProps> = ({
 }) => {
   const className = [
     KPI_CARD_BASE,
-    interactive ? 'cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary' : '',
-    dragging ? 'opacity-60 scale-[0.99]' : '',
+    interactive ? 'cursor-pointer active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary' : '',
+    dragging ? 'opacity-60 scale-[var(--scale-press-xs)]' : '',
     over && dragging ? 'ring-2 ring-brand-primary/40' : '',
     highlighted ? 'bg-rose-50/40 ring-brand-primary/30' : interactive ? 'hover:ring-slate-300/80 focus-visible:ring-slate-300/80' : '',
     dragging ? 'z-20' : '',

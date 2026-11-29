@@ -76,7 +76,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             }}
           >
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                 <span>Izin Ubah Jadwal saat Pending</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Pending" hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi berstatus Menunggu. Pendaftar menerima email perubahan jadwal jika jadwal benar-benar berubah." />
               </span>
@@ -97,7 +97,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             }}
           >
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[13px]">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                 <span>Izin Ubah Jadwal saat Disetujui</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Disetujui" hint="Jika aktif, admin dapat mengubah jadwal reservasi Disetujui. Pendaftar menerima email perubahan jadwal, dan event Google Calendar diperbarui jika sinkron aktif." />
               </span>

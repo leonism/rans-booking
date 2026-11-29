@@ -28,13 +28,13 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">Tujuan Utama Kunjungan</h3>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tujuan Utama Kunjungan</h3>
             <InlineInfo
               label="Tujuan Utama Kunjungan"
               hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
             />
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[13px]">
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.
           </p>
         </div>
@@ -79,10 +79,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       type="text"
                       value={purpose.label}
                       onChange={(e) => vm.handleChange(index, { label: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                       placeholder="Contoh: Silaturahmi"
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[length:var(--text-11)] text-slate-500">
                       ID: <span className="font-mono text-slate-700">{purpose.id}</span>
                     </p>
                   </div>
@@ -94,7 +94,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       type="text"
                       value={purpose.description || ''}
                       onChange={(e) => vm.handleChange(index, { description: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                       placeholder="Penjelasan singkat tujuan kunjungan"
                     />
                   </div>
@@ -124,7 +124,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         const v = e.target.value;
                         vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                       }}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                       placeholder="Opsional"
                     />
                   </div>
@@ -139,7 +139,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         const v = e.target.value;
                         vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                       }}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                       placeholder="Opsional"
                     />
                   </div>
@@ -157,7 +157,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       <NativeSelectOption value="manual">Manual (wajib disetujui admin)</NativeSelectOption>
                       <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
                     </NativeSelect>
-                    <p className="mt-1 text-[11px] leading-snug text-slate-500">Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
+                    <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
                   </div>
                   <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-700 sm:mt-5">
                     <input
@@ -183,7 +183,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       rows={2}
                       value={purpose.extraInstructions || ''}
                       onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
                       placeholder="Contoh: Untuk syukuran, mohon cantumkan jumlah anak & rencana kegiatan singkat."
                     />
                   </div>

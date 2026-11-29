@@ -70,7 +70,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({
           <h3 className={KPI_CARD_LABEL}>Status Reservasi</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-brand-primary`}>{pendingCount}</span>
-            <span className="text-[11px] font-medium text-slate-500 sm:text-xs">menunggu</span>
+            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">menunggu</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-rose-50 text-brand-primary ring-rose-100`}>
@@ -97,7 +97,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({
       </ChartContainer>
       <p className={`${KPI_CARD_META} flex items-center justify-between gap-2`}>
         <span>{statusTotal} total reservasi</span>
-        <span className="hidden items-center gap-0.5 text-[11px] font-semibold text-brand-dark/90 opacity-0 transition-opacity sm:inline-flex sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 sm:group-focus-within:opacity-100">
+        <span className="hidden items-center gap-0.5 text-[length:var(--text-11)] font-semibold text-brand-dark/90 opacity-0 transition-opacity sm:inline-flex sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 sm:group-focus-within:opacity-100">
           Filter <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </span>
       </p>

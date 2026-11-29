@@ -34,7 +34,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               <span>Aktifkan sinkronisasi kalender</span>
               <InlineInfo label="Aktifkan sinkronisasi kalender" hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[13px]">Saklar utama sinkronisasi Google Calendar.</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
           </span>
           <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
         </div>
@@ -86,7 +86,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
             />
             <p className="mt-2 text-xs text-slate-500">
-              Judul yang tampil di Google Calendar. Gunakan token seperti <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{'{{visitorName}}'}</code> atau <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{'{{bookingId}}'}</code> agar mudah dikenali.
+              Judul yang tampil di Google Calendar. Gunakan token seperti <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{visitorName}}'}</code> atau <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{bookingId}}'}</code> agar mudah dikenali.
             </p>
           </div>
         </div>

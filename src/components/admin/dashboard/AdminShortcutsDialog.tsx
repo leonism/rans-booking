@@ -45,7 +45,7 @@ export const AdminShortcutsDialog: React.FC<{ onClose: () => void }> = ({ onClos
           {ADMIN_SHORTCUTS.map((s) => (
             <li key={s.keys} className="flex items-center justify-between gap-3 text-sm">
               <span className="text-slate-700">{s.description}</span>
-              <kbd className="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200">{s.keys}</kbd>
+              <kbd className="shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[length:var(--text-11)] text-slate-700 ring-1 ring-slate-200">{s.keys}</kbd>
             </li>
           ))}
         </ul>

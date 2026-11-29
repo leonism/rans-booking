@@ -53,15 +53,15 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
       <div className="space-y-3 rounded-2xl border-0 bg-transparent px-0 pb-4 pt-0 shadow-none sm:space-y-4 sm:pb-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-surface">
         <div ref={vm.headingRef} className="scroll-mt-4 flex flex-col gap-3 pb-2 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
           <div>
-            <h2 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+            <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
               <span>Kalender & Kepadatan</span>
             </h2>
-            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[13px] md:block">
+            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)] md:block">
               Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.
             </p>
             {(dataMode || lastSyncedAt) && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-500 sm:text-xs md:hidden">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs md:hidden">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
                   <span className="relative flex h-2 w-2 shrink-0" role="img" aria-label={NETWORK_HEALTH_CLASS[networkHealth].label} title={NETWORK_HEALTH_CLASS[networkHealth].label}>
                     <span className={`absolute inline-flex h-full w-full rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].outer}`} />
@@ -78,7 +78,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
             {viewModes.map(({ id, label, icon: Icon }) => (
               <button
                 key={id} type="button" role="tab" aria-selected={vm.viewMode === id} onClick={() => vm.setViewMode(id)}
-                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none sm:text-[13px] ${
+                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none sm:text-[length:var(--text-13)] ${
                   vm.viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

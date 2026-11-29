@@ -52,7 +52,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <h3 className="flex items-center gap-2 font-jakarta text-[20px] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
+            <h3 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <CalendarClock className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
               <span>Jadwal Terdekat</span>
             </h3>
@@ -69,7 +69,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
             <button
               type="button"
               onClick={onOpenCalendar}
-              className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-brand-dark lg:px-3 lg:py-1.5 lg:text-xs"
+              className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold text-white transition-colors hover:bg-brand-dark lg:px-3 lg:py-1.5 lg:text-xs"
             >
               <span>Kalender</span>
               <ArrowRight className="h-3 w-3 lg:h-3.5 lg:w-3.5" aria-hidden="true" />

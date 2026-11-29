@@ -31,7 +31,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
   return (
     <div className="space-y-2 rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-200/70 sm:p-3">
       <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 sm:text-[13px]">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 sm:text-[length:var(--text-13)]">
           <Code className="h-3.5 w-3.5 text-brand-dark" />
           <span>Format & Sisipkan</span>
         </span>
@@ -152,7 +152,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           aria-expanded={showVariables}
           aria-controls="email-dynamic-variables"
         >
-          <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+          <span className="text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em] text-slate-500">
             Sisipkan Variabel Dinamis:
           </span>
           <ChevronDown

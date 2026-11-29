@@ -37,7 +37,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       aria-label="Navigasi halaman reservasi"
       className={`flex flex-row items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/30 px-3 py-2.5 sm:px-4 sm:py-3 ${className}`}
     >
-      <p className="min-w-0 truncate text-[11px] text-slate-500 sm:text-[13px]">
+      <p className="min-w-0 truncate text-[length:var(--text-11)] text-slate-500 sm:text-[length:var(--text-13)]">
         {from != null && to != null && totalItems != null ? (
           <>
             <span className="font-medium tabular-nums text-slate-700">
@@ -71,7 +71,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <span className="min-w-[3rem] text-center text-[11px] font-medium tabular-nums text-slate-600 sm:min-w-[4rem] sm:text-[13px]">
+        <span className="min-w-[3rem] text-center text-[length:var(--text-11)] font-medium tabular-nums text-slate-600 sm:min-w-[4rem] sm:text-[length:var(--text-13)]">
           {safePage} / {safeTotalPages}
         </span>
 

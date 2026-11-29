@@ -39,7 +39,7 @@ const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: str
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+      <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
         {hint}
       </TooltipContent>
     </Tooltip>
@@ -194,7 +194,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                     </span>
                     {slot.isAvailable ? (
                       slot.warning ? (
-                        <span className="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium text-right">
+                        <span className="text-[length:var(--text-11)] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium text-right">
                           {t('wizard.warningNeedsAttention')}
                         </span>
                       ) : (
@@ -207,7 +207,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                     )}
                   </div>
                   {slot.isAvailable && slot.warning ? (
-                    <span className="text-[11px] text-amber-700 block leading-snug">{localizeSlotWarning(t as any, slot.warning)}</span>
+                    <span className="text-[length:var(--text-11)] text-amber-700 block leading-snug">{localizeSlotWarning(t as any, slot.warning)}</span>
                   ) : (
                     <span className="text-xs text-slate-500 block">
                       {slot.isAvailable ? t('wizard.slotAvailableDesc') : t('wizard.slotClosedDesc')}
@@ -234,7 +234,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </TooltipTrigger>
-            <TooltipContent showArrow className="max-w-[18rem] text-left font-normal">
+            <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
               {t('wizard.hintConsent')}
             </TooltipContent>
           </Tooltip>
