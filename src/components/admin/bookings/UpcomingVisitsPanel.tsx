@@ -83,7 +83,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                 aria-expanded={open}
                 aria-controls={contentId}
                 aria-label={open ? 'Sembunyikan Jadwal Terdekat' : 'Tampilkan Jadwal Terdekat'}
-                className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary md:inline-flex"
+                className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary md:inline-flex lg:hidden"
               >
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
@@ -95,7 +95,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
 
       <div
         id={contentId}
-        className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-5 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1 ipad-mini-portrait:overflow-y-auto ${open ? '' : 'md:hidden'}`}
+        className={`animate-enter block min-h-0 px-0 py-4 sm:py-5 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-5 ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1 ipad-mini-portrait:overflow-y-auto ${open ? '' : 'md:hidden lg:block'}`}
       >
         <div className={`pr-1 ${isEmpty ? 'flex min-h-[10rem] flex-col justify-center md:min-h-full' : 'space-y-2.5'}`}>
           {isLoading ? (

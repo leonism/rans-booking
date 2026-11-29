@@ -1,0 +1,49 @@
+# robots.txt for https://rans-booking.pages.dev
+# RFC 9309: https://www.rfc-editor.org/rfc/rfc9309
+
+User-agent: *
+Allow: /
+Disallow: /buna/
+Disallow: /api/
+
+# AI search crawlers (affect AI answer inclusion)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /buna/
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /buna/
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /buna/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /buna/
+Disallow: /api/
+
+# AI training crawlers (do not affect AI search inclusion)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# Content Signals (https://contentsignals.org/)
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+
+Sitemap: https://rans-booking.pages.dev/sitemap.xml
