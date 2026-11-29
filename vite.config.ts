@@ -37,7 +37,7 @@ export default defineConfig(({mode}) => {
       cssCodeSplit: false,
       reportCompressedSize: true,
       // Single-bundle output is intentionally larger than split chunks.
-      chunkSizeWarningLimit: 2000,
+      chunkSizeWarningLimit: 3000,
       rollupOptions: {
         output: {
           codeSplitting: false,

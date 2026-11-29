@@ -16,7 +16,7 @@ import {
   normalizeVisitorFormPolicy
 } from '@/src/data/mockDatabase.js';
 import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers.js';
-import { normalizeCapacityThresholds } from '@/src/utils/bookingTransforms.js';
+import { normalizeCapacityThresholds } from '@/src/utils/bookingTransforms/index.js';
 import { normalizeDateFormat, normalizeTimeFormat, normalizeTimezone } from '@/src/utils/date.js';
 import { generateAppsScriptCode } from '@/src/utils/appsScriptTemplate.server.js';
 import { logFromRequest, requirePermission } from '@/server/auth.js';

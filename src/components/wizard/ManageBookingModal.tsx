@@ -1,12 +1,12 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, Search, X } from 'lucide-react';
-import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { generateTimeSlots } from '@/src/data/mockDatabase';
+import type { Booking, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, formatDisplayTimeRange, todayString, normalizeTimezone } from '@/src/utils/date';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks/rans/usePublicBookingActions';
+import { useManageBookingModal } from '@/src/components/wizard/useManageBookingModal';
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/src/components/ui/drawer';
 
 interface ManageBookingModalProps {
@@ -48,102 +48,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
   const dialogRef = useDialogA11y<HTMLDivElement>(!isMobile && !desktopClosing, dismissDesktop);
   const { t } = useI18n();
 
-  const [bookingId, setBookingId] = useState('');
-  const [confirmationCode, setConfirmationCode] = useState('');
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const [actionBusy, setActionBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const [managedBooking, setManagedBooking] = useState<PublicManagedBooking | null>(null);
-  const [permissions, setPermissions] = useState<PublicBookingPermissions | null>(null);
-
-  const [rescheduleMode, setRescheduleMode] = useState(false);
-  const [visitDate, setVisitDate] = useState('');
-  const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
-  const [cancelReason, setCancelReason] = useState('');
-  const requireCancelReason = config.approvalWorkflow?.requireCancelReason === true;
-
-  const bookingsExcludingTarget = useMemo(
-    () => managedBooking ? existingBookings.filter(b => b.id !== managedBooking.id) : existingBookings,
-    [existingBookings, managedBooking]
-  );
-
-  const slots = useMemo(() => {
-    if (!rescheduleMode || !visitDate) return [];
-    return generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'public' });
-  }, [rescheduleMode, visitDate, config, bookingsExcludingTarget]);
-
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setMessage('');
-    setLookupBusy(true);
-    try {
-      const result = await onLookup(bookingId.trim(), confirmationCode.trim());
-      if (!result.ok || !result.booking) {
-        setManagedBooking(null);
-        setPermissions(null);
-        setError(result.error || t('wizard.lookupNotFound'));
-        return;
-      }
-      setManagedBooking(result.booking);
-      setPermissions(result.permissions || null);
-      setVisitDate(result.booking.visitDate || '');
-      setSelectedSlot(null);
-      setRescheduleMode(false);
-      setCancelReason('');
-    } finally {
-      setLookupBusy(false);
-    }
-  };
-
-  const handleCancel = async () => {
-    if (!managedBooking) return;
-    const reason = cancelReason.trim();
-    if (requireCancelReason && !reason) {
-      setError(t('wizard.cancelReasonRequired'));
-      return;
-    }
-    setError('');
-    setMessage('');
-    setActionBusy(true);
-    try {
-      const result = await onCancel(managedBooking.id, confirmationCode.trim(), reason);
-      if (!result.ok) {
-        setError(result.error || t('wizard.cancelBookingFailed'));
-        return;
-      }
-      if (result.booking) setManagedBooking(result.booking);
-      setPermissions(prev => prev ? { ...prev, canCancel: false, canReschedule: false } : prev);
-      setMessage(result.message || t('wizard.cancelBookingSuccess'));
-      setCancelReason('');
-    } finally {
-      setActionBusy(false);
-    }
-  };
-
-  const handleReschedule = async () => {
-    if (!managedBooking || !selectedSlot) {
-      setError(t('wizard.rescheduleSelectSlot'));
-      return;
-    }
-    setError('');
-    setMessage('');
-    setActionBusy(true);
-    try {
-      const result = await onReschedule(managedBooking.id, confirmationCode.trim(), visitDate, selectedSlot.start);
-      if (!result.ok) {
-        setError(result.error || t('wizard.rescheduleFailed'));
-        return;
-      }
-      if (result.booking) setManagedBooking(result.booking);
-      setRescheduleMode(false);
-      setSelectedSlot(null);
-      setMessage(result.message || t('wizard.rescheduleSuccess'));
-    } finally {
-      setActionBusy(false);
-    }
-  };
+  const vm = useManageBookingModal({ config, existingBookings, onLookup, onCancel, onReschedule, t });
 
   const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
 
@@ -177,73 +82,73 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   const body = (
     <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
-      <form onSubmit={handleLookup} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <form onSubmit={vm.handleLookup} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="manage-booking-id" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.bookingIdLabel')}</label>
-          <input id="manage-booking-id" value={bookingId} onChange={(e) => setBookingId(e.target.value)} className={inputClass} placeholder="RANS-..." autoComplete="off" />
+          <input id="manage-booking-id" value={vm.bookingId} onChange={(e) => vm.setBookingId(e.target.value)} className={inputClass} placeholder="RANS-..." autoComplete="off" />
         </div>
         <div>
           <label htmlFor="manage-confirmation-code" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.confirmationCode')}</label>
-          <input id="manage-confirmation-code" value={confirmationCode} onChange={(e) => setConfirmationCode(e.target.value)} className={inputClass} placeholder="KNF-..." autoComplete="off" />
+          <input id="manage-confirmation-code" value={vm.confirmationCode} onChange={(e) => vm.setConfirmationCode(e.target.value)} className={inputClass} placeholder="KNF-..." autoComplete="off" />
         </div>
         <div className="sm:self-end">
-          <button type="submit" disabled={lookupBusy} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60 sm:w-auto">
-            {lookupBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          <button type="submit" disabled={vm.lookupBusy} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60 sm:w-auto">
+            {vm.lookupBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             {t('wizard.search')}
           </button>
         </div>
       </form>
 
-      {error && (
+      {vm.error && (
         <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200/70">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <span>{vm.error}</span>
         </div>
       )}
-      {message && (
-        <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200/70">{message}</div>
+      {vm.message && (
+        <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200/70">{vm.message}</div>
       )}
 
-      {managedBooking && (
+      {vm.managedBooking && (
         <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{managedBooking.id}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{managedBooking.status}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{managedBooking.visitorName}</span></div>
-            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(managedBooking.timeSlotStart, managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
+            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{vm.managedBooking.id}</span></div>
+            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{vm.managedBooking.status}</span></div>
+            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{vm.managedBooking.visitorName}</span></div>
+            <div><span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(vm.managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(vm.managedBooking.timeSlotStart, vm.managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
           </div>
 
-          {permissions?.canCancel && (
+          {vm.permissions?.canCancel && (
             <div>
               <label htmlFor="manage-cancel-reason" className="mb-1 block text-xs font-medium text-slate-600">
-                {t('wizard.cancelReasonLabel')}{requireCancelReason ? ' *' : ''}
+                {t('wizard.cancelReasonLabel')}{vm.requireCancelReason ? ' *' : ''}
               </label>
               <textarea
                 id="manage-cancel-reason"
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
+                value={vm.cancelReason}
+                onChange={(e) => vm.setCancelReason(e.target.value)}
                 rows={2}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
-                placeholder={requireCancelReason ? t('wizard.cancelReasonPlaceholderRequired') : t('wizard.cancelReasonPlaceholder')}
+                placeholder={vm.requireCancelReason ? t('wizard.cancelReasonPlaceholderRequired') : t('wizard.cancelReasonPlaceholder')}
               />
             </div>
           )}
 
           <div className="flex flex-wrap gap-2">
-            {permissions?.canReschedule && (
-              <button type="button" onClick={() => { setRescheduleMode(v => !v); setError(''); setMessage(''); }} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            {vm.permissions?.canReschedule && (
+              <button type="button" onClick={() => { vm.setRescheduleMode(v => !v); vm.setError(''); vm.setMessage(''); }} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 <CalendarClock className="h-4 w-4" /> {t('wizard.rescheduleAction')}
               </button>
             )}
-            {permissions?.canCancel && (
-              <button type="button" onClick={handleCancel} disabled={actionBusy} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
-                {actionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {vm.permissions?.canCancel && (
+              <button type="button" onClick={() => void vm.handleCancel()} disabled={vm.actionBusy} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
+                {vm.actionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {t('wizard.cancelBookingAction')}
               </button>
             )}
           </div>
 
-          {managedBooking.status === 'completed' && onCreateNew && (
+          {vm.managedBooking.status === 'completed' && onCreateNew && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
               <p className="text-sm text-emerald-900">{t('wizard.completedBookingCta')}</p>
               <button
@@ -256,23 +161,23 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
             </div>
           )}
 
-          {rescheduleMode && permissions?.canReschedule && (
+          {vm.rescheduleMode && vm.permissions?.canReschedule && (
             <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
               <div>
                 <label htmlFor="manage-visit-date" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.newVisitDate')}</label>
-                <input id="manage-visit-date" type="date" value={visitDate} min={todayString()} onChange={(e) => { setVisitDate(e.target.value); setSelectedSlot(null); }} className={inputClass} />
+                <input id="manage-visit-date" type="date" value={vm.visitDate} min={todayString()} onChange={(e) => { vm.setVisitDate(e.target.value); vm.setSelectedSlot(null); }} className={inputClass} />
               </div>
               <div>
                 <label className="mb-2 block text-xs font-medium text-slate-600">{t('wizard.selectTimeSlot')}</label>
                 <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
-                  {slots.map(slot => {
-                    const isSelected = selectedSlot?.start === slot.start && selectedSlot?.end === slot.end;
+                  {vm.slots.map(slot => {
+                    const isSelected = vm.selectedSlot?.start === slot.start && vm.selectedSlot?.end === slot.end;
                     return (
                       <button
                         key={`${slot.start}-${slot.end}`}
                         type="button"
                         disabled={!slot.isAvailable}
-                        onClick={() => setSelectedSlot(slot)}
+                        onClick={() => vm.setSelectedSlot(slot)}
                         className={`min-h-[52px] rounded-xl border p-2.5 text-left transition-all ${
                           isSelected ? 'border-brand-primary bg-rose-50 ring-1 ring-brand-primary/25'
                             : slot.isAvailable ? 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
@@ -287,9 +192,9 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => { setRescheduleMode(false); setSelectedSlot(null); }} className="min-h-10 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('wizard.cancel')}</button>
-                <button type="button" onClick={handleReschedule} disabled={actionBusy || !selectedSlot} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
-                  {actionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                <button type="button" onClick={() => { vm.setRescheduleMode(false); vm.setSelectedSlot(null); }} className="min-h-10 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('wizard.cancel')}</button>
+                <button type="button" onClick={() => void vm.handleReschedule()} disabled={vm.actionBusy || !vm.selectedSlot} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
+                  {vm.actionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   {t('wizard.saveSchedule')}
                 </button>
               </div>

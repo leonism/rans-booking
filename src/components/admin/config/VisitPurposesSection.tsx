@@ -1,13 +1,12 @@
-import React, { useId, useState } from 'react';
+import React from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
-import type { SystemConfig, VisitPurposeOption } from '@/src/types/booking';
-import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '@/src/data/mockDatabase';
+import type { SystemConfig } from '@/src/types/booking';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
-import { useUndoAction } from '@/src/hooks/useUndoAction';
+import { useVisitPurposesSection } from '@/src/components/admin/config/useVisitPurposesSection';
 
 interface VisitPurposesSectionProps {
   localConfig: SystemConfig;
@@ -15,79 +14,13 @@ interface VisitPurposesSectionProps {
   defaultOpen?: boolean;
 }
 
-function makeUniqueId(base: string, existing: Set<string>): string {
-  let id = base || 'tujuan';
-  let n = 2;
-  let candidate = id;
-  while (existing.has(candidate)) candidate = `${id}-${n++}`;
-  return candidate;
-}
-
-
-
 export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   localConfig,
   setLocalConfig,
   defaultOpen = true
 }) => {
-  const [open, setOpen] = useState(defaultOpen);
-  const contentId = useId();
-  const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
-  const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
-  const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
-
-  const updatePurposes = (next: VisitPurposeOption[]) => {
-    setLocalConfig((prev) => ({
-      ...prev,
-      visitPurposes: next.length > 0 ? next : DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p }))
-    }));
-  };
-
-  const handleAdd = () => {
-    setLocalConfig((prev) => {
-      const current = normalizeVisitPurposes(prev.visitPurposes);
-      const existing = new Set(current.map((p) => p.id));
-      const id = makeUniqueId('tujuan-baru', existing);
-      return {
-        ...prev,
-        visitPurposes: [...current, { id, label: 'Tujuan Baru', description: '' }]
-      };
-    });
-  };
-
-  const handleChange = (index: number, patch: Partial<VisitPurposeOption>) => {
-    setLocalConfig((prev) => {
-      const current = normalizeVisitPurposes(prev.visitPurposes);
-      const next = current.map((p, i) => (i === index ? { ...p, ...patch } : p));
-      return { ...prev, visitPurposes: next };
-    });
-  };
-
-  const handleRemove = (index: number) => {
-    const removed = purposes[index];
-    setLocalConfig((prev) => {
-      const current = normalizeVisitPurposes(prev.visitPurposes);
-      if (current.length <= 1) return prev;
-      return { ...prev, visitPurposes: current.filter((_, i) => i !== index) };
-    });
-    if (removed) {
-      showUndoAction(`Tujuan "${removed.label || removed.id}" dihapus.`, () => {
-        setLocalConfig((prev) => {
-          const current = normalizeVisitPurposes(prev.visitPurposes);
-          if (current.some((p) => p.id === removed.id)) return prev;
-          const restored = [...current];
-          restored.splice(Math.min(index, restored.length), 0, removed);
-          return { ...prev, visitPurposes: restored };
-        });
-      });
-    }
-  };
-
-  const requestRemove = (index: number) => {
-    if (purposes.length <= 1) return;
-    setConfirmRemoveIndex(index);
-  };
-
+  const vm = useVisitPurposesSection({ localConfig, setLocalConfig, defaultOpen });
+  const { open, setOpen, contentId, purposes, confirmRemoveIndex } = vm;
   const confirmRemoveTarget = confirmRemoveIndex !== null ? purposes[confirmRemoveIndex] ?? null : null;
 
   return (
@@ -145,7 +78,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     <input
                       type="text"
                       value={purpose.label}
-                      onChange={(e) => handleChange(index, { label: e.target.value })}
+                      onChange={(e) => vm.handleChange(index, { label: e.target.value })}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
                       placeholder="Contoh: Silaturahmi"
                     />
@@ -160,7 +93,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     <input
                       type="text"
                       value={purpose.description || ''}
-                      onChange={(e) => handleChange(index, { description: e.target.value })}
+                      onChange={(e) => vm.handleChange(index, { description: e.target.value })}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
                       placeholder="Penjelasan singkat tujuan kunjungan"
                     />
@@ -168,7 +101,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                   <div className="flex items-end sm:pt-5">
                     <button
                       type="button"
-                      onClick={() => requestRemove(index)}
+                      onClick={() => vm.requestRemove(index)}
                       disabled={purposes.length <= 1}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-500"
                       aria-label={`Hapus tujuan ${purpose.label || purpose.id}`}
@@ -189,7 +122,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       value={purpose.minVisitors ?? ''}
                       onChange={(e) => {
                         const v = e.target.value;
-                        handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                        vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                       }}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
                       placeholder="Opsional"
@@ -204,7 +137,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       value={purpose.maxVisitors ?? ''}
                       onChange={(e) => {
                         const v = e.target.value;
-                        handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                        vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                       }}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
                       placeholder="Opsional"
@@ -216,7 +149,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       value={purpose.approvalMode || 'inherit'}
                       onChange={(e) => {
                         const v = e.target.value;
-                        handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
+                        vm.handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
                       }}
                       className="min-h-10 h-10 rounded-xl border-slate-200 text-sm shadow-none"
                     >
@@ -230,7 +163,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     <input
                       type="checkbox"
                       checked={purpose.requiresOrganization === true}
-                      onChange={(e) => handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
+                      onChange={(e) => vm.handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
                       className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                     />
                     <span className="inline-flex items-center gap-1.5"><span>Wajib isi organisasi/komunitas</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
@@ -239,7 +172,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     <input
                       type="checkbox"
                       checked={purpose.requiresDonationNotes === true}
-                      onChange={(e) => handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
+                      onChange={(e) => vm.handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
                       className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                     />
                     <span className="inline-flex items-center gap-1.5"><span>Wajib isi catatan/donasi</span><InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." /></span>
@@ -249,7 +182,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     <textarea
                       rows={2}
                       value={purpose.extraInstructions || ''}
-                      onChange={(e) => handleChange(index, { extraInstructions: e.target.value || undefined })}
+                      onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[13px]"
                       placeholder="Contoh: Untuk syukuran, mohon cantumkan jumlah anak & rencana kegiatan singkat."
                     />
@@ -268,7 +201,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
               <TooltipTrigger>
                 <button
                   type="button"
-                  onClick={handleAdd}
+                  onClick={vm.handleAdd}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
@@ -291,19 +224,19 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           }
           confirmLabel="Hapus Tujuan"
           tone="danger"
-          onCancel={() => setConfirmRemoveIndex(null)}
+          onCancel={() => vm.setConfirmRemoveIndex(null)}
           onConfirm={() => {
             const index = confirmRemoveIndex;
-            setConfirmRemoveIndex(null);
-            handleRemove(index);
+            vm.setConfirmRemoveIndex(null);
+            vm.handleRemove(index);
           }}
         />
       )}
-      {undoAction && (
+      {vm.undoAction && (
         <UndoToast
-          message={undoAction.message}
-          onUndo={handleUndoAction}
-          onDismiss={dismissUndoAction}
+          message={vm.undoAction.message}
+          onUndo={() => void vm.handleUndoAction()}
+          onDismiss={vm.dismissUndoAction}
         />
       )}
     </section>
