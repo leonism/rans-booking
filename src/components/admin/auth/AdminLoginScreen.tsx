@@ -126,7 +126,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         {!vm.bootstrapping && (
           <details className="mx-4 mt-3">
             <summary className="flex h-11 cursor-pointer select-none items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
-              Setting
+              Settings
             </summary>
             <div className="mt-2 space-y-2.5 px-1 pb-1">
               <LabelHint

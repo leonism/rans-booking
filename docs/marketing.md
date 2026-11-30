@@ -1,118 +1,103 @@
-# Rans Booking — Solusi Reservasi Kunjungan yang Tertib, Andal, dan Siap Pakai
+# Rans Booking — A Tidy, Reliable, Ready-to-Use Visit Reservation Solution
 
-**Untuk:** Tim marketing, pimpinan, dewan, dan pengelola operasional Rumah Anak Surga (RAnS) Semarang — serta organisasi serupa yang ingin mengelola kunjungan dengan lebih profesional.
+**For:** Marketing teams, leadership, board members, and operational managers at Rumah Anak Surga (RAnS) Semarang — and similar organizations that want to manage visits more professionally.
 
-**Inti pesan:** Rans Booking membantu Anda menerima kunjungan dengan lebih tertib, tanpa drama koordinasi manual, tanpa bentrok jadwal, dan tanpa perlu infrastruktur server yang rumit.
+**Core message:** Rans Booking helps you receive visitors in an orderly way, without manual coordination chaos, schedule conflicts, or complicated server infrastructure.
 
 ---
 
 ## Table of Contents
 
-- [1. Mengapa Rans Booking?](#1-mengapa-rans-booking)
-- [2. Masalah yang sering terjadi tanpa sistem reservasi](#2-masalah-yang-sering-terjadi-tanpa-sistem-reservasi)
-- [3. Apa yang Rans Booking berikan](#3-apa-yang-rans-booking-berikan)
-  - [Untuk pengunjung](#untuk-pengunjung)
-  - [Untuk pengurus](#untuk-pengurus)
-  - [Untuk organisasi](#untuk-organisasi)
-- [4. Pengalaman untuk pengunjung](#4-pengalaman-untuk-pengunjung)
-  - [Alur pemesanan yang sederhana](#alur-pemesanan-yang-sederhana)
-  - [Kepastian sejak awal](#kepastian-sejak-awal)
-  - [Konfirmasi yang rapi](#konfirmasi-yang-rapi)
-  - [Fleksibilitas bila ada perubahan (opsional)](#fleksibilitas-bila-ada-perubahan-opsional)
-- [5. Kendali penuh untuk pengurus/admin](#5-kendali-penuh-untuk-pengurusadmin)
-  - [Satu dashboard untuk operasional harian](#satu-dashboard-untuk-operasional-harian)
-  - [Aksi cepat, keputusan jelas](#aksi-cepat-keputusan-jelas)
-  - [Aturan operasional bisa disesuaikan](#aturan-operasional-bisa-disesuaikan)
-  - [Transparansi dan akuntabilitas](#transparansi-dan-akuntabilitas)
-- [6. Stabil, aman, dan bisa dipercaya](#6-stabil-aman-dan-bisa-dipercaya)
-- [7. Biaya operasional ringan, kebutuhan server minimal](#7-biaya-operasional-ringan-kebutuhan-server-minimal)
-  - [Bisa berjalan dengan infrastruktur minimal](#bisa-berjalan-dengan-infrastruktur-minimal)
-  - [Manfaat langsung](#manfaat-langsung)
-- [8. Mudah dikembangkan seiring kebutuhan](#8-mudah-dikembangkan-seiring-kebutuhan)
-  - [Fleksibel saat ini](#fleksibel-saat-ini)
-  - [Siap berkembang nanti](#siap-berkembang-nanti)
-- [9. Dampak nyata bagi organisasi](#9-dampak-nyata-bagi-organisasi)
-  - [Operasional lebih tenang](#operasional-lebih-tenang)
-  - [Pengalaman pengunjung lebih baik](#pengalaman-pengunjung-lebih-baik)
-  - [Citra organisasi naik kelas](#citra-organisasi-naik-kelas)
-  - [Keputusan lebih tepat](#keputusan-lebih-tepat)
-- [10. Langkah mulai yang disarankan](#10-langkah-mulai-yang-disarankan)
-- [11. Penutup](#11-penutup)
-- [Referensi pendukung](#referensi-pendukung)
-
-## Daftar Isi
-
-1. [Mengapa Rans Booking?](#1-mengapa-rans-booking)
-2. [Masalah yang sering terjadi tanpa sistem reservasi](#2-masalah-yang-sering-terjadi-tanpa-sistem-reservasi)
-3. [Apa yang Rans Booking berikan](#3-apa-yang-rans-booking-berikan)
-4. [Pengalaman untuk pengunjung](#4-pengalaman-untuk-pengunjung)
-5. [Kendali penuh untuk pengurus/admin](#5-kendali-penuh-untuk-pengurusadmin)
-6. [Stabil, aman, dan bisa dipercaya](#6-stabil-aman-dan-bisa-dipercaya)
-7. [Biaya operasional ringan, kebutuhan server minimal](#7-biaya-operasional-ringan-kebutuhan-server-minimal)
-8. [Mudah dikembangkan seiring kebutuhan](#8-mudah-dikembangkan-seiring-kebutuhan)
-9. [Dampak nyata bagi organisasi](#9-dampak-nyata-bagi-organisasi)
-10. [Langkah mulai yang disarankan](#10-langkah-mulai-yang-disarankan)
-11. [Penutup](#11-penutup)
-12. [Referensi pendukung](#referensi-pendukung)
+- [1. Why Rans Booking?](#1-why-rans-booking)
+- [2. Common problems without a reservation system](#2-common-problems-without-a-reservation-system)
+- [3. What Rans Booking provides](#3-what-rans-booking-provides)
+  - [For visitors](#for-visitors)
+  - [For administrators](#for-administrators)
+  - [For the organization](#for-the-organization)
+- [4. Visitor experience](#4-visitor-experience)
+  - [Simple booking flow](#simple-booking-flow)
+  - [Clarity from the start](#clarity-from-the-start)
+  - [Neat confirmation](#neat-confirmation)
+  - [Flexibility when plans change (optional)](#flexibility-when-plans-change-optional)
+- [5. Full control for administrators](#5-full-control-for-administrators)
+  - [One dashboard for daily operations](#one-dashboard-for-daily-operations)
+  - [Fast actions, clear decisions](#fast-actions-clear-decisions)
+  - [Configurable operational rules](#configurable-operational-rules)
+  - [Transparency and accountability](#transparency-and-accountability)
+- [6. Stable, secure, and trustworthy](#6-stable-secure-and-trustworthy)
+- [7. Low operational cost, minimal server needs](#7-low-operational-cost-minimal-server-needs)
+  - [Runs with minimal infrastructure](#runs-with-minimal-infrastructure)
+  - [Direct benefits](#direct-benefits)
+- [8. Easy to grow with your needs](#8-easy-to-grow-with-your-needs)
+  - [Flexible today](#flexible-today)
+  - [Ready for tomorrow](#ready-for-tomorrow)
+- [9. Real impact for the organization](#9-real-impact-for-the-organization)
+  - [Calmer operations](#calmer-operations)
+  - [Better visitor experience](#better-visitor-experience)
+  - [A more professional image](#a-more-professional-image)
+  - [Better decisions](#better-decisions)
+- [10. Suggested getting-started steps](#10-suggested-getting-started-steps)
+- [11. Closing](#11-closing)
+- [Supporting references](#supporting-references)
 
 ---
 
-## 1. Mengapa Rans Booking?
+## 1. Why Rans Booking?
 
-Setiap kunjungan itu penting. Ada donatur yang ingin membantu, komunitas yang ingin berbagi, dan tamu yang ingin silaturahmi. Tapi di balik niat baik itu, tim pengelola sering harus berhadapan dengan pesan masuk yang bertumpuk, jadwal yang bentrok, konfirmasi yang tercecer, dan kekhawatiran kapasitas.
+Every visit matters. Donors want to help, communities want to share, and guests want to connect. Behind those good intentions, managers often face piled-up messages, conflicting schedules, scattered confirmations, and capacity concerns.
 
-**Rans Booking** hadir untuk menjadikan proses itu sederhana, rapi, dan profesional.
+**Rans Booking** makes that process simple, orderly, and professional.
 
-Ini bukan sekadar formulir online. Ini adalah sistem reservasi kunjungan yang membantu organisasi:
-- menerima permohonan kunjungan dengan alur yang jelas,
-- menjaga kapasitas dan aturan kunjungan secara otomatis,
-- memberi pengalaman yang nyaman bagi pengunjung,
-- memberi kendali operasional yang rapi bagi pengurus.
+It is not just an online form. It is a visit reservation system that helps organizations:
+- receive visit requests through a clear flow,
+- enforce capacity and visit rules automatically,
+- give visitors a comfortable experience,
+- give administrators clean operational control.
 
-Hasil akhirnya sederhana: **pengunjung merasa dilayani dengan baik, pengurus bekerja lebih tenang, dan operasional berjalan lebih tertib.**
+The result is simple: **visitors feel well served, administrators work more calmly, and operations run more smoothly.**
 
 ---
 
-## 2. Masalah yang sering terjadi tanpa sistem reservasi
+## 2. Common problems without a reservation system
 
-Banyak organisasi masih mengelola kunjungan lewat chat, telepon, spreadsheet manual, atau ingatan pribadi. Di awal terlihat cukup. Lama-lama, masalah mulai muncul:
+Many organizations still manage visits through chat, phone calls, manual spreadsheets, or personal memory. It may seem enough at first. Over time, problems appear:
 
-| Tantangan | Dampak yang sering terjadi |
+| Challenge | Common impact |
 |---|---|
-| Jadwal dicatat di banyak tempat | Bentrok jadwal dan miskomunikasi antar pengurus |
-| Konfirmasi dilakukan manual satu per satu | Waktu tim habis untuk koordinasi berulang |
-| Kapasitas tidak terkontrol | Terlalu banyak tamu datang di waktu yang sama |
-| Aturan kunjungan tidak konsisten | Rutinitas operasional/anak terganggu |
-| Riwayat kunjungan sulit dilacak | Sulit evaluasi, sulit laporan, sulit audit |
-| Perubahan jadwal mendadak | Pengunjung bingung, tim kewalahan |
+| Schedules recorded in many places | Schedule conflicts and miscommunication among staff |
+| Manual confirmations one by one | Team time consumed by repeated coordination |
+| Capacity not controlled | Too many guests arrive at the same time |
+| Inconsistent visit rules | Operational/child routines disrupted |
+| Visit history hard to track | Difficult to evaluate, report, or audit |
+| Sudden schedule changes | Visitors confused, team overwhelmed |
 
-Masalah ini bukan karena tim tidak bekerja keras. Masalahnya adalah **prosesnya belum punya sistem yang bekerja untuk tim**.
+These problems are not caused by a lack of effort. The problem is that **the process does not yet have a system working for the team**.
 
 ---
 
-## 3. Apa yang Rans Booking berikan
+## 3. What Rans Booking provides
 
-Rans Booking menyatukan seluruh alur kunjungan dalam satu sistem yang mudah digunakan.
+Rans Booking brings the entire visit flow into one easy-to-use system.
 
 ```mermaid
 mindmap
   root((Rans Booking))
-    Pengunjung
-      Booking online
-      Slot jelas
-      Konfirmasi & kode
+    Visitors
+      Online booking
+      Clear slots
+      Confirmation & codes
       Self-service
-    Pengurus
+    Administrators
       Dashboard
       Approve/Reject/Reschedule
-      Kapasitas & kalender
-      Template email
+      Capacity & calendar
+      Email templates
       Audit log
-    Organisasi
-      Proses profesional
-      Data rapi
-      Koordinasi ringan
-      Keputusan cepat
+    Organization
+      Professional process
+      Clean data
+      Light coordination
+      Fast decisions
     Platform
       React SPA
       Google Sheets
@@ -120,176 +105,176 @@ mindmap
       Gmail & Calendar
 ```
 
-### Untuk pengunjung
-- Memesan jadwal kunjungan secara online, kapan saja.
-- Melihat slot yang tersedia dengan aturan yang jelas.
-- Mendapat konfirmasi dan kode reservasi yang mudah disimpan.
-- Mengelola reservasi sendiri (jika diaktifkan) tanpa harus bolak-balik chat.
+### For visitors
+- Book a visit online, anytime.
+- See available slots with clear rules.
+- Receive confirmation and reservation codes that are easy to keep.
+- Manage their own reservation (if enabled) without back-and-forth chat.
 
-### Untuk pengurus
-- Melihat semua permohonan dalam satu dashboard.
-- Menyetujui, menolak, menjadwalkan ulang, atau menyelesaikan kunjungan dengan cepat.
-- Memantau kapasitas harian, kalender, dan riwayat aktivitas.
-- Mengatur aturan operasional lewat panel admin, tanpa harus mengubah kode setiap hari.
+### For administrators
+- See all requests in one dashboard.
+- Approve, decline, reschedule, or complete visits quickly.
+- Monitor daily capacity, calendar, and activity history.
+- Configure operational rules through the admin panel, without changing code every day.
 
-### Untuk organisasi
-- Proses lebih profesional.
-- Data lebih rapi.
-- Koordinasi lebih ringan.
-- Keputusan lebih cepat karena berbasis informasi yang terlihat jelas.
-
----
-
-## 4. Pengalaman untuk pengunjung
-
-Kesan pertama itu penting. Rans Booking dirancang agar pengunjung merasa prosesnya mudah, jelas, dan terpercaya.
-
-### Alur pemesanan yang sederhana
-Pengunjung cukup mengikuti langkah-langkah yang jelas: isi data diri, tentukan rencana kunjungan, pilih jadwal yang tersedia, lalu kirim permohonan. Sistem membantu memvalidasi data saat diisi, sehingga kesalahan bisa diperbaiki sebelum lanjut.
-
-### Kepastian sejak awal
-Pengunjung hanya melihat slot yang benar-benar bisa dipesan. Aturan seperti jam operasional, hari tutup, jeda istirahat, batas waktu pemesanan, dan kapasitas sudah diperhitungkan otomatis. Ini mengurangi kekecewaan karena jadwal ternyata tidak tersedia.
-
-### Konfirmasi yang rapi
-Setelah reservasi berhasil, pengunjung mendapatkan informasi penting seperti kode booking dan kode konfirmasi. Mereka juga bisa menyimpan jadwal ke kalender atau menyiapkan pesan WhatsApp konfirmasi. Semuanya terasa profesional dan tertata.
-
-### Fleksibilitas bila ada perubahan (opsional)
-Jika organisasi mengaktifkan layanan mandiri, pengunjung bisa mengecek, mengubah jadwal, atau membatalkan reservasi sendiri menggunakan kode booking dan kode konfirmasi. Ini mengurangi beban admin sekaligus memberi kenyamanan bagi pengunjung.
+### For the organization
+- More professional process.
+- Cleaner data.
+- Lighter coordination.
+- Faster decisions based on clear information.
 
 ---
 
-## 5. Kendali penuh untuk pengurus/admin
+## 4. Visitor experience
 
-Di balik pengalaman publik yang sederhana, Rans Booking memberi pengurus ruang kendali yang kuat.
+First impressions matter. Rans Booking is designed so visitors feel the process is easy, clear, and trustworthy.
 
-### Satu dashboard untuk operasional harian
-Pengurus dapat melihat permintaan masuk, jadwal terdekat, kapasitas hari ini, kalender kepadatan, dan status reservasi dalam satu tempat. Tidak perlu lagi mengumpulkan informasi dari banyak chat atau file. Pencarian global (`Ctrl/⌘+K`) dan pintasan keyboard membantu pengurus menemukan reservasi, membuka halaman, atau menjalankan aksi umum dengan lebih cepat.
+### Simple booking flow
+Visitors follow clear steps: fill in identity, choose an available schedule & slot, complete the visit plan, then review and submit the request. The system validates data as it is entered, so mistakes can be corrected before moving on. For **Special Event Days** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), the event date is clearly marked and the visit purpose is locked to that event.
 
-### Aksi cepat, keputusan jelas
-Setujui, tolak, ubah jadwal, tandai selesai, tandai tidak hadir, batalkan, atau urungkan aksi — semua bisa dilakukan dengan alur yang jelas. Saat ada perubahan penting, sistem membantu menjaga komunikasi dan pencatatan tetap konsisten.
+### Clarity from the start
+Visitors only see slots that can actually be booked. Rules such as operating hours, closed days, break times, booking lead time, and capacity are calculated automatically. This reduces disappointment from discovering a schedule is unavailable.
 
-### Aturan operasional bisa disesuaikan
-Setiap organisasi punya ritme berbeda. Rans Booking memungkinkan pengurus mengatur:
-- jam operasional, hari buka, dan tanggal tutup;
-- kuota per slot dan per hari;
-- jeda waktu/slot yang tidak tersedia;
-- mode persetujuan manual atau otomatis;
-- formulir, tujuan kunjungan, dan konten publik;
-- template email, notifikasi, dan otomasi;
-- awalan kode reservasi dan kode konfirmasi.
+### Neat confirmation
+After a successful reservation, visitors receive important information such as the booking ID and confirmation code. They can also save the schedule to their calendar or prepare a WhatsApp confirmation message. Everything feels professional and organized.
 
-Semua bisa dikelola dari panel admin, sehingga tim operasional tidak bergantung pada perubahan teknis untuk kebutuhan harian.
-
-### Transparansi dan akuntabilitas
-Log aktivitas mencatat perubahan penting. Akses baca-saja (viewer) bisa diberikan untuk pemantauan tanpa risiko mengubah data. Ini penting untuk tata kelola yang rapi dan kepercayaan internal.
+### Flexibility when plans change (optional)
+If the organization enables self-service, visitors can check, reschedule, or cancel their reservation using their booking ID and confirmation code. This reduces the admin burden while giving visitors convenience.
 
 ---
 
-## 6. Stabil, aman, dan bisa dipercaya
+## 5. Full control for administrators
 
-Saat memilih sistem operasional, tampilan menarik saja tidak cukup. Yang lebih penting: **sistemnya harus bisa diandalkan saat dipakai setiap hari.**
+Behind the simple public experience, Rans Booking gives administrators strong control.
 
-Rans Booking dibangun dengan pendekatan yang mengutamakan kestabilan:
-- **Aturan divalidasi dengan ketat** — slot, kapasitas, tanggal, dan kebijakan diperiksa sebelum reservasi diterima.
-- **Alur admin aman** — login admin menggunakan Google Sign-In + RBAC (peran & izin), sesi dikelola, dan tersedia peran baca-saja untuk pemantauan.
-- **Pencatatan aktivitas jelas** — perubahan penting tercatat sehingga mudah ditelusuri.
-- **Komunikasi dan kalender tetap sinkron** — perubahan status/jadwal dapat memicu pembaruan notifikasi dan kalender sesuai konfigurasi.
-- **Dirancang untuk pemakaian nyata** — dari alur publik, dashboard admin, hingga otomatisasi harian, sistem ini disiapkan untuk bekerja konsisten.
+### One dashboard for daily operations
+Administrators can see incoming requests, upcoming schedules, today's capacity, density calendar, and reservation statuses in one place. No need to gather information from many chats or files. Global search (`Ctrl/⌘+K`) and keyboard shortcuts help admins find reservations, open pages, or run common actions faster.
 
-Singkatnya: Rans Booking bukan proyek coba-coba. Ini sistem yang dirancang untuk **dipakai, dipercaya, dan dijalankan terus-menerus**.
+### Fast actions, clear decisions
+Approve, decline, reschedule, mark complete, mark no-show, cancel, or undo actions — all with clear workflows. When important changes happen, the system helps keep communication and records consistent.
 
----
+### Configurable operational rules
+Every organization has a different rhythm. Rans Booking lets administrators configure:
+- operating hours, open days, closed dates, and **Special Event Days**;
+- per-slot and per-day quotas;
+- unavailable time/slot windows;
+- manual or automatic approval mode;
+- forms, visit purposes, and public content;
+- email templates, notifications, and automations;
+- reservation code and confirmation code prefixes.
 
-## 7. Biaya operasional ringan, kebutuhan server minimal
+All of this can be managed from the admin panel, so operations teams do not depend on technical changes for daily needs.
 
-Ini salah satu keunggulan terbesar Rans Booking.
-
-Banyak sistem reservasi membutuhkan server khusus, database terpisah, pemeliharaan rutin yang kompleks, dan biaya bulanan yang terus membesar. Rans Booking mengambil pendekatan yang lebih cerdas dan efisien.
-
-### Bisa berjalan dengan infrastruktur minimal
-Rans Booking dapat dijalankan dengan frontend statis dan backend berbasis Google Sheets + Google Apps Script. Artinya, untuk banyak kebutuhan operasional, organisasi **tidak perlu memelihara server aplikasi sendiri**.
-
-### Manfaat langsung
-- **Biaya lebih terkendali** — tidak perlu investasi server besar di awal.
-- **Lebih mudah dirawat** — komponen operasional utama menggunakan platform yang sudah familiar.
-- **Cepat mulai** — organisasi bisa fokus ke operasional, bukan ke kerumitan infrastruktur.
-- **Tetap fleksibel** — jika suatu saat dibutuhkan, tersedia juga opsi mode API/self-hosted.
-
-Bagi yayasan, lembaga sosial, sekolah, tempat ibadah, klinik komunitas, atau organisasi yang mengelola kunjungan, ini adalah kombinasi ideal: **terlihat profesional di depan, tetap ringan di belakang**.
+### Transparency and accountability
+The activity log records important changes. Read-only (viewer) access can be given for monitoring without the risk of changing data. This matters for clean governance and internal trust.
 
 ---
 
-## 8. Mudah dikembangkan seiring kebutuhan
+## 6. Stable, secure, and trustworthy
 
-Kebutuhan hari ini belum tentu sama dengan kebutuhan tahun depan. Rans Booking disiapkan agar bisa tumbuh bersama organisasi.
+When choosing an operational system, attractive looks are not enough. What matters more: **the system must be reliable in daily use.**
 
-### Fleksibel saat ini
-Pengurus sudah bisa menyesuaikan banyak hal lewat konfigurasi: aturan kunjungan, kuota, formulir, konten publik, template pesan, notifikasi, hingga kebijakan layanan mandiri.
+Rans Booking is built with a stability-first approach:
+- **Strictly validated rules** — slots, capacity, dates, and policies are checked before a reservation is accepted.
+- **Secure admin flow** — admin login uses Google Sign-In + RBAC (roles & permissions), sessions are managed, and a read-only role is available for monitoring.
+- **Clear activity records** — important changes are recorded so they are easy to trace.
+- **Communication and calendar stay in sync** — status/schedule changes can trigger notification and calendar updates according to configuration.
+- **Designed for real use** — from the public flow, admin dashboard, to daily automations, the system is prepared to work consistently.
 
-### Siap berkembang nanti
-Ke depan, sistem ini dapat dikembangkan lebih jauh sesuai kebutuhan, misalnya:
-- laporan analitik yang lebih mendalam,
-- integrasi notifikasi tambahan,
-- alur persetujuan multi-level,
-- formulir pra-kunjungan yang lebih spesifik,
-- integrasi dengan sistem internal lain,
-- penggunaan untuk beberapa lokasi/cabang.
-
-Anda tidak membeli sistem yang "mentok". Anda membangun fondasi digital yang bisa terus bertambah nilainya.
+In short: Rans Booking is not an experimental project. It is a system designed to be **used, trusted, and run continuously.**
 
 ---
 
-## 9. Dampak nyata bagi organisasi
+## 7. Low operational cost, minimal server needs
 
-### Operasional lebih tenang
-Tim tidak lagi menghabiskan energi untuk hal-hal yang seharusnya bisa diotomatisasi. Jadwal lebih tertib, permintaan lebih mudah diproses, dan perubahan lebih mudah dikendalikan.
+This is one of Rans Booking's biggest advantages.
 
-### Pengalaman pengunjung lebih baik
-Pengunjung mendapat alur yang jelas, konfirmasi yang rapi, dan rasa percaya bahwa organisasi dikelola dengan profesional.
+Many reservation systems require a dedicated server, a separate database, complex routine maintenance, and growing monthly costs. Rans Booking takes a smarter, more efficient approach.
 
-### Citra organisasi naik kelas
-Sistem reservasi yang baik mengirim pesan kuat: organisasi ini serius, tertata, dan menghargai waktu setiap orang.
+### Runs with minimal infrastructure
+Rans Booking can run with a static frontend and a backend based on Google Sheets + Google Apps Script. That means, for many operational needs, organizations **do not need to maintain their own application server**.
 
-### Keputusan lebih tepat
-Dengan data kapasitas, riwayat reservasi, dan log aktivitas, pimpinan bisa melihat pola kunjungan dan membuat keputusan operasional berdasarkan fakta, bukan perkiraan.
+### Direct benefits
+- **More controlled costs** — no large upfront server investment.
+- **Easier to maintain** — core operational components use familiar platforms.
+- **Quick to start** — organizations can focus on operations, not infrastructure complexity.
+- **Still flexible** — if needed later, API/self-hosted modes are also available.
 
----
-
-## 10. Langkah mulai yang disarankan
-
-Untuk mulai dengan mulus, pendekatan terbaik adalah sederhana:
-
-1. **Tentukan aturan kunjungan** — jam operasional, kuota, jeda, dan kebijakan persetujuan.
-2. **Aktifkan sistem** — pasang Rans Booking dan hubungkan ke alur operasional Anda.
-3. **Uji coba internal** — biarkan tim pengurus mencoba alur approve, ubah jadwal, notifikasi, dan kalender.
-4. **Umumkan ke publik** — bagikan tautan reservasi resmi.
-5. **Evaluasi dan rapikan** — gunakan data kunjungan untuk menyempurnakan kapasitas dan kebijakan.
-
-Tidak perlu proyek besar yang rumit. Yang penting, mulai dari sistem yang sudah stabil dan mudah dijalankan.
+For foundations, social institutions, schools, places of worship, community clinics, or organizations that manage visits, this is an ideal combination: **professional on the front, lightweight on the back**.
 
 ---
 
-## 11. Penutup
+## 8. Easy to grow with your needs
 
-**Rans Booking** adalah pilihan tepat bagi organisasi yang ingin mengelola kunjungan dengan cara yang lebih modern, lebih rapi, dan lebih profesional — tanpa harus memikul beban teknis yang berat.
+Today's needs may not be the same as next year's. Rans Booking is prepared to grow with the organization.
 
-Ia membantu Anda:
-- mengurangi kerja manual,
-- mencegah bentrok jadwal dan overbooking,
-- memberikan pengalaman yang lebih baik kepada pengunjung,
-- menjaga operasional tetap terkendali,
-- dan menjalankannya dengan kebutuhan server yang minimal.
+### Flexible today
+Administrators can already adjust many things through configuration: visit rules, quotas, forms, public content, message templates, notifications, and self-service policies.
 
-Untuk Rumah Anak Surga Semarang, ini berarti lebih banyak waktu dan energi bisa difokuskan ke hal yang paling penting: **merawat dan melayani dengan sepenuh hati**. Untuk organisasi lain, ini berarti satu langkah nyata menuju operasional yang lebih tertib, efisien, dan siap berkembang.
+### Ready for tomorrow
+In the future, the system can be developed further as needed, for example:
+- deeper analytics reports,
+- additional notification integrations,
+- multi-level approval workflows,
+- more specific pre-visit forms,
+- integration with other internal systems,
+- use for multiple locations/branches.
 
-**Rans Booking: sederhana untuk pengguna, kuat untuk pengurus, ringan untuk operasional.**
+You are not buying a system that hits a ceiling. You are building a digital foundation that can keep increasing in value.
 
 ---
 
-## Referensi pendukung
+## 9. Real impact for the organization
 
-- [`README.md`](../README.md) — gambaran operasional dan deployment
-- [`docs/users-guide.md`](./users-guide.md) — panduan penggunaan publik & admin
-- [`docs/installation.md`](./installation.md) — panduan instalasi dan pemeliharaan
-- [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) — arsitektur sistem
-- [`docs/DIAGRAM.md`](./DIAGRAM.md) — diagram alur pengguna dan proses
+### Calmer operations
+The team no longer spends energy on things that should be automated. Schedules are more orderly, requests are easier to process, and changes are easier to control.
+
+### Better visitor experience
+Visitors get a clear flow, neat confirmation, and confidence that the organization is managed professionally.
+
+### A more professional image
+A good reservation system sends a strong message: this organization is serious, organized, and respects everyone's time.
+
+### Better decisions
+With capacity data, reservation history, and activity logs, leadership can see visit patterns and make operational decisions based on facts, not guesses.
+
+---
+
+## 10. Suggested getting-started steps
+
+To start smoothly, the best approach is simple:
+
+1. **Define visit rules** — operating hours, quotas, breaks, and approval policy.
+2. **Activate the system** — install Rans Booking and connect it to your operational flow.
+3. **Run an internal trial** — let the admin team try approve, reschedule, notification, and calendar flows.
+4. **Announce to the public** — share the official reservation link.
+5. **Evaluate and refine** — use visit data to improve capacity and policies.
+
+It does not need to be a big, complicated project. What matters is starting with a system that is already stable and easy to run.
+
+---
+
+## 11. Closing
+
+**Rans Booking** is the right choice for organizations that want to manage visits in a more modern, orderly, and professional way — without carrying a heavy technical burden.
+
+It helps you:
+- reduce manual work,
+- prevent schedule conflicts and overbooking,
+- give visitors a better experience,
+- keep operations under control,
+- and run with minimal server needs.
+
+For Rumah Anak Surga Semarang, this means more time and energy can be focused on what matters most: **caring and serving wholeheartedly**. For other organizations, it means a real step toward more orderly, efficient, and scalable operations.
+
+**Rans Booking: simple for users, powerful for administrators, lightweight for operations.**
+
+---
+
+## Supporting references
+
+- [`../README.md`](../README.md) — operational and deployment overview
+- [`USERGUIDE.md`](./USERGUIDE.md) — public & admin usage guide
+- [`INSTALLATION.md`](./INSTALLATION.md) — installation and maintenance guide
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system architecture
+- [`DIAGRAM.md`](./DIAGRAM.md) — user flow and process diagrams

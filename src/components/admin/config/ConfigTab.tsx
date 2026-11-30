@@ -106,7 +106,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             }`}
           >
             {saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan Perubahan'}</span>
+            <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
           </button>
         </div>
       </div>

@@ -710,5 +710,5 @@ flowchart TD
 | `docs/AUTHENTICATION.md` | Google Sign-In/RBAC/audit details |
 | `docs/API.md` | Webhook/Express API contract |
 | `docs/ARCHITECTURE.md` | Architecture & invariants |
-| `docs/users-guide.md` | Public/admin usage guide |
+| `docs/USERGUIDE.md` | Public/admin usage guide |
 | `README.md` | Operations & deployment summary |

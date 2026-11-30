@@ -71,8 +71,6 @@ function PublicLoadingSkeleton() {
   );
 }
 
-
-
 export default function App() {
   const app = useRansApp();
 
@@ -81,7 +79,7 @@ export default function App() {
       <OpenGraphMeta activeView={app.activeView} config={app.config} />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-dark focus:shadow-lg focus:ring-2 focus:ring-brand-primary"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-dark focus:shadow-lg focus:ring-2 focus:ring-brand-primary"
       >
         Lewati ke konten utama
       </a>
