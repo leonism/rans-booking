@@ -33,6 +33,22 @@ function getPublicSystemConfig() {
       safe.securitySettings = { consentVersion: String(config?.securitySettings?.consentVersion || 'v1') };
       continue;
     }
+    if (key === 'specialEventDays') {
+      const events = Array.isArray(config.specialEventDays) ? config.specialEventDays : [];
+      safe.specialEventDays = events
+        .filter((ev: any) => ev && ev.isPublished !== false)
+        .map((ev: any) => {
+          const safeEv: any = { id: ev.id, date: ev.date, title: ev.title, purposeId: ev.purposeId };
+          if (ev.description) safeEv.description = ev.description;
+          if (ev.startTime) safeEv.startTime = ev.startTime;
+          if (ev.endTime) safeEv.endTime = ev.endTime;
+          if (ev.slotIntervalMinutes) safeEv.slotIntervalMinutes = ev.slotIntervalMinutes;
+          if (ev.maxVisitorsPerSlot) safeEv.maxVisitorsPerSlot = ev.maxVisitorsPerSlot;
+          if (ev.maxVisitorsTotal) safeEv.maxVisitorsTotal = ev.maxVisitorsTotal;
+          return safeEv;
+        });
+      continue;
+    }
     safe[key] = config[key];
   }
   return safe;

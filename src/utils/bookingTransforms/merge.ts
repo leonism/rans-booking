@@ -9,6 +9,7 @@ import {
   normalizePublicContent,
   normalizeRecurringBlockedDates,
   normalizeSecuritySettings,
+  normalizeSpecialEventDays,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
@@ -139,6 +140,19 @@ export function mergeRemoteConfig(
   }
   if (!Array.isArray(remote.recurringBlockedDates)) {
     merged.recurringBlockedDates = normalizeRecurringBlockedDates(previous.recurringBlockedDates);
+  }
+  if (!Array.isArray(remote.specialEventDays)) {
+    merged.specialEventDays = normalizeSpecialEventDays(previous.specialEventDays);
+  } else {
+    const prevById = new Map(normalizeSpecialEventDays(previous.specialEventDays).map((e) => [e.id, e]));
+    merged.specialEventDays = normalizeSpecialEventDays(remote.specialEventDays).map((e, idx) => {
+      const raw = remote.specialEventDays[idx];
+      const rawHasPublished = raw && typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, 'isPublished');
+      if (rawHasPublished) return e;
+      const prev = prevById.get(e.id);
+      if (prev && prev.isPublished === false) return { ...e, isPublished: false };
+      return e;
+    });
   }
   if (!isObject(remote.visitorFormPolicy)) {
     merged.visitorFormPolicy = normalizeVisitorFormPolicy(previous.visitorFormPolicy);

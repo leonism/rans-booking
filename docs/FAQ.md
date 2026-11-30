@@ -239,3 +239,8 @@ A: Banyak fungsi utama mendukung keyboard: navigasi fokus, shortcut admin, dialo
 A: Tidak. Status ditampilkan dengan label teks dan warna/badge. Ini membantu aksesibilitas dan mengurangi ambiguitas saat membaca cepat.
 
 ---
+
+---
+
+**Q: Apa itu Hari Acara Khusus?**  
+A: Hari Acara Khusus adalah tanggal yang ditutup untuk tujuan kunjungan biasa, tetapi tetap dibuka untuk pendaftaran acara/festif tertentu (mis. HUT RAnS, Maulid Nabi, Lebaran). Di wizard publik, tanggal ini ditandai sebagai acara; saat dipilih, tujuan kunjungan dikunci ke tujuan acara tersebut. Admin mengelola hari acara di **Konfigurasi Sistem > Ketersediaan > Hari Acara Khusus**.

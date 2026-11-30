@@ -38,11 +38,14 @@ export function slotsFromAvailability(
 export function dailyCapacityFromAvailability(
   dateStr: string,
   config: SystemConfig,
-  slots: PublicAvailabilityMap[string]
+  slots: PublicAvailabilityMap[string],
+  purpose?: string
 ): DailyCapacity {
-  const globalState = getGlobalAvailability(dateStr, config);
-  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const globalState = getGlobalAvailability(dateStr, config, purpose);
+  const eventDay = (globalState as any).eventDay;
+  const isEventDay = !!(globalState as any).isEventDay;
+  const maxPerSlot = Number(isEventDay ? (config.specialEventDays?.find((e: any) => e.id === eventDay?.id)?.maxVisitorsPerSlot ?? config.maxVisitorsPerSlot) : config.maxVisitorsPerSlot) || 10;
+  const maxPerDay = Number(isEventDay ? (config.specialEventDays?.find((e: any) => e.id === eventDay?.id)?.maxVisitorsTotal ?? config.maxVisitorsPerDay) : config.maxVisitorsPerDay) || 25;
   const totalVisitors = slots.reduce((sum, slot) => {
     const remaining = Math.max(0, Number(slot.remainingCapacity) || 0);
     return sum + Math.max(0, maxPerSlot - remaining);
@@ -51,12 +54,14 @@ export function dailyCapacityFromAvailability(
   let status: DailyCapacity['status'] = 'available';
   if (globalState.isPast) {
     status = 'past';
-  } else if (globalState.isClosedDay || globalState.isBlocked) {
+  } else if (!globalState.available && (globalState.isClosedDay || globalState.isBlocked || isEventDay)) {
     status = 'closed';
   } else if (totalVisitors >= maxPerDay) {
     status = 'full';
   } else if (totalVisitors >= maxPerDay * 0.7) {
     status = 'moderate';
+  } else if (isEventDay) {
+    status = 'event';
   }
 
   return {
@@ -67,7 +72,8 @@ export function dailyCapacityFromAvailability(
     pendingVisitors: 0,
     isBlocked: globalState.isBlocked,
     isPast: globalState.isPast,
-    isClosedDay: globalState.isClosedDay,
-    status
+    isClosedDay: globalState.isClosedDay && !isEventDay,
+    status,
+    ...(isEventDay ? { isEventDay: true, eventTitle: eventDay?.title, eventPurposeId: eventDay?.purposeId } : {})
   };
 }

@@ -1,5 +1,6 @@
 import type { Booking, NewBookingInput, SystemConfig, VisitPurposeOption } from '@/src/types/booking.js';
 import {
+  findSpecialEventDay,
   generateTimeSlots,
   isActiveBookingStatus,
   normalizeOperationPolicies,
@@ -97,6 +98,11 @@ export function validateNewBooking(
     return { ok: false, error: 'Catatan/donasi wajib diisi untuk tujuan kunjungan ini.' };
   }
 
+  const specialEventDay = findSpecialEventDay(visitDate, cfg.specialEventDays);
+  if (specialEventDay && specialEventDay.isPublished !== false && purpose !== specialEventDay.purposeId) {
+    return { ok: false, error: `Tanggal ini khusus acara "${specialEventDay.title}". Pilih tujuan kunjungan acara tersebut.` };
+  }
+
   if (actor === 'public' && formPolicy.preventDuplicateSubmissions) {
     const scope = formPolicy.duplicateSubmissionScope || 'email_date';
     const duplicate = allBookings.some((b) => {
@@ -148,7 +154,7 @@ export function validateNewBooking(
     };
   }
 
-  const slots = generateTimeSlots(visitDate, cfg, allBookings, new Date(), { actor });
+  const slots = generateTimeSlots(visitDate, cfg, allBookings, new Date(), { actor, purpose });
   const slot = slots.find((s) => s.start === timeSlotStart);
 
   if (!slot) {

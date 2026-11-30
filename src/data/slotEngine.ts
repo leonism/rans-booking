@@ -4,6 +4,7 @@ import { isActiveBookingStatus } from '@/src/data/bookingStatus';
 import { normalizeOperatingDays } from '@/src/data/operatingDays';
 import { getEffectiveOperatingHoursForDay } from '@/src/data/operatingHours';
 import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
+import { findSpecialEventDay } from '@/src/data/specialEventDays';
 import { normalizeOperationPolicies } from '@/src/data/operationPolicies';
 import { normalizeTimeSlotBlockers } from '@/src/data/timeSlotBlockers';
 import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
@@ -15,12 +16,23 @@ interface GlobalAvailability {
   isClosedDay: boolean;
   isBlocked: boolean;
   blockedReason?: string;
+  isEventDay?: boolean;
+  eventDay?: {
+    id: string;
+    date: string;
+    title: string;
+    description?: string;
+    purposeId: string;
+  };
 }
 
 /**
  * Evaluates rules that affect every slot on a given date.
+ * When `purpose` is provided (or empty string for "no purpose selected"), event-only
+ * days are only available for their linked purpose. If `purpose` is undefined, the
+ * date is treated as available for its event purpose (calendar/display use).
  */
-export function getGlobalAvailability(dateStr: string, config: SystemConfig): GlobalAvailability {
+export function getGlobalAvailability(dateStr: string, config: SystemConfig, purpose?: string): GlobalAvailability {
   const today = todayString();
   const safeOperatingDays = normalizeOperatingDays(config.operatingDays);
   const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
@@ -29,6 +41,15 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
   const isClosedDay = dow < 0 || !safeOperatingDays.includes(dow);
   const blocked = safeBlockedDates.find(b => b.date === dateStr);
   const recurringBlocked = !isClosedDay ? findRecurringBlockedDate(dateStr, config.recurringBlockedDates) : null;
+  const eventDay = findSpecialEventDay(dateStr, config.specialEventDays);
+  const publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  const eventMeta = publishedEvent ? {
+    id: publishedEvent.id,
+    date: publishedEvent.date,
+    title: publishedEvent.title,
+    ...(publishedEvent.description ? { description: publishedEvent.description } : {}),
+    purposeId: publishedEvent.purposeId
+  } : undefined;
   const isPast = dateStr < today;
 
   if (isPast) {
@@ -38,7 +59,8 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
       isPast,
       isClosedDay,
       isBlocked: !!blocked || !!recurringBlocked,
-      blockedReason: blocked?.reason || recurringBlocked?.reason
+      blockedReason: blocked?.reason || recurringBlocked?.reason,
+      ...(publishedEvent ? { isEventDay: true, eventDay: eventMeta } : {})
     };
   }
   if (isClosedDay) {
@@ -48,7 +70,8 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
       isPast,
       isClosedDay,
       isBlocked: !!blocked,
-      blockedReason: blocked?.reason
+      blockedReason: blocked?.reason,
+      ...(publishedEvent ? { isEventDay: true, eventDay: eventMeta } : {})
     };
   }
   if (blocked) {
@@ -73,6 +96,30 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig): Gl
       blockedReason: recurringBlocked.reason
     };
   }
+  if (publishedEvent) {
+    const purposeValue = String(purpose ?? '').trim();
+    const purposeMatches = purpose === undefined ? true : purposeValue === publishedEvent.purposeId;
+    if (!purposeMatches) {
+      return {
+        available: false,
+        reason: `Khusus acara: ${publishedEvent.title}`,
+        isPast,
+        isClosedDay,
+        isBlocked: false,
+        isEventDay: true,
+        eventDay: eventMeta
+      };
+    }
+    return {
+      available: true,
+      reason: '',
+      isPast,
+      isClosedDay,
+      isBlocked: false,
+      isEventDay: true,
+      eventDay: eventMeta
+    };
+  }
   return { available: true, reason: '', isPast, isClosedDay, isBlocked: false };
 }
 
@@ -87,19 +134,27 @@ export function generateTimeSlots(
   config: SystemConfig,
   existingBookings: Booking[],
   now: Date = new Date(),
-  options?: { actor?: 'public' | 'admin' }
+  options?: { actor?: 'public' | 'admin'; purpose?: string }
 ): TimeSlotOption[] {
   const slots: TimeSlotOption[] = [];
   const actor = options?.actor === 'admin' ? 'admin' : 'public';
+  const purpose = options?.purpose;
   const policies = normalizeOperationPolicies(config.operationPolicies);
   const blockedPolicy = policies.blockedSlotOverride;
+  const eventDay = findSpecialEventDay(dateStr, config.specialEventDays);
+  const publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  const purposeValue = String(purpose ?? '').trim();
+  const eventApplies = !!publishedEvent && (purpose === undefined || purposeValue === publishedEvent.purposeId);
 
   const dow = dayOfWeek(dateStr);
   const effectiveHours = dow >= 0
     ? getEffectiveOperatingHoursForDay(dow, config)
     : { start: config.operatingHoursStart || '09:00', end: config.operatingHoursEnd || '16:30' };
-  const startTotalMinutes = timeToMinutes(effectiveHours.start || config.operatingHoursStart || '09:00');
-  const endTotalMinutes = timeToMinutes(effectiveHours.end || config.operatingHoursEnd || '16:30');
+  const eventHours = eventApplies && publishedEvent?.startTime && publishedEvent?.endTime
+    ? { start: publishedEvent.startTime, end: publishedEvent.endTime }
+    : effectiveHours;
+  const startTotalMinutes = timeToMinutes(eventHours.start || config.operatingHoursStart || '09:00');
+  const endTotalMinutes = timeToMinutes(eventHours.end || config.operatingHoursEnd || '16:30');
   const recurringBlockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
     .map((b) => ({
       ...b,
@@ -118,8 +173,9 @@ export function generateTimeSlots(
       endMinutes: timeToMinutes(b.endTime)
     }))
     .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
-  const blockers = [...recurringBlockers, ...dateSpecificBlockers];
-  const interval = Number(config.slotIntervalMinutes) || 60;
+  // Event-only days use the event's own window; recurring/date-specific blockers are not applied.
+  const blockers = eventApplies ? [] : [...recurringBlockers, ...dateSpecificBlockers];
+  const interval = Math.max(5, Number((eventApplies ? publishedEvent?.slotIntervalMinutes : undefined) ?? config.slotIntervalMinutes) || 60);
 
   if (
     Number.isNaN(startTotalMinutes) ||
@@ -130,7 +186,7 @@ export function generateTimeSlots(
     return slots;
   }
 
-  const globalState = getGlobalAvailability(dateStr, config);
+  const globalState = getGlobalAvailability(dateStr, config, purpose);
   const today = todayString();
   const isPast = dateStr < today;
   const isToday = dateStr === today;
@@ -141,8 +197,8 @@ export function generateTimeSlots(
     return b.status === 'approved' || b.status === 'pending';
   });
   const totalVisitorsToday = countedBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
-  const maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const maxPerSlot = Math.max(1, Number((eventApplies ? publishedEvent?.maxVisitorsPerSlot : undefined) ?? config.maxVisitorsPerSlot) || 10);
+  const maxPerDay = Math.max(1, Number((eventApplies ? publishedEvent?.maxVisitorsTotal : undefined) ?? config.maxVisitorsPerDay) || 25);
   const leadTimeMs = Math.max(0, Number(config.leadTimeHours) || 0) * 60 * 60 * 1000;
   const isDayFull = totalVisitorsToday >= maxPerDay;
 
@@ -274,12 +330,14 @@ function normalizeCapacityThresholdsLocal(config: SystemConfig) {
 export function getDailyCapacity(
   dateStr: string,
   config: SystemConfig,
-  existingBookings: Booking[]
+  existingBookings: Booking[],
+  purpose?: string
 ): DailyCapacity {
-  const globalState = getGlobalAvailability(dateStr, config);
+  const globalState = getGlobalAvailability(dateStr, config, purpose);
   const today = todayString();
   const isPast = dateStr < today;
   const isToday = dateStr === today;
+  const eventDay = globalState.eventDay;
 
   const dayBookings = existingBookings.filter((b) => b.visitDate === dateStr);
   const activeBookings = dayBookings.filter((b) => b.status !== 'declined' && b.status !== 'cancelled');
@@ -297,19 +355,21 @@ export function getDailyCapacity(
 
   const totalVisitors = countedBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const totalBookings = countedBookings.length;
-  const maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+  const maxPerDay = Math.max(1, Number((globalState.isEventDay ? (config.specialEventDays?.find((e) => e.id === eventDay?.id)?.maxVisitorsTotal) : undefined) ?? config.maxVisitorsPerDay) || 25);
   const thresholds = normalizeCapacityThresholdsLocal(config);
   const utilization = maxPerDay > 0 ? (totalVisitors / maxPerDay) * 100 : 0;
 
   let status: DailyCapacity['status'] = 'available';
   if (globalState.isPast) {
     status = 'past';
-  } else if (globalState.isClosedDay || globalState.isBlocked) {
+  } else if (!globalState.available && (globalState.isClosedDay || globalState.isBlocked || (globalState.isEventDay && String(purpose ?? '').trim() !== '' && String(purpose ?? '').trim() !== eventDay?.purposeId))) {
     status = 'closed';
   } else if (utilization >= thresholds.fullAt) {
     status = 'full';
   } else if (utilization >= thresholds.moderateAt) {
     status = 'moderate';
+  } else if (globalState.isEventDay) {
+    status = 'event';
   }
 
   return {
@@ -320,7 +380,8 @@ export function getDailyCapacity(
     pendingVisitors,
     isBlocked: globalState.isBlocked,
     isPast: globalState.isPast,
-    isClosedDay: globalState.isClosedDay,
-    status
+    isClosedDay: globalState.isClosedDay && !globalState.isEventDay,
+    status,
+    ...(globalState.isEventDay ? { isEventDay: true, eventTitle: eventDay?.title, eventPurposeId: eventDay?.purposeId } : {})
   };
 }

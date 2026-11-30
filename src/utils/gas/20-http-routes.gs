@@ -91,6 +91,24 @@ function getPublicConfig_() {
       }
       continue;
     }
+    if (key === "specialEventDays") {
+      var events = Array.isArray(config.specialEventDays) ? config.specialEventDays : [];
+      var pubEvents = [];
+      for (var ei = 0; ei < events.length; ei++) {
+        var ev = events[ei];
+        if (!ev || ev.isPublished === false) continue;
+        var safeEv = { id: ev.id, date: ev.date, title: ev.title, purposeId: ev.purposeId };
+        if (ev.description) safeEv.description = ev.description;
+        if (ev.startTime) safeEv.startTime = ev.startTime;
+        if (ev.endTime) safeEv.endTime = ev.endTime;
+        if (ev.slotIntervalMinutes) safeEv.slotIntervalMinutes = ev.slotIntervalMinutes;
+        if (ev.maxVisitorsPerSlot) safeEv.maxVisitorsPerSlot = ev.maxVisitorsPerSlot;
+        if (ev.maxVisitorsTotal) safeEv.maxVisitorsTotal = ev.maxVisitorsTotal;
+        pubEvents.push(safeEv);
+      }
+      safe.specialEventDays = pubEvents;
+      continue;
+    }
     safe[key] = config[key];
   }
   return safe;

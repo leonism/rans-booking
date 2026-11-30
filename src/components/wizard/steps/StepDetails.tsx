@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle, Check, Gift, Heart, Info, Loader2, Sparkles, Tag, Users } from 'lucide-react';
-import type { BookingPurpose, SystemConfig } from '@/src/types/booking';
+import type { BookingPurpose, SpecialEventDay, SystemConfig } from '@/src/types/booking';
 import { DEFAULT_VISIT_PURPOSES, normalizeVisitPurposes } from '@/src/data/mockDatabase';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
@@ -33,10 +33,14 @@ interface StepDetailsProps {
   donationNotesRequired?: boolean;
   donationNotesHidden?: boolean;
   purposeInstructions?: string;
+  selectedEventDay?: SpecialEventDay | null;
+  isPurposeLocked?: boolean;
+  consentChecked: boolean;
   onPurposeChange: (p: BookingPurpose) => void;
   onVisitorCountChange: (n: number) => void;
   onDonationNotesChange: (v: string) => void;
   onOpenGuidelines: () => void;
+  onConsentChange: (checked: boolean) => void;
   onFieldBlur?: (field: string) => void;
   onFieldType?: (field: string) => void;
 }
@@ -73,10 +77,14 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   donationNotesRequired = false,
   donationNotesHidden = false,
   purposeInstructions,
+  selectedEventDay,
+  isPurposeLocked = false,
+  consentChecked,
   onPurposeChange,
   onVisitorCountChange,
   onDonationNotesChange,
   onOpenGuidelines,
+  onConsentChange,
   onFieldBlur,
   onFieldType
 }) => {
@@ -84,7 +92,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   const effectiveMax = Math.max(minVisitors, Math.min(config.maxVisitorsPerSlot, maxVisitors ?? config.maxVisitorsPerSlot));
 
   const purposeOptions = normalizeVisitPurposes(config.visitPurposes)
-    .filter((item) => item.isPublished !== false)
+    .filter((item) => item.isPublished !== false || (isPurposeLocked && item.id === selectedEventDay?.purposeId))
     .map((item) => {
     const defaultMatch = DEFAULT_VISIT_PURPOSES.find((p) => p.id === item.id);
     const isDefaultUnchanged =
@@ -117,9 +125,16 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step2Title')}</h2>
-        <p className="text-xs text-slate-500">{t('wizard.step2Desc')}</p>
+        <h2 className="text-lg font-bold text-slate-900 mb-1">{t('wizard.step3Title')}</h2>
+        <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
       </div>
+
+      {isPurposeLocked && selectedEventDay && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="font-semibold">Tujuan dikunci untuk acara: {selectedEventDay.title}</p>
+          <p className="mt-0.5 text-xs text-amber-800">Tanggal yang dipilih adalah hari acara khusus. Anda tetap dapat mengisi jumlah pengunjung dan catatan.</p>
+        </div>
+      )}
 
       <div>
         <LabelHint
@@ -268,6 +283,41 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
           {errors.donationNotes && <p id="donationNotes-error" className="text-xs text-red-500 mt-1">{errors.donationNotes}</p>}
         </div>
       )}
+      <div className="pt-2">
+        <span className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+          <span>{t('wizard.consentLabel')} <span className="text-red-500">*</span></span>
+          <Tooltip placement="top">
+            <TooltipTrigger>
+              <button
+                type="button"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                aria-label={`${t('common.info')}: ${t('wizard.consentLabel')}`}
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
+              {t('wizard.hintConsent')}
+            </TooltipContent>
+          </Tooltip>
+        </span>
+        <label className="flex items-start gap-3 p-3 bg-rose-50/50 border border-rose-100 rounded-xl cursor-pointer">
+          <input
+            type="checkbox"
+            checked={consentChecked}
+            onChange={(e) => onConsentChange(e.target.checked)}
+            onBlur={() => onFieldBlur?.('consentChecked')}
+            aria-invalid={!!errors.consentChecked}
+            aria-describedby={errors.consentChecked ? 'consentChecked-error' : undefined}
+            className="mt-0.5 w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300"
+          />
+          <div className="text-xs text-slate-700 leading-relaxed">
+            <span className="font-semibold block text-slate-900 mb-0.5">{t('wizard.consentTitle')}</span>
+            {t('wizard.consentText')}
+          </div>
+        </label>
+        {errors.consentChecked && <p id="consentChecked-error" className="text-xs text-red-500 mt-1">{errors.consentChecked}</p>}
+      </div>
     </div>
   );
 };

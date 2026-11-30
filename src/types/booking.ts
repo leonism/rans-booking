@@ -120,6 +120,30 @@ export interface BlockedDate {
   reason: string;
 }
 
+/**
+ * A date that is closed for normal visit purposes but open for registration
+ * tied to a specific festive/event purpose.
+ */
+export interface SpecialEventDay {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  description?: string;
+  /** Visit purpose ID allowed for this event day. */
+  purposeId: string;
+  /** Whether the event is visible/bookable on the public wizard. */
+  isPublished?: boolean;
+  /** Optional time window override; defaults to operating hours for the day. */
+  startTime?: string;
+  endTime?: string;
+  /** Optional slot interval override (minutes). */
+  slotIntervalMinutes?: number;
+  /** Optional per-slot visitor cap override. */
+  maxVisitorsPerSlot?: number;
+  /** Optional total visitor cap override for the event day. */
+  maxVisitorsTotal?: number;
+}
+
 export interface DayOperatingHours {
   start: string; // HH:mm
   end: string; // HH:mm
@@ -387,6 +411,8 @@ export interface SystemConfig {
   blockedDates: BlockedDate[];
   /** Recurring closure rules (e.g. every 1st Monday, every 25th of month). */
   recurringBlockedDates?: RecurringBlockedDate[];
+  /** Event-only days: closed for normal purposes, open for a linked festive purpose. */
+  specialEventDays?: SpecialEventDay[];
   emailTemplates?: EmailTemplates;
   /** Configurable visit purpose options shown in booking forms. */
   visitPurposes?: VisitPurposeOption[];
@@ -417,7 +443,11 @@ export interface DailyCapacity {
   isBlocked: boolean;
   isPast: boolean;
   isClosedDay: boolean;
-  status: 'available' | 'moderate' | 'full' | 'closed' | 'past';
+  status: 'available' | 'moderate' | 'full' | 'closed' | 'past' | 'event';
+  /** True when the date is a published special event day. */
+  isEventDay?: boolean;
+  eventTitle?: string;
+  eventPurposeId?: string;
 }
 
 export interface TimeSlotOption {

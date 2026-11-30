@@ -12,6 +12,7 @@ import { DEFAULT_RECURRING_BLOCKED_DATES } from '@/src/data/recurringBlockedDate
 import { DEFAULT_SECURITY_SETTINGS } from '@/src/data/securitySettings';
 import { DEFAULT_TIME_SLOT_BLOCKERS } from '@/src/data/timeSlotBlockers';
 import { DEFAULT_DATE_SPECIFIC_TIME_SLOT_BLOCKERS } from '@/src/data/dateSpecificTimeSlotBlockers';
+import { DEFAULT_SPECIAL_EVENT_DAYS } from '@/src/data/specialEventDays';
 import { DEFAULT_VISITOR_FORM_POLICY } from '@/src/data/visitorFormPolicy';
 import { DEFAULT_VISIT_PURPOSES } from '@/src/data/visitPurposes';
 
@@ -62,6 +63,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   thankYouDelayHours: 4,
   blockedDates: [],
   recurringBlockedDates: DEFAULT_RECURRING_BLOCKED_DATES.map((r) => ({ ...r })),
+  specialEventDays: DEFAULT_SPECIAL_EVENT_DAYS.map((e) => ({ ...e })),
   visitPurposes: DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p })),
   visitorFormPolicy: { ...DEFAULT_VISITOR_FORM_POLICY },
   approvalWorkflow: JSON.parse(JSON.stringify(DEFAULT_APPROVAL_WORKFLOW)),

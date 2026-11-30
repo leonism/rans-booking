@@ -91,7 +91,7 @@ Username rules:
 
 What visitors will see:
 
-- **4-step wizard**: Identity (*Identitas Diri*) → Visit Plan (*Rencana Kunjungan*) → Schedule & Slot (*Jadwal & Slot*) → Confirmation (*Konfirmasi*).
+- **4-step wizard**: Identity (*Identitas Diri*) → Schedule & Slot (*Jadwal & Slot*) → Visit Plan (*Rencana Kunjungan*) → Confirmation (*Konfirmasi*).
 - Visit guidelines, location/contact info, and public information strip.
 - Slot availability follows backend rules (operating hours, lead time, capacity, blocked dates, etc.).
 - Success screen with **Booking ID**, **Confirmation Code**, calendar/ICS buttons, WhatsApp, and (if enabled) Manage Reservation.
@@ -295,9 +295,9 @@ flowchart TD
 
 1. Open `/`.
 2. Fill in **Identity** (name, email, WhatsApp, organization if requested).
-3. Fill in **Visit Plan** (purpose, visitor count, notes/donation).
-4. Choose an available **Schedule & Slot**, check consent.
-5. Review in **Confirmation** and submit.
+3. Choose an available **Schedule & Slot**. If the date is a **Special Event Day** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), it is marked as an event and the visit purpose is locked to that event.
+4. Fill in **Visit Plan** (purpose, visitor count, notes/donation, and consent). For special event days, purpose is locked automatically.
+5. Review in **Confirmation**, then submit.
 
 #### What Happens After Submit
 

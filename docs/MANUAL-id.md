@@ -91,7 +91,7 @@ Aturan username:
 
 Yang akan dilihat pengunjung:
 
-- **Wizard 4 langkah**: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
+- **Wizard 4 langkah**: Identitas Diri → Jadwal & Slot → Rencana Kunjungan → Konfirmasi.
 - Info panduan kunjungan, lokasi/kontak, dan strip informasi publik.
 - Ketersediaan slot mengikuti aturan backend (jam operasional, lead time, kapasitas, tanggal blokir, dll).
 - Layar sukses dengan **Booking ID**, **Kode Konfirmasi**, tombol kalender/ICS, WhatsApp, dan (jika aktif) Kelola Reservasi.
@@ -295,9 +295,9 @@ flowchart TD
 
 1. Buka `/`.
 2. Isi **Identitas Diri** (nama, email, WhatsApp, organisasi jika diminta).
-3. Isi **Rencana Kunjungan** (tujuan, jumlah pengunjung, catatan/donasi).
-4. Pilih **Jadwal & Slot** yang tersedia, centang persetujuan.
-5. Review di **Konfirmasi** lalu kirim.
+3. Pilih **Jadwal & Slot** yang tersedia. Jika tanggal adalah **Hari Acara Khusus** (mis. HUT RAnS, Maulid Nabi, Lebaran), tanggal akan ditandai sebagai acara dan tujuan kunjungan akan dikunci ke acara tersebut.
+4. Isi **Rencana Kunjungan** (tujuan, jumlah pengunjung, catatan/donasi, dan persetujuan). Untuk hari acara khusus, tujuan dikunci otomatis.
+5. Review di **Konfirmasi**, lalu kirim.
 
 #### Yang Terjadi Setelah Submit
 

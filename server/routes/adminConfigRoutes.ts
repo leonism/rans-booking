@@ -11,6 +11,7 @@ import {
   normalizePublicContent,
   normalizeRecurringBlockedDates,
   normalizeSecuritySettings,
+  normalizeSpecialEventDays,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
@@ -90,6 +91,7 @@ export function registerAdminConfigRoutes(app: Express) {
       timeSlotBlockers,
       operatingHoursByDay: normalizeOperatingHoursByDay(req.body.operatingHoursByDay ?? systemConfig.operatingHoursByDay),
       recurringBlockedDates: normalizeRecurringBlockedDates(req.body.recurringBlockedDates ?? systemConfig.recurringBlockedDates),
+      specialEventDays: normalizeSpecialEventDays(req.body.specialEventDays ?? systemConfig.specialEventDays),
       dateSpecificTimeSlotBlockers: normalizeDateSpecificTimeSlotBlockers(req.body.dateSpecificTimeSlotBlockers ?? systemConfig.dateSpecificTimeSlotBlockers),
       visitPurposes: normalizeVisitPurposes(req.body.visitPurposes ?? systemConfig.visitPurposes),
       visitorFormPolicy: normalizeVisitorFormPolicy(req.body.visitorFormPolicy ?? systemConfig.visitorFormPolicy),

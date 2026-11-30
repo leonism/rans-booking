@@ -34,7 +34,8 @@ const TONE: Record<string, string> = {
   moderate: 'bg-amber-50 text-amber-800 ring-amber-200/70',
   full: 'bg-red-50 text-red-700 ring-red-200/70',
   closed: 'bg-slate-100 text-slate-500 ring-slate-200/70',
-  past: 'bg-slate-50 text-slate-500 ring-slate-200/70'
+  past: 'bg-slate-50 text-slate-500 ring-slate-200/70',
+  event: 'bg-amber-50 text-amber-900 ring-amber-200/70'
 };
 
 const DOT: Record<string, string> = {
@@ -42,7 +43,8 @@ const DOT: Record<string, string> = {
   moderate: 'bg-amber-500',
   full: 'bg-red-500',
   closed: 'bg-slate-400',
-  past: 'bg-slate-300'
+  past: 'bg-slate-300',
+  event: 'bg-amber-500'
 };
 
 export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
@@ -120,10 +122,10 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                 <span className="font-mono font-semibold text-slate-800">{capacity.totalVisitors}</span>/{maxVisitors} tamu
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/50">
-                <div className={`h-full rounded-full ${capacity.status === 'full' ? 'bg-red-500' : capacity.status === 'moderate' ? 'bg-amber-500' : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+                <div className={`h-full rounded-full ${capacity.status === 'full' ? 'bg-red-500' : capacity.status === 'moderate' ? 'bg-amber-500' : capacity.status === 'event' ? 'bg-amber-500' : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
               </div>
               <div className="mt-2 text-[length:var(--text-11)] text-slate-500">
-                {capacity.isClosedDay || capacity.isBlocked ? 'Tutup/libur' : `${upcomingCount} reservasi aktif`}
+                {capacity.isClosedDay || capacity.isBlocked ? 'Tutup/libur' : capacity.isEventDay ? `Acara khusus${capacity.eventTitle ? `: ${capacity.eventTitle}` : ''}` : `${upcomingCount} reservasi aktif`}
               </div>
               {upcoming && !capacity.isClosedDay && !capacity.isBlocked && (
                 <div className="mt-1 truncate text-[length:var(--text-11)] text-slate-600">

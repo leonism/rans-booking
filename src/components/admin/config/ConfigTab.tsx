@@ -82,7 +82,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             </p>
           </div>
           {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: perubahan tidak dapat disimpan.</p>}
-          {!readOnly && hasUnsavedChanges && saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan yang belum disimpan.</p>}
+          {!readOnly && hasUnsavedChanges && saveState !== 'success' && <p className="text-xs font-semibold text-red-600 md:mt-1.5 [animation:attention-blink_0.8s_ease-in-out_2]">Ada perubahan yang belum disimpan.</p>}
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
           <button

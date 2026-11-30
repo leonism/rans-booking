@@ -10,6 +10,7 @@ import {
   normalizePublicContent,
   normalizeRecurringBlockedDates,
   normalizeSecuritySettings,
+  normalizeSpecialEventDays,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy
@@ -94,6 +95,7 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
       safe.allowApprovedScheduleEdit === true || safe.allowApprovedScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
     recurringBlockedDates: normalizeRecurringBlockedDates(safe.recurringBlockedDates),
+    specialEventDays: normalizeSpecialEventDays(safe.specialEventDays),
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     visitorFormPolicy: normalizeVisitorFormPolicy(safe.visitorFormPolicy),
     approvalWorkflow: normalizeApprovalWorkflow(safe.approvalWorkflow),
