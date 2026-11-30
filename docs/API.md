@@ -61,7 +61,7 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
-> **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`users-guide.md`](./users-guide.md#45-pintasan-keyboard--aksesibilitas) and [`DESIGN.md`](./DESIGN.md#11-accessibility). These are UI concerns; API contracts remain unchanged.
+> **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`USERGUIDE.md`](./USERGUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.
 
 ## Authentication and authorization
 
@@ -734,6 +734,6 @@ curl "http://localhost:3000/api/slots?date=2026-11-12"
 
 - [README.md](../README.md) — operations, deployment, and high-level webhook/local API notes.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — system architecture, contracts, and invariants.
-- [installation.md](./installation.md) — setup, deployment, and maintenance.
-- [users-guide.md](./users-guide.md) — end-user/admin feature guide.
+- [INSTALLATION.md](./INSTALLATION.md) — setup, deployment, and maintenance.
+- [USERGUIDE.md](./USERGUIDE.md) — end-user/admin feature guide.
 - [DIAGRAM.md](./DIAGRAM.md) — flow and journey diagrams.

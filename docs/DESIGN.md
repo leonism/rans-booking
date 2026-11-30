@@ -254,7 +254,7 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | Context | Tone | Guidance | Example |
 | --- | --- | --- | --- |
 | **Marketing / public info** | Warm, inviting, clear | Emphasize welcome, clarity, and care. Avoid fundraising pressure. | "Jadwalkan kunjungan dengan mudah dan hormati rutinitas anak-anak." |
-| **Product UI / forms** | Clear, calm, instructive | Use concrete verbs and visible labels. | "Simpan Perubahan", "Pilih tanggal kunjungan". |
+| **Product UI / forms** | Clear, calm, instructive | Use concrete verbs and visible labels. | "Simpan", "Pilih tanggal kunjungan". |
 | **Success states** | Reassuring, specific | Confirm what happened and what to do next. | "Reservasi berhasil dikirim. Simpan Booking ID dan Kode Konfirmasi Anda." |
 | **Error / support states** | Calm, actionable, non-blaming | Say what went wrong and how to fix it. | "Koneksi gagal. Periksa URL webhook dan coba lagi." |
 | **Admin operations** | Terse, precise, operational | Prioritize speed and clarity. | "Tandai Selesai Hadir", "Buka Kembali Tanggal". |

@@ -271,9 +271,10 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Calendar | `calendarSettings` (enabled, title/description templates, location, reminder) | enabled; org/booking templates |
 | Automation & workflow | `automationSettings`, `approvalWorkflow` (incl. `publicSelfServiceEnabled`, `publicCancelEnabled`, `publicRescheduleEnabled`) | completion grace 4 h (15-min increments supported); reminders/thank-you on; public self-service off by default (cancel/reschedule flags default on when enabled) |
 | Public content | `publicContent` (banner, hero overrides, `bookingUrl` for `{{bookingURL}}`, guidelines/FAQ, map/contact, success, donation link, WhatsApp share template) | empty overrides, all sections off |
+| Visit purposes | `visitPurposes[]` (`id`, `label`, description, min/max visitors, org/donation flags, `extraInstructions`, `approvalMode`, `isPublished`) | default purpose set |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
-| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`) | empty; empty |
+| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`), `specialEventDays[]` (`id`, `date`, `title`, `purposeId`, optional window/capacity/published) | empty; empty; empty |
 | Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
 
 Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
@@ -630,8 +631,8 @@ copy changes.
 
 ### 6. Booking submission rejected
 
-- The slot may overlap the 11:30–13:00 break, be inside the lead-time window, exceed the slot
-  or daily capacity, fall on a closed weekday, or fall on a blocked date.
+- The slot may overlap a break/blocker window, be inside the lead-time window, exceed slot/day/event capacity, fall on a closed weekday, fall on a blocked date, or be invalid for the selected **special event day** purpose.
+- For special event days, normal visit purposes are closed; the booking purpose must match the event's linked `purposeId`.
 - The API returns the specific reason and the wizard shows it above the submit button.
 
 ### 7. Dates appear one day early/late
@@ -644,8 +645,8 @@ copy changes.
 
 ## Related documentation
 
-- [`docs/installation.md`](./docs/installation.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
-- [`docs/users-guide.md`](./docs/users-guide.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
+- [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
+- [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
 - [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Google Sign-In, RBAC, bootstrap Super Admin, sessions, audit trail.
 - [`docs/API.md`](./docs/API.md) — webhook actions and local Express endpoints.
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system architecture, contracts, invariants.
@@ -653,4 +654,4 @@ copy changes.
 - [`docs/FAQ.md`](./docs/FAQ.md) — FAQ and troubleshooting.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — design system and accessibility rules.
 - [`docs/EMAIL.md`](./docs/EMAIL.md) — email template reference.
-- [`docs/marketing.md`](./docs/marketing.md) — product/marketing overview.
+- [`docs/MARKETING.md`](./docs/MARKETING.md) — product/marketing overview.

@@ -133,7 +133,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
         {error && <p className="text-xs text-red-600">{error}</p>}
         <div className="flex items-center gap-2">
           <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-3 py-2 text-sm font-medium text-white hover:bg-brand-dark">
-            <CalendarPlus className="h-4 w-4" /> {editingId ? 'Simpan Perubahan' : 'Tambah Hari Acara'}
+            <CalendarPlus className="h-4 w-4" /> {editingId ? 'Simpan' : 'Tambah Hari Acara'}
           </button>
           {editingId && (
             <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
