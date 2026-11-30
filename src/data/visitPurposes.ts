@@ -67,7 +67,8 @@ export function normalizeVisitPurposes(value: unknown): VisitPurposeOption[] {
   for (const item of value) {
     if (!item || typeof item !== 'object') continue;
     const raw = item as any;
-    const label = String(raw.label ?? '').trim();
+    const rawLabel = String(raw.label ?? '');
+    const label = rawLabel.trim();
     let id = String(raw.id ?? '').trim() || slugifyPurposeId(label);
     if (!label && !id) continue;
     id = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
@@ -81,18 +82,22 @@ export function normalizeVisitPurposes(value: unknown): VisitPurposeOption[] {
     if (minVisitors !== undefined && maxVisitors !== undefined && maxVisitors < minVisitors) {
       maxVisitors = minVisitors;
     }
-    const extraInstructions = String(raw.extraInstructions ?? '').trim().slice(0, 500);
+    const rawExtraInstructions = String(raw.extraInstructions ?? '');
+    const extraInstructions = rawExtraInstructions.trim().slice(0, 500);
     const approvalMode = normalizeVisitPurposeApprovalMode(raw.approvalMode);
+    const isPublished = raw.isPublished === false || raw.isPublished === 'false' ? false : true;
     normalized.push({
       id: uniqueId,
-      label: label || uniqueId,
-      description: String(raw.description ?? '').trim(),
+      // Preserve in-progress spaces/clearing while editing; save/persist flows can enforce stricter rules.
+      label: rawLabel !== '' ? rawLabel : (label ? rawLabel : ''),
+      description: String(raw.description ?? ''),
       ...(minVisitors !== undefined ? { minVisitors } : {}),
       ...(maxVisitors !== undefined ? { maxVisitors } : {}),
       ...(raw.requiresOrganization === true || raw.requiresOrganization === 'true' ? { requiresOrganization: true } : {}),
       ...(raw.requiresDonationNotes === true || raw.requiresDonationNotes === 'true' ? { requiresDonationNotes: true } : {}),
-      ...(extraInstructions ? { extraInstructions } : {}),
-      ...(approvalMode && approvalMode !== 'inherit' ? { approvalMode } : {})
+      ...(extraInstructions ? { extraInstructions: rawExtraInstructions.slice(0, 500) } : {}),
+      ...(approvalMode && approvalMode !== 'inherit' ? { approvalMode } : {}),
+      isPublished
     });
   }
   return normalized.length > 0 ? normalized : DEFAULT_VISIT_PURPOSES.map((p) => ({ ...p }));
@@ -107,7 +112,7 @@ export function resolvePurposeLabel(purposeId: string, purposes?: VisitPurposeOp
   const id = String(purposeId || '').trim();
   const list = normalizeVisitPurposes(purposes);
   const match = list.find((p) => p.id === id);
-  if (match) return match.label;
+  if (match) return match.label || match.id;
   const fallback = DEFAULT_VISIT_PURPOSES.find((p) => p.id === id);
   return fallback?.label || id || 'Lainnya';
 }

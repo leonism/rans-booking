@@ -93,7 +93,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <LabelHint label="Lokasi event (opsional)" hint="Lokasi yang ditulis ke event Google Calendar. Kosongkan untuk memakai alamat organisasi dari Formulir & Identitas. Isi jika lokasi kunjungan berbeda dari alamat kantor utama." />
+            <LabelHint label="Lokasi event (opsional)" hint="Lokasi yang ditulis ke event Google Calendar. Kosongkan untuk memakai alamat organisasi dari Konten Publik > Profil & Kontak. Isi jika lokasi kunjungan berbeda dari alamat kantor utama." />
             <input
               type="text"
               value={calendarSettings.location}

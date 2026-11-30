@@ -173,10 +173,12 @@ function normalizeVisitPurposes_(value) {
     var approvalMode = String(item.approvalMode == null ? "" : item.approvalMode).trim();
     if (approvalMode !== "manual" && approvalMode !== "auto_confirm") approvalMode = "";
 
+    var isPublished = !(item.isPublished === false || item.isPublished === "false");
     var out = {
       id: id,
       label: label || id,
-      description: String(item.description || "").trim()
+      description: String(item.description || "").trim(),
+      isPublished: isPublished
     };
     if (minVisitors !== undefined) out.minVisitors = minVisitors;
     if (maxVisitors !== undefined) out.maxVisitors = maxVisitors;

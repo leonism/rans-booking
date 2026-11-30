@@ -83,7 +83,9 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
   const { t } = useI18n();
   const effectiveMax = Math.max(minVisitors, Math.min(config.maxVisitorsPerSlot, maxVisitors ?? config.maxVisitorsPerSlot));
 
-  const purposeOptions = normalizeVisitPurposes(config.visitPurposes).map((item) => {
+  const purposeOptions = normalizeVisitPurposes(config.visitPurposes)
+    .filter((item) => item.isPublished !== false)
+    .map((item) => {
     const defaultMatch = DEFAULT_VISIT_PURPOSES.find((p) => p.id === item.id);
     const isDefaultUnchanged =
       !!defaultMatch &&

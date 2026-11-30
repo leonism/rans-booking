@@ -127,7 +127,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Penerima</p>
               <p className="mt-0.5 text-xs text-slate-500">Tambahkan koordinator lain yang perlu menerima notifikasi admin.</p>
             </div>
-            <LabelHint label="Penerima admin tambahan" hint="Email kontak utama organisasi (dari Formulir & Identitas) selalu menerima notifikasi admin. Tambahkan alamat lain di sini untuk koordinator/pengurus tambahan. Maks. 20 penerima; duplikat otomatis diabaikan." />
+            <LabelHint label="Penerima admin tambahan" hint="Email kontak utama organisasi (dari Konten Publik > Profil & Kontak) selalu menerima notifikasi admin. Tambahkan alamat lain di sini untuk koordinator/pengurus tambahan. Maks. 20 penerima; duplikat otomatis diabaikan." />
             <div className="flex gap-2">
               <input
                 type="email"

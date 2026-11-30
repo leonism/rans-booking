@@ -22,7 +22,7 @@ const CONFIG_SUBTABS: Array<{ id: ConfigSubTabId; label: string; description: st
   },
   {
     id: 'identity',
-    label: 'Formulir & Identitas',
+    label: 'Formulir',
     description: 'Profil organisasi, kontak, dan tujuan kunjungan',
     keywords: ['form', 'identity', 'identitas', 'formulir', 'contact', 'kontak', 'purpose', 'tujuan kunjungan', 'organization', 'profil']
   },

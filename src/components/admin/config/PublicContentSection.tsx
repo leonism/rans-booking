@@ -56,7 +56,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard id="public-whatsapp" title="Judul & Pesan WhatsApp" description="Override judul hero publik dan template pesan WhatsApp setelah reservasi.">
+      <SectionCard id="public-whatsapp" title="Judul & Pesan WhatsApp" description="Override judul hero publik dan template pesan WhatsApp setelah reservasi." defaultOpen={false}>
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
@@ -90,7 +90,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard id="public-links" title="Tautan & Informasi Kontak Publik" description="Tautan peta, donasi, dan informasi jam operasional publik.">
+      <SectionCard id="public-links" title="Tautan & Informasi Kontak Publik" description="Tautan peta, donasi, dan informasi jam operasional publik." defaultOpen={false}>
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tautan & Kontak</p>
@@ -117,7 +117,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard id="public-guides" title="Konten Panduan (Opsional)" description="Teks panduan/FAQ/etika/wishlist yang dapat dikelola admin untuk referensi publik.">
+      <SectionCard id="public-guides" title="Konten Panduan (Opsional)" description="Teks panduan/FAQ/etika/wishlist yang dapat dikelola admin untuk referensi publik." defaultOpen={false}>
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Konten Referensi</p>
@@ -139,6 +139,78 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
             <div>
               <LabelHint label="Etika kunjungan" hint="Aturan/etika selama berkunjung agar pengalaman nyaman dan aman." />
               <textarea value={publicContent.visitEtiquetteText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ visitEtiquetteText: e.target.value })} className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+            </div>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        id="profile-contact"
+        title="Profil & Kontak"
+        description="Informasi organisasi dan saluran kontak yang ditampilkan kepada pengunjung."
+        hint="Identitas panti/yayasan serta kontak (WhatsApp dan email pengurus) yang digunakan dalam informasi dan notifikasi."
+        defaultOpen={false}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-1">
+            <div>
+              <LabelHint
+                label="Nama Yayasan / Panti"
+                hint="Nama resmi organisasi yang ditampilkan kepada pengunjung dan di dokumen/komunikasi."
+              />
+              <input
+                type="text"
+                value={localConfig.organizationName || ''}
+                onChange={(e) =>
+                  setLocalConfig((prev) => ({ ...prev, organizationName: e.target.value }))
+                }
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              />
+            </div>
+            <div>
+              <LabelHint
+                label="Alamat Lengkap"
+                hint="Alamat lokasi kunjungan yang ditampilkan ke pengunjung sebagai informasi dan panduan."
+              />
+              <textarea
+                rows={4}
+                value={localConfig.location || ''}
+                onChange={(e) =>
+                  setLocalConfig((prev) => ({ ...prev, location: e.target.value }))
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <LabelHint
+                label="WhatsApp Pengurus"
+                hint="Nomor WhatsApp kontak pengurus yang dapat ditampilkan untuk keperluan komunikasi/kunjungan."
+              />
+              <input
+                type="tel"
+                value={localConfig.contactPhone || ''}
+                onChange={(e) =>
+                  setLocalConfig((prev) => ({ ...prev, contactPhone: e.target.value }))
+                }
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              />
+            </div>
+            <div>
+              <LabelHint
+                label="Email Pengurus"
+                hint="Alamat email pengurus untuk notifikasi admin dan keperluan komunikasi/uji coba email. Pastikan alamat ini aktif."
+              />
+              <input
+                type="email"
+                value={localConfig.contactEmail || ''}
+                onChange={(e) =>
+                  setLocalConfig((prev) => ({ ...prev, contactEmail: e.target.value }))
+                }
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              />
             </div>
           </div>
         </div>

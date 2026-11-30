@@ -124,7 +124,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {activeTab === 'config' && (
-            <ConfigTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onTestCalendarConnection={onTestCalendarConnection} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} requestedSubTab={shell.requestedConfigSubTab} onRequestedSubTabHandled={() => shell.setRequestedConfigSubTab(null)} />
+            <ConfigTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onCancelChanges={state.resetLocalConfig} onTestCalendarConnection={onTestCalendarConnection} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} requestedSubTab={shell.requestedConfigSubTab} onRequestedSubTabHandled={() => shell.setRequestedConfigSubTab(null)} />
           )}
 
           {activeTab === 'sheets' && (

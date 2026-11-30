@@ -80,7 +80,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
       title="Batas Waktu & Kuota"
       description="Atur minimal waktu pemesanan dan kuota pengunjung. Pengecualian admin (/buna) tersedia per aturan."
       hint="Nilai batas utama beserta opsi pengecualian untuk admin terautentikasi (/buna). Pengecualian selalu menampilkan peringatan saat digunakan."
-      defaultOpen={false}
+      defaultOpen
     >
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">

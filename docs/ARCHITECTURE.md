@@ -277,11 +277,11 @@ Tabs:
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
   diblokir), **Alur Reservasi** (alur persetujuan, ubah jadwal, layanan mandiri publik, aturan
   transisi status, auto-approve kondisional, penyelesaian manual/otomatis), **Kuota & Batas**
-  (lead time, kuota slot/harian + pengecualian admin, kode reservasi; "Maks. Pengunjung per Hari" dapat dipraisi dari slot tersedia × "Maks. Pengunjung per Slot" dengan mengecualikan break/blocked slot blockers, tetap dapat di-override), **Formulir & Identitas**
-  (profil/kontak, kebijakan formulir, tujuan kunjungan), **Notifikasi & Otomasi** (event email
+  (lead time, kuota slot/harian + pengecualian admin, kode reservasi; "Maks. Pengunjung per Hari" dapat dipraisi dari slot tersedia × "Maks. Pengunjung per Slot" dengan mengecualikan break/blocked slot blockers, tetap dapat di-override), **Formulir**
+  (kebijakan formulir, tujuan kunjungan), **Notifikasi & Otomasi** (event email
   pengunjung/admin, penerima admin, ambang SLA pending, pengingat, jeda penyelesaian otomatis,
   perilaku terima kasih, sinkronisasi/template kalender), **Konten Publik** (banner, hero,
-  pedoman/FAQ/kontak/peta, pesan sukses, tautan donasi, template WhatsApp), **Keamanan & Tampilan**
+  pedoman/FAQ/kontak/peta, profil & kontak, pesan sukses, tautan donasi, template WhatsApp), **Keamanan & Tampilan**
   (sesi admin, versi consent, retensi audit, format tanggal/jam).
 - **Sheets** — webhook URL, spreadsheet ID, generated Apps Script code, troubleshooting.
 

@@ -17,7 +17,7 @@ export const CONFIG_SUBTABS: { id: ConfigSubTab; label: string; description: str
   { id: 'availability', label: 'Ketersediaan', description: 'Jadwal, interval slot, hari operasional, waktu blokir, dan tanggal tutup' },
   { id: 'reservation', label: 'Alur Reservasi', description: 'Persetujuan, perubahan jadwal, layanan mandiri publik, aturan status, auto-approve, dan penyelesaian' },
   { id: 'quota', label: 'Kuota & Batas', description: 'Batas waktu pemesanan, kuota slot/harian, pengecualian admin, dan kode reservasi' },
-  { id: 'identity', label: 'Formulir & Identitas', description: 'Profil panti, kontak, dan pilihan tujuan kunjungan' },
+  { id: 'identity', label: 'Formulir', description: 'Pilihan tujuan kunjungan dan kebijakan formulir' },
   { id: 'notifications', label: 'Notifikasi & Otomasi', description: 'Email pengunjung/admin, pengingat SLA, otomasi waktu, dan sinkronisasi kalender' },
   { id: 'public', label: 'Konten Publik', description: 'Banner, pesan sukses, tautan, dan konten informasi publik' },
   { id: 'security-display', label: 'Keamanan & Tampilan', description: 'Sesi admin, persetujuan/retensi, serta format tanggal dan jam' }
@@ -58,11 +58,22 @@ export function useConfigTab({ localConfig, setLocalConfig, onUpdateConfig, requ
     const currentTemplates = localConfig.emailTemplates || baseTemplates;
     const timeSlotBlockers = normalizeTimeSlotBlockers(localConfig.timeSlotBlockers, localConfig.breakStartTime, localConfig.breakEndTime);
     const primaryBlocker = timeSlotBlockers[0];
+    const visitPurposes = (Array.isArray(localConfig.visitPurposes) ? localConfig.visitPurposes : []).map((p) => {
+      const label = String(p?.label ?? '').trim();
+      const id = String(p?.id ?? '').trim();
+      return {
+        ...p,
+        label: label || id || 'Tujuan',
+        description: String(p?.description ?? '').trim(),
+        extraInstructions: String(p?.extraInstructions ?? '').trim() || undefined
+      };
+    });
     const normalized: SystemConfig = {
       ...localConfig,
       breakStartTime: primaryBlocker?.startTime || localConfig.breakStartTime || DEFAULT_CONFIG.breakStartTime,
       breakEndTime: primaryBlocker?.endTime || localConfig.breakEndTime || DEFAULT_CONFIG.breakEndTime,
       timeSlotBlockers,
+      visitPurposes: visitPurposes.length > 0 ? visitPurposes : localConfig.visitPurposes,
       operationPolicies: normalizeOperationPolicies(localConfig.operationPolicies),
       notificationSettings: normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
       calendarSettings: normalizeCalendarEventSettings(localConfig.calendarSettings, localConfig),
@@ -87,5 +98,13 @@ export function useConfigTab({ localConfig, setLocalConfig, onUpdateConfig, requ
     }
   };
 
-  return { saveState, activeSubTab, setActiveSubTab, handleSaveConfig };
+  const resetSaveState = () => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    setSaveState('idle');
+  };
+
+  return { saveState, activeSubTab, setActiveSubTab, handleSaveConfig, resetSaveState };
 }
