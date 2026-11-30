@@ -214,7 +214,7 @@ Public endpoints return only capacity-safe fields:
 
 ### Slot availability item
 
-Webhook `GET /exec` availability and local `/api/slots` include slot availability. Public webhook availability is sanitized.
+Webhook `GET /exec` availability and local `/api/slots` include slot availability. Public webhook availability is sanitized. Availability is purpose-aware for **Hari Acara Khusus** (`SystemConfig.specialEventDays`): event-only dates are unavailable for normal purposes and available for the linked event `purposeId`; booking create/reschedule validation rejects mismatched purpose on event days.
 
 ```json
 {
