@@ -392,8 +392,8 @@ produce them (`todayString`, `toLocalDateString`, `addDays`, `parseDateString`).
 
 ### 4.4 Slot and capacity engine
 
-`generateTimeSlots(date, config, bookings, now)` walks `operatingHoursStart` in
-`slotIntervalMinutes` steps while `current + interval <= operatingHoursEnd`. For each slot:
+`generateTimeSlots(date, config, bookings, now, options?)` walks operating hours in
+`slotIntervalMinutes` steps while `current + interval <= end`. For each slot:
 
 ```
 remaining = maxVisitorsPerSlot − Σ visitorCount of date-aware counted bookings at that start
@@ -405,11 +405,15 @@ Counted bookings match `getDailyCapacity`: past = `approved`+`completed`, today 
 
 A slot is unavailable when, in priority order:
 
-1. the date is unavailable globally — past, closed weekday, or blocked date
-2. the slot overlaps the break window (`breakStartTime`–`breakEndTime`)
+1. the date is unavailable globally — past, closed weekday, blocked date, or a **special event day** selected with a non-matching purpose
+2. the slot overlaps the break/blocker window (`timeSlotBlockers`/date-specific blockers; event days use their own event window and skip regular blockers)
 3. it starts sooner than `leadTimeHours` from now
-4. the day's counted visitors already meet `maxVisitorsPerDay`
+4. the day's counted visitors already meet `maxVisitorsPerDay` (or event `maxVisitorsTotal`)
 5. `remaining <= 0`
+
+#### Special Event Days (Hari Acara Khusus)
+
+`SystemConfig.specialEventDays[]` defines dates closed for normal visit purposes but open for one linked `purposeId` (e.g. RAnS anniversary, Maulid Nabi, Lebaran). Availability is **purpose-aware**: `getGlobalAvailability/getDailyCapacity/generateTimeSlots` accept a purpose; an event day is available only for its linked purpose. Public wizard flow is **Identitas → Jadwal & Slot → Rencana Kunjungan → Tinjau**; selecting an event day locks purpose in Step 3. Server/GAS validation rejects bookings where `visitDate` is an event day and `purpose` does not match.
 
 ```mermaid
 flowchart TD

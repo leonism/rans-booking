@@ -3,6 +3,7 @@ import type { OperationPolicies, SystemConfig } from '@/src/types/booking';
 import { normalizeOperationPolicies } from '@/src/data/mockDatabase';
 import { DateBlocksSection } from '@/src/components/admin/config/DateBlocksSection';
 import { RecurringBlockedDatesSection } from '@/src/components/admin/config/RecurringBlockedDatesSection';
+import { SpecialEventDaysSection } from '@/src/components/admin/config/SpecialEventDaysSection';
 import { TimeSlotBlockersSection } from '@/src/components/admin/config/TimeSlotBlockersSection';
 import { BlockedSlotPolicyCard } from '@/src/components/admin/config/availability/BlockedSlotPolicyCard';
 import { OperatingDaysCard } from '@/src/components/admin/config/availability/OperatingDaysCard';
@@ -66,6 +67,7 @@ export const AvailabilitySection: React.FC<AvailabilitySectionProps> = ({
         onUpdateConfig={onUpdateConfig}
         defaultOpen={false}
       />
+      <SpecialEventDaysSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
       <RecurringBlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
     </div>
   );

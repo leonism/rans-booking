@@ -43,9 +43,9 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 ### Public (`/`)
 
-- **4-step wizard**: Identitas Diri → Rencana Kunjungan → Jadwal & Slot → Konfirmasi.
+- **4-step wizard**: Identitas Diri → Jadwal & Slot → Rencana Kunjungan → Konfirmasi.
 - **On-the-fly validation** before advancing (name, email format, WhatsApp, required/adaptable fields, date/slot/consent).
-- **Live availability** driven by operating days, blocked dates, lead time, slot/day capacity, and rest/break windows.
+- **Live availability** driven by operating days, blocked dates, lead time, slot/day capacity, rest/break windows, and **event-only special days** (normal visits closed, festive/event purpose locked).
 - **Success screen** with copyable Booking ID + Confirmation Code, Google Calendar link, `.ics` download, and pre-filled WhatsApp message.
 - **Public self-service (optional)**: lookup/cancel/reschedule by Booking ID + Confirmation Code. Completed bookings can show a CTA to create a new reservation.
 - **Public content**: guidelines, donation wish-list, location/contact modal, configurable hero/banner/success/donation/map/WhatsApp template.

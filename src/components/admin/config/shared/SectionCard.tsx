@@ -9,6 +9,7 @@ interface SectionCardProps {
   description?: string;
   hint?: string;
   defaultOpen?: boolean;
+  badge?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -21,6 +22,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   description,
   hint,
   defaultOpen = true,
+  badge,
   children
 }) => {
   const [open, setOpen] = useState(defaultOpen);
@@ -32,6 +34,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{title}</h3>
+            {badge}
             {hint ? <InlineInfo label={title} hint={hint} /> : null}
           </div>
           {description ? (

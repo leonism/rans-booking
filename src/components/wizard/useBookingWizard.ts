@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingPurpose, DailyCapacity, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { generateTimeSlots, getDailyCapacity, getDefaultVisitPurposeId, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '@/src/data/mockDatabase';
+import { findSpecialEventDay, generateTimeSlots, getDailyCapacity, normalizeVisitPurposes, normalizeVisitorFormPolicy } from '@/src/data/mockDatabase';
 import { addDays, todayString } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { getNextDays } from '@/src/components/wizard/wizardUtils';
@@ -18,8 +18,9 @@ interface UseBookingWizardArgs {
 }
 
 /**
- * State machine and validation for the public booking wizard. Availability is
- * derived from the server snapshot when present, otherwise from local rules.
+ * State machine and validation for the public booking wizard.
+ * Flow: Identitas -> Jadwal & Slot -> Rencana Kunjungan -> Tinjau.
+ * Event-only days swap the wizard into an event context and lock purpose.
  */
 export function useBookingWizard({
   config,
@@ -48,7 +49,7 @@ export function useBookingWizard({
   const [whatsapp, setWhatsapp] = useState('');
   const [organization, setOrganization] = useState('');
 
-  // Step 2: details
+  // Step 3 (details, after schedule): purpose/notes
   const [purpose, setPurpose] = useState<BookingPurpose>(() => {
     const normalized = normalizeVisitPurposes(config.visitPurposes);
     const published = normalized.filter((p) => p.isPublished !== false);
@@ -57,16 +58,46 @@ export function useBookingWizard({
   const [visitorCount, setVisitorCount] = useState(2);
   const [donationNotes, setDonationNotes] = useState('');
 
+  // Step 2 (schedule): date/slot
+  const [selectedDate, setSelectedDate] = useState<string>(() => addDays(todayString(), 1));
+  const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState<TimeSlotOption[]>([]);
+  const [dateCapacity, setDateCapacity] = useState<DailyCapacity | null>(null);
+
+  // Validation errors
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [validatingFields, setValidatingFields] = useState<Record<string, boolean>>({});
+  const validationTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  const selectedEventDay = useMemo(() => {
+    const eventDay = findSpecialEventDay(selectedDate, config.specialEventDays);
+    return eventDay && eventDay.isPublished !== false ? eventDay : null;
+  }, [selectedDate, config.specialEventDays]);
+  const isPurposeLocked = !!selectedEventDay;
+
   useEffect(() => {
+    if (selectedEventDay) {
+      if (purpose !== selectedEventDay.purposeId) {
+        setPurpose(selectedEventDay.purposeId);
+      }
+      return;
+    }
     if (!purposeOptions.some((p) => p.id === purpose)) {
       setPurpose(purposeOptions[0]?.id || 'silaturahmi');
     }
-  }, [purposeOptions, purpose]);
+  }, [purposeOptions, purpose, selectedEventDay]);
 
-  const selectedPurpose = useMemo(
-    () => purposeOptions.find((p) => p.id === purpose) || purposeOptions[0],
-    [purposeOptions, purpose]
-  );
+  const selectedPurpose = useMemo(() => {
+    const inOptions = purposeOptions.find((p) => p.id === purpose);
+    if (inOptions) return inOptions;
+    if (selectedEventDay) {
+      const all = normalizeVisitPurposes(config.visitPurposes);
+      const eventPurpose = all.find((p) => p.id === selectedEventDay.purposeId);
+      if (eventPurpose) return eventPurpose;
+    }
+    return purposeOptions[0];
+  }, [purposeOptions, purpose, selectedEventDay, config.visitPurposes]);
 
   const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
   const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
@@ -88,35 +119,34 @@ export function useBookingWizard({
     });
   }, [effectiveVisitorMin, effectiveVisitorMax]);
 
-  // Step 3: schedule (tomorrow as default, local time)
-  const [selectedDate, setSelectedDate] = useState<string>(() => addDays(todayString(), 1));
-  const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
-  const [consentChecked, setConsentChecked] = useState(false);
-  const [availableSlots, setAvailableSlots] = useState<TimeSlotOption[]>([]);
-  const [dateCapacity, setDateCapacity] = useState<DailyCapacity | null>(null);
-
-  // Validation errors
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [validatingFields, setValidatingFields] = useState<Record<string, boolean>>({});
-  const validationTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
-
   useEffect(() => {
     if (!selectedDate) return;
 
+    const eventForDate = findSpecialEventDay(selectedDate, config.specialEventDays);
+    const effectivePurpose = eventForDate && eventForDate.isPublished !== false ? eventForDate.purposeId : undefined;
+
     const getCapacity = (dateStr: string): DailyCapacity => {
+      const event = findSpecialEventDay(dateStr, config.specialEventDays);
+      const purposeForDate = event && event.isPublished !== false ? event.purposeId : undefined;
       const availabilitySlots = publicAvailability?.[dateStr];
       if (availabilitySlots && availabilitySlots.length > 0) {
-        return dailyCapacityFromAvailability(dateStr, config, availabilitySlots);
+        return dailyCapacityFromAvailability(dateStr, config, availabilitySlots, purposeForDate);
       }
-      return getDailyCapacity(dateStr, config, existingBookings);
+      return getDailyCapacity(dateStr, config, existingBookings, purposeForDate);
     };
 
     const getSlots = (dateStr: string): TimeSlotOption[] => {
+      const event = findSpecialEventDay(dateStr, config.specialEventDays);
+      const purposeForDate = event && event.isPublished !== false ? event.purposeId : effectivePurpose;
       const availabilitySlots = publicAvailability?.[dateStr];
+      // For event days, prefer local computation with event purpose to ensure overrides/lock are correct.
+      if (event && event.isPublished !== false) {
+        return generateTimeSlots(dateStr, config, existingBookings, new Date(), { purpose: purposeForDate });
+      }
       if (availabilitySlots && availabilitySlots.length > 0) {
         return slotsFromAvailability(dateStr, config, availabilitySlots);
       }
-      return generateTimeSlots(dateStr, config, existingBookings);
+      return generateTimeSlots(dateStr, config, existingBookings, new Date(), { purpose: purposeForDate });
     };
 
     // If the selected day becomes closed/past/full, move to the next bookable date.
@@ -174,8 +204,20 @@ export function useBookingWizard({
     return errs;
   };
 
+  // Step 2 is schedule.
   const getStep2Errors = (): Record<string, string> => {
     const errs: Record<string, string> = {};
+    if (!selectedDate) errs.selectedDate = t('wizard.errDate');
+    if (!selectedSlot) errs.selectedSlot = t('wizard.errSlot');
+    return errs;
+  };
+
+  // Step 3 is details.
+  const getStep3Errors = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    if (selectedEventDay && purpose !== selectedEventDay.purposeId) {
+      errs.purpose = `Tanggal ini khusus acara "${selectedEventDay.title}".`;
+    }
     if (visitorCount < effectiveVisitorMin) {
       errs.visitorCount = effectiveVisitorMin === 1
         ? t('wizard.errVisitorMin')
@@ -188,13 +230,6 @@ export function useBookingWizard({
     if (!donationNotesHidden && donationNotesRequired && !donationNotes.trim()) {
       errs.donationNotes = 'Catatan/donasi wajib diisi untuk pilihan ini.';
     }
-    return errs;
-  };
-
-  const getStep3Errors = (): Record<string, string> => {
-    const errs: Record<string, string> = {};
-    if (!selectedDate) errs.selectedDate = t('wizard.errDate');
-    if (!selectedSlot) errs.selectedSlot = t('wizard.errSlot');
     if (!consentChecked) errs.consentChecked = t('wizard.errConsent');
     return errs;
   };
@@ -255,8 +290,7 @@ export function useBookingWizard({
   useEffect(() => {
     setErrors((prev) => {
       if (Object.keys(prev).length === 0) return prev;
-      const stepErrors =
-        currentStep === 1 ? getStep1Errors() : currentStep === 2 ? getStep2Errors() : currentStep === 3 ? getStep3Errors() : {};
+      const stepErrors = getErrorsForStep(currentStep);
       const next: Record<string, string> = {};
       for (const key of Object.keys(prev)) {
         if (stepErrors[key]) next[key] = stepErrors[key];
@@ -264,7 +298,7 @@ export function useBookingWizard({
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, currentStep, visitorName, email, whatsapp, organization, donationNotes, visitorCount, purpose, selectedDate, selectedSlot, consentChecked, organizationHidden, organizationRequired, donationNotesHidden, donationNotesRequired, effectiveVisitorMin, effectiveVisitorMax]);
+  }, [language, currentStep, visitorName, email, whatsapp, organization, donationNotes, visitorCount, purpose, selectedDate, selectedSlot, consentChecked, organizationHidden, organizationRequired, donationNotesHidden, donationNotesRequired, effectiveVisitorMin, effectiveVisitorMax, selectedEventDay?.id]);
 
   const goToStep = (step: number) => {
     setStepDirection(step < currentStep ? 'backward' : 'forward');
@@ -341,6 +375,8 @@ export function useBookingWizard({
     submitError,
     visitorFormPolicy,
     selectedPurpose,
+    selectedEventDay,
+    isPurposeLocked,
     effectiveVisitorMin,
     effectiveVisitorMax,
     organizationRequired,

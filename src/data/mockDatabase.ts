@@ -33,6 +33,11 @@ export {
   recurringRuleToBlockedDateLike
 } from '@/src/data/recurringBlockedDates';
 export {
+  DEFAULT_SPECIAL_EVENT_DAYS,
+  findSpecialEventDay,
+  normalizeSpecialEventDays
+} from '@/src/data/specialEventDays';
+export {
   DEFAULT_VISIT_PURPOSES,
   getDefaultVisitPurposeId,
   normalizeVisitPurposes,

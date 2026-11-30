@@ -376,6 +376,7 @@ function getSystemConfig_() {
   }
   merged.operatingHoursByDay = normalizeOperatingHoursByDay_(merged.operatingHoursByDay);
   merged.recurringBlockedDates = normalizeRecurringBlockedDates_(merged.recurringBlockedDates);
+  merged.specialEventDays = normalizeSpecialEventDays_(merged.specialEventDays);
   merged.dateSpecificTimeSlotBlockers = normalizeDateSpecificTimeSlotBlockers_(merged.dateSpecificTimeSlotBlockers);
   merged.operationPolicies = normalizeOperationPolicies_(merged.operationPolicies);
   merged.completionMode = normalizeCompletionMode_(merged.completionMode);
@@ -1005,6 +1006,62 @@ function normalizeRecurringBlockedDates_(value) {
   return result;
 }
 
+function normalizeSpecialEventDays_(value) {
+  if (!Array.isArray(value)) return [];
+  var seenIds = {};
+  var seenDates = {};
+  var result = [];
+  for (var i = 0; i < value.length; i++) {
+    var raw = value[i];
+    if (!raw || typeof raw !== "object") continue;
+    var date = String(raw.date || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (seenDates[date]) continue;
+    var title = String(raw.title || "").trim().slice(0, 120);
+    var purposeId = String(raw.purposeId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+    if (!title || !purposeId) continue;
+    var id = String(raw.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60) || ("event-" + date + "-" + (i + 1));
+    var baseId = id;
+    var n = 2;
+    while (seenIds[id]) { id = baseId + "-" + n; n++; }
+    seenIds[id] = true;
+    seenDates[date] = true;
+    var ev = {
+      id: id,
+      date: date,
+      title: title,
+      purposeId: purposeId,
+      isPublished: raw.isPublished !== false
+    };
+    var description = String(raw.description || "").trim().slice(0, 500);
+    if (description) ev.description = description;
+    var startTime = normalizeTimeHHmm_(raw.startTime);
+    var endTime = normalizeTimeHHmm_(raw.endTime);
+    if (startTime && endTime && timeToMinutes_(startTime) < timeToMinutes_(endTime)) {
+      ev.startTime = startTime;
+      ev.endTime = endTime;
+    }
+    var slotInterval = Math.floor(Number(raw.slotIntervalMinutes));
+    if (isFinite(slotInterval) && slotInterval >= 5 && slotInterval <= 480) ev.slotIntervalMinutes = slotInterval;
+    var maxSlot = Math.floor(Number(raw.maxVisitorsPerSlot));
+    if (isFinite(maxSlot) && maxSlot >= 1 && maxSlot <= 1000) ev.maxVisitorsPerSlot = maxSlot;
+    var maxTotal = Math.floor(Number(raw.maxVisitorsTotal));
+    if (isFinite(maxTotal) && maxTotal >= 1 && maxTotal <= 100000) ev.maxVisitorsTotal = maxTotal;
+    result.push(ev);
+  }
+  return result;
+}
+
+function findSpecialEventDay_(dateStr, eventDays) {
+  var date = String(dateStr || "").trim();
+  if (!date) return null;
+  var list = normalizeSpecialEventDays_(eventDays);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].date === date) return list[i];
+  }
+  return null;
+}
+
 function nthWeekdayOfMonth_(year, monthIndex, weekday, nth) {
   if (nth === -1) {
     var last = new Date(year, monthIndex + 1, 0);
@@ -1306,6 +1363,11 @@ function mergeConfig_(base, override) {
   var baseHasRecurring = Array.isArray(base.recurringBlockedDates);
   result.recurringBlockedDates = normalizeRecurringBlockedDates_(
     overrideHasRecurring ? override.recurringBlockedDates : (baseHasRecurring ? base.recurringBlockedDates : [])
+  );
+  var overrideHasSpecialEvents = Array.isArray(override.specialEventDays);
+  var baseHasSpecialEvents = Array.isArray(base.specialEventDays);
+  result.specialEventDays = normalizeSpecialEventDays_(
+    overrideHasSpecialEvents ? override.specialEventDays : (baseHasSpecialEvents ? base.specialEventDays : [])
   );
   result.visitPurposes = Array.isArray(override.visitPurposes)
     ? normalizeVisitPurposes_(override.visitPurposes)

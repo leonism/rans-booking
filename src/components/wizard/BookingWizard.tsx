@@ -107,6 +107,27 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       )}
 
       {wizard.currentStep === 2 && (
+        <StepSchedule
+          config={config}
+          existingBookings={existingBookings}
+          publicAvailability={publicAvailability}
+          selectedDate={wizard.selectedDate}
+          selectedSlot={wizard.selectedSlot}
+          errors={wizard.errors}
+          availableSlots={wizard.availableSlots}
+          dateCapacity={wizard.dateCapacity}
+          nextDays={wizard.nextDays}
+          selectedEventDay={wizard.selectedEventDay}
+          onSelectDate={(dateStr) => {
+            wizard.setSelectedDate(dateStr);
+            wizard.setSelectedSlot(null);
+          }}
+          onSelectSlot={wizard.setSelectedSlot}
+          onFieldBlur={wizard.validateField}
+        />
+      )}
+
+      {wizard.currentStep === 3 && (
         <StepDetails
           purpose={wizard.purpose}
           visitorCount={wizard.visitorCount}
@@ -119,34 +140,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
           donationNotesRequired={wizard.donationNotesRequired}
           donationNotesHidden={wizard.donationNotesHidden}
           purposeInstructions={wizard.selectedPurpose?.extraInstructions}
+          selectedEventDay={wizard.selectedEventDay}
+          isPurposeLocked={wizard.isPurposeLocked}
+          consentChecked={wizard.consentChecked}
           onPurposeChange={wizard.setPurpose}
           onVisitorCountChange={wizard.setVisitorCount}
           onDonationNotesChange={wizard.setDonationNotes}
           onOpenGuidelines={onOpenGuidelines}
-          onFieldBlur={wizard.validateField}
-          onFieldType={wizard.validateFieldOnType}
-        />
-      )}
-
-      {wizard.currentStep === 3 && (
-        <StepSchedule
-          config={config}
-          existingBookings={existingBookings}
-          publicAvailability={publicAvailability}
-          selectedDate={wizard.selectedDate}
-          selectedSlot={wizard.selectedSlot}
-          consentChecked={wizard.consentChecked}
-          errors={wizard.errors}
-          availableSlots={wizard.availableSlots}
-          dateCapacity={wizard.dateCapacity}
-          nextDays={wizard.nextDays}
-          onSelectDate={(dateStr) => {
-            wizard.setSelectedDate(dateStr);
-            wizard.setSelectedSlot(null);
-          }}
-          onSelectSlot={wizard.setSelectedSlot}
           onConsentChange={wizard.setConsentChecked}
           onFieldBlur={wizard.validateField}
+          onFieldType={wizard.validateFieldOnType}
         />
       )}
 

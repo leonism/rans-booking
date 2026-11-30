@@ -11,6 +11,7 @@ import {
   normalizePublicContent,
   normalizeRecurringBlockedDates,
   normalizeSecuritySettings,
+  normalizeSpecialEventDays,
   normalizeTimeSlotBlockers,
   normalizeVisitPurposes,
   normalizeVisitorFormPolicy

@@ -88,8 +88,8 @@ journey
 flowchart TD
   A[Open / public page] --> B[Load public config + sanitized bookings/availability]
   B --> C[BookingWizard Step 1: Identitas]
-  C -->|valid| D[Step 2: Rencana Kunjungan]
-  D -->|valid| E[Step 3: Jadwal & Slot]
+  C -->|valid| D[Step 2: Jadwal & Slot]
+  D -->|event day locks purpose| E[Step 3: Rencana Kunjungan]
   E --> F[Client computes slots/capacity\n(generateTimeSlots/getDailyCapacity)\nuses publicAvailability when provided]
   F --> G{Date/slot available?}
   G -- No --> E

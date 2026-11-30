@@ -44,6 +44,11 @@ const DAY_TONES = {
     cell: 'bg-slate-50 text-slate-400 sm:bg-white sm:text-slate-400',
     dot: 'bg-slate-300',
     badge: 'bg-slate-100 text-slate-400'
+  },
+  event: {
+    cell: 'bg-amber-50/80 text-amber-900 sm:bg-white sm:text-slate-800',
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-100 text-amber-800 font-semibold'
   }
 } as const;
 

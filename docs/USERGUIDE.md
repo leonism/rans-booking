@@ -50,7 +50,7 @@ Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions
 
 Go to **System Configuration** (requires `config.edit` permission):
 
-- Configure organization identity, operating hours, capacity, lead time, blocked dates, and time slot blockers.
+- Configure organization identity, operating hours, capacity, lead time, blocked dates, special event days, and time slot blockers.
 - Configure email notifications, templates, calendar, approval workflow, public content, and security.
 - Save changes; in webhook mode, the system performs a read-back verification after saving.
 
