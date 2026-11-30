@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, CheckCircle2, Loader2, Save, Settings } from 'lucide-react';
+import { Check, CheckCircle2, Loader2, RotateCcw, Save, Settings } from 'lucide-react';
 import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
@@ -18,6 +18,7 @@ interface ConfigTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
+  onCancelChanges?: () => void;
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
@@ -28,13 +29,18 @@ interface ConfigTabProps {
 }
 
 export const ConfigTab: React.FC<ConfigTabProps> = ({
-  localConfig, setLocalConfig, onUpdateConfig, onTestCalendarConnection,
+  localConfig, setLocalConfig, onUpdateConfig, onCancelChanges, onTestCalendarConnection,
   hasUnsavedChanges = false, dataMode = null, isLoading = false, readOnly = false,
   requestedSubTab = null, onRequestedSubTabHandled
 }) => {
-  const { saveState, activeSubTab, setActiveSubTab, handleSaveConfig } = useConfigTab({
+  const { saveState, activeSubTab, setActiveSubTab, handleSaveConfig, resetSaveState } = useConfigTab({
     localConfig, setLocalConfig, onUpdateConfig, requestedSubTab, onRequestedSubTabHandled
   });
+
+  const handleCancel = () => {
+    onCancelChanges?.();
+    resetSaveState();
+  };
 
   if (isLoading) {
     return (
@@ -78,19 +84,31 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: perubahan tidak dapat disimpan.</p>}
           {!readOnly && hasUnsavedChanges && saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan yang belum disimpan.</p>}
         </div>
-        <button
-          type="button"
-          onClick={() => void handleSaveConfig()}
-          disabled={saveState === 'saving' || readOnly}
-          aria-busy={saveState === 'saving' || undefined}
-          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
-          className={`inline-flex min-h-11 min-w-[11.75rem] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100 ${
-            saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary'
-          }`}
-        >
-          {saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan Perubahan'}</span>
-        </button>
+        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={readOnly || saveState === 'saving' || !hasUnsavedChanges}
+            title={readOnly ? 'Akun hanya-baca tidak dapat mengubah konfigurasi.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan'}
+            className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Batal</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSaveConfig()}
+            disabled={saveState === 'saving' || readOnly}
+            aria-busy={saveState === 'saving' || undefined}
+            title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
+            className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+              saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary'
+            }`}
+          >
+            {saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan Perubahan'}</span>
+          </button>
+        </div>
       </div>
 
       <div aria-live="polite" className="space-y-2">

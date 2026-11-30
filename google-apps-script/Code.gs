@@ -249,9 +249,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.189.20261129-183812";
-var SCRIPT_BUILD_TIMESTAMP = "Sun, 2026-11-29 18:38:12 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #189 (Sun, 2026-11-29 18:38:12 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.190.20261130-163011";
+var SCRIPT_BUILD_TIMESTAMP = "Mon, 2026-11-30 16:30:11 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #190 (Mon, 2026-11-30 16:30:11 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -388,10 +388,12 @@ function normalizeVisitPurposes_(value) {
     var approvalMode = String(item.approvalMode == null ? "" : item.approvalMode).trim();
     if (approvalMode !== "manual" && approvalMode !== "auto_confirm") approvalMode = "";
 
+    var isPublished = !(item.isPublished === false || item.isPublished === "false");
     var out = {
       id: id,
       label: label || id,
-      description: String(item.description || "").trim()
+      description: String(item.description || "").trim(),
+      isPublished: isPublished
     };
     if (minVisitors !== undefined) out.minVisitors = minVisitors;
     if (maxVisitors !== undefined) out.maxVisitors = maxVisitors;

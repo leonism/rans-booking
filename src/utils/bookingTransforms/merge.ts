@@ -101,8 +101,20 @@ export function mergeRemoteConfig(
 
   // Visit purposes may be omitted by older/public payloads; preserve previous
   // when remote does not include them, otherwise use normalized remote value.
+  // If remote omits isPublished on an item, preserve previous isPublished so
+  // unpublished purposes are not accidentally re-published by older payloads.
   if (!Array.isArray(remote.visitPurposes)) {
     merged.visitPurposes = normalizeVisitPurposes(previous.visitPurposes);
+  } else {
+    const prevById = new Map(normalizeVisitPurposes(previous.visitPurposes).map((p) => [p.id, p]));
+    merged.visitPurposes = normalizeVisitPurposes(remote.visitPurposes).map((p, idx) => {
+      const raw = remote.visitPurposes[idx];
+      const rawHasPublished = raw && typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, 'isPublished');
+      if (rawHasPublished) return p;
+      const prev = prevById.get(p.id);
+      if (prev && prev.isPublished === false) return { ...p, isPublished: false };
+      return p;
+    });
   }
 
   // Time slot blockers may be omitted by older payloads; preserve previous

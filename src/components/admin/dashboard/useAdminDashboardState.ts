@@ -80,6 +80,8 @@ export function useAdminDashboardState({
     [localConfig, config]
   );
 
+  const resetLocalConfig = () => setLocalConfig(normalizeConfigDraft(config));
+
   const handleCreateBooking = async (data: NewBookingInput) => {
     const result = await onCreateBooking(data);
     if (result.ok) {
@@ -116,6 +118,7 @@ export function useAdminDashboardState({
     showToast,
     localConfig,
     setLocalConfig,
+    resetLocalConfig,
     hasUnsavedConfigChanges,
     handleCreateBooking,
     handleUpdateBookingSchedule

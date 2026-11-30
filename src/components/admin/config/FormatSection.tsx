@@ -36,7 +36,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         title="Format Tampilan"
         description="Atur format tampilan tanggal dan jam. Tidak mengubah data yang tersimpan."
         hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."
-        defaultOpen
+        defaultOpen={false}
       >
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">

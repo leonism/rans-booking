@@ -14,8 +14,21 @@ export function useVisitPurposesSection({ localConfig, setLocalConfig, defaultOp
   const [open, setOpen] = useState(defaultOpen)
   const contentId = useId();
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState<number | null>(null);
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => {
+    const initial = normalizeVisitPurposes(localConfig.visitPurposes);
+    return new Set(initial.slice(1).map((p) => p.id));
+  });
   const { undoAction, showUndoAction, dismissUndoAction, handleUndoAction } = useUndoAction();
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
+
+  const toggleCollapsed = (id: string) => {
+    setCollapsedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const handleAdd = () => {
     setLocalConfig((prev) => {
@@ -30,6 +43,27 @@ export function useVisitPurposesSection({ localConfig, setLocalConfig, defaultOp
     setLocalConfig((prev) => {
       const current = normalizeVisitPurposes(prev.visitPurposes);
       const next = current.map((p, i) => (i === index ? { ...p, ...patch } : p));
+      return { ...prev, visitPurposes: next };
+    });
+  };
+
+  const togglePublished = (index: number) => {
+    const purpose = purposes[index];
+    if (!purpose) return;
+    handleChange(index, { isPublished: purpose.isPublished === false });
+  };
+
+  const movePurpose = (fromIndex: number, toIndex: number) => {
+    setLocalConfig((prev) => {
+      const current = normalizeVisitPurposes(prev.visitPurposes);
+      if (
+        fromIndex < 0 || fromIndex >= current.length ||
+        toIndex < 0 || toIndex >= current.length ||
+        fromIndex === toIndex
+      ) return prev;
+      const next = [...current];
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, item);
       return { ...prev, visitPurposes: next };
     });
   };
@@ -58,6 +92,7 @@ export function useVisitPurposesSection({ localConfig, setLocalConfig, defaultOp
 
   return {
     open, setOpen, contentId, confirmRemoveIndex, setConfirmRemoveIndex,
+    collapsedIds, toggleCollapsed, togglePublished, movePurpose,
     undoAction, showUndoAction, dismissUndoAction, handleUndoAction,
     purposes, handleAdd, handleChange, handleRemove, requestRemove
   };

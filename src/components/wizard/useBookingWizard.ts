@@ -36,7 +36,11 @@ export function useBookingWizard({
   const [submitError, setSubmitError] = useState('');
 
   const visitorFormPolicy = useMemo(() => normalizeVisitorFormPolicy(config.visitorFormPolicy), [config.visitorFormPolicy]);
-  const purposeOptions = useMemo(() => normalizeVisitPurposes(config.visitPurposes), [config.visitPurposes]);
+  const purposeOptions = useMemo(() => {
+    const normalized = normalizeVisitPurposes(config.visitPurposes);
+    const published = normalized.filter((p) => p.isPublished !== false);
+    return published.length > 0 ? published : normalized;
+  }, [config.visitPurposes]);
 
   // Step 1: identity
   const [visitorName, setVisitorName] = useState('');
@@ -45,7 +49,11 @@ export function useBookingWizard({
   const [organization, setOrganization] = useState('');
 
   // Step 2: details
-  const [purpose, setPurpose] = useState<BookingPurpose>(() => getDefaultVisitPurposeId(config.visitPurposes));
+  const [purpose, setPurpose] = useState<BookingPurpose>(() => {
+    const normalized = normalizeVisitPurposes(config.visitPurposes);
+    const published = normalized.filter((p) => p.isPublished !== false);
+    return (published[0] || normalized[0])?.id || 'silaturahmi';
+  });
   const [visitorCount, setVisitorCount] = useState(2);
   const [donationNotes, setDonationNotes] = useState('');
 
@@ -312,7 +320,11 @@ export function useBookingWizard({
     setEmail('');
     setWhatsapp('');
     setOrganization('');
-    setPurpose(getDefaultVisitPurposeId(config.visitPurposes));
+    {
+      const normalized = normalizeVisitPurposes(config.visitPurposes);
+      const published = normalized.filter((p) => p.isPublished !== false);
+      setPurpose((published[0] || normalized[0])?.id || 'silaturahmi');
+    }
     setDonationNotes('');
     setSelectedSlot(null);
     setConsentChecked(false);

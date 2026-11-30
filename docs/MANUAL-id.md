@@ -233,12 +233,12 @@ Buka tab **Konfigurasi Sistem**. Konfigurasi ini adalah sumber aturan operasiona
 
 ### 6.1 Urutan Setup yang Disarankan
 
-1. **Formulir & Identitas** — nama organisasi, alamat, kontak, email.
+1. **Formulir** — tujuan kunjungan dan kebijakan formulir.
 2. **Ketersediaan** — hari operasional, jam buka/tutup, break, tanggal blokir.
 3. **Kuota & Batas** — lead time, maks per slot/hari, awalan kode booking/konfirmasi.
 4. **Alur Reservasi** — approval manual/auto, edit/reschedule, self-service publik, aturan transisi status.
 5. **Notifikasi & Otomasi** — event email, reminder, thank-you, calendar sync.
-6. **Konten Publik** — hero/banner, URL booking, pesan WhatsApp, link donasi/peta.
+6. **Konten Publik** — profil/kontak, hero/banner, URL booking, pesan WhatsApp, link donasi/peta.
 7. **Keamanan & Tampilan** — session timeout, consent version, audit retention, format tanggal/jam/zona waktu.
 
 ### 6.2 Contoh Setup Awal

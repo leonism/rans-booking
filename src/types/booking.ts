@@ -18,6 +18,8 @@ export interface VisitPurposeOption {
   extraInstructions?: string;
   /** Per-purpose approval behavior. 'inherit' uses the global approval mode. */
   approvalMode?: VisitPurposeApprovalMode;
+  /** Whether this purpose is visible/selectable on public booking forms. Defaults to true. */
+  isPublished?: boolean;
 }
 
 export type FieldRequirement = 'required' | 'optional' | 'hidden';
