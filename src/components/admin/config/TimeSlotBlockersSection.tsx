@@ -4,6 +4,10 @@ import type { SystemConfig } from '@/src/types/booking';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Switch } from '@/src/components/ui/switch';
+import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { buildConfigTimeOptions } from '@/src/components/admin/config/shared/timeOptions';
 import { useTimeSlotBlockers } from '@/src/components/admin/config/blockers/useTimeSlotBlockers';
 
 interface TimeSlotBlockersSectionProps {
@@ -19,6 +23,8 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
 }) => {
   const [open, setOpen] = React.useState(defaultOpen);
   const vm = useTimeSlotBlockers({ localConfig, setLocalConfig });
+  const enabled = localConfig.timeSlotBlockersEnabled !== false;
+  const timeOptions = React.useMemo(() => buildConfigTimeOptions(localConfig), [localConfig.operatingHoursStart, localConfig.operatingHoursEnd, localConfig.slotIntervalMinutes]);
 
   return (
     <section id="blockers-daily" data-config-section="blockers-daily" className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -26,7 +32,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Waktu Istirahat Harian</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">
               {vm.safeTimeSlotBlockers.length}
             </span>
             <Tooltip placement="top" delay={120}>
@@ -55,6 +61,20 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       </div>
       {open ? (
         <div className="space-y-5 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan Waktu Istirahat Harian</span>
+                  <InlineInfo label="Aktifkan Waktu Istirahat Harian" hint="Jika nonaktif, semua waktu istirahat harian diabaikan dan slot tidak diblokir oleh aturan ini." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh waktu istirahat harian.</span>
+              </span>
+              <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, timeSlotBlockersEnabled: checked }))} aria-label="Aktifkan Waktu Istirahat Harian" />
+            </div>
+          </div>
+
+          <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Tambah Waktu Istirahat</label>
             <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:items-end">
@@ -62,12 +82,18 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
               <div className="flex w-full items-end gap-2 sm:w-auto sm:shrink-0">
                 <div className="min-w-0 flex-1 sm:w-[7.5rem] sm:flex-none">
                   <label htmlFor={vm.startId} className="mb-1 block text-[length:var(--text-11)] font-medium text-slate-500 sm:hidden">Mulai</label>
-                  <input id={vm.startId} type="time" step={60} value={vm.startTime} onChange={(e) => vm.setStartTime(e.target.value)} aria-label="Waktu mulai istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+                  <NativeSelect id={vm.startId} value={vm.startTime} onChange={(e) => vm.setStartTime(e.target.value)} aria-label="Waktu mulai istirahat">
+                    <NativeSelectOption value="">Mulai...</NativeSelectOption>
+                    {timeOptions.map((t) => <NativeSelectOption key={`sb-start-${t}`} value={t}>{t}</NativeSelectOption>)}
+                  </NativeSelect>
                 </div>
                 <span className="shrink-0 pb-2.5 text-sm text-slate-400 sm:pb-2.5">–</span>
                 <div className="min-w-0 flex-1 sm:w-[7.5rem] sm:flex-none">
                   <label htmlFor={vm.endId} className="mb-1 block text-[length:var(--text-11)] font-medium text-slate-500 sm:hidden">Selesai</label>
-                  <input id={vm.endId} type="time" step={60} value={vm.endTime} onChange={(e) => vm.setEndTime(e.target.value)} aria-label="Waktu selesai istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+                  <NativeSelect id={vm.endId} value={vm.endTime} onChange={(e) => vm.setEndTime(e.target.value)} aria-label="Waktu selesai istirahat">
+                    <NativeSelectOption value="">Selesai...</NativeSelectOption>
+                    {timeOptions.map((t) => <NativeSelectOption key={`sb-end-${t}`} value={t}>{t}</NativeSelectOption>)}
+                  </NativeSelect>
                 </div>
               </div>
               <button type="button" onClick={vm.addBlocker} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">
@@ -104,6 +130,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
               </table>
             </div>
           </div>
+          </fieldset>
 
           {vm.pendingDeleteId && (() => {
             const target = vm.safeTimeSlotBlockers.find((b) => b.id === vm.pendingDeleteId);

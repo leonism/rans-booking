@@ -306,7 +306,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           key={view.undoAction.id}
           message={view.undoAction.message}
           onUndo={view.handleUndoAction}
-          onDismiss={view.dismissUndoAction}
+          onDismiss={() => { void view.commitUndoAction(); }}
+          onExpire={() => { void (async () => { await view.commitUndoAction(); view.setSelectedBookingId(null); })(); }}
         />
       )}
 

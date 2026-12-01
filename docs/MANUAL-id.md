@@ -295,8 +295,8 @@ flowchart TD
 
 1. Buka `/`.
 2. Isi **Identitas Diri** (nama, email, WhatsApp, organisasi jika diminta).
-3. Pilih **Jadwal & Slot** yang tersedia. Jika tanggal adalah **Hari Acara Khusus** (mis. HUT RAnS, Maulid Nabi, Lebaran), tanggal akan ditandai sebagai acara dan tujuan kunjungan akan dikunci ke acara tersebut.
-4. Isi **Rencana Kunjungan** (tujuan, jumlah pengunjung, catatan/donasi, dan persetujuan). Untuk hari acara khusus, tujuan dikunci otomatis.
+3. Pilih **Jadwal & Slot** yang tersedia. Jika tanggal adalah **Hari Acara Khusus** (mis. HUT RAnS, Maulid Nabi, Lebaran), tanggal akan ditandai sebagai acara. Event `full_day` mengunci tujuan kunjungan sepanjang hari; event `time_window` hanya mencadangkan periode waktu acara untuk tujuan acara, sedangkan tujuan kunjungan biasa tetap bisa dipilih di luar periode tersebut.
+4. Isi **Rencana Kunjungan** (tujuan, jumlah pengunjung, catatan/donasi, dan persetujuan). Untuk event `full_day`, tujuan dikunci otomatis. Untuk event `time_window`, pilih tujuan acara di dalam periode acara atau tujuan biasa di luar periode acara.
 5. Review di **Konfirmasi**, lalu kirim.
 
 #### Yang Terjadi Setelah Submit
@@ -363,7 +363,10 @@ Pengunjung mendapat layar sukses berisi Booking ID + Kode Konfirmasi.
 
 #### Contoh Undo
 
-Jika salah klik aksi status, gunakan **Urungkan** dari toast (jika tersedia). Undo memulihkan status dan `adminNotes` sebelumnya, memakai `skipNotification` sehingga email notifikasi tidak dikirim ulang; calendar sync tetap berjalan.
+Jika Anda klik aksi status (Setujui/Tolak/Selesai/Batal/Tidak Hadir), aksi akan masuk **jendela urungkan** (toast). Selama jendela ini, perubahan status dan email belum difinalisasi.
+- **Urungkan**: membatalkan aksi sebelum finalisasi (tidak ada perubahan status/email).
+- **Timer habis / toast ditutup (X)**: aksi difinalisasi. Status diperbarui dan email notifikasi terkait dikirim sekali (jika aktif/eligible). Pada tampilan detail reservasi, modal akan tertutup saat timer habis.
+- Jika pembatalan terjadi setelah commit sudah berjalan/selesai, sistem mengembalikan status dan `adminNotes` sebelumnya dengan `skipNotification` sehingga email notifikasi tidak dikirim ulang; calendar sync tetap berjalan.
 
 ---
 

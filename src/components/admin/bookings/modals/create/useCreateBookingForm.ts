@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Booking, BookingPurpose, NewBookingInput, SubmitBookingResult, SystemConfig, TimeSlotOption } from '@/src/types/booking';
-import { generateTimeSlots, getDefaultVisitPurposeId, normalizeVisitPurposes } from '@/src/data/mockDatabase';
+import { findSpecialEventDay, generateTimeSlots, getDefaultVisitPurposeId, normalizeVisitPurposes } from '@/src/data/mockDatabase';
 import { addDays, todayString } from '@/src/utils/date';
 
 export const CREATE_BOOKING_STEPS = [
@@ -46,11 +46,29 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
   const visitorCountNum = Number.parseInt(visitorCount, 10);
   const isLastStep = step === CREATE_BOOKING_STEPS.length - 1;
 
-  const selectedPurpose = useMemo(
-    () => purposeOptions.find((opt) => opt.id === purpose) || purposeOptions[0],
-    [purposeOptions, purpose]
+  const selectedEventDay = useMemo(() => {
+    const eventDay = findSpecialEventDay(visitDate, config.specialEventDays);
+    return eventDay && eventDay.isPublished !== false ? eventDay : null;
+  }, [visitDate, config.specialEventDays]);
+  const isFullDayEvent = !!selectedEventDay && selectedEventDay.coverage !== 'time_window';
+  const isPurposeLocked = isFullDayEvent;
+
+  const selectedPurpose = useMemo(() => {
+    const inOptions = purposeOptions.find((opt) => opt.id === purpose);
+    if (inOptions) return inOptions;
+    if (selectedEventDay) {
+      const all = normalizeVisitPurposes(config.visitPurposes);
+      const eventPurpose = all.find((p) => p.id === selectedEventDay.purposeId);
+      if (eventPurpose) return eventPurpose;
+    }
+    return purposeOptions[0];
+  }, [purposeOptions, purpose, selectedEventDay, config.visitPurposes]);
+
+  const eventPurposeSelected = !!selectedEventDay && purpose === selectedEventDay.purposeId;
+  const slotMax = Math.max(
+    1,
+    Number((eventPurposeSelected ? selectedEventDay?.maxVisitorsPerSlot : undefined) ?? config.maxVisitorsPerSlot) || 1
   );
-  const slotMax = Math.max(1, Number(config.maxVisitorsPerSlot) || 1);
   const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
   const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
     ? Math.floor(Number(selectedPurpose?.maxVisitors))
@@ -61,19 +79,25 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
   const donationNotesRequiredByPurpose = selectedPurpose?.requiresDonationNotes === true;
 
   const slots = useMemo(
-    () => (visitDate ? generateTimeSlots(visitDate, config, bookings, new Date(), { actor: 'admin' }) : []),
-    [visitDate, config, bookings]
+    () => (visitDate ? generateTimeSlots(visitDate, config, bookings, new Date(), { actor: 'admin', purpose }) : []),
+    [visitDate, config, bookings, purpose]
   );
 
   useEffect(() => {
     setSelectedSlot(null);
-  }, [visitDate]);
+  }, [visitDate, purpose, selectedEventDay?.id]);
 
   useEffect(() => {
+    if (isFullDayEvent && selectedEventDay) {
+      if (purpose !== selectedEventDay.purposeId) {
+        setPurpose(selectedEventDay.purposeId);
+      }
+      return;
+    }
     if (!purposeOptions.some((p) => p.id === purpose)) {
       setPurpose(purposeOptions[0]?.id || 'silaturahmi');
     }
-  }, [purpose, purposeOptions]);
+  }, [purpose, purposeOptions, selectedEventDay, isFullDayEvent]);
 
   useEffect(() => {
     setVisitorCount((prev) => {
@@ -191,7 +215,7 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
     setStep((prev) => Math.max(0, prev - 1));
   }, []);
 
-  const purposeLabel = purposeOptions.find((opt) => opt.id === purpose)?.label || purpose;
+  const purposeLabel = selectedPurpose?.label || purposeOptions.find((opt) => opt.id === purpose)?.label || purpose;
 
   return {
     formScrollRef,
@@ -199,6 +223,8 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
     purposeOptions,
     purposeLabel,
     selectedPurpose,
+    selectedEventDay,
+    isPurposeLocked,
     effectiveVisitorMin,
     effectiveVisitorMax,
     organizationRequiredByPurpose,

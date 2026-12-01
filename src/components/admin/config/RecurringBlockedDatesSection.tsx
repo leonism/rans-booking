@@ -4,6 +4,7 @@ import type { RecurringBlockedDate, SystemConfig } from '@/src/types/booking';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { Switch } from '@/src/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { MONTH_OPTIONS, NTH_OPTIONS, WEEKDAY_OPTIONS, useRecurringBlockedDates } from '@/src/components/admin/config/blockers/useRecurringBlockedDates';
@@ -31,6 +32,7 @@ function ruleTypeLabel(rule: RecurringBlockedDate): string {
 export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSectionProps> = ({ localConfig, setLocalConfig, defaultOpen = true }) => {
   const [open, setOpen] = React.useState(defaultOpen);
   const vm = useRecurringBlockedDates({ localConfig, setLocalConfig });
+  const enabled = localConfig.recurringBlockedDatesEnabled !== false;
 
   return (
     <section id="blockers-recurring" data-config-section="blockers-recurring" className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -38,7 +40,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Pola Tanggal Berulang</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">{vm.rules.length}</span>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">{vm.rules.length}</span>
             <InlineInfo label="Pola Tanggal Berulang" hint="Aturan berulang ini otomatis memblokir tanggal yang cocok (misalnya rapat bulanan). Pengunjung tidak bisa memesan pada tanggal tersebut." />
           </div>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aturan otomatis untuk memblokir tanggal yang berulang (rapat bulanan, rutinitas, dll).</p>
@@ -54,6 +56,20 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
       </div>
       {open ? (
         <div className="space-y-5 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan Pola Tanggal Berulang</span>
+                  <InlineInfo label="Aktifkan Pola Tanggal Berulang" hint="Jika nonaktif, semua aturan pola tanggal berulang diabaikan dan tidak memblokir tanggal." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.</span>
+              </span>
+              <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label="Aktifkan Pola Tanggal Berulang" />
+            </div>
+          </div>
+
+          <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
             <div className="mb-3 flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">Tambah Aturan</span>
@@ -148,6 +164,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               </div>
             )}
           </div>
+          </fieldset>
 
           {vm.pendingDeleteId && (() => {
             const target = vm.rules.find((r) => r.id === vm.pendingDeleteId);

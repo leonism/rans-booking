@@ -106,7 +106,7 @@ Permission groups include dashboard, bookings, calendar, emails, config, audit, 
 - Current user: `get_auth_me` with `{ action, token }`.
 - Logout: `admin_logout`.
 - Admin actions pass `token`/`sessionToken`.
-- TTL follows `securitySettings.sessionTimeoutHours`.
+- TTL follows `securitySettings.sessionTimeoutHours`. In Apps Script, session payloads are cached in CacheService (6h cap) and rehydrated from `AdminSessions` on cache miss/eviction for the remaining TTL; transient registry/RBAC lookup failures are retried.
 
 ### Local API sessions
 
@@ -214,7 +214,7 @@ Public endpoints return only capacity-safe fields:
 
 ### Slot availability item
 
-Webhook `GET /exec` availability and local `/api/slots` include slot availability. Public webhook availability is sanitized. Availability is purpose-aware for **Hari Acara Khusus** (`SystemConfig.specialEventDays`): event-only dates are unavailable for normal purposes and available for the linked event `purposeId`; booking create/reschedule validation rejects mismatched purpose on event days.
+Webhook `GET /exec` availability and local `/api/slots` include slot availability. Public webhook availability is sanitized. Availability is purpose-aware for **Hari Acara Khusus** (`SystemConfig.specialEventDays`): `full_day` events reserve the whole date for the linked event `purposeId`; `time_window` events reserve only `startTime-endTime` for the event purpose while normal purposes can book outside the window. Booking create/reschedule validation rejects mismatched purpose/window combinations on event days. Master toggles (`timeSlotBlockersEnabled`, `blockedDatesEnabled`, `recurringBlockedDatesEnabled`, `specialEventDaysEnabled`, all default `true`) gate their respective blocker/exception/special-event rules in availability and validation.
 
 ```json
 {

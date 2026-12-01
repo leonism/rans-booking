@@ -267,7 +267,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Visit purposes | `visitPurposes[]` (`id`, `label`, description, min/max visitors, org/donation flags, `extraInstructions`, `approvalMode`, `isPublished`) | default purpose set |
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
-| Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`), `specialEventDays[]` (`id`, `date`, `title`, `purposeId`, optional window/capacity/published) | empty; empty; empty |
+| Calendar exceptions | Master toggles: `timeSlotBlockersEnabled`, `blockedDatesEnabled` (full-day + date-specific slot blocks), `recurringBlockedDatesEnabled`, `specialEventDaysEnabled` (all default `true`). `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`), `recurringBlockedDates[]`, `specialEventDays[]` (`id`, `date`, `title`, `purposeId`, optional `coverage` `full_day`/`time_window`, window/capacity/published) | all enabled; empty lists |
 | Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `cancellation`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
 
 Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
@@ -285,7 +285,7 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 - **Google Sign-In + RBAC**: admins authenticate with Google Identity Services. The backend verifies the Google ID token (`aud/iss/exp/email_verified/sub`) and maps it to a provisioned `AdminUsers` record. No Google password/token is stored as an app credential.
 - **Backend-enforced authorization**: every protected Apps Script action and Express route checks the session and required permission. Frontend checks are presentation-only.
 - **Bootstrap Super Admin**: `optikalbahari@gmail.com` is provisioned idempotently (Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` / env). It cannot be claimed by typing the email and cannot be removed/demoted/suspended as the last active Super Admin.
-- **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`.
+- **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`. CacheService entries are capped at 6h; valid sessions are rehydrated from the `AdminSessions` sheet on cache miss/eviction, and transient auth/registry lookups are retried to avoid premature logout.
 - **Legacy key auth migration bridge**: `ADMIN_KEY`/`admin_login` is retained only for controlled migration. Apps Script uses `LEGACY_KEY_AUTH_ENABLED`; Express disables legacy key auth in production by default. Disable it after Google Sign-In validation.
 - **Audit trail**: ActivityLogs records actor identity, role, target, previous/new values, request ID, outcome, and request metadata where available. Sensitive values are not logged.
 - **Rate limiting**: Apps Script caches failed login attempts and blocks repeated failures. Express applies per-IP limits.
@@ -624,8 +624,8 @@ copy changes.
 
 ### 6. Booking submission rejected
 
-- The slot may overlap a break/blocker window, be inside the lead-time window, exceed slot/day/event capacity, fall on a closed weekday, fall on a blocked date, or be invalid for the selected **special event day** purpose.
-- For special event days, normal visit purposes are closed; the booking purpose must match the event's linked `purposeId`.
+- The slot may overlap a break/blocker window, be inside the lead-time window, exceed slot/day/event capacity, fall on a closed weekday, fall on a blocked date, or be invalid for the selected **special event day** purpose/window.
+- For `full_day` special events, normal visit purposes are closed and the booking purpose must match the event's linked `purposeId`. For `time_window` events, normal purposes can book outside the event window, while the event purpose is allowed only inside that window.
 - The API returns the specific reason and the wizard shows it above the submit button.
 
 ### 7. Dates appear one day early/late

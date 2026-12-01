@@ -143,9 +143,32 @@ function buildValidatedBooking_(input, options) {
     return { ok: false, error: "Catatan/donasi wajib diisi untuk tujuan kunjungan ini." };
   }
 
-  var specialEventDay = findSpecialEventDay_(visitDate, config.specialEventDays);
-  if (specialEventDay && specialEventDay.isPublished !== false && purpose !== String(specialEventDay.purposeId || "")) {
-    return { ok: false, error: "Tanggal ini khusus acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih tujuan kunjungan acara tersebut." };
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var specialEventDay = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+  if (specialEventDay && specialEventDay.isPublished !== false) {
+    var eventCoverage = specialEventDay.coverage === "time_window" ? "time_window" : "full_day";
+    var eventPurposeId = String(specialEventDay.purposeId || "");
+    var isEventPurpose = purpose === eventPurposeId;
+    var slotStartMin = timeToMinutes_(timeSlotStart);
+    var slotEndMin = timeToMinutes_(timeSlotEnd);
+    var evStartMin = timeToMinutes_(specialEventDay.startTime);
+    var evEndMin = timeToMinutes_(specialEventDay.endTime);
+    var hasEventWindow = !isNaN(evStartMin) && !isNaN(evEndMin) && evStartMin < evEndMin;
+
+    if (eventCoverage === "full_day") {
+      if (!isEventPurpose) {
+        return { ok: false, error: "Tanggal ini khusus acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih tujuan kunjungan acara tersebut." };
+      }
+    } else if (hasEventWindow && !isNaN(slotStartMin) && !isNaN(slotEndMin)) {
+      var overlapsEventWindow = slotStartMin < evEndMin && slotEndMin > evStartMin;
+      var insideEventWindow = slotStartMin >= evStartMin && slotEndMin <= evEndMin;
+      if (isEventPurpose && !insideEventWindow) {
+        return { ok: false, error: "Tujuan acara \"" + String(specialEventDay.title || "Acara Khusus") + "\" hanya dapat dipesan pada periode " + String(specialEventDay.startTime) + "-" + String(specialEventDay.endTime) + "." };
+      }
+      if (!isEventPurpose && overlapsEventWindow) {
+        return { ok: false, error: "Periode " + String(specialEventDay.startTime) + "-" + String(specialEventDay.endTime) + " dikhususkan untuk acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih slot di luar periode acara atau gunakan tujuan acara." };
+      }
+    }
   }
 
   var requestedId = String(b.id || "").trim();
@@ -423,10 +446,17 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var purpose = options.purpose;
   var policies = normalizeOperationPolicies_(config.operationPolicies);
   var blockedPolicy = policies.blockedSlotOverride;
-  var eventDay = findSpecialEventDay_(dateStr, config.specialEventDays);
+  var timeSlotBlockersEnabled = config.timeSlotBlockersEnabled !== false && config.timeSlotBlockersEnabled !== 'false';
+  var blockedDatesEnabled = config.blockedDatesEnabled !== false && config.blockedDatesEnabled !== 'false';
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var eventDay = specialEventDaysEnabled ? findSpecialEventDay_(dateStr, config.specialEventDays) : null;
   var publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  var coverage = publishedEvent && publishedEvent.coverage === "time_window" ? "time_window" : "full_day";
   var purposeValue = String(purpose == null ? "" : purpose).trim();
-  var eventApplies = !!publishedEvent && (purpose === undefined ? true : purposeValue === String(publishedEvent.purposeId || ""));
+  var isEventPurpose = !!publishedEvent && purposeValue !== "" && purposeValue === String(publishedEvent.purposeId || "");
+  var fullDayEventApplies = !!publishedEvent && coverage === "full_day" && (purpose === undefined ? true : isEventPurpose);
+  var timeWindowEventPurposeMode = !!publishedEvent && coverage === "time_window" && isEventPurpose;
+  var usesEventOverrides = fullDayEventApplies || timeWindowEventPurposeMode;
 
   var partsForDow = String(dateStr || "").split("-");
   var dowForHours = -1;
@@ -437,22 +467,30 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var effectiveHours = dowForHours >= 0
     ? getEffectiveOperatingHoursForDay_(dowForHours, config)
     : { start: config.operatingHoursStart || "09:00", end: config.operatingHoursEnd || "16:30" };
-  if (eventApplies && publishedEvent && publishedEvent.startTime && publishedEvent.endTime) {
-    effectiveHours = { start: publishedEvent.startTime, end: publishedEvent.endTime };
+  var eventWindow = (publishedEvent && publishedEvent.startTime && publishedEvent.endTime)
+    ? { start: publishedEvent.startTime, end: publishedEvent.endTime }
+    : null;
+  if ((fullDayEventApplies || timeWindowEventPurposeMode) && eventWindow) {
+    effectiveHours = { start: eventWindow.start, end: eventWindow.end };
   }
   var startMinutes = timeToMinutes_(effectiveHours.start || config.operatingHoursStart || "09:00");
   var endMinutes = timeToMinutes_(effectiveHours.end || config.operatingHoursEnd || "16:30");
+  var eventWindowMinutes = eventWindow ? { start: timeToMinutes_(eventWindow.start), end: timeToMinutes_(eventWindow.end) } : null;
   var blockers = [];
-  if (!eventApplies) {
-    blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
-    var dateSpecific = normalizeDateSpecificTimeSlotBlockers_(config.dateSpecificTimeSlotBlockers);
-    for (var ds = 0; ds < dateSpecific.length; ds++) {
-      if (String(dateSpecific[ds].date || '') === String(dateStr || '')) {
-        blockers.push({ id: dateSpecific[ds].id, label: dateSpecific[ds].reason || 'Waktu Tidak Tersedia', startTime: dateSpecific[ds].startTime, endTime: dateSpecific[ds].endTime });
+  if (!fullDayEventApplies && !timeWindowEventPurposeMode) {
+    if (timeSlotBlockersEnabled) {
+      blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
+    }
+    if (blockedDatesEnabled) {
+      var dateSpecific = normalizeDateSpecificTimeSlotBlockers_(config.dateSpecificTimeSlotBlockers);
+      for (var ds = 0; ds < dateSpecific.length; ds++) {
+        if (String(dateSpecific[ds].date || '') === String(dateStr || '')) {
+          blockers.push({ id: dateSpecific[ds].id, label: dateSpecific[ds].reason || 'Waktu Tidak Tersedia', startTime: dateSpecific[ds].startTime, endTime: dateSpecific[ds].endTime });
+        }
       }
     }
   }
-  var interval = Number((eventApplies && publishedEvent && publishedEvent.slotIntervalMinutes) ? publishedEvent.slotIntervalMinutes : config.slotIntervalMinutes) || 60;
+  var interval = Number((usesEventOverrides && publishedEvent && publishedEvent.slotIntervalMinutes) ? publishedEvent.slotIntervalMinutes : config.slotIntervalMinutes) || 60;
   if (interval < 5) interval = 5;
   if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
     return slots;
@@ -467,8 +505,8 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
     }
   }
 
-  var maxPerSlot = Number((eventApplies && publishedEvent && publishedEvent.maxVisitorsPerSlot) ? publishedEvent.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
-  var maxPerDay = Number((eventApplies && publishedEvent && publishedEvent.maxVisitorsTotal) ? publishedEvent.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
+  var maxPerSlot = Number((usesEventOverrides && publishedEvent && publishedEvent.maxVisitorsPerSlot) ? publishedEvent.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+  var maxPerDay = Number((usesEventOverrides && publishedEvent && publishedEvent.maxVisitorsTotal) ? publishedEvent.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
   if (maxPerSlot < 1) maxPerSlot = 1;
   if (maxPerDay < 1) maxPerDay = 1;
   var totalVisitors = 0;
@@ -496,6 +534,15 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
         break;
       }
     }
+    var overlapsTimeWindowEvent =
+      !!publishedEvent &&
+      coverage === "time_window" &&
+      !isEventPurpose &&
+      !!eventWindowMinutes &&
+      !isNaN(eventWindowMinutes.start) &&
+      !isNaN(eventWindowMinutes.end) &&
+      slotStart < eventWindowMinutes.end &&
+      slotEnd > eventWindowMinutes.start;
     var bookedVisitors = 0;
 
     for (var k = 0; k < activeForDate.length; k++) {
@@ -517,6 +564,9 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
     if (!globalState.available) {
       isAvailable = false;
       reason = globalState.reason;
+    } else if (overlapsTimeWindowEvent) {
+      isAvailable = false;
+      reason = "Khusus acara: " + (publishedEvent ? publishedEvent.title : "Acara khusus");
     } else {
       var blockedByBlocker = !!overlappingBlocker;
       var canUseBlockedSlotOverride =
@@ -611,7 +661,10 @@ function getGlobalAvailability_(dateStr, config, purpose) {
   }
 
   var operatingDays = normalizeOperatingDays_(config.operatingDays);
-  var blockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  var blockedDatesEnabled = config.blockedDatesEnabled !== false && config.blockedDatesEnabled !== 'false';
+  var recurringBlockedDatesEnabled = config.recurringBlockedDatesEnabled !== false && config.recurringBlockedDatesEnabled !== 'false';
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var blockedDates = blockedDatesEnabled && Array.isArray(config.blockedDates) ? config.blockedDates : [];
   var isPast = dateStr < today;
   var isClosedDay = dow < 0 || operatingDays.indexOf(dow) === -1;
   var blocked = null;
@@ -622,20 +675,21 @@ function getGlobalAvailability_(dateStr, config, purpose) {
     }
   }
   var recurringBlocked = null;
-  if (!isClosedDay) {
+  if (!isClosedDay && recurringBlockedDatesEnabled) {
     recurringBlocked = findRecurringBlockedDate_(dateStr, config.recurringBlockedDates);
   }
-  var eventDay = findSpecialEventDay_(dateStr, config.specialEventDays);
+  var eventDay = specialEventDaysEnabled ? findSpecialEventDay_(dateStr, config.specialEventDays) : null;
   var publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  var coverage = publishedEvent && publishedEvent.coverage === "time_window" ? "time_window" : "full_day";
 
   if (isPast) {
     var past = { available: false, reason: "Tanggal sudah lewat" };
-    if (publishedEvent) { past.isEventDay = true; past.eventDay = publishedEvent; }
+    if (publishedEvent) { past.isEventDay = true; past.eventDay = publishedEvent; past.eventCoverage = coverage; }
     return past;
   }
   if (isClosedDay) {
     var closed = { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
-    if (publishedEvent) { closed.isEventDay = true; closed.eventDay = publishedEvent; }
+    if (publishedEvent) { closed.isEventDay = true; closed.eventDay = publishedEvent; closed.eventCoverage = coverage; }
     return closed;
   }
   if (blocked) {
@@ -646,11 +700,17 @@ function getGlobalAvailability_(dateStr, config, purpose) {
   }
   if (publishedEvent) {
     var purposeValue = String(purpose == null ? "" : purpose).trim();
-    var purposeMatches = purpose === undefined ? true : purposeValue === String(publishedEvent.purposeId || "");
-    if (!purposeMatches) {
-      return { available: false, reason: "Khusus acara: " + publishedEvent.title, isEventDay: true, eventDay: publishedEvent };
+    var purposeMatchesEvent = purposeValue !== "" && purposeValue === String(publishedEvent.purposeId || "");
+    var purposeIsNormal = purposeValue !== "" && !purposeMatchesEvent;
+
+    if (coverage === "time_window") {
+      return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
     }
-    return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent };
+
+    if (purposeIsNormal) {
+      return { available: false, reason: "Khusus acara: " + publishedEvent.title, isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
+    }
+    return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
   }
   return { available: true, reason: "" };
 }

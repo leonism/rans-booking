@@ -47,7 +47,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
           </div>
         </div>
 
-        <div className={`space-y-4 ${!blocked.enabled ? 'opacity-60' : ''}`}>
+        <fieldset disabled={!blocked.enabled} className="space-y-4 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Aturan Override</p>
@@ -151,7 +151,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
             Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.
           </div>
-        </div>
+        </fieldset>
       </div>
     </SectionCard>
   );

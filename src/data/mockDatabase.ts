@@ -35,6 +35,8 @@ export {
 export {
   DEFAULT_SPECIAL_EVENT_DAYS,
   findSpecialEventDay,
+  getSpecialEventCoverage,
+  isTimeWindowSpecialEvent,
   normalizeSpecialEventDays
 } from '@/src/data/specialEventDays';
 export {

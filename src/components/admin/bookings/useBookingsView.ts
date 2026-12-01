@@ -42,12 +42,12 @@ export function useBookingsView({
   const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
-  const [undoAction, setUndoAction] = useState<{ id: number; message: string; run: () => Promise<void> } | null>(null);
+  const [undoAction, setUndoAction] = useState<{ id: number; message: string; run: () => Promise<void>; commit?: () => Promise<void> } | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
   const pendingBookingIdRef = useRef<string | null>(null);
-  const undoActionRef = useRef<{ id: number; message: string; run: () => Promise<void> } | null>(null);
+  const undoActionRef = useRef<{ id: number; message: string; run: () => Promise<void>; commit?: () => Promise<void> } | null>(null);
   const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
   const undoQueuedConsumedRef = useRef(false);
   const onUpdateBookingStatusRef = useRef(onUpdateBookingStatus);
@@ -109,41 +109,73 @@ export function useBookingsView({
     return ok;
   };
 
-  const dismissUndoAction = () => { undoActionRef.current = null; setUndoAction(null); };
-  const showUndoAction = (message: string, run: () => Promise<void>) => {
-    const next = { id: Date.now(), message, run };
+  const dismissUndoAction = () => {
+    undoActionRef.current = null;
+    setUndoAction(null);
+    if (!pendingBookingIdRef.current) {
+      setPendingBookingId(null);
+      setPendingAction(null);
+    }
+  };
+  const showUndoAction = (message: string, run: () => Promise<void>, commit?: () => Promise<void>) => {
+    const next = { id: Date.now(), message, run, commit };
     undoActionRef.current = next;
     setUndoAction(next);
+  };
+
+  const commitUndoAction = async () => {
+    const action = undoActionRef.current;
+    if (!action) return;
+    // Clear first to avoid re-entry from timer/dismiss races.
+    undoActionRef.current = null;
+    setUndoAction(null);
+    if (action.commit) {
+      try { await action.commit(); } catch { setActionError('Gagal menyelesaikan aksi. Coba lagi.'); }
+    }
   };
 
   const runStatusUpdateWithUndo = async (
     id: string, status: BookingStatus, adminNotes: string | undefined,
     undoMessage: string, previousStatus: BookingStatus, previousAdminNotes?: string
   ) => {
-    const restoreNotes = previousAdminNotes ?? '';
-    showUndoAction(undoMessage, async () => { await runStatusUpdate(id, previousStatus, restoreNotes, true); });
-    undoQueuedConsumedRef.current = false;
-    const ok = await runStatusUpdate(id, status, adminNotes);
-    if (!ok) {
-      queuedUndoRef.current = null;
-      undoQueuedConsumedRef.current = false;
-      dismissUndoAction();
-    } else if (undoQueuedConsumedRef.current) {
-      undoQueuedConsumedRef.current = false;
-      undoActionRef.current = null;
-      setUndoAction(null);
+    // If another delayed action is pending, finalize it before queuing a new one.
+    if (undoActionRef.current?.commit && !pendingBookingIdRef.current) {
+      await commitUndoAction();
     }
-    return ok;
+    if (pendingBookingIdRef.current) return false;
+    setActionError('');
+    // Mark as queued so the same booking can't be actioned twice during undo window.
+    setPendingBookingId(id);
+    setPendingAction(status);
+
+    let committed = false;
+    const restoreNotes = previousAdminNotes ?? '';
+    const commit = async () => {
+      committed = true;
+      await runStatusUpdate(id, status, adminNotes);
+    };
+    const cancelOrRevert = async () => {
+      if (committed || pendingBookingIdRef.current === id) {
+        // Already committed/in-flight: revert via API (skip notification to avoid extra email).
+        await runStatusUpdate(id, previousStatus, restoreNotes, true);
+        return;
+      }
+      // Not yet committed: just cancel, no API/email.
+    };
+
+    // Delay API/email until undo window finalizes (timer/close = commit, urungkan = cancel).
+    showUndoAction(undoMessage, cancelOrRevert, commit);
+    return true;
   };
 
   const handleApprove = (id: string) => {
     const booking = bookings.find((b) => b.id === id);
-    void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} disetujui.`, 'pending', booking?.adminNotes);
+    void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} akan disetujui.`, 'pending', booking?.adminNotes);
   };
 
   const completeBooking = async (id: string) => {
     const booking = bookings.find((b) => b.id === id);
-    await runStatusUpdateWithUndo(id, 'completed', undefined, `Reservasi ${bookingLabel(booking, id)} ditandai selesai.`, 'approved', booking?.adminNotes);
+    await runStatusUpdateWithUndo(id, 'completed', undefined, `Reservasi ${bookingLabel(booking, id)} akan ditandai selesai.`, 'approved', booking?.adminNotes);
   };
 
   const handleComplete = (id: string) => {
@@ -157,6 +189,7 @@ export function useBookingsView({
   const handleUndoAction = async () => {
     const action = undoActionRef.current;
     if (!action) return;
+    // If an API commit is in flight, queue the cancel/revert once it finishes.
     if (pendingBookingIdRef.current) { queuedUndoRef.current = action.run; dismissUndoAction(); return; }
     dismissUndoAction();
     try { await action.run(); } catch { setActionError('Gagal mengurungkan aksi. Coba lagi.'); }
@@ -167,18 +200,18 @@ export function useBookingsView({
   const handleConfirmNoShow = () => {
     const id = noShowTargetId; setNoShowTargetId(null); if (!id) return;
     const booking = bookings.find((b) => b.id === id);
-    void runStatusUpdateWithUndo(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${bookingLabel(booking, id)} ditandai tidak hadir.`, 'approved', booking?.adminNotes);
+    void runStatusUpdateWithUndo(id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${bookingLabel(booking, id)} akan ditandai tidak hadir.`, 'approved', booking?.adminNotes);
   };
 
   const handleConfirmCancel = () => {
     const id = cancelTargetId; setCancelTargetId(null); if (!id) return;
     const booking = bookings.find((b) => b.id === id);
-    void runStatusUpdateWithUndo(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${bookingLabel(booking, id)} dibatalkan.`, 'approved', booking?.adminNotes);
+    void runStatusUpdateWithUndo(id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${bookingLabel(booking, id)} akan dibatalkan.`, 'approved', booking?.adminNotes);
   };
 
   const handleConfirmDecline = (reason: string) => {
     const target = declineTarget; setDeclineTarget(null); if (!target) return;
-    void runStatusUpdateWithUndo(target.id, 'declined', reason, `Reservasi ${bookingLabel(target, target.id)} ditolak.`, 'pending', target.adminNotes);
+    void runStatusUpdateWithUndo(target.id, 'declined', reason, `Reservasi ${bookingLabel(target, target.id)} akan ditolak.`, 'pending', target.adminNotes);
   };
 
   const handleSaveSchedule = async (visitDate: string, timeSlotStart: string) => {
@@ -222,7 +255,7 @@ export function useBookingsView({
     selectedBookingDetail, setSelectedBookingId,
     declineTarget, setDeclineTarget, editTarget, setEditTarget,
     noShowTargetId, setNoShowTargetId, cancelTargetId, setCancelTargetId, completeTargetId, setCompleteTargetId,
-    undoAction, dismissUndoAction, handleUndoAction,
+    undoAction, dismissUndoAction, handleUndoAction, commitUndoAction,
     pendingBookingId, pendingAction, actionError,
     page, totalPages, listTopRef, capacityOpen, setCapacityOpen,
     statusCounts, filteredBookings, pagedBookings,

@@ -14,7 +14,7 @@
 
 - **Variabel:** Template mendukung variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
 - **Fallback `{{bookingURL}}`:** Jika `publicContent.bookingUrl` kosong/tidak diisi, sistem memakai fallback `https://rans-booking.pages.dev/` saat membangun variabel template (GAS) dan preview.
-- **Undo admin:** Aksi **Urungkan** mengirim `skipNotification=true` sehingga email notifikasi status/perubahan jadwal tidak dikirim ulang; sinkronisasi kalender tetap berjalan.
+- **Undo admin:** Aksi status masuk jendela urungkan di UI. Sebelum finalisasi, status/email belum dikirim. Jika **Urungkan** ditekan setelah commit sudah berjalan/selesai, klien mengembalikan status dengan `skipNotification=true` sehingga email notifikasi tidak dikirim ulang; sinkronisasi kalender tetap berjalan.
 
 ```mermaid
 flowchart TD

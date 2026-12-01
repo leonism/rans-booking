@@ -74,10 +74,11 @@ export function useBookingWizard({
     const eventDay = findSpecialEventDay(selectedDate, config.specialEventDays);
     return eventDay && eventDay.isPublished !== false ? eventDay : null;
   }, [selectedDate, config.specialEventDays]);
-  const isPurposeLocked = !!selectedEventDay;
+  const isFullDayEvent = !!selectedEventDay && selectedEventDay.coverage !== 'time_window';
+  const isPurposeLocked = isFullDayEvent;
 
   useEffect(() => {
-    if (selectedEventDay) {
+    if (isFullDayEvent && selectedEventDay) {
       if (purpose !== selectedEventDay.purposeId) {
         setPurpose(selectedEventDay.purposeId);
       }
@@ -86,7 +87,7 @@ export function useBookingWizard({
     if (!purposeOptions.some((p) => p.id === purpose)) {
       setPurpose(purposeOptions[0]?.id || 'silaturahmi');
     }
-  }, [purposeOptions, purpose, selectedEventDay]);
+  }, [purposeOptions, purpose, selectedEventDay, isFullDayEvent]);
 
   const selectedPurpose = useMemo(() => {
     const inOptions = purposeOptions.find((p) => p.id === purpose);
@@ -99,12 +100,17 @@ export function useBookingWizard({
     return purposeOptions[0];
   }, [purposeOptions, purpose, selectedEventDay, config.visitPurposes]);
 
+  const eventPurposeSelected = !!selectedEventDay && purpose === selectedEventDay.purposeId;
+  const slotMax = Math.max(
+    1,
+    Number((eventPurposeSelected ? selectedEventDay?.maxVisitorsPerSlot : undefined) ?? config.maxVisitorsPerSlot) || 1
+  );
   const purposeMinVisitors = Math.max(1, Number(selectedPurpose?.minVisitors) || 1);
   const purposeMaxVisitors = Number.isFinite(Number(selectedPurpose?.maxVisitors)) && Number(selectedPurpose?.maxVisitors) > 0
     ? Math.floor(Number(selectedPurpose?.maxVisitors))
-    : config.maxVisitorsPerSlot;
+    : slotMax;
   const effectiveVisitorMin = purposeMinVisitors;
-  const effectiveVisitorMax = Math.max(purposeMinVisitors, Math.min(config.maxVisitorsPerSlot, purposeMaxVisitors));
+  const effectiveVisitorMax = Math.max(purposeMinVisitors, Math.min(slotMax, purposeMaxVisitors));
 
   const organizationRequired = visitorFormPolicy.organization === 'required' || selectedPurpose?.requiresOrganization === true;
   const organizationHidden = visitorFormPolicy.organization === 'hidden' && selectedPurpose?.requiresOrganization !== true;
@@ -122,14 +128,14 @@ export function useBookingWizard({
   useEffect(() => {
     if (!selectedDate) return;
 
-    const eventForDate = findSpecialEventDay(selectedDate, config.specialEventDays);
-    const effectivePurpose = eventForDate && eventForDate.isPublished !== false ? eventForDate.purposeId : undefined;
-
     const getCapacity = (dateStr: string): DailyCapacity => {
       const event = findSpecialEventDay(dateStr, config.specialEventDays);
-      const purposeForDate = event && event.isPublished !== false ? event.purposeId : undefined;
+      const purposeForDate =
+        event && event.isPublished !== false
+          ? (event.coverage === 'time_window' ? purpose : event.purposeId)
+          : undefined;
       const availabilitySlots = publicAvailability?.[dateStr];
-      if (availabilitySlots && availabilitySlots.length > 0) {
+      if (availabilitySlots && availabilitySlots.length > 0 && !(event && event.isPublished !== false)) {
         return dailyCapacityFromAvailability(dateStr, config, availabilitySlots, purposeForDate);
       }
       return getDailyCapacity(dateStr, config, existingBookings, purposeForDate);
@@ -137,9 +143,12 @@ export function useBookingWizard({
 
     const getSlots = (dateStr: string): TimeSlotOption[] => {
       const event = findSpecialEventDay(dateStr, config.specialEventDays);
-      const purposeForDate = event && event.isPublished !== false ? event.purposeId : effectivePurpose;
+      const purposeForDate =
+        event && event.isPublished !== false
+          ? (event.coverage === 'time_window' ? purpose : event.purposeId)
+          : purpose;
       const availabilitySlots = publicAvailability?.[dateStr];
-      // For event days, prefer local computation with event purpose to ensure overrides/lock are correct.
+      // For event days, prefer local computation so time_window/full_day rules are correct.
       if (event && event.isPublished !== false) {
         return generateTimeSlots(dateStr, config, existingBookings, new Date(), { purpose: purposeForDate });
       }
@@ -180,7 +189,7 @@ export function useBookingWizard({
       const stillAvailable = slots.find((s) => s.start === selectedSlot.start && s.isAvailable);
       if (!stillAvailable) setSelectedSlot(null);
     }
-  }, [selectedDate, config, existingBookings, publicAvailability]);
+  }, [selectedDate, config, existingBookings, publicAvailability, purpose]);
 
   const getStep1Errors = (): Record<string, string> => {
     const errs: Record<string, string> = {};

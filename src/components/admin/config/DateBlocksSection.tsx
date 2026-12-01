@@ -3,7 +3,9 @@ import { ChevronDown } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
 import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { buildConfigTimeOptions } from '@/src/components/admin/config/shared/timeOptions';
 import { useDateBlocks } from '@/src/components/admin/config/blockers/useDateBlocks';
 import { FullDayBlocksPanel } from '@/src/components/admin/config/blockers/FullDayBlocksPanel';
 import { DateSpecificSlotBlocksPanel } from '@/src/components/admin/config/blockers/DateSpecificSlotBlocksPanel';
@@ -20,6 +22,8 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
 }) => {
   const [open, setOpen] = React.useState(defaultOpen);
   const vm = useDateBlocks({ localConfig, setLocalConfig, onUpdateConfig });
+  const enabled = localConfig.blockedDatesEnabled !== false;
+  const timeOptions = React.useMemo(() => buildConfigTimeOptions(localConfig), [localConfig.operatingHoursStart, localConfig.operatingHoursEnd, localConfig.slotIntervalMinutes]);
 
   return (
     <section id="blockers-dates" data-config-section="blockers-dates" className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40">
@@ -27,7 +31,7 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tanggal Libur & Pengecualian</h3>
-            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[length:var(--text-11)] font-semibold tabular-nums text-slate-600">{localConfig.blockedDates.length}</span>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">{localConfig.blockedDates.length}</span>
             <InlineInfo label="Tanggal Libur & Pengecualian" hint="Blokir tanggal tertentu (libur, acara internal, renovasi) agar tidak bisa dipesan pengunjung. Anda juga bisa memblokir jam tertentu pada tanggal tertentu." />
           </div>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Blokir tanggal penuh atau jam tertentu pada tanggal spesifik.</p>
@@ -43,6 +47,20 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
       </div>
       {open ? (
         <div className="space-y-5 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                  <span>Aktifkan Tanggal Libur &amp; Pengecualian</span>
+                  <InlineInfo label="Aktifkan Tanggal Libur & Pengecualian" hint="Jika nonaktif, blokir tanggal penuh dan blokir jam pada tanggal tertentu diabaikan." />
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan tanggal libur &amp; pengecualian.</span>
+              </span>
+              <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, blockedDatesEnabled: checked }))} aria-label="Aktifkan Tanggal Libur & Pengecualian" />
+            </div>
+          </div>
+
+          <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <FullDayBlocksPanel
             localConfig={localConfig}
             newDate={vm.newDate} setNewDate={vm.setNewDate}
@@ -68,9 +86,11 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
               slotError={vm.slotError}
               pendingDeleteSlotId={vm.pendingDeleteSlotId} setPendingDeleteSlotId={vm.setPendingDeleteSlotId}
               slotDateId={vm.slotDateId} slotStartId={vm.slotStartId} slotEndId={vm.slotEndId} slotReasonId={vm.slotReasonId}
+              timeOptions={timeOptions}
               onAdd={vm.addDateSpecificSlot} onRemove={vm.removeDateSpecificSlot}
             />
           </div>
+          </fieldset>
 
           {vm.undoAction && <UndoToast message={vm.undoAction.message} onUndo={() => void vm.handleUndoAction()} onDismiss={vm.dismissUndoAction} />}
         </div>

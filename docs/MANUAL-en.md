@@ -295,8 +295,8 @@ flowchart TD
 
 1. Open `/`.
 2. Fill in **Identity** (name, email, WhatsApp, organization if requested).
-3. Choose an available **Schedule & Slot**. If the date is a **Special Event Day** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), it is marked as an event and the visit purpose is locked to that event.
-4. Fill in **Visit Plan** (purpose, visitor count, notes/donation, and consent). For special event days, purpose is locked automatically.
+3. Choose an available **Schedule & Slot**. If the date is a **Special Event Day** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), it is marked as an event. A `full_day` event locks the visit purpose for the whole date; a `time_window` event reserves only its time period for the event purpose while normal purposes remain available outside that period.
+4. Fill in **Visit Plan** (purpose, visitor count, notes/donation, and consent). For `full_day` special events, purpose is locked automatically. For `time_window` events, choose the event purpose inside the event window or a normal purpose outside it.
 5. Review in **Confirmation**, then submit.
 
 #### What Happens After Submit
@@ -363,7 +363,10 @@ Visitors get a success screen containing Booking ID + Confirmation Code.
 
 #### Undo Example
 
-If you click a status action by mistake, use **Undo** from the toast (if available). Undo restores the previous status and `adminNotes`, uses `skipNotification` so notification emails are not resent; calendar sync still runs.
+When you click a status action (Approve/Decline/Complete/Cancel/No-show), the action enters an **undo window** (toast). During this window, the status change and email are not finalized yet.
+- **Undo**: cancels the action before finalization (no status change/email).
+- **Timer expires / toast dismissed (X)**: the action is finalized. Status is updated and the related notification email is sent once (if enabled/eligible). In the booking detail modal, the modal closes when the timer expires.
+- If undo happens after commit already started/completed, the system restores the previous status and `adminNotes` with `skipNotification` so notification emails are not resent; calendar sync still runs.
 
 ---
 

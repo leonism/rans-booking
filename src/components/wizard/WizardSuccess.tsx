@@ -53,9 +53,18 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
           className="text-sm text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed animate-rise-in whitespace-pre-line"
           style={{ animationDelay: 'var(--delay-2)' }}
         >
-          {config.publicContent?.successMessage?.trim()
-            ? config.publicContent.successMessage
-            : `${t('wizard.successDesc', { email: booking.email })} ${t('wizard.successSpamNote')} ${t('wizard.successContactNote')}`}
+          {(() => {
+            const custom = config.publicContent?.successMessage?.trim();
+            if (custom) {
+              // Strip leftover "Terimakasih"/"Terima kasih" fragments (heading already shows thanks).
+              const cleaned = custom
+                .replace(/\bTerima\s*kasih\b[,.!]*\s*/gi, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+              if (cleaned) return cleaned;
+            }
+            return `${t('wizard.successDesc', { email: booking.email })} ${t('wizard.successSpamNote')} ${t('wizard.successContactNote')}`;
+          })()}
         </p>
 
         <div

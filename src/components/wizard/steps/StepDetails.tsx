@@ -129,10 +129,16 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
         <p className="text-xs text-slate-500">{t('wizard.step3Desc')}</p>
       </div>
 
-      {isPurposeLocked && selectedEventDay && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p className="font-semibold">Tujuan dikunci untuk acara: {selectedEventDay.title}</p>
-          <p className="mt-0.5 text-xs text-amber-800">Tanggal yang dipilih adalah hari acara khusus. Anda tetap dapat mengisi jumlah pengunjung dan catatan.</p>
+      {selectedEventDay && (
+        <div className={`rounded-xl border px-4 py-3 text-sm ${isPurposeLocked ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50/70 text-emerald-900'}`}>
+          <p className="font-semibold">
+            {isPurposeLocked ? `Tujuan dikunci untuk acara: ${selectedEventDay.title}` : `Hari acara khusus: ${selectedEventDay.title}`}
+          </p>
+          <p className={`mt-0.5 text-xs ${isPurposeLocked ? 'text-amber-800' : 'text-emerald-800'}`}>
+            {selectedEventDay.coverage === 'time_window' && selectedEventDay.startTime && selectedEventDay.endTime
+              ? `Periode ${selectedEventDay.startTime}–${selectedEventDay.endTime} dikhususkan untuk tujuan acara. Di luar periode tersebut, Anda tetap dapat memilih tujuan kunjungan biasa.`
+              : 'Tanggal yang dipilih adalah hari acara khusus. Anda tetap dapat mengisi jumlah pengunjung dan catatan.'}
+          </p>
         </div>
       )}
 

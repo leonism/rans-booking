@@ -19,8 +19,8 @@ export function useEditBookingScheduleModal({ booking, config, bookings, onSave,
 
   const bookingsExcludingTarget = useMemo(() => bookings.filter(b => b.id !== booking.id), [bookings, booking.id]);
   const slots = useMemo(
-    () => (visitDate ? generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'admin' }) : []),
-    [visitDate, config, bookingsExcludingTarget]
+    () => (visitDate ? generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'admin', purpose: booking.purpose }) : []),
+    [visitDate, config, bookingsExcludingTarget, booking.purpose]
   );
 
   useEffect(() => {

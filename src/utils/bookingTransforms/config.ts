@@ -81,7 +81,9 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     timezone: normalizeTimezone(safe.timezone),
     breakStartTime: primaryBlocker?.startTime || safe.breakStartTime || DEFAULT_CONFIG.breakStartTime,
     breakEndTime: primaryBlocker?.endTime || safe.breakEndTime || DEFAULT_CONFIG.breakEndTime,
+    timeSlotBlockersEnabled: safe.timeSlotBlockersEnabled !== false && safe.timeSlotBlockersEnabled !== 'false',
     timeSlotBlockers,
+    blockedDatesEnabled: safe.blockedDatesEnabled !== false && safe.blockedDatesEnabled !== 'false',
     dateSpecificTimeSlotBlockers,
     operatingDays: Array.isArray(safe.operatingDays)
       ? normalizeOperatingDays(safe.operatingDays)
@@ -94,7 +96,9 @@ export const normalizeConfig = (raw: unknown): SystemConfig => {
     allowApprovedScheduleEdit:
       safe.allowApprovedScheduleEdit === true || safe.allowApprovedScheduleEdit === 'true',
     blockedDates: Array.isArray(safe.blockedDates) ? safe.blockedDates : DEFAULT_CONFIG.blockedDates,
+    recurringBlockedDatesEnabled: safe.recurringBlockedDatesEnabled !== false && safe.recurringBlockedDatesEnabled !== 'false',
     recurringBlockedDates: normalizeRecurringBlockedDates(safe.recurringBlockedDates),
+    specialEventDaysEnabled: safe.specialEventDaysEnabled !== false && safe.specialEventDaysEnabled !== 'false',
     specialEventDays: normalizeSpecialEventDays(safe.specialEventDays),
     visitPurposes: normalizeVisitPurposes(safe.visitPurposes),
     visitorFormPolicy: normalizeVisitorFormPolicy(safe.visitorFormPolicy),

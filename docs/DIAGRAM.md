@@ -280,7 +280,7 @@ flowchart TD
 ```
 
 Notes:
-- `skipNotification=true` is used by admin **Urungkan (Undo)** flows to avoid resending notification emails when reverting an action; calendar lifecycle sync still runs. Undo also restores the previous `adminNotes` in the admin UI/client flow.
+- Admin status actions enter an **undo window** in the UI: before finalization no status API/email is sent. On timer expire/dismiss the action is committed once. If **Urungkan** is clicked after commit already started/completed, the client reverts with `skipNotification=true` to avoid resending notification emails; calendar lifecycle sync still runs. Undo also restores the previous `adminNotes`.
 - If an admin schedule update is unchanged (same date/start/end), the UI blocks submit and backend returns `unchanged:true` with no write/email/log.
 - `sendTemplateEmail_` only sends when the booking has a valid email, the visitor event/notification setting is enabled, and a template exists; failures are best-effort and logged, not blocking the write.
 - Automatic completion/reminder/thank-you catch-up automations follow their own automation/notification policy gates.

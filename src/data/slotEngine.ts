@@ -1,10 +1,9 @@
-import type { Booking, DailyCapacity, SystemConfig, TimeSlotOption } from '@/src/types/booking';
+import type { Booking, DailyCapacity, SpecialEventCoverage, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { combineDateTime, dayOfWeek, minutesToTime, normalizeTimezone, timeToMinutes, todayString } from '@/src/utils/date';
-import { isActiveBookingStatus } from '@/src/data/bookingStatus';
 import { normalizeOperatingDays } from '@/src/data/operatingDays';
 import { getEffectiveOperatingHoursForDay } from '@/src/data/operatingHours';
 import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
-import { findSpecialEventDay } from '@/src/data/specialEventDays';
+import { findSpecialEventDay, getSpecialEventCoverage } from '@/src/data/specialEventDays';
 import { normalizeOperationPolicies } from '@/src/data/operationPolicies';
 import { normalizeTimeSlotBlockers } from '@/src/data/timeSlotBlockers';
 import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
@@ -23,32 +22,42 @@ interface GlobalAvailability {
     title: string;
     description?: string;
     purposeId: string;
+    coverage: SpecialEventCoverage;
+    startTime?: string;
+    endTime?: string;
   };
 }
 
 /**
  * Evaluates rules that affect every slot on a given date.
- * When `purpose` is provided (or empty string for "no purpose selected"), event-only
- * days are only available for their linked purpose. If `purpose` is undefined, the
- * date is treated as available for its event purpose (calendar/display use).
+ * `full_day` events reserve the whole date for the event purpose. `time_window`
+ * events reserve only start-end for the event purpose; normal purposes remain
+ * available outside that window (slot-level blocking is applied in generateTimeSlots).
  */
 export function getGlobalAvailability(dateStr: string, config: SystemConfig, purpose?: string): GlobalAvailability {
   const today = todayString();
   const safeOperatingDays = normalizeOperatingDays(config.operatingDays);
-  const safeBlockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  const blockedDatesEnabled = config.blockedDatesEnabled !== false;
+  const recurringBlockedDatesEnabled = config.recurringBlockedDatesEnabled !== false;
+  const specialEventDaysEnabled = config.specialEventDaysEnabled !== false;
+  const safeBlockedDates = blockedDatesEnabled && Array.isArray(config.blockedDates) ? config.blockedDates : [];
 
   const dow = dayOfWeek(dateStr);
   const isClosedDay = dow < 0 || !safeOperatingDays.includes(dow);
   const blocked = safeBlockedDates.find(b => b.date === dateStr);
-  const recurringBlocked = !isClosedDay ? findRecurringBlockedDate(dateStr, config.recurringBlockedDates) : null;
-  const eventDay = findSpecialEventDay(dateStr, config.specialEventDays);
+  const recurringBlocked = !isClosedDay && recurringBlockedDatesEnabled ? findRecurringBlockedDate(dateStr, config.recurringBlockedDates) : null;
+  const eventDay = specialEventDaysEnabled ? findSpecialEventDay(dateStr, config.specialEventDays) : null;
   const publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  const coverage = getSpecialEventCoverage(publishedEvent);
   const eventMeta = publishedEvent ? {
     id: publishedEvent.id,
     date: publishedEvent.date,
     title: publishedEvent.title,
+    coverage,
     ...(publishedEvent.description ? { description: publishedEvent.description } : {}),
-    purposeId: publishedEvent.purposeId
+    purposeId: publishedEvent.purposeId,
+    ...(publishedEvent.startTime ? { startTime: publishedEvent.startTime } : {}),
+    ...(publishedEvent.endTime ? { endTime: publishedEvent.endTime } : {})
   } : undefined;
   const isPast = dateStr < today;
 
@@ -98,8 +107,25 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig, pur
   }
   if (publishedEvent) {
     const purposeValue = String(purpose ?? '').trim();
-    const purposeMatches = purpose === undefined ? true : purposeValue === publishedEvent.purposeId;
-    if (!purposeMatches) {
+    const purposeMatchesEvent = purposeValue !== '' && purposeValue === publishedEvent.purposeId;
+    const purposeIsNormal = purposeValue !== '' && !purposeMatchesEvent;
+
+    if (coverage === 'time_window') {
+      // Partial-day event: date remains generally available. Slot-level rules
+      // enforce event window reservation in generateTimeSlots.
+      return {
+        available: true,
+        reason: '',
+        isPast,
+        isClosedDay,
+        isBlocked: false,
+        isEventDay: true,
+        eventDay: eventMeta
+      };
+    }
+
+    // full_day: whole date is reserved for the event purpose.
+    if (purposeIsNormal) {
       return {
         available: false,
         reason: `Khusus acara: ${publishedEvent.title}`,
@@ -110,6 +136,7 @@ export function getGlobalAvailability(dateStr: string, config: SystemConfig, pur
         eventDay: eventMeta
       };
     }
+    // purpose undefined (calendar/display) or matching event purpose
     return {
       available: true,
       reason: '',
@@ -141,41 +168,61 @@ export function generateTimeSlots(
   const purpose = options?.purpose;
   const policies = normalizeOperationPolicies(config.operationPolicies);
   const blockedPolicy = policies.blockedSlotOverride;
-  const eventDay = findSpecialEventDay(dateStr, config.specialEventDays);
+  const timeSlotBlockersEnabled = config.timeSlotBlockersEnabled !== false;
+  const blockedDatesEnabled = config.blockedDatesEnabled !== false;
+  const specialEventDaysEnabled = config.specialEventDaysEnabled !== false;
+  const eventDay = specialEventDaysEnabled ? findSpecialEventDay(dateStr, config.specialEventDays) : null;
   const publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  const coverage = getSpecialEventCoverage(publishedEvent);
   const purposeValue = String(purpose ?? '').trim();
-  const eventApplies = !!publishedEvent && (purpose === undefined || purposeValue === publishedEvent.purposeId);
+  const isEventPurpose = !!publishedEvent && purposeValue !== '' && purposeValue === publishedEvent.purposeId;
+  // For full_day, event applies to event purpose or undefined (calendar/display).
+  // For time_window, event purpose gets event-window-only slots; normal purpose gets normal slots with window reserved.
+  const fullDayEventApplies = !!publishedEvent && coverage === 'full_day' && (purpose === undefined || isEventPurpose);
+  const timeWindowEventPurposeMode = !!publishedEvent && coverage === 'time_window' && isEventPurpose;
 
   const dow = dayOfWeek(dateStr);
   const effectiveHours = dow >= 0
     ? getEffectiveOperatingHoursForDay(dow, config)
     : { start: config.operatingHoursStart || '09:00', end: config.operatingHoursEnd || '16:30' };
-  const eventHours = eventApplies && publishedEvent?.startTime && publishedEvent?.endTime
+  const eventWindow = publishedEvent?.startTime && publishedEvent?.endTime
     ? { start: publishedEvent.startTime, end: publishedEvent.endTime }
+    : null;
+  const activeHours = (fullDayEventApplies || timeWindowEventPurposeMode) && eventWindow
+    ? eventWindow
     : effectiveHours;
-  const startTotalMinutes = timeToMinutes(eventHours.start || config.operatingHoursStart || '09:00');
-  const endTotalMinutes = timeToMinutes(eventHours.end || config.operatingHoursEnd || '16:30');
-  const recurringBlockers = normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
-    .map((b) => ({
-      ...b,
-      startMinutes: timeToMinutes(b.startTime),
-      endMinutes: timeToMinutes(b.endTime)
-    }))
-    .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
-  const dateSpecificBlockers = normalizeDateSpecificTimeSlotBlockers(config.dateSpecificTimeSlotBlockers)
-    .filter((b) => b.date === dateStr)
-    .map((b) => ({
-      id: b.id,
-      label: b.reason || 'Waktu Tidak Tersedia',
-      startTime: b.startTime,
-      endTime: b.endTime,
-      startMinutes: timeToMinutes(b.startTime),
-      endMinutes: timeToMinutes(b.endTime)
-    }))
-    .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes);
-  // Event-only days use the event's own window; recurring/date-specific blockers are not applied.
-  const blockers = eventApplies ? [] : [...recurringBlockers, ...dateSpecificBlockers];
-  const interval = Math.max(5, Number((eventApplies ? publishedEvent?.slotIntervalMinutes : undefined) ?? config.slotIntervalMinutes) || 60);
+  const startTotalMinutes = timeToMinutes(activeHours.start || config.operatingHoursStart || '09:00');
+  const endTotalMinutes = timeToMinutes(activeHours.end || config.operatingHoursEnd || '16:30');
+  const eventWindowMinutes = eventWindow
+    ? { start: timeToMinutes(eventWindow.start), end: timeToMinutes(eventWindow.end) }
+    : null;
+  const recurringBlockers = timeSlotBlockersEnabled
+    ? normalizeTimeSlotBlockers(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime)
+        .map((b) => ({
+          ...b,
+          startMinutes: timeToMinutes(b.startTime),
+          endMinutes: timeToMinutes(b.endTime)
+        }))
+        .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes)
+    : [];
+  const dateSpecificBlockers = blockedDatesEnabled
+    ? normalizeDateSpecificTimeSlotBlockers(config.dateSpecificTimeSlotBlockers)
+        .filter((b) => b.date === dateStr)
+        .map((b) => ({
+          id: b.id,
+          label: b.reason || 'Waktu Tidak Tersedia',
+          startTime: b.startTime,
+          endTime: b.endTime,
+          startMinutes: timeToMinutes(b.startTime),
+          endMinutes: timeToMinutes(b.endTime)
+        }))
+        .filter((b) => !Number.isNaN(b.startMinutes) && !Number.isNaN(b.endMinutes) && b.startMinutes < b.endMinutes)
+    : [];
+  // full_day event uses its own window and ignores normal blockers. time_window event purpose
+  // is also limited to the event window; normal purposes keep normal blockers outside the window.
+  const blockers = (fullDayEventApplies || timeWindowEventPurposeMode) ? [] : [...recurringBlockers, ...dateSpecificBlockers];
+  const usesEventOverrides = fullDayEventApplies || timeWindowEventPurposeMode;
+  const interval = Math.max(5, Number((usesEventOverrides ? publishedEvent?.slotIntervalMinutes : undefined) ?? config.slotIntervalMinutes) || 60);
 
   if (
     Number.isNaN(startTotalMinutes) ||
@@ -197,8 +244,8 @@ export function generateTimeSlots(
     return b.status === 'approved' || b.status === 'pending';
   });
   const totalVisitorsToday = countedBookingsForDate.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
-  const maxPerSlot = Math.max(1, Number((eventApplies ? publishedEvent?.maxVisitorsPerSlot : undefined) ?? config.maxVisitorsPerSlot) || 10);
-  const maxPerDay = Math.max(1, Number((eventApplies ? publishedEvent?.maxVisitorsTotal : undefined) ?? config.maxVisitorsPerDay) || 25);
+  const maxPerSlot = Math.max(1, Number((usesEventOverrides ? publishedEvent?.maxVisitorsPerSlot : undefined) ?? config.maxVisitorsPerSlot) || 10);
+  const maxPerDay = Math.max(1, Number((usesEventOverrides ? publishedEvent?.maxVisitorsTotal : undefined) ?? config.maxVisitorsPerDay) || 25);
   const leadTimeMs = Math.max(0, Number(config.leadTimeHours) || 0) * 60 * 60 * 1000;
   const isDayFull = totalVisitorsToday >= maxPerDay;
 
@@ -211,6 +258,15 @@ export function generateTimeSlots(
     const overlappingBlocker = blockers.find(
       (b) => slotStartMin < b.endMinutes && slotEndMin > b.startMinutes
     );
+    const overlapsTimeWindowEvent =
+      !!publishedEvent &&
+      coverage === 'time_window' &&
+      !isEventPurpose &&
+      !!eventWindowMinutes &&
+      !Number.isNaN(eventWindowMinutes.start) &&
+      !Number.isNaN(eventWindowMinutes.end) &&
+      slotStartMin < eventWindowMinutes.end &&
+      slotEndMin > eventWindowMinutes.start;
 
     const startStr = minutesToTime(slotStartMin);
     const endStr = minutesToTime(slotEndMin);
@@ -233,9 +289,12 @@ export function generateTimeSlots(
     const overridesApplied: NonNullable<TimeSlotOption['overridesApplied']> = {};
 
     if (!globalState.available) {
-      // Hard block (past/closed/blocked date) - never overridable.
+      // Hard block (past/closed/blocked date/full-day event mismatch) - never overridable.
       isAvailable = false;
       reason = globalState.reason;
+    } else if (overlapsTimeWindowEvent) {
+      isAvailable = false;
+      reason = `Khusus acara: ${publishedEvent?.title || 'Acara khusus'}`;
     } else {
       const blockedByBlocker = !!overlappingBlocker;
       const canUseBlockedSlotOverride =
@@ -355,20 +414,27 @@ export function getDailyCapacity(
 
   const totalVisitors = countedBookings.reduce((sum, b) => sum + (Number(b.visitorCount) || 0), 0);
   const totalBookings = countedBookings.length;
-  const maxPerDay = Math.max(1, Number((globalState.isEventDay ? (config.specialEventDays?.find((e) => e.id === eventDay?.id)?.maxVisitorsTotal) : undefined) ?? config.maxVisitorsPerDay) || 25);
+  const coverage = getSpecialEventCoverage(eventDay ? { coverage: eventDay.coverage } : null);
+  const purposeValue = String(purpose ?? '').trim();
+  const isEventPurpose = !!eventDay && purposeValue !== '' && purposeValue === eventDay.purposeId;
+  const eventOverridesApply = !!globalState.isEventDay && (coverage === 'full_day' ? (purpose === undefined || isEventPurpose) : isEventPurpose);
+  const maxPerDay = Math.max(
+    1,
+    Number((eventOverridesApply ? (config.specialEventDays?.find((e) => e.id === eventDay?.id)?.maxVisitorsTotal) : undefined) ?? config.maxVisitorsPerDay) || 25
+  );
   const thresholds = normalizeCapacityThresholdsLocal(config);
   const utilization = maxPerDay > 0 ? (totalVisitors / maxPerDay) * 100 : 0;
 
   let status: DailyCapacity['status'] = 'available';
   if (globalState.isPast) {
     status = 'past';
-  } else if (!globalState.available && (globalState.isClosedDay || globalState.isBlocked || (globalState.isEventDay && String(purpose ?? '').trim() !== '' && String(purpose ?? '').trim() !== eventDay?.purposeId))) {
+  } else if (!globalState.available && (globalState.isClosedDay || globalState.isBlocked || (globalState.isEventDay && coverage === 'full_day' && purposeValue !== '' && !isEventPurpose))) {
     status = 'closed';
   } else if (utilization >= thresholds.fullAt) {
     status = 'full';
   } else if (utilization >= thresholds.moderateAt) {
     status = 'moderate';
-  } else if (globalState.isEventDay) {
+  } else if (globalState.isEventDay && coverage === 'full_day') {
     status = 'event';
   }
 
@@ -380,8 +446,8 @@ export function getDailyCapacity(
     pendingVisitors,
     isBlocked: globalState.isBlocked,
     isPast: globalState.isPast,
-    isClosedDay: globalState.isClosedDay && !globalState.isEventDay,
+    isClosedDay: globalState.isClosedDay && !(globalState.isEventDay && coverage === 'full_day'),
     status,
-    ...(globalState.isEventDay ? { isEventDay: true, eventTitle: eventDay?.title, eventPurposeId: eventDay?.purposeId } : {})
+    ...(globalState.isEventDay ? { isEventDay: true, eventTitle: eventDay?.title, eventPurposeId: eventDay?.purposeId, eventCoverage: coverage } : {})
   };
 }
