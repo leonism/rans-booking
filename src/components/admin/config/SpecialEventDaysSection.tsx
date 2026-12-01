@@ -3,6 +3,7 @@ import { Ban, CalendarPlus, Check, Pencil, Trash2, X } from 'lucide-react';
 import type { SpecialEventDay, SystemConfig } from '@/src/types/booking';
 import { normalizeSpecialEventDays } from '@/src/data/specialEventDays';
 import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
+import { formatDisplayDate } from '@/src/utils/date';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
@@ -158,7 +159,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                         {ev.isPublished !== false ? 'Publik' : 'Draft'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600">{ev.date} · Tujuan: {purposeLabel}</p>
+                    <p className="text-xs text-slate-600">{formatDisplayDate(ev.date, localConfig.dateFormat)} · Tujuan: {purposeLabel}</p>
                     {ev.description ? <p className="mt-1 text-xs text-slate-500">{ev.description}</p> : null}
                   </div>
                   <div className="flex items-center gap-2">

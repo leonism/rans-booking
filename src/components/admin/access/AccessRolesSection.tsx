@@ -87,6 +87,9 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
             {roles.map((role) => {
               const deleteGuard = canDeleteRole(role, users);
               const canDeleteThis = canDeleteRoles && deleteGuard.ok;
+              const deleteTooltip = canDeleteThis
+                ? 'Hapus role ini. Role yang masih dipakai tidak bisa dihapus.'
+                : 'reason' in deleteGuard ? deleteGuard.reason : 'Role ini tidak dapat dihapus.';
               const active = roleForm.id === role.id;
               return (
                 <div key={role.id} className={`rounded-xl border p-3.5 transition-[border-color,background-color,box-shadow] duration-150 ${active ? 'border-brand-primary/40 bg-brand-primary/5 shadow-surface' : 'border-slate-200/80 bg-white hover:border-slate-300/70'}`}>
@@ -117,7 +120,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                               </Button>
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>{canDeleteThis ? 'Hapus role ini. Role yang masih dipakai tidak bisa dihapus.' : (!deleteGuard.ok ? deleteGuard.reason : 'Role ini tidak dapat dihapus.')}</TooltipContent>
+                          <TooltipContent>{deleteTooltip}</TooltipContent>
                         </Tooltip>
                       )}
                     </div>

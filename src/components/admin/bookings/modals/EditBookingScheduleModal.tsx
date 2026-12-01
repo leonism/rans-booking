@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, X } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
-import { formatDisplayTimeRange, todayString, normalizeTimezone } from '@/src/utils/date';
+import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone, todayString } from '@/src/utils/date';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import { useEditBookingScheduleModal } from '@/src/components/admin/bookings/modals/useEditBookingScheduleModal';
@@ -92,7 +92,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
           <div className="text-xs font-medium text-slate-500">Jadwal saat ini</div>
           <div className="mt-0.5 font-medium text-slate-900">
-            {booking.visitDate} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}
+            {formatDisplayDate(booking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(booking.timeSlotStart, booking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:opacity-60"
         >
           {vm.isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CalendarClock className="h-4 w-4" aria-hidden="true" />}
-          <span>{vm.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+          <span>{vm.isSubmitting ? 'Menyimpan...' : 'Simpan'}</span>
         </button>
       </div>
     </form>
