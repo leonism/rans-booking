@@ -16,6 +16,17 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
       <div className="mt-0.5 text-xs text-slate-600">
         {form.visitDate ? formatDisplayDate(form.visitDate) : 'Tanggal belum dipilih'} · {Number.isFinite(form.visitorCountNum) && form.visitorCountNum > 0 ? form.visitorCountNum : 0} orang · {form.purposeLabel}
       </div>
+      {form.selectedEventDay ? (
+        <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800 ring-1 ring-emerald-200/70">
+          <span className="inline-flex items-center rounded-full bg-brand-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+            Hari Acara Khusus
+          </span>
+          <span className="font-medium">{form.selectedEventDay.title}</span>
+          {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">{form.selectedEventDay.startTime}–{form.selectedEventDay.endTime}</span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
 
     <div>

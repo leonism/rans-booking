@@ -120,27 +120,32 @@ export interface BlockedDate {
   reason: string;
 }
 
+export type SpecialEventCoverage = 'full_day' | 'time_window';
+
 /**
- * A date that is closed for normal visit purposes but open for registration
- * tied to a specific festive/event purpose.
+ * A special event day. `full_day` reserves the whole date for the event purpose
+ * (current behavior). `time_window` reserves only startTime-endTime for the event
+ * purpose; normal visit purposes can book outside that window.
  */
 export interface SpecialEventDay {
   id: string;
   date: string; // YYYY-MM-DD
   title: string;
   description?: string;
-  /** Visit purpose ID allowed for this event day. */
+  /** Visit purpose ID allowed for this event. */
   purposeId: string;
   /** Whether the event is visible/bookable on the public wizard. */
   isPublished?: boolean;
-  /** Optional time window override; defaults to operating hours for the day. */
+  /** Reservation coverage. Missing value is treated as full_day for backward compatibility. */
+  coverage?: SpecialEventCoverage;
+  /** Time window. Optional for full_day (defaults to operating hours), required for time_window. */
   startTime?: string;
   endTime?: string;
   /** Optional slot interval override (minutes). */
   slotIntervalMinutes?: number;
   /** Optional per-slot visitor cap override. */
   maxVisitorsPerSlot?: number;
-  /** Optional total visitor cap override for the event day. */
+  /** Optional total visitor cap override for the event day/window. */
   maxVisitorsTotal?: number;
 }
 
@@ -379,8 +384,12 @@ export interface SystemConfig {
   breakStartTime: string; // "11:30"
   /** Legacy single break window; kept in sync with the first time slot blocker. */
   breakEndTime: string; // "13:00"
+  /** Master toggle for daily rest / time-slot blockers (Waktu Istirahat Harian). Defaults to true. */
+  timeSlotBlockersEnabled?: boolean;
   /** Configurable blocked time windows within operating hours (e.g. istirahat balita). */
   timeSlotBlockers?: TimeSlotBlocker[];
+  /** Master toggle for date exceptions section (Tanggal Libur & Pengecualian): full-day blocks + date-specific slot blocks. Defaults to true. */
+  blockedDatesEnabled?: boolean;
   /** Block time slot ranges only on specific dates (e.g. special event, partial closure). */
   dateSpecificTimeSlotBlockers?: DateSpecificTimeSlotBlocker[];
   operatingDays: number[]; // 0 = Sun, 1 = Mon, ..., 6 = Sat
@@ -409,8 +418,12 @@ export interface SystemConfig {
   reminderLeadHours: number;
   thankYouDelayHours: number;
   blockedDates: BlockedDate[];
+  /** Master toggle for recurring blocked-date rules (Pola Tanggal Berulang). Defaults to true. */
+  recurringBlockedDatesEnabled?: boolean;
   /** Recurring closure rules (e.g. every 1st Monday, every 25th of month). */
   recurringBlockedDates?: RecurringBlockedDate[];
+  /** Master toggle for special event days (Hari Acara Khusus). Defaults to true. */
+  specialEventDaysEnabled?: boolean;
   /** Event-only days: closed for normal purposes, open for a linked festive purpose. */
   specialEventDays?: SpecialEventDay[];
   emailTemplates?: EmailTemplates;
@@ -448,6 +461,7 @@ export interface DailyCapacity {
   isEventDay?: boolean;
   eventTitle?: string;
   eventPurposeId?: string;
+  eventCoverage?: 'full_day' | 'time_window';
 }
 
 export interface TimeSlotOption {

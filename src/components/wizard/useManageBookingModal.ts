@@ -33,8 +33,8 @@ export function useManageBookingModal({ config, existingBookings, onLookup, onCa
   );
   const slots = useMemo(() => {
     if (!rescheduleMode || !visitDate) return [];
-    return generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'public' });
-  }, [rescheduleMode, visitDate, config, bookingsExcludingTarget]);
+    return generateTimeSlots(visitDate, config, bookingsExcludingTarget, new Date(), { actor: 'public', purpose: managedBooking?.purpose });
+  }, [rescheduleMode, visitDate, config, bookingsExcludingTarget, managedBooking?.purpose]);
 
   const handleLookup = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();

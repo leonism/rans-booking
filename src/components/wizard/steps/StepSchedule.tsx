@@ -64,9 +64,9 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
 
   const getDayCapacity = (dateStr: string): DailyCapacity => {
     const eventDay = (config.specialEventDays || []).find((e) => e.date === dateStr && e.isPublished !== false);
-    const purposeForDate = eventDay?.purposeId;
+    const purposeForDate = eventDay && eventDay.coverage !== 'time_window' ? eventDay.purposeId : undefined;
     const availabilitySlots = publicAvailability?.[dateStr];
-    if (availabilitySlots && availabilitySlots.length > 0) {
+    if (availabilitySlots && availabilitySlots.length > 0 && !(eventDay && eventDay.coverage === 'time_window')) {
       return dailyCapacityFromAvailability(dateStr, config, availabilitySlots, purposeForDate);
     }
     return getDailyCapacity(dateStr, config, existingBookings, purposeForDate);
@@ -81,6 +81,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
 
       {selectedEventDay && (() => {
         const purposeLabel = (config.visitPurposes || []).find((p) => p.id === selectedEventDay.purposeId)?.label;
+        const isTimeWindow = selectedEventDay.coverage === 'time_window' && !!selectedEventDay.startTime && !!selectedEventDay.endTime;
         return (
           <div className="relative overflow-hidden rounded-2xl border border-brand-primary/20 bg-gradient-to-br from-brand-soft via-white to-brand-light/40 p-4 shadow-sm">
             <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-brand-light/70 blur-2xl" aria-hidden="true" />
@@ -91,11 +92,14 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
+                  {isTimeWindow ? <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span> : null}
                   {purposeLabel ? <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-brand-dark ring-1 ring-brand-primary/15">{purposeLabel}</span> : null}
                 </div>
                 <p className="mt-2 text-base font-bold text-slate-900">{selectedEventDay.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Tanggal ini dibuka khusus untuk pendaftaran acara. Tujuan kunjungan akan dikunci otomatis ke acara ini.
+                  {isTimeWindow
+                    ? `Periode ${selectedEventDay.startTime}–${selectedEventDay.endTime} dikhususkan untuk acara ini. Di luar periode tersebut, kunjungan biasa tetap dapat dipesan.`
+                    : 'Tanggal ini dibuka khusus untuk pendaftaran acara. Tujuan kunjungan akan dikunci otomatis ke acara ini.'}
                 </p>
                 {selectedEventDay.description ? (
                   <p className="mt-2 rounded-lg bg-white/80 px-3 py-2 text-xs leading-relaxed text-slate-700 ring-1 ring-brand-primary/10">{selectedEventDay.description}</p>

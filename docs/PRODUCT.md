@@ -74,7 +74,7 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 ## Capabilities and Constraints
 
 **Confirmed capabilities (from current product):**
-- Public 4-step booking wizard (Identitas → Jadwal & Slot → Rencana Kunjungan → Konfirmasi) for visit requests, with live availability, slot/capacity rules, blocked dates, **special event days** (event-only dates that lock the visit purpose), lead time, and rest/break windows.
+- Public 4-step booking wizard (Identitas → Jadwal & Slot → Rencana Kunjungan → Konfirmasi) for visit requests, with live availability, slot/capacity rules, blocked dates, **special event days** (`full_day` locks the date to the event purpose; `time_window` reserves only the event window while normal purposes can book outside it), lead time, and rest/break windows.
 - Public booking confirmation with booking ID/confirmation code, calendar actions, and pre-filled WhatsApp messaging.
 - Public self-service booking lookup/cancel/reschedule where enabled by product policy.
 - Admin portal for booking review and actions (approve/decline/complete/no-show/cancel/reschedule), calendar/capacity views, email templates, activity logs, RBAC/access management, system configuration, and Google Sheets/Apps Script integration.

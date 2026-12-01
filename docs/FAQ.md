@@ -30,7 +30,7 @@ flowchart TD
 ```
 
 **Q: Why can't I select a date or time slot?**  
-A: A slot may be unavailable because the date is in the past, the day is closed, the date is blocked (explicit/recurring), slot/daily capacity is full, the time falls in a break/rest/blocked window, the lead-time requirement is not met, or the date is a **Special Event Day** that only allows its linked event purpose. Try another date/time.
+A: A slot may be unavailable because the date is in the past, the day is closed, the date is blocked (explicit/recurring), slot/daily capacity is full, the time falls in a break/rest/blocked window, the lead-time requirement is not met, or the date/slot conflicts with a **Special Event Day** rule. For `full_day` events the whole date is reserved for the event purpose; for `time_window` events only the event window is reserved and normal purposes can book outside it. Try another date/time.
 
 **Q: Why did a slot that looked available suddenly become unavailable when I submitted?**  
 A: Availability is revalidated on submit/reschedule. Another visitor may have just taken the slot, or rules/capacity may have changed. Choose another available slot; your entered data usually remains.
@@ -78,7 +78,7 @@ A: Public self-service currently focuses on lookup/cancel/reschedule (per policy
 A: Follow your reservation's official status. If status is still `pending`, wait for the operator's decision. Check the success screen, spam folder, and contact operators with your Booking ID if clarification is needed.
 
 **Q: What is a Special Event Day?**  
-A: A Special Event Day is a date closed for normal visit purposes but open for registration for a specific festive/event purpose (e.g. RAnS anniversary, Maulid Nabi, Eid). In the public wizard, the date is marked as an event; when selected, the visit purpose is locked to that event purpose. Admins manage event days in **System Configuration > Availability > Special Event Days**.
+A: A Special Event Day is a date configured for a specific festive/event purpose (e.g. RAnS anniversary, Maulid Nabi, Eid). It supports two coverage modes: `full_day` closes normal visit purposes for the whole date and locks the wizard to the event purpose; `time_window` reserves only the configured start-end period for the event purpose, while normal purposes can still book outside that period. Admins manage event days in **System Configuration > Availability > Special Event Days**.
 
 ## 2. For admins/operators
 
@@ -97,7 +97,7 @@ flowchart TD
 ```
 
 **Q: I can't log in / my session keeps expiring.**  
-A: Make sure you sign in with a Google account that is provisioned in **Access & Roles** and active. Check `VITE_GOOGLE_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_ID`, authorized JavaScript origins, webhook/backend connection, and deployed Apps Script version. Sessions can end due to expiry (`securitySettings.sessionTimeoutHours`), logout, suspension, role/permission changes, or admin session revocation. If using the legacy key bridge, ensure it is intentionally enabled temporarily.
+A: Make sure you sign in with a Google account that is provisioned in **Access & Roles** and active. Check `VITE_GOOGLE_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_ID`, authorized JavaScript origins, webhook/backend connection, and deployed Apps Script version. Sessions can end due to expiry (`securitySettings.sessionTimeoutHours`), logout, suspension, role/permission changes, or admin session revocation. For valid sessions, CacheService eviction/the 6-hour cache cap should be handled automatically by `AdminSessions` rehydration; if you are still logged out early, deploy the latest Apps Script version, then check `AdminSessions`/`ErrorLogs`. If using the legacy key bridge, ensure it is intentionally enabled temporarily.
 
 **Q: Data is out of sync or I see sync errors.**  
 A: Click **Refresh**. In webhook mode, check the `/exec` URL, Apps Script deployment status, script permissions, and connectivity. Webhook mode does not automatically fall back to local mode to prevent stale data.
@@ -121,7 +121,7 @@ A: Check the relevant toggle (`allowPendingScheduleEdit` / `allowApprovedSchedul
 A: No. Rescheduling changes the date/slot (and may trigger schedule-change email/calendar sync), but the booking status remains the same as long as the action is valid.
 
 **Q: Does Undo resend email to the visitor?**  
-A: No. Undo restores the previous status and `adminNotes` with `skipNotification`, so notification emails are not resent. Calendar sync still runs so calendar state matches the restored booking status.
+A: No. Status actions enter an undo window first; during the window no status/email is finalized. If you click **Undo** before finalization, nothing is sent. If you let the timer expire / dismiss the toast, the action finalizes and the related email is sent once (if enabled/eligible). If undo happens after commit already started/completed, the system restores the previous status and `adminNotes` with `skipNotification`, so notification emails are not resent. Calendar sync still runs so calendar state matches the restored booking status.
 
 **Q: What's the difference between `declined`, `cancelled`, and `no_show`?**  
 A: `declined` = request rejected during review; `cancelled` = reservation cancelled (by admin/visitor per policy); `no_show` = approved guest did not attend. All three close the reservation without a completed visit, but their operational context and reporting differ.
@@ -199,13 +199,13 @@ A: Configuration changes affect validation/availability for new bookings or futu
 flowchart TD
   A[Access/security issue] --> B{Symptom}
   B -->|Cannot sign in| C[Check provisioned/active account<br/>OAuth Client ID & origin<br/>Webhook/backend]
-  B -->|Session expires quickly| D[Check sessionTimeoutHours<br/>logout/suspend/role change<br/>session revocation]
+  B -->|Session expires quickly| D[Check sessionTimeoutHours<br/>logout/suspend/role change<br/>session revocation<br/>deploy latest GAS for rehydration fix]
   B -->|Action denied 403| E[Check role permission<br/>Backend enforcement is source of truth]
   B -->|Data privacy concern| F[Public PII sanitized<br/>Export CSV only to trusted locations<br/>Audit retention per config]
 ```
 
 **Q: How does admin login work?**  
-A: Admins sign in using **Google Sign-In**. The backend verifies the Google ID token and maps the email to an active `AdminUsers` account. The browser stores the app session token (not the Google password); sessions can expire per `securitySettings.sessionTimeoutHours` and are revoked on logout/suspension/role/permission changes.
+A: Admins sign in using **Google Sign-In**. The backend verifies the Google ID token and maps the email to an active `AdminUsers` account. The browser stores the app session token (not the Google password); sessions expire per `securitySettings.sessionTimeoutHours` and are revoked on logout/suspension/role/permission changes. Server-side rehydration from `AdminSessions` covers CacheService eviction; the UI retries a transient auth failure once before forcing re-login.
 
 **Q: What's the difference between Super Admin, Administrator, Booking Manager, and Viewer?**  
 A: These are default RBAC roles. **Super Admin** has full access including access management. **Administrator** manages operations/config but Roles & Permissions is read-only. **Booking Manager** focuses on booking operations. **Viewer** is read-only. Final permissions are enforced by the backend; UI only hides/disables actions.

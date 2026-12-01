@@ -4,6 +4,7 @@ import type { DateSpecificTimeSlotBlocker, SystemConfig } from '@/src/types/book
 import { formatDisplayDate } from '@/src/utils/date';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 
 interface DateSpecificSlotBlocksPanelProps {
   localConfig: SystemConfig;
@@ -15,6 +16,7 @@ interface DateSpecificSlotBlocksPanelProps {
   slotError: string;
   pendingDeleteSlotId: string | null; setPendingDeleteSlotId: (v: string | null) => void;
   slotDateId: string; slotStartId: string; slotEndId: string; slotReasonId: string;
+  timeOptions: string[];
   onAdd: () => void;
   onRemove: (id: string) => void;
 }
@@ -22,7 +24,7 @@ interface DateSpecificSlotBlocksPanelProps {
 export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelProps> = ({
   localConfig, dateSpecificBlockers, slotDate, setSlotDate, slotStart, setSlotStart, slotEnd, setSlotEnd,
   slotReason, setSlotReason, slotError, pendingDeleteSlotId, setPendingDeleteSlotId,
-  slotDateId, slotStartId, slotEndId, slotReasonId, onAdd, onRemove
+  slotDateId, slotStartId, slotEndId, slotReasonId, timeOptions, onAdd, onRemove
 }) => (
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
@@ -40,12 +42,30 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
           <input id={slotReasonId} type="text" value={slotReason} onChange={(e) => setSlotReason(e.target.value)} placeholder="Contoh: Agenda internal" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
         </div>
         <div>
-          <LabelHint htmlFor={slotStartId} label="Mulai" hint="Jam mulai blokir." />
-          <input id={slotStartId} type="time" step={60} value={slotStart} onChange={(e) => setSlotStart(e.target.value)} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+          <LabelHint htmlFor={slotStartId} label="Mulai" hint="Jam mulai blokir (sesuai interval & jam operasional)." />
+          <NativeSelect
+            id={slotStartId}
+            value={slotStart}
+            onChange={(e) => setSlotStart(e.target.value)}
+          >
+            <NativeSelectOption value="">Pilih...</NativeSelectOption>
+            {timeOptions.map((t) => (
+              <NativeSelectOption key={`start-${t}`} value={t}>{t}</NativeSelectOption>
+            ))}
+          </NativeSelect>
         </div>
         <div>
-          <LabelHint htmlFor={slotEndId} label="Selesai" hint="Jam selesai blokir." />
-          <input id={slotEndId} type="time" step={60} value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+          <LabelHint htmlFor={slotEndId} label="Selesai" hint="Jam selesai blokir (sesuai interval & jam operasional)." />
+          <NativeSelect
+            id={slotEndId}
+            value={slotEnd}
+            onChange={(e) => setSlotEnd(e.target.value)}
+          >
+            <NativeSelectOption value="">Pilih...</NativeSelectOption>
+            {timeOptions.map((t) => (
+              <NativeSelectOption key={`end-${t}`} value={t}>{t}</NativeSelectOption>
+            ))}
+          </NativeSelect>
         </div>
       </div>
       <button type="button" onClick={onAdd} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">

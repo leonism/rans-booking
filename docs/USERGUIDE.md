@@ -23,7 +23,7 @@ flowchart TD
 2. Complete the **4-step wizard**:
    - **Personal Information** (*Identitas Diri*): name, email, WhatsApp number, and other required details.
    - **Schedule & Time Slot** (*Jadwal & Slot*): choose an available date and time slot.
-   - **Visit Plan** (*Rencana Kunjungan*): number of visitors, purpose, and donation notes (optional). On a special event day the purpose is locked to the event's linked purpose.
+   - **Visit Plan** (*Rencana Kunjungan*): number of visitors, purpose, and donation notes (optional). On a `full_day` special event, the purpose is locked to the event. On a `time_window` special event, the event purpose is available inside the event window while normal purposes remain available outside it.
    - **Confirmation** (*Konfirmasi*): review the details, accept the consent/acknowledgment, then submit.
 3. After a successful submission, save your **Booking ID** and **Confirmation Code**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
 4. If the public self-service feature is enabled, use **Manage Booking** with your Booking ID + Confirmation Code to check status, cancel, or reschedule (depending on configuration policy).

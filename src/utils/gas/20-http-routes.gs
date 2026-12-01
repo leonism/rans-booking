@@ -98,6 +98,7 @@ function getPublicConfig_() {
         var ev = events[ei];
         if (!ev || ev.isPublished === false) continue;
         var safeEv = { id: ev.id, date: ev.date, title: ev.title, purposeId: ev.purposeId };
+        if (ev.coverage === "time_window") safeEv.coverage = "time_window";
         if (ev.description) safeEv.description = ev.description;
         if (ev.startTime) safeEv.startTime = ev.startTime;
         if (ev.endTime) safeEv.endTime = ev.endTime;
@@ -1183,7 +1184,7 @@ function handleUpdateBookingSchedule_(payload) {
       if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
     }
 
-    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "admin" });
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "admin", purpose: booking.purpose });
     var selectedSlot = null;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].start === timeSlotStart) {
@@ -1205,8 +1206,14 @@ function handleUpdateBookingSchedule_(payload) {
     var visitorCount = Number(booking.visitorCount) || 1;
     var policies = normalizeOperationPolicies_(config.operationPolicies);
     var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
-    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+    var eventDayForCap = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+    var publishedEventForCap = eventDayForCap && eventDayForCap.isPublished !== false ? eventDayForCap : null;
+    var eventCoverageForCap = publishedEventForCap && publishedEventForCap.coverage === "time_window" ? "time_window" : "full_day";
+    var isEventPurposeForCap = !!publishedEventForCap && String(booking.purpose || "") === String(publishedEventForCap.purposeId || "");
+    var usesEventOverridesForCap = !!publishedEventForCap && (eventCoverageForCap === "full_day" ? true : isEventPurposeForCap);
+    var maxPerSlot = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsPerSlot) ? publishedEventForCap.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsTotal) ? publishedEventForCap.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
     var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
     var dayUsed = 0;
     for (var du = 0; du < bookingsExcludingTarget.length; du++) {
@@ -1450,7 +1457,7 @@ function handlePublicRescheduleBooking_(payload) {
       if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
     }
 
-    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "public" });
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "public", purpose: booking.purpose });
     var selectedSlot = null;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].start === timeSlotStart) { selectedSlot = slots[k]; break; }
@@ -1465,8 +1472,14 @@ function handlePublicRescheduleBooking_(payload) {
     var visitorCount = Number(booking.visitorCount) || 1;
     var policies = normalizeOperationPolicies_(config.operationPolicies);
     var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
-    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+    var eventDayForCap = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+    var publishedEventForCap = eventDayForCap && eventDayForCap.isPublished !== false ? eventDayForCap : null;
+    var eventCoverageForCap = publishedEventForCap && publishedEventForCap.coverage === "time_window" ? "time_window" : "full_day";
+    var isEventPurposeForCap = !!publishedEventForCap && String(booking.purpose || "") === String(publishedEventForCap.purposeId || "");
+    var usesEventOverridesForCap = !!publishedEventForCap && (eventCoverageForCap === "full_day" ? true : isEventPurposeForCap);
+    var maxPerSlot = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsPerSlot) ? publishedEventForCap.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsTotal) ? publishedEventForCap.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
     var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
     var dayUsed = 0;
     for (var du = 0; du < bookingsExcludingTarget.length; du++) {

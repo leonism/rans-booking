@@ -1,6 +1,7 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, Loader2, X } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
+import { findSpecialEventDay } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone, todayString } from '@/src/utils/date';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
@@ -43,6 +44,10 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
   const formScrollRef = useRef<HTMLFormElement | null>(null);
 
   const vm = useEditBookingScheduleModal({ booking, config, bookings, onSave, onDismiss: dismiss });
+  const selectedEventDay = useMemo(() => {
+    const ev = findSpecialEventDay(vm.visitDate, config.specialEventDays);
+    return ev && ev.isPublished !== false ? ev : null;
+  }, [vm.visitDate, config.specialEventDays]);
 
   const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
 
@@ -109,6 +114,22 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             className={inputClass}
           />
           {vm.errors.visitDate && <p className="mt-1 text-xs text-red-600">{vm.errors.visitDate}</p>}
+          {selectedEventDay && (
+            <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
+                <span className="font-semibold">{selectedEventDay.title}</span>
+                {selectedEventDay.coverage === 'time_window' && selectedEventDay.startTime && selectedEventDay.endTime ? (
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span>
+                ) : null}
+              </div>
+              <p className="mt-1.5 text-emerald-800">
+                {selectedEventDay.coverage === 'time_window' && selectedEventDay.startTime && selectedEventDay.endTime
+                  ? `Periode ${selectedEventDay.startTime}–${selectedEventDay.endTime} dikhususkan untuk tujuan acara. Di luar periode tersebut, kunjungan biasa tetap mengikuti aturan normal.`
+                  : 'Tanggal ini dikhususkan untuk acara. Tujuan kunjungan acara mengikuti aturan hari acara khusus.'}
+              </p>
+            </div>
+          )}
         </div>
 
         <div>

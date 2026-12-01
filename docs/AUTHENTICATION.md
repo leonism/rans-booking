@@ -78,10 +78,12 @@ Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`.
 
 ### Sessions
 
-- Sessions are server-side. Apps Script stores session payload in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
+- Sessions are server-side. Apps Script stores the hot-path session payload in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
+- CacheService entries are capped at 6 hours by Apps Script. On cache miss/eviction, `getSession_` rehydrates a still-valid session from `AdminSessions` and restores it to cache for the remaining TTL (capped to 21600s). Registry writes and rehydration retry transient sheet/RBAC read failures to reduce premature logout before `sessionTimeoutHours`.
 - Session expiry is controlled by `securitySettings.sessionTimeoutHours` (existing config).
 - User sessions are revoked on logout, suspension, role/permission changes affecting the user, and administrative session revocation.
 - Concurrent sessions are allowed; revocation targets a user's active sessions.
+- The frontend retries a transient `AUTH_REQUIRED` admin-data refresh once before clearing local session state; a real expired/revoked/invalid session still logs out.
 - `GET /api/admin/me` / `get_auth_me` returns the current authenticated identity and permissions.
 
 ### Legacy Key Auth Migration Bridge
@@ -382,5 +384,5 @@ flowchart TD
 
 - Express RBAC store is in-memory and intended for development/self-hosted parity; production durable storage is Google Sheets via Apps Script.
 - Apps Script execution model has limited request metadata (no reliable end-user IP/User-Agent).
-- Session revocation for GAS user sessions relies on CacheService token removal plus AdminSessions registry; natural expiry still applies.
+- Session revocation for GAS user sessions relies on CacheService token removal plus the `AdminSessions` registry. CacheService can evict early or hit the 6-hour cap; valid sessions are rehydrated from `AdminSessions` when possible, and transient registry/RBAC lookup failures are retried. Natural expiry still applies.
 - Google OAuth Client ID must be configured for each frontend origin/environment.

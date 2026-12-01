@@ -46,6 +46,7 @@ var DEFAULT_CONFIG = {
   "operatingHoursEnd": "19:30",
   "breakStartTime": "11:00",
   "breakEndTime": "13:00",
+  "timeSlotBlockersEnabled": true,
   "timeSlotBlockers": [
     {
       "id": "istirahat-balita",
@@ -54,6 +55,7 @@ var DEFAULT_CONFIG = {
       "endTime": "13:00"
     }
   ],
+  "blockedDatesEnabled": true,
   "dateSpecificTimeSlotBlockers": [],
   "operatingDays": [
     0,
@@ -86,7 +88,9 @@ var DEFAULT_CONFIG = {
   "reminderLeadHours": 24,
   "thankYouDelayHours": 4,
   "blockedDates": [],
+  "recurringBlockedDatesEnabled": true,
   "recurringBlockedDates": [],
+  "specialEventDaysEnabled": true,
   "specialEventDays": [],
   "visitPurposes": [
     {
@@ -250,9 +254,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.193.20261201-062155";
-var SCRIPT_BUILD_TIMESTAMP = "Tue, 2026-12-01 06:21:55 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #193 (Tue, 2026-12-01 06:21:55 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.196.20261201-232300";
+var SCRIPT_BUILD_TIMESTAMP = "Tue, 2026-12-01 23:23:00 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #196 (Tue, 2026-12-01 23:23:00 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -1398,6 +1402,7 @@ function getPublicConfig_() {
         var ev = events[ei];
         if (!ev || ev.isPublished === false) continue;
         var safeEv = { id: ev.id, date: ev.date, title: ev.title, purposeId: ev.purposeId };
+        if (ev.coverage === "time_window") safeEv.coverage = "time_window";
         if (ev.description) safeEv.description = ev.description;
         if (ev.startTime) safeEv.startTime = ev.startTime;
         if (ev.endTime) safeEv.endTime = ev.endTime;
@@ -2483,7 +2488,7 @@ function handleUpdateBookingSchedule_(payload) {
       if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
     }
 
-    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "admin" });
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "admin", purpose: booking.purpose });
     var selectedSlot = null;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].start === timeSlotStart) {
@@ -2505,8 +2510,14 @@ function handleUpdateBookingSchedule_(payload) {
     var visitorCount = Number(booking.visitorCount) || 1;
     var policies = normalizeOperationPolicies_(config.operationPolicies);
     var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
-    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+    var eventDayForCap = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+    var publishedEventForCap = eventDayForCap && eventDayForCap.isPublished !== false ? eventDayForCap : null;
+    var eventCoverageForCap = publishedEventForCap && publishedEventForCap.coverage === "time_window" ? "time_window" : "full_day";
+    var isEventPurposeForCap = !!publishedEventForCap && String(booking.purpose || "") === String(publishedEventForCap.purposeId || "");
+    var usesEventOverridesForCap = !!publishedEventForCap && (eventCoverageForCap === "full_day" ? true : isEventPurposeForCap);
+    var maxPerSlot = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsPerSlot) ? publishedEventForCap.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsTotal) ? publishedEventForCap.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
     var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
     var dayUsed = 0;
     for (var du = 0; du < bookingsExcludingTarget.length; du++) {
@@ -2750,7 +2761,7 @@ function handlePublicRescheduleBooking_(payload) {
       if (allBookings[j].id !== targetId) bookingsExcludingTarget.push(allBookings[j]);
     }
 
-    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "public" });
+    var slots = generateSlotsForDate_(visitDate, config, bookingsExcludingTarget, { actor: "public", purpose: booking.purpose });
     var selectedSlot = null;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].start === timeSlotStart) { selectedSlot = slots[k]; break; }
@@ -2765,8 +2776,14 @@ function handlePublicRescheduleBooking_(payload) {
     var visitorCount = Number(booking.visitorCount) || 1;
     var policies = normalizeOperationPolicies_(config.operationPolicies);
     var blockedSlotApplied = selectedSlot.overridesApplied && selectedSlot.overridesApplied.blockedSlot === true;
-    var maxPerSlot = Number(config.maxVisitorsPerSlot) || 10;
-    var maxPerDay = Number(config.maxVisitorsPerDay) || 25;
+    var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+    var eventDayForCap = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+    var publishedEventForCap = eventDayForCap && eventDayForCap.isPublished !== false ? eventDayForCap : null;
+    var eventCoverageForCap = publishedEventForCap && publishedEventForCap.coverage === "time_window" ? "time_window" : "full_day";
+    var isEventPurposeForCap = !!publishedEventForCap && String(booking.purpose || "") === String(publishedEventForCap.purposeId || "");
+    var usesEventOverridesForCap = !!publishedEventForCap && (eventCoverageForCap === "full_day" ? true : isEventPurposeForCap);
+    var maxPerSlot = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsPerSlot) ? publishedEventForCap.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+    var maxPerDay = Number((usesEventOverridesForCap && publishedEventForCap && publishedEventForCap.maxVisitorsTotal) ? publishedEventForCap.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
     var slotUsed = Number(selectedSlot.currentBookedVisitors) || 0;
     var dayUsed = 0;
     for (var du = 0; du < bookingsExcludingTarget.length; du++) {
@@ -3841,6 +3858,12 @@ function normalizeSpecialEventDays_(value) {
     var title = String(raw.title || "").trim().slice(0, 120);
     var purposeId = String(raw.purposeId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
     if (!title || !purposeId) continue;
+    var coverage = raw.coverage === "time_window" ? "time_window" : "full_day";
+    var startTime = normalizeTimeHHmm_(raw.startTime);
+    var endTime = normalizeTimeHHmm_(raw.endTime);
+    var hasValidWindow = !!(startTime && endTime && timeToMinutes_(startTime) < timeToMinutes_(endTime));
+    if (coverage === "time_window" && !hasValidWindow) continue;
+
     var id = String(raw.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60) || ("event-" + date + "-" + (i + 1));
     var baseId = id;
     var n = 2;
@@ -3852,13 +3875,12 @@ function normalizeSpecialEventDays_(value) {
       date: date,
       title: title,
       purposeId: purposeId,
-      isPublished: raw.isPublished !== false
+      isPublished: raw.isPublished !== false,
+      coverage: coverage
     };
     var description = String(raw.description || "").trim().slice(0, 500);
     if (description) ev.description = description;
-    var startTime = normalizeTimeHHmm_(raw.startTime);
-    var endTime = normalizeTimeHHmm_(raw.endTime);
-    if (startTime && endTime && timeToMinutes_(startTime) < timeToMinutes_(endTime)) {
+    if (hasValidWindow) {
       ev.startTime = startTime;
       ev.endTime = endTime;
     }
@@ -4172,6 +4194,10 @@ function mergeConfig_(base, override) {
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
   result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
   result.capacityThresholds = normalizeCapacityThresholds_(override.capacityThresholds != null ? override.capacityThresholds : base.capacityThresholds);
+  var _tbe = override.timeSlotBlockersEnabled !== undefined ? override.timeSlotBlockersEnabled : base.timeSlotBlockersEnabled;
+  result.timeSlotBlockersEnabled = _tbe !== false && _tbe !== 'false';
+  var _bde = override.blockedDatesEnabled !== undefined ? override.blockedDatesEnabled : base.blockedDatesEnabled;
+  result.blockedDatesEnabled = _bde !== false && _bde !== 'false';
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -4182,11 +4208,15 @@ function mergeConfig_(base, override) {
   );
   var overrideHasRecurring = Array.isArray(override.recurringBlockedDates);
   var baseHasRecurring = Array.isArray(base.recurringBlockedDates);
+  var _rbe = override.recurringBlockedDatesEnabled !== undefined ? override.recurringBlockedDatesEnabled : base.recurringBlockedDatesEnabled;
+  result.recurringBlockedDatesEnabled = _rbe !== false && _rbe !== 'false';
   result.recurringBlockedDates = normalizeRecurringBlockedDates_(
     overrideHasRecurring ? override.recurringBlockedDates : (baseHasRecurring ? base.recurringBlockedDates : [])
   );
   var overrideHasSpecialEvents = Array.isArray(override.specialEventDays);
   var baseHasSpecialEvents = Array.isArray(base.specialEventDays);
+  var _see = override.specialEventDaysEnabled !== undefined ? override.specialEventDaysEnabled : base.specialEventDaysEnabled;
+  result.specialEventDaysEnabled = _see !== false && _see !== 'false';
   result.specialEventDays = normalizeSpecialEventDays_(
     overrideHasSpecialEvents ? override.specialEventDays : (baseHasSpecialEvents ? base.specialEventDays : [])
   );
@@ -4411,9 +4441,32 @@ function buildValidatedBooking_(input, options) {
     return { ok: false, error: "Catatan/donasi wajib diisi untuk tujuan kunjungan ini." };
   }
 
-  var specialEventDay = findSpecialEventDay_(visitDate, config.specialEventDays);
-  if (specialEventDay && specialEventDay.isPublished !== false && purpose !== String(specialEventDay.purposeId || "")) {
-    return { ok: false, error: "Tanggal ini khusus acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih tujuan kunjungan acara tersebut." };
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var specialEventDay = specialEventDaysEnabled ? findSpecialEventDay_(visitDate, config.specialEventDays) : null;
+  if (specialEventDay && specialEventDay.isPublished !== false) {
+    var eventCoverage = specialEventDay.coverage === "time_window" ? "time_window" : "full_day";
+    var eventPurposeId = String(specialEventDay.purposeId || "");
+    var isEventPurpose = purpose === eventPurposeId;
+    var slotStartMin = timeToMinutes_(timeSlotStart);
+    var slotEndMin = timeToMinutes_(timeSlotEnd);
+    var evStartMin = timeToMinutes_(specialEventDay.startTime);
+    var evEndMin = timeToMinutes_(specialEventDay.endTime);
+    var hasEventWindow = !isNaN(evStartMin) && !isNaN(evEndMin) && evStartMin < evEndMin;
+
+    if (eventCoverage === "full_day") {
+      if (!isEventPurpose) {
+        return { ok: false, error: "Tanggal ini khusus acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih tujuan kunjungan acara tersebut." };
+      }
+    } else if (hasEventWindow && !isNaN(slotStartMin) && !isNaN(slotEndMin)) {
+      var overlapsEventWindow = slotStartMin < evEndMin && slotEndMin > evStartMin;
+      var insideEventWindow = slotStartMin >= evStartMin && slotEndMin <= evEndMin;
+      if (isEventPurpose && !insideEventWindow) {
+        return { ok: false, error: "Tujuan acara \"" + String(specialEventDay.title || "Acara Khusus") + "\" hanya dapat dipesan pada periode " + String(specialEventDay.startTime) + "-" + String(specialEventDay.endTime) + "." };
+      }
+      if (!isEventPurpose && overlapsEventWindow) {
+        return { ok: false, error: "Periode " + String(specialEventDay.startTime) + "-" + String(specialEventDay.endTime) + " dikhususkan untuk acara \"" + String(specialEventDay.title || "Acara Khusus") + "\". Pilih slot di luar periode acara atau gunakan tujuan acara." };
+      }
+    }
   }
 
   var requestedId = String(b.id || "").trim();
@@ -4691,10 +4744,17 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var purpose = options.purpose;
   var policies = normalizeOperationPolicies_(config.operationPolicies);
   var blockedPolicy = policies.blockedSlotOverride;
-  var eventDay = findSpecialEventDay_(dateStr, config.specialEventDays);
+  var timeSlotBlockersEnabled = config.timeSlotBlockersEnabled !== false && config.timeSlotBlockersEnabled !== 'false';
+  var blockedDatesEnabled = config.blockedDatesEnabled !== false && config.blockedDatesEnabled !== 'false';
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var eventDay = specialEventDaysEnabled ? findSpecialEventDay_(dateStr, config.specialEventDays) : null;
   var publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  var coverage = publishedEvent && publishedEvent.coverage === "time_window" ? "time_window" : "full_day";
   var purposeValue = String(purpose == null ? "" : purpose).trim();
-  var eventApplies = !!publishedEvent && (purpose === undefined ? true : purposeValue === String(publishedEvent.purposeId || ""));
+  var isEventPurpose = !!publishedEvent && purposeValue !== "" && purposeValue === String(publishedEvent.purposeId || "");
+  var fullDayEventApplies = !!publishedEvent && coverage === "full_day" && (purpose === undefined ? true : isEventPurpose);
+  var timeWindowEventPurposeMode = !!publishedEvent && coverage === "time_window" && isEventPurpose;
+  var usesEventOverrides = fullDayEventApplies || timeWindowEventPurposeMode;
 
   var partsForDow = String(dateStr || "").split("-");
   var dowForHours = -1;
@@ -4705,22 +4765,30 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
   var effectiveHours = dowForHours >= 0
     ? getEffectiveOperatingHoursForDay_(dowForHours, config)
     : { start: config.operatingHoursStart || "09:00", end: config.operatingHoursEnd || "16:30" };
-  if (eventApplies && publishedEvent && publishedEvent.startTime && publishedEvent.endTime) {
-    effectiveHours = { start: publishedEvent.startTime, end: publishedEvent.endTime };
+  var eventWindow = (publishedEvent && publishedEvent.startTime && publishedEvent.endTime)
+    ? { start: publishedEvent.startTime, end: publishedEvent.endTime }
+    : null;
+  if ((fullDayEventApplies || timeWindowEventPurposeMode) && eventWindow) {
+    effectiveHours = { start: eventWindow.start, end: eventWindow.end };
   }
   var startMinutes = timeToMinutes_(effectiveHours.start || config.operatingHoursStart || "09:00");
   var endMinutes = timeToMinutes_(effectiveHours.end || config.operatingHoursEnd || "16:30");
+  var eventWindowMinutes = eventWindow ? { start: timeToMinutes_(eventWindow.start), end: timeToMinutes_(eventWindow.end) } : null;
   var blockers = [];
-  if (!eventApplies) {
-    blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
-    var dateSpecific = normalizeDateSpecificTimeSlotBlockers_(config.dateSpecificTimeSlotBlockers);
-    for (var ds = 0; ds < dateSpecific.length; ds++) {
-      if (String(dateSpecific[ds].date || '') === String(dateStr || '')) {
-        blockers.push({ id: dateSpecific[ds].id, label: dateSpecific[ds].reason || 'Waktu Tidak Tersedia', startTime: dateSpecific[ds].startTime, endTime: dateSpecific[ds].endTime });
+  if (!fullDayEventApplies && !timeWindowEventPurposeMode) {
+    if (timeSlotBlockersEnabled) {
+      blockers = normalizeTimeSlotBlockers_(config.timeSlotBlockers, config.breakStartTime, config.breakEndTime);
+    }
+    if (blockedDatesEnabled) {
+      var dateSpecific = normalizeDateSpecificTimeSlotBlockers_(config.dateSpecificTimeSlotBlockers);
+      for (var ds = 0; ds < dateSpecific.length; ds++) {
+        if (String(dateSpecific[ds].date || '') === String(dateStr || '')) {
+          blockers.push({ id: dateSpecific[ds].id, label: dateSpecific[ds].reason || 'Waktu Tidak Tersedia', startTime: dateSpecific[ds].startTime, endTime: dateSpecific[ds].endTime });
+        }
       }
     }
   }
-  var interval = Number((eventApplies && publishedEvent && publishedEvent.slotIntervalMinutes) ? publishedEvent.slotIntervalMinutes : config.slotIntervalMinutes) || 60;
+  var interval = Number((usesEventOverrides && publishedEvent && publishedEvent.slotIntervalMinutes) ? publishedEvent.slotIntervalMinutes : config.slotIntervalMinutes) || 60;
   if (interval < 5) interval = 5;
   if (isNaN(startMinutes) || isNaN(endMinutes) || interval <= 0 || startMinutes >= endMinutes) {
     return slots;
@@ -4735,8 +4803,8 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
     }
   }
 
-  var maxPerSlot = Number((eventApplies && publishedEvent && publishedEvent.maxVisitorsPerSlot) ? publishedEvent.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
-  var maxPerDay = Number((eventApplies && publishedEvent && publishedEvent.maxVisitorsTotal) ? publishedEvent.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
+  var maxPerSlot = Number((usesEventOverrides && publishedEvent && publishedEvent.maxVisitorsPerSlot) ? publishedEvent.maxVisitorsPerSlot : config.maxVisitorsPerSlot) || 10;
+  var maxPerDay = Number((usesEventOverrides && publishedEvent && publishedEvent.maxVisitorsTotal) ? publishedEvent.maxVisitorsTotal : config.maxVisitorsPerDay) || 25;
   if (maxPerSlot < 1) maxPerSlot = 1;
   if (maxPerDay < 1) maxPerDay = 1;
   var totalVisitors = 0;
@@ -4764,6 +4832,15 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
         break;
       }
     }
+    var overlapsTimeWindowEvent =
+      !!publishedEvent &&
+      coverage === "time_window" &&
+      !isEventPurpose &&
+      !!eventWindowMinutes &&
+      !isNaN(eventWindowMinutes.start) &&
+      !isNaN(eventWindowMinutes.end) &&
+      slotStart < eventWindowMinutes.end &&
+      slotEnd > eventWindowMinutes.start;
     var bookedVisitors = 0;
 
     for (var k = 0; k < activeForDate.length; k++) {
@@ -4785,6 +4862,9 @@ function generateSlotsForDate_(dateStr, config, bookings, options) {
     if (!globalState.available) {
       isAvailable = false;
       reason = globalState.reason;
+    } else if (overlapsTimeWindowEvent) {
+      isAvailable = false;
+      reason = "Khusus acara: " + (publishedEvent ? publishedEvent.title : "Acara khusus");
     } else {
       var blockedByBlocker = !!overlappingBlocker;
       var canUseBlockedSlotOverride =
@@ -4879,7 +4959,10 @@ function getGlobalAvailability_(dateStr, config, purpose) {
   }
 
   var operatingDays = normalizeOperatingDays_(config.operatingDays);
-  var blockedDates = Array.isArray(config.blockedDates) ? config.blockedDates : [];
+  var blockedDatesEnabled = config.blockedDatesEnabled !== false && config.blockedDatesEnabled !== 'false';
+  var recurringBlockedDatesEnabled = config.recurringBlockedDatesEnabled !== false && config.recurringBlockedDatesEnabled !== 'false';
+  var specialEventDaysEnabled = config.specialEventDaysEnabled !== false && config.specialEventDaysEnabled !== 'false';
+  var blockedDates = blockedDatesEnabled && Array.isArray(config.blockedDates) ? config.blockedDates : [];
   var isPast = dateStr < today;
   var isClosedDay = dow < 0 || operatingDays.indexOf(dow) === -1;
   var blocked = null;
@@ -4890,20 +4973,21 @@ function getGlobalAvailability_(dateStr, config, purpose) {
     }
   }
   var recurringBlocked = null;
-  if (!isClosedDay) {
+  if (!isClosedDay && recurringBlockedDatesEnabled) {
     recurringBlocked = findRecurringBlockedDate_(dateStr, config.recurringBlockedDates);
   }
-  var eventDay = findSpecialEventDay_(dateStr, config.specialEventDays);
+  var eventDay = specialEventDaysEnabled ? findSpecialEventDay_(dateStr, config.specialEventDays) : null;
   var publishedEvent = eventDay && eventDay.isPublished !== false ? eventDay : null;
+  var coverage = publishedEvent && publishedEvent.coverage === "time_window" ? "time_window" : "full_day";
 
   if (isPast) {
     var past = { available: false, reason: "Tanggal sudah lewat" };
-    if (publishedEvent) { past.isEventDay = true; past.eventDay = publishedEvent; }
+    if (publishedEvent) { past.isEventDay = true; past.eventDay = publishedEvent; past.eventCoverage = coverage; }
     return past;
   }
   if (isClosedDay) {
     var closed = { available: false, reason: "Hari ini panti tutup untuk kunjungan publik" };
-    if (publishedEvent) { closed.isEventDay = true; closed.eventDay = publishedEvent; }
+    if (publishedEvent) { closed.isEventDay = true; closed.eventDay = publishedEvent; closed.eventCoverage = coverage; }
     return closed;
   }
   if (blocked) {
@@ -4914,11 +4998,17 @@ function getGlobalAvailability_(dateStr, config, purpose) {
   }
   if (publishedEvent) {
     var purposeValue = String(purpose == null ? "" : purpose).trim();
-    var purposeMatches = purpose === undefined ? true : purposeValue === String(publishedEvent.purposeId || "");
-    if (!purposeMatches) {
-      return { available: false, reason: "Khusus acara: " + publishedEvent.title, isEventDay: true, eventDay: publishedEvent };
+    var purposeMatchesEvent = purposeValue !== "" && purposeValue === String(publishedEvent.purposeId || "");
+    var purposeIsNormal = purposeValue !== "" && !purposeMatchesEvent;
+
+    if (coverage === "time_window") {
+      return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
     }
-    return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent };
+
+    if (purposeIsNormal) {
+      return { available: false, reason: "Khusus acara: " + publishedEvent.title, isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
+    }
+    return { available: true, reason: "", isEventDay: true, eventDay: publishedEvent, eventCoverage: coverage };
   }
   return { available: true, reason: "" };
 }

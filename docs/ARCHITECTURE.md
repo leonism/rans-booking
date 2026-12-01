@@ -403,17 +403,23 @@ Counted bookings match `getDailyCapacity`: past = `approved`+`completed`, today 
 `approved`+`pending`+`completed`, future = `approved`+`pending`. Slot start matching normalizes
 `HH:mm` values (minutes-based comparison) to tolerate formatting differences.
 
-A slot is unavailable when, in priority order:
+A slot is unavailable when, in priority order (each rule applies only when its corresponding master toggle is enabled; `timeSlotBlockersEnabled`, `blockedDatesEnabled`, `recurringBlockedDatesEnabled`, `specialEventDaysEnabled` all default to `true`):
 
-1. the date is unavailable globally — past, closed weekday, blocked date, or a **special event day** selected with a non-matching purpose
-2. the slot overlaps the break/blocker window (`timeSlotBlockers`/date-specific blockers; event days use their own event window and skip regular blockers)
-3. it starts sooner than `leadTimeHours` from now
-4. the day's counted visitors already meet `maxVisitorsPerDay` (or event `maxVisitorsTotal`)
-5. `remaining <= 0`
+1. the date is unavailable globally — past, closed weekday, blocked date (`blockedDatesEnabled`), recurring blocked date (`recurringBlockedDatesEnabled`), or a `full_day` **special event day** selected with a non-matching purpose (`specialEventDaysEnabled`)
+2. the slot overlaps a reserved special-event window (for `time_window` events, normal purposes cannot book inside the event start-end window; when `specialEventDaysEnabled`)
+3. the slot overlaps the break/blocker window (`timeSlotBlockers` when `timeSlotBlockersEnabled`; date-specific blockers when `blockedDatesEnabled`; event-purpose/full-day event windows skip regular blockers)
+4. it starts sooner than `leadTimeHours` from now
+5. the day's counted visitors already meet `maxVisitorsPerDay` (or event `maxVisitorsTotal` when event overrides apply)
+6. `remaining <= 0`
 
 #### Special Event Days (Hari Acara Khusus)
 
-`SystemConfig.specialEventDays[]` defines dates closed for normal visit purposes but open for one linked `purposeId` (e.g. RAnS anniversary, Maulid Nabi, Lebaran). Availability is **purpose-aware**: `getGlobalAvailability/getDailyCapacity/generateTimeSlots` accept a purpose; an event day is available only for its linked purpose. Public wizard flow is **Identitas → Jadwal & Slot → Rencana Kunjungan → Tinjau**; selecting an event day locks purpose in Step 3. Server/GAS validation rejects bookings where `visitDate` is an event day and `purpose` does not match.
+`SystemConfig.specialEventDays[]` defines special dates with a linked `purposeId`. When `specialEventDaysEnabled` is `false`, all special event rules are ignored. Each event has `coverage`:
+
+- `full_day` (default/backward compatible): the whole date is reserved for the event purpose. Normal purposes are unavailable all day; the wizard locks purpose to the event.
+- `time_window`: only `startTime-endTime` is reserved for the event purpose. Normal purposes can book slots outside that window; the event purpose can book only inside the window. The wizard shows the event banner but does not lock normal-purpose selection outside the event window.
+
+Availability is **purpose-aware**: `getGlobalAvailability/getDailyCapacity/generateTimeSlots` accept a purpose. Validation (TS and GAS) rejects mismatched purpose/window combinations for event days. Public wizard flow remains **Identitas → Jadwal & Slot → Rencana Kunjungan → Tinjau**.
 
 ```mermaid
 flowchart TD
@@ -616,7 +622,7 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
 - **Bootstrap Super Admin**: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
 - **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
-- **Sessions**: random UUIDs stored in `CacheService` and tracked in `AdminSessions` sheet for revocation/audit. Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
+- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining TTL. Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
 - **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
 - **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
 - **Lockout**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
@@ -793,7 +799,7 @@ What is protected:
 - Public endpoints can create bookings and perform explicit self-service actions (booking ID + confirmation code), but cannot read admin PII/config internals.
 - Every protected admin action requires a valid session and backend permission check. Frontend checks are presentation-only.
 - Super Admin bootstrap is idempotent and protected; last active Super Admin cannot be removed/demoted/suspended.
-- Sessions are revoked on logout, suspension, role/permission change, and admin revocation; TTL follows `securitySettings.sessionTimeoutHours`.
+- Sessions are revoked on logout, suspension, role/permission change, and admin revocation; TTL follows `securitySettings.sessionTimeoutHours`. CacheService evictions/6h cap are handled by rehydrating valid sessions from `AdminSessions`; transient registry/RBAC lookup failures are retried before returning auth failure.
 - Audit rows record actor identity, target, previous/new values, request ID, outcome; IP/UA are best-effort (unavailable in GAS webhook mode).
 - Booking state transitions and input validation are enforced server-side.
 

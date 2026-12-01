@@ -5,6 +5,8 @@ interface UndoToastProps {
   message: string;
   onUndo: () => void | Promise<void>;
   onDismiss: () => void;
+  /** Called when the countdown expires (action committed). Defaults to onDismiss. */
+  onExpire?: () => void;
   disabled?: boolean;
   /** Countdown duration in ms. Defaults to 8000. */
   durationMs?: number;
@@ -25,6 +27,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   message,
   onUndo,
   onDismiss,
+  onExpire,
   disabled = false,
   durationMs = 8000,
 }) => {
@@ -37,8 +40,10 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   const expiredRef = useRef(false);
   const closingRef = useRef(false);
   const onDismissRef = useRef(onDismiss);
+  const onExpireRef = useRef(onExpire);
 
   onDismissRef.current = onDismiss;
+  onExpireRef.current = onExpire;
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
@@ -47,18 +52,19 @@ export const UndoToast: React.FC<UndoToastProps> = ({
     }
   }, []);
 
-  const requestDismiss = useCallback(() => {
+  const requestDismiss = useCallback((afterClose?: () => void) => {
     if (closingRef.current) return;
     closingRef.current = true;
     setClosing(true);
     clearTimer();
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    const done = afterClose ?? onDismissRef.current;
     if (prefersReducedMotion()) {
-      onDismissRef.current();
+      done();
       return;
     }
     closeTimerRef.current = setTimeout(() => {
-      onDismissRef.current();
+      done();
     }, 150);
   }, [clearTimer]);
 
@@ -69,7 +75,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
     timerRef.current = setTimeout(() => {
       expiredRef.current = true;
       timerRef.current = null;
-      requestDismiss();
+      requestDismiss(onExpireRef.current ?? onDismissRef.current);
     }, remainingRef.current);
   }, [clearTimer, requestDismiss]);
 
@@ -155,7 +161,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
         </button>
         <button
           type="button"
-          onClick={requestDismiss}
+          onClick={() => requestDismiss()}
           aria-label="Tutup notifikasi urungkan"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
         >

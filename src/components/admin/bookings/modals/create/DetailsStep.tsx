@@ -23,6 +23,27 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
         <input id="create-visit-date" type="date" value={form.visitDate} min={todayString()} onChange={e => form.setVisitDate(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} />
         {form.errors.visitDate && <p className="mt-1 text-xs text-red-600">{form.errors.visitDate}</p>}
       </div>
+      {form.selectedEventDay && (
+        <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+              Hari Acara Khusus
+            </span>
+            <span className="font-semibold">{form.selectedEventDay.title}</span>
+            {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{form.selectedEventDay.startTime}–{form.selectedEventDay.endTime}</span>
+            ) : null}
+          </div>
+          {form.selectedEventDay.description ? (
+            <p className="mt-1.5 leading-relaxed text-emerald-800">{form.selectedEventDay.description}</p>
+          ) : null}
+          <p className="mt-1.5 text-emerald-800">
+            {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime
+              ? `Periode ${form.selectedEventDay.startTime}–${form.selectedEventDay.endTime} dikhususkan untuk tujuan acara. Di luar periode tersebut, kunjungan biasa tetap dapat dipesan.`
+              : 'Tujuan kunjungan dikunci sesuai acara khusus pada tanggal ini.'}
+          </p>
+        </div>
+      )}
       <div>
         <FieldLabel label="Jumlah Pengunjung *" hint={`Batas tujuan ini ${countMin}-${countMax} orang (maks. sistem ${config.maxVisitorsPerSlot} per slot).`} htmlFor="create-visitor-count" />
         <NativeSelect
@@ -39,12 +60,27 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
         {form.errors.visitorCount && <p className="mt-1 text-xs text-red-600">{form.errors.visitorCount}</p>}
       </div>
       <div className="sm:col-span-2">
-        <FieldLabel label="Tujuan Kunjungan *" hint="Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai." htmlFor="create-purpose" />
-        <NativeSelect id="create-purpose" value={form.purpose} onChange={e => form.setPurpose(e.target.value as BookingPurpose)}>
+        <FieldLabel
+          label="Tujuan Kunjungan *"
+          hint={form.isPurposeLocked ? 'Tujuan dikunci karena tanggal yang dipilih adalah Hari Acara Khusus.' : 'Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai.'}
+          htmlFor="create-purpose"
+        />
+        <NativeSelect
+          id="create-purpose"
+          value={form.purpose}
+          onChange={e => form.setPurpose(e.target.value as BookingPurpose)}
+          disabled={form.isPurposeLocked}
+        >
+          {form.isPurposeLocked && form.selectedPurpose && !form.purposeOptions.some((opt) => opt.id === form.selectedPurpose?.id) ? (
+            <NativeSelectOption value={form.selectedPurpose.id}>{form.selectedPurpose.label}</NativeSelectOption>
+          ) : null}
           {form.purposeOptions.map(opt => (
             <NativeSelectOption key={opt.id} value={opt.id}>{opt.label}</NativeSelectOption>
           ))}
         </NativeSelect>
+        {form.isPurposeLocked ? (
+          <p className="mt-1 text-xs text-emerald-700">Tujuan ini mengikuti pengaturan Hari Acara Khusus dan tidak dapat diubah.</p>
+        ) : null}
         {form.selectedPurpose?.extraInstructions ? (
           <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs text-blue-900 whitespace-pre-wrap">
             {form.selectedPurpose.extraInstructions}

@@ -1020,6 +1020,12 @@ function normalizeSpecialEventDays_(value) {
     var title = String(raw.title || "").trim().slice(0, 120);
     var purposeId = String(raw.purposeId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
     if (!title || !purposeId) continue;
+    var coverage = raw.coverage === "time_window" ? "time_window" : "full_day";
+    var startTime = normalizeTimeHHmm_(raw.startTime);
+    var endTime = normalizeTimeHHmm_(raw.endTime);
+    var hasValidWindow = !!(startTime && endTime && timeToMinutes_(startTime) < timeToMinutes_(endTime));
+    if (coverage === "time_window" && !hasValidWindow) continue;
+
     var id = String(raw.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60) || ("event-" + date + "-" + (i + 1));
     var baseId = id;
     var n = 2;
@@ -1031,13 +1037,12 @@ function normalizeSpecialEventDays_(value) {
       date: date,
       title: title,
       purposeId: purposeId,
-      isPublished: raw.isPublished !== false
+      isPublished: raw.isPublished !== false,
+      coverage: coverage
     };
     var description = String(raw.description || "").trim().slice(0, 500);
     if (description) ev.description = description;
-    var startTime = normalizeTimeHHmm_(raw.startTime);
-    var endTime = normalizeTimeHHmm_(raw.endTime);
-    if (startTime && endTime && timeToMinutes_(startTime) < timeToMinutes_(endTime)) {
+    if (hasValidWindow) {
       ev.startTime = startTime;
       ev.endTime = endTime;
     }
@@ -1351,6 +1356,10 @@ function mergeConfig_(base, override) {
   result.completionMode = normalizeCompletionMode_(override.completionMode != null ? override.completionMode : base.completionMode);
   result.maxBookingAdvanceDays = normalizeMaxBookingAdvanceDays_(override.maxBookingAdvanceDays != null ? override.maxBookingAdvanceDays : base.maxBookingAdvanceDays);
   result.capacityThresholds = normalizeCapacityThresholds_(override.capacityThresholds != null ? override.capacityThresholds : base.capacityThresholds);
+  var _tbe = override.timeSlotBlockersEnabled !== undefined ? override.timeSlotBlockersEnabled : base.timeSlotBlockersEnabled;
+  result.timeSlotBlockersEnabled = _tbe !== false && _tbe !== 'false';
+  var _bde = override.blockedDatesEnabled !== undefined ? override.blockedDatesEnabled : base.blockedDatesEnabled;
+  result.blockedDatesEnabled = _bde !== false && _bde !== 'false';
   result.blockedDates = Array.isArray(override.blockedDates)
     ? override.blockedDates.slice()
     : (Array.isArray(base.blockedDates) ? base.blockedDates.slice() : []);
@@ -1361,11 +1370,15 @@ function mergeConfig_(base, override) {
   );
   var overrideHasRecurring = Array.isArray(override.recurringBlockedDates);
   var baseHasRecurring = Array.isArray(base.recurringBlockedDates);
+  var _rbe = override.recurringBlockedDatesEnabled !== undefined ? override.recurringBlockedDatesEnabled : base.recurringBlockedDatesEnabled;
+  result.recurringBlockedDatesEnabled = _rbe !== false && _rbe !== 'false';
   result.recurringBlockedDates = normalizeRecurringBlockedDates_(
     overrideHasRecurring ? override.recurringBlockedDates : (baseHasRecurring ? base.recurringBlockedDates : [])
   );
   var overrideHasSpecialEvents = Array.isArray(override.specialEventDays);
   var baseHasSpecialEvents = Array.isArray(base.specialEventDays);
+  var _see = override.specialEventDaysEnabled !== undefined ? override.specialEventDaysEnabled : base.specialEventDaysEnabled;
+  result.specialEventDaysEnabled = _see !== false && _see !== 'false';
   result.specialEventDays = normalizeSpecialEventDays_(
     overrideHasSpecialEvents ? override.specialEventDays : (baseHasSpecialEvents ? base.specialEventDays : [])
   );
