@@ -1,4 +1,4 @@
-# Rans Booking — Deployment & Operations Guide
+# RAnS Booking — Deployment & Operations Guide
 
 **RAnS Booking** is a visitor reservation and operations system built for **Rumah Anak Surga (RAnS) Semarang**, a home that cares for abandoned infants and toddlers. It provides a simple, respectful way for families, communities, and donors to plan a visit, while helping the RAnS team coordinate schedules around the children's daily routines and caregiving needs.
 
@@ -58,23 +58,16 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
 - **Calendar & capacity**: Bulan/Minggu/Agenda, capacity thresholds, slot breakdown, block/unblock full dates, historical occupancy for past open days.
 - **Global search / command palette** (`Ctrl/⌘+K`, `/`, `F`): bookings, navigation, quick actions; bilingual keywords and filters (`status:`, `email:`, `wa:`, `name:`, `id:`). Includes Akses & Peran/Akun Admin/Peran & Izin.
-- **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`6`, `?`, `Esc` (typing-aware; permission-aware actions).
+- **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; filters, pagination, CSV export.
 
 ### Backend Automations (Apps Script)
 
-- Transactional emails for pending/approval/schedule change/rejection/reminder/thank-you (policy-gated).
-- Google Calendar lifecycle sync (create/update/delete by status/schedule).
-- Hourly automation trigger: reminders, auto-completion, thank-you catch-up, SLA reminders, optional daily digest, audit retention pruning.
-- Durable Sheets: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`.
-
-**Backend automations (Apps Script)**
-
-- Confirmation/approval/decline/schedule-change/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email. Admin **Urungkan** (undo) restores status+`adminNotes` and passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
-- Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), configurable templates/location/reminder; manual **Resync Kalender** available in admin detail (webhook mode).
+- Confirmation/approval/decline/schedule-change/cancellation/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email unless the visitor cancelled through public self-service, which sends the `cancellation` template. Admin **Urungkan** (undo) restores status+`adminNotes` and passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
+- Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), with configurable templates/location/reminder; manual **Resync Kalender** is available in the admin detail view (webhook mode).
 - Hourly time trigger for reminders, auto-completion, thank-you catch-up, SLA pending reminders, optional daily admin digest (idempotency-guarded per day), and audit-log retention pruning.
-- `Bookings`, `Settings`, `ActivityLogs`, and `ErrorLogs` sheets. Bookings record the consent version used at submission.
+- Durable Sheets: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`. Bookings record the consent version used at submission.
 
 ---
 
@@ -275,7 +268,7 @@ browser-local mode; otherwise the cache is cleared on logout.
 | Security | `securitySettings` (`sessionTimeoutHours`, `consentVersion`, `auditRetentionDays`) | 6 h; `v1`; 0 (keep forever) |
 | Integration | `googleSheetWebhookUrl`, `googleSheetId` | empty; empty (set per deployment) |
 | Calendar exceptions | `blockedDates[]` (`id`, `date`, `reason`), `dateSpecificTimeSlotBlockers[]` (`id`, `date`, `startTime`, `endTime`, `reason`), `specialEventDays[]` (`id`, `date`, `title`, `purposeId`, optional window/capacity/published) | empty; empty; empty |
-| Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
+| Email templates | `emailTemplates` (`pendingRegistration`, `approvalNotification`, `scheduleChange`, `cancellation`, `rejectionNotification`, `visitReminder`, `thankYouNote`) | Indonesian defaults |
 
 Dates are always **stored** as ISO `YYYY-MM-DD` and times as `HH:mm` (24-hour); `dateFormat` and
 `timeFormat` only change display. Date arithmetic uses local time (`src/utils/date.ts`) so UTC+7

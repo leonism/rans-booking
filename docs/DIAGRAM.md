@@ -1,6 +1,6 @@
-# Diagrams — Rans Booking
+# Diagrams — RAnS Booking
 
-Visual guide to the main user flows and journeys in Rans Booking, for both **public visitors** and **pengurus/admin (Buna)**. Diagrams reflect the current codebase behavior (runtime data modes, slot/capacity rules, admin auth, and config persistence).
+Visual guide to the main user flows and journeys in RAnS Booking, for both **public visitors** and **pengurus/admin (Buna)**. Diagrams reflect the current codebase behavior (runtime data modes, slot/capacity rules, admin auth, and config persistence).
 
 > Rendering: GitHub, VS Code (with Mermaid support), and most Markdown viewers render Mermaid blocks natively.
 

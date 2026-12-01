@@ -1,6 +1,6 @@
-# API Documentation — Rans Booking
+# API Documentation — RAnS Booking
 
-Developer-facing reference for the Rans Booking APIs.
+Developer-facing reference for the RAnS Booking APIs.
 
 This project has **two backend interfaces** with similar domain behavior but different transport shapes:
 
