@@ -1,16 +1,16 @@
-# Rans Booking — A Tidy, Reliable, Ready-to-Use Visit Reservation Solution
+# RAnS Booking — A Tidy, Reliable, Ready-to-Use Visit Reservation Solution
 
 **For:** Marketing teams, leadership, board members, and operational managers at Rumah Anak Surga (RAnS) Semarang — and similar organizations that want to manage visits more professionally.
 
-**Core message:** Rans Booking helps you receive visitors in an orderly way, without manual coordination chaos, schedule conflicts, or complicated server infrastructure.
+**Core message:** RAnS Booking helps you receive visitors in an orderly way, without manual coordination chaos, schedule conflicts, or complicated server infrastructure.
 
 ---
 
 ## Table of Contents
 
-- [1. Why Rans Booking?](#1-why-rans-booking)
+- [1. Why RAnS Booking?](#1-why-rans-booking)
 - [2. Common problems without a reservation system](#2-common-problems-without-a-reservation-system)
-- [3. What Rans Booking provides](#3-what-rans-booking-provides)
+- [3. What RAnS Booking provides](#3-what-rans-booking-provides)
   - [For visitors](#for-visitors)
   - [For administrators](#for-administrators)
   - [For the organization](#for-the-organization)
@@ -42,11 +42,11 @@
 
 ---
 
-## 1. Why Rans Booking?
+## 1. Why RAnS Booking?
 
 Every visit matters. Donors want to help, communities want to share, and guests want to connect. Behind those good intentions, managers often face piled-up messages, conflicting schedules, scattered confirmations, and capacity concerns.
 
-**Rans Booking** makes that process simple, orderly, and professional.
+**RAnS Booking** makes that process simple, orderly, and professional.
 
 It is not just an online form. It is a visit reservation system that helps organizations:
 - receive visit requests through a clear flow,
@@ -75,13 +75,13 @@ These problems are not caused by a lack of effort. The problem is that **the pro
 
 ---
 
-## 3. What Rans Booking provides
+## 3. What RAnS Booking provides
 
-Rans Booking brings the entire visit flow into one easy-to-use system.
+RAnS Booking brings the entire visit flow into one easy-to-use system.
 
 ```mermaid
 mindmap
-  root((Rans Booking))
+  root((RAnS Booking))
     Visitors
       Online booking
       Clear slots
@@ -127,7 +127,7 @@ mindmap
 
 ## 4. Visitor experience
 
-First impressions matter. Rans Booking is designed so visitors feel the process is easy, clear, and trustworthy.
+First impressions matter. RAnS Booking is designed so visitors feel the process is easy, clear, and trustworthy.
 
 ### Simple booking flow
 Visitors follow clear steps: fill in identity, choose an available schedule & slot, complete the visit plan, then review and submit the request. The system validates data as it is entered, so mistakes can be corrected before moving on. For **Special Event Days** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), the event date is clearly marked and the visit purpose is locked to that event.
@@ -145,7 +145,7 @@ If the organization enables self-service, visitors can check, reschedule, or can
 
 ## 5. Full control for administrators
 
-Behind the simple public experience, Rans Booking gives administrators strong control.
+Behind the simple public experience, RAnS Booking gives administrators strong control.
 
 ### One dashboard for daily operations
 Administrators can see incoming requests, upcoming schedules, today's capacity, density calendar, and reservation statuses in one place. No need to gather information from many chats or files. Global search (`Ctrl/⌘+K`) and keyboard shortcuts help admins find reservations, open pages, or run common actions faster.
@@ -154,7 +154,7 @@ Administrators can see incoming requests, upcoming schedules, today's capacity, 
 Approve, decline, reschedule, mark complete, mark no-show, cancel, or undo actions — all with clear workflows. When important changes happen, the system helps keep communication and records consistent.
 
 ### Configurable operational rules
-Every organization has a different rhythm. Rans Booking lets administrators configure:
+Every organization has a different rhythm. RAnS Booking lets administrators configure:
 - operating hours, open days, closed dates, and **Special Event Days**;
 - per-slot and per-day quotas;
 - unavailable time/slot windows;
@@ -174,25 +174,25 @@ The activity log records important changes. Read-only (viewer) access can be giv
 
 When choosing an operational system, attractive looks are not enough. What matters more: **the system must be reliable in daily use.**
 
-Rans Booking is built with a stability-first approach:
+RAnS Booking is built with a stability-first approach:
 - **Strictly validated rules** — slots, capacity, dates, and policies are checked before a reservation is accepted.
 - **Secure admin flow** — admin login uses Google Sign-In + RBAC (roles & permissions), sessions are managed, and a read-only role is available for monitoring.
 - **Clear activity records** — important changes are recorded so they are easy to trace.
 - **Communication and calendar stay in sync** — status/schedule changes can trigger notification and calendar updates according to configuration.
 - **Designed for real use** — from the public flow, admin dashboard, to daily automations, the system is prepared to work consistently.
 
-In short: Rans Booking is not an experimental project. It is a system designed to be **used, trusted, and run continuously.**
+In short: RAnS Booking is not an experimental project. It is a system designed to be **used, trusted, and run continuously.**
 
 ---
 
 ## 7. Low operational cost, minimal server needs
 
-This is one of Rans Booking's biggest advantages.
+This is one of RAnS Booking's biggest advantages.
 
-Many reservation systems require a dedicated server, a separate database, complex routine maintenance, and growing monthly costs. Rans Booking takes a smarter, more efficient approach.
+Many reservation systems require a dedicated server, a separate database, complex routine maintenance, and growing monthly costs. RAnS Booking takes a smarter, more efficient approach.
 
 ### Runs with minimal infrastructure
-Rans Booking can run with a static frontend and a backend based on Google Sheets + Google Apps Script. That means, for many operational needs, organizations **do not need to maintain their own application server**.
+RAnS Booking can run with a static frontend and a backend based on Google Sheets + Google Apps Script. That means, for many operational needs, organizations **do not need to maintain their own application server**.
 
 ### Direct benefits
 - **More controlled costs** — no large upfront server investment.
@@ -206,7 +206,7 @@ For foundations, social institutions, schools, places of worship, community clin
 
 ## 8. Easy to grow with your needs
 
-Today's needs may not be the same as next year's. Rans Booking is prepared to grow with the organization.
+Today's needs may not be the same as next year's. RAnS Booking is prepared to grow with the organization.
 
 ### Flexible today
 Administrators can already adjust many things through configuration: visit rules, quotas, forms, public content, message templates, notifications, and self-service policies.
@@ -245,7 +245,7 @@ With capacity data, reservation history, and activity logs, leadership can see v
 To start smoothly, the best approach is simple:
 
 1. **Define visit rules** — operating hours, quotas, breaks, and approval policy.
-2. **Activate the system** — install Rans Booking and connect it to your operational flow.
+2. **Activate the system** — install RAnS Booking and connect it to your operational flow.
 3. **Run an internal trial** — let the admin team try approve, reschedule, notification, and calendar flows.
 4. **Announce to the public** — share the official reservation link.
 5. **Evaluate and refine** — use visit data to improve capacity and policies.
@@ -256,7 +256,7 @@ It does not need to be a big, complicated project. What matters is starting with
 
 ## 11. Closing
 
-**Rans Booking** is the right choice for organizations that want to manage visits in a more modern, orderly, and professional way — without carrying a heavy technical burden.
+**RAnS Booking** is the right choice for organizations that want to manage visits in a more modern, orderly, and professional way — without carrying a heavy technical burden.
 
 It helps you:
 - reduce manual work,
@@ -267,7 +267,7 @@ It helps you:
 
 For Rumah Anak Surga Semarang, this means more time and energy can be focused on what matters most: **caring and serving wholeheartedly**. For other organizations, it means a real step toward more orderly, efficient, and scalable operations.
 
-**Rans Booking: simple for users, powerful for administrators, lightweight for operations.**
+**RAnS Booking: simple for users, powerful for administrators, lightweight for operations.**
 
 ---
 

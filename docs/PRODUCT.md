@@ -58,11 +58,11 @@ Both audiences are first-class. Future work should balance visitor ease with adm
 
 ## Product Purpose
 
-Rans Booking is a visitor booking and management system for **Rumah Anak Surga (RAnS) Semarang**, a home for abandoned infants and toddlers. It exists to make visits possible in a way that protects the children’s routine, gives visitors a clear and respectful booking experience, and gives staff a dependable way to review, schedule, and communicate visit decisions. Success means visits are booked and managed accurately, with clear expectations, appropriate capacity control, and minimal operational burden on staff.
+RAnS Booking is a visitor booking and management system for **Rumah Anak Surga (RAnS) Semarang**, a home for abandoned infants and toddlers. It exists to make visits possible in a way that protects the children’s routine, gives visitors a clear and respectful booking experience, and gives staff a dependable way to review, schedule, and communicate visit decisions. Success means visits are booked and managed accurately, with clear expectations, appropriate capacity control, and minimal operational burden on staff.
 
 ## Positioning
 
-Rans Booking is a **routine-protective booking system** for a sensitive child-care institution. Unlike a generic booking form, it treats availability, approval, capacity, scheduling rules, and communication as safeguards for the children’s daily routine and the institution’s operating reality, not just calendar logistics.
+RAnS Booking is a **routine-protective booking system** for a sensitive child-care institution. Unlike a generic booking form, it treats availability, approval, capacity, scheduling rules, and communication as safeguards for the children’s daily routine and the institution’s operating reality, not just calendar logistics.
 
 ## Operating Context
 

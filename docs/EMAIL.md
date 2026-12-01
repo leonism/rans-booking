@@ -1,4 +1,4 @@
-# Email Templates — Rans Booking
+# Email Templates — RAnS Booking
 
 ## TOC (Table of Contents)
 

@@ -11,9 +11,9 @@
 
 See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 
-# Architecture — Rans Booking
+# Architecture — RAnS Booking
 
-How the Rans Booking system is put together: the layers, who owns state, how a booking travels
+How the RAnS Booking system is put together: the layers, who owns state, how a booking travels
 from the public wizard to Google Sheets, and where the seams are for future changes.
 
 This document is the **code-level companion** to the other docs:
@@ -975,4 +975,4 @@ Script step.
 - [`API.md`](./API.md) — developer API reference (webhook actions, local Express endpoints, auth, errors, examples).
 - [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
 - [`DIAGRAM.md`](./DIAGRAM.md) — user-flow and journey diagrams (public and admin).
-- [`AGENTS.md`](../AGENTS.md) — commands, repo conventions, and gotchas.
+- [`AGENTS.md`](./AGENTS.md) — commands, repo conventions, and gotchas.

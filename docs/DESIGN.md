@@ -2,7 +2,7 @@
 
 **Document type:** Brand guidelines / visual identity / messaging reference  
 **Status:** Production reference for product, marketing, and external partners  
-**Last updated:** 2026-11-29  
+**Last updated:** 2026-12-01  
 **Applies to:** RAnS Booking public website, admin portal, email communications, social/marketing collateral, and partner-facing materials.
 
 This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, and behave across channels. It preserves the established product identity from the codebase and extends it into a practical brand system.
@@ -196,7 +196,7 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 | Pair status color with text labels. | Communicate status by color alone. |
 | Keep neutrals calm and dominant. | Add teal, purple, indigo, or random accent palettes. |
 | Check contrast for text and interactive controls. | Use light gray text on white for important content. |
-| Use gradients only for approved primary CTA/success moments. | Add decorative gradients to cards, headers, or backgrounds. |
+| Use gradients only for approved primary CTA/success moments and a deck's cover or closing slide. | Add decorative gradients to cards, headers, or backgrounds. |
 
 ---
 
@@ -341,6 +341,7 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **WhatsApp/messaging** | Use confirmed contact channel; keep messages formal-warm, clear, and respectful. Include booking reference when relevant; avoid casual slang. |
 | **Marketing/social** | Respectful imagery, clear value, restrained rose/slate palette, no pity/sales pressure. |
 | **Docs/presentations** | Use brand typography hierarchy, clear tables, concrete examples, and neutral backgrounds. |
+| **Slide decks** | 16:9 at 1920×1080, one idea per slide, left-aligned body at 60–75ch. Screenshots go full-bleed or in a 1280×720 slot; product screenshots keep their own backdrop rather than being cut out. Covers and closing slides may use one two-stop brand gradient (`brand-primary` → `brand-dark`); every other background stays flat, and section breaks use solid `slate-900` with a single oversized section numeral. Name the deck sections in slide rows so presenter view can jump between them. |
 | **External partners** | Share logo as-is, follow name usage, avoid recoloring or unofficial taglines. |
 
 ### 7.2 Quick Review Checklist
@@ -416,5 +417,6 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - 2026-04-12: Upgraded design system into structured token/component contract; preserved RAnS brand identity.
 - 2026-04-12: Reframed this document as Brand Guidelines with brand positioning, logo rules, voice/tone, imagery direction, application governance, and technical appendix.
 - 2026-11-29: Added confirmed contact identity, WhatsApp messaging channel guidance, and email template reference from existing project docs.
+- 2026-12-01: Limited the brand gradient to approved primary CTA/success moments and a deck's cover or closing slide; added the slide-deck row to §7.1.
 
 ---
