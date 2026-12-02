@@ -241,6 +241,8 @@ export interface CalendarEventSettings {
   calendarId?: string;
 }
 
+export type SuccessConfettiStyle = 'fireworks' | 'cannon' | 'side';
+
 export interface PublicContentSettings {
   maintenanceBannerEnabled: boolean;
   maintenanceBannerMessage: string;
@@ -264,6 +266,10 @@ export interface PublicContentSettings {
    * {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}.
    */
   whatsappShareTemplate: string;
+  /** Show a celebration confetti effect on the public thank-you screen. */
+  successConfettiEnabled: boolean;
+  /** Confetti animation style for the public thank-you screen. */
+  successConfettiStyle: SuccessConfettiStyle;
 }
 
 export interface AutomationSettings {
@@ -381,7 +387,7 @@ export interface SystemConfig {
   operatingHoursStart: string; // "09:00"
   operatingHoursEnd: string; // "16:30"
   /** Legacy single break window; kept in sync with the first time slot blocker. */
-  breakStartTime: string; // "11:30"
+  breakStartTime: string; // "11:00"
   /** Legacy single break window; kept in sync with the first time slot blocker. */
   breakEndTime: string; // "13:00"
   /** Master toggle for daily rest / time-slot blockers (Waktu Istirahat Harian). Defaults to true. */

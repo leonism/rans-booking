@@ -180,7 +180,9 @@ var DEFAULT_CONFIG = {
     "successMessage": "",
     "donationLinkUrl": "",
     "bookingUrl": "",
-    "whatsappShareTemplate": ""
+    "whatsappShareTemplate": "",
+    "successConfettiEnabled": true,
+    "successConfettiStyle": "fireworks"
   },
   "automationSettings": {
     "autoCompleteGraceHours": 4,
@@ -254,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.197.20261202-082255";
-var SCRIPT_BUILD_TIMESTAMP = "Wed, 2026-12-02 08:22:55 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #197 (Wed, 2026-12-02 08:22:55 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.199.20261202-144536";
+var SCRIPT_BUILD_TIMESTAMP = "Wed, 2026-12-02 14:45:36 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #199 (Wed, 2026-12-02 14:45:36 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -4152,11 +4154,15 @@ function normalizePublicContent_(value) {
     successMessage: "",
     donationLinkUrl: "",
     bookingUrl: "",
-    whatsappShareTemplate: ""
+    whatsappShareTemplate: "",
+    successConfettiEnabled: true,
+    successConfettiStyle: "fireworks"
   };
   if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
   var raw = value || {};
   function str(v, max) { return String(v == null ? "" : v).trim().slice(0, max); }
+  var confettiStyle = String(raw.successConfettiStyle == null ? defaults.successConfettiStyle : raw.successConfettiStyle).trim();
+  if (confettiStyle !== "fireworks" && confettiStyle !== "cannon" && confettiStyle !== "side") confettiStyle = defaults.successConfettiStyle;
   return {
     maintenanceBannerEnabled: raw.maintenanceBannerEnabled === true || raw.maintenanceBannerEnabled === "true",
     maintenanceBannerMessage: str(raw.maintenanceBannerMessage, 500),
@@ -4171,7 +4177,9 @@ function normalizePublicContent_(value) {
     successMessage: str(raw.successMessage, 2000),
     donationLinkUrl: str(raw.donationLinkUrl, 500),
     bookingUrl: str(raw.bookingUrl, 500),
-    whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000)
+    whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000),
+    successConfettiEnabled: raw.successConfettiEnabled === undefined ? defaults.successConfettiEnabled : (raw.successConfettiEnabled === true || raw.successConfettiEnabled === "true"),
+    successConfettiStyle: confettiStyle
   };
 }
 

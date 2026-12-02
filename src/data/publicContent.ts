@@ -1,4 +1,12 @@
-import type { PublicContentSettings } from '@/src/types/booking';
+import type { PublicContentSettings, SuccessConfettiStyle } from '@/src/types/booking';
+
+const DEFAULT_SUCCESS_CONFETTI_STYLE: SuccessConfettiStyle = 'fireworks';
+
+function normalizeSuccessConfettiStyle(value: unknown): SuccessConfettiStyle {
+  const v = String(value ?? '').trim();
+  if (v === 'fireworks' || v === 'cannon' || v === 'side') return v;
+  return DEFAULT_SUCCESS_CONFETTI_STYLE;
+}
 
 export const DEFAULT_PUBLIC_CONTENT: PublicContentSettings = {
   maintenanceBannerEnabled: false,
@@ -14,7 +22,9 @@ export const DEFAULT_PUBLIC_CONTENT: PublicContentSettings = {
   successMessage: '',
   donationLinkUrl: '',
   bookingUrl: '',
-  whatsappShareTemplate: ''
+  whatsappShareTemplate: '',
+  successConfettiEnabled: true,
+  successConfettiStyle: DEFAULT_SUCCESS_CONFETTI_STYLE
 };
 
 function str(value: unknown, max: number): string {
@@ -38,6 +48,10 @@ export function normalizePublicContent(value: unknown): PublicContentSettings {
     successMessage: str(raw.successMessage, 2000),
     donationLinkUrl: str(raw.donationLinkUrl, 500),
     bookingUrl: str(raw.bookingUrl, 500),
-    whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000)
+    whatsappShareTemplate: str(raw.whatsappShareTemplate, 1000),
+    successConfettiEnabled: raw.successConfettiEnabled === undefined
+      ? DEFAULT_PUBLIC_CONTENT.successConfettiEnabled
+      : raw.successConfettiEnabled === true || raw.successConfettiEnabled === 'true',
+    successConfettiStyle: normalizeSuccessConfettiStyle(raw.successConfettiStyle)
   };
 }

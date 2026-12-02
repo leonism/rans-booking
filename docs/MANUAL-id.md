@@ -698,6 +698,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Tampilkan banner informasi/maintenance** | Menampilkan banner di atas halaman publik. | Off default. | Gunakan untuk penutupan/pengumuman penting. |
 | **Pesan banner** | Teks banner. | Teks. | Hanya terlihat saat banner aktif. |
 | **Pesan sukses reservasi (opsional)** | Override pesan default layar sukses. | Teks. | Jaga agar jelas dan actionable. |
+| **Tampilkan konfeti perayaan** | Menampilkan konfeti perayaan di layar terima kasih publik. | On/Off. Default: On. | Otomatis dinonaktifkan untuk pengunjung dengan preferensi reduced motion. |
+| **Gaya konfeti** | Gaya animasi konfeti. | `Kembang api (fireworks)`, `Meriam kiri-kanan (cannon)`, `Semburan samping (side)`. Default: fireworks. | Hanya berlaku saat konfeti aktif. |
 
 #### Judul & Pesan WhatsApp
 
@@ -1058,6 +1060,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | `securitySettings.auditRetentionDays` | `0` (simpan selamanya) |
 | `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-jam / `WIB` |
 | `publicContent.maintenanceBannerEnabled` | `false` |
+| `publicContent.successConfettiEnabled` / `successConfettiStyle` | `true` / `fireworks` |
 | `visitorFormPolicy.organization` / `donationNotes` | `optional` / `optional` |
 | `visitorFormPolicy.preventDuplicateSubmissions` | `true` |
 | `visitorFormPolicy.duplicateSubmissionScope` | `email_date` |

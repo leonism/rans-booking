@@ -1,6 +1,7 @@
 import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { normalizePublicContent } from '@/src/data/mockDatabase';
+import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
@@ -50,6 +51,27 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               <div>
                 <LabelHint label="Pesan sukses reservasi (opsional)" hint="Jika diisi, menggantikan pesan sukses default pada halaman konfirmasi setelah reservasi terkirim." />
                 <textarea value={publicContent.successMessage} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ successMessage: e.target.value })} className="min-h-[96px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" />
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                    <span>Tampilkan konfeti perayaan</span>
+                    <InlineInfo label="Tampilkan konfeti perayaan" hint="Menampilkan efek konfeti saat pengunjung berhasil menyelesaikan reservasi dan sampai di halaman terima kasih." />
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Efek perayaan singkat di layar sukses reservasi publik.</span>
+                </span>
+                <Switch checked={publicContent.successConfettiEnabled} onCheckedChange={(checked) => update({ successConfettiEnabled: checked })} aria-label="Tampilkan konfeti perayaan" />
+              </div>
+              <div className="mt-3 max-w-xs">
+                <LabelHint label="Gaya konfeti" hint="Pilih gaya animasi konfeti pada halaman sukses. Efek otomatis dinonaktifkan jika pengunjung mengaktifkan preferensi reduced motion." />
+                <NativeSelect value={publicContent.successConfettiStyle} onChange={(e) => update({ successConfettiStyle: e.target.value as 'fireworks' | 'cannon' | 'side' })} disabled={!publicContent.successConfettiEnabled} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]">
+                  <NativeSelectOption value="fireworks">Kembang api (fireworks)</NativeSelectOption>
+                  <NativeSelectOption value="cannon">Meriam kiri-kanan (cannon)</NativeSelectOption>
+                  <NativeSelectOption value="side">Semburan samping (side)</NativeSelectOption>
+                </NativeSelect>
               </div>
             </div>
           </div>
