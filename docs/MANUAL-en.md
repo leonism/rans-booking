@@ -766,6 +766,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Tampilkan banner informasi/maintenance** | Shows banner at top of public page. | Off by default. | Use for closure/important notice. |
 | **Pesan banner** | Banner text. | Text. | Only visible when banner enabled. |
 | **Pesan sukses reservasi (opsional)** | Overrides default success screen message. | Text. | Keep it clear and actionable. |
+| **Tampilkan konfeti perayaan** | Shows celebration confetti on public thank-you screen. | On/Off. Default: On. | Automatically disabled for visitors with reduced-motion preference. |
+| **Gaya konfeti** | Confetti animation style. | `Kembang api (fireworks)`, `Meriam kiri-kanan (cannon)`, `Semburan samping (side)`. Default: fireworks. | Only applies when confetti is enabled. |
 
 #### Judul & Pesan WhatsApp
 
@@ -1133,6 +1135,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | `securitySettings.auditRetentionDays` | `0` (keep forever) |
 | `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-hour / `WIB` |
 | `publicContent.maintenanceBannerEnabled` | `false` |
+| `publicContent.successConfettiEnabled` / `successConfettiStyle` | `true` / `fireworks` |
 | `visitorFormPolicy.organization` / `donationNotes` | `optional` / `optional` |
 | `visitorFormPolicy.preventDuplicateSubmissions` | `true` |
 | `visitorFormPolicy.duplicateSubmissionScope` | `email_date` |

@@ -39,7 +39,7 @@ export const id = {
       protocolTitle: 'Protokol Kesehatan untuk Bayi & Balita',
       protocol1: 'Pengunjung dimohon dalam kondisi prima (tidak sedang demam, flu, batuk, atau sakit kulit).',
       protocol2: 'Wajib mencuci tangan dengan sabun/sanitizer sebelum berinteraksi dengan anak-anak.',
-      protocol3: 'Anak balita memiliki jadwal tidur siang dan makan rutin pada pukul 11:30 - 13:00 WIB.',
+      protocol3: 'Anak balita memiliki jadwal tidur siang dan makan rutin pada pukul 11:00 - 13:00 WIB.',
       protocol4: 'Demi perlindungan privasi anak, dokumentasi foto/video wajib berkoordinasi dengan pengasuh bertugas.',
       needsTitle: 'Kebutuhan Donasi Fisik Paling Dibutuhkan',
       need1Title: 'Kebutuhan Harian Bayi',

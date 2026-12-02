@@ -4,6 +4,7 @@ import type { Booking, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { downloadIcsFile, generateGoogleCalendarUrl, getWhatsAppShareUrl } from '@/src/components/wizard/wizardUtils';
+import { SuccessConfetti } from '@/src/components/wizard/SuccessConfetti';
 
 interface WizardSuccessProps {
   booking: Booking;
@@ -29,8 +30,12 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
     setTimeout(() => setCopiedConfirmationCode(false), 3000);
   };
 
+  const confettiEnabled = config.publicContent?.successConfettiEnabled !== false;
+  const confettiStyle = config.publicContent?.successConfettiStyle || 'fireworks';
+
   return (
     <div className="max-w-2xl mx-auto py-8 px-4 sm:px-6">
+      <SuccessConfetti enabled={confettiEnabled} style={confettiStyle} />
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
         <div
           className="flex items-center justify-center gap-2 mb-3 animate-rise-in"

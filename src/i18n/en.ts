@@ -39,7 +39,7 @@ export const en = {
       protocolTitle: 'Health Protocol for Babies & Toddlers',
       protocol1: 'Visitors should be in good health (no fever, flu, cough, or skin illness).',
       protocol2: 'Wash hands with soap/sanitizer before interacting with the children.',
-      protocol3: 'Toddlers have nap and meal routines from 11:30 AM - 1:00 PM WIB.',
+      protocol3: 'Toddlers have nap and meal routines from 11:00 AM - 1:00 PM WIB.',
       protocol4: 'For child privacy, photo/video documentation must be coordinated with on-duty caregivers.',
       needsTitle: 'Most Needed Physical Donations',
       need1Title: 'Daily Baby Needs',
