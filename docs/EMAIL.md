@@ -1,14 +1,15 @@
 # Email Templates — RAnS Booking
 
-## TOC (Table of Contents)
+## Daftar Isi
 
-1. [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
-2. [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)
-3. [Perubahan Jadwal (Reschedule)](#perubahan-jadwal-reschedule)
-4. [Batal Jadwal (Cancellation)](#pembatalan-jadwal-cancellation)
-5. [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
-6. [Pengingat (Reminder)](#pengingat-reminder)
-7. [Terima kasih (post visit)](#terima-kasih-post-visit)
+- [Catatan perilaku template](#catatan-perilaku-template)
+- [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
+- [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)
+- [Perubahan Jadwal (Reschedule)](#perubahan-jadwal-reschedule)
+- [Batal Jadwal (Cancellation)](#batal-jadwal-cancellation)
+- [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
+- [Pengingat (Reminder)](#pengingat-reminder)
+- [Terima kasih (post visit)](#terima-kasih-post-visit)
 
 ## Catatan perilaku template
 

@@ -1,16 +1,3 @@
-
-## Authentication and RBAC
-
-- **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
-- **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
-- **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
-- **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain permission-gated.
-- **Bootstrap**: default `optikalbahari@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
-- **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
-- **Migration bridge**: legacy key auth is controlled and should be disabled after Google Sign-In validation.
-
-See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
-
 # Architecture — RAnS Booking
 
 How the RAnS Booking system is put together: the layers, who owns state, how a booking travels
@@ -29,6 +16,7 @@ This document is the **code-level companion** to the other docs:
 
 ## Table of Contents
 
+- [Authentication and RBAC](#authentication-and-rbac)
 - [1. System context](#1-system-context)
 - [2. Runtime topology: the three data modes](#2-runtime-topology-the-three-data-modes)
 - [3. Frontend architecture](#3-frontend-architecture)
@@ -53,7 +41,7 @@ This document is the **code-level companion** to the other docs:
 - [6. Google Apps Script backend (default production)](#6-google-apps-script-backend-default-production)
   - [6.1 Source pipeline](#61-source-pipeline)
   - [6.2 HTTP surface](#62-http-surface)
-  - [6.3 Auth, sessions, and lockout](#63-auth-sessions-and-lockout)
+  - [6.3 Auth, sessions, and RBAC](#63-auth-sessions-and-rbac)
   - [6.4 Sheets schema](#64-sheets-schema)
   - [6.5 Side effects](#65-side-effects)
   - [6.6 Scheduled jobs and maintenance](#66-scheduled-jobs-and-maintenance)
@@ -68,6 +56,18 @@ This document is the **code-level companion** to the other docs:
 - [11. Extension recipes](#11-extension-recipes)
 - [12. Invariants and known constraints](#12-invariants-and-known-constraints)
 - [13. Related documentation](#13-related-documentation)
+
+## Authentication and RBAC
+
+- **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
+- **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
+- **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
+- **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain permission-gated.
+- **Bootstrap**: default `optikalbahari@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
+- **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
+- **Migration bridge**: legacy key auth is controlled and should be disabled after Google Sign-In validation.
+
+See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 
 ## 1. System context
 
@@ -598,7 +598,7 @@ byte-identical rendered code.
 | `ping_test` | none | `handlePing_` | Connectivity + spreadsheet name + version |
 | `admin_login` | admin key | `handleAdminLogin_` | Session token, lockout counter |
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
-| `get_admin_data` | session | `handleGetAdminData_` | Full config + all bookings |
+| `get_admin_data` | session | `handleGetAdminData_` | Config + bookings (bookings require `bookings.view` or `calendar.view`) |
 | `get_logs` | session | `handleGetLogs_` | Newest-first audit rows with filters/pagination (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
 | `save_config` | session (owner) | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
@@ -796,7 +796,10 @@ Apps Script ────────► Google Sheets / Gmail / Calendar (script
 
 What is protected:
 
-- Public endpoints can create bookings and perform explicit self-service actions (booking ID + confirmation code), but cannot read admin PII/config internals.
+- Public endpoints can create bookings and perform explicit self-service actions (booking ID + confirmation code), but cannot read admin PII/config internals. The public feed exposes occupancy only — booking IDs are not published.
+- Self-service confirmation codes are 8-character high-entropy codes generated from a CSPRNG (`crypto.randomBytes` in Express, `Utilities.getUuid` in GAS); legacy 5-digit codes still validate for existing bookings.
+- Public form submissions carry a honeypot field and a minimum fill-time heuristic, and are rejected when they look automated. This is defence-in-depth on top of validation and rate limits.
+- Visitor free-text (name, organization, notes) is stripped of control characters and angle brackets before storage, email rendering, and Calendar event text, preventing HTML injection into outbound emails.
 - Every protected admin action requires a valid session and backend permission check. Frontend checks are presentation-only.
 - Super Admin bootstrap is idempotent and protected; last active Super Admin cannot be removed/demoted/suspended.
 - Sessions are revoked on logout, suspension, role/permission change, and admin revocation; TTL follows `securitySettings.sessionTimeoutHours`. CacheService evictions/6h cap are handled by rehydrating valid sessions from `AdminSessions`; transient registry/RBAC lookup failures are retried before returning auth failure.
@@ -809,7 +812,12 @@ Known limits, by design:
 - GAS webhook cannot reliably capture end-user IP/User-Agent.
 - `local` browser mode is demo/local only, not real authentication.
 - Legacy key bridge should be disabled after Google Sign-In validation.
-- There is no dedicated server-side rate limit on public booking creation beyond Apps Script quotas/platform behavior.
+- Express serves `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, a
+  strict referrer policy, COOP and a restrictive permissions policy. Static
+  hosting mirrors this in `public/_headers`. Set `TRUST_PROXY=1` only when the
+  app actually runs behind a trusted proxy so rate limits see real client IPs.
+- Public booking creation and self-service attempts are rate-limited in both backends (Express in-memory per IP/email; Apps Script via CacheService per client/email/booking buckets). These limits are per instance/script cache and complement platform quotas, not a substitute for an edge rate limiter.
+- Failed self-service lookups are logged as `PUBLIC_SELF_SERVICE_DENIED` so brute-force probing leaves an audit trail.
 
 ---
 

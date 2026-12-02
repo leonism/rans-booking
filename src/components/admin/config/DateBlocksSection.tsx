@@ -31,7 +31,7 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tanggal Libur & Pengecualian</h3>
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">{localConfig.blockedDates.length}</span>
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{localConfig.blockedDates.length}</span>
             <InlineInfo label="Tanggal Libur & Pengecualian" hint="Blokir tanggal tertentu (libur, acara internal, renovasi) agar tidak bisa dipesan pengunjung. Anda juga bisa memblokir jam tertentu pada tanggal tertentu." />
           </div>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Blokir tanggal penuh atau jam tertentu pada tanggal spesifik.</p>

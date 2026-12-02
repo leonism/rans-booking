@@ -18,7 +18,13 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 ## Table of Contents
 
 - [Features](#features)
-- [Keyboard shortcuts & accessibility](#keyboard-shortcuts-accessibility)
+  - [Public (`/`)](#public-)
+  - [Admin (`/buna/`)](#admin-buna)
+  - [Backend Automations (Apps Script)](#backend-automations-apps-script)
+- [Keyboard shortcuts & accessibility](#keyboard-shortcuts--accessibility)
+  - [Admin keyboard shortcuts](#admin-keyboard-shortcuts)
+  - [Global search query syntax](#global-search-query-syntax)
+  - [Accessibility notes](#accessibility-notes)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
   - [Repository layout (high level)](#repository-layout-high-level)
@@ -29,12 +35,27 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - [Webhook API](#webhook-api)
 - [Generating `Code.gs`](#generating-codegs)
 - [Deployment (Google Apps Script)](#deployment-google-apps-script)
+  - [1. Open the spreadsheet](#1-open-the-spreadsheet)
+  - [2. Paste the latest code](#2-paste-the-latest-code)
+  - [3. Authorize, set Script Properties, and bootstrap auth](#3-authorize-set-script-properties-and-bootstrap-auth)
+  - [4. Deploy as a web app](#4-deploy-as-a-web-app)
+  - [5. Connect the application](#5-connect-the-application)
+- [Frontend deployment (Cloudflare Pages / Vercel)](#frontend-deployment-cloudflare-pages--vercel)
+  - [Cloudflare Pages](#cloudflare-pages)
+  - [Vercel](#vercel)
 - [Manual deployment](#manual-deployment)
 - [Local development](#local-development)
   - [Local API routes](#local-api-routes)
 - [Scripts](#scripts)
   - [Environment variables](#environment-variables)
 - [Troubleshooting](#troubleshooting)
+  - [1. `Code.gs` in the Apps Script console is not updated](#1-codegs-in-the-apps-script-console-is-not-updated)
+  - [2. Manual deployment fails](#2-manual-deployment-fails)
+  - [3. Admin login fails](#3-admin-login-fails)
+  - [4. `LOCKED_OUT` / too many attempts](#4-locked_out--too-many-attempts)
+  - [5. Ping returns HTML or "bukan JSON"](#5-ping-returns-html-or-bukan-json)
+  - [6. Booking submission rejected](#6-booking-submission-rejected)
+  - [7. Dates appear one day early/late](#7-dates-appear-one-day-earlylate)
 - [Related documentation](#related-documentation)
 
 ---
@@ -327,11 +348,11 @@ only.
 | `get_auth_me` | token | Current authenticated user + permissions |
 | `admin_login` | key (legacy bridge) | Legacy key-login migration bridge; disabled when `LEGACY_KEY_AUTH_ENABLED=false` |
 | `admin_logout` | token | Revokes current session |
-| `get_admin_data` | token + `bookings.view`/related | Full config + bookings for admin dashboard |
+| `get_admin_data` | token + `dashboard.view` | Config for the admin shell; bookings only when `bookings.view` or `calendar.view` is granted |
 | `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
 | `save_config` | token + `config.edit` | Persists config and returns value read back from `Settings` |
 | `send_test_email` | token + `emails.send_test` | Sends a test email template to configured contact/admin email |
-| `test_calendar_connection` | token + `config.manage_integrations` | Tests Google Calendar connectivity |
+| `test_calendar_connection` | token + `calendar.manage` | Tests Google Calendar connectivity |
 | `sync_booking_calendar` | token + `calendar.manage` | Manual calendar sync/resync for a booking |
 | `create_booking` | none | Public booking submission |
 | `admin_create_booking` | token + `bookings.create` | Creates booking from admin dashboard |

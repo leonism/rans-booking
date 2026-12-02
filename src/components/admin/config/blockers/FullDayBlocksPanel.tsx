@@ -29,7 +29,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">Tambah Libur Sehari Penuh</span>
+        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Libur Sehari Penuh</span>
         <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

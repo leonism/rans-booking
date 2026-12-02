@@ -16,13 +16,49 @@ This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, a
 ## Table of Contents
 
 - [1. Brand Overview & Positioning](#1-brand-overview--positioning)
+  - [1.1 Brand Snapshot](#11-brand-snapshot)
+  - [1.2 Mission](#12-mission)
+  - [1.3 Core Values](#13-core-values)
+  - [1.4 Audience Fit](#14-audience-fit)
+  - [1.5 Brand Personality Spectrum](#15-brand-personality-spectrum)
+  - [1.6 Positioning Statement](#16-positioning-statement)
 - [2. Logo & Visual Marks](#2-logo--visual-marks)
+  - [2.1 Logo Assets (Current)](#21-logo-assets-current)
+  - [2.2 Logo Usage Rules](#22-logo-usage-rules)
+  - [2.3 Name Usage](#23-name-usage)
+  - [2.4 Logo Don'ts](#24-logo-donts)
 - [3. Color Identity](#3-color-identity)
+  - [3.1 Color Philosophy](#31-color-philosophy)
+  - [3.2 Brand Palette Roles](#32-brand-palette-roles)
+  - [3.3 Neutral Palette](#33-neutral-palette)
+  - [3.4 Semantic / Status Colors](#34-semantic--status-colors)
+  - [3.5 Color Do / Don't](#35-color-do--dont)
 - [4. Typography & Editorial Hierarchy](#4-typography--editorial-hierarchy)
+  - [4.1 Typography Philosophy](#41-typography-philosophy)
+  - [4.2 Font Roles](#42-font-roles)
+  - [4.3 Hierarchy Rules](#43-hierarchy-rules)
+  - [4.4 Editorial & Readability Rules](#44-editorial--readability-rules)
 - [5. Voice & Tone Guidelines](#5-voice--tone-guidelines)
+  - [5.1 Voice Pillars](#51-voice-pillars)
+  - [5.2 Tone by Context](#52-tone-by-context)
+  - [5.3 Word Choice Do / Don't](#53-word-choice-do--dont)
+  - [5.4 Writing Rules](#54-writing-rules)
 - [6. Imagery, Iconography & Visual Direction](#6-imagery-iconography--visual-direction)
+  - [6.1 Photography Direction](#61-photography-direction)
+  - [6.2 Illustration Direction](#62-illustration-direction)
+  - [6.3 Iconography](#63-iconography)
+  - [6.4 Visual Motifs & Layout Direction](#64-visual-motifs--layout-direction)
+  - [6.5 Off-Brand Visual Examples to Avoid](#65-off-brand-visual-examples-to-avoid)
 - [7. Application & Governance](#7-application--governance)
+  - [7.1 Applying the Guidelines](#71-applying-the-guidelines)
+  - [7.2 Quick Review Checklist](#72-quick-review-checklist)
+  - [7.3 Governance & Update Process](#73-governance--update-process)
+  - [7.4 Versioning](#74-versioning)
 - [8. Technical Appendix: Design System Reference](#8-technical-appendix-design-system-reference)
+  - [8.1 Core Token Reference](#81-core-token-reference)
+  - [8.2 Implementation Rules (Summary)](#82-implementation-rules-summary)
+  - [8.3 Key Files](#83-key-files)
+  - [8.4 Technical Changelog (from prior design-system upgrade)](#84-technical-changelog-from-prior-design-system-upgrade)
 
 ---
 
@@ -386,8 +422,10 @@ This appendix preserves the implementation-facing reference for engineers. It is
 | Brand colors | `src/index.css @theme` | `brand-primary #BD428D`, `brand-dark #AA428D`, `brand-darker #A01349`, `brand-light #FCE4EC`, `brand-soft #FFF0F5`, `brand-accent #E91E63` |
 | Fonts | `src/index.css @theme`, `index.html` | Instrument Sans, Plus Jakarta Sans, Instrument Serif (400), JetBrains Mono |
 | Radii | `@theme` | `--radius-card: 1.25rem`, `--radius-panel: 0.875rem` |
-| Shadows | `@theme` | `shadow-card`, `shadow-elevated`, `shadow-navbar`, `shadow-fab` |
+| Shadows | `@theme` | `shadow-card`, `shadow-card-hover`, `shadow-elevated`, `shadow-navbar`, `shadow-fab` |
 | Motion | `@theme` | `--ease-expo`, durations 120–220ms, authored enter/pop/fade animations |
+| Tracking | `@theme` | `--tracking-label: 0.04em`, `--tracking-caps: 0.08em` |
+| Layout sizes | `@theme` | `--size-bookings-panel-h: 38rem`, panel/tooltip/tap-target tokens in `src/index.css` |
 | Typeset | `:root` | `--typeset-*` tokens and presets: default/article/compact/chat/large |
 
 ### 8.2 Implementation Rules (Summary)
@@ -418,5 +456,6 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - 2026-04-12: Reframed this document as Brand Guidelines with brand positioning, logo rules, voice/tone, imagery direction, application governance, and technical appendix.
 - 2026-11-29: Added confirmed contact identity, WhatsApp messaging channel guidance, and email template reference from existing project docs.
 - 2026-12-01: Limited the brand gradient to approved primary CTA/success moments and a deck's cover or closing slide; added the slide-deck row to §7.1.
+- 2026-12-02: Tokenized recurring hardcoded styling (text-10/11, bookings panel height, card hover shadow, tracking label/caps) into `src/index.css`; formatted special-event/admin schedule dates with configured display format.
 
 ---

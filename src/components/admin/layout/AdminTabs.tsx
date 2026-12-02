@@ -177,13 +177,13 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{tab.label}</span>
                       {tab.id === 'bookings' && pendingCount > 0 && (
-                        <span className="relative -translate-y-0.5 min-w-[1rem] rounded-full bg-brand-primary px-1 py-px text-center text-[length:var(--text-10)] font-bold leading-none text-white tabular-nums shadow-sm">
+                        <span className="relative -translate-y-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-bold leading-none text-white tabular-nums shadow-sm">
                           {pendingCount}
                         </span>
                       )}
                       {tab.id === 'bookings' && pendingCount === 0 && (
                         <span
-                          className={`relative -translate-y-0.5 min-w-[1rem] rounded-full px-1 py-px text-center text-[length:var(--text-10)] font-bold leading-none tabular-nums shadow-sm ${
+                          className={`relative -translate-y-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-bold leading-none tabular-nums shadow-sm ${
                             isActive ? 'bg-white/80 text-brand-dark' : 'bg-brand-primary text-white'
                           }`}
                         >
@@ -291,7 +291,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     <span className={mobileIconWrap(isActive)}>
                       <Icon className="h-5 w-5" aria-hidden="true" />
                       {showBadge && (
-                        <span className="absolute -right-1 -top-0.5 min-w-[16px] rounded-full bg-brand-primary px-1 py-px text-center text-[length:var(--text-10)] font-semibold leading-none text-white tabular-nums">
+                        <span className="absolute -right-1 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1 text-[length:var(--text-10)] font-semibold leading-none text-white tabular-nums">
                           {pendingCount > 99 ? '99+' : pendingCount}
                         </span>
                       )}

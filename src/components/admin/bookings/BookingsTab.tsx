@@ -36,6 +36,8 @@ interface BookingsTabProps {
   /** Presentation-only permission hint; backend remains authoritative. */
   canWrite?: boolean;
   canReschedule?: boolean;
+  /** Presentation-only permission hint for CSV export. */
+  canExport?: boolean;
 }
 
 export const BookingsTab: React.FC<BookingsTabProps> = ({
@@ -56,7 +58,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   onRequestedBookingHandled,
   onOpenGlobalSearch,
   canWrite = true,
-  canReschedule = true
+  canReschedule = true,
+  canExport = true
 }) => {
   const view = useBookingsView({
     config,
@@ -137,7 +140,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 statusCounts={view.statusCounts}
                 isLoading={isLoading}
                 className="md:portrait:h-full"
-                onExportCsv={() => downloadBookingsCsv(view.filteredBookings, config)}
+                onExportCsv={canExport ? () => downloadBookingsCsv(view.filteredBookings, config) : undefined}
                 exportDisabled={isLoading || view.filteredBookings.length === 0}
                 exportCount={view.filteredBookings.length}
                 onOpenGlobalSearch={onOpenGlobalSearch}
@@ -227,7 +230,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
-                className="hidden md:flex md:portrait:h-full md:landscape:h-[38rem]"
+                className="hidden md:flex md:portrait:h-full md:landscape:h-[var(--size-bookings-panel-h)]"
               />
             </div>
           </div>

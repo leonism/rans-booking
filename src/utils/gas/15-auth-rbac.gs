@@ -1,17 +1,17 @@
 /* ========================= RBAC / GOOGLE AUTH =========================== */
 
-var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "optikalbahari@gmail.com";
+var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "ransbookingsystem@gmail.com";
 
 var PERMISSION_IDS_ = [
-  "dashboard.view", "dashboard.export",
-  "bookings.view", "bookings.create", "bookings.edit", "bookings.delete", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
-  "calendar.view", "calendar.manage", "calendar.block_dates",
-  "emails.view", "emails.edit_templates", "emails.send_test",
-  "config.view", "config.edit", "config.manage_integrations", "config.manage_security",
+  "dashboard.view",
+  "bookings.view", "bookings.create", "bookings.edit", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
+  "calendar.view", "calendar.manage",
+  "emails.view", "emails.send_test",
+  "config.view", "config.edit", "config.manage_integrations",
   "audit.view", "audit.export",
   "users.view", "users.create", "users.edit", "users.suspend", "users.delete", "users.assign_roles",
   "roles.view", "roles.create", "roles.edit", "roles.delete", "roles.assign_permissions",
-  "system.view", "system.manage", "system.manage_sessions"
+  "system.view", "system.manage_sessions"
 ];
 
 function getDefaultRoles_() {
@@ -42,7 +42,7 @@ function getDefaultRoles_() {
       permissions: [
         "dashboard.view",
         "bookings.view", "bookings.create", "bookings.edit", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
-        "calendar.view", "calendar.manage", "calendar.block_dates",
+        "calendar.view", "calendar.manage",
         "emails.view", "emails.send_test",
         "audit.view"
       ],

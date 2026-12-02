@@ -32,7 +32,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Waktu Istirahat Harian</h3>
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">
               {vm.safeTimeSlotBlockers.length}
             </span>
             <Tooltip placement="top" delay={120}>
@@ -107,7 +107,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
             <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Waktu Istirahat Aktif</label>
             <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
               <table className="w-full min-w-[420px] text-left text-sm">
-                <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[0.04em] text-slate-500">
+                <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[length:var(--tracking-label)] text-slate-500">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Label</th>
                     <th className="px-4 py-2.5 font-medium">Waktu</th>

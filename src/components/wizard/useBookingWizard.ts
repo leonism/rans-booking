@@ -35,6 +35,9 @@ export function useBookingWizard({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedBooking, setSubmittedBooking] = useState<Booking | null>(null);
   const [submitError, setSubmitError] = useState('');
+  // Anti-bot: a decoy field plus minimum time between first render and submit.
+  const [honeypot, setHoneypot] = useState('');
+  const formStartedAtRef = useRef(Date.now());
 
   const visitorFormPolicy = useMemo(() => normalizeVisitorFormPolicy(config.visitorFormPolicy), [config.visitorFormPolicy]);
   const purposeOptions = useMemo(() => {
@@ -340,7 +343,11 @@ export function useBookingWizard({
         visitorCount,
         purpose,
         donationNotes: donationNotesHidden ? '' : donationNotes.trim(),
-        consentVersion: String((config as any).securitySettings?.consentVersion || 'v1')
+        consentVersion: String((config as any).securitySettings?.consentVersion || 'v1'),
+        botCheck: {
+          website: honeypot,
+          elapsedMs: Date.now() - formStartedAtRef.current
+        }
       });
       if (result.ok && result.booking) {
         setSubmittedBooking(result.booking);
@@ -371,6 +378,8 @@ export function useBookingWizard({
     setDonationNotes('');
     setSelectedSlot(null);
     setConsentChecked(false);
+    setHoneypot('');
+    formStartedAtRef.current = Date.now();
   };
 
   const nextDays = getNextDays(t, config.maxBookingAdvanceDays);
@@ -382,6 +391,8 @@ export function useBookingWizard({
     isSubmitting,
     submittedBooking,
     submitError,
+    honeypot,
+    setHoneypot,
     visitorFormPolicy,
     selectedPurpose,
     selectedEventDay,

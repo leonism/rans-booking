@@ -75,7 +75,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       className={`@container relative overflow-hidden rounded-card bg-white transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${
         hideBorder
           ? 'border border-transparent shadow-none hover:border-transparent hover:shadow-none'
-          : 'border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300/80 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]'
+          : 'border border-slate-200/80 shadow-surface hover:border-slate-300/80 hover:shadow-card-hover'
       } ${compact ? 'p-3' : 'p-3.5 sm:p-4'}`}
     >
       {showAccent && (

@@ -152,7 +152,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           aria-expanded={showVariables}
           aria-controls="email-dynamic-variables"
         >
-          <span className="text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em] text-slate-500">
+          <span className="text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">
             Sisipkan Variabel Dinamis:
           </span>
           <ChevronDown

@@ -17,9 +17,11 @@ This project has **two backend interfaces** with similar domain behavior but dif
   - [Webhook mode (recommended production)](#webhook-mode-recommended-production)
   - [Local Express mode](#local-express-mode)
 - [Authentication and authorization](#authentication-and-authorization)
-  - [Admin roles](#admin-roles)
+  - [Admin identity (Google Sign-In + RBAC)](#admin-identity-google-sign-in--rbac)
+  - [Roles and permissions](#roles-and-permissions)
   - [Webhook sessions](#webhook-sessions)
   - [Local API sessions](#local-api-sessions)
+  - [Legacy key bridge](#legacy-key-bridge)
   - [Public self-service auth](#public-self-service-auth)
 - [Error model](#error-model)
   - [Webhook error shape](#webhook-error-shape)
@@ -29,9 +31,11 @@ This project has **two backend interfaces** with similar domain behavior but dif
   - [Sanitized public booking](#sanitized-public-booking)
   - [Slot availability item](#slot-availability-item)
   - [Date/time contract](#datetime-contract)
+  - [Admin RBAC (Webhook)](#admin-rbac-webhook)
+  - [Admin RBAC (Express)](#admin-rbac-express)
 - [Webhook API (Google Apps Script)](#webhook-api-google-apps-script)
   - [Transport conventions](#transport-conventions)
-  - [`GET /exec` — public feed](#get-exec-public-feed)
+  - [`GET /exec` — public feed](#get-exec--public-feed)
   - [`POST /exec` actions](#post-exec-actions)
   - [Action details](#action-details)
 - [Local Express API](#local-express-api)
@@ -298,6 +302,8 @@ Returns public config, sanitized bookings, and availability for the next configu
 
 **Public config omits/sanitizes sensitive/internal fields**, including `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, `automationSettings`; exposes only `securitySettings.consentVersion`; removes `calendarSettings.calendarId`; and exposes only public self-service flags in `approvalWorkflow`.
 
+**Sanitized bookings** contain only `visitDate`, `timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status` — no booking id, visitor name, email, or phone.
+
 ### `POST /exec` actions
 
 #### Public/admin action reference
@@ -307,7 +313,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `ping_test` | none | Health/connectivity test | `action` | `message`, `spreadsheetName`, `version`, `buildId`, `capabilities`, `timestamp` |
 | `admin_login` | admin key | Create admin session | `key` | `token`, `role`, `expiresInSeconds` |
 | `admin_logout` | token optional | Remove session | `sessionToken`/`token` | `success` |
-| `get_admin_data` | admin session | Full config + full bookings | `sessionToken` | `config`, `bookings`, `version` |
+| `get_admin_data` | admin session + `dashboard.view` | Config for the admin shell; bookings only with `bookings.view`/`calendar.view` | `sessionToken` | `config`, `bookings`, `version` |
 | `get_logs` | admin session | Filtered/paginated activity logs | `sessionToken`, `limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to` | `logs`, `total` |
 | `save_config` | owner | Persist config, read-back verify | `sessionToken`, `config` | `config` (canonical persisted), `savedAt`, `verified` |
 | `create_booking` | none | Public booking submission | `booking` | `booking`, `message`, optional `duplicate` |
@@ -685,7 +691,7 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 - **Webhook deployment version matters.** After updating GAS code, paste generated `Code.gs` and publish **Manage deployments > Edit > New version**. `ping_test` `version`/`buildId` helps detect stale deployments.
 - **Read-back verification:** `save_config` success should be trusted only when backend confirms persisted config.
 - **CORS/preflight:** webhook POST uses `text/plain` intentionally. Do not change to `application/json` without considering Apps Script CORS behavior.
-- **Rate/lockout:** Apps Script login lockout is global (no client IP). Express has per-IP rate limiting.
+- **Rate/lockout:** Apps Script login lockout is global (no client IP). Express applies per-IP limits to public feeds and per-IP/email limits to booking creation; Apps Script applies CacheService limits to public create and self-service actions.
 
 ## Examples
 

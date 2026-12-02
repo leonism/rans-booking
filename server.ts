@@ -18,10 +18,25 @@ const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
 app.disable('x-powered-by');
+// Only trust proxy headers when explicitly deployed behind a proxy/CDN.
+// Trusting them unconditionally would let clients spoof their IP and defeat
+// the rate limiter.
+if (process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true') {
+  app.set('trust proxy', 1);
+}
 app.use(express.json({ limit: '256kb' }));
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), payment=()');
+  // Restricts framing/base/plugin embedding without constraining the app's
+  // third-party sign-in, analytics, and monitoring scripts.
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+  if (isProduction && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   next();
 });
 
@@ -32,7 +47,10 @@ registerAdminBookingRoutes(app);
 registerAdminConfigRoutes(app);
 registerAdminUserRoutes(app);
 
-app.get("/debug-sentry", function mainHandler(_req, _res) {
+app.get("/debug-sentry", function mainHandler(_req, res) {
+  if (isProduction && process.env.SENTRY_DEBUG_ROUTE !== 'true') {
+    return res.status(404).json({ success: false, error: 'Not found' });
+  }
   // Send a log before throwing the error
   Sentry.logger.info('User triggered test error', {
     action: 'test_error_endpoint',

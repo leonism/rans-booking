@@ -254,9 +254,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.196.20261201-232300";
-var SCRIPT_BUILD_TIMESTAMP = "Tue, 2026-12-01 23:23:00 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #196 (Tue, 2026-12-01 23:23:00 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.197.20261202-082255";
+var SCRIPT_BUILD_TIMESTAMP = "Wed, 2026-12-02 08:22:55 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #197 (Wed, 2026-12-02 08:22:55 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -639,18 +639,18 @@ function getAdminKey_() {
 
 /* ========================= RBAC / GOOGLE AUTH =========================== */
 
-var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "optikalbahari@gmail.com";
+var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "ransbookingsystem@gmail.com";
 
 var PERMISSION_IDS_ = [
-  "dashboard.view", "dashboard.export",
-  "bookings.view", "bookings.create", "bookings.edit", "bookings.delete", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
-  "calendar.view", "calendar.manage", "calendar.block_dates",
-  "emails.view", "emails.edit_templates", "emails.send_test",
-  "config.view", "config.edit", "config.manage_integrations", "config.manage_security",
+  "dashboard.view",
+  "bookings.view", "bookings.create", "bookings.edit", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
+  "calendar.view", "calendar.manage",
+  "emails.view", "emails.send_test",
+  "config.view", "config.edit", "config.manage_integrations",
   "audit.view", "audit.export",
   "users.view", "users.create", "users.edit", "users.suspend", "users.delete", "users.assign_roles",
   "roles.view", "roles.create", "roles.edit", "roles.delete", "roles.assign_permissions",
-  "system.view", "system.manage", "system.manage_sessions"
+  "system.view", "system.manage_sessions"
 ];
 
 function getDefaultRoles_() {
@@ -681,7 +681,7 @@ function getDefaultRoles_() {
       permissions: [
         "dashboard.view",
         "bookings.view", "bookings.create", "bookings.edit", "bookings.approve", "bookings.decline", "bookings.cancel", "bookings.complete", "bookings.reschedule", "bookings.export",
-        "calendar.view", "calendar.manage", "calendar.block_dates",
+        "calendar.view", "calendar.manage",
         "emails.view", "emails.send_test",
         "audit.view"
       ],
@@ -1302,7 +1302,8 @@ function verifyGoogleIdToken_(credential) {
     picture: String(payload.picture || "").trim(),
     hd: String(payload.hd || "").trim()
   };
-}/* ============================== HTTP ROUTES ============================= */
+}
+/* ============================== HTTP ROUTES ============================= */
 
 function doGet(e) {
   try {
@@ -1430,6 +1431,83 @@ function isReadOnlyAction_(action) {
   }[String(action || "")] === true;
 }
 
+/* ------------------------- PUBLIC ABUSE CONTROLS ------------------------ */
+
+/**
+ * Fixed-window limits for unauthenticated actions. Apps Script cannot see the
+ * real caller IP, so the client id/User-Agent supplied by the app is used only
+ * as a coarse bucket; the email and per-booking buckets are the meaningful
+ * ones. Limits are stored in CacheService, which is shared across executions.
+ */
+function publicRateLimitDigest_(value) {
+  try {
+    var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(value || ""), Utilities.Charset.UTF_8);
+    var hex = "";
+    for (var i = 0; i < digest.length; i++) {
+      var byte = (digest[i] + 256) % 256;
+      hex += (byte < 16 ? "0" : "") + byte.toString(16);
+    }
+    return hex.substring(0, 20);
+  } catch (e) {
+    return String(value || "").replace(/[^A-Za-z0-9]/g, "").substring(0, 20);
+  }
+}
+
+function publicClientKey_(payload) {
+  var p = payload || {};
+  return String(
+    p.clientId ||
+    p.ipAddress ||
+    p.clientIp ||
+    p.clientUserAgent ||
+    p.userAgent ||
+    "anonymous"
+  ).substring(0, 200);
+}
+
+function bumpPublicRateLimit_(scope, value, limit, windowSeconds) {
+  var cache;
+  try { cache = CacheService.getScriptCache(); } catch (e) { return { ok: true }; }
+  var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
+  var raw = cache.get(key);
+  var count = raw ? parseInt(raw, 10) : 0;
+  if (!isFinite(count) || count < 0) count = 0;
+  count += 1;
+  try { cache.put(key, String(count), Math.max(1, windowSeconds)); } catch (e) {}
+  return { ok: count <= limit, retryAfter: windowSeconds };
+}
+
+function checkPublicRateLimit_(action, payload) {
+  var p = payload || {};
+  var client = publicClientKey_(p);
+  var email = String((p.booking && p.booking.email) || p.email || "").trim().toLowerCase().substring(0, 254);
+  var bookingId = String(p.bookingId || "").trim().substring(0, 80);
+  var checks = [];
+
+  if (action === "create_booking") {
+    checks.push(bumpPublicRateLimit_("create-client", client, 10, 3600));
+    if (email) checks.push(bumpPublicRateLimit_("create-email", email, 5, 3600));
+    checks.push(bumpPublicRateLimit_("create-global", "global", 150, 3600));
+  } else if (action === "lookup_public_booking" || action === "public_cancel_booking" || action === "public_reschedule_booking") {
+    checks.push(bumpPublicRateLimit_("self-client", client, 30, 600));
+    if (bookingId) checks.push(bumpPublicRateLimit_("self-booking", bookingId, 15, 600));
+  } else {
+    return { ok: true };
+  }
+
+  for (var i = 0; i < checks.length; i++) {
+    if (!checks[i].ok) {
+      return {
+        ok: false,
+        error: action === "create_booking"
+          ? "Terlalu banyak permintaan reservasi. Silakan coba lagi nanti."
+          : "Terlalu banyak percobaan. Silakan tunggu beberapa menit lalu coba lagi."
+      };
+    }
+  }
+  return { ok: true };
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   var locked = false;
@@ -1448,6 +1526,10 @@ function doPost(e) {
     }
 
     action = String(payload.action || "");
+    var rateLimit = checkPublicRateLimit_(action, payload);
+    if (!rateLimit.ok) {
+      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
+    }
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
       try {
@@ -1809,6 +1891,10 @@ function handleCreateAdminUser_(payload) {
       newValue: { email: email, roleId: roleId, status: status }
     }
   );
+  var inviteConfig = typeof getSystemConfig_ === "function" ? getSystemConfig_() : null;
+  if (typeof sendAdminInviteEmail_ === "function") {
+    sendAdminInviteEmail_(user, role, actor, inviteConfig);
+  }
   return jsonResponse_({ success: true, user: safeUserPublic_(user, role) });
 }
 
@@ -2138,6 +2224,8 @@ function handleGetAdminData_(payload) {
   if (session.type === "user") {
     var auth = requirePermission_(token, "dashboard.view");
     if (!auth.ok) return auth.response;
+  } else if (!sessionHasPermission_(token, "dashboard.view")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   try {
     autoCompleteExpiredBookings_(getSystemConfig_());
@@ -2152,11 +2240,16 @@ function handleGetAdminData_(payload) {
     if (u && r) authUser = safeUserPublic_(u, r);
   }
 
+  // Config is required to render the admin shell (date formats, branding,
+  // purposes). Bookings are only included for roles allowed to see them, so a
+  // dashboard-only role cannot dump every reservation.
+  var canReadBookings = sessionHasPermission_(token, "bookings.view") || sessionHasPermission_(token, "calendar.view");
+
   return jsonResponse_({
     success: true,
     version: APP_VERSION,
     config: getSystemConfig_(),
-    bookings: getAllBookings_(),
+    bookings: canReadBookings ? getAllBookings_() : [],
     auth: authUser ? { user: authUser } : undefined
   });
 }
@@ -2168,6 +2261,8 @@ function handleGetLogs_(payload) {
   if (session.type === "user") {
     var auth = requirePermission_(token, "audit.view");
     if (!auth.ok) return auth.response;
+  } else if (!sessionHasPermission_(token, "audit.view")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   try {
     var result = getActivityLogs_({
@@ -2612,6 +2707,18 @@ function getPublicManageableBooking_(payload, config) {
 
   var booking = findBookingById_(bookingId);
   if (!booking || String(booking.confirmationCode || "").trim() !== confirmationCode) {
+    // Failed attempts are throttled by checkPublicRateLimit_ and logged so
+    // brute-force probing leaves an audit trail.
+    try {
+      var safeBookingId = String(bookingId || "").substring(0, 80);
+      appendLog_("PUBLIC_SELF_SERVICE_DENIED", "Public", "Self-service lookup failed for booking " + safeBookingId, "", "failed", {
+        targetType: "booking",
+        targetId: safeBookingId,
+        outcome: "failed"
+      });
+    } catch (logErr) {
+      // never let logging break the response
+    }
     return { ok: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") };
   }
 
@@ -4298,6 +4405,33 @@ function mergeConfig_(base, override) {
 
 /* ============================== BOOKINGS =============================== */
 
+/**
+ * Normalizes visitor free-text before it is stored, emailed, or rendered in a
+ * Calendar event. Control characters and angle brackets are stripped so
+ * visitor input cannot inject HTML into notification emails.
+ */
+function sanitizeVisitorText_(value, maxLength) {
+  var text = String(value == null ? "" : value)
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/[<>]/g, "")
+    .trim();
+  if (maxLength && text.length > maxLength) text = text.substring(0, maxLength);
+  return text;
+}
+
+/** Generates a high-entropy, human-readable public confirmation code. */
+function generatePublicConfirmationCode_(config) {
+  var prefix = normalizeConfirmationCodePrefix_(config.confirmationCodePrefix);
+  var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var uuid = String(Utilities.getUuid()).replace(/-/g, "");
+  var code = "";
+  for (var i = 0; i < 8; i++) {
+    var byte = parseInt(uuid.substr(i * 2, 2), 16);
+    code += alphabet.charAt(byte % alphabet.length);
+  }
+  return prefix + "-" + code;
+}
+
 function getAllBookings_() {
   var sheet = getBookingSheet_();
   var data = sheet.getDataRange().getValues();
@@ -4309,9 +4443,10 @@ function getAllBookings_() {
 }
 
 function getPublicBookings_() {
+  // No booking ids are exposed: the self-service portal authenticates with
+  // booking id + confirmation code, so the public feed must not enumerate ids.
   return getAllBookings_().map(function (b) {
     return {
-      id: b.id,
       visitDate: b.visitDate,
       timeSlotStart: b.timeSlotStart,
       timeSlotEnd: b.timeSlotEnd,
@@ -4362,17 +4497,32 @@ function buildValidatedBooking_(input, options) {
     : { organization: "optional", donationNotes: "optional", preventDuplicateSubmissions: true, duplicateSubmissionScope: "email_date" };
 
   var b = input || {};
-  var name = String(b.visitorName || "").trim();
+  var name = sanitizeVisitorText_(b.visitorName, 0);
   var email = String(b.email || "").trim().toLowerCase();
+  if (email.length > 254) email = email.substring(0, 254);
   var whatsapp = String(b.whatsapp || "").trim();
+  if (whatsapp.length > 32) whatsapp = whatsapp.substring(0, 32);
   var phoneDigits = whatsapp.replace(/\D/g, "");
   var visitDate = String(b.visitDate || "").trim();
   var timeSlotStart = String(b.timeSlotStart || "").trim();
   var timeSlotEnd = String(b.timeSlotEnd || "").trim();
   var visitorCount = Math.floor(Number(b.visitorCount) || 1);
   var purpose = String(b.purpose || "silaturahmi").trim();
-  var donationNotes = String(b.donationNotes || "").trim();
-  var organization = String(b.organization || "").trim();
+  var donationNotes = sanitizeVisitorText_(b.donationNotes, 1000);
+  var organization = sanitizeVisitorText_(b.organization, 0);
+
+  if (actor === "public") {
+    var bot = b.botCheck && typeof b.botCheck === "object" ? b.botCheck : null;
+    if (bot) {
+      if (String(bot.website || "").trim()) {
+        return { ok: false, error: "Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi." };
+      }
+      var elapsed = Number(bot.elapsedMs);
+      if (isFinite(elapsed) && elapsed >= 0 && elapsed < 2500) {
+        return { ok: false, error: "Formulir dikirim terlalu cepat. Silakan periksa kembali data Anda lalu coba lagi." };
+      }
+    }
+  }
 
   if (name.length < 3 || name.length > 120) {
     return { ok: false, error: "Nama lengkap wajib diisi (3-120 karakter)." };
@@ -4603,7 +4753,7 @@ function buildValidatedBooking_(input, options) {
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: normalizeConfirmationCodePrefix_(config.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
+      confirmationCode: generatePublicConfirmationCode_(config),
       consentVersion: consentVersion
     }
   };
@@ -5170,6 +5320,83 @@ function sendAdminBookingNotification_(booking, config) {
     }
   }
   return true;
+}
+
+function sendAdminInviteEmail_(user, role, actor, config) {
+  try {
+    if (!user || !user.email || String(user.email).indexOf("@") === -1) return false;
+    var cfg = config || (typeof getSystemConfig_ === "function" ? getSystemConfig_() : {});
+    var orgName = String(cfg.organizationName || ORG_NAME || "Rumah Anak Surga Semarang");
+    var baseUrl = String((cfg.publicContent && cfg.publicContent.bookingUrl) || "https://rans-booking.pages.dev/").trim().replace(/\/+$/, "");
+    var bunaUrl = baseUrl + "/buna/";
+    var recipientName = String(user.displayName || user.email || "Pengurus");
+    var roleName = String((role && role.name) || user.roleId || "Admin");
+    var inviter = String((actor && (actor.displayName || actor.email)) || "Super Admin");
+    var subject = "[" + orgName + "] Anda diundang sebagai Pengurus / Admin Portal";
+    var body =
+      "Halo " + recipientName + ",\n\n" +
+      "Anda telah ditambahkan sebagai pengguna pada Portal Pengurus / Buna " + orgName + ".\n\n" +
+      "Detail akses:\n" +
+      "- Email: " + String(user.email) + "\n" +
+      "- Peran: " + roleName + "\n" +
+      "- Status: " + (String(user.status) === "suspended" ? "Ditangguhkan" : "Aktif") + "\n" +
+      "- Diundang oleh: " + inviter + "\n\n" +
+      "Silakan masuk ke portal admin melalui tautan berikut:\n" +
+      bunaUrl + "\n\n" +
+      "Gunakan akun Google dengan email yang terdaftar untuk masuk. Jika Anda belum memiliki akses atau merasa ini keliru, silakan hubungi pengurus " + orgName + ".\n\n" +
+      "Salam hormat,\n" +
+      orgName;
+    var htmlBody =
+      '<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">' +
+        '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">' +
+          '<div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">' +
+            '<p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">' + escapeHtml(orgName) + '</p>' +
+            '<h2 style="margin:0;font-size:20px;line-height:1.3;">Undangan Akses Portal Pengurus</h2>' +
+          '</div>' +
+          '<div style="padding:24px;font-size:14px;line-height:1.7;">' +
+            '<p style="margin:0 0 12px;">Halo <strong>' + escapeHtml(recipientName) + '</strong>,</p>' +
+            '<p style="margin:0 0 16px;">Anda telah ditambahkan sebagai pengguna pada <strong>Portal Pengurus / Buna</strong> ' + escapeHtml(orgName) + '.</p>' +
+            '<div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">' +
+              '<p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Akses</p>' +
+              '<ul style="margin:0;padding-left:18px;">' +
+                '<li><strong>Email:</strong> ' + escapeHtml(String(user.email)) + '</li>' +
+                '<li><strong>Peran:</strong> ' + escapeHtml(roleName) + '</li>' +
+                '<li><strong>Status:</strong> ' + escapeHtml(String(user.status) === "suspended" ? "Ditangguhkan" : "Aktif") + '</li>' +
+                '<li><strong>Diundang oleh:</strong> ' + escapeHtml(inviter) + '</li>' +
+              '</ul>' +
+            '</div>' +
+            '<p style="margin:0 0 16px;">Silakan masuk menggunakan akun Google dengan email yang terdaftar.</p>' +
+            '<p style="margin:0 0 20px;"><a href="' + escapeHtml(bunaUrl) + '" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Buka Portal Pengurus (/buna)</a></p>' +
+            '<p style="margin:0;font-size:12px;color:#64748b;">Jika tombol tidak berfungsi, buka tautan ini: <a href="' + escapeHtml(bunaUrl) + '" style="color:#BD428D;text-decoration:none;">' + escapeHtml(bunaUrl) + '</a></p>' +
+          '</div>' +
+          '<div style="padding:0 24px 24px;font-size:12px;line-height:1.7;color:#64748b;">' +
+            '<hr style="border:none;border-top:1px solid #f1c4d6;margin:0 0 16px;" />' +
+            '<p style="margin:0;">Jika Anda merasa tidak seharusnya menerima email ini, silakan hubungi pengurus ' + escapeHtml(orgName) + '.</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    GmailApp.sendEmail(String(user.email), subject, body, {
+      htmlBody: htmlBody,
+      name: orgName
+    });
+    if (typeof appendLog_ === "function") {
+      appendLog_("ADMIN_INVITE_EMAIL", inviter, "Sent admin invite email to " + String(user.email) + " role=" + roleName, "", "success", {
+        targetType: "user",
+        targetId: String(user.id || ""),
+        outcome: "success"
+      });
+    }
+    return true;
+  } catch (e) {
+    if (typeof appendLog_ === "function") {
+      appendLog_("ADMIN_INVITE_EMAIL", "System", "Failed to send admin invite email to " + String(user && user.email || ""), "", "failed", {
+        targetType: "user",
+        targetId: String(user && user.id || ""),
+        outcome: "failed"
+      });
+    }
+    return false;
+  }
 }
 
 function handleSendTestEmail_(payload) {

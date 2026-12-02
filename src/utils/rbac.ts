@@ -10,7 +10,7 @@ import {
 /** Permissions that grant a write action (anything that is not view/export only). */
 export function isWritePermission(permission: string): boolean {
   if (!permission) return false;
-  if (permission === 'audit.export' || permission === 'bookings.export' || permission === 'dashboard.export') return false;
+  if (permission === 'audit.export' || permission === 'bookings.export') return false;
   return !permission.endsWith('.view');
 }
 
@@ -25,7 +25,7 @@ export function sessionPermissions(session: AdminSession | null | undefined): st
   if (!session) return [];
   if (session.user?.permissions?.length) return [...session.user.permissions];
   if (session.role === 'viewer') {
-    return ['dashboard.view', 'bookings.view', 'calendar.view', 'emails.view', 'config.view', 'audit.view'];
+    return ['dashboard.view', 'bookings.view', 'calendar.view', 'emails.view', 'config.view', 'audit.view', 'users.view', 'roles.view', 'system.view'];
   }
   // Legacy owner session: full access.
   return ['*'];

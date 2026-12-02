@@ -91,9 +91,9 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
-                  {isTimeWindow ? <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span> : null}
-                  {purposeLabel ? <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-brand-dark ring-1 ring-brand-primary/15">{purposeLabel}</span> : null}
+                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
+                  {isTimeWindow ? <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-amber-800 ring-1 ring-amber-200">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span> : null}
+                  {purposeLabel ? <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-brand-dark ring-1 ring-brand-primary/15">{purposeLabel}</span> : null}
                 </div>
                 <p className="mt-2 text-base font-bold text-slate-900">{selectedEventDay.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -162,7 +162,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
             <span className={`font-semibold truncate ${selectedEventDay ? 'text-brand-dark' : 'text-slate-900'}`}>
               {t('wizard.selectedDate')} {formatDisplayDate(selectedDate, config.dateFormat)}
             </span>
-            {selectedEventDay ? <span className="hidden sm:inline-flex rounded-full bg-brand-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Acara</span> : null}
+            {selectedEventDay ? <span className="hidden sm:inline-flex rounded-full bg-brand-primary px-2 py-0.5 text-[length:var(--text-10)] font-semibold uppercase tracking-wide text-white">Acara</span> : null}
           </div>
           <div className={`${selectedEventDay ? 'text-brand-dark/80' : 'text-slate-500'} shrink-0`}>
             {t('wizard.totalRegistered')} <strong className={`${selectedEventDay ? 'text-brand-dark' : 'text-slate-900'} font-mono`}>{dateCapacity.totalVisitors}</strong> /{' '}

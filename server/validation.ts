@@ -1,4 +1,5 @@
 import type { Booking, NewBookingInput, SystemConfig, VisitPurposeOption } from '@/src/types/booking.js';
+import { randomBytes, randomInt } from 'node:crypto';
 import {
   findSpecialEventDay,
   generateTimeSlots,
@@ -12,6 +13,29 @@ import { isValidDateString } from '@/src/utils/date.js';
 import { bookings, getSystemConfig, normalizeBookingCodePrefix, normalizeConfirmationCodePrefix } from '@/server/state.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Normalizes free-text input before it is stored, emailed, or rendered in a
+ * calendar event: strips control characters and angle brackets so visitor
+ * input cannot inject HTML into notification emails or Calendar descriptions.
+ */
+function sanitizeText(value: unknown, maxLength: number): string {
+  const text = String(value ?? '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
+    .trim();
+  return maxLength > 0 ? text.slice(0, maxLength) : text;
+}
+
+const PUBLIC_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** Generates a high-entropy, human-readable public code (not Math.random). */
+function generatePublicCode(length: number): string {
+  const bytes = randomBytes(length);
+  let out = '';
+  for (let i = 0; i < length; i += 1) out += PUBLIC_CODE_ALPHABET[bytes[i] % PUBLIC_CODE_ALPHABET.length];
+  return out;
+}
 
 export interface ValidationResult {
   ok: boolean;
@@ -37,14 +61,14 @@ export function validateNewBooking(
   const policies = normalizeOperationPolicies(cfg.operationPolicies);
   const formPolicy = normalizeVisitorFormPolicy(cfg.visitorFormPolicy);
 
-  const visitorName = String(data.visitorName || '').trim();
-  const email = String(data.email || '').trim().toLowerCase();
-  const whatsapp = String(data.whatsapp || '').trim();
+  const visitorName = sanitizeText(data.visitorName, 0);
+  const email = String(data.email || '').trim().toLowerCase().slice(0, 254);
+  const whatsapp = String(data.whatsapp || '').trim().slice(0, 32);
   const phoneDigits = whatsapp.replace(/\D/g, '');
   const visitDate = String(data.visitDate || '').trim();
   const timeSlotStart = String(data.timeSlotStart || '').trim();
-  const organizationRaw = String((data as NewBookingInput & { organization?: string }).organization || '').trim();
-  const donationNotesRaw = String(data.donationNotes || '').trim().slice(0, 1000);
+  const organizationRaw = sanitizeText((data as NewBookingInput & { organization?: string }).organization, 0);
+  const donationNotesRaw = sanitizeText(data.donationNotes, 1000);
   const visitorCount = Math.floor(Number(data.visitorCount) || 0);
   const purposeOptions = normalizeVisitPurposes(cfg.visitPurposes);
   const allowedPurposes = purposeOptions.map((p) => p.id);
@@ -59,10 +83,23 @@ export function validateNewBooking(
   const organization = actor === 'public' && formPolicy.organization === 'hidden' ? '' : organizationRaw;
   const donationNotes = actor === 'public' && formPolicy.donationNotes === 'hidden' ? '' : donationNotesRaw;
 
+  if (actor === 'public') {
+    const bot = (data as any)?.botCheck;
+    if (bot && typeof bot === 'object') {
+      if (String(bot.website || '').trim()) {
+        return { ok: false, error: 'Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi.' };
+      }
+      const elapsed = Number(bot.elapsedMs);
+      if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 2500) {
+        return { ok: false, error: 'Formulir dikirim terlalu cepat. Silakan periksa kembali data Anda lalu coba lagi.' };
+      }
+    }
+  }
+
   if (visitorName.length < 3 || visitorName.length > 120) {
     return { ok: false, error: 'Nama lengkap wajib diisi (3-120 karakter).' };
   }
-  if (!EMAIL_REGEX.test(email)) {
+  if (email.length > 254 || !EMAIL_REGEX.test(email)) {
     return { ok: false, error: 'Alamat email tidak valid.' };
   }
   if (phoneDigits.length < 9 || phoneDigits.length > 15) {
@@ -193,7 +230,7 @@ export function validateNewBooking(
   const codePrefix = normalizeBookingCodePrefix(cfg.bookingCodePrefix);
   let bookingId = '';
   for (let attempt = 0; attempt < 25; attempt++) {
-    const candidate = `${codePrefix}-${monthPrefix}-${Math.floor(100 + Math.random() * 900)}`;
+    const candidate = `${codePrefix}-${monthPrefix}-${randomInt(100, 1000)}`;
     if (!allBookings.some((b) => b.id === candidate)) {
       bookingId = candidate;
       break;
@@ -224,7 +261,7 @@ export function validateNewBooking(
       adminNotes: '',
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: `${normalizeConfirmationCodePrefix(cfg.confirmationCodePrefix)}-${Math.floor(10000 + Math.random() * 90000)}`,
+      confirmationCode: `${normalizeConfirmationCodePrefix(cfg.confirmationCodePrefix)}-${generatePublicCode(8)}`,
       consentVersion
     }
   };

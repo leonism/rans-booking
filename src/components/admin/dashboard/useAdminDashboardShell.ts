@@ -68,9 +68,9 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
       adminRole: isReadOnly ? 'viewer' : 'owner',
       canRefresh: !!onRefresh,
       canLogout: !!onLogout,
-      canExportCsv: bookings.length > 0
+      canExportCsv: can('bookings.export') && bookings.length > 0
     }),
-    [isReadOnly, onRefresh, onLogout, bookings.length]
+    [can, isReadOnly, onRefresh, onLogout, bookings.length]
   );
 
   const bookingItems = useMemo(() => buildBookingItems(bookings, config), [bookings, config]);
@@ -98,6 +98,7 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
         if (onRefresh) void onRefresh();
         break;
       case 'export-csv':
+        if (!can('bookings.export')) break;
         state.setActiveTab('bookings');
         window.requestAnimationFrame(() => {
           const exportBtn = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((btn) => btn.textContent?.includes('Ekspor CSV'));
@@ -113,7 +114,7 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
       default:
         break;
     }
-  }, [state, canCreateBooking, onRefresh, onLogout, shortcuts]);
+  }, [state, can, canCreateBooking, onRefresh, onLogout, shortcuts]);
 
   const globalSearch = useGlobalSearch({ items: searchItems, onSelect: handleSearchSelect });
   toggleSearchRef.current = globalSearch.toggle;

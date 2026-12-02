@@ -40,7 +40,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Pola Tanggal Berulang</h3>
-            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">{vm.rules.length}</span>
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.rules.length}</span>
             <InlineInfo label="Pola Tanggal Berulang" hint="Aturan berulang ini otomatis memblokir tanggal yang cocok (misalnya rapat bulanan). Pengunjung tidak bisa memesan pada tanggal tersebut." />
           </div>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aturan otomatis untuk memblokir tanggal yang berulang (rapat bulanan, rutinitas, dll).</p>
@@ -72,7 +72,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
             <div className="mb-3 flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">Tambah Aturan</span>
+              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Aturan</span>
               <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

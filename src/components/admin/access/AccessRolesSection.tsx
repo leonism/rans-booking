@@ -96,7 +96,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-jakarta font-semibold text-slate-900">{role.name}</div>
-                      <div className="mt-0.5 text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{role.permissions.length} izin</div>
+                      <div className="mt-0.5 text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{role.permissions.length} izin</div>
                     </div>
                     <div className="flex gap-1">
                       {(canEditRoles || model.canViewRoles) && (
@@ -167,7 +167,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
             <div className="max-h-[var(--size-panel-scroll-h)] space-y-4 overflow-auto pr-1">
               {PERMISSION_GROUPS.map((group) => (
                 <fieldset key={group.group} className="rounded-lg border border-slate-200 bg-white p-3">
-                  <legend className="px-1 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em] text-slate-600">{group.group}</legend>
+                  <legend className="px-1 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-600">{group.group}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {group.items.map((permission) => {
                       const checked = roleForm.id === 'role_super_admin' ? true : roleForm.permissions.includes(permission.id);

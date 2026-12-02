@@ -8,17 +8,41 @@
 ## Daftar Isi
 
 - [1. Gambaran Cepat](#1-gambaran-cepat)
+  - [Apa yang bisa dilakukan admin?](#apa-yang-bisa-dilakukan-admin)
 - [2. Akses & Peran](#2-akses--peran)
+  - [Login Admin](#login-admin)
+  - [Role Default](#role-default)
+  - [Edit Profil Sendiri](#edit-profil-sendiri)
 - [3. Orientasi Antarmuka](#3-orientasi-antarmuka)
+  - [3.1 Halaman Publik `/`](#31-halaman-publik-)
+  - [3.2 Portal Admin `/buna`](#32-portal-admin-buna)
+  - [Tab Admin](#tab-admin)
 - [4. Onboarding Admin Pertama (Contoh: booking@rumahanaksurga.com)](#4-onboarding-admin-pertama-contoh-bookingrumahanaksurgacom)
+  - [Langkah 1 — Buka Portal Admin](#langkah-1--buka-portal-admin)
+  - [Langkah 2 — Login Google](#langkah-2--login-google)
+  - [Langkah 3 — Cek Koneksi Backend](#langkah-3--cek-koneksi-backend)
+  - [Langkah 4 — Verifikasi Profil Anda](#langkah-4--verifikasi-profil-anda)
+  - [Langkah 5 — Amankan Akses](#langkah-5--amankan-akses)
 - [5. Mengelola Akun & Peran di Akses & Peran](#5-mengelola-akun--peran-di-akses--peran)
+  - [5.1 Menambah Akun Admin Baru](#51-menambah-akun-admin-baru)
+  - [5.2 Mengubah/Suspend/Hapus User](#52-mengubahsuspendhapus-user)
+  - [5.3 Mengelola Role & Permission](#53-mengelola-role--permission)
 - [6. Setup Sistem Konfigurasi](#6-setup-sistem-konfigurasi)
+  - [6.1 Urutan Setup yang Disarankan](#61-urutan-setup-yang-disarankan)
+  - [6.2 Contoh Setup Awal](#62-contoh-setup-awal)
+  - [6.3 Simpan dengan Aman](#63-simpan-dengan-aman)
 - [7. Operasional Booking](#7-operasional-booking)
   - [7.1 Dari Halaman Publik `/`](#71-dari-halaman-publik-)
   - [7.2 Dari Portal Admin `/buna`](#72-dari-portal-admin-buna)
   - [7.3 Approve, Reject, Reschedule, Complete, Cancel](#73-approve-reject-reschedule-complete-cancel)
 - [8. Kalender, Email, Log, dan Integrasi](#8-kalender-email-log-dan-integrasi)
+  - [Kalender & Kepadatan](#kalender--kepadatan)
+  - [Template Email Notifikasi](#template-email-notifikasi)
+  - [Log Aktivitas](#log-aktivitas)
+  - [Google Sheets & Script](#google-sheets--script)
 - [9. Pencarian Global & Pintasan Keyboard](#9-pencarian-global--pintasan-keyboard)
+  - [Pencarian Global](#pencarian-global)
+  - [Pintasan](#pintasan)
 - [10. Troubleshooting Cepat untuk Pengguna](#10-troubleshooting-cepat-untuk-pengguna)
 - [11. Istilah Penting](#11-istilah-penting)
 
@@ -221,7 +245,7 @@ Tab ini adalah pusat kontrol akses. Biasanya hanya Super Admin / role dengan per
 3. Centang permission yang dibutuhkan.
 4. Simpan.
 
-**Contoh role custom:** "Koordinator Kalender" dengan permission `calendar.view`, `calendar.manage`, `calendar.block_dates`, `bookings.view`.
+**Contoh role custom:** "Koordinator Kalender" dengan permission `calendar.view`, `calendar.manage`, `bookings.view`.
 
 > **Prinsip least privilege:** beri permission minimum yang dibutuhkan.
 

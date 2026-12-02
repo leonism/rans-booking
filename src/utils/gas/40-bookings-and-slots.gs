@@ -1,5 +1,32 @@
 /* ============================== BOOKINGS =============================== */
 
+/**
+ * Normalizes visitor free-text before it is stored, emailed, or rendered in a
+ * Calendar event. Control characters and angle brackets are stripped so
+ * visitor input cannot inject HTML into notification emails.
+ */
+function sanitizeVisitorText_(value, maxLength) {
+  var text = String(value == null ? "" : value)
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/[<>]/g, "")
+    .trim();
+  if (maxLength && text.length > maxLength) text = text.substring(0, maxLength);
+  return text;
+}
+
+/** Generates a high-entropy, human-readable public confirmation code. */
+function generatePublicConfirmationCode_(config) {
+  var prefix = normalizeConfirmationCodePrefix_(config.confirmationCodePrefix);
+  var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var uuid = String(Utilities.getUuid()).replace(/-/g, "");
+  var code = "";
+  for (var i = 0; i < 8; i++) {
+    var byte = parseInt(uuid.substr(i * 2, 2), 16);
+    code += alphabet.charAt(byte % alphabet.length);
+  }
+  return prefix + "-" + code;
+}
+
 function getAllBookings_() {
   var sheet = getBookingSheet_();
   var data = sheet.getDataRange().getValues();
@@ -11,9 +38,10 @@ function getAllBookings_() {
 }
 
 function getPublicBookings_() {
+  // No booking ids are exposed: the self-service portal authenticates with
+  // booking id + confirmation code, so the public feed must not enumerate ids.
   return getAllBookings_().map(function (b) {
     return {
-      id: b.id,
       visitDate: b.visitDate,
       timeSlotStart: b.timeSlotStart,
       timeSlotEnd: b.timeSlotEnd,
@@ -64,17 +92,32 @@ function buildValidatedBooking_(input, options) {
     : { organization: "optional", donationNotes: "optional", preventDuplicateSubmissions: true, duplicateSubmissionScope: "email_date" };
 
   var b = input || {};
-  var name = String(b.visitorName || "").trim();
+  var name = sanitizeVisitorText_(b.visitorName, 0);
   var email = String(b.email || "").trim().toLowerCase();
+  if (email.length > 254) email = email.substring(0, 254);
   var whatsapp = String(b.whatsapp || "").trim();
+  if (whatsapp.length > 32) whatsapp = whatsapp.substring(0, 32);
   var phoneDigits = whatsapp.replace(/\D/g, "");
   var visitDate = String(b.visitDate || "").trim();
   var timeSlotStart = String(b.timeSlotStart || "").trim();
   var timeSlotEnd = String(b.timeSlotEnd || "").trim();
   var visitorCount = Math.floor(Number(b.visitorCount) || 1);
   var purpose = String(b.purpose || "silaturahmi").trim();
-  var donationNotes = String(b.donationNotes || "").trim();
-  var organization = String(b.organization || "").trim();
+  var donationNotes = sanitizeVisitorText_(b.donationNotes, 1000);
+  var organization = sanitizeVisitorText_(b.organization, 0);
+
+  if (actor === "public") {
+    var bot = b.botCheck && typeof b.botCheck === "object" ? b.botCheck : null;
+    if (bot) {
+      if (String(bot.website || "").trim()) {
+        return { ok: false, error: "Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi." };
+      }
+      var elapsed = Number(bot.elapsedMs);
+      if (isFinite(elapsed) && elapsed >= 0 && elapsed < 2500) {
+        return { ok: false, error: "Formulir dikirim terlalu cepat. Silakan periksa kembali data Anda lalu coba lagi." };
+      }
+    }
+  }
 
   if (name.length < 3 || name.length > 120) {
     return { ok: false, error: "Nama lengkap wajib diisi (3-120 karakter)." };
@@ -305,7 +348,7 @@ function buildValidatedBooking_(input, options) {
       adminNotes: "",
       reminderSent: false,
       thankYouSent: false,
-      confirmationCode: normalizeConfirmationCodePrefix_(config.confirmationCodePrefix) + "-" + String(Math.floor(10000 + Math.random() * 90000)),
+      confirmationCode: generatePublicConfirmationCode_(config),
       consentVersion: consentVersion
     }
   };

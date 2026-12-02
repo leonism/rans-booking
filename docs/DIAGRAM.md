@@ -8,16 +8,16 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 
 ## Table of Contents
 
-- [1. System context & runtime data modes](#1-system-context-runtime-data-modes)
+- [1. System context & runtime data modes](#1-system-context--runtime-data-modes)
 - [2. Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
-- [3. Public booking flow (wizard & validation)](#3-public-booking-flow-wizard-validation)
-- [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage-cancel-reschedule)
-- [3c. End-to-end booking lifecycle (visitor + admin)](#3c-end-to-end-booking-lifecycle-visitor-admin)
-- [4. Booking lifecycle & status transitions](#4-booking-lifecycle-status-transitions)
+- [3. Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
+- [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage--cancel--reschedule)
+- [3c. End-to-end booking lifecycle (visitor + admin)](#3c-end-to-end-booking-lifecycle-visitor--admin)
+- [4. Booking lifecycle & status transitions](#4-booking-lifecycle--status-transitions)
 - [4b. Email notification flow on status/schedule changes](#4b-email-notification-flow-on-statusschedule-changes)
 - [5. Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
 - [6. Admin booking operations flow](#6-admin-booking-operations-flow)
-- [7. Calendar & capacity interpretation flow](#7-calendar-capacity-interpretation-flow)
+- [7. Calendar & capacity interpretation flow](#7-calendar--capacity-interpretation-flow)
 - [8. Admin config save flow (authoritative persistence)](#8-admin-config-save-flow-authoritative-persistence)
 
 ---

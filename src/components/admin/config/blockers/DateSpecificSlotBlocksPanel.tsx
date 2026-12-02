@@ -29,7 +29,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.04em] text-slate-500">Tambah Blokir Waktu Tertentu</span>
+        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Blokir Waktu Tertentu</span>
         <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -81,7 +81,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
           <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[0.04em] text-slate-500">
+            <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[length:var(--tracking-label)] text-slate-500">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Tanggal</th>
                 <th className="px-4 py-2.5 font-medium">Waktu</th>

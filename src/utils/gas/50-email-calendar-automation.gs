@@ -157,6 +157,83 @@ function sendAdminBookingNotification_(booking, config) {
   return true;
 }
 
+function sendAdminInviteEmail_(user, role, actor, config) {
+  try {
+    if (!user || !user.email || String(user.email).indexOf("@") === -1) return false;
+    var cfg = config || (typeof getSystemConfig_ === "function" ? getSystemConfig_() : {});
+    var orgName = String(cfg.organizationName || ORG_NAME || "Rumah Anak Surga Semarang");
+    var baseUrl = String((cfg.publicContent && cfg.publicContent.bookingUrl) || "https://rans-booking.pages.dev/").trim().replace(/\/+$/, "");
+    var bunaUrl = baseUrl + "/buna/";
+    var recipientName = String(user.displayName || user.email || "Pengurus");
+    var roleName = String((role && role.name) || user.roleId || "Admin");
+    var inviter = String((actor && (actor.displayName || actor.email)) || "Super Admin");
+    var subject = "[" + orgName + "] Anda diundang sebagai Pengurus / Admin Portal";
+    var body =
+      "Halo " + recipientName + ",\n\n" +
+      "Anda telah ditambahkan sebagai pengguna pada Portal Pengurus / Buna " + orgName + ".\n\n" +
+      "Detail akses:\n" +
+      "- Email: " + String(user.email) + "\n" +
+      "- Peran: " + roleName + "\n" +
+      "- Status: " + (String(user.status) === "suspended" ? "Ditangguhkan" : "Aktif") + "\n" +
+      "- Diundang oleh: " + inviter + "\n\n" +
+      "Silakan masuk ke portal admin melalui tautan berikut:\n" +
+      bunaUrl + "\n\n" +
+      "Gunakan akun Google dengan email yang terdaftar untuk masuk. Jika Anda belum memiliki akses atau merasa ini keliru, silakan hubungi pengurus " + orgName + ".\n\n" +
+      "Salam hormat,\n" +
+      orgName;
+    var htmlBody =
+      '<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">' +
+        '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">' +
+          '<div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">' +
+            '<p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">' + escapeHtml(orgName) + '</p>' +
+            '<h2 style="margin:0;font-size:20px;line-height:1.3;">Undangan Akses Portal Pengurus</h2>' +
+          '</div>' +
+          '<div style="padding:24px;font-size:14px;line-height:1.7;">' +
+            '<p style="margin:0 0 12px;">Halo <strong>' + escapeHtml(recipientName) + '</strong>,</p>' +
+            '<p style="margin:0 0 16px;">Anda telah ditambahkan sebagai pengguna pada <strong>Portal Pengurus / Buna</strong> ' + escapeHtml(orgName) + '.</p>' +
+            '<div style="background:#fff0f5;border:1px solid #f3bfd4;border-radius:12px;padding:14px 16px;margin:0 0 16px;">' +
+              '<p style="margin:0 0 8px;font-weight:700;color:#9d174d;">Detail Akses</p>' +
+              '<ul style="margin:0;padding-left:18px;">' +
+                '<li><strong>Email:</strong> ' + escapeHtml(String(user.email)) + '</li>' +
+                '<li><strong>Peran:</strong> ' + escapeHtml(roleName) + '</li>' +
+                '<li><strong>Status:</strong> ' + escapeHtml(String(user.status) === "suspended" ? "Ditangguhkan" : "Aktif") + '</li>' +
+                '<li><strong>Diundang oleh:</strong> ' + escapeHtml(inviter) + '</li>' +
+              '</ul>' +
+            '</div>' +
+            '<p style="margin:0 0 16px;">Silakan masuk menggunakan akun Google dengan email yang terdaftar.</p>' +
+            '<p style="margin:0 0 20px;"><a href="' + escapeHtml(bunaUrl) + '" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Buka Portal Pengurus (/buna)</a></p>' +
+            '<p style="margin:0;font-size:12px;color:#64748b;">Jika tombol tidak berfungsi, buka tautan ini: <a href="' + escapeHtml(bunaUrl) + '" style="color:#BD428D;text-decoration:none;">' + escapeHtml(bunaUrl) + '</a></p>' +
+          '</div>' +
+          '<div style="padding:0 24px 24px;font-size:12px;line-height:1.7;color:#64748b;">' +
+            '<hr style="border:none;border-top:1px solid #f1c4d6;margin:0 0 16px;" />' +
+            '<p style="margin:0;">Jika Anda merasa tidak seharusnya menerima email ini, silakan hubungi pengurus ' + escapeHtml(orgName) + '.</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    GmailApp.sendEmail(String(user.email), subject, body, {
+      htmlBody: htmlBody,
+      name: orgName
+    });
+    if (typeof appendLog_ === "function") {
+      appendLog_("ADMIN_INVITE_EMAIL", inviter, "Sent admin invite email to " + String(user.email) + " role=" + roleName, "", "success", {
+        targetType: "user",
+        targetId: String(user.id || ""),
+        outcome: "success"
+      });
+    }
+    return true;
+  } catch (e) {
+    if (typeof appendLog_ === "function") {
+      appendLog_("ADMIN_INVITE_EMAIL", "System", "Failed to send admin invite email to " + String(user && user.email || ""), "", "failed", {
+        targetType: "user",
+        targetId: String(user && user.id || ""),
+        outcome: "failed"
+      });
+    }
+    return false;
+  }
+}
+
 function handleSendTestEmail_(payload) {
   var token = getSessionToken_(payload);
   var auth = requirePermission_(token, "emails.send_test");

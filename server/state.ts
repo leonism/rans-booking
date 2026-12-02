@@ -160,8 +160,10 @@ export function queryActivityLogs(filters: ActivityLogFilters = {}) {
 }
 
 export function sanitizeBooking(b: Booking) {
+  // No booking id: the public feed must not enumerate identifiers used by the
+  // self-service portal (id + confirmation code). The UI only needs occupancy
+  // data, so an anonymous opaque shape is enough.
   return {
-    id: b.id,
     visitDate: b.visitDate,
     timeSlotStart: b.timeSlotStart,
     timeSlotEnd: b.timeSlotEnd,

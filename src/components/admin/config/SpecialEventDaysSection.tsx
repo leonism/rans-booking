@@ -119,7 +119,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
       description="Atur tanggal acara khusus: sepenuh hari (tutup kunjungan biasa) atau periode waktu tertentu (hanya blokir periode acara, di luar itu kunjungan biasa tetap bisa)."
       hint="Contoh: HUT RAnS, Maulid Nabi, Lebaran. Mode sepenuh hari mengunci tujuan kunjungan ke acara. Mode periode waktu hanya memblokir jam acara."
       defaultOpen={defaultOpen}
-      badge={<span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 py-px text-[10px] font-semibold leading-none tabular-nums text-white sm:min-w-6 sm:px-2 sm:py-0.5 sm:text-[length:var(--text-11)]">{events.length}</span>}
+      badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{events.length}</span>}
     >
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
@@ -222,10 +222,10 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900">{ev.title}</p>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${ev.isPublished !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-medium ${ev.isPublished !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
                         {ev.isPublished !== false ? 'Publik' : 'Draft'}
                       </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${ev.coverage === 'time_window' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-medium ${ev.coverage === 'time_window' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>
                         {ev.coverage === 'time_window' ? 'Periode waktu' : 'Sepenuh hari'}
                       </span>
                     </div>
