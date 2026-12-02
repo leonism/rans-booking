@@ -41,7 +41,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
         aria-controls={contentId}
         className="flex w-full items-center justify-between gap-2 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
       >
-        <span className={`font-semibold uppercase tracking-[0.08em] text-slate-500 ${headerTextClass}`}>
+        <span className={`font-semibold uppercase tracking-[length:var(--tracking-caps)] text-slate-500 ${headerTextClass}`}>
           Jadwal Kunjungan
         </span>
         <ChevronDown

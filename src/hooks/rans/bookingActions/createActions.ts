@@ -14,7 +14,10 @@ export function createSubmitBooking(ctx: BookingActionContext) {
       let booking: Booking;
       if (mode === 'webhook') {
         const payload = buildLocalBooking(data, ctx.configRef.current);
-        const response = await callWebhook(url, { action: 'create_booking', booking: payload }, 30000);
+        const response = await callWebhook(url, {
+          action: 'create_booking',
+          booking: { ...payload, botCheck: data.botCheck }
+        }, 30000);
         booking = response.booking ? normalizeBooking(response.booking, payload) : payload;
       } else if (mode === 'api') {
         const response = await fetchJson('/api/bookings', {

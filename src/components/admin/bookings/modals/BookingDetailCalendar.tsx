@@ -20,7 +20,7 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="mb-1 block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Google Calendar</span>
+          <span className="mb-1 block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Google Calendar</span>
           {onSyncCalendar ? (
             <>
               <div className="flex items-center gap-1.5 text-sm font-medium text-slate-800">

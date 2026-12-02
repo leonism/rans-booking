@@ -85,7 +85,7 @@ export function registerAdminUserRoutes(app: Express) {
     if (isUsernameTaken(username)) {
       return res.status(409).json({ success: false, error: 'Username sudah digunakan. Pilih username lain.' });
     }
-    if (roleId === SUPER_ADMIN_ROLE_ID && !actorOf(res).roleId) {
+    if (roleId === SUPER_ADMIN_ROLE_ID && !requestHasPermission(res, 'users.assign_roles')) {
       return res.status(403).json({ success: false, error: 'Tidak memiliki izin menetapkan Super Admin.' });
     }
 

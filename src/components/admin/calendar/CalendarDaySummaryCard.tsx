@@ -104,7 +104,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
       <div className={`mt-3 rounded-xl p-3 ring-1 ${tone.panel}`}>
         <div className="flex items-end justify-between gap-2">
           <div>
-            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">
               {isPast ? 'Tamu tercatat' : 'Kapasitas terpakai'}
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums tracking-tight text-slate-900">
@@ -128,17 +128,17 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500"><Users className="h-3 w-3" aria-hidden="true" />Disetujui</span>
+          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Users className="h-3 w-3" aria-hidden="true" />Disetujui</span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{activeBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">{approvedVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500"><Clock3 className="h-3 w-3" aria-hidden="true" />Menunggu</span>
+          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Clock3 className="h-3 w-3" aria-hidden="true" />Menunggu</span>
           <span className={`mt-0.5 block font-mono text-base font-semibold tabular-nums ${pendingBookings.length > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{pendingBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">{pendingVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Total</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Total</span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{dayBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
@@ -146,7 +146,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {!isPast && slots.length > 0 && (
         <div className="mt-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-200/70">
-          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Ketersediaan Slot Waktu</p>
+          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Ketersediaan Slot Waktu</p>
           <div className="mt-2 space-y-1.5">
             {slots.map((slot) => {
               const slotMax = Number(config.maxVisitorsPerSlot) || 10;
@@ -174,7 +174,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {isPast && !capacity.isClosedDay && (
         <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
-          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Performa historis</p>
+          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Performa historis</p>
           <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-800">{capacity.totalVisitors}/{maxVisitors}<span className="ml-1.5 font-sans text-xs font-medium text-slate-500">· {usedPercent}% okupansi</span></p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[length:var(--text-11)] font-medium">
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700 ring-1 ring-blue-200/70">{completedBookings.length} selesai</span>

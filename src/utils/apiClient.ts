@@ -53,7 +53,11 @@ export async function callWebhook(url: string, payload: unknown, timeoutMs: numb
   if (!url) throw new ApiError('URL webhook Google Apps Script belum dikonfigurasi.', 'CONFIG');
   const requestPayload =
     payload && typeof payload === 'object' && !Array.isArray(payload)
-      ? { ...(payload as Record<string, unknown>), clientUserAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '' }
+      ? {
+          ...(payload as Record<string, unknown>),
+          clientUserAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+          clientId: getClientId()
+        }
       : payload;
   const data = await fetchJson(
     url,
@@ -73,4 +77,25 @@ export async function callWebhook(url: string, payload: unknown, timeoutMs: numb
 
 export function authHeader(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}` };
+}
+
+/**
+ * Stable, anonymous browser id used only as a coarse rate-limit bucket key for
+ * the public Apps Script endpoints (which cannot see the caller IP). It is not
+ * an identity or authentication token.
+ */
+function getClientId(): string {
+  if (typeof localStorage === 'undefined') return '';
+  const key = 'rans-public-client-id';
+  try {
+    const existing = localStorage.getItem(key);
+    if (existing) return existing;
+    const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(key, id);
+    return id;
+  } catch {
+    return '';
+  }
 }

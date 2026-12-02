@@ -583,6 +583,8 @@ export interface NewBookingInput {
   donationNotes: string;
   /** Consent text/version identifier accepted at submission time (if recorded). */
   consentVersion?: string;
+  /** Anti-bot heuristic payload from the public wizard (honeypot + fill time). */
+  botCheck?: { website?: string; elapsedMs?: number };
 }
 
 export interface SubmitBookingResult {

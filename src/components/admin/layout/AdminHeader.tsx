@@ -136,7 +136,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Pengurus bertugas</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Pengurus bertugas</span>
             <span className="mt-0.5 block max-w-[16rem] truncate text-sm font-semibold text-slate-800">
               {loggedInName || loggedInEmail || contactEmail}
               {loggedInRole ? <span className="font-medium text-slate-500"> - {loggedInRole}</span> : null}

@@ -73,7 +73,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
       <div className={`rounded-xl p-3 ring-1 ${todayCapacityTone.panel}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">Terisi Hari Ini</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Terisi Hari Ini</span>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{todayVisitors}</span>
               <span className="text-sm font-medium text-slate-500">/ {maxVisitorsToday} tamu</span>
@@ -93,17 +93,17 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Disetujui</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Disetujui</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayBookingsCount}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Menunggu</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Menunggu</span>
           <span className={`mt-0.5 block font-mono text-lg font-semibold tabular-nums ${todayPendingCount > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{todayPendingCount}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[0.04em] text-slate-500">Sisa Kuota</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Sisa Kuota</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayRemaining}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">tamu</span>
         </div>
@@ -190,7 +190,7 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
     <section
       className={`${
         variant === 'mobile'
-          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden ipad-air-13-portrait:block! ipad-pro-13-portrait:block! md:portrait:max-h-[38rem] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
+          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden ipad-air-13-portrait:block! ipad-pro-13-portrait:block! md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
           : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block ipad-air-13-portrait:hidden! ipad-pro-13-portrait:hidden!'
       } ${className}`.trim()}
     >

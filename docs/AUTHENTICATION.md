@@ -21,9 +21,15 @@ This document describes the Google Sign-In authentication model, configurable Ro
   - [Backward Compatibility](#backward-compatibility)
 - [Admin UI](#admin-ui)
 - [Google OAuth Setup](#google-oauth-setup)
+  - [Where to get `VITE_GOOGLE_CLIENT_ID`](#where-to-get-vite_google_client_id)
+  - [Configure it in RAnS Booking](#configure-it-in-rans-booking)
+  - [Common error](#common-error)
 - [Apps Script Properties](#apps-script-properties)
+- [Apps Script Manifest (`appsscript.json`)](#apps-script-manifest-appsscriptjson)
 - [Deployment Steps](#deployment-steps)
 - [Migration and Rollback](#migration-and-rollback)
+  - [Migration](#migration)
+  - [Rollback](#rollback)
 - [Security Notes](#security-notes)
 - [Limitations](#limitations)
 
@@ -154,21 +160,25 @@ mindmap
 | **Super Admin** | Full system access | Protected. Cannot be deleted. Has all permissions. |
 | **Administrator** | Operational admin access | Cannot manage role permissions/sessions deletion by default; configurable. |
 | **Booking Manager** | Booking/calendar/email operations | No config/system/user-role management. |
-| **Viewer** | Read-only monitoring | View/export permissions only. |
+| **Viewer** | Read-only monitoring | View-only; no export by default. |
 
 ### Permission Catalog
 
 | Group | Permissions |
 | --- | --- |
-| Dashboard | `dashboard.view`, `dashboard.export` |
-| Bookings | `bookings.view`, `bookings.create`, `bookings.edit`, `bookings.delete`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` |
-| Calendar | `calendar.view`, `calendar.manage`, `calendar.block_dates` |
-| Email | `emails.view`, `emails.edit_templates`, `emails.send_test` |
-| Configuration | `config.view`, `config.edit`, `config.manage_integrations`, `config.manage_security` |
+| Dashboard | `dashboard.view` |
+| Bookings | `bookings.view`, `bookings.create`, `bookings.edit`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` |
+| Calendar | `calendar.view`, `calendar.manage` (test/sync; date blocking requires `config.edit`) |
+| Email | `emails.view`, `emails.send_test` |
+| Configuration | `config.view`, `config.edit` (includes email templates and security settings), `config.manage_integrations` |
 | Activity Logs | `audit.view`, `audit.export` |
 | User Management | `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` |
 | Role Management | `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` |
-| System | `system.view`, `system.manage`, `system.manage_sessions` |
+| System | `system.view`, `system.manage_sessions` |
+
+> Booking CSV export requires `bookings.export`; activity-log export requires
+> `audit.export`. Both are enforced in the action layer and hidden in the UI
+> when absent.
 
 ### Authorization Rules
 

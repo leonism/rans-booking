@@ -57,6 +57,10 @@
   --text-17: 1.0625rem;
   --text-20: 1.25rem;
 
+  /* Tracking tokens */
+  --tracking-label: 0.04em;
+  --tracking-caps: 0.08em;
+
   /* Layout & interaction tokens */
   --radius-card: 1.25rem;
   --radius-panel: 0.875rem;
@@ -74,6 +78,7 @@
   --size-preview-h: 380px;
   --size-drawer-max-h: 92dvh;
   --size-panel-scroll-h: 420px;
+  --size-bookings-panel-h: 38rem;
   --size-tooltip-max: 18rem;
   --size-tooltip-lg-max: 20rem;
   --size-tap-target: 44px;

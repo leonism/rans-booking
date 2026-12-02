@@ -167,7 +167,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
 
           {groups.map((group) => (
             <div key={group.id} className="mb-2 last:mb-0">
-              <div className="px-2 py-1.5 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em] text-slate-500">
+              <div className="px-2 py-1.5 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">
                 {group.label}
               </div>
               <ul role="group" aria-label={group.label} className="space-y-0.5">

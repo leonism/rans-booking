@@ -126,6 +126,83 @@ function isReadOnlyAction_(action) {
   }[String(action || "")] === true;
 }
 
+/* ------------------------- PUBLIC ABUSE CONTROLS ------------------------ */
+
+/**
+ * Fixed-window limits for unauthenticated actions. Apps Script cannot see the
+ * real caller IP, so the client id/User-Agent supplied by the app is used only
+ * as a coarse bucket; the email and per-booking buckets are the meaningful
+ * ones. Limits are stored in CacheService, which is shared across executions.
+ */
+function publicRateLimitDigest_(value) {
+  try {
+    var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(value || ""), Utilities.Charset.UTF_8);
+    var hex = "";
+    for (var i = 0; i < digest.length; i++) {
+      var byte = (digest[i] + 256) % 256;
+      hex += (byte < 16 ? "0" : "") + byte.toString(16);
+    }
+    return hex.substring(0, 20);
+  } catch (e) {
+    return String(value || "").replace(/[^A-Za-z0-9]/g, "").substring(0, 20);
+  }
+}
+
+function publicClientKey_(payload) {
+  var p = payload || {};
+  return String(
+    p.clientId ||
+    p.ipAddress ||
+    p.clientIp ||
+    p.clientUserAgent ||
+    p.userAgent ||
+    "anonymous"
+  ).substring(0, 200);
+}
+
+function bumpPublicRateLimit_(scope, value, limit, windowSeconds) {
+  var cache;
+  try { cache = CacheService.getScriptCache(); } catch (e) { return { ok: true }; }
+  var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
+  var raw = cache.get(key);
+  var count = raw ? parseInt(raw, 10) : 0;
+  if (!isFinite(count) || count < 0) count = 0;
+  count += 1;
+  try { cache.put(key, String(count), Math.max(1, windowSeconds)); } catch (e) {}
+  return { ok: count <= limit, retryAfter: windowSeconds };
+}
+
+function checkPublicRateLimit_(action, payload) {
+  var p = payload || {};
+  var client = publicClientKey_(p);
+  var email = String((p.booking && p.booking.email) || p.email || "").trim().toLowerCase().substring(0, 254);
+  var bookingId = String(p.bookingId || "").trim().substring(0, 80);
+  var checks = [];
+
+  if (action === "create_booking") {
+    checks.push(bumpPublicRateLimit_("create-client", client, 10, 3600));
+    if (email) checks.push(bumpPublicRateLimit_("create-email", email, 5, 3600));
+    checks.push(bumpPublicRateLimit_("create-global", "global", 150, 3600));
+  } else if (action === "lookup_public_booking" || action === "public_cancel_booking" || action === "public_reschedule_booking") {
+    checks.push(bumpPublicRateLimit_("self-client", client, 30, 600));
+    if (bookingId) checks.push(bumpPublicRateLimit_("self-booking", bookingId, 15, 600));
+  } else {
+    return { ok: true };
+  }
+
+  for (var i = 0; i < checks.length; i++) {
+    if (!checks[i].ok) {
+      return {
+        ok: false,
+        error: action === "create_booking"
+          ? "Terlalu banyak permintaan reservasi. Silakan coba lagi nanti."
+          : "Terlalu banyak percobaan. Silakan tunggu beberapa menit lalu coba lagi."
+      };
+    }
+  }
+  return { ok: true };
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   var locked = false;
@@ -144,6 +221,10 @@ function doPost(e) {
     }
 
     action = String(payload.action || "");
+    var rateLimit = checkPublicRateLimit_(action, payload);
+    if (!rateLimit.ok) {
+      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
+    }
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
       try {
@@ -505,6 +586,10 @@ function handleCreateAdminUser_(payload) {
       newValue: { email: email, roleId: roleId, status: status }
     }
   );
+  var inviteConfig = typeof getSystemConfig_ === "function" ? getSystemConfig_() : null;
+  if (typeof sendAdminInviteEmail_ === "function") {
+    sendAdminInviteEmail_(user, role, actor, inviteConfig);
+  }
   return jsonResponse_({ success: true, user: safeUserPublic_(user, role) });
 }
 
@@ -834,6 +919,8 @@ function handleGetAdminData_(payload) {
   if (session.type === "user") {
     var auth = requirePermission_(token, "dashboard.view");
     if (!auth.ok) return auth.response;
+  } else if (!sessionHasPermission_(token, "dashboard.view")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   try {
     autoCompleteExpiredBookings_(getSystemConfig_());
@@ -848,11 +935,16 @@ function handleGetAdminData_(payload) {
     if (u && r) authUser = safeUserPublic_(u, r);
   }
 
+  // Config is required to render the admin shell (date formats, branding,
+  // purposes). Bookings are only included for roles allowed to see them, so a
+  // dashboard-only role cannot dump every reservation.
+  var canReadBookings = sessionHasPermission_(token, "bookings.view") || sessionHasPermission_(token, "calendar.view");
+
   return jsonResponse_({
     success: true,
     version: APP_VERSION,
     config: getSystemConfig_(),
-    bookings: getAllBookings_(),
+    bookings: canReadBookings ? getAllBookings_() : [],
     auth: authUser ? { user: authUser } : undefined
   });
 }
@@ -864,6 +956,8 @@ function handleGetLogs_(payload) {
   if (session.type === "user") {
     var auth = requirePermission_(token, "audit.view");
     if (!auth.ok) return auth.response;
+  } else if (!sessionHasPermission_(token, "audit.view")) {
+    return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   try {
     var result = getActivityLogs_({
@@ -1308,6 +1402,18 @@ function getPublicManageableBooking_(payload, config) {
 
   var booking = findBookingById_(bookingId);
   if (!booking || String(booking.confirmationCode || "").trim() !== confirmationCode) {
+    // Failed attempts are throttled by checkPublicRateLimit_ and logged so
+    // brute-force probing leaves an audit trail.
+    try {
+      var safeBookingId = String(bookingId || "").substring(0, 80);
+      appendLog_("PUBLIC_SELF_SERVICE_DENIED", "Public", "Self-service lookup failed for booking " + safeBookingId, "", "failed", {
+        targetType: "booking",
+        targetId: safeBookingId,
+        outcome: "failed"
+      });
+    } catch (logErr) {
+      // never let logging break the response
+    }
     return { ok: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") };
   }
 

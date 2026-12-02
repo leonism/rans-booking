@@ -10,9 +10,11 @@ import { ActivityLogDetailModal } from '@/src/components/admin/logs/ActivityLogD
 
 interface ActivityLogsTabProps {
   onFetchLogs: (query: ActivityLogQuery) => Promise<ActivityLogResult>;
+  /** Presentation-only permission hint; backend remains authoritative. */
+  canExport?: boolean;
 }
 
-export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs }) => {
+export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, canExport = true }) => {
   const model = useActivityLogs({ onFetchLogs });
   const {
     filters, setFilters, logs, total, offset, setOffset,
@@ -44,15 +46,17 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs })
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Segarkan</span>
           </button>
-          <button
-            type="button"
-            onClick={() => void exportLogs()}
-            disabled={isLoading || isExporting || unsupported || total === 0}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{isExporting ? 'Mengekspor…' : 'Ekspor CSV'}</span>
-          </button>
+          {canExport ? (
+            <button
+              type="button"
+              onClick={() => void exportLogs()}
+              disabled={isLoading || isExporting || unsupported || total === 0}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{isExporting ? 'Mengekspor…' : 'Ekspor CSV'}</span>
+            </button>
+          ) : null}
         </div>
       </div>
 

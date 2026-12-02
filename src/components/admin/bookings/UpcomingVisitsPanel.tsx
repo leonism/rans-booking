@@ -43,7 +43,7 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const isEmpty = !isLoading && bookings.length === 0;
 
   return (
-    <section className={`flex flex-col md:max-h-[38rem] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:landscape:h-[38rem] md:landscape:max-h-[38rem] md:landscape:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
+    <section className={`flex flex-col md:max-h-[var(--size-bookings-panel-h)] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:landscape:h-[var(--size-bookings-panel-h)] md:landscape:max-h-[var(--size-bookings-panel-h)] md:landscape:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
       <div className={`flex items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5 ${isEmpty ? 'border-b border-slate-100' : 'border-b-0'}`}>
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">

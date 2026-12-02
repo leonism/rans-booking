@@ -8,17 +8,41 @@
 ## Table of Contents
 
 - [1. Quick Overview](#1-quick-overview)
+  - [What can admins do?](#what-can-admins-do)
 - [2. Access & Roles](#2-access--roles)
+  - [Admin Login](#admin-login)
+  - [Default Roles](#default-roles)
+  - [Edit Your Own Profile](#edit-your-own-profile)
 - [3. Interface Orientation](#3-interface-orientation)
+  - [3.1 Public Page `/`](#31-public-page-)
+  - [3.2 Admin Portal `/buna`](#32-admin-portal-buna)
+  - [Admin Tabs](#admin-tabs)
 - [4. First Admin Onboarding (Example: booking@rumahanaksurga.com)](#4-first-admin-onboarding-example-bookingrumahanaksurgacom)
+  - [Step 1 — Open the Admin Portal](#step-1--open-the-admin-portal)
+  - [Step 2 — Sign In with Google](#step-2--sign-in-with-google)
+  - [Step 3 — Check Backend Connection](#step-3--check-backend-connection)
+  - [Step 4 — Verify Your Profile](#step-4--verify-your-profile)
+  - [Step 5 — Secure Access](#step-5--secure-access)
 - [5. Managing Accounts & Roles in Access & Roles](#5-managing-accounts--roles-in-access--roles)
+  - [5.1 Add a New Admin Account](#51-add-a-new-admin-account)
+  - [5.2 Change/Suspend/Delete Users](#52-changesuspenddelete-users)
+  - [5.3 Manage Roles & Permissions](#53-manage-roles--permissions)
 - [6. System Configuration Setup](#6-system-configuration-setup)
+  - [6.1 Recommended Setup Order](#61-recommended-setup-order)
+  - [6.2 Example Initial Setup](#62-example-initial-setup)
+  - [6.3 Save Safely](#63-save-safely)
 - [7. Booking Operations](#7-booking-operations)
   - [7.1 From the Public Page `/`](#71-from-the-public-page-)
   - [7.2 From the Admin Portal `/buna`](#72-from-the-admin-portal-buna)
   - [7.3 Approve, Reject, Reschedule, Complete, Cancel](#73-approve-reject-reschedule-complete-cancel)
 - [8. Calendar, Email, Logs, and Integrations](#8-calendar-email-logs-and-integrations)
+  - [Calendar & Density](#calendar--density)
+  - [Email Notification Templates](#email-notification-templates)
+  - [Activity Logs](#activity-logs)
+  - [Google Sheets & Script](#google-sheets--script)
 - [9. Global Search & Keyboard Shortcuts](#9-global-search--keyboard-shortcuts)
+  - [Global Search](#global-search)
+  - [Shortcuts](#shortcuts)
 - [10. Quick Troubleshooting for Users](#10-quick-troubleshooting-for-users)
 - [11. Key Terms](#11-key-terms)
 
@@ -221,7 +245,7 @@ This tab is the access control center. Usually only Super Admin / roles with `us
 3. Check the required permissions.
 4. Save.
 
-**Custom role example:** "Calendar Coordinator" with `calendar.view`, `calendar.manage`, `calendar.block_dates`, `bookings.view` permissions.
+**Custom role example:** "Calendar Coordinator" with `calendar.view`, `calendar.manage`, `bookings.view` permissions.
 
 > **Least privilege principle:** grant the minimum permissions needed.
 

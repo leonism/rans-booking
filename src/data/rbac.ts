@@ -9,12 +9,10 @@ export interface PermissionDef {
 
 export const PERMISSION_CATALOG: PermissionDef[] = [
   { id: 'dashboard.view', group: 'Dashboard', label: 'Lihat dashboard', description: 'Melihat ringkasan dashboard admin.' },
-  { id: 'dashboard.export', group: 'Dashboard', label: 'Ekspor dashboard', description: 'Mengekspor data/ringkasan dashboard.' },
 
   { id: 'bookings.view', group: 'Bookings', label: 'Lihat reservasi', description: 'Melihat daftar dan detail reservasi.' },
   { id: 'bookings.create', group: 'Bookings', label: 'Buat reservasi', description: 'Membuat reservasi manual.' },
   { id: 'bookings.edit', group: 'Bookings', label: 'Ubah reservasi', description: 'Mengubah data reservasi.' },
-  { id: 'bookings.delete', group: 'Bookings', label: 'Hapus reservasi', description: 'Menghapus reservasi.' },
   { id: 'bookings.approve', group: 'Bookings', label: 'Setujui reservasi', description: 'Menyetujui reservasi.' },
   { id: 'bookings.decline', group: 'Bookings', label: 'Tolak reservasi', description: 'Menolak reservasi.' },
   { id: 'bookings.cancel', group: 'Bookings', label: 'Batalkan reservasi', description: 'Membatalkan reservasi.' },
@@ -23,17 +21,14 @@ export const PERMISSION_CATALOG: PermissionDef[] = [
   { id: 'bookings.export', group: 'Bookings', label: 'Ekspor reservasi', description: 'Mengekspor data reservasi.' },
 
   { id: 'calendar.view', group: 'Calendar', label: 'Lihat kalender', description: 'Melihat kalender dan kepadatan.' },
-  { id: 'calendar.manage', group: 'Calendar', label: 'Kelola kalender', description: 'Mengelola operasi kalender.' },
-  { id: 'calendar.block_dates', group: 'Calendar', label: 'Blokir tanggal', description: 'Menutup/blokir tanggal operasional.' },
+  { id: 'calendar.manage', group: 'Calendar', label: 'Kelola kalender', description: 'Menguji koneksi dan menyinkronkan kalender. Blokir tanggal memerlukan izin ubah konfigurasi.' },
 
   { id: 'emails.view', group: 'Email', label: 'Lihat template email', description: 'Melihat template email notifikasi.' },
-  { id: 'emails.edit_templates', group: 'Email', label: 'Ubah template email', description: 'Mengubah template email.' },
   { id: 'emails.send_test', group: 'Email', label: 'Kirim email uji', description: 'Mengirim email uji coba.' },
 
   { id: 'config.view', group: 'Configuration', label: 'Lihat konfigurasi', description: 'Melihat konfigurasi sistem.' },
-  { id: 'config.edit', group: 'Configuration', label: 'Ubah konfigurasi', description: 'Mengubah konfigurasi sistem.' },
+  { id: 'config.edit', group: 'Configuration', label: 'Ubah konfigurasi', description: 'Mengubah konfigurasi sistem, termasuk template email dan pengaturan keamanan.' },
   { id: 'config.manage_integrations', group: 'Configuration', label: 'Kelola integrasi', description: 'Mengelola integrasi webhook/calendar/sheets.' },
-  { id: 'config.manage_security', group: 'Configuration', label: 'Kelola keamanan', description: 'Mengelola pengaturan keamanan.' },
 
   { id: 'audit.view', group: 'Activity Logs', label: 'Lihat log aktivitas', description: 'Melihat log aktivitas/audit.' },
   { id: 'audit.export', group: 'Activity Logs', label: 'Ekspor log aktivitas', description: 'Mengekspor log aktivitas.' },
@@ -52,7 +47,6 @@ export const PERMISSION_CATALOG: PermissionDef[] = [
   { id: 'roles.assign_permissions', group: 'Role Management', label: 'Tetapkan izin peran', description: 'Mengubah izin pada peran.' },
 
   { id: 'system.view', group: 'System', label: 'Lihat sistem', description: 'Melihat status/informasi sistem.' },
-  { id: 'system.manage', group: 'System', label: 'Kelola sistem', description: 'Mengelola operasi sistem.' },
   { id: 'system.manage_sessions', group: 'System', label: 'Kelola sesi', description: 'Mencabut/mengelola sesi admin.' }
 ];
 
@@ -93,7 +87,7 @@ export function buildDefaultRoles(): RoleDefinition[] {
       permissions: [
         'dashboard.view',
         'bookings.view', 'bookings.create', 'bookings.edit', 'bookings.approve', 'bookings.decline', 'bookings.cancel', 'bookings.complete', 'bookings.reschedule', 'bookings.export',
-        'calendar.view', 'calendar.manage', 'calendar.block_dates',
+        'calendar.view', 'calendar.manage',
         'emails.view', 'emails.send_test',
         'audit.view'
       ],

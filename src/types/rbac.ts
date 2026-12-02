@@ -2,11 +2,9 @@ export type AdminAccountStatus = 'active' | 'suspended';
 
 export type PermissionId =
   | 'dashboard.view'
-  | 'dashboard.export'
   | 'bookings.view'
   | 'bookings.create'
   | 'bookings.edit'
-  | 'bookings.delete'
   | 'bookings.approve'
   | 'bookings.decline'
   | 'bookings.cancel'
@@ -15,14 +13,11 @@ export type PermissionId =
   | 'bookings.export'
   | 'calendar.view'
   | 'calendar.manage'
-  | 'calendar.block_dates'
   | 'emails.view'
-  | 'emails.edit_templates'
   | 'emails.send_test'
   | 'config.view'
   | 'config.edit'
   | 'config.manage_integrations'
-  | 'config.manage_security'
   | 'audit.view'
   | 'audit.export'
   | 'users.view'
@@ -37,7 +32,6 @@ export type PermissionId =
   | 'roles.delete'
   | 'roles.assign_permissions'
   | 'system.view'
-  | 'system.manage'
   | 'system.manage_sessions';
 
 export interface RoleDefinition {

@@ -112,10 +112,10 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
       {vm.managedBooking && (
         <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{vm.managedBooking.id}</span></div>
-            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{vm.managedBooking.status}</span></div>
-            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{vm.managedBooking.visitorName}</span></div>
-            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(vm.managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(vm.managedBooking.timeSlotStart, vm.managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{t('wizard.bookingIdLabel')}</span><span className="font-mono font-semibold text-slate-900">{vm.managedBooking.id}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{t('wizard.detailStatus')}</span><span className="font-semibold text-slate-900">{vm.managedBooking.status}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{t('wizard.detailName')}</span><span className="font-medium text-slate-900">{vm.managedBooking.visitorName}</span></div>
+            <div><span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{t('wizard.detailSchedule')}</span><span className="font-medium text-slate-900">{formatDisplayDate(vm.managedBooking.visitDate, config.dateFormat)} · {formatDisplayTimeRange(vm.managedBooking.timeSlotStart, vm.managedBooking.timeSlotEnd, config.timeFormat)} {normalizeTimezone(config.timezone)}</span></div>
           </div>
 
           {vm.permissions?.canCancel && (

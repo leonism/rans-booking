@@ -17,8 +17,8 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>
-              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Akun</th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">
+              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Akun</th>
+              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
                 <Tooltip>
                   <TooltipTrigger>
                     <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
@@ -26,7 +26,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                   <TooltipContent>Peran menentukan izin yang dimiliki akun.</TooltipContent>
                 </Tooltip>
               </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">
+              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
                 <Tooltip>
                   <TooltipTrigger>
                     <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
@@ -34,7 +34,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                   <TooltipContent>Aktif bisa login; Suspended diblokir sampai diaktifkan kembali.</TooltipContent>
                 </Tooltip>
               </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">
+              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
                 <Tooltip>
                   <TooltipTrigger>
                     <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
@@ -42,7 +42,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                   <TooltipContent>Waktu terakhir akun berhasil login dengan Google.</TooltipContent>
                 </Tooltip>
               </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Aksi</th>
+              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Aksi</th>
             </tr>
           </thead>
           <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 text-slate-700 animate-enter motion-reduce:animate-none">

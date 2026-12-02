@@ -87,6 +87,16 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
       onSubmit={wizard.handleSubmit}
       onManageBooking={canManage ? () => setManageOpen(true) : undefined}
     >
+      <input
+        type="text"
+        name="website"
+        value={wizard.honeypot}
+        onChange={(event) => wizard.setHoneypot(event.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       {wizard.currentStep === 1 && (
         <StepIdentity
           visitorName={wizard.visitorName}

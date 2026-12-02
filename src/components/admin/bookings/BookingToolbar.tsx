@@ -50,7 +50,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   if (isLoading) {
     return (
       <div
-        className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[38rem] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}
+        className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}
         aria-busy="true"
         aria-label="Memuat filter reservasi"
       >
@@ -76,7 +76,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   }
 
   return (
-    <div className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[38rem] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[38rem] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}>
+    <div className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch ipad-mini-portrait:flex-col ipad-mini-portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
@@ -187,7 +187,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[length:var(--text-11)] font-semibold tabular-nums ${
+                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums ${
                       isActive ? 'bg-brand-light text-brand-dark' : 'bg-white/80 text-slate-600'
                     }`}
                   >

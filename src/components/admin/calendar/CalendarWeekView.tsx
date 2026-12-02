@@ -109,7 +109,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
               } ${isToday ? 'outline outline-1 outline-brand-primary/30' : ''}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[length:var(--text-11)] font-medium uppercase tracking-[0.04em] text-slate-500">
+                <span className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">
                   {date.toLocaleDateString('id-ID', { weekday: 'short' })}
                 </span>
                 {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold text-white">Hari ini</span>}

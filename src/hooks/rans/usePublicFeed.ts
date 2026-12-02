@@ -41,7 +41,11 @@ export function usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSync
           if (data?.success) {
             if (data.config) remoteConfig = data.config;
             if (Array.isArray(data.bookings)) {
-              remoteBookings = data.bookings.map((item: any) => normalizeBooking(item));
+              // The public feed intentionally omits booking ids. Give each row
+              // a stable, non-secret key for client-side grouping only.
+              remoteBookings = data.bookings.map((item: any, index: number) =>
+                normalizeBooking({ ...item, id: item?.id || `public-${index}` })
+              );
             }
             if (data.availability && typeof data.availability === 'object' && !Array.isArray(data.availability)) {
               remoteAvailability = data.availability as PublicAvailabilityMap;
@@ -61,7 +65,9 @@ export function usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSync
             ]);
             if (configData?.config) remoteConfig = configData.config;
             if (Array.isArray(publicData?.bookings)) {
-              remoteBookings = publicData.bookings.map((item: any) => normalizeBooking(item));
+              remoteBookings = publicData.bookings.map((item: any, index: number) =>
+                normalizeBooking({ ...item, id: item?.id || `public-${index}` })
+              );
             }
           }
         } catch {

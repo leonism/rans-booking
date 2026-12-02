@@ -106,18 +106,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="min-h-0">
           {activeTab === 'bookings' && (
-            <BookingsTab config={config} bookings={bookings} isLoading={!adminDataReady} searchQuery={state.searchQuery} onSearchQueryChange={state.setSearchQuery} statusFilter={state.statusFilter} onStatusFilterChange={state.setStatusFilter} sortBy={state.bookingSortBy} onSortByChange={state.setBookingSortBy} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} onOpenCalendar={() => setActiveTab('calendar')} requestedBookingId={shell.requestedBookingId} onRequestedBookingHandled={() => shell.setRequestedBookingId(null)} onOpenGlobalSearch={globalSearch.openPalette} canWrite={can('bookings.edit') || can('bookings.approve') || can('bookings.decline') || can('bookings.cancel') || can('bookings.complete')} canReschedule={can('bookings.reschedule')} />
+            <BookingsTab config={config} bookings={bookings} isLoading={!adminDataReady} searchQuery={state.searchQuery} onSearchQueryChange={state.setSearchQuery} statusFilter={state.statusFilter} onStatusFilterChange={state.setStatusFilter} sortBy={state.bookingSortBy} onSortByChange={state.setBookingSortBy} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} onOpenCalendar={() => setActiveTab('calendar')} requestedBookingId={shell.requestedBookingId} onRequestedBookingHandled={() => shell.setRequestedBookingId(null)} onOpenGlobalSearch={globalSearch.openPalette} canWrite={can('bookings.edit') || can('bookings.approve') || can('bookings.decline') || can('bookings.cancel') || can('bookings.complete')} canReschedule={can('bookings.reschedule')} canExport={can('bookings.export')} />
           )}
 
           {activeTab === 'calendar' && (
-            <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} onUpdateConfig={onUpdateConfig} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} readOnly={!can('calendar.manage') && !can('calendar.block_dates')} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
+            <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} onUpdateConfig={onUpdateConfig} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} readOnly={!can('calendar.manage') || !can('config.edit')} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
           )}
 
           {activeTab === 'emails' && (
-            <EmailsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('emails.edit_templates')} canSendTest={can('emails.send_test')} />
+            <EmailsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} canSendTest={can('emails.send_test')} />
           )}
 
-          {activeTab === 'logs' && onFetchActivityLogs && <ActivityLogsTab onFetchLogs={onFetchActivityLogs} />}
+          {activeTab === 'logs' && onFetchActivityLogs && <ActivityLogsTab onFetchLogs={onFetchActivityLogs} canExport={can('audit.export')} />}
 
           {activeTab === 'access' && accessApi && (
             <AccessTab session={{ token: sessionUser?.id || '', mode: dataMode || 'webhook', user: sessionUser ? { id: sessionUser.id || '', email: sessionUser.email || '', displayName: sessionUser.displayName || '', roleId: sessionUser.roleId || '', roleName: sessionUser.roleName || '', status: 'active', permissions: (sessionUser.permissions as string[]) || [] } : undefined, demo: isDemo }} accessApi={accessApi} isDemo={isDemo} onProfileUpdated={onProfileUpdated} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />

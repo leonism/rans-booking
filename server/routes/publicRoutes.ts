@@ -3,6 +3,7 @@ import type { DailyCapacity } from '@/src/types/booking.js';
 import { generateTimeSlots, getDailyCapacity } from '@/src/data/mockDatabase.js';
 import { addLog, bookings, getSystemConfig, sanitizeBooking } from '@/server/state.js';
 import { validateNewBooking } from '@/server/validation.js';
+import { clientIp, consumeRateLimit, enforceRateLimit } from '@/server/rateLimit.js';
 
 function getPublicSystemConfig() {
   const config = getSystemConfig() as any;
@@ -59,17 +60,20 @@ export function registerPublicRoutes(app: Express) {
     res.json({ success: true, mode: 'api', uptime: process.uptime() });
   });
 
-  app.get('/api/config', (_req, res) => {
+  app.get('/api/config', (req, res) => {
+    if (!enforceRateLimit(req, res, 'public-config', 120, 60_000)) return;
     res.json({ success: true, config: getPublicSystemConfig() });
   });
 
-  app.get('/api/public/bookings', (_req, res) => {
+  app.get('/api/public/bookings', (req, res) => {
+    if (!enforceRateLimit(req, res, 'public-feed', 60, 60_000)) return;
     res.json({ success: true, bookings: bookings.map(sanitizeBooking) });
   });
 
   app.get('/api/slots', (req, res) => {
+    if (!enforceRateLimit(req, res, 'public-slots', 120, 60_000)) return;
     const { date } = req.query;
-    if (!date || typeof date !== 'string') {
+    if (!date || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return res.status(400).json({ success: false, error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
     }
     const config = getSystemConfig();
@@ -82,8 +86,12 @@ export function registerPublicRoutes(app: Express) {
   });
 
   app.get('/api/calendar-summary', (req, res) => {
-    const year = Number(req.query.year) || new Date().getFullYear();
-    const month = Number(req.query.month) || new Date().getMonth() + 1;
+    if (!enforceRateLimit(req, res, 'public-calendar', 60, 60_000)) return;
+    const now = new Date();
+    const rawYear = Number(req.query.year) || now.getFullYear();
+    const rawMonth = Number(req.query.month) || now.getMonth() + 1;
+    const year = Math.min(2100, Math.max(2000, Math.floor(rawYear)));
+    const month = Math.min(12, Math.max(1, Math.floor(rawMonth)));
     const daysInMonth = new Date(year, month, 0).getDate();
     const summary: Record<string, DailyCapacity> = {};
     const config = getSystemConfig();
@@ -97,12 +105,29 @@ export function registerPublicRoutes(app: Express) {
   });
 
   app.post('/api/bookings', (req, res) => {
+    if (!enforceRateLimit(req, res, 'public-create-ip', 30, 15 * 60_000)) return;
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const emailLimit = consumeRateLimit(`public-create-email:${email || clientIp(req)}`, 5, 60 * 60_000);
+    if (!emailLimit.ok) {
+      res.setHeader('Retry-After', String(emailLimit.retryAfter));
+      return res.status(429).json({ success: false, error: 'Terlalu banyak pengiriman untuk email ini. Silakan coba lagi nanti.' });
+    }
+    const globalLimit = consumeRateLimit('public-create-global', 300, 60 * 60_000);
+    if (!globalLimit.ok) {
+      res.setHeader('Retry-After', String(globalLimit.retryAfter));
+      return res.status(429).json({ success: false, error: 'Layanan reservasi sedang padat. Silakan coba lagi nanti.' });
+    }
+
     const result = validateNewBooking(req.body, { actor: 'public' });
     if (!result.ok || !result.booking) {
       return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
     }
 
     const newBooking = result.booking;
+    if (bookings.length >= 20000) {
+      return res.status(503).json({ success: false, error: 'Kapasitas penyimpanan reservasi sementara penuh. Silakan hubungi admin.' });
+    }
     bookings.unshift(newBooking);
     addLog(
       'BOOKING_CREATE',

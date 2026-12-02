@@ -2,6 +2,16 @@
 
 A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
 
+## Table of Contents
+
+- [For Visitors (Public `/`)](#for-visitors-public-)
+- [For Admins (`/buna`)](#for-admins-buna)
+  - [First Login](#first-login)
+  - [Adding Users & Roles](#adding-users--roles)
+  - [System Configuration](#system-configuration)
+  - [Managing Reservations](#managing-reservations)
+- [Important Notes](#important-notes)
+
 ## For Visitors (Public `/`)
 
 ```mermaid

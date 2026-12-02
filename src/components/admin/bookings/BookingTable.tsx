@@ -51,10 +51,10 @@ export const BookingTable: React.FC<BookingTableProps> = ({
       <table className="w-full text-left text-xs">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Kode & Pengunjung</th>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Jadwal & Status</th>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Jumlah & Tujuan</th>
-            <th className="w-14 px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[0.04em]">Aksi</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Kode & Pengunjung</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Jadwal & Status</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Jumlah & Tujuan</th>
+            <th className="w-14 px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Aksi</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 text-slate-700">
@@ -142,7 +142,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       </span>
                       <CopyBookingIdButton value={b.id} className="h-5 w-5 shrink-0" iconClassName="h-3 w-3" />
                     </div>
-                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[length:var(--text-15)] font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900">
+                    <span className="mt-1 block max-w-[var(--size-booking-name-max)] truncate text-[length:var(--text-13)] font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900">
                       {b.visitorName}
                     </span>
                     {b.organization && (
