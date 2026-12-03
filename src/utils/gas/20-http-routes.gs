@@ -586,8 +586,9 @@ function handleCreateAdminUser_(payload) {
       newValue: { email: email, roleId: roleId, status: status }
     }
   );
-  var inviteConfig = typeof getSystemConfig_ === "function" ? getSystemConfig_() : null;
-  if (typeof sendAdminInviteEmail_ === "function") {
+  var notifyByEmail = payload.notifyByEmail !== false;
+  if (notifyByEmail && typeof sendAdminInviteEmail_ === "function") {
+    var inviteConfig = typeof getSystemConfig_ === "function" ? getSystemConfig_() : null;
     sendAdminInviteEmail_(user, role, actor, inviteConfig);
   }
   return jsonResponse_({ success: true, user: safeUserPublic_(user, role) });

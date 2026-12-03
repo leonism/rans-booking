@@ -5,6 +5,7 @@ import type { AdminSession } from '@/src/types/booking';
 import { Button } from '@/src/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
+
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
@@ -14,7 +15,7 @@ export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
   const { canCreateUsers, userForm, setUserForm, savingUser, roleOptions, handleCreateUser } = model;
   if (!canCreateUsers) return null;
   return (
-    <form onSubmit={handleCreateUser} className="mb-5 grid gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 sm:grid-cols-2 lg:grid-cols-5">
+    <form onSubmit={handleCreateUser} className="mb-5 grid gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 sm:grid-cols-2">
           <label className="text-xs font-medium text-slate-700">
             <span className="inline-flex items-center gap-1">
               Email Google
@@ -25,7 +26,7 @@ export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
                 <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Gunakan email Google yang akan dipakai untuk login. Akun hanya bisa masuk jika email ini terdaftar dan aktif.</TooltipContent>
               </Tooltip>
             </span>
-            <input required type="email" value={userForm.email} onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
+            <input required type="email" value={userForm.email} onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" />
           </label>
           <label className="text-xs font-medium text-slate-700">
             <span className="inline-flex items-center gap-1">
@@ -37,7 +38,7 @@ export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
                 <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
               </Tooltip>
             </span>
-            <input required value={userForm.displayName} onChange={(e) => setUserForm((p) => ({ ...p, displayName: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" />
+            <input required value={userForm.displayName} onChange={(e) => setUserForm((p) => ({ ...p, displayName: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" />
           </label>
           <label className="text-xs font-medium text-slate-700">
             <span className="inline-flex items-center gap-1">
@@ -49,7 +50,7 @@ export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
                 <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
               </Tooltip>
             </span>
-            <input required value={userForm.username} onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" autoComplete="off" spellCheck={false} />
+            <input required value={userForm.username} onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))} className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" autoComplete="off" spellCheck={false} />
           </label>
           <label className="text-xs font-medium text-slate-700">
             <span className="inline-flex items-center gap-1">
@@ -61,22 +62,22 @@ export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
                 <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Role menentukan paket izin. Pilih role sesuai tanggung jawab; izin detail bisa dilihat di bagian Peran & Izin.</TooltipContent>
               </Tooltip>
             </span>
-            <NativeSelect value={userForm.roleId} onChange={(e) => setUserForm((p) => ({ ...p, roleId: e.target.value }))} className="mt-1" size="sm">
+            <NativeSelect value={userForm.roleId} onChange={(e) => setUserForm((p) => ({ ...p, roleId: e.target.value }))} className="mt-1 h-10" size="sm">
               {roleOptions.map((r) => (
                 <NativeSelectOption key={r.id} value={r.id}>{r.name}</NativeSelectOption>
               ))}
             </NativeSelect>
           </label>
-          <div className="flex items-end">
+          <div className="flex sm:col-span-2 sm:justify-end">
             <Tooltip>
               <TooltipTrigger>
-                <span className="inline-flex w-full">
-                  <Button type="submit" loading={savingUser} className="w-full">
+                <span className="inline-flex w-full sm:w-auto">
+                  <Button type="submit" loading={savingUser} className="w-full sm:w-auto">
                     <Plus className="h-4 w-4" aria-hidden="true" /> Tambah akun
                   </Button>
                 </span>
               </TooltipTrigger>
-              <TooltipContent>Tambahkan akun admin baru dengan email Google dan peran awal.</TooltipContent>
+              <TooltipContent>Tambahkan akun admin baru dengan email Google dan peran awal. Email notifikasi akan dikirim ke pengguna baru.</TooltipContent>
             </Tooltip>
           </div>
         </form>

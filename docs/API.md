@@ -320,7 +320,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `admin_create_booking` | owner | Manual admin booking | `sessionToken`, `booking` | `booking`, `message`, optional `duplicate` |
 | `update_status` | owner | Change booking status/admin notes | `sessionToken`, `bookingId`, `status`, `adminNotes?` | `booking` |
 | `update_booking_schedule` | owner | Reschedule pending/approved booking | `sessionToken`, `bookingId`, `visitDate`, `timeSlotStart`, `skipNotification?` | `booking`, optional `unchanged` |
-| `send_test_email` | owner | Send test email to configured admin email | `sessionToken`, `subject`, `body` | `message` |
+| `send_test_email` | token + `emails.send_test` | Send test email to contact email and optional configured additional admin recipients | `sessionToken`, `subject`, `body`, `additionalRecipients?` | `message` |
 | `test_calendar_connection` | admin session | Test calendar connectivity | `sessionToken`, `calendarId?` | `calendarName`, `calendarId`, `message` |
 | `sync_booking_calendar` | owner | Manual calendar sync/resync for booking | `sessionToken`, `bookingId` | `booking` |
 | `lookup_public_booking` | booking ID + confirmation code | Public self-service lookup | `bookingId`, `confirmationCode` | sanitized `booking`, `permissions` |
@@ -538,7 +538,7 @@ In this unchanged case, no booking write, no schedule-change email, and no sched
 
 #### `send_test_email`
 
-Owner-only. Sends a rendered test email to configured `config.contactEmail`.
+Requires `emails.send_test`. Sends a rendered test email to `config.contactEmail`. Optional `additionalRecipients` are sent only when they are valid, deduped, and present in `config.notificationSettings.adminRecipients` (max 20).
 
 Request:
 
@@ -547,7 +547,8 @@ Request:
   "action": "send_test_email",
   "sessionToken": "...",
   "subject": "Test {{visitorName}}",
-  "body": "Hello {{bookingId}}"
+  "body": "Hello {{bookingId}}",
+  "additionalRecipients": ["admin2@example.com"]
 }
 ```
 

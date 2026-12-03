@@ -77,6 +77,14 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
       </label>
     </div>
     <div className="flex items-center gap-2">
+      <span className="mr-auto shrink-0 whitespace-nowrap text-xs text-slate-500" aria-live="polite">
+        {isLoading ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
+            <span className="animate-pulse">Memuat…</span>
+          </span>
+        ) : `${total} entri`}
+      </span>
       <button type="submit" className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:px-3.5 sm:text-[length:var(--text-13)]">
         <Filter className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="whitespace-nowrap">Terapkan filter</span>
@@ -85,14 +93,6 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="whitespace-nowrap">Reset</span>
       </button>
-      <span className="ml-auto shrink-0 whitespace-nowrap text-xs text-slate-500" aria-live="polite">
-        {isLoading ? (
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-            <span className="animate-pulse">Memuat…</span>
-          </span>
-        ) : `${total} entri`}
-      </span>
     </div>
   </form>
 );

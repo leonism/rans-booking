@@ -47,7 +47,7 @@ export function useAccessUsers({ session, accessApi, users, setUsers, roles, set
       const created = await accessApi.createUser(userForm);
       setUsers((prev) => [...prev, created]);
       setUserForm({ email: '', displayName: '', username: '', roleId: roles[0]?.id || '', status: 'active' });
-      setNotice({ tone: 'success', message: `Akun ${created.email} berhasil ditambahkan.` });
+      setNotice({ tone: 'success', message: `Akun ${created.email} berhasil ditambahkan. Email notifikasi telah dikirim.` });
     } catch (error) {
       setNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Gagal menambah akun.' });
     } finally {
