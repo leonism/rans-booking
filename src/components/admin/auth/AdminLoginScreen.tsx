@@ -94,6 +94,9 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                         <span className="animate-pulse">Memverifikasi akun Google…</span>
                       </p>
                     ) : null}
+                    {vm.authError ? (
+                      <p role="alert" className="flex h-11 w-full items-center justify-center rounded-full bg-red-50 px-4 text-center text-sm text-red-800 ring-1 ring-red-200/70">{vm.authError}</p>
+                    ) : null}
                     <div className="group relative min-h-11 w-full" aria-busy={vm.isLoggingIn}>
                       <div
                         className="pointer-events-none flex h-11 w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors group-hover:bg-slate-50 group-focus-within:ring-2 group-focus-within:ring-brand-primary/20 group-focus-within:border-brand-primary/40"
@@ -116,9 +119,6 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                   </div>
                 )}
               </div>
-              {vm.authError ? (
-                <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{vm.authError}</p>
-              ) : null}
             </div>
           </>
         )}

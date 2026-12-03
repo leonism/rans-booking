@@ -251,21 +251,13 @@ function handleSendTestEmail_(payload) {
     return jsonResponse_({ success: false, error: "Subjek atau isi email uji coba kosong." });
   }
 
-  var configuredAdditional = Array.isArray(config.notificationSettings && config.notificationSettings.adminRecipients)
-    ? config.notificationSettings.adminRecipients
-    : [];
   var requestedAdditional = Array.isArray(payload.additionalRecipients) ? payload.additionalRecipients : [];
-  var allowedAdditional = {};
-  for (var i = 0; i < configuredAdditional.length; i++) {
-    var ce = String(configuredAdditional[i] || "").trim().toLowerCase();
-    if (ce && ce.indexOf("@") !== -1) allowedAdditional[ce] = true;
-  }
   var extraRecipients = [];
   var seenExtra = {};
   seenExtra[toEmail] = true;
   for (var j = 0; j < requestedAdditional.length && extraRecipients.length < 20; j++) {
     var re = String(requestedAdditional[j] || "").trim().toLowerCase();
-    if (!re || re.indexOf("@") === -1 || seenExtra[re] || !allowedAdditional[re]) continue;
+    if (!re || re.indexOf("@") === -1 || seenExtra[re]) continue;
     seenExtra[re] = true;
     extraRecipients.push(re);
   }

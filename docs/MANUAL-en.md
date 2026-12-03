@@ -978,7 +978,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Penerima tambahan** | Add/remove extra test recipients | Email input, **Tambah**, remove (`x`) on chips | Updates `notificationSettings.adminRecipients` in config draft; used when sending test email. |
 | **Kirim** | Send test email | Uses current subject/body, `config.contactEmail`, and selected configured additional recipients | Test result shown above button; disabled if no contact email/cannot send. |
 
-**Watch out:** Templates are part of the shared config draft. `Batal` in config discards unsaved template edits too. Test email needs a valid **Email Pengurus** in Konten Publik → Profil & Kontak. Additional recipients come from configured admin recipients and are saved through the normal config save flow.
+**Watch out:** Templates are part of the shared config draft. `Batal` in config discards unsaved template edits too. Test email needs a valid **Email Pengurus** in Konten Publik → Profil & Kontak. Recipients added here update the config draft; save config to persist them. Test send includes valid additional recipient emails passed in the request.
 
 ### 8.3 Activity Logs (Log Aktivitas)
 

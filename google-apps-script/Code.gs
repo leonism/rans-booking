@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.201.20261203-070331";
-var SCRIPT_BUILD_TIMESTAMP = "Thu, 2026-12-03 07:03:31 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #201 (Thu, 2026-12-03 07:03:31 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.202.20261203-083714";
+var SCRIPT_BUILD_TIMESTAMP = "Thu, 2026-12-03 08:37:14 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #202 (Thu, 2026-12-03 08:37:14 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -1694,7 +1694,7 @@ function handleAdminGoogleLogin_(payload) {
     var user = findAdminUserBySubject_(google.sub) || findAdminUserByEmail_(google.email);
     if (!user) {
       appendLog_("AUTH_LOGIN_FAILED", "System", "Unauthorized Google login attempt: " + google.email, "", "failed");
-      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Akun Google ini tidak memiliki akses admin." });
+      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Akun ini tidak memiliki akses" });
     }
 
     if (user.status !== "active") {
@@ -5425,21 +5425,13 @@ function handleSendTestEmail_(payload) {
     return jsonResponse_({ success: false, error: "Subjek atau isi email uji coba kosong." });
   }
 
-  var configuredAdditional = Array.isArray(config.notificationSettings && config.notificationSettings.adminRecipients)
-    ? config.notificationSettings.adminRecipients
-    : [];
   var requestedAdditional = Array.isArray(payload.additionalRecipients) ? payload.additionalRecipients : [];
-  var allowedAdditional = {};
-  for (var i = 0; i < configuredAdditional.length; i++) {
-    var ce = String(configuredAdditional[i] || "").trim().toLowerCase();
-    if (ce && ce.indexOf("@") !== -1) allowedAdditional[ce] = true;
-  }
   var extraRecipients = [];
   var seenExtra = {};
   seenExtra[toEmail] = true;
   for (var j = 0; j < requestedAdditional.length && extraRecipients.length < 20; j++) {
     var re = String(requestedAdditional[j] || "").trim().toLowerCase();
-    if (!re || re.indexOf("@") === -1 || seenExtra[re] || !allowedAdditional[re]) continue;
+    if (!re || re.indexOf("@") === -1 || seenExtra[re]) continue;
     seenExtra[re] = true;
     extraRecipients.push(re);
   }
