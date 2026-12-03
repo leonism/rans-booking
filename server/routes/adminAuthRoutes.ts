@@ -38,7 +38,7 @@ export function registerAdminAuthRoutes(app: Express) {
         return res.status(403).json({
           success: false,
           code: 'FORBIDDEN',
-          error: 'Akun Google ini tidak memiliki akses admin.'
+          error: 'Akun ini tidak memiliki akses'
         });
       }
       if (user.status !== 'active') {

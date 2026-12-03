@@ -903,7 +903,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Penerima tambahan** | Tambah/hapus penerima uji tambahan | Input email, **Tambah**, hapus (`x`) pada chip | Memperbarui `notificationSettings.adminRecipients` di draft config; digunakan saat kirim email uji. |
 | **Kirim** | Kirim email uji | Menggunakan subjek/body saat ini, `config.contactEmail`, dan penerima tambahan yang dipilih/terkonfigurasi | Hasil uji ditampilkan di atas tombol; dinonaktifkan jika tidak ada email kontak/tidak bisa kirim. |
 
-**Waspada:** Template adalah bagian dari draft config bersama. `Batal` di config juga membuang edit template yang belum disimpan. Uji email butuh **Email Pengurus** valid di Konten Publik → Profil & Kontak. Penerima tambahan berasal dari penerima admin yang terkonfigurasi dan disimpan melalui alur simpan config normal.
+**Waspada:** Template adalah bagian dari draft config bersama. `Batal` di config juga membuang edit template yang belum disimpan. Uji email butuh **Email Pengurus** valid di Konten Publik → Profil & Kontak. Penerima tambahan yang ditambahkan di sini memperbarui draft config; simpan config untuk mempertahankannya. Kirim uji akan menyertakan email penerima tambahan valid yang dikirim dalam permintaan.
 
 ### 8.3 Log Aktivitas (Log Aktivitas)
 

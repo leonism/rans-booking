@@ -44,6 +44,19 @@ export async function fetchJson(
       );
     }
     return data;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError('Permintaan terlalu lama. Periksa koneksi internet Anda, lalu coba lagi.', 'TIMEOUT');
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (/failed to fetch|networkerror|load failed/i.test(message)) {
+      throw new ApiError(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet atau URL webhook Google Apps Script, lalu coba lagi.',
+        'NETWORK_ERROR'
+      );
+    }
+    throw new ApiError(message || 'Permintaan gagal.', 'NETWORK_ERROR');
   } finally {
     clearTimeout(timeout);
   }

@@ -387,7 +387,7 @@ function handleAdminGoogleLogin_(payload) {
     var user = findAdminUserBySubject_(google.sub) || findAdminUserByEmail_(google.email);
     if (!user) {
       appendLog_("AUTH_LOGIN_FAILED", "System", "Unauthorized Google login attempt: " + google.email, "", "failed");
-      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Akun Google ini tidak memiliki akses admin." });
+      return jsonResponse_({ success: false, code: "FORBIDDEN", error: "Akun ini tidak memiliki akses" });
     }
 
     if (user.status !== "active") {
