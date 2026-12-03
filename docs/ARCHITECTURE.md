@@ -605,7 +605,7 @@ byte-identical rendered code.
 | `admin_create_booking` | session (owner) | `handleAdminCreateBooking_` | Admin-created booking with admin validation/context |
 | `update_status` | session (owner) | `handleUpdateStatus_` | Update status/notes, trigger side effects |
 | `update_booking_schedule` | session (owner) | `handleUpdateBookingSchedule_` | Reschedule pending/approved booking (approved requires `allowApprovedScheduleEdit`), validate slot/capacity, notify, calendar sync; returns `unchanged:true` with no write/email/log when date/start/end are identical |
-| `send_test_email` | session (owner) | `handleSendTestEmail_` | Send one admin-authored email |
+| `send_test_email` | session + `emails.send_test` | `handleSendTestEmail_` | Send admin-authored test email to contact and selected configured additional admin recipients |
 | `test_calendar_connection` | session | `handleTestCalendarConnection_` | Test configured/default Google Calendar connectivity |
 | `sync_booking_calendar` | session (owner) | `handleSyncBookingCalendar_` | Manual booking calendar lifecycle sync/resync |
 | `lookup_public_booking` | none (booking ID + confirmation code) | `handleLookupPublicBooking_` | Public self-service lookup; returns sanitized booking + permissions |

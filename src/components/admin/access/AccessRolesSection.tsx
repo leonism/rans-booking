@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Shield } from 'lucide-react';
+import { Info, Save, Shield, X } from 'lucide-react';
 import { canDeleteRole } from '@/src/utils/rbac';
 import { Button } from '@/src/components/ui/button';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -198,11 +198,12 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
             </div>
 
             {(canCreateRoles || canEditRoles) && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 <Tooltip>
                   <TooltipTrigger>
                     <span className="inline-flex">
                       <Button type="submit" loading={savingRole}>
+                        <Save className="h-4 w-4" aria-hidden="true" />
                         Simpan role
                       </Button>
                     </span>
@@ -214,6 +215,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                     <TooltipTrigger>
                       <span className="inline-flex">
                         <Button type="button" variant="outline" onClick={resetRoleForm}>
+                          <X className="h-4 w-4" aria-hidden="true" />
                           Batal edit
                         </Button>
                       </span>

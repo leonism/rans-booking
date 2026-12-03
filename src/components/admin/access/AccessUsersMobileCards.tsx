@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Info, Plus, RefreshCw, Shield, Trash2, UserX, Users } from 'lucide-react';
+import { Clock, Info, LogOut, Plus, RefreshCw, Shield, Trash2, UserX, Users } from 'lucide-react';
 import { canMutateSuperAdmin } from '@/src/utils/rbac';
 import type { AdminSession } from '@/src/types/booking';
 import { Button } from '@/src/components/ui/button';
@@ -189,7 +189,8 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                         <Tooltip>
                           <TooltipTrigger>
                             <span className="inline-flex">
-                              <Button size="sm" variant="ghost" onClick={() => setRevokeTarget(user)}>
+                              <Button size="sm" variant="outline" onClick={() => setRevokeTarget(user)}>
+                                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                                 Cabut sesi
                               </Button>
                             </span>

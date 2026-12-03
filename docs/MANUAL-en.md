@@ -975,9 +975,10 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Salin HTML / Salin Teks** | Copy content | Buttons | Clipboard copy with toast. |
 | **Reset ke Default** | Restore default template | Confirm dialog | Saves default template; undo action may appear. |
 | **Simpan Template** | Save templates | Button | Saves whole config draft including templates; shows save status. |
-| **Kirim Uji Coba** | Send test email | Uses current subject/body and `config.contactEmail` | Test result shown; disabled if no contact email/cannot send. |
+| **Penerima tambahan** | Add/remove extra test recipients | Email input, **Tambah**, remove (`x`) on chips | Updates `notificationSettings.adminRecipients` in config draft; used when sending test email. |
+| **Kirim** | Send test email | Uses current subject/body, `config.contactEmail`, and selected configured additional recipients | Test result shown above button; disabled if no contact email/cannot send. |
 
-**Watch out:** Templates are part of the shared config draft. `Batal` in config discards unsaved template edits too. Test email needs a valid **Email Pengurus** in Konten Publik → Profil & Kontak.
+**Watch out:** Templates are part of the shared config draft. `Batal` in config discards unsaved template edits too. Test email needs a valid **Email Pengurus** in Konten Publik → Profil & Kontak. Additional recipients come from configured admin recipients and are saved through the normal config save flow.
 
 ### 8.3 Activity Logs (Log Aktivitas)
 
@@ -1080,7 +1081,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | `calendar.view` | Kalender & Kepadatan tab. |
 | `calendar.manage` | Calendar management; date blocking also needs `config.edit`. |
 | `emails.view` | Template Email Notifikasi tab. |
-| `emails.send_test` | `Kirim Uji Coba` in email preview. |
+| `emails.send_test` | `Kirim` / test send in email preview. |
 | `config.view` | Konfigurasi Sistem tab. |
 | `config.edit` | Save config/templates; required for date blocking and many settings changes. |
 | `config.manage_integrations` | Sheets/integration management; may gate Sheets tab/save behavior. |

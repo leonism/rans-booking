@@ -13,7 +13,7 @@ interface EmailsTabProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
-  onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
+  onSendTestEmail: (subject: string, body: string, additionalRecipients?: string[]) => Promise<{ ok: boolean; message: string }>;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
@@ -94,7 +94,15 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             onCopyRendered={vm.handleCopyRendered}
           />
           <div className="hidden md:block">
-            <EmailPreview config={localConfig} subject={vm.safeSubject} body={vm.safeBody} previewHtml={vm.previewHtml} onSendTestEmail={onSendTestEmail} canSendTest={canSendTest && !readOnly} />
+            <EmailPreview
+              config={localConfig}
+              subject={vm.safeSubject}
+              body={vm.safeBody}
+              previewHtml={vm.previewHtml}
+              onSendTestEmail={onSendTestEmail}
+              canSendTest={canSendTest && !readOnly}
+              onChangeAdditionalRecipients={readOnly ? undefined : (recipients) => setLocalConfig((prev): SystemConfig => ({ ...prev, notificationSettings: { ...prev.notificationSettings, adminRecipients: recipients } as SystemConfig['notificationSettings'] }))}
+            />
           </div>
         </div>
       </div>

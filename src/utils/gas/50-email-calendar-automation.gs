@@ -240,7 +240,7 @@ function handleSendTestEmail_(payload) {
   if (!auth.ok) return auth.response;
 
   var config = getSystemConfig_();
-  var toEmail = String(config.contactEmail || "").trim();
+  var toEmail = String(config.contactEmail || "").trim().toLowerCase();
   if (!toEmail || toEmail.indexOf("@") === -1) {
     return jsonResponse_({ success: false, error: "Email Pengurus belum dikonfigurasi." });
   }
@@ -249,6 +249,25 @@ function handleSendTestEmail_(payload) {
   var bodyTemplate = String(payload.body || "");
   if (!subjectTemplate && !bodyTemplate) {
     return jsonResponse_({ success: false, error: "Subjek atau isi email uji coba kosong." });
+  }
+
+  var configuredAdditional = Array.isArray(config.notificationSettings && config.notificationSettings.adminRecipients)
+    ? config.notificationSettings.adminRecipients
+    : [];
+  var requestedAdditional = Array.isArray(payload.additionalRecipients) ? payload.additionalRecipients : [];
+  var allowedAdditional = {};
+  for (var i = 0; i < configuredAdditional.length; i++) {
+    var ce = String(configuredAdditional[i] || "").trim().toLowerCase();
+    if (ce && ce.indexOf("@") !== -1) allowedAdditional[ce] = true;
+  }
+  var extraRecipients = [];
+  var seenExtra = {};
+  seenExtra[toEmail] = true;
+  for (var j = 0; j < requestedAdditional.length && extraRecipients.length < 20; j++) {
+    var re = String(requestedAdditional[j] || "").trim().toLowerCase();
+    if (!re || re.indexOf("@") === -1 || seenExtra[re] || !allowedAdditional[re]) continue;
+    seenExtra[re] = true;
+    extraRecipients.push(re);
   }
 
   var sampleBooking = {
@@ -281,12 +300,28 @@ function handleSendTestEmail_(payload) {
   if (!body) body = "Ini adalah email uji coba template notifikasi.";
 
   try {
-    GmailApp.sendEmail(toEmail, subject, body, {
-      htmlBody: bodyToHtml_(body),
-      name: (config.organizationName || ORG_NAME) + " (Uji Coba)"
-    });
-    appendLog_("EMAIL_TEST", "Admin", "Test email sent to " + toEmail, "");
-    return jsonResponse_({ success: true, message: "Email uji coba berhasil dikirim ke " + toEmail + "." });
+    var htmlBody = bodyToHtml_(body);
+    var senderName = (config.organizationName || ORG_NAME) + " (Uji Coba)";
+    GmailApp.sendEmail(toEmail, subject, body, { htmlBody: htmlBody, name: senderName });
+
+    var failedExtra = [];
+    for (var k = 0; k < extraRecipients.length; k++) {
+      try {
+        GmailApp.sendEmail(extraRecipients[k], subject, body, { htmlBody: htmlBody, name: senderName });
+      } catch (extraErr) {
+        failedExtra.push(extraRecipients[k]);
+      }
+    }
+
+    var sentTotal = 1 + (extraRecipients.length - failedExtra.length);
+    appendLog_("EMAIL_TEST", "Admin", "Test email sent to " + toEmail + (extraRecipients.length ? (" + " + extraRecipients.length + " additional") : ""), "", failedExtra.length ? "partial" : "success");
+    if (failedExtra.length) {
+      return jsonResponse_({ success: true, message: "Email uji coba terkirim ke " + sentTotal + " penerima. Gagal ke: " + failedExtra.join(", ") + "." });
+    }
+    var message = extraRecipients.length
+      ? "Email uji coba berhasil dikirim ke " + toEmail + " dan " + extraRecipients.length + " penerima admin tambahan."
+      : "Email uji coba berhasil dikirim ke " + toEmail + ".";
+    return jsonResponse_({ success: true, message: message });
   } catch (err) {
     appendErrorLog_("ERROR", "handleSendTestEmail_", "", String(err), err && err.stack ? err.stack : "");
     return jsonResponse_({ success: false, error: "Gagal mengirim email uji coba: " + String(err) });

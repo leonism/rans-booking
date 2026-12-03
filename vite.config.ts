@@ -34,14 +34,18 @@ export default defineConfig(({mode}) => {
       target: 'es2022',
       minify: 'esbuild' as const,
       cssMinify: true,
-      cssCodeSplit: false,
+      cssCodeSplit: true,
       reportCompressedSize: true,
-      // Single-bundle output is intentionally larger than split chunks.
-      chunkSizeWarningLimit: 3000,
+      chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
-          codeSplitting: false,
-        } as any,
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) return 'vendor-react';
+            if (id.includes('/@sentry/') || id.includes('/@opentelemetry/')) return 'vendor-observability';
+            if (id.includes('/posthog')) return 'vendor-posthog';
+          },
+        },
       },
     },
     server: {

@@ -5,7 +5,8 @@ export function formatDate(value?: string): string {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  // id-ID short time uses "13.51"; normalize to "13:51" for readability.
+  return date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).replace(/(\d{1,2})\.(\d{2})(?!\d)/, '$1:$2');
 }
 
 export function getInitials(name?: string, email?: string): string {

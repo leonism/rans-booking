@@ -49,7 +49,7 @@ export interface AdminDashboardProps {
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
-  onSendTestEmail: (subject: string, body: string) => Promise<{ ok: boolean; message: string }>;
+  onSendTestEmail: (subject: string, body: string, additionalRecipients?: string[]) => Promise<{ ok: boolean; message: string }>;
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   onFetchActivityLogs?: (query: ActivityLogQuery) => Promise<ActivityLogResult>;

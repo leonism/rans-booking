@@ -13,7 +13,7 @@ interface UseEmailActionsArgs {
  * Sends the configuration tab's test email through the active deployment.
  */
 export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAuthFailure }: UseEmailActionsArgs) {
-  const handleSendTestEmail = async (subject: string, body: string): Promise<{ ok: boolean; message: string }> => {
+  const handleSendTestEmail = async (subject: string, body: string, additionalRecipients?: string[]): Promise<{ ok: boolean; message: string }> => {
     if (!session) {
       return { ok: false, message: 'Sesi admin tidak ditemukan. Silakan masuk kembali.' };
     }
@@ -26,7 +26,8 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
           action: 'send_test_email',
           token: session.token,
           subject,
-          body
+          body,
+          additionalRecipients: Array.isArray(additionalRecipients) ? additionalRecipients : []
         });
         return { ok: true, message: data?.message || 'Email uji coba berhasil dikirim.' };
       }
@@ -35,7 +36,7 @@ export function useEmailActions({ session, getWebhookUrl, setSyncError, handleAu
         const data = await fetchJson('/api/admin/email/test', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...authHeader(session.token) },
-          body: JSON.stringify({ subject, body })
+          body: JSON.stringify({ subject, body, additionalRecipients: Array.isArray(additionalRecipients) ? additionalRecipients : [] })
         });
         return { ok: true, message: data?.message || 'Email uji coba berhasil dikirim.' };
       }

@@ -351,7 +351,7 @@ only.
 | `get_admin_data` | token + `dashboard.view` | Config for the admin shell; bookings only when `bookings.view` or `calendar.view` is granted |
 | `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
 | `save_config` | token + `config.edit` | Persists config and returns value read back from `Settings` |
-| `send_test_email` | token + `emails.send_test` | Sends a test email template to configured contact/admin email |
+| `send_test_email` | token + `emails.send_test` | Sends a test email template to contact email and selected configured additional admin recipients |
 | `test_calendar_connection` | token + `calendar.manage` | Tests Google Calendar connectivity |
 | `sync_booking_calendar` | token + `calendar.manage` | Manual calendar sync/resync for a booking |
 | `create_booking` | none | Public booking submission |

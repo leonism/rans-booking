@@ -109,6 +109,8 @@ export interface CreateAdminUserInput {
   roleId: string;
   status?: AdminAccountStatus;
   notes?: string;
+  /** Send an invite/notification email to the newly added admin. Defaults to true on backend. */
+  notifyByEmail?: boolean;
 }
 
 export interface UpdateAdminUserInput {

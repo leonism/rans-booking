@@ -900,9 +900,10 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Salin HTML / Salin Teks** | Salin konten | Tombol | Salin clipboard dengan toast. |
 | **Reset ke Default** | Pulihkan template default | Dialog konfirmasi | Menyimpan template default; aksi undo bisa muncul. |
 | **Simpan Template** | Simpan template | Tombol | Menyimpan seluruh draft config termasuk template; menampilkan status simpan. |
-| **Kirim Uji Coba** | Kirim email uji | Menggunakan subjek/body saat ini dan `config.contactEmail` | Hasil uji ditampilkan; dinonaktifkan jika tidak ada email kontak/tidak bisa kirim. |
+| **Penerima tambahan** | Tambah/hapus penerima uji tambahan | Input email, **Tambah**, hapus (`x`) pada chip | Memperbarui `notificationSettings.adminRecipients` di draft config; digunakan saat kirim email uji. |
+| **Kirim** | Kirim email uji | Menggunakan subjek/body saat ini, `config.contactEmail`, dan penerima tambahan yang dipilih/terkonfigurasi | Hasil uji ditampilkan di atas tombol; dinonaktifkan jika tidak ada email kontak/tidak bisa kirim. |
 
-**Waspada:** Template adalah bagian dari draft config bersama. `Batal` di config juga membuang edit template yang belum disimpan. Uji email butuh **Email Pengurus** valid di Konten Publik → Profil & Kontak.
+**Waspada:** Template adalah bagian dari draft config bersama. `Batal` di config juga membuang edit template yang belum disimpan. Uji email butuh **Email Pengurus** valid di Konten Publik → Profil & Kontak. Penerima tambahan berasal dari penerima admin yang terkonfigurasi dan disimpan melalui alur simpan config normal.
 
 ### 8.3 Log Aktivitas (Log Aktivitas)
 
@@ -1005,7 +1006,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | `calendar.view` | Tab Kalender & Kepadatan. |
 | `calendar.manage` | Manajemen kalender; blokir tanggal juga perlu `config.edit`. |
 | `emails.view` | Tab Template Email Notifikasi. |
-| `emails.send_test` | `Kirim Uji Coba` di preview email. |
+| `emails.send_test` | `Kirim` / kirim uji di preview email. |
 | `config.view` | Tab Konfigurasi Sistem. |
 | `config.edit` | Simpan config/template; diperlukan untuk blokir tanggal dan banyak perubahan pengaturan. |
 | `config.manage_integrations` | Manajemen Sheets/integrasi; bisa gate tab/perilaku simpan Sheets. |

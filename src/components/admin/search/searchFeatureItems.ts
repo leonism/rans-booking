@@ -69,7 +69,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
 
   { id: 'visitor-notifications', subtab: 'notifications', title: 'Notifikasi Pengunjung', description: 'Email event untuk pengunjung.', keywords: ['visitor notifications', 'notifikasi pengunjung', 'email visitor', 'pending registration', 'approval notification'] },
   { id: 'automation-behavior', subtab: 'notifications', title: 'Perilaku Otomasi', description: 'Pengingat dan ucapan terima kasih.', keywords: ['automation', 'otomasi', 'reminder', 'thank you', 'pengingat', 'ucapan terima kasih'] },
-  { id: 'admin-notifications', subtab: 'notifications', title: 'Notifikasi Admin', description: 'Penerima dan event notifikasi admin.', keywords: ['admin notifications', 'notifikasi admin', 'recipients', 'penerima', 'new booking', 'daily digest'] },
+  { id: 'admin-notifications', subtab: 'notifications', title: 'Notifikasi Admin', description: 'Penerima dan event notifikasi admin.', keywords: ['admin notifications', 'notifikasi admin', 'recipients', 'penerima', 'penerima tambahan', 'additional recipients', 'new booking', 'daily digest', 'test email'] },
   { id: 'calendar-settings', subtab: 'notifications', title: 'Pengaturan Kalender', description: 'Sinkronisasi Google Calendar untuk reservasi disetujui.', keywords: ['calendar settings', 'pengaturan kalender', 'google calendar', 'sync', 'sinkronisasi', 'event'] },
 
   { id: 'public-banner', subtab: 'public', title: 'Banner & Pesan Publik', description: 'Banner maintenance, pesan sukses, konfeti perayaan, dan konten publik utama.', keywords: ['banner', 'public message', 'pesan publik', 'maintenance', 'success message', 'confetti', 'konfeti', 'celebration', 'perayaan', 'fireworks', 'kembang api'] },
@@ -115,7 +115,7 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
       title: 'Template Email Notifikasi',
       subtitle: 'Tab admin',
       target: { type: 'tab', tab: 'emails' },
-      keywords: ['email', 'template', 'notifikasi', 'notification', 'surel', 'reminder']
+      keywords: ['email', 'template', 'notifikasi', 'notification', 'surel', 'reminder', 'kirim uji coba', 'test email', 'kirim', 'penerima tambahan', 'additional recipients', 'admin recipients']
     },
     {
       id: 'nav-logs',
