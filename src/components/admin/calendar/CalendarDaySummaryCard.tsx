@@ -227,7 +227,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
               <div className="space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-3">
                 <p className="text-[length:var(--text-11)] leading-relaxed text-slate-600">Tanggal yang diblokir tidak bisa dipilih untuk reservasi baru. Reservasi yang sudah ada tidak otomatis dibatalkan.</p>
                 <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>Alasan penutupan</label>
-                <input id={`block-reason-${selectedDate}`} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Contoh: Kegiatan internal yayasan" />
+                <input id={`block-reason-${selectedDate}`} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" placeholder="Contoh: Kegiatan internal yayasan" />
                 <div className="flex gap-2">
                   <button type="button" onClick={() => void handleBlockDate()} disabled={isSavingBlock} className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 disabled:opacity-60">
                     <Ban className="h-4 w-4" aria-hidden="true" />{isSavingBlock ? 'Menyimpan…' : 'Blokir Tanggal'}

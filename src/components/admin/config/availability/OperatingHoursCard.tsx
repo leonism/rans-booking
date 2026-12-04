@@ -3,6 +3,7 @@ import type { SystemConfig } from '@/src/types/booking';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_INPUT_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface OperatingHoursCardProps {
   localConfig: SystemConfig;
@@ -52,7 +53,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
               label="Durasi Interval Slot Kunjungan"
               hint="Menentukan panjang setiap sesi kunjungan dan pilihan jam yang tampil di formulir publik."
             />
-            <NativeSelect
+            <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
               value={localConfig.slotIntervalMinutes}
               onChange={(e) =>
                 setLocalConfig((prev) => ({ ...prev, slotIntervalMinutes: Number(e.target.value) }))
@@ -73,7 +74,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
               type="time"
               value={localConfig.operatingHoursStart}
               onChange={(e) => updateHours({ operatingHoursStart: e.target.value })}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              className={CONFIG_INPUT_CLASS}
             />
           </div>
           <div className="min-w-0">
@@ -85,7 +86,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
               type="time"
               value={localConfig.operatingHoursEnd}
               onChange={(e) => updateHours({ operatingHoursEnd: e.target.value })}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              className={CONFIG_INPUT_CLASS}
             />
           </div>
           <div className="min-w-0">
@@ -104,7 +105,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
                 const next = Number.isFinite(raw) ? Math.min(365, Math.max(1, Math.floor(raw))) : (localConfig.maxBookingAdvanceDays || 90);
                 setLocalConfig((prev) => ({ ...prev, maxBookingAdvanceDays: next }));
               }}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+              className={CONFIG_INPUT_CLASS}
             />
           </div>
         </div>

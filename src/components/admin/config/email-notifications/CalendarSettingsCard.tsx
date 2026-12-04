@@ -5,6 +5,7 @@ import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { Switch } from '@/src/components/ui/switch';
 import type { SystemConfig } from '@/src/types/booking';
+import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 type CalendarSettings = NonNullable<SystemConfig['calendarSettings']>;
 
@@ -54,7 +55,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 value={calendarSettings.calendarId || ''}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
                 placeholder="contoh: abc123@group.calendar.google.com"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                className={`${CONFIG_CONTROL_CLASS} min-w-0 flex-1`}
               />
               <button
                 type="button"
@@ -83,7 +84,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               type="text"
               value={calendarSettings.titleTemplate}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ titleTemplate: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+              className={CONFIG_INPUT_CLASS}
             />
             <p className="mt-2 text-xs text-slate-500">
               Judul yang tampil di Google Calendar. Gunakan token seperti <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{visitorName}}'}</code> atau <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{bookingId}}'}</code> agar mudah dikenali.
@@ -99,7 +100,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               value={calendarSettings.location}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ location: e.target.value })}
               placeholder={localConfig.location}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+              className={CONFIG_INPUT_CLASS}
             />
           </div>
           <div>
@@ -110,7 +111,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               max={10080}
               value={calendarSettings.reminderMinutes}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ reminderMinutes: Number(e.target.value) || 0 })}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+              className={CONFIG_INPUT_CLASS}
             />
           </div>
         </div>

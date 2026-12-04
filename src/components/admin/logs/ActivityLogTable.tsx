@@ -1,7 +1,8 @@
 import React from 'react';
 import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
-import { actionLabel, formatTimestamp, outcomeBadgeClass, statusLabel, truncate } from '@/src/components/admin/logs/activityLogUtils';
+import { actionLabel, formatLogEntryText, formatTimestamp, outcomeBadgeClass, statusLabel, truncate } from '@/src/components/admin/logs/activityLogUtils';
+import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
 
 interface ActivityLogTableProps {
   logs: ActivityLogEntry[];
@@ -51,27 +52,43 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
                   ) : <span className="text-slate-500">-</span>}
                 </td>
                 <td className="hidden min-w-[260px] px-2.5 py-2 leading-relaxed text-slate-600 sm:px-3 sm:py-2.5 md:table-cell">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedId(expanded ? null : log.id)}
-                    className="flex w-full items-start gap-2 text-left"
-                    aria-expanded={expanded}
-                  >
-                    <span className="block max-w-[420px] truncate xl:max-w-[560px]" title={log.details || '-'}>
-                      {truncate(log.details || '-', 90)}
-                    </span>
-                    {expanded ? <ChevronUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" /> : <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />}
-                  </button>
+                  <div className="flex items-start gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(expanded ? null : log.id)}
+                      className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                      aria-expanded={expanded}
+                    >
+                      <span className="block max-w-[420px] truncate xl:max-w-[560px]" title={log.details || '-'}>
+                        {truncate(log.details || '-', 90)}
+                      </span>
+                      {expanded ? <ChevronUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" /> : <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />}
+                    </button>
+                    <CopyBookingIdButton
+                      value={formatLogEntryText(log)}
+                      label="Salin detail log"
+                      copiedLabel="Detail log tersalin"
+                      className="h-7 w-7 shrink-0"
+                    />
+                  </div>
                 </td>
                 <td className="px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail(log)}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                    aria-label={`Lihat detail log ${actionLabel(log.action)}`}
-                  >
-                    <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center justify-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onOpenDetail(log)}
+                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                      aria-label={`Lihat detail log ${actionLabel(log.action)}`}
+                    >
+                      <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <CopyBookingIdButton
+                      value={formatLogEntryText(log)}
+                      label="Salin detail log"
+                      copiedLabel="Detail log tersalin"
+                      className="h-8 w-8 shrink-0"
+                    />
+                  </div>
                 </td>
               </tr>
               {expanded && (

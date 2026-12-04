@@ -49,7 +49,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updateWorkflow({ requireDeclineReason: !workflow.requireDeclineReason });
@@ -70,7 +70,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
             </div>
 
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updateWorkflow({ requireCancelReason: !workflow.requireCancelReason });
@@ -91,7 +91,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
             </div>
 
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 sm:col-span-2"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 sm:col-span-2"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updateWorkflow({ allowCancelApproved: !workflow.allowCancelApproved });

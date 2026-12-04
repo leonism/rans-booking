@@ -115,6 +115,30 @@ export function formatTimestamp(value: string): string {
   return `${dd}/${mm}/${yyyy}-${hh}.${min}`;
 }
 
+export function formatLogEntryText(log: ActivityLogEntry): string {
+  const actor = log.actorDisplayName || log.actor || '-';
+  const actorMeta = [log.actorEmail ? `<${log.actorEmail}>` : '', log.actorRole ? `(${log.actorRole})` : '']
+    .filter(Boolean)
+    .join(' ');
+  const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
+  const target = [log.targetType, log.targetId || log.bookingId].filter(Boolean).join(': ');
+  const lines = [
+    `Waktu: ${formatTimestamp(log.timestamp)}`,
+    `Aksi: ${actionLabel(log.action)}`,
+    `Aktor: ${[actor, actorMeta].filter(Boolean).join(' ')}`
+  ];
+  if (target) lines.push(`Target: ${target}`);
+  if (outcome) lines.push(`Outcome: ${statusLabel(outcome)}`);
+  lines.push(`Detail: ${log.details || '-'}`);
+  if (log.actorUserId) lines.push(`Actor ID: ${log.actorUserId}`);
+  if (log.requestId) lines.push(`Request ID: ${log.requestId}`);
+  if (log.ipAddress) lines.push(`IP: ${log.ipAddress}`);
+  if (log.userAgent) lines.push(`User Agent: ${log.userAgent}`);
+  if (log.previousValue) lines.push(`Previous: ${log.previousValue}`);
+  if (log.newValue) lines.push(`New: ${log.newValue}`);
+  return lines.join('\n');
+}
+
 function escapeCsvCell(value: unknown): string {
   const text = String(value ?? '');
   if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;

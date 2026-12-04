@@ -8,6 +8,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { adminEventLabels } from '@/src/components/admin/config/email-notifications/constants';
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
 import type { SystemConfig } from '@/src/types/booking';
+import { CONFIG_CONTROL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 type NotificationSettings = NonNullable<SystemConfig['notificationSettings']>;
 
@@ -62,7 +63,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 const isSla = item.key === 'pendingSla';
                 const slaHours = approvalWorkflow.pendingSlaNotifyHours || 0;
                 return (
-                  <div key={item.key} className={`rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5${isSla ? ' sm:col-span-2' : ''}`}>
+                  <div key={item.key} className={`rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5${isSla ? ' sm:col-span-2' : ''}`}>
                     <label className="flex items-center justify-between gap-3">
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
@@ -102,7 +103,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                               });
                             }}
                             disabled={!notificationSettings.adminEnabled || notificationSettings.adminEvents.pendingSla === false}
-                            className="min-h-10 h-10 rounded-xl border-slate-200 bg-white text-sm shadow-none"
+                            className={CONFIG_SELECT_ALIGN_CLASS}
                           >
                             {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
                               <NativeSelectOption key={h} value={h}>
@@ -134,7 +135,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 value={recipientDraft}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipientDraft(e.target.value)}
                 placeholder="admin@contoh.org"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                className={`${CONFIG_CONTROL_CLASS} min-w-0 flex-1`}
               />
               <button
                 type="button"

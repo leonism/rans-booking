@@ -5,6 +5,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_HELP_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface BlockedSlotPolicyCardProps {
   policies: OperationPolicies;
@@ -59,7 +60,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                   label="Siapa yang boleh override waktu blokir"
                   hint="Menentukan aktor yang dapat memilih slot pada waktu blokir saat opsi di atas aktif. Hanya admin (/buna) terautentikasi yang dapat melakukan override sisi admin."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={blocked.allow}
                   disabled={!blocked.enabled}
                   onChange={(e) =>
@@ -76,10 +77,10 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                   <NativeSelectOption value="admin">Admin (/buna) saja</NativeSelectOption>
                   <NativeSelectOption value="both">Publik &amp; Admin</NativeSelectOption>
                 </NativeSelect>
-                <p className="mt-1.5 text-xs leading-snug text-slate-500">Hanya berlaku jika override waktu blokir aktif.</p>
+                <p className={CONFIG_HELP_CLASS}>Hanya berlaku jika override waktu blokir aktif.</p>
               </div>
 
-              <div className="rounded-lg border border-slate-200/80 bg-slate-50/40 p-3">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Peringatan slot waktu blokir</span>
                   <InlineInfo
@@ -101,7 +102,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 ${!blocked.enabled ? 'pointer-events-none' : ''}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 ${!blocked.enabled ? 'pointer-events-none' : ''}`}
                 onClick={(e) => {
                   if (!blocked.enabled) return;
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
@@ -124,7 +125,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
               </div>
 
               <div
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 ${!blocked.enabled ? 'pointer-events-none' : ''}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 ${!blocked.enabled ? 'pointer-events-none' : ''}`}
                 onClick={(e) => {
                   if (!blocked.enabled) return;
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;

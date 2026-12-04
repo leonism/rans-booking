@@ -59,7 +59,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
             <p className="mt-0.5 text-xs text-slate-500">Tentukan aksi apa saja yang boleh dilakukan pengunjung saat self-service aktif.</p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Izinkan pembatalan publik</span>
@@ -82,7 +82,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                 disabled={!workflow?.publicSelfServiceEnabled}
               />
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>Izinkan ubah jadwal publik</span>

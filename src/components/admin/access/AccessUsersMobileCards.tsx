@@ -8,6 +8,7 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
+import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface Props { session: AdminSession | null; model: AccessTabModel }
 export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
@@ -88,7 +89,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                               <input
                                 value={profileDraft.displayName}
                                 onChange={(e) => setProfileDraft((p) => ({ ...p, displayName: e.target.value }))}
-                                className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                                className={`${CONFIG_COMPACT_INPUT_CLASS} mt-1`}
                                 autoComplete="name"
                               />
                             </label>
@@ -105,7 +106,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                               <input
                                 value={profileDraft.username}
                                 onChange={(e) => setProfileDraft((p) => ({ ...p, username: e.target.value }))}
-                                className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                                className={`${CONFIG_COMPACT_INPUT_CLASS} mt-1`}
                                 autoComplete="username"
                                 spellCheck={false}
                               />

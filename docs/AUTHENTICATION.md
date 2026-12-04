@@ -4,44 +4,50 @@ This document describes the Google Sign-In authentication model, configurable Ro
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Authentication Architecture](#authentication-architecture)
-  - [Google Sign-In Flow](#google-sign-in-flow)
-  - [Token Verification](#token-verification)
-  - [Sessions](#sessions)
-  - [Legacy Key Auth Migration Bridge](#legacy-key-auth-migration-bridge)
-- [Bootstrap Super Admin](#bootstrap-super-admin)
-- [RBAC Model](#rbac-model)
-  - [Default Roles](#default-roles)
-  - [Permission Catalog](#permission-catalog)
-  - [Authorization Rules](#authorization-rules)
-- [Audit Trail](#audit-trail)
-  - [ActivityLogs Schema](#activitylogs-schema)
-  - [Logged Actions](#logged-actions)
-  - [Backward Compatibility](#backward-compatibility)
-- [Admin UI](#admin-ui)
-- [Google OAuth Setup](#google-oauth-setup)
-  - [Where to get `VITE_GOOGLE_CLIENT_ID`](#where-to-get-vite_google_client_id)
-  - [Configure it in RAnS Booking](#configure-it-in-rans-booking)
-  - [Common error](#common-error)
-- [Apps Script Properties](#apps-script-properties)
-- [Apps Script Manifest (`appsscript.json`)](#apps-script-manifest-appsscriptjson)
-- [Deployment Steps](#deployment-steps)
-- [Migration and Rollback](#migration-and-rollback)
-  - [Migration](#migration)
-  - [Rollback](#rollback)
-- [Security Notes](#security-notes)
-- [Limitations](#limitations)
+- [1. Overview](#1-overview)
+- [2. Authentication Architecture](#2-authentication-architecture)
+  - [2.1 Google Sign-In Flow](#21-google-sign-in-flow)
+  - [2.2 Token Verification](#22-token-verification)
+  - [2.3 Sessions](#23-sessions)
+  - [2.4 Legacy Key Auth Migration Bridge](#24-legacy-key-auth-migration-bridge)
+- [3. Bootstrap Super Admin](#3-bootstrap-super-admin)
+- [4. RBAC Model](#4-rbac-model)
+  - [4.1 Default Roles](#41-default-roles)
+  - [4.2 Permission Catalog](#42-permission-catalog)
+  - [4.3 Authorization Rules](#43-authorization-rules)
+- [5. Audit Trail](#5-audit-trail)
+  - [5.1 ActivityLogs Schema](#51-activitylogs-schema)
+  - [5.2 Logged Actions](#52-logged-actions)
+  - [5.3 Backward Compatibility](#53-backward-compatibility)
+- [6. Admin UI](#6-admin-ui)
+- [7. Google OAuth Setup](#7-google-oauth-setup)
+  - [7.1 Where to get `VITE_GOOGLE_CLIENT_ID`](#71-where-to-get-vite_google_client_id)
+  - [7.2 Configure it in RAnS Booking](#72-configure-it-in-rans-booking)
+  - [7.3 Common error](#73-common-error)
+- [8. Apps Script Properties](#8-apps-script-properties)
+- [9. Apps Script Manifest (`appsscript.json`)](#9-apps-script-manifest-appsscriptjson)
+- [10. Deployment Steps](#10-deployment-steps)
+- [11. Migration and Rollback](#11-migration-and-rollback)
+  - [11.1 Migration](#111-migration)
+  - [11.2 Rollback](#112-rollback)
+- [12. Security Notes](#12-security-notes)
+- [13. Limitations](#13-limitations)
 
-## Overview
+## 1. Overview
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS Booking uses **Google Identity Services (GIS)** for admin authentication. Passwords are never stored or accepted. The backend verifies the Google ID token independently and maps the verified Google identity to an admin account provisioned in `AdminUsers`.
 
 Authorization is **backend-enforced RBAC**. Frontend permission checks are presentation-only. Every protected operation in Apps Script and Express resolves the acting identity from the server session and checks the required permission.
 
-## Authentication Architecture
+## 2. Authentication Architecture
 
-### Google Sign-In Flow
+[↑ Back to TOC](#table-of-contents)
+
+### 2.1 Google Sign-In Flow
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Admin opens `/buna/` and clicks **Continue with Google**.
 2. GIS returns a Google ID credential (JWT) to the frontend.
@@ -70,7 +76,9 @@ sequenceDiagram
   FE-->>Admin: Authenticated dashboard
 ```
 
-### Token Verification
+### 2.2 Token Verification
+
+[↑ Back to TOC](#table-of-contents)
 
 Both backends independently verify:
 
@@ -82,7 +90,9 @@ Both backends independently verify:
 
 Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`. Express uses the same tokeninfo endpoint.
 
-### Sessions
+### 2.3 Sessions
+
+[↑ Back to TOC](#table-of-contents)
 
 - Sessions are server-side. Apps Script stores the hot-path session payload in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
 - CacheService entries are capped at 6 hours by Apps Script. On cache miss/eviction, `getSession_` rehydrates a still-valid session from `AdminSessions` and restores it to cache for the remaining TTL (capped to 21600s). Registry writes and rehydration retry transient sheet/RBAC read failures to reduce premature logout before `sessionTimeoutHours`.
@@ -92,7 +102,9 @@ Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`.
 - The frontend retries a transient `AUTH_REQUIRED` admin-data refresh once before clearing local session state; a real expired/revoked/invalid session still logs out.
 - `GET /api/admin/me` / `get_auth_me` returns the current authenticated identity and permissions.
 
-### Legacy Key Auth Migration Bridge
+### 2.4 Legacy Key Auth Migration Bridge
+
+[↑ Back to TOC](#table-of-contents)
 
 Legacy `ADMIN_KEY` / `admin_login` remains only as a controlled migration bridge.
 
@@ -101,7 +113,9 @@ Legacy `ADMIN_KEY` / `admin_login` remains only as a controlled migration bridge
 - Legacy sessions are labeled clearly in audit logs as legacy owner/viewer sessions.
 - Do not use legacy key auth as a permanent production mechanism.
 
-## Bootstrap Super Admin
+## 3. Bootstrap Super Admin
+
+[↑ Back to TOC](#table-of-contents)
 
 The initial Super Admin is provisioned idempotently.
 
@@ -118,7 +132,9 @@ Behavior:
 - The bootstrap Super Admin cannot be demoted, suspended, or deleted if they are the last active Super Admin.
 - For Google Workspace handovers, set the Script Property/env before first production sign-in and deploy the current Apps Script version.
 
-## RBAC Model
+## 4. RBAC Model
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 mindmap
@@ -153,7 +169,9 @@ mindmap
       Access denied events
 ```
 
-### Default Roles
+### 4.1 Default Roles
+
+[↑ Back to TOC](#table-of-contents)
 
 | Role | Description | Notes |
 | --- | --- | --- |
@@ -162,7 +180,9 @@ mindmap
 | **Booking Manager** | Booking/calendar/email operations | No config/system/user-role management. |
 | **Viewer** | Read-only monitoring | View-only; no export by default. |
 
-### Permission Catalog
+### 4.2 Permission Catalog
+
+[↑ Back to TOC](#table-of-contents)
 
 | Group | Permissions |
 | --- | --- |
@@ -180,7 +200,9 @@ mindmap
 > `audit.export`. Both are enforced in the action layer and hidden in the UI
 > when absent.
 
-### Authorization Rules
+### 4.3 Authorization Rules
+
+[↑ Back to TOC](#table-of-contents)
 
 - Backend checks permission on every protected request.
 - Actor identity comes from the verified server session, never from client-supplied actor fields.
@@ -191,9 +213,13 @@ mindmap
 - Permission/role/status changes revoke affected active sessions for immediate effect.
 - **Self-profile edit:** an authenticated user may update their own `displayName` and `username` through the existing user-update path (`update_admin_user` / `PATCH /api/admin/users/:id`) even without `users.edit`. Role/status/other-user edits still require the corresponding permissions. Username rules: required, 3–32 chars, `[A-Za-z0-9._-]`, no spaces, case-insensitive unique. Profile-only edits refresh session snapshots; role/status changes revoke sessions.
 
-## Audit Trail
+## 5. Audit Trail
 
-### ActivityLogs Schema
+[↑ Back to TOC](#table-of-contents)
+
+### 5.1 ActivityLogs Schema
+
+[↑ Back to TOC](#table-of-contents)
 
 Existing columns are preserved in order:
 
@@ -222,7 +248,9 @@ New columns appended for backward-compatible migration:
 20. `IP Address`
 21. `User Agent`
 
-### Logged Actions
+### 5.2 Logged Actions
+
+[↑ Back to TOC](#table-of-contents)
 
 The audit log includes authentication, authorization, access management, and operational events, including:
 
@@ -232,22 +260,30 @@ The audit log includes authentication, authorization, access management, and ope
 - `SUPERADMIN_CREATED`
 - Existing booking/config/email/calendar/system events (`STATUS_CHANGE`, `SCHEDULE_CHANGE`, `CONFIG_UPDATE`, etc.)
 
-### Backward Compatibility
+### 5.3 Backward Compatibility
+
+[↑ Back to TOC](#table-of-contents)
 
 - Existing 6/7-column sheets are migrated in place by Apps Script header logic.
 - Historical rows remain readable; missing new fields render as `-` in the UI.
 - CSV export includes new fields.
 - Retention/pruning continues to work on the `Timestamp` column.
 
-## Admin UI
+## 6. Admin UI
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Login**: Google Sign-In only in production webhook/API mode. Browser-local mode is explicitly labeled as demo/local and does not grant a real Super Admin account.
 - **Akses & Peran** tab: manage users, roles, permissions, and sessions (visible based on permissions). Users can edit their own display name and username from **Akun Admin**; sensitive changes remain permission-gated.
 - **Log Aktivitas**: shows actor identity, role, target, outcome, previous/new values, request metadata, and expandable details; supports filters and CSV export.
 
-## Google OAuth Setup
+## 7. Google OAuth Setup
 
-### Where to get `VITE_GOOGLE_CLIENT_ID`
+[↑ Back to TOC](#table-of-contents)
+
+### 7.1 Where to get `VITE_GOOGLE_CLIENT_ID`
+
+[↑ Back to TOC](#table-of-contents)
 
 The value is the **OAuth 2.0 Client ID** from Google Cloud Console. Creating it is **free** for normal Google Sign-In use.
 
@@ -268,7 +304,9 @@ The value is the **OAuth 2.0 Client ID** from Google Cloud Console. Creating it 
    ```
    Use the **Client ID** only. Do **not** put the Client Secret in the frontend.
 
-### Configure it in RAnS Booking
+### 7.2 Configure it in RAnS Booking
+
+[↑ Back to TOC](#table-of-contents)
 
 Set the same Client ID in all relevant places:
 
@@ -280,7 +318,9 @@ Set the same Client ID in all relevant places:
 - **Express env**: `GOOGLE_OAUTH_CLIENT_ID=<same Client ID>`
 - **Optional runtime config**: `googleOAuthClientId` in system config
 
-### Common error
+### 7.3 Common error
+
+[↑ Back to TOC](#table-of-contents)
 
 If `/buna` shows:
 
@@ -288,7 +328,9 @@ If `/buna` shows:
 
 It means the frontend cannot find a Client ID. Add `VITE_GOOGLE_CLIENT_ID` to `.env.local`, restart `npm run dev`, or set `googleOAuthClientId` in the loaded system config. Also ensure the backend has `GOOGLE_OAUTH_CLIENT_ID` for token verification.
 
-## Apps Script Properties
+## 8. Apps Script Properties
+
+[↑ Back to TOC](#table-of-contents)
 
 Set in **Apps Script → Project Settings → Script properties**:
 
@@ -300,7 +342,9 @@ Set in **Apps Script → Project Settings → Script properties**:
 | `ADMIN_KEY` | Legacy bridge | Existing legacy owner key; keep secret; rotate/disable after migration. |
 | `ADMIN_VIEWER_KEY` | Legacy bridge | Optional legacy read-only key. |
 
-## Apps Script Manifest (`appsscript.json`)
+## 9. Apps Script Manifest (`appsscript.json`)
+
+[↑ Back to TOC](#table-of-contents)
 
 If you see `UrlFetchApp.fetch` permission errors during Google Sign-In, ensure the Apps Script manifest includes the required scopes. In Apps Script editor: **Project Settings → Show “appsscript.json” manifest file in editor**.
 
@@ -328,7 +372,9 @@ Example manifest:
 
 > The key scope for Google ID token verification is `https://www.googleapis.com/auth/script.external_request`. After changing the manifest or permissions, run a function to reauthorize and deploy a **New version** of the web app.
 
-## Deployment Steps
+## 10. Deployment Steps
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Run locally:
    ```bash
@@ -346,9 +392,13 @@ Example manifest:
 8. Create additional admin users and assign roles.
 9. After validation, set `LEGACY_KEY_AUTH_ENABLED=false`.
 
-## Migration and Rollback
+## 11. Migration and Rollback
 
-### Migration
+[↑ Back to TOC](#table-of-contents)
+
+### 11.1 Migration
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Deploy new code as a new Apps Script version.
 2. Keep legacy key auth enabled temporarily.
@@ -358,7 +408,9 @@ Example manifest:
 6. Confirm audit logs record actor identity and permission changes.
 7. Disable legacy key auth.
 
-### Rollback
+### 11.2 Rollback
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Auth rollback (temporary)**: re-enable `LEGACY_KEY_AUTH_ENABLED=true` only for emergency recovery, then fix Google auth and disable again.
 - **Code rollback**: redeploy the previous Apps Script version in the Apps Script deployment UI.
@@ -380,7 +432,9 @@ flowchart TD
   I -->|Data concern| L[Keep additive RBAC sheets<br/>Do not delete audit history]
 ```
 
-## Security Notes
+## 12. Security Notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - No Google password/token is stored as an app credential.
 - Session token is stored in `sessionStorage`; GIS credential is used only for login exchange.
@@ -390,7 +444,9 @@ flowchart TD
 - Browser-local mode is not a production security boundary.
 - Apps Script webhooks cannot reliably capture end-user IP/User-Agent; those fields may be blank in GAS webhook mode.
 
-## Limitations
+## 13. Limitations
+
+[↑ Back to TOC](#table-of-contents)
 
 - Express RBAC store is in-memory and intended for development/self-hosted parity; production durable storage is Google Sheets via Apps Script.
 - Apps Script execution model has limited request metadata (no reliable end-user IP/User-Agent).

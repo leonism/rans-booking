@@ -7,6 +7,7 @@ interface CopyBookingIdButtonProps {
   className?: string;
   iconClassName?: string;
   label?: string;
+  copiedLabel?: string;
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -37,7 +38,8 @@ export const CopyBookingIdButton: React.FC<CopyBookingIdButtonProps> = ({
   value,
   className = '',
   iconClassName = 'h-3.5 w-3.5',
-  label = 'Salin nomor registrasi'
+  label = 'Salin nomor registrasi',
+  copiedLabel = 'Nomor registrasi tersalin'
 }) => {
   const [copied, setCopied] = useState<'idle' | 'done' | 'error'>('idle');
   const timerRef = useRef<number | null>(null);
@@ -68,7 +70,7 @@ export const CopyBookingIdButton: React.FC<CopyBookingIdButtonProps> = ({
             e.stopPropagation();
             void handleCopy();
           }}
-          aria-label={copied === 'done' ? 'Nomor registrasi tersalin' : label}
+          aria-label={copied === 'done' ? copiedLabel : label}
           className={`inline-flex items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
             copied === 'done' ? 'text-emerald-600 hover:text-emerald-700' : ''
           } ${copied === 'error' ? 'text-red-600 hover:text-red-700' : ''} ${className || 'h-8 w-8'}`}

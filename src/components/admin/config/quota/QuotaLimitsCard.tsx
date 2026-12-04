@@ -6,6 +6,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_INPUT_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface QuotaLimitsCardProps {
   localConfig: SystemConfig;
@@ -94,7 +95,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 label="Minimal Waktu Pemesanan (Jam)"
                 hint="Reservasi harus dibuat minimal sekian jam sebelum waktu kunjungan. 0 = tanpa batas minimal."
               />
-              <NativeSelect
+              <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={localConfig.leadTimeHours}
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, leadTimeHours: Number(e.target.value) }))
@@ -113,7 +114,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               </NativeSelect>
             </div>
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updatePolicies({ leadTimeOverride: { allowAdmin: !policies.leadTimeOverride.allowAdmin } });
@@ -187,12 +188,12 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                       };
                     });
                   }}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                  className={CONFIG_INPUT_CLASS}
                 />
                 <p className="mt-1.5 text-xs text-slate-500">Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.</p>
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ slotCapacityOverride: { allowAdmin: !policies.slotCapacityOverride.allowAdmin } });
@@ -230,7 +231,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                   onChange={(e) =>
                     setLocalConfig((prev) => ({ ...prev, maxVisitorsPerDay: Number(e.target.value) }))
                   }
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                  className={CONFIG_INPUT_CLASS}
                 />
                 {suggestedMaxVisitorsPerDay !== null && (
                   <p className="mt-1.5 text-xs text-slate-500">
@@ -239,7 +240,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 )}
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ dailyCapacityOverride: { allowAdmin: !policies.dailyCapacityOverride.allowAdmin } });

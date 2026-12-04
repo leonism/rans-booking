@@ -45,7 +45,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {visitorEventLabels.map((item) => (
-            <label key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <label key={item.key} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>{item.label}</span>

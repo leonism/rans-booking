@@ -4,6 +4,7 @@ import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data
 import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface OperatingDaysCardProps {
   localConfig: SystemConfig;
@@ -169,7 +170,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
           {safeDays.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</div>
           ) : (
-            <div className="space-y-2">
+            <div className="grid gap-2 lg:grid-cols-2">
               {OPERATING_DAY_OPTIONS.filter((d) => safeDays.includes(d.id)).map((day) => {
                 const key = String(day.id);
                 const custom = byDay[key];
@@ -177,51 +178,53 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                 const effectiveEnd = custom?.end || globalEnd;
                 const isCustom = Boolean(custom);
                 return (
-                  <div key={day.id} className="rounded-lg border border-slate-200/80 bg-slate-50/40 p-3">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
+                    <div className="grid gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900">{DAY_FULL_LABELS[day.id]}</p>
                         <p className="text-xs text-slate-500">
                           {isCustom ? 'Jam khusus untuk hari ini' : 'Mengikuti jam default'}
                         </p>
                       </div>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_10rem_auto] sm:items-end">
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-slate-700">Jam buka</label>
-                          <input
-                            type="time"
-                            value={normalizeHHmmLocal(effectiveStart) || effectiveStart}
-                            onChange={(e) => updateDayHours(day.id, { start: e.target.value })}
-                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
-                          />
+                      <div className="min-w-0">
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                          <div>
+                            <label className={CONFIG_LABEL_CLASS}>Jam buka</label>
+                            <input
+                              type="time"
+                              value={normalizeHHmmLocal(effectiveStart) || effectiveStart}
+                              onChange={(e) => updateDayHours(day.id, { start: e.target.value })}
+                              className={CONFIG_INPUT_CLASS}
+                            />
+                          </div>
+                          <div>
+                            <label className={CONFIG_LABEL_CLASS}>Jam selesai</label>
+                            <input
+                              type="time"
+                              value={normalizeHHmmLocal(effectiveEnd) || effectiveEnd}
+                              onChange={(e) => updateDayHours(day.id, { end: e.target.value })}
+                              className={CONFIG_INPUT_CLASS}
+                            />
+                          </div>
+                          <div className="col-span-2 sm:col-span-1 sm:pb-0.5">
+                            <button
+                              type="button"
+                              onClick={() => resetDayToDefault(day.id)}
+                              disabled={!isCustom}
+                              className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                            >
+                              Pakai default
+                            </button>
+                          </div>
                         </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-slate-700">Jam selesai</label>
-                          <input
-                            type="time"
-                            value={normalizeHHmmLocal(effectiveEnd) || effectiveEnd}
-                            onChange={(e) => updateDayHours(day.id, { end: e.target.value })}
-                            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
-                          />
-                        </div>
-                        <div className="sm:pb-0.5">
-                          <button
-                            type="button"
-                            onClick={() => resetDayToDefault(day.id)}
-                            disabled={!isCustom}
-                            className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                          >
-                            Pakai default
-                          </button>
-                        </div>
+                        {dayErrors[day.id] ? (
+                          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
+                        ) : null}
+                        {!isCustom ? (
+                          <p className="mt-2 text-center text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
+                        ) : null}
                       </div>
                     </div>
-                    {dayErrors[day.id] ? (
-                      <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
-                    ) : null}
-                    {!isCustom ? (
-                      <p className="mt-2 text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
-                    ) : null}
                   </div>
                 );
               })}

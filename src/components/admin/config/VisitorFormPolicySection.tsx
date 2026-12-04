@@ -7,6 +7,7 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { CONFIG_HELP_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface VisitorFormPolicySectionProps {
   localConfig: SystemConfig;
@@ -84,16 +85,15 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                   label="Field Organisasi / Komunitas (Form Publik)"
                   hint="Atur apakah field organisasi/komunitas ditampilkan sebagai opsional, wajib, atau disembunyikan pada form publik."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={policy.organization}
                   onChange={(e) => updatePolicy({ organization: e.target.value as FieldRequirement })}
-                  className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
                 >
                   {FIELD_OPTIONS.map((opt) => (
                     <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
+                <p className={CONFIG_HELP_CLASS}>
                   Jika tujuan kunjungan tertentu mewajibkan organisasi, field tetap wajib untuk tujuan tersebut.
                 </p>
               </div>
@@ -103,16 +103,15 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                   label="Field Catatan / Donasi (Form Publik)"
                   hint="Atur apakah field catatan/donasi ditampilkan sebagai opsional, wajib, atau disembunyikan pada form publik."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={policy.donationNotes}
                   onChange={(e) => updatePolicy({ donationNotes: e.target.value as FieldRequirement })}
-                  className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
                 >
                   {FIELD_OPTIONS.map((opt) => (
                     <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
+                <p className={CONFIG_HELP_CLASS}>
                   Jika tujuan kunjungan tertentu mewajibkan catatan/donasi, field tetap wajib untuk tujuan tersebut.
                 </p>
               </div>
@@ -142,17 +141,16 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                 label="Cakupan Deteksi Duplikasi"
                 hint="Tentukan kriteria apa yang dianggap duplikat saat pencegahan reservasi ganda aktif."
               />
-              <NativeSelect
+              <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={policy.duplicateSubmissionScope}
                 onChange={(e) => updatePolicy({ duplicateSubmissionScope: e.target.value as VisitorFormPolicy['duplicateSubmissionScope'] })}
                 disabled={!policy.preventDuplicateSubmissions}
-                className="min-h-11 h-11 rounded-xl border-slate-200 text-sm shadow-none"
               >
                 <NativeSelectOption value="email_date">Email + tanggal yang sama</NativeSelectOption>
                 <NativeSelectOption value="email_slot">Email + tanggal + slot waktu yang sama</NativeSelectOption>
                 <NativeSelectOption value="whatsapp_date">Nomor WhatsApp + tanggal yang sama</NativeSelectOption>
               </NativeSelect>
-              <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">
+              <p className={CONFIG_HELP_CLASS}>
                 Gunakan cakupan yang sesuai untuk mencegah pengajuan berulang tanpa menghambat kebutuhan operasional yang sah.
               </p>
             </div>

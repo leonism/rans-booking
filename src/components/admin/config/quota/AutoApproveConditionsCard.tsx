@@ -7,6 +7,7 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { Switch } from '@/src/components/ui/switch';
+import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface AutoApproveConditionsCardProps {
   localConfig: SystemConfig;
@@ -112,7 +113,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   });
                 }}
                 disabled={!cond.enabled}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)] disabled:bg-slate-50"
+                className={CONFIG_INPUT_CLASS}
                 placeholder="Tidak dibatasi"
               />
             </div>

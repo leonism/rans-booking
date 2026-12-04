@@ -2,6 +2,7 @@ import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface BookingCodeCardProps {
   localConfig: SystemConfig;
@@ -29,7 +30,7 @@ export const BookingCodeCard: React.FC<BookingCodeCardProps> = ({ localConfig, s
           onChange={(e) =>
             setLocalConfig((prev) => ({ ...prev, bookingCodePrefix: e.target.value.toUpperCase() }))
           }
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+          className={`${CONFIG_INPUT_CLASS} font-mono uppercase`}
         />
       </div>
       <div className="min-w-0">
@@ -44,7 +45,7 @@ export const BookingCodeCard: React.FC<BookingCodeCardProps> = ({ localConfig, s
           onChange={(e) =>
             setLocalConfig((prev) => ({ ...prev, confirmationCodePrefix: e.target.value.toUpperCase() }))
           }
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+          className={`${CONFIG_INPUT_CLASS} font-mono uppercase`}
         />
       </div>
     </div>
