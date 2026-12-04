@@ -6,7 +6,7 @@ export const CONFIG_CONTROL_HEIGHT_CLASS = 'h-10 min-h-10';
 
 /** Control chrome without width or height, so callers can size it. */
 export const CONFIG_CONTROL_BASE_CLASS =
-  'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
+  'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 aria-invalid:border-red-500 aria-invalid:ring-red-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
 
 /** Standard single-line input, including width and height. */
 export const CONFIG_CONTROL_CLASS = `${CONFIG_CONTROL_BASE_CLASS} ${CONFIG_CONTROL_HEIGHT_CLASS}`;
@@ -23,4 +23,5 @@ export const CONFIG_TEXTAREA_LONG_CLASS = `${CONFIG_CONTROL_BASE_CLASS} w-full m
 export const CONFIG_SELECT_ALIGN_CLASS = `${CONFIG_CONTROL_HEIGHT_CLASS} py-2`;
 
 export const CONFIG_HELP_CLASS = 'mt-1 text-[length:var(--text-11)] leading-snug text-slate-500';
-export const CONFIG_ERROR_CLASS = 'text-xs font-medium text-red-600';
+export const CONFIG_ERROR_CLASS = 'mt-1 text-xs font-medium text-red-600';
+export const CONFIG_REQUIRED_MARK_CLASS = 'text-red-600';

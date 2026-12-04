@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Check, Info, Loader2, RefreshCw, Save } from 'lucide-react';
+import { Check, Loader2, RefreshCw, Save } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
 import type { TestStatus } from '@/src/components/admin/types';
 import { pingAppsScript } from '@/src/components/admin/utils/pingAppsScript';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface WebhookSettingsProps {
   localConfig: SystemConfig;
@@ -13,26 +14,6 @@ interface WebhookSettingsProps {
 }
 
 type SaveState = { state: 'idle' | 'saving' } | { state: 'success' | 'error'; message: string };
-
-const LabelHint: React.FC<{ label: string; hint: string; htmlFor?: string }> = ({ label, hint, htmlFor }) => (
-  <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
-    <label htmlFor={htmlFor}>{label}</label>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={`Info: ${label}`}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
-);
 
 export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
   localConfig,
@@ -95,7 +76,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
             }
           }}
           placeholder="https://script.google.com/macros/s/.../exec"
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+          className={`${CONFIG_INPUT_CLASS} h-11 flex-1 font-mono text-xs placeholder:font-sans placeholder:text-slate-500 sm:text-[length:var(--text-13)]`}
         />
         <button
           type="button"

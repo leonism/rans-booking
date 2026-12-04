@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Check, Info, Loader2, Save } from 'lucide-react';
+import { Check, Loader2, Save } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { CONFIG_HELP_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface SpreadsheetIdSectionProps {
   localConfig: SystemConfig;
@@ -35,28 +36,14 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
     <div className="space-y-3 rounded-xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
-            <label htmlFor="google-sheet-id">
-              Google Spreadsheet ID <span className="font-normal text-slate-500">(opsional jika container-bound)</span>
-            </label>
-            <Tooltip placement="top">
-              <TooltipTrigger>
-                <button
-                  type="button"
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                  aria-label="Info: Google Spreadsheet ID"
-                >
-                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
-                ID Spreadsheet tujuan sinkronisasi data. Wajib untuk Apps Script standalone; kosongkan jika script terikat langsung ke Spreadsheet (container-bound).
-              </TooltipContent>
-            </Tooltip>
-          </span>
-          <span className="mt-0.5 block text-xs leading-snug text-slate-500">
+          <LabelHint
+            htmlFor="google-sheet-id"
+            label="Google Spreadsheet ID (opsional jika container-bound)"
+            hint="ID Spreadsheet tujuan sinkronisasi data. Wajib untuk Apps Script standalone; kosongkan jika script terikat langsung ke Spreadsheet (container-bound)."
+          />
+          <p className={CONFIG_HELP_CLASS}>
             Wajib diisi untuk script standalone dari <code className="font-mono text-brand-dark">script.google.com</code>. Kosongkan jika dari menu Extensions di Sheet.
-          </span>
+          </p>
         </div>
         {saveState === 'success' && (
           <span
@@ -78,7 +65,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             if (saveState === 'error' || saveState === 'success') setSaveState('idle');
           }}
           placeholder="Contoh: 1B720VxQYyT5f8..."
-          className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+          className={`${CONFIG_INPUT_CLASS} h-11 flex-1 font-mono text-xs placeholder:font-sans placeholder:text-slate-500 sm:text-[length:var(--text-13)]`}
         />
         <button
           type="button"

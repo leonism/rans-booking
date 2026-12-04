@@ -1,7 +1,7 @@
 import React from 'react';
-import { Building, Info, Loader2, Mail, Phone, User } from 'lucide-react';
+import { Building, Loader2, Mail, Phone, User } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 
 interface StepIdentityProps {
   visitorName: string;
@@ -20,25 +20,7 @@ interface StepIdentityProps {
   onFieldType?: (field: string) => void;
 }
 
-const LabelHint: React.FC<{ label: React.ReactNode; hint: string; infoLabel: string }> = ({ label, hint, infoLabel }) => (
-  <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-    <span>{label}</span>
-    <Tooltip placement="top">
-      <TooltipTrigger>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-          aria-label={infoLabel}
-        >
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
-        {hint}
-      </TooltipContent>
-    </Tooltip>
-  </span>
-);
+
 
 export const StepIdentity: React.FC<StepIdentityProps> = ({
   visitorName,

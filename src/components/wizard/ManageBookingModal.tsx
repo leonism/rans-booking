@@ -7,6 +7,7 @@ import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks/rans/usePublicBookingActions';
 import { useManageBookingModal } from '@/src/components/wizard/useManageBookingModal';
+import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/src/components/ui/drawer';
 
 interface ManageBookingModalProps {
@@ -50,7 +51,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   const vm = useManageBookingModal({ config, existingBookings, onLookup, onCancel, onReschedule, t });
 
-  const inputClass = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15';
+  const inputClass = `${CONFIG_INPUT_CLASS} h-11`;
 
   const header = (
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
@@ -84,11 +85,11 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
     <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
       <form onSubmit={vm.handleLookup} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>
-          <label htmlFor="manage-booking-id" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.bookingIdLabel')}</label>
+          <label htmlFor="manage-booking-id" className={CONFIG_LABEL_CLASS}>{t('wizard.bookingIdLabel')}</label>
           <input id="manage-booking-id" value={vm.bookingId} onChange={(e) => vm.setBookingId(e.target.value)} className={inputClass} placeholder="RANS-..." autoComplete="off" />
         </div>
         <div>
-          <label htmlFor="manage-confirmation-code" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.confirmationCode')}</label>
+          <label htmlFor="manage-confirmation-code" className={CONFIG_LABEL_CLASS}>{t('wizard.confirmationCode')}</label>
           <input id="manage-confirmation-code" value={vm.confirmationCode} onChange={(e) => vm.setConfirmationCode(e.target.value)} className={inputClass} placeholder="KNF-..." autoComplete="off" />
         </div>
         <div className="sm:self-end">
@@ -120,7 +121,7 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
           {vm.permissions?.canCancel && (
             <div>
-              <label htmlFor="manage-cancel-reason" className="mb-1 block text-xs font-medium text-slate-600">
+              <label htmlFor="manage-cancel-reason" className={CONFIG_LABEL_CLASS}>
                 {t('wizard.cancelReasonLabel')}{vm.requireCancelReason ? ' *' : ''}
               </label>
               <textarea
@@ -164,11 +165,11 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
           {vm.rescheduleMode && vm.permissions?.canReschedule && (
             <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
               <div>
-                <label htmlFor="manage-visit-date" className="mb-1 block text-xs font-medium text-slate-600">{t('wizard.newVisitDate')}</label>
+                <label htmlFor="manage-visit-date" className={CONFIG_LABEL_CLASS}>{t('wizard.newVisitDate')}</label>
                 <input id="manage-visit-date" type="date" value={vm.visitDate} min={todayString()} onChange={(e) => { vm.setVisitDate(e.target.value); vm.setSelectedSlot(null); }} className={inputClass} />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-medium text-slate-600">{t('wizard.selectTimeSlot')}</label>
+                <label className={CONFIG_LABEL_CLASS}>{t('wizard.selectTimeSlot')}</label>
                 <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
                   {vm.slots.map(slot => {
                     const isSelected = vm.selectedSlot?.start === slot.start && vm.selectedSlot?.end === slot.end;
