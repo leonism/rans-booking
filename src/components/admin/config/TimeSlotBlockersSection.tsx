@@ -10,6 +10,9 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { buildConfigTimeOptions } from '@/src/components/admin/config/shared/timeOptions';
 import { useTimeSlotBlockers } from '@/src/components/admin/config/blockers/useTimeSlotBlockers';
 
+const ACTION_BTN =
+  'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-primary bg-brand-primary text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary';
+
 interface TimeSlotBlockersSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
@@ -78,7 +81,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Tambah Waktu Istirahat</label>
             <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:items-end">
-              <input type="text" value={vm.label} onChange={(e) => vm.setLabel(e.target.value)} placeholder="Label (cth: Istirahat Sore)" aria-label="Label waktu istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 sm:min-w-0 sm:flex-[1_1_12rem]" />
+              <input type="text" value={vm.label} onChange={(e) => vm.setLabel(e.target.value)} placeholder="Label (cth: Istirahat Sore)" aria-label="Label waktu istirahat" className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 sm:min-w-0 sm:flex-[1_1_12rem]" />
               <div className="flex w-full items-end gap-2 sm:w-auto sm:shrink-0">
                 <div className="min-w-0 flex-1 sm:w-[7.5rem] sm:flex-none">
                   <label htmlFor={vm.startId} className="mb-1 block text-[length:var(--text-11)] font-medium text-slate-500 sm:hidden">Mulai</label>
@@ -120,7 +123,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                       <td className="px-4 py-2.5 font-medium text-slate-800">{b.label}</td>
                       <td className="px-4 py-2.5 tabular-nums text-slate-600">{b.startTime} - {b.endTime}</td>
                       <td className="px-4 py-2.5 text-right">
-                        <button type="button" onClick={() => vm.setPendingDeleteId(b.id)} aria-label={`Hapus ${b.label}`} title="Hapus" className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">
+                        <button type="button" onClick={() => vm.setPendingDeleteId(b.id)} aria-label={`Hapus ${b.label}`} title="Hapus" className={ACTION_BTN}>
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </td>

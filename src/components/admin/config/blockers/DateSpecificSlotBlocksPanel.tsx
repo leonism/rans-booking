@@ -6,6 +6,9 @@ import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 
+const ACTION_BTN =
+  'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-primary bg-brand-primary text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary';
+
 interface DateSpecificSlotBlocksPanelProps {
   localConfig: SystemConfig;
   dateSpecificBlockers: DateSpecificTimeSlotBlocker[];
@@ -35,11 +38,11 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <LabelHint htmlFor={slotDateId} label="Tanggal" hint="Tanggal spesifik yang ingin diblokir sebagian waktunya." />
-          <input id={slotDateId} type="date" value={slotDate} onChange={(e) => setSlotDate(e.target.value)} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+          <input id={slotDateId} type="date" value={slotDate} onChange={(e) => setSlotDate(e.target.value)} className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
         </div>
         <div>
           <LabelHint htmlFor={slotReasonId} label="Alasan (opsional)" hint="Contoh: Meeting internal, maintenance ruangan." />
-          <input id={slotReasonId} type="text" value={slotReason} onChange={(e) => setSlotReason(e.target.value)} placeholder="Contoh: Agenda internal" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+          <input id={slotReasonId} type="text" value={slotReason} onChange={(e) => setSlotReason(e.target.value)} placeholder="Contoh: Agenda internal" className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
         </div>
         <div>
           <LabelHint htmlFor={slotStartId} label="Mulai" hint="Jam mulai blokir (sesuai interval & jam operasional)." />
@@ -76,39 +79,32 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
 
     <div>
       <label className="mb-2 block text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Blokir Waktu Tanggal Tertentu</label>
-      {dateSpecificBlockers.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">Belum ada blokir waktu untuk tanggal tertentu.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[length:var(--tracking-label)] text-slate-500">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Tanggal</th>
-                <th className="px-4 py-2.5 font-medium">Waktu</th>
-                <th className="px-4 py-2.5 font-medium">Alasan</th>
-                <th className="px-4 py-2.5 text-right font-medium">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {dateSpecificBlockers
-                .slice()
-                .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
-                .map((b) => (
-                  <tr key={b.id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-4 py-2.5 font-medium text-slate-800">{formatDisplayDate(b.date, localConfig.dateFormat)}</td>
-                    <td className="px-4 py-2.5 tabular-nums text-slate-600">{b.startTime} - {b.endTime}</td>
-                    <td className="px-4 py-2.5 text-slate-600">{b.reason}</td>
-                    <td className="px-4 py-2.5 text-right">
-                      <button type="button" onClick={() => setPendingDeleteSlotId(b.id)} aria-label={`Hapus blokir waktu ${formatDisplayDate(b.date, localConfig.dateFormat)} ${b.startTime}-${b.endTime}`} title="Hapus" className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <div className="space-y-2">
+        {dateSpecificBlockers.length === 0 ? (
+          <p className="text-xs text-slate-500">Belum ada blokir waktu untuk tanggal tertentu.</p>
+        ) : dateSpecificBlockers
+          .slice()
+          .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
+          .map((b) => {
+            const dateLabel = formatDisplayDate(b.date, localConfig.dateFormat);
+            return (
+              <div key={b.id} className="rounded-xl border border-slate-200 bg-white p-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">{dateLabel}</p>
+                    <p className="text-xs text-slate-600">{b.startTime}–{b.endTime}</p>
+                    {b.reason ? <p className="mt-1 text-xs text-slate-500">{b.reason}</p> : null}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setPendingDeleteSlotId(b.id)} className={ACTION_BTN} aria-label={`Hapus blokir waktu ${dateLabel} ${b.startTime}-${b.endTime}`} title="Hapus blokir waktu">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+      </div>
     </div>
 
     {pendingDeleteSlotId && (() => {

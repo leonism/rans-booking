@@ -156,7 +156,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               value={String(draft.coverage || 'full_day')}
               onChange={(e) => setDraft((d) => ({ ...d, coverage: e.target.value === 'time_window' ? 'time_window' : 'full_day' }))}
               wrapperClassName="w-full"
-              className="min-h-10 rounded-xl border-slate-200 bg-slate-50"
+              className="min-h-10 rounded-xl border-slate-200 bg-white"
             >
               <NativeSelectOption value="full_day">Sepenuh hari (blokir kunjungan biasa seharian)</NativeSelectOption>
               <NativeSelectOption value="time_window">Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)</NativeSelectOption>
@@ -166,14 +166,14 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
             <>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-slate-700">Jam mulai acara *</span>
-                <NativeSelect value={String(draft.startTime || '')} onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
+                <NativeSelect value={String(draft.startTime || '')} onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-white">
                   <NativeSelectOption value="">Pilih...</NativeSelectOption>
                   {timeOptions.map((t) => <NativeSelectOption key={`ev-start-${t}`} value={t}>{t}</NativeSelectOption>)}
                 </NativeSelect>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-slate-700">Jam selesai acara *</span>
-                <NativeSelect value={String(draft.endTime || '')} onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
+                <NativeSelect value={String(draft.endTime || '')} onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-white">
                   <NativeSelectOption value="">Pilih...</NativeSelectOption>
                   {timeOptions.map((t) => <NativeSelectOption key={`ev-end-${t}`} value={t}>{t}</NativeSelectOption>)}
                 </NativeSelect>
@@ -187,7 +187,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               value={String(draft.purposeId || '')}
               onChange={(e) => setDraft((d) => ({ ...d, purposeId: e.target.value }))}
               wrapperClassName="w-full"
-              className="min-h-10 rounded-xl border-slate-200 bg-slate-50"
+              className="min-h-10 rounded-xl border-slate-200 bg-white"
             >
               <NativeSelectOption value="">Pilih tujuan...</NativeSelectOption>
               {purposes.map((p) => <NativeSelectOption key={p.id} value={p.id}>{p.label}</NativeSelectOption>)}
@@ -218,7 +218,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
             const isEditing = editingId === ev.id;
             return (
               <div key={ev.id} className={`rounded-xl border bg-white p-3 ${isEditing ? 'border-brand-primary/40 ring-1 ring-brand-primary/20' : 'border-slate-200'}`}>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900">{ev.title}</p>
