@@ -1,6 +1,8 @@
 import React from 'react';
 import { Filter, RotateCcw, Search } from 'lucide-react';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
+import { AdminField } from '@/src/components/admin/shared/AdminField';
+import { CONFIG_INPUT_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { ACTION_OPTIONS, OUTCOME_OPTIONS, TARGET_TYPE_OPTIONS, actionLabel, statusLabel, type Filters } from '@/src/components/admin/logs/activityLogUtils';
 
 interface ActivityLogFiltersProps {
@@ -15,66 +17,61 @@ interface ActivityLogFiltersProps {
 export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters, setFilters, isLoading, total, onApply, onReset }) => (
   <form onSubmit={onApply} className="space-y-3 rounded-xl bg-slate-50/70 p-3 ring-1 ring-slate-200/70 sm:p-4">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-slate-700">Cari</span>
+      <AdminField label="Cari" htmlFor="log-filter-search">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input
+            id="log-filter-search"
             type="text"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
             placeholder="Detail, aktor, target…"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+            className={`${CONFIG_INPUT_CLASS} pl-9 placeholder:text-slate-500`}
           />
         </div>
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-slate-700">Aksi</span>
-        <NativeSelect value={filters.action} onChange={(e) => setFilters((prev) => ({ ...prev, action: e.target.value }))} className="sm:text-[length:var(--text-13)]">
+      </AdminField>
+      <AdminField label="Aksi" htmlFor="log-filter-action">
+        <NativeSelect id="log-filter-action" value={filters.action} onChange={(e) => setFilters((prev) => ({ ...prev, action: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
           <NativeSelectOption value="">Semua aksi</NativeSelectOption>
           {ACTION_OPTIONS.map((action) => (
             <NativeSelectOption key={action} value={action}>{actionLabel(action)}</NativeSelectOption>
           ))}
         </NativeSelect>
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-slate-700">Aktor</span>
+      </AdminField>
+      <AdminField label="Aktor" htmlFor="log-filter-actor">
         <input
+          id="log-filter-actor"
           type="text"
           value={filters.actor}
           onChange={(e) => setFilters((prev) => ({ ...prev, actor: e.target.value }))}
           placeholder="Nama, email, Admin…"
-          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+          className={`${CONFIG_INPUT_CLASS} placeholder:text-slate-500`}
         />
-      </label>
+      </AdminField>
       <div className="grid grid-cols-2 gap-2">
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-slate-700">Dari</span>
-          <input type="date" value={filters.from} onChange={(e) => setFilters((prev) => ({ ...prev, from: e.target.value }))} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-slate-700">Sampai</span>
-          <input type="date" value={filters.to} onChange={(e) => setFilters((prev) => ({ ...prev, to: e.target.value }))} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
-        </label>
+        <AdminField label="Dari" htmlFor="log-filter-from">
+          <input id="log-filter-from" type="date" value={filters.from} onChange={(e) => setFilters((prev) => ({ ...prev, from: e.target.value }))} className={CONFIG_INPUT_CLASS} />
+        </AdminField>
+        <AdminField label="Sampai" htmlFor="log-filter-to">
+          <input id="log-filter-to" type="date" value={filters.to} onChange={(e) => setFilters((prev) => ({ ...prev, to: e.target.value }))} className={CONFIG_INPUT_CLASS} />
+        </AdminField>
       </div>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-slate-700">Outcome</span>
-        <NativeSelect value={filters.outcome} onChange={(e) => setFilters((prev) => ({ ...prev, outcome: e.target.value }))} className="sm:text-[length:var(--text-13)]">
+      <AdminField label="Outcome" htmlFor="log-filter-outcome">
+        <NativeSelect id="log-filter-outcome" value={filters.outcome} onChange={(e) => setFilters((prev) => ({ ...prev, outcome: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
           <NativeSelectOption value="">Semua outcome</NativeSelectOption>
           {OUTCOME_OPTIONS.filter(Boolean).map((o) => (
             <NativeSelectOption key={o} value={o}>{statusLabel(o)}</NativeSelectOption>
           ))}
         </NativeSelect>
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-slate-700">Target type</span>
-        <NativeSelect value={filters.targetType} onChange={(e) => setFilters((prev) => ({ ...prev, targetType: e.target.value }))} className="sm:text-[length:var(--text-13)]">
+      </AdminField>
+      <AdminField label="Target type" htmlFor="log-filter-target">
+        <NativeSelect id="log-filter-target" value={filters.targetType} onChange={(e) => setFilters((prev) => ({ ...prev, targetType: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
           <NativeSelectOption value="">Semua target</NativeSelectOption>
           {TARGET_TYPE_OPTIONS.filter(Boolean).map((t) => (
             <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
           ))}
         </NativeSelect>
-      </label>
+      </AdminField>
     </div>
     <div className="flex items-center gap-2">
       <span className="mr-auto shrink-0 whitespace-nowrap text-xs text-slate-500" aria-live="polite">
