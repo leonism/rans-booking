@@ -25,12 +25,26 @@ export function useAccessRoles({ session, accessApi, users, roles, setRoles, set
     name: '', description: '', permissions: []
   });
   const [savingRole, setSavingRole] = useState(false);
+  const [roleError, setRoleError] = useState('');
+  const [roleFormActive, setRoleFormActive] = useState(false);
 
   const startEditRole = (role: RoleDefinition) => {
+    setRoleError('');
+    setRoleFormActive(true);
     setRoleForm({ id: role.id, name: role.name, description: role.description || '', permissions: [...role.permissions] });
   };
 
-  const resetRoleForm = () => setRoleForm({ name: '', description: '', permissions: [] });
+  const startNewRole = () => {
+    setRoleError('');
+    setRoleFormActive(true);
+    setRoleForm({ name: '', description: '', permissions: [] });
+  };
+
+  const resetRoleForm = () => {
+    setRoleError('');
+    setRoleFormActive(false);
+    setRoleForm({ name: '', description: '', permissions: [] });
+  };
 
   const toggleRolePermission = (permission: PermissionId) => {
     setRoleForm((prev) => {
@@ -42,10 +56,20 @@ export function useAccessRoles({ session, accessApi, users, roles, setRoles, set
   const handleSaveRole = async (event: React.FormEvent) => {
     event.preventDefault();
     if (roleForm.id ? !canEditRoles : !canCreateRoles) return;
+    const name = roleForm.name.trim();
+    if (!name) {
+      setRoleError('Nama role wajib diisi.');
+      return;
+    }
+    if (roles.some((r) => r.id !== roleForm.id && r.name.trim().toLowerCase() === name.toLowerCase())) {
+      setRoleError('Nama role sudah dipakai.');
+      return;
+    }
+    setRoleError('');
     setSavingRole(true);
     setNotice(null);
     try {
-      const saved = await accessApi.upsertRole({ id: roleForm.id, name: roleForm.name, description: roleForm.description, permissions: roleForm.permissions });
+      const saved = await accessApi.upsertRole({ id: roleForm.id, name, description: roleForm.description.trim(), permissions: roleForm.permissions });
       setRoles((prev) => {
         const idx = prev.findIndex((r) => r.id === saved.id);
         if (idx === -1) return [...prev, saved];
@@ -90,7 +114,7 @@ export function useAccessRoles({ session, accessApi, users, roles, setRoles, set
 
   return {
     canViewRoles, canCreateRoles, canEditRoles, canDeleteRoles, canAssignPermissions,
-    roleDeleteTarget, setRoleDeleteTarget, roleForm, setRoleForm, savingRole,
-    startEditRole, resetRoleForm, toggleRolePermission, handleSaveRole, handleDeleteRole
+    roleDeleteTarget, setRoleDeleteTarget, roleForm, setRoleForm, savingRole, roleError, setRoleError, roleFormActive,
+    startEditRole, startNewRole, resetRoleForm, toggleRolePermission, handleSaveRole, handleDeleteRole
   };
 }

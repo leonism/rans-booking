@@ -64,7 +64,11 @@ This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, a
 
 ## 1. Brand Overview & Positioning
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 1.1 Brand Snapshot
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field | Definition |
 | --- | --- |
@@ -102,9 +106,13 @@ mindmap
 
 ### 1.2 Mission
 
+[↑ Back to TOC](#table-of-contents)
+
 Enable families, communities, and donors to schedule visits with dignity and clarity, while giving caregivers/admins reliable tools to manage capacity, communication, and daily operations.
 
 ### 1.3 Core Values
+
+[↑ Back to TOC](#table-of-contents)
 
 | Value | What it means | How it shows up |
 | --- | --- | --- |
@@ -116,6 +124,8 @@ Enable families, communities, and donors to schedule visits with dignity and cla
 
 ### 1.4 Audience Fit
 
+[↑ Back to TOC](#table-of-contents)
+
 | Audience | Needs | Brand response |
 | --- | --- | --- |
 | **Visitors / families / communities / donors** | Easy booking, clear schedule, confidence that visit is accepted/managed. | Airy layout, simple 4-step flow, clear confirmation, supportive language. |
@@ -123,6 +133,8 @@ Enable families, communities, and donors to schedule visits with dignity and cla
 | **Partners / external stakeholders** | Credible, consistent representation of RAnS. | Restrained visual identity, consistent naming, formal-warm voice, no off-brand embellishment. |
 
 ### 1.5 Brand Personality Spectrum
+
+[↑ Back to TOC](#table-of-contents)
 
 | We are | We are not |
 | --- | --- |
@@ -134,13 +146,19 @@ Enable families, communities, and donors to schedule visits with dignity and cla
 
 ### 1.6 Positioning Statement
 
+[↑ Back to TOC](#table-of-contents)
+
 For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is the trusted visit coordination system that makes scheduling respectful and operations reliable, because it combines clear communication, thoughtful constraints, and calm, dependable design.
 
 ---
 
 ## 2. Logo & Visual Marks
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 2.1 Logo Assets (Current)
+
+[↑ Back to TOC](#table-of-contents)
 
 | Asset | Path | Use |
 | --- | --- | --- |
@@ -150,6 +168,8 @@ For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is th
 **Assumption:** A full logo system (horizontal lockup, monochrome, reversed, vector master, clear-space diagram) is not in the repo. Until provided, use the existing logo asset consistently and avoid recreating it.
 
 ### 2.2 Logo Usage Rules
+
+[↑ Back to TOC](#table-of-contents)
 
 | Rule | Specification |
 | --- | --- |
@@ -163,6 +183,8 @@ For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is th
 
 ### 2.3 Name Usage
 
+[↑ Back to TOC](#table-of-contents)
+
 | Form | When to use | Example |
 | --- | --- | --- |
 | **Rumah Anak Surga** | Navigation, headings, short UI references | "Portal Rumah Anak Surga" |
@@ -172,6 +194,8 @@ For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is th
 **Do not** invent alternate logos, taglines, or English brand names.
 
 ### 2.4 Logo Don'ts
+
+[↑ Back to TOC](#table-of-contents)
 
 | Don't | Why |
 | --- | --- |
@@ -186,11 +210,17 @@ For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is th
 
 ## 3. Color Identity
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 3.1 Color Philosophy
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional semantic colors**. Color should communicate identity, state, and hierarchy — not decoration.
 
 ### 3.2 Brand Palette Roles
+
+[↑ Back to TOC](#table-of-contents)
 
 | Role | Token / Hex | Use | Do | Don't |
 | --- | --- | --- | --- | --- |
@@ -202,6 +232,8 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 | **Rose Accent** | `brand-accent` `#E91E63` | Gradient endpoint for approved CTA/success moments only. | Use only in approved gradient CTA/success badge. | Don't use as general UI accent. |
 
 ### 3.3 Neutral Palette
+
+[↑ Back to TOC](#table-of-contents)
 
 | Role | Value / Tailwind | Use |
 | --- | --- | --- |
@@ -217,6 +249,8 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 
 ### 3.4 Semantic / Status Colors
 
+[↑ Back to TOC](#table-of-contents)
+
 | Status | Meaning | Visual treatment | Rule |
 | --- | --- | --- | --- |
 | Success / Approved | Positive completion/approval | Emerald tint bg + emerald text + border/ring | Always include text label. |
@@ -225,6 +259,8 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 | Info / Completed / Neutral info | Informational | Blue tint for completed/info; slate for declined/muted | Keep semantic meaning consistent. |
 
 ### 3.5 Color Do / Don't
+
+[↑ Back to TOC](#table-of-contents)
 
 | Do | Don't |
 | --- | --- |
@@ -238,11 +274,17 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 
 ## 4. Typography & Editorial Hierarchy
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 4.1 Typography Philosophy
+
+[↑ Back to TOC](#table-of-contents)
 
 Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry structure; body copy carries clarity; monospace carries operational precision.
 
 ### 4.2 Font Roles
+
+[↑ Back to TOC](#table-of-contents)
 
 | Role | Font | Use | Notes |
 | --- | --- | --- | --- |
@@ -252,6 +294,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **Operational Mono** | JetBrains Mono | Booking IDs, codes, dates, times, counts, tabular data. | Use `tabular-nums` for changing numbers. |
 
 ### 4.3 Hierarchy Rules
+
+[↑ Back to TOC](#table-of-contents)
 
 | Element | Style direction | Usage rule |
 | --- | --- | --- |
@@ -263,6 +307,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | IDs/codes/metrics | JetBrains Mono, tabular nums | Operational precision; easy scanning/copying. |
 
 ### 4.4 Editorial & Readability Rules
+
+[↑ Back to TOC](#table-of-contents)
 
 | Rule | Do | Don't |
 | --- | --- | --- |
@@ -276,7 +322,11 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ## 5. Voice & Tone Guidelines
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 5.1 Voice Pillars
+
+[↑ Back to TOC](#table-of-contents)
 
 | Pillar | Description | Sounds like | Does not sound like |
 | --- | --- | --- | --- |
@@ -286,6 +336,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **Competent** | Calmly reliable and operationally precise. | "Konfigurasi tersimpan ke Google Spreadsheet." | "Saved!" with no context. |
 
 ### 5.2 Tone by Context
+
+[↑ Back to TOC](#table-of-contents)
 
 | Context | Tone | Guidance | Example |
 | --- | --- | --- | --- |
@@ -297,6 +349,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ### 5.3 Word Choice Do / Don't
 
+[↑ Back to TOC](#table-of-contents)
+
 | Do | Don't |
 | --- | --- |
 | Use "Anda". | Use "kamu", "kalian", or slang. |
@@ -306,6 +360,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | Use Indonesian as primary UI language; include English only where helpful. | Mix languages randomly in the same sentence. |
 
 ### 5.4 Writing Rules
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Button labels:** <= 4 words when possible.
 - **Helper text:** <= 2 lines.
@@ -317,7 +373,11 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ## 6. Imagery, Iconography & Visual Direction
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 6.1 Photography Direction
+
+[↑ Back to TOC](#table-of-contents)
 
 **Intended style:** authentic, warm, respectful, natural light, calm environments, real moments of care and community.  
 **Assumption:** No formal photo library is defined in the repo; apply these rules when selecting/producing assets.
@@ -331,6 +391,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ### 6.2 Illustration Direction
 
+[↑ Back to TOC](#table-of-contents)
+
 | Rule | Guidance |
 | --- | --- |
 | **Default** | Minimal or none in product UI. The system favors clarity over decoration. |
@@ -338,6 +400,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **Avoid** | Childish mascots, cartoon overload, heavy 3D, trendy abstract blobs. |
 
 ### 6.3 Iconography
+
+[↑ Back to TOC](#table-of-contents)
 
 | Rule | Guidance |
 | --- | --- |
@@ -348,6 +412,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ### 6.4 Visual Motifs & Layout Direction
 
+[↑ Back to TOC](#table-of-contents)
+
 | Motif | Expression |
 | --- | --- |
 | **Calm surfaces** | White cards, slate borders, subtle shadows. |
@@ -356,6 +422,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **Respectful restraint** | No visual noise, no heavy gradients, no aggressive motion. |
 
 ### 6.5 Off-Brand Visual Examples to Avoid
+
+[↑ Back to TOC](#table-of-contents)
 
 - Neon/multi-color gradient backgrounds.
 - Glassmorphism-heavy cards with low readability.
@@ -367,7 +435,11 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ## 7. Application & Governance
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 7.1 Applying the Guidelines
+
+[↑ Back to TOC](#table-of-contents)
 
 | Channel | Key rules |
 | --- | --- |
@@ -382,6 +454,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 
 ### 7.2 Quick Review Checklist
 
+[↑ Back to TOC](#table-of-contents)
+
 Before publishing any asset or UI:
 
 - [ ] Does it feel warm, calm, respectful, and competent?
@@ -395,6 +469,8 @@ Before publishing any asset or UI:
 
 ### 7.3 Governance & Update Process
 
+[↑ Back to TOC](#table-of-contents)
+
 | Change | Owner | Process |
 | --- | --- | --- |
 | **Token/visual rule** | Design/frontend maintainer | Update `src/index.css` or component, then update this doc in same change. |
@@ -405,6 +481,8 @@ Before publishing any asset or UI:
 
 ### 7.4 Versioning
 
+[↑ Back to TOC](#table-of-contents)
+
 - Brand guideline updates should be recorded in git history.
 - Major visual/voice changes should include a short changelog entry in PR description or this doc.
 - For product implementation details, `src/index.css` and component code remain the execution source of truth.
@@ -413,9 +491,13 @@ Before publishing any asset or UI:
 
 ## 8. Technical Appendix: Design System Reference
 
+[↑ Back to TOC](#table-of-contents)
+
 This appendix preserves the implementation-facing reference for engineers. It is intentionally concise; for exhaustive component/state recipes, see the codebase files below.
 
 ### 8.1 Core Token Reference
+
+[↑ Back to TOC](#table-of-contents)
 
 | Token group | Source | Key values |
 | --- | --- | --- |
@@ -430,6 +512,8 @@ This appendix preserves the implementation-facing reference for engineers. It is
 
 ### 8.2 Implementation Rules (Summary)
 
+[↑ Back to TOC](#table-of-contents)
+
 - Use Tailwind v4 theme tokens; avoid arbitrary recurring values.
 - One primary action per view; destructive actions separated and confirmed.
 - Status is never color-only; readable metadata uses `slate-500+`.
@@ -438,6 +522,8 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - Use `useDialogA11y`/`useAnimatedDialog` for dialogs.
 
 ### 8.3 Key Files
+
+[↑ Back to TOC](#table-of-contents)
 
 | Concern | File |
 | --- | --- |
@@ -451,6 +537,8 @@ This appendix preserves the implementation-facing reference for engineers. It is
 | Email templates/branding | `docs/EMAIL.md` |
 
 ### 8.4 Technical Changelog (from prior design-system upgrade)
+
+[↑ Back to TOC](#table-of-contents)
 
 - 2026-04-12: Upgraded design system into structured token/component contract; preserved RAnS brand identity.
 - 2026-04-12: Reframed this document as Brand Guidelines with brand positioning, logo rules, voice/tone, imagery direction, application governance, and technical appendix.

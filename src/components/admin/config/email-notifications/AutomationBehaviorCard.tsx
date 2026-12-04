@@ -1,6 +1,7 @@
 import React from 'react';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
@@ -27,7 +28,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
     <div className="space-y-4">
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                 <span>Kirim pengingat kunjungan</span>
@@ -51,7 +52,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
               aria-label="Kirim pengingat kunjungan"
             />
           </label>
-          <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                 <span>Kirim email ucapan terima kasih</span>
@@ -97,7 +98,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <LabelHint label="Pengingat Sebelum Kunjungan" hint="Berapa lama sebelum kunjungan pengingat dikirim. Pilih 0 untuk menonaktifkan. Pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif." />
-              <NativeSelect
+              <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={String(localConfig.reminderLeadHours)}
                 onChange={(e) => {
                   const v = Number(e.target.value);
@@ -134,7 +135,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
             </div>
             <div>
               <LabelHint label="Jeda Penyelesaian Otomatis" hint="Jeda setelah kunjungan selesai sebelum reservasi otomatis ditandai Selesai. Jeda ini juga dipakai sebelum mengirim email ucapan terima kasih." />
-              <NativeSelect
+              <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={String(automationSettings.autoCompleteGraceHours)}
                 onChange={(e) => {
                   const v = Number(e.target.value);

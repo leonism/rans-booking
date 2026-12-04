@@ -2,6 +2,7 @@ import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
+import { CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import {
   DATE_FORMAT_OPTIONS,
@@ -50,7 +51,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   label="Format Tampilan Tanggal"
                   hint="Mengubah cara tanggal ditampilkan di aplikasi. Data tanggal tetap disimpan sebagai YYYY-MM-DD."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={dateFormat}
                   onChange={(e) =>
                     setLocalConfig({ ...localConfig, dateFormat: normalizeDateFormat(e.target.value) })
@@ -69,7 +70,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   label="Format Tampilan Jam"
                   hint="Mengubah cara jam ditampilkan (24 jam atau 12 jam). Data waktu tetap disimpan sebagai HH:mm."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timeFormat}
                   onChange={(e) =>
                     setLocalConfig({ ...localConfig, timeFormat: normalizeTimeFormat(e.target.value) })
@@ -88,7 +89,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                   label="Zona Waktu"
                   hint="Label zona waktu yang ditampilkan pada jam/sesi di UI, email, dan ekspor. Data waktu tetap disimpan sebagai HH:mm. Default WIB (GMT+7)."
                 />
-                <NativeSelect
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timezone}
                   onChange={(e) =>
                     setLocalConfig({ ...localConfig, timezone: normalizeTimezone(e.target.value) })

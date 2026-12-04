@@ -17,52 +17,56 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 ## Table of Contents
 
-- [Features](#features)
-  - [Public (`/`)](#public-)
-  - [Admin (`/buna/`)](#admin-buna)
-  - [Backend Automations (Apps Script)](#backend-automations-apps-script)
-- [Keyboard shortcuts & accessibility](#keyboard-shortcuts--accessibility)
-  - [Admin keyboard shortcuts](#admin-keyboard-shortcuts)
-  - [Global search query syntax](#global-search-query-syntax)
-  - [Accessibility notes](#accessibility-notes)
-- [Tech stack](#tech-stack)
-- [Architecture](#architecture)
-  - [Repository layout (high level)](#repository-layout-high-level)
-- [Data modes](#data-modes)
-- [Configuration reference](#configuration-reference)
-- [Security model](#security-model)
-- [Sheets created by `initialSetup`](#sheets-created-by-initialsetup)
-- [Webhook API](#webhook-api)
-- [Generating `Code.gs`](#generating-codegs)
-- [Deployment (Google Apps Script)](#deployment-google-apps-script)
-  - [1. Open the spreadsheet](#1-open-the-spreadsheet)
-  - [2. Paste the latest code](#2-paste-the-latest-code)
-  - [3. Authorize, set Script Properties, and bootstrap auth](#3-authorize-set-script-properties-and-bootstrap-auth)
-  - [4. Deploy as a web app](#4-deploy-as-a-web-app)
-  - [5. Connect the application](#5-connect-the-application)
-- [Frontend deployment (Cloudflare Pages / Vercel)](#frontend-deployment-cloudflare-pages--vercel)
-  - [Cloudflare Pages](#cloudflare-pages)
-  - [Vercel](#vercel)
-- [Manual deployment](#manual-deployment)
-- [Local development](#local-development)
-  - [Local API routes](#local-api-routes)
-- [Scripts](#scripts)
-  - [Environment variables](#environment-variables)
-- [Troubleshooting](#troubleshooting)
-  - [1. `Code.gs` in the Apps Script console is not updated](#1-codegs-in-the-apps-script-console-is-not-updated)
-  - [2. Manual deployment fails](#2-manual-deployment-fails)
-  - [3. Admin login fails](#3-admin-login-fails)
-  - [4. `LOCKED_OUT` / too many attempts](#4-locked_out--too-many-attempts)
-  - [5. Ping returns HTML or "bukan JSON"](#5-ping-returns-html-or-bukan-json)
-  - [6. Booking submission rejected](#6-booking-submission-rejected)
-  - [7. Dates appear one day early/late](#7-dates-appear-one-day-earlylate)
-- [Related documentation](#related-documentation)
+- [1. Features](#1-features)
+  - [1.1 Public (`/`)](#11-public-)
+  - [1.2 Admin (`/buna/`)](#12-admin-buna)
+  - [1.3 Backend Automations (Apps Script)](#13-backend-automations-apps-script)
+- [2. Keyboard shortcuts & accessibility](#2-keyboard-shortcuts--accessibility)
+  - [2.1 Admin keyboard shortcuts](#21-admin-keyboard-shortcuts)
+  - [2.2 Global search query syntax](#22-global-search-query-syntax)
+  - [2.3 Accessibility notes](#23-accessibility-notes)
+- [3. Tech stack](#3-tech-stack)
+- [4. Architecture](#4-architecture)
+  - [4.1 Repository layout (high level)](#41-repository-layout-high-level)
+- [5. Data modes](#5-data-modes)
+- [6. Configuration reference](#6-configuration-reference)
+- [7. Security model](#7-security-model)
+- [8. Sheets created by `initialSetup`](#8-sheets-created-by-initialsetup)
+- [9. Webhook API](#9-webhook-api)
+- [10. Generating `Code.gs`](#10-generating-codegs)
+- [11. Deployment (Google Apps Script)](#11-deployment-google-apps-script)
+  - [11.1 Open the spreadsheet](#111-open-the-spreadsheet)
+  - [11.2 Paste the latest code](#112-paste-the-latest-code)
+  - [11.3 Authorize, set Script Properties, and bootstrap auth](#113-authorize-set-script-properties-and-bootstrap-auth)
+  - [11.4 Deploy as a web app](#114-deploy-as-a-web-app)
+  - [11.5 Connect the application](#115-connect-the-application)
+- [12. Frontend deployment (Cloudflare Pages / Vercel)](#12-frontend-deployment-cloudflare-pages--vercel)
+  - [12.1 Cloudflare Pages](#121-cloudflare-pages)
+  - [12.2 Vercel](#122-vercel)
+- [13. Manual deployment](#13-manual-deployment)
+- [14. Local development](#14-local-development)
+  - [14.1 Local API routes](#141-local-api-routes)
+- [15. Scripts](#15-scripts)
+  - [15.1 Environment variables](#151-environment-variables)
+- [16. Troubleshooting](#16-troubleshooting)
+  - [16.1 `Code.gs` in the Apps Script console is not updated](#161-codegs-in-the-apps-script-console-is-not-updated)
+  - [16.2 Manual deployment fails](#162-manual-deployment-fails)
+  - [16.3 Admin login fails](#163-admin-login-fails)
+  - [16.4 `LOCKED_OUT` / too many attempts](#164-locked_out--too-many-attempts)
+  - [16.5 Ping returns HTML or "bukan JSON"](#165-ping-returns-html-or-bukan-json)
+  - [16.6 Booking submission rejected](#166-booking-submission-rejected)
+  - [16.7 Dates appear one day early/late](#167-dates-appear-one-day-earlylate)
+- [17. Related documentation](#17-related-documentation)
 
 ---
 
-## Features
+## 1. Features
 
-### Public (`/`)
+[↑ Back to TOC](#table-of-contents)
+
+### 1.1 Public (`/`)
+
+[↑ Back to TOC](#table-of-contents)
 
 - **4-step wizard**: Identitas Diri → Jadwal & Slot → Rencana Kunjungan → Konfirmasi.
 - **On-the-fly validation** before advancing (name, email format, WhatsApp, required/adaptable fields, date/slot/consent).
@@ -71,7 +75,9 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Public self-service (optional)**: lookup/cancel/reschedule by Booking ID + Confirmation Code. Completed bookings can show a CTA to create a new reservation.
 - **Public content**: guidelines, donation wish-list, location/contact modal, configurable hero/banner/success/donation/map/WhatsApp template.
 
-### Admin (`/buna/`)
+### 1.2 Admin (`/buna/`)
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Google Sign-In + RBAC**: no app passwords; backend-enforced permissions. Default roles: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
 - **7 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
@@ -83,7 +89,9 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; filters, pagination, CSV export.
 
-### Backend Automations (Apps Script)
+### 1.3 Backend Automations (Apps Script)
+
+[↑ Back to TOC](#table-of-contents)
 
 - Confirmation/approval/decline/schedule-change/cancellation/reminder/thank-you emails (configurable per event/recipient where supported). Status email behavior: `approved` → approval; `completed` → thank-you only when eligible/not already sent; `declined` → rejection; `no_show`/`cancelled` → no status email unless the visitor cancelled through public self-service, which sends the `cancellation` template. Admin **Urungkan** (undo) restores status+`adminNotes` and passes `skipNotification` so undoing a notification-triggering action does not resend that notification email; calendar sync still runs.
 - Google Calendar lifecycle sync for approved bookings (create/update on approve/reschedule, remove on decline/cancel/no_show/delete, keep on complete), with configurable templates/location/reminder; manual **Resync Kalender** is available in the admin detail view (webhook mode).
@@ -92,9 +100,13 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 ---
 
-## Keyboard shortcuts & accessibility
+## 2. Keyboard shortcuts & accessibility
 
-### Admin keyboard shortcuts
+[↑ Back to TOC](#table-of-contents)
+
+### 2.1 Admin keyboard shortcuts
+
+[↑ Back to TOC](#table-of-contents)
 
 Shortcuts are active in the admin dashboard (`/buna/`) and are ignored while typing in inputs, textareas, selects, or contenteditable fields. Single-key shortcuts do not fire with modifier keys.
 
@@ -108,7 +120,9 @@ Shortcuts are active in the admin dashboard (`/buna/`) and are ignored while typ
 | `?` | Toggle shortcut help | Opens/closes in-app shortcuts dialog. |
 | `Esc` | Close dialog / palette | Also closes modals/help. |
 
-### Global search query syntax
+### 2.2 Global search query syntax
+
+[↑ Back to TOC](#table-of-contents)
 
 The admin search field (toolbar) opens the global command palette. It searches bookings, navigation targets, and quick actions with bilingual keywords (Bahasa/English).
 
@@ -123,7 +137,9 @@ The admin search field (toolbar) opens the global command palette. It searches b
 
 > **Supported filter keys:** `status:`, `name:`/`nama:`, `email:`/`mail:`, `wa:`/`whatsapp:`/`phone:`/`telepon:`, `id:`/`booking:`. Values may be quoted, e.g. `status:"tidak hadir"`.
 
-### Accessibility notes
+### 2.3 Accessibility notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Keyboard & focus:** dialogs/modals use `role="dialog"`, `aria-modal`, labelled titles, Escape close, focus trap, scroll lock, and focus restoration. Common controls expose `aria-keyshortcuts`/`title` where applicable.
 - **Visible focus:** interactive controls use visible focus rings/outlines; do not remove focus indicators.
@@ -131,11 +147,13 @@ The admin search field (toolbar) opens the global command palette. It searches b
 - **Reduced motion:** UI respects `prefers-reduced-motion: reduce` for authored motion animations while preserving essential state feedback.
 - **Language & labels:** public UI uses `lang="id"` where appropriate; inputs have associated labels; icon-only controls should have accessible names.
 
-For detailed UI/accessibility rules, see [`docs/DESIGN.md`](./docs/DESIGN.md#11-accessibility).
+For detailed UI/accessibility rules, see [`docs/DESIGN.md`](./docs/DESIGN.md#8-technical-appendix-design-system-reference).
 
 ---
 
-## Tech stack
+## 3. Tech stack
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets durable backend, plus an optional Express server for local/self-hosted development.
 
@@ -158,7 +176,9 @@ RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets
 
 ---
 
-## Architecture
+## 4. Architecture
+
+[↑ Back to TOC](#table-of-contents)
 
 ```
 Browser (React 19 + Vite)
@@ -191,7 +211,9 @@ Browser (React 19 + Vite)
 | `server/*` | Local/self-hosted API implementation: state, auth, validation, and route modules. |
 | `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs tests. Never deploys. |
 
-### Repository layout (high level)
+### 4.1 Repository layout (high level)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```
 src/
@@ -247,7 +269,9 @@ edits stay in sync and saving from any of them persists the whole configuration.
 
 ---
 
-## Data modes
+## 5. Data modes
+
+[↑ Back to TOC](#table-of-contents)
 
 | Order | Mode | Selected when | Storage |
 | --- | --- | --- | --- |
@@ -270,7 +294,9 @@ browser-local mode; otherwise the cache is cleared on logout.
 
 ---
 
-## Configuration reference
+## 6. Configuration reference
+
+[↑ Back to TOC](#table-of-contents)
 
 `SystemConfig` is defined in `src/types/booking.ts`; defaults live in `src/data/mockDatabase.ts`.
 
@@ -301,7 +327,9 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 
 ---
 
-## Security model
+## 7. Security model
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Google Sign-In + RBAC**: admins authenticate with Google Identity Services. The backend verifies the Google ID token (`aud/iss/exp/email_verified/sub`) and maps it to a provisioned `AdminUsers` record. No Google password/token is stored as an app credential.
 - **Backend-enforced authorization**: every protected Apps Script action and Express route checks the session and required permission. Frontend checks are presentation-only.
@@ -317,7 +345,9 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 
 > **Security warning:** browser-local mode and legacy key bridge are convenience/migration paths, not production auth. Use Google Sign-In over HTTPS in production. See [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md).
 
-## Sheets created by `initialSetup`
+## 8. Sheets created by `initialSetup`
+
+[↑ Back to TOC](#table-of-contents)
 
 | Sheet | Purpose |
 | --- | --- |
@@ -335,7 +365,9 @@ only.
 
 ---
 
-## Webhook API
+## 9. Webhook API
+
+[↑ Back to TOC](#table-of-contents)
 
 > Full developer reference: [docs/API.md](./docs/API.md) (webhook actions, local Express endpoints, auth, errors, request/response shapes, examples).
 
@@ -372,7 +404,9 @@ dashboard tells you to redeploy a new version.
 
 ---
 
-## Generating `Code.gs`
+## 10. Generating `Code.gs`
+
+[↑ Back to TOC](#table-of-contents)
 
 `src/utils/gas/*.gs` modules are the **single source of truth** for the Apps Script backend. They include build-time placeholders (e.g. `%%ADMIN_EMAIL_JSON%%`, `%%SPREADSHEET_ID_JSON%%`, `%%DEFAULT_CONFIG_JSON%%`) and are **not** valid/runnable Apps Script on their own until concatenated/rendered.
 
@@ -387,7 +421,7 @@ node --check < google-apps-script/Code.gs
 - **Do not edit** `google-apps-script/Code.gs` directly (your changes will be overwritten).
 - **Do not deploy** raw `src/utils/gas/*.gs` module files directly to Apps Script.
 - Deploy `google-apps-script/Code.gs` by pasting it into the Apps Script editor (see
-  [Deployment](#deployment-google-apps-script) below).
+  [Deployment](#11-deployment-google-apps-script) below).
 
 Optional overrides:
 
@@ -399,14 +433,20 @@ SPREADSHEET_ID="your-spreadsheet-id" ADMIN_EMAIL="admin@example.com" npm run bui
 
 ---
 
-## Deployment (Google Apps Script)
+## 11. Deployment (Google Apps Script)
 
-### 1. Open the spreadsheet
+[↑ Back to TOC](#table-of-contents)
+
+### 11.1 Open the spreadsheet
+
+[↑ Back to TOC](#table-of-contents)
 
 Open [Google Sheets](https://sheets.new) with the RAnS administrator account, then
 **Extensions → Apps Script**.
 
-### 2. Paste the latest code
+### 11.2 Paste the latest code
+
+[↑ Back to TOC](#table-of-contents)
 
 - In this app open **Portal Pengurus (Buna) → Google Sheets & Script**, or open the generated
   `google-apps-script/Code.gs`.
@@ -415,7 +455,9 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - For a standalone script created at `script.google.com`, set `SPREADSHEET_ID` in the canonical
   template and regenerate (or regenerate with the env var above) so the deployed `Code.gs` contains the correct value.
 
-### 3. Authorize, set Script Properties, and bootstrap auth
+### 11.3 Authorize, set Script Properties, and bootstrap auth
+
+[↑ Back to TOC](#table-of-contents)
 
 - Select `testRun` (or `initialSetup`) in the function dropdown and click **Run**.
 - **Review Permissions → Select account → Advanced → Go to … (unsafe) → Allow**.
@@ -427,7 +469,9 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - Ensure `appsscript.json` includes required scopes, especially `https://www.googleapis.com/auth/script.external_request` for Google ID token verification. Reauthorize and deploy a **New version** after manifest changes.
 - Legacy key bridge (optional migration only): `showAdminKey` / `ADMIN_KEY` / `ADMIN_VIEWER_KEY` remain available only when legacy bridge is enabled. Prefer Google Sign-In + RBAC.
 
-### 4. Deploy as a web app
+### 11.4 Deploy as a web app
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Deploy → New deployment**.
 - Select **Web app**.
@@ -441,7 +485,9 @@ deployment (**Deploy → Manage deployments → Edit → Version: New version �
 the old code keeps serving the same `/exec` URL. Saving or pasting updated `Code.gs` alone does not
 update an existing `/exec` deployment.
 
-### 5. Connect the application
+### 11.5 Connect the application
+
+[↑ Back to TOC](#table-of-contents)
 
 - Open `/buna/`.
 - Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec` URL, or paste it in **Google Sheets & Script → URL Webhook**.
@@ -453,18 +499,24 @@ The public form, confirmation emails, Google Calendar, RBAC, and audit trail are
 
 ---
 
-## Frontend deployment (Cloudflare Pages / Vercel)
+## 12. Frontend deployment (Cloudflare Pages / Vercel)
+
+[↑ Back to TOC](#table-of-contents)
 
 The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna/` and deep links.
 
-### Cloudflare Pages
+### 12.1 Cloudflare Pages
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Build command:** `npm run build`
 - **Output directory:** `dist`
 - **Env vars:** `VITE_GOOGLE_CLIENT_ID`, `VITE_WEBHOOK_URL` (recommended)
 - **SPA fallback:** `public/_redirects` is included in repo (`/* /index.html 200`).
 
-### Vercel
+### 12.2 Vercel
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Framework preset:** Vite
 - **Build command:** `npm run build`
@@ -480,7 +532,9 @@ The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna
 
 > After changing `VITE_*` variables, rebuild/redeploy. Add production/staging origins to Google OAuth Authorized JavaScript origins.
 
-## Manual deployment
+## 13. Manual deployment
+
+[↑ Back to TOC](#table-of-contents)
 
 Apps Script is deployed by hand; nothing in this repository pushes to Google.
 
@@ -503,7 +557,9 @@ repository secrets to configure.
 
 ---
 
-## Local development
+## 14. Local development
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 npm install
@@ -534,7 +590,9 @@ any server that checks for `<file>.br` / `<file>.gz` before the original. Images
 never recompressed. Zstd uses Node's built-in encoder when available (Node ≥ 22.15) and falls back
 to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
-### Local API routes
+### 14.1 Local API routes
+
+[↑ Back to TOC](#table-of-contents)
 
 | Method | Route | Auth | Notes |
 | --- | --- | --- | --- |
@@ -569,7 +627,9 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ---
 
-## Scripts
+## 15. Scripts
+
+[↑ Back to TOC](#table-of-contents)
 
 | Script | Command | Purpose |
 | --- | --- | --- |
@@ -583,7 +643,9 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `lint` | `tsc --noEmit` | Type-check only |
 | `test` | `tsx --test tests/*.test.ts` | Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
 
-### Environment variables
+### 15.1 Environment variables
+
+[↑ Back to TOC](#table-of-contents)
 
 | Variable | Used by | Effect |
 | --- | --- | --- |
@@ -603,9 +665,13 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 
 ---
 
-## Troubleshooting
+## 16. Troubleshooting
 
-### 1. `Code.gs` in the Apps Script console is not updated
+[↑ Back to TOC](#table-of-contents)
+
+### 16.1 `Code.gs` in the Apps Script console is not updated
+
+[↑ Back to TOC](#table-of-contents)
 
 Nothing pushes code automatically: pasting into the editor and saving is the only way the cloud
 copy changes.
@@ -615,7 +681,9 @@ copy changes.
 3. **Stale deployment** — a completed paste still needs **Deploy → Manage deployments → edit →
    Version: New version** to update the live `/exec` web app.
 
-### 2. Manual deployment fails
+### 16.2 Manual deployment fails
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Not saved** — deploying without saving pushes the old/empty file and yields
   *"You need to implement doGet() or doPost() before deploying as a web app."*
@@ -623,7 +691,9 @@ copy changes.
   Calendar).
 - **Standalone script** — `getActiveSpreadsheet()` does not exist there; set `SPREADSHEET_ID`.
 
-### 3. Admin login fails
+### 16.3 Admin login fails
+
+[↑ Back to TOC](#table-of-contents)
 
 - Confirm `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` is configured for the correct OAuth Web client and frontend origin.
 - Confirm the admin email is provisioned in **Akses & Peran** (or bootstrap Super Admin exists) and status is active.
@@ -631,25 +701,33 @@ copy changes.
 - If using legacy bridge, confirm `LEGACY_KEY_AUTH_ENABLED` / `RANS_DEV_AUTH` is intentionally enabled.
 - Browser-local mode is demo only and does not verify Google accounts.
 
-### 4. `LOCKED_OUT` / too many attempts
+### 16.4 `LOCKED_OUT` / too many attempts
+
+[↑ Back to TOC](#table-of-contents)
 
 - Apps Script legacy login locks the endpoint globally for 15 minutes after 5 failures.
 - Express legacy login locks a single IP for 10 minutes after 8 failures.
 - Google Sign-In failures should be checked against OAuth client ID, origin, token expiry, and admin account provisioning.
 
-### 5. Ping returns HTML or "bukan JSON"
+### 16.5 Ping returns HTML or "bukan JSON"
+
+[↑ Back to TOC](#table-of-contents)
 
 - The URL is probably a Drive/Sheets link or a deployment that is not a web app.
 - Use the `/exec` URL, keep **Who has access: Anyone**, and avoid the `/dev` URL for
   production.
 
-### 6. Booking submission rejected
+### 16.6 Booking submission rejected
+
+[↑ Back to TOC](#table-of-contents)
 
 - The slot may overlap a break/blocker window, be inside the lead-time window, exceed slot/day/event capacity, fall on a closed weekday, fall on a blocked date, or be invalid for the selected **special event day** purpose/window.
 - For `full_day` special events, normal visit purposes are closed and the booking purpose must match the event's linked `purposeId`. For `time_window` events, normal purposes can book outside the event window, while the event purpose is allowed only inside that window.
 - The API returns the specific reason and the wizard shows it above the submit button.
 
-### 7. Dates appear one day early/late
+### 16.7 Dates appear one day early/late
+
+[↑ Back to TOC](#table-of-contents)
 
 - Stored dates must stay `YYYY-MM-DD`; never derive a calendar date with
   `toISOString().split('T')[0]`.
@@ -657,7 +735,9 @@ copy changes.
 
 ---
 
-## Related documentation
+## 17. Related documentation
+
+[↑ Back to TOC](#table-of-contents)
 
 - [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
 - [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.

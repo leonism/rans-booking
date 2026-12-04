@@ -2,16 +2,18 @@
 
 ## Daftar Isi
 
-- [Catatan perilaku template](#catatan-perilaku-template)
-- [Registrasi Masuk (Pending)](#registrasi-masuk-pending)
-- [Jadwal Disetujui (Approval)](#jadwal-disetujui-approval)
-- [Perubahan Jadwal (Reschedule)](#perubahan-jadwal-reschedule)
-- [Batal Jadwal (Cancellation)](#batal-jadwal-cancellation)
-- [Jadwal Ditolak (Rejected)](#jadwal-ditolak-rejected)
-- [Pengingat (Reminder)](#pengingat-reminder)
-- [Terima kasih (post visit)](#terima-kasih-post-visit)
+- [1. Catatan perilaku template](#1-catatan-perilaku-template)
+- [2. Registrasi Masuk (Pending)](#2-registrasi-masuk-pending)
+- [3. Jadwal Disetujui (Approval)](#3-jadwal-disetujui-approval)
+- [4. Perubahan Jadwal (Reschedule)](#4-perubahan-jadwal-reschedule)
+- [5. Batal Jadwal (Cancellation)](#5-batal-jadwal-cancellation)
+- [6. Jadwal Ditolak (Rejected)](#6-jadwal-ditolak-rejected)
+- [7. Pengingat (Reminder)](#7-pengingat-reminder)
+- [8. Terima kasih (post visit)](#8-terima-kasih-post-visit)
 
-## Catatan perilaku template
+## 1. Catatan perilaku template
+
+[↑ Back to TOC](#daftar-isi)
 
 - **Variabel:** Template mendukung variabel seperti `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
 - **Fallback `{{bookingURL}}`:** Jika `publicContent.bookingUrl` kosong/tidak diisi, sistem memakai fallback `https://rans-booking.pages.dev/` saat membangun variabel template (GAS) dan preview.
@@ -37,7 +39,9 @@ flowchart TD
 
 ---
 
-## Registrasi Masuk (Pending)
+## 2. Registrasi Masuk (Pending)
+
+[↑ Back to TOC](#daftar-isi)
 
 ```html```
 <!DOCTYPE html>
@@ -252,7 +256,9 @@ flowchart TD
 </html>
 ```
 
-## Jadwal Disetujui (Approval)
+## 3. Jadwal Disetujui (Approval)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Kapan dikirim:** Saat status reservasi berubah menjadi `approved` (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
 
@@ -450,7 +456,9 @@ flowchart TD
 </html>
 
 
-## Perubahan Jadwal (Reschedule)
+## 4. Perubahan Jadwal (Reschedule)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Kapan dikirim:** Saat jadwal reservasi diubah oleh admin/pengelola (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
 
@@ -637,7 +645,9 @@ flowchart TD
 </html>
 ```
 
-## Batal Jadwal (Cancellation)
+## 5. Batal Jadwal (Cancellation)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Kapan dikirim:** Saat pengunjung membatalkan reservasi sendiri melalui layanan mandiri publik (self-service) dan event notifikasi pembatalan aktif. Email ini dikonfirmasi untuk pembatalan yang dipicu tamu; kalender tetap disinkronkan sebagai bagian dari siklus hidup reservasi.
 
@@ -829,7 +839,9 @@ flowchart TD
 </html>
 ```
 
-## Jadwal Ditolak (Rejected)
+## 6. Jadwal Ditolak (Rejected)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Kapan dikirim:** Saat status reservasi berubah menjadi `declined` (jika event notifikasi aktif). Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
 
@@ -1020,7 +1032,9 @@ flowchart TD
 ```
 
 
-## Pengingat (Reminder)
+## 7. Pengingat (Reminder)
+
+[↑ Back to TOC](#daftar-isi)
 
 ```html```
 <!DOCTYPE html>
@@ -1212,9 +1226,13 @@ flowchart TD
 ```
 
 
-## Terima kasih (post visit)
+## 8. Terima kasih (post visit)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Kapan dikirim:** Saat status reservasi berubah menjadi `completed` (manual/otomatis), hanya jika `thankYouSent` belum true dan kebijakan `shouldSendThankYou_`/automation mengizinkan. Perubahan ke `no_show` atau `cancelled` tidak mengirim email status. Aksi Urungkan dengan `skipNotification=true` tidak mengirim ulang email ini.
+
+**Aktor di [Log Aktivitas](./MANUAL-id.md#83-log-aktivitas-log-aktivitas):** `Automation` jika dikirim oleh job otomasi (auto-complete setelah grace period, atau catch-up harian untuk booking completed yang belum terkirim). Identitas admin jika dikirim karena admin mengubah status booking menjadi `completed` dari UI. Lihat juga [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
 
 ```html```
 <!DOCTYPE html>

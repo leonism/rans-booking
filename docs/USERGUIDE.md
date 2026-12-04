@@ -4,15 +4,17 @@ A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
 
 ## Table of Contents
 
-- [For Visitors (Public `/`)](#for-visitors-public-)
-- [For Admins (`/buna`)](#for-admins-buna)
-  - [First Login](#first-login)
-  - [Adding Users & Roles](#adding-users--roles)
-  - [System Configuration](#system-configuration)
-  - [Managing Reservations](#managing-reservations)
-- [Important Notes](#important-notes)
+- [1. For Visitors (Public `/`)](#1-for-visitors-public-)
+- [2. For Admins (`/buna`)](#2-for-admins-buna)
+  - [2.1 First Login](#21-first-login)
+  - [2.2 Adding Users & Roles](#22-adding-users--roles)
+  - [2.3 System Configuration](#23-system-configuration)
+  - [2.4 Managing Reservations](#24-managing-reservations)
+- [3. Important Notes](#3-important-notes)
 
-## For Visitors (Public `/`)
+## 1. For Visitors (Public `/`)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -38,9 +40,13 @@ flowchart TD
 3. After a successful submission, save your **Booking ID** and **Confirmation Code**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
 4. If the public self-service feature is enabled, use **Manage Booking** with your Booking ID + Confirmation Code to check status, cancel, or reschedule (depending on configuration policy).
 
-## For Admins (`/buna`)
+## 2. For Admins (`/buna`)
 
-### First Login
+[↑ Back to TOC](#table-of-contents)
+
+### 2.1 First Login
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open `/buna`.
 2. Make sure `VITE_GOOGLE_CLIENT_ID` / the OAuth client is configured and the origin is allowed in Google Cloud Console.
@@ -48,7 +54,9 @@ flowchart TD
 4. The account must be **provisioned and active** in the RBAC system. Default bootstrap Super Admin: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL`).
 5. If the backend connection has not been configured yet, open **Setting** on the login screen, enter the Google Apps Script webhook URL (`.../exec`), then click **Save & Test Connection**.
 
-### Adding Users & Roles
+### 2.2 Adding Users & Roles
+
+[↑ Back to TOC](#table-of-contents)
 
 Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions):
 
@@ -56,7 +64,9 @@ Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions
 - **Roles & Permissions**: create/edit custom roles and configure granular permissions. Role/permission/suspension changes revoke active sessions according to policy.
 - **Own Profile**: users can edit their own **Display Name** and **Username**.
 
-### System Configuration
+### 2.3 System Configuration
+
+[↑ Back to TOC](#table-of-contents)
 
 Go to **System Configuration** (requires `config.edit` permission):
 
@@ -64,13 +74,17 @@ Go to **System Configuration** (requires `config.edit` permission):
 - Configure email notifications, templates, calendar, approval workflow, public content, and security.
 - Save changes; in webhook mode, the system performs a read-back verification after saving.
 
-### Managing Reservations
+### 2.4 Managing Reservations
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export CSV.
 - **Calendar & Capacity**: view daily/slot load, block dates, monitor occupancy.
-- **Activity Log**: audit trail of admin/system actions, with filter, pagination, and CSV export.
+- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. See [Manual: Log Aktivitas](./MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
 
-## Important Notes
+## 3. Important Notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in production after validation.
 - **Browser-local mode** is a demo/local mode, not a production security boundary.

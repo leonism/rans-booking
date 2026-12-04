@@ -98,7 +98,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       {roleDeleteTarget && (
         <ConfirmDialog
           title="Hapus role"
-          description={`Role ${roleDeleteTarget.name} akan dihapus. Role yang masih dipakai akun tidak dapat dihapus.`}
+          description={`Role ${roleDeleteTarget.name} akan dihapus. Role yang masih dipakai akun tidak dapat dihapus; pindahkan akun tersebut ke role lain terlebih dahulu.`}
           confirmLabel="Hapus role"
           onCancel={() => setRoleDeleteTarget(null)}
           onConfirm={() => void handleDeleteRole()}

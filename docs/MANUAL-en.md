@@ -8,11 +8,11 @@
 ## Table of Contents
 
 - [1. Quick Overview](#1-quick-overview)
-  - [What can admins do?](#what-can-admins-do)
+  - [1.1 What can admins do?](#11-what-can-admins-do)
 - [2. Access & Roles](#2-access--roles)
-  - [Admin Login](#admin-login)
-  - [Default Roles](#default-roles)
-  - [Edit Your Own Profile](#edit-your-own-profile)
+  - [2.1 Admin Login](#21-admin-login)
+  - [2.2 Default Roles](#22-default-roles)
+  - [2.3 Edit Your Own Profile](#23-edit-your-own-profile)
 - [3. Interface Orientation](#3-interface-orientation)
   - [3.1 Public Page `/`](#31-public-page-)
   - [3.2 Admin Portal `/buna`](#32-admin-portal-buna)
@@ -20,11 +20,11 @@
   - [3.4 Tab Visibility and Permissions](#34-tab-visibility-and-permissions)
   - [3.5 The Shared Configuration Draft](#35-the-shared-configuration-draft)
 - [4. First Admin Onboarding (Example: bookings@rumahanaksurga.com)](#4-first-admin-onboarding-example-bookingsrumahanaksurgacom)
-  - [Step 1 — Open the Admin Portal](#step-1--open-the-admin-portal)
-  - [Step 2 — Sign In with Google](#step-2--sign-in-with-google)
-  - [Step 3 — Check Backend Connection](#step-3--check-backend-connection)
-  - [Step 4 — Verify Your Profile](#step-4--verify-your-profile)
-  - [Step 5 — Secure Access](#step-5--secure-access)
+  - [4.1 Step 1 — Open the Admin Portal](#41-step-1--open-the-admin-portal)
+  - [4.2 Step 2 — Sign In with Google](#42-step-2--sign-in-with-google)
+  - [4.3 Step 3 — Check Backend Connection](#43-step-3--check-backend-connection)
+  - [4.4 Step 4 — Verify Your Profile](#44-step-4--verify-your-profile)
+  - [4.5 Step 5 — Secure Access](#45-step-5--secure-access)
 - [5. Managing Accounts & Roles in Access & Roles](#5-managing-accounts--roles-in-access--roles)
   - [5.1 Add a New Admin Account](#51-add-a-new-admin-account)
   - [5.2 Change/Suspend/Delete Users](#52-changesuspenddelete-users)
@@ -72,6 +72,8 @@
 
 ## 1. Quick Overview
 
+[↑ Back to TOC](#table-of-contents)
+
 **RAnS Booking** is used for two main purposes:
 
 | User | URL | Purpose |
@@ -79,7 +81,9 @@
 | **Public / visitors** | `/` | Submit a visit reservation request |
 | **Staff / admin** | `/buna/` | Review, approve, reject, create, change, and manage reservations and configuration |
 
-### What can admins do?
+### 1.1 What can admins do?
+
+[↑ Back to TOC](#table-of-contents)
 
 Depending on RBAC permissions, admins can:
 
@@ -95,13 +99,19 @@ Depending on RBAC permissions, admins can:
 
 ## 2. Access & Roles
 
-### Admin Login
+[↑ Back to TOC](#table-of-contents)
+
+### 2.1 Admin Login
+
+[↑ Back to TOC](#table-of-contents)
 
 - Admin login uses **Google Sign-In**.
 - There is no internal application password.
 - Your Google account must be **provisioned/allowed** by a Super Admin in **Access & Roles**.
 
-### Default Roles
+### 2.2 Default Roles
+
+[↑ Back to TOC](#table-of-contents)
 
 | Role | Description |
 |---|---|
@@ -112,7 +122,9 @@ Depending on RBAC permissions, admins can:
 
 > **Note:** The UI may hide buttons based on permissions, but the backend still checks permissions. This is normal and secure.
 
-### Edit Your Own Profile
+### 2.3 Edit Your Own Profile
+
+[↑ Back to TOC](#table-of-contents)
 
 In **Access & Roles → Admin Accounts** (*Akses & Peran → Akun Admin*), users can edit **their own profile**:
 
@@ -133,7 +145,11 @@ Username rules:
 
 ## 3. Interface Orientation
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 3.1 Public Page `/`
+
+[↑ Back to TOC](#table-of-contents)
 
 What visitors will see:
 
@@ -143,6 +159,8 @@ What visitors will see:
 - Success screen with **Booking ID**, **Confirmation Code**, calendar/ICS buttons, WhatsApp, and (if enabled) Manage Reservation.
 
 ### 3.2 Admin Portal `/buna`
+
+[↑ Back to TOC](#table-of-contents)
 
 After login, the main layout:
 
@@ -156,6 +174,8 @@ After login, the main layout:
 | **FAB / toast** | Mobile create button and undo/status toasts |
 
 ### 3.3 Admin Shell Anatomy
+
+[↑ Back to TOC](#table-of-contents)
 
 | Region | What you see | What it does | Notes |
 |---|---|---|---|
@@ -171,6 +191,8 @@ After login, the main layout:
 
 ### 3.4 Tab Visibility and Permissions
 
+[↑ Back to TOC](#table-of-contents)
+
 Visible tabs are computed from your permissions. If no allowed tab is found, the app falls back to Reservations.
 
 | Tab (UI) | Shown when | Main permission gates inside the tab |
@@ -185,6 +207,8 @@ Visible tabs are computed from your permissions. If no allowed tab is found, the
 
 ### 3.5 The Shared Configuration Draft
 
+[↑ Back to TOC](#table-of-contents)
+
 Config, Email Templates, and Sheets share **one draft** in the admin session. This is convenient, but it means you must understand what Save and Cancel do.
 
 | Action | What actually happens | Expected outcome | Watch out |
@@ -196,6 +220,8 @@ Config, Email Templates, and Sheets share **one draft** in the admin session. Th
 
 ---
 ## 4. First Admin Onboarding (Example: bookings@rumahanaksurga.com)
+
+[↑ Back to TOC](#table-of-contents)
 
 This scenario assumes the SysAdmin has already set up Google OAuth, Apps Script, webhook, and bootstrap Super Admin to `bookings@rumahanaksurga.com`.
 
@@ -215,24 +241,32 @@ flowchart TD
   J --> K[Ready for daily operations]
 ```
 
-### Step 1 — Open the Admin Portal
+### 4.1 Step 1 — Open the Admin Portal
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open `https://<your-domain>/buna`.
 2. Make sure the admin login page appears.
 
-### Step 2 — Sign In with Google
+### 4.2 Step 2 — Sign In with Google
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Click **Continue with Google**.
 2. Select the **`bookings@rumahanaksurga.com`** account (or the provisioned account).
 3. If successful, you will enter the admin dashboard.
 
-### Step 3 — Check Backend Connection
+### 4.3 Step 3 — Check Backend Connection
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Look at the sync status indicator in the header.
 2. If there is a webhook error, open **Google Sheets & Script** or the connection panel on login.
 3. Make sure the `/exec` URL is correct and the ping test succeeds.
 
-### Step 4 — Verify Your Profile
+### 4.4 Step 4 — Verify Your Profile
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open the **Access & Roles** tab.
 2. In **Admin Accounts**, find the row with the **Your Account** (*Akun Anda*) badge.
@@ -247,7 +281,9 @@ flowchart TD
 | Display Name | `Booking RAnS` |
 | Username | `booking.rans` |
 
-### Step 5 — Secure Access
+### 4.5 Step 5 — Secure Access
+
+[↑ Back to TOC](#table-of-contents)
 
 - Make sure you are logged in as the correct Super Admin.
 - Do not share the Super Admin account for daily operations.
@@ -257,9 +293,13 @@ flowchart TD
 
 ## 5. Managing Accounts & Roles in Access & Roles
 
+[↑ Back to TOC](#table-of-contents)
+
 This tab is the access control center. Only roles with the right `users.*`, `roles.*`, and `system.manage_sessions` permissions can fully manage it.
 
 ### 5.1 Add a New Admin Account
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open **Access & Roles**.
 2. In **Admin Accounts**, click the add-user action.
@@ -276,6 +316,8 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 
 ### 5.2 Change/Suspend/Delete Users
 
+[↑ Back to TOC](#table-of-contents)
+
 | Action | Who can do it | What happens | Use when |
 |---|---|---|---|
 | **Edit own profile** | Any authenticated admin for their own row | Can edit Display Name & Username only. | Correct your name/handle. |
@@ -287,6 +329,8 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 **Protections:** the last active Super Admin cannot be deleted, demoted, or suspended. System-protected roles cannot be deleted.
 
 ### 5.3 Manage Roles & Permissions
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open the **Roles & Permissions** section.
 2. Create a custom role or edit a non-system role (per policy).
@@ -300,6 +344,8 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 | **Custom role** | Yes, if you have `roles.edit` / `roles.assign_permissions` | Yes, if you have `roles.delete` and role is unused/not protected | Best for least-privilege operational roles. |
 
 ### 5.4 Admin Accounts Section
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** manage who can log in to `/buna`, what role they have, and whether they are active.
 
@@ -320,6 +366,8 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 | **Status** | Active/Suspended | Suspended revokes access. | Do not suspend the last active Super Admin. |
 
 ### 5.5 Roles and Permissions Section
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** define reusable permission bundles.
 
@@ -345,6 +393,8 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 
 ### 5.6 Access Use Cases
 
+[↑ Back to TOC](#table-of-contents)
+
 | Scenario | Recommended setup | Expected outcome |
 |---|---|---|
 | **Onboard Booking Manager** | Create user, assign `Booking Manager`, Active. | Can manage bookings/calendar/emails but cannot change roles/users/system sessions. |
@@ -355,9 +405,13 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 ---
 ## 6. System Configuration Setup
 
+[↑ Back to TOC](#table-of-contents)
+
 Open **Konfigurasi Sistem**. This is the operational rule center for availability, reservation flow, form policy, notifications, public content, and security/display.
 
 ### 6.1 How Configuration Is Organized
+
+[↑ Back to TOC](#table-of-contents)
 
 | Sub-tab (UI) | Purpose | Affects public `/`? | Affects admin `/buna`? |
 |---|---|---|---|
@@ -371,6 +425,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 6.2 Recommended First-Run Order
 
+[↑ Back to TOC](#table-of-contents)
+
 > **Examples below are sample values, not factory defaults.** See [12.3 Defaults Quick Reference](#123-defaults-quick-reference) for actual defaults.
 
 1. **Konten Publik → Profil & Kontak** — set organization name, address, WhatsApp, and admin contact email. This also feeds notifications and calendar/event templates.
@@ -383,6 +439,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 8. **Keamanan & Tampilan** — session timeout, consent version, audit retention, date/time/timezone format.
 
 ### 6.3 Saving, Verifying, and Discarding Changes
+
+[↑ Back to TOC](#table-of-contents)
 
 | Control (UI) | Behavior | Expected outcome | Watch out |
 |---|---|---|---|
@@ -402,6 +460,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 6.4 Ketersediaan (Availability)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** define when visitors can book, how slots are generated, and when dates/times are closed.  
 **Affects public:** slot picker, unavailable dates/times, event-day behavior.  
 **Affects admin:** calendar capacity, date blocks, override warnings.
@@ -418,7 +478,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Hari Acara Khusus** | Special event dates, full-day or time-window | HUT, Maulid, Lebaran, internal events | Event rules override normal purpose/slot behavior. |
 | **Pola Tanggal Berulang** | Recurring block rules | Monthly meeting, routine closure | Matching dates auto-blocked. |
 
-#### Interval Slot & Jam Operasional Default
+#### 6.4.1 Interval Slot & Jam Operasional Default
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -430,7 +492,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** setting the base schedule.  
 **Expected outcome:** public wizard shows slots at the selected interval between default hours, up to the advance-day limit.
 
-#### Hari & Jam Operasional per Hari
+#### 6.4.2 Hari & Jam Operasional per Hari
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -442,7 +506,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** weekends/Fridays have different hours, or certain days are closed.  
 **Expected outcome:** only open days appear available; each open day uses its custom hours or default hours.
 
-#### Waktu Istirahat Harian
+#### 6.4.3 Waktu Istirahat Harian
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -455,7 +521,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** lunch break, staff prayer/rest, routine room unavailable time.  
 **Expected outcome:** slots overlapping break are not bookable.
 
-#### Kebijakan Waktu Blokir
+#### 6.4.4 Kebijakan Waktu Blokir
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -468,7 +536,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** you occasionally need to book over a break for a special case.  
 **Expected outcome:** selected actors can pick blocked slots, with warning; quota behavior follows toggles.
 
-#### Tanggal Libur & Pengecualian
+#### 6.4.5 Tanggal Libur & Pengecualian
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -482,7 +552,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** public holiday, internal event, renovation, partial closure.  
 **Expected outcome:** visitors cannot select blocked date/time; calendar shows the closure.
 
-#### Hari Acara Khusus
+#### 6.4.6 Hari Acara Khusus
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -499,7 +571,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** RAnS anniversary, Maulid, Lebaran, or a time-limited internal event.  
 **Expected outcome:** `full_day` locks purpose to event all day; `time_window` reserves only the selected window for event purpose.
 
-#### Pola Tanggal Berulang
+#### 6.4.7 Pola Tanggal Berulang
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -518,6 +592,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 ---
 ### 6.5 Alur Reservasi (Reservation Flow)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** control how bookings are approved, changed, self-served, transitioned, conditionally auto-approved, and completed.  
 **Affects public:** initial booking status, self-service ability, cancellation/reschedule behavior.  
 **Affects admin:** which action buttons are valid and what notifications/side effects occur.
@@ -532,7 +608,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Auto-approve Kondisional** | Conditional auto-approval rules | Approving low-risk bookings automatically | Matching bookings auto-approve even if base mode is manual. |
 | **Penyelesaian Reservasi** | Manual/automatic completion | Post-visit closure and thank-you timing | Approved visits become completed by policy. |
 
-#### Alur Persetujuan & Perubahan Jadwal
+#### 6.5.1 Alur Persetujuan & Perubahan Jadwal
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -543,7 +621,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** choosing between review-first operations and low-touch auto-confirm.  
 **Expected outcome:** manual mode creates pending bookings; auto-confirm approves immediately when valid.
 
-#### Layanan Mandiri Publik
+#### 6.5.2 Layanan Mandiri Publik
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -554,7 +634,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** reducing admin workload for simple visitor changes.  
 **Expected outcome:** visitor can use Booking ID + Confirmation Code to do only enabled actions.
 
-#### Aturan Transisi Status
+#### 6.5.3 Aturan Transisi Status
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -565,7 +647,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** you need stronger audit discipline.  
 **Expected outcome:** admin actions are blocked until required reason/rule is satisfied.
 
-#### Auto-approve Kondisional
+#### 6.5.4 Auto-approve Kondisional
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -577,7 +661,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** auto-approving small, known-safe visits (e.g. weekday silaturahmi ≤ 5 people).  
 **Expected outcome:** matching bookings are approved on submit if capacity/slot validation passes.
 
-#### Penyelesaian Reservasi
+#### 6.5.5 Penyelesaian Reservasi
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -590,6 +676,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 6.6 Kuota & Batas (Quota & Limits)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** control booking lead time, slot/day capacity, admin override exceptions, and booking code prefixes.  
 **Affects public:** whether a slot/date can be selected.  
 **Affects admin:** override capability with warning.
@@ -601,7 +689,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Batas Waktu & Kuota** | Lead time, per-slot, per-day quotas, admin exceptions | Protecting operations capacity | Public cannot overbook; admins may override only if enabled. |
 | **Kode Reservasi & Konfirmasi** | Booking and confirmation code prefixes | Branding/period separation | New bookings use the configured prefixes. |
 
-#### Batas Waktu & Kuota
+#### 6.6.1 Batas Waktu & Kuota
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -615,7 +705,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** preventing last-minute bookings or capping visit load.  
 **Expected outcome:** public sees unavailable/full slots/days; admin override works only when explicitly enabled.
 
-#### Kode Reservasi & Konfirmasi
+#### 6.6.2 Kode Reservasi & Konfirmasi
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -626,6 +718,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Expected outcome:** newly created bookings use the new prefixes.
 
 ### 6.7 Formulir (Form and Visit Purposes)
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** define what visitors can select as visit purpose and which fields are required/optional/hidden.  
 **Affects public:** wizard step "Rencana Kunjungan".  
@@ -638,7 +732,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Tujuan Utama Kunjungan** | Purpose options, order, publish state, per-purpose rules | Adding/changing visit types | Public sees only published purposes and their rules. |
 | **Kebijakan Formulir Kunjungan** | Organization/donation field policy and duplicate prevention | Tightening or simplifying form | Public form reflects required/hidden fields and duplicate checks. |
 
-#### Tujuan Utama Kunjungan
+#### 6.7.1 Tujuan Utama Kunjungan
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -657,7 +753,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** adding "Syukuran", "Donasi", "Medical visit", or limiting group size per purpose.  
 **Expected outcome:** public form shows the right purpose options and enforces per-purpose rules.
 
-#### Kebijakan Formulir Kunjungan
+#### 6.7.2 Kebijakan Formulir Kunjungan
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -672,6 +770,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 ---
 ### 6.8 Notifikasi & Otomasi (Notifications & Automation)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** control which emails are sent, when reminders/thank-you happen, admin alerts/SLA, and Google Calendar sync.  
 **Affects public:** cancellation/reschedule/approval/rejection/reminder/thank-you emails; self-service relies on correct booking/contact flow.  
 **Affects admin:** test email, admin alerts, calendar sync/resync.
@@ -685,7 +785,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Notifikasi Admin** | Admin master/events/recipients/SLA | Operational alerting | Admin team receives the right alerts. |
 | **Pengaturan Kalender** | Google Calendar sync and event templates | Keeping ops calendar current | Approved/rescheduled events sync; lifecycle handled. |
 
-#### Notifikasi Pengunjung
+#### 6.8.1 Notifikasi Pengunjung
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -701,7 +803,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** maintenance communication window, or tightening which emails go out.  
 **Expected outcome:** only enabled visitor event emails are sent.
 
-#### Perilaku otomatisasi
+#### 6.8.2 Perilaku otomatisasi
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -714,7 +818,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** tuning when reminders/thank-you are sent.  
 **Expected outcome:** automation runs at the right time and avoids excluded outcomes.
 
-#### Notifikasi Admin
+#### 6.8.3 Notifikasi Admin
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -728,7 +834,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Use when:** adding coordinator emails or setting pending-response SLA.  
 **Expected outcome:** right people get alerted; SLA only fires when enabled and threshold > 0.
 
-#### Pengaturan Kalender
+#### 6.8.4 Pengaturan Kalender
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -745,6 +853,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 6.9 Konten Publik (Public Content)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** manage what visitors see on the public page and which contact/link/guide information is published.  
 **Affects public:** hero, banner, success message, WhatsApp, map/donation links, guides, profile/contact.  
 **Affects admin/emails:** `{{bookingURL}}` comes from Public Booking URL; admin primary notification email comes from Profil & Kontak.
@@ -759,7 +869,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Konten Panduan (Opsional)** | Guidelines, FAQ, wishlist, etiquette | Reducing repeated questions | Visitors can read guidance before visiting. |
 | **Profil & Kontak** | Org name, address, WA, admin email | Initial setup / handover | Public info and admin notifications use correct identity. |
 
-#### Banner & Pesan Publik
+#### 6.9.1 Banner & Pesan Publik
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -769,7 +881,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Tampilkan konfeti perayaan** | Shows celebration confetti on public thank-you screen. | On/Off. Default: On. | Automatically disabled for visitors with reduced-motion preference. |
 | **Gaya konfeti** | Confetti animation style. | `Kembang api (fireworks)`, `Meriam kiri-kanan (cannon)`, `Semburan samping (side)`. Default: fireworks. | Only applies when confetti is enabled. |
 
-#### Judul & Pesan WhatsApp
+#### 6.9.2 Judul & Pesan WhatsApp
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -777,7 +891,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Subjudul hero publik (opsional)** | Overrides hero subtitle. | Text. | Keep short and warm. |
 | **Template pesan WhatsApp (opsional)** | Pre-filled WhatsApp share message. | Text with tokens. | Tokens: `{{bookingId}}`, `{{visitorName}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`, `{{orgPhone}}`. |
 
-#### Tautan & Informasi Kontak Publik
+#### 6.9.3 Tautan & Informasi Kontak Publik
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -786,7 +902,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Jam kontak / respons (opsional)** | Contact hours text. | Text. | Sets visitor expectation. |
 | **URL Booking Publik (Produksi)** | Public booking URL for email variable `{{bookingURL}}`. | URL. | Required if you want self-service/manage links in emails to point to production. |
 
-#### Konten Panduan (Opsional)
+#### 6.9.4 Konten Panduan (Opsional)
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -795,7 +913,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Wishlist donasi** | Donation wishlist. | Textarea. | Optional. |
 | **Etika kunjungan** | Visit etiquette. | Textarea. | Helpful for infant/toddler safety. |
 
-#### Profil & Kontak
+#### 6.9.5 Profil & Kontak
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -805,6 +925,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Email Pengurus** | Primary admin/contact email. | Email. | Also used for admin notifications and test-email recipient. |
 
 ### 6.10 Keamanan & Tampilan (Security & Display)
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** control admin session behavior, consent traceability, audit retention, and display formats.  
 **Affects public:** consent version recorded on bookings; date/time/timezone display.  
@@ -817,7 +939,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Sesi & Persetujuan** | Admin session timeout, consent version, audit retention | Security/compliance operations | New sessions follow TTL; bookings record consent version. |
 | **Format Tampilan** | Date, time, timezone label | Localization/readability | UI/emails/exports display consistently. |
 
-#### Sesi & Persetujuan
+#### 6.10.1 Sesi & Persetujuan
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -825,7 +949,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Versi teks persetujuan (consent)** | Consent version recorded on new bookings. | Text, max length in normalization. Default: `v1`. | Change when public consent/guidelines change materially. |
 | **Retensi log audit (hari)** | Audit/error log retention. | 0–3650. Default: 0 (keep forever). | Cleanup runs by daily automation; 0 means no auto-cleanup. |
 
-#### Format Tampilan
+#### 6.10.2 Format Tampilan
+
+[↑ Back to TOC](#table-of-contents)
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
@@ -834,6 +960,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Zona Waktu** | Display timezone label. | WIB/WITA/WIT options; default WIB. | Label/display only; does not convert stored HH:mm. |
 
 ### 6.11 Task Recipes
+
+[↑ Back to TOC](#table-of-contents)
 
 | Goal | Where to go | Fields to set | Expected outcome |
 |---|---|---|---|
@@ -849,6 +977,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 6.12 Misconfiguration Playbook
 
+[↑ Back to TOC](#table-of-contents)
+
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | **Event date not blocking normal visits** | Special event day disabled, unpublished, wrong coverage, or wrong date | Check **Aktifkan Hari Acara Khusus**, event publish state, date, and coverage (`full_day` vs `time_window`). |
@@ -863,10 +993,14 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ## 7. Booking Operations (Daftar Reservasi)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** manage the booking lifecycle — review incoming requests, approve/decline/complete/cancel/reschedule, create manual bookings, inspect capacity, and export data.  
 **Primary tab:** **Daftar Reservasi** (`bookings.view`).
 
 ### 7.1 What You Can Do
+
+[↑ Back to TOC](#table-of-contents)
 
 | Action | UI label | Permission | When to use | Expected outcome |
 |---|---|---|---|---|
@@ -886,6 +1020,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 7.2 Toolbar and Filters
 
+[↑ Back to TOC](#table-of-contents)
+
 | Field/control (UI) | What it does | Options / default | Expected outcome | Notes |
 |---|---|---|---|---|
 | **Search / global search trigger** | Opens global search or filters bookings | Text; placeholder `Cari reservasi, halaman, atau aksi...` | Narrows booking results | `Ctrl/⌘+K`, `/`, or `F`. |
@@ -895,12 +1031,16 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 7.3 Capacity and Upcoming Panels
 
+[↑ Back to TOC](#table-of-contents)
+
 | Panel | What it shows | Actions | Expected outcome |
 |---|---|---|---|
 | **Kapasitas Hari Ini** | Used/max visitors, tone chip, progress bar, approved/waiting/remaining, current/next approved visit, blocker summary | Collapse/expand on mobile | Quick load assessment for today. |
 | **Jadwal Terdekat** | Upcoming confirmed visits | `Kalender` button, select/open booking | Jump to near-term operational view. |
 
 ### 7.4 Booking Detail Modal
+
+[↑ Back to TOC](#table-of-contents)
 
 | Area / field | What it shows | Actions | Notes |
 |---|---|---|---|
@@ -910,6 +1050,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Footer actions** | Status-dependent actions | Pending: approve/decline; Approved: complete/no-show/cancel | Actions depend on permissions and booking status. |
 
 ### 7.5 Create Manual Booking
+
+[↑ Back to TOC](#table-of-contents)
 
 **Use when:** phone/walk-in booking, admin assistance, or operational correction.
 
@@ -924,6 +1066,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 7.6 Decline, Reschedule, and Status Confirmations
 
+[↑ Back to TOC](#table-of-contents)
+
 | Flow | Fields / controls | Rules | Expected outcome |
 |---|---|---|---|
 | **Decline** | `Alasan Penolakan`, `Batal`, `Konfirmasi Tolak` | Reason required if `Wajib Alasan saat Menolak` is enabled | Booking becomes Declined; rejection email may send. |
@@ -931,6 +1075,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **No-show / Cancel / Complete confirm** | Confirm dialog | Status transition policy applies (approved-cancel, reason rules) | Status updated; undo toast available for 8 seconds. |
 
 ### 7.7 Undo, Export, and Common Pitfalls
+
+[↑ Back to TOC](#table-of-contents)
 
 | Area | Behavior | Watch out |
 |---|---|---|
@@ -943,7 +1089,11 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ## 8. Calendar, Email, Logs, and Integrations
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 8.1 Calendar & Density (Kalender & Kepadatan)
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** visualize booking density/capacity by day and manage date availability.  
 **Permission:** `calendar.view`; write/date blocking requires **both** `calendar.manage` and `config.edit`.
@@ -962,6 +1112,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 **Watch out:** Past dates cannot be blocked/unblocked by this flow. Recurring blocked dates are shown but not removed by the explicit unblock button; edit the rule in **Konfigurasi Sistem → Ketersediaan → Pola Tanggal Berulang**.
 
 ### 8.2 Email Notification Templates (Template Email Notifikasi)
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** customize transactional email subject/body, preview, test, reset, and save.  
 **Permissions:** `emails.view`; save requires `config.edit`; test send requires `emails.send_test`.
@@ -982,6 +1134,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 8.3 Activity Logs (Log Aktivitas)
 
+[↑ Back to TOC](#table-of-contents)
+
 **Purpose:** audit review and compliance/operations traceability.  
 **Permissions:** `audit.view`; export needs `audit.export`.
 
@@ -992,11 +1146,14 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Filters** | Narrow results | `Cari`, `Aksi`, `Aktor`, `Dari`, `Sampai`, `Outcome`, `Target type` | Filtered query applied. |
 | **Terapkan filter / Reset** | Apply or clear filters | Buttons | Updates log table. |
 | **Log table** | Inspect events | Time, action, actor, target, outcome, detail | Desktop rows can expand; mobile uses detail modal. |
+| **Copy log detail** | Copy one record as text | Copy button on each row | Copies timestamp, action, actor, target, outcome, detail, request ID, IP, user agent, and previous/new values. |
 | **Pagination** | Navigate pages | `Sebelumnya`, `Berikutnya` | Moves through result set. |
 
-**Watch out:** In local browser mode, logs may be unavailable (“Log aktivitas tidak tersedia pada mode lokal browser...”).
+**Watch out:** In local browser mode, logs may be unavailable (“Log aktivitas tidak tersedia pada mode lokal browser...”). `Aktor` can be a signed-in admin identity or `Automation` for scheduled jobs (for example, auto-complete or daily thank-you catch-up). See [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit) and [FAQ](./FAQ.md#2-for-adminsoperators).
 
 ### 8.4 Google Sheets & Script (Google Sheets & Apps Script)
+
+[↑ Back to TOC](#table-of-contents)
 
 **Purpose:** connect the admin/frontend to GAS webhook and manage Spreadsheet integration.  
 **Permissions:** `system.view` or `config.manage_integrations` to view; save requires `config.edit` / `config.manage_integrations` as applicable.
@@ -1017,7 +1174,11 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ## 9. Global Search & Keyboard Shortcuts
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 9.1 Global Search
+
+[↑ Back to TOC](#table-of-contents)
 
 | Feature | How to use | What it finds | Expected outcome |
 |---|---|---|---|
@@ -1027,6 +1188,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Quick action** | Select action | `create-booking`, `refresh`, `export-csv`, `keyboard-shortcuts`, `logout` | Runs action if allowed. |
 
 ### 9.2 Keyboard Shortcuts
+
+[↑ Back to TOC](#table-of-contents)
 
 | Shortcut | Action | Condition |
 |---|---|---|
@@ -1039,6 +1202,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ---
 ## 10. Troubleshooting for Users
+
+[↑ Back to TOC](#table-of-contents)
 
 | Symptom | Likely cause | Check | Fix |
 |---|---|---|---|
@@ -1054,6 +1219,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 ---
 ## 11. Key Terms
 
+[↑ Back to TOC](#table-of-contents)
+
 | Term | Meaning |
 |---|---|
 | **Booking ID** | Public/admin reservation identifier (prefix configurable, e.g. `RANS-...`). |
@@ -1067,7 +1234,11 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 ---
 ## 12. Appendix
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 12.1 Permission to UI Map
+
+[↑ Back to TOC](#table-of-contents)
 
 | Permission | UI area / effect |
 |---|---|
@@ -1094,6 +1265,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 ### 12.2 Config Key Index
 
+[↑ Back to TOC](#table-of-contents)
+
 > UI-first: keys below are for handover/support/debugging. Edit them through the admin UI unless you are doing a controlled migration.
 
 | UI area | Key config keys (non-exhaustive) |
@@ -1110,6 +1283,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Integrations** | `googleSheetWebhookUrl`, `googleSheetId`, `googleOAuthClientId` |
 
 ### 12.3 Defaults Quick Reference
+
+[↑ Back to TOC](#table-of-contents)
 
 > Values below are code defaults from `src/data/defaultConfig.ts` and related normalizers. Installations may differ.
 

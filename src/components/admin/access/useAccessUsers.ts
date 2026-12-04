@@ -38,6 +38,8 @@ export function useAccessUsers({ session, accessApi, users, setUsers, roles, set
   const [suspendTarget, setSuspendTarget] = useState<AdminUserPublic | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<AdminUserPublic | null>(null);
 
+  const resetUserForm = () => setUserForm({ email: '', displayName: '', username: '', roleId: roles[0]?.id || '', status: 'active' });
+
   const handleCreateUser = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!canCreateUsers) return;
@@ -183,7 +185,7 @@ export function useAccessUsers({ session, accessApi, users, setUsers, roles, set
 
   return {
     canViewUsers, canCreateUsers, canEditUsers, canSuspendUsers, canDeleteUsers, canAssignRoles, canManageSessions,
-    userForm, setUserForm, savingUser, editingProfileId, profileDraft, setProfileDraft, savingProfile,
+    userForm, setUserForm, resetUserForm, savingUser, editingProfileId, profileDraft, setProfileDraft, savingProfile,
     deleteTarget, setDeleteTarget, suspendTarget, setSuspendTarget, revokeTarget, setRevokeTarget,
     handleCreateUser, handleUpdateUser, startEditOwnProfile, cancelEditOwnProfile, handleSaveOwnProfile,
     handleDeleteUser, handleConfirmSuspend, handleConfirmRevokeSessions

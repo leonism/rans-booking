@@ -18,6 +18,8 @@ Common questions and troubleshooting guidance for **RAnS Booking** users (public
 
 ## 1. For visitors
 
+[↑ Back to TOC](#table-of-contents)
+
 ```mermaid
 flowchart TD
   A[Visitor issue] --> B{Type}
@@ -81,6 +83,8 @@ A: Follow your reservation's official status. If status is still `pending`, wait
 A: A Special Event Day is a date configured for a specific festive/event purpose (e.g. RAnS anniversary, Maulid Nabi, Eid). It supports two coverage modes: `full_day` closes normal visit purposes for the whole date and locks the wizard to the event purpose; `time_window` reserves only the configured start-end period for the event purpose, while normal purposes can still book outside that period. Admins manage event days in **System Configuration > Availability > Special Event Days**.
 
 ## 2. For admins/operators
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -147,7 +151,12 @@ A: Use it for ad-hoc closure on a specific date while reviewing that day in **Ca
 **Q: What's the difference between "Block This Date" and "Closures & Date Blocks" in System Configuration?**  
 A: Both relate to explicit date blocking, but the workflow differs. **Block This Date** in Daily Detail is a quick operational shortcut for the currently selected date (capacity/active reservation context visible). **Closures & Date Blocks** in **System Configuration → Availability** is a combined module for managing: (1) full-day closed dates (saved immediately, can undo), and (2) time-range blocks on specific dates (draft, saved when saving configuration). Recurring closure patterns are managed separately as recurring context/patterns.
 
+**Q: Why does a Log Aktivitas entry show `Automation` as the actor?**  
+A: `Aktor` records who or what triggered the action. A signed-in admin identity appears when an admin performs the action from the UI (the log also includes actor email/role, request ID, and user agent when available). `Automation` appears when a scheduled GAS job performs it, such as auto-completing an approved booking after the grace period or sending a daily thank-you catch-up for a completed booking where `thankYouSent` is still false. The same action, like `EMAIL_THANK_YOU`, can have either actor depending on the trigger. See [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit) and [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
+
 ## 3. Configuration, email, calendar, and integrations
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -195,6 +204,8 @@ A: Configuration changes affect validation/availability for new bookings or futu
 
 ## 4. Security, access, and privacy
 
+[↑ Back to TOC](#table-of-contents)
+
 ```mermaid
 flowchart TD
   A[Access/security issue] --> B{Symptom}
@@ -220,6 +231,8 @@ A: Depends on `securitySettings.auditRetentionDays`. `0` means keep forever; val
 A: Yes. Booking/log CSVs may contain operational data or PII. Store only in trusted locations, limit access, and delete according to your organization's internal policy.
 
 ## 5. Global search, shortcuts, and accessibility
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD

@@ -13,47 +13,51 @@ This project has **two backend interfaces** with similar domain behavior but dif
 
 ## Table of Contents
 
-- [Overview](#overview)
-  - [Webhook mode (recommended production)](#webhook-mode-recommended-production)
-  - [Local Express mode](#local-express-mode)
-- [Authentication and authorization](#authentication-and-authorization)
-  - [Admin identity (Google Sign-In + RBAC)](#admin-identity-google-sign-in--rbac)
-  - [Roles and permissions](#roles-and-permissions)
-  - [Webhook sessions](#webhook-sessions)
-  - [Local API sessions](#local-api-sessions)
-  - [Legacy key bridge](#legacy-key-bridge)
-  - [Public self-service auth](#public-self-service-auth)
-- [Error model](#error-model)
-  - [Webhook error shape](#webhook-error-shape)
-  - [Local Express error shape](#local-express-error-shape)
-- [Common data shapes](#common-data-shapes)
-  - [Booking (full admin shape)](#booking-full-admin-shape)
-  - [Sanitized public booking](#sanitized-public-booking)
-  - [Slot availability item](#slot-availability-item)
-  - [Date/time contract](#datetime-contract)
-  - [Admin RBAC (Webhook)](#admin-rbac-webhook)
-  - [Admin RBAC (Express)](#admin-rbac-express)
-- [Webhook API (Google Apps Script)](#webhook-api-google-apps-script)
-  - [Transport conventions](#transport-conventions)
-  - [`GET /exec` — public feed](#get-exec--public-feed)
-  - [`POST /exec` actions](#post-exec-actions)
-  - [Action details](#action-details)
-- [Local Express API](#local-express-api)
-  - [Local transport conventions](#local-transport-conventions)
-  - [Endpoint reference](#endpoint-reference)
-  - [Notable local behavior differences](#notable-local-behavior-differences)
-- [Security and operational notes](#security-and-operational-notes)
-- [Examples](#examples)
-  - [Webhook: test connection](#webhook-test-connection)
-  - [Webhook: admin login](#webhook-admin-login)
-  - [Webhook: get admin data](#webhook-get-admin-data)
-  - [Local API: login and fetch bookings](#local-api-login-and-fetch-bookings)
-  - [Local API: public slots](#local-api-public-slots)
-- [Related docs](#related-docs)
+- [1. Overview](#1-overview)
+  - [1.1 Webhook mode (recommended production)](#11-webhook-mode-recommended-production)
+  - [1.2 Local Express mode](#12-local-express-mode)
+- [2. Authentication and authorization](#2-authentication-and-authorization)
+  - [2.1 Admin identity (Google Sign-In + RBAC)](#21-admin-identity-google-sign-in--rbac)
+  - [2.2 Roles and permissions](#22-roles-and-permissions)
+  - [2.3 Webhook sessions](#23-webhook-sessions)
+  - [2.4 Local API sessions](#24-local-api-sessions)
+  - [2.5 Legacy key bridge](#25-legacy-key-bridge)
+  - [2.6 Public self-service auth](#26-public-self-service-auth)
+- [3. Error model](#3-error-model)
+  - [3.1 Webhook error shape](#31-webhook-error-shape)
+  - [3.2 Local Express error shape](#32-local-express-error-shape)
+- [4. Common data shapes](#4-common-data-shapes)
+  - [4.1 Booking (full admin shape)](#41-booking-full-admin-shape)
+  - [4.2 Sanitized public booking](#42-sanitized-public-booking)
+  - [4.3 Slot availability item](#43-slot-availability-item)
+  - [4.4 Date/time contract](#44-datetime-contract)
+  - [4.5 Admin RBAC (Webhook)](#45-admin-rbac-webhook)
+  - [4.6 Admin RBAC (Express)](#46-admin-rbac-express)
+- [5. Webhook API (Google Apps Script)](#5-webhook-api-google-apps-script)
+  - [5.1 Transport conventions](#51-transport-conventions)
+  - [5.2 `GET /exec` — public feed](#52-get-exec--public-feed)
+  - [5.3 `POST /exec` actions](#53-post-exec-actions)
+  - [5.4 Action details](#54-action-details)
+- [6. Local Express API](#6-local-express-api)
+  - [6.1 Local transport conventions](#61-local-transport-conventions)
+  - [6.2 Endpoint reference](#62-endpoint-reference)
+  - [6.3 Notable local behavior differences](#63-notable-local-behavior-differences)
+- [7. Security and operational notes](#7-security-and-operational-notes)
+- [8. Examples](#8-examples)
+  - [8.1 Webhook: test connection](#81-webhook-test-connection)
+  - [8.2 Webhook: admin login](#82-webhook-admin-login)
+  - [8.3 Webhook: get admin data](#83-webhook-get-admin-data)
+  - [8.4 Local API: login and fetch bookings](#84-local-api-login-and-fetch-bookings)
+  - [8.5 Local API: public slots](#85-local-api-public-slots)
+- [9. Related docs](#9-related-docs)
 
-## Overview
+## 1. Overview
 
-### Webhook mode (recommended production)
+[↑ Back to TOC](#table-of-contents)
+
+### 1.1 Webhook mode (recommended production)
+
+[↑ Back to TOC](#table-of-contents)
 
 The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Apps Script stores durable data in Google Sheets and can send Gmail/Calendar side effects.
 
@@ -61,15 +65,21 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 - `POST` dispatches by `action` in the JSON body.
 - `doPost` is serialized with `LockService.getScriptLock()` (15s wait) to reduce concurrent write conflicts.
 
-### Local Express mode
+### 1.2 Local Express mode
+
+[↑ Back to TOC](#table-of-contents)
 
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
 > **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`USERGUIDE.md`](./USERGUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.
 
-## Authentication and authorization
+## 2. Authentication and authorization
 
-### Admin identity (Google Sign-In + RBAC)
+[↑ Back to TOC](#table-of-contents)
+
+### 2.1 Admin identity (Google Sign-In + RBAC)
+
+[↑ Back to TOC](#table-of-contents)
 
 - Primary admin auth: `admin_google_login` (webhook) / `POST /api/admin/google-login` (Express) with a Google ID credential.
 - Backend verifies `aud`, `iss`, `exp`, `email_verified`, and `sub`, then maps the email/subject to an active `AdminUsers` record.
@@ -97,14 +107,18 @@ sequenceDiagram
   API-->>FE: Authorized response / 401/403
 ```
 
-### Roles and permissions
+### 2.2 Roles and permissions
+
+[↑ Back to TOC](#table-of-contents)
 
 Default roles: **Super Admin**, **Administrator**, **Booking Manager**, **Viewer**. Custom roles are supported.
 Super Admin has all permissions and is protected. The last active Super Admin cannot be demoted, suspended, or deleted.
 
 Permission groups include dashboard, bookings, calendar, emails, config, audit, users, roles, and system. See `docs/AUTHENTICATION.md` for the full matrix.
 
-### Webhook sessions
+### 2.3 Webhook sessions
+
+[↑ Back to TOC](#table-of-contents)
 
 - Login: `admin_google_login` with `{ action, credential }`.
 - Current user: `get_auth_me` with `{ action, token }`.
@@ -112,24 +126,34 @@ Permission groups include dashboard, bookings, calendar, emails, config, audit, 
 - Admin actions pass `token`/`sessionToken`.
 - TTL follows `securitySettings.sessionTimeoutHours`. In Apps Script, session payloads are cached in CacheService (6h cap) and rehydrated from `AdminSessions` on cache miss/eviction for the remaining TTL; transient registry/RBAC lookup failures are retried.
 
-### Local API sessions
+### 2.4 Local API sessions
+
+[↑ Back to TOC](#table-of-contents)
 
 - Login: `POST /api/admin/google-login` with `{ credential }`.
 - Current user: `GET /api/admin/me` with bearer token.
 - Logout: `POST /api/admin/logout`.
 - Bearer token required for admin routes; route middleware enforces specific permissions.
 
-### Legacy key bridge
+### 2.5 Legacy key bridge
+
+[↑ Back to TOC](#table-of-contents)
 
 `admin_login` / `POST /api/admin/login` exists only for controlled migration. Disable after Google Sign-In validation (`LEGACY_KEY_AUTH_ENABLED=false`, Express production default disabled).
 
-### Public self-service auth
+### 2.6 Public self-service auth
+
+[↑ Back to TOC](#table-of-contents)
 
 Public self-service endpoints/actions require `bookingId` + `confirmationCode`. They do not use admin session tokens and return sanitized booking data.
 
-## Error model
+## 3. Error model
 
-### Webhook error shape
+[↑ Back to TOC](#table-of-contents)
+
+### 3.1 Webhook error shape
+
+[↑ Back to TOC](#table-of-contents)
 
 Most webhook failures return JSON:
 
@@ -153,7 +177,9 @@ Common codes/status patterns:
 
 > Webhook handlers often return HTTP 200 with `success: false`; the client checks the JSON body.
 
-### Local Express error shape
+### 3.2 Local Express error shape
+
+[↑ Back to TOC](#table-of-contents)
 
 ```json
 {
@@ -165,9 +191,13 @@ Common codes/status patterns:
 
 Uses HTTP status codes (`400`, `401`, `403`, `404`, `429`, `501`, `502`, etc.).
 
-## Common data shapes
+## 4. Common data shapes
 
-### Booking (full admin shape)
+[↑ Back to TOC](#table-of-contents)
+
+### 4.1 Booking (full admin shape)
+
+[↑ Back to TOC](#table-of-contents)
 
 Defined in `src/types/booking.ts`. Important fields:
 
@@ -201,7 +231,9 @@ interface Booking {
 }
 ```
 
-### Sanitized public booking
+### 4.2 Sanitized public booking
+
+[↑ Back to TOC](#table-of-contents)
 
 Public endpoints return only capacity-safe fields:
 
@@ -216,7 +248,9 @@ Public endpoints return only capacity-safe fields:
 }
 ```
 
-### Slot availability item
+### 4.3 Slot availability item
+
+[↑ Back to TOC](#table-of-contents)
 
 Webhook `GET /exec` availability and local `/api/slots` include slot availability. Public webhook availability is sanitized. Availability is purpose-aware for **Hari Acara Khusus** (`SystemConfig.specialEventDays`): `full_day` events reserve the whole date for the linked event `purposeId`; `time_window` events reserve only `startTime-endTime` for the event purpose while normal purposes can book outside the window. Booking create/reschedule validation rejects mismatched purpose/window combinations on event days. Master toggles (`timeSlotBlockersEnabled`, `blockedDatesEnabled`, `recurringBlockedDatesEnabled`, `specialEventDaysEnabled`, all default `true`) gate their respective blocker/exception/special-event rules in availability and validation.
 
@@ -231,13 +265,17 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 }
 ```
 
-### Date/time contract
+### 4.4 Date/time contract
+
+[↑ Back to TOC](#table-of-contents)
 
 - Calendar date: `YYYY-MM-DD` local date, never derived with UTC slicing.
 - Time: `HH:mm` 24-hour.
 - `dateFormat`/`timeFormat` in config affect display only.
 
-### Admin RBAC (Webhook)
+### 4.5 Admin RBAC (Webhook)
+
+[↑ Back to TOC](#table-of-contents)
 
 | Action | Auth | Purpose |
 | --- | --- | --- |
@@ -253,7 +291,9 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | `list_admin_sessions` | `system.manage_sessions` | List active user sessions |
 | `revoke_admin_sessions` | `system.manage_sessions` | Revoke active sessions for a user |
 
-### Admin RBAC (Express)
+### 4.6 Admin RBAC (Express)
+
+[↑ Back to TOC](#table-of-contents)
 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
@@ -269,9 +309,13 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | PATCH | `/api/admin/roles/:id` | `roles.edit` | Update role |
 | DELETE | `/api/admin/roles/:id` | `roles.delete` | Delete role |
 
-## Webhook API (Google Apps Script)
+## 5. Webhook API (Google Apps Script)
 
-### Transport conventions
+[↑ Back to TOC](#table-of-contents)
+
+### 5.1 Transport conventions
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Base URL:** your deployed Apps Script web app URL ending in `/exec`.
 - **POST content type:** `text/plain;charset=utf-8` (simple CORS request; avoids preflight).
@@ -279,7 +323,9 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 - **Success:** `success: true`.
 - **Failure:** `success: false` with `error` and optional `code`.
 
-### `GET /exec` — public feed
+### 5.2 `GET /exec` — public feed
+
+[↑ Back to TOC](#table-of-contents)
 
 Returns public config, sanitized bookings, and availability for the next configured advance window.
 
@@ -304,9 +350,13 @@ Returns public config, sanitized bookings, and availability for the next configu
 
 **Sanitized bookings** contain only `visitDate`, `timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status` — no booking id, visitor name, email, or phone.
 
-### `POST /exec` actions
+### 5.3 `POST /exec` actions
 
-#### Public/admin action reference
+[↑ Back to TOC](#table-of-contents)
+
+#### 5.3.1 Public/admin action reference
+
+[↑ Back to TOC](#table-of-contents)
 
 | Action | Auth | Purpose | Main request fields | Success payload highlights |
 | --- | --- | --- | --- | --- |
@@ -327,9 +377,13 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `public_cancel_booking` | booking ID + confirmation code | Public self-service cancel | `bookingId`, `confirmationCode`, `reason?`, `lang?` | sanitized `booking`, `message` |
 | `public_reschedule_booking` | booking ID + confirmation code | Public self-service reschedule | `bookingId`, `confirmationCode`, `visitDate`, `timeSlotStart` | sanitized `booking`, `message` |
 
-### Action details
+### 5.4 Action details
 
-#### `ping_test`
+[↑ Back to TOC](#table-of-contents)
+
+#### 5.4.1 `ping_test`
+
+[↑ Back to TOC](#table-of-contents)
 
 Request:
 
@@ -351,7 +405,9 @@ Response:
 }
 ```
 
-#### `admin_login`
+#### 5.4.2 `admin_login`
+
+[↑ Back to TOC](#table-of-contents)
 
 Request:
 
@@ -367,7 +423,9 @@ Success:
 
 Possible failures: `AUTH_FAILED`, `LOCKED_OUT`.
 
-#### `get_admin_data`
+#### 5.4.3 `get_admin_data`
+
+[↑ Back to TOC](#table-of-contents)
 
 Request:
 
@@ -377,7 +435,9 @@ Request:
 
 Success: full `config` and full `bookings` array. Also triggers auto-completion check (best effort).
 
-#### `get_logs`
+#### 5.4.4 `get_logs`
+
+[↑ Back to TOC](#table-of-contents)
 
 Request:
 
@@ -417,7 +477,9 @@ Success:
 
 `status` is optional for legacy/general log rows and used by email automation lifecycle logs (`sent`, `skipped`, `failed`).
 
-#### `save_config`
+#### 5.4.5 `save_config`
+
+[↑ Back to TOC](#table-of-contents)
 
 Owner-only. Persists config to Settings sheet and **read-back verifies** before success.
 
@@ -435,7 +497,9 @@ Success:
 
 If verification fails, response is `success: false` with error and may include read-back config.
 
-#### `create_booking` (public)
+#### 5.4.6 `create_booking` (public)
+
+[↑ Back to TOC](#table-of-contents)
 
 Request:
 
@@ -465,11 +529,15 @@ Notes:
 - Same `id` + same email is treated as idempotent retry and may return `duplicate: true`.
 - Same `id` + different email gets a fresh booking ID (prevents confirmation-code leakage).
 
-#### `admin_create_booking`
+#### 5.4.7 `admin_create_booking`
+
+[↑ Back to TOC](#table-of-contents)
 
 Owner-only. Same validation family, actor is admin. Returns created booking.
 
-#### `update_status`
+#### 5.4.8 `update_status`
+
+[↑ Back to TOC](#table-of-contents)
 
 Owner-only.
 
@@ -509,7 +577,9 @@ Side effects (best effort, config-dependent):
 - Calendar lifecycle sync still runs for status updates.
 - `skipNotification: true` skips status notification emails for that update (used by admin Undo), while keeping calendar lifecycle sync.
 
-#### `update_booking_schedule`
+#### 5.4.9 `update_booking_schedule`
+
+[↑ Back to TOC](#table-of-contents)
 
 Owner-only. For pending bookings, `allowPendingScheduleEdit` must be enabled; for approved bookings, `allowApprovedScheduleEdit` must be enabled.
 
@@ -536,7 +606,9 @@ If the requested `visitDate` and slot start/end are identical to the current boo
 
 In this unchanged case, no booking write, no schedule-change email, and no schedule-change activity log are performed.
 
-#### `send_test_email`
+#### 5.4.10 `send_test_email`
+
+[↑ Back to TOC](#table-of-contents)
 
 Requires `emails.send_test`. Sends a rendered test email to `config.contactEmail`. Optional `additionalRecipients` are validated as emails, deduped, excluded if same as contact email, and capped at 20.
 
@@ -552,7 +624,9 @@ Request:
 }
 ```
 
-#### `test_calendar_connection`
+#### 5.4.11 `test_calendar_connection`
+
+[↑ Back to TOC](#table-of-contents)
 
 Admin session required (read-level action in router; implementation checks session). Optional `calendarId` can be passed.
 
@@ -562,7 +636,9 @@ Request:
 { "action": "test_calendar_connection", "sessionToken": "...", "calendarId": "optional" }
 ```
 
-#### `sync_booking_calendar`
+#### 5.4.12 `sync_booking_calendar`
+
+[↑ Back to TOC](#table-of-contents)
 
 Owner-only manual calendar sync/resync for a booking.
 
@@ -572,7 +648,9 @@ Request:
 { "action": "sync_booking_calendar", "sessionToken": "...", "bookingId": "RANS-202611-001" }
 ```
 
-#### `lookup_public_booking`
+#### 5.4.13 `lookup_public_booking`
+
+[↑ Back to TOC](#table-of-contents)
 
 Public self-service lookup. Requires self-service enabled in config.
 
@@ -596,7 +674,9 @@ Success:
 }
 ```
 
-#### `public_cancel_booking`
+#### 5.4.14 `public_cancel_booking`
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -621,7 +701,9 @@ Request:
 
 Policy-gated by `approvalWorkflow.publicSelfServiceEnabled` and `publicCancelEnabled` (and status rules).
 
-#### `public_reschedule_booking`
+#### 5.4.15 `public_reschedule_booking`
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -647,16 +729,22 @@ Request:
 
 Policy-gated by public self-service/reschedule flags. Validates public slot/capacity, sends schedule-change email, syncs calendar, logs.
 
-## Local Express API
+## 6. Local Express API
 
-### Local transport conventions
+[↑ Back to TOC](#table-of-contents)
+
+### 6.1 Local transport conventions
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Base:** same origin as app server (default `http://localhost:3000`).
 - **JSON:** `Content-Type: application/json` for request bodies.
 - **Auth:** `Authorization: Bearer <token>` for protected routes.
 - **Durability:** in-memory only. Restart clears data.
 
-### Endpoint reference
+### 6.2 Endpoint reference
+
+[↑ Back to TOC](#table-of-contents)
 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
@@ -678,14 +766,18 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 | POST | `/api/sheets/test-webhook` | owner | Proxy webhook ping test |
 | POST | `/api/admin/email/test` | owner | Returns 501 in local/API mode |
 
-### Notable local behavior differences
+### 6.3 Notable local behavior differences
+
+[↑ Back to TOC](#table-of-contents)
 
 - **No Gmail/Calendar side effects** like Apps Script webhook mode. Some routes explicitly note email/calendar not available locally.
 - **Schedule edit route**: local route currently enforces pending schedule edit (`allowPendingScheduleEdit`) and pending status; GAS webhook also supports approved reschedule when `allowApprovedScheduleEdit` is enabled. Treat GAS as the richer production backend.
 - **Public config sanitization** differs slightly in implementation details; always rely on server response. Do not expose secrets from admin config to public clients.
 - **Logs/sessions/config/bookings** are in-memory.
 
-## Security and operational notes
+## 7. Security and operational notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Never expose admin keys in frontend code or repo.** Keys belong in Script Properties (GAS) or server environment variables (Express).
 - **Public endpoints must not return PII.** Use sanitized public booking/config shapes.
@@ -694,9 +786,13 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 - **CORS/preflight:** webhook POST uses `text/plain` intentionally. Do not change to `application/json` without considering Apps Script CORS behavior.
 - **Rate/lockout:** Apps Script login lockout is global (no client IP). Express applies per-IP limits to public feeds and per-IP/email limits to booking creation; Apps Script applies CacheService limits to public create and self-service actions.
 
-## Examples
+## 8. Examples
 
-### Webhook: test connection
+[↑ Back to TOC](#table-of-contents)
+
+### 8.1 Webhook: test connection
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 curl -X POST "https://script.google.com/macros/s/.../exec" \
@@ -704,7 +800,9 @@ curl -X POST "https://script.google.com/macros/s/.../exec" \
   -d '{"action":"ping_test"}'
 ```
 
-### Webhook: admin login
+### 8.2 Webhook: admin login
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 curl -X POST "https://script.google.com/macros/s/.../exec" \
@@ -712,7 +810,9 @@ curl -X POST "https://script.google.com/macros/s/.../exec" \
   -d '{"action":"admin_login","key":"YOUR_KEY"}'
 ```
 
-### Webhook: get admin data
+### 8.3 Webhook: get admin data
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 curl -X POST "https://script.google.com/macros/s/.../exec" \
@@ -720,7 +820,9 @@ curl -X POST "https://script.google.com/macros/s/.../exec" \
   -d '{"action":"get_admin_data","sessionToken":"YOUR_SESSION_TOKEN"}'
 ```
 
-### Local API: login and fetch bookings
+### 8.4 Local API: login and fetch bookings
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 curl -X POST "http://localhost:3000/api/admin/login" \
@@ -731,13 +833,17 @@ curl "http://localhost:3000/api/bookings" \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-### Local API: public slots
+### 8.5 Local API: public slots
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 curl "http://localhost:3000/api/slots?date=2026-11-12"
 ```
 
-## Related docs
+## 9. Related docs
+
+[↑ Back to TOC](#table-of-contents)
 
 - [README.md](../README.md) — operations, deployment, and high-level webhook/local API notes.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — system architecture, contracts, and invariants.

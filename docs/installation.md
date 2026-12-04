@@ -8,14 +8,14 @@
 ## Table of Contents
 
 - [1. System Overview](#1-system-overview)
-  - [Data Modes](#data-modes)
+  - [1.1 Data Modes](#11-data-modes)
 - [2. Handover Checklist](#2-handover-checklist)
 - [3. Access & Account Prerequisites](#3-access--account-prerequisites)
-  - [Machine / Tooling](#machine--tooling)
-  - [Google / Workspace Accounts](#google--workspace-accounts)
-  - [Frontend Hosting](#frontend-hosting)
+  - [3.1 Machine / Tooling](#31-machine--tooling)
+  - [3.2 Google / Workspace Accounts](#32-google--workspace-accounts)
+  - [3.3 Frontend Hosting](#33-frontend-hosting)
 - [4. Get the Source Code & Run Locally](#4-get-the-source-code--run-locally)
-  - [Important Folder Structure (Handover)](#important-folder-structure-handover)
+  - [4.1 Important Folder Structure (Handover)](#41-important-folder-structure-handover)
 - [5. Environment Variable Configuration](#5-environment-variable-configuration)
 - [6. Replace the Bootstrap Super Admin (Real Example)](#6-replace-the-bootstrap-super-admin-real-example)
   - [6.1 Understand the Two Bootstrap Paths](#61-understand-the-two-bootstrap-paths)
@@ -39,7 +39,7 @@
   - [8.7 Deploy the `/exec` Web App](#87-deploy-the-exec-web-app)
   - [8.8 Update Rule (Very Important)](#88-update-rule-very-important)
 - [9. Build, Test, and Validation](#9-build-test-and-validation)
-  - [CI](#ci)
+  - [9.1 CI](#91-ci)
 - [10. Frontend Deployment](#10-frontend-deployment)
   - [10.1 Cloudflare Pages](#101-cloudflare-pages)
   - [10.2 Vercel](#102-vercel)
@@ -51,16 +51,18 @@
   - [11.4 If Sign-In Fails](#114-if-sign-in-fails)
 - [12. Post-Go-Live Hardening](#12-post-go-live-hardening)
 - [13. Operations & Maintenance](#13-operations--maintenance)
-  - [Deploy Frontend Changes](#deploy-frontend-changes)
-  - [Deploy Apps Script Changes](#deploy-apps-script-changes)
-  - [Runtime Configuration Changes](#runtime-configuration-changes)
-  - [Audit & Access](#audit--access)
+  - [13.1 Deploy Frontend Changes](#131-deploy-frontend-changes)
+  - [13.2 Deploy Apps Script Changes](#132-deploy-apps-script-changes)
+  - [13.3 Runtime Configuration Changes](#133-runtime-configuration-changes)
+  - [13.4 Audit & Access](#134-audit--access)
 - [14. Troubleshooting](#14-troubleshooting)
 - [15. Key File Reference](#15-key-file-reference)
 
 ---
 
 ## 1. System Overview
+
+[↑ Back to TOC](#table-of-contents)
 
 **RAnS Booking** is a visit reservation application for Rumah Anak Surga Semarang.
 
@@ -73,7 +75,9 @@
 | **Optional local backend** | Express (`server.ts`, in-memory, non-durable) |
 | **Runtime data modes** | `webhook` → `api` → `local` (selected automatically) |
 
-### Data Modes
+### 1.1 Data Modes
+
+[↑ Back to TOC](#table-of-contents)
 
 | Mode | When active | Storage | Notes |
 |---|---|---|---|
@@ -86,6 +90,8 @@
 ---
 
 ## 2. Handover Checklist
+
+[↑ Back to TOC](#table-of-contents)
 
 Use this checklist when receiving the project from DevOps.
 
@@ -120,14 +126,20 @@ flowchart TD
 
 ## 3. Access & Account Prerequisites
 
-### Machine / Tooling
+[↑ Back to TOC](#table-of-contents)
+
+### 3.1 Machine / Tooling
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Node.js 22+** (recommended; CI uses Node 22).
 - **npm**.
 - **Git**.
 - A modern browser for testing.
 
-### Google / Workspace Accounts
+### 3.2 Google / Workspace Accounts
+
+[↑ Back to TOC](#table-of-contents)
 
 Because the target email is `bookings@rumahanaksurga.com` in the same **Google Workspace** environment:
 
@@ -136,7 +148,9 @@ Because the target email is `bookings@rumahanaksurga.com` in the same **Google W
 - Make sure you have access to **Google Cloud Console** in the organization’s related project.
 - Make sure you have access to the **Google Sheets** and **Apps Script** used in production.
 
-### Frontend Hosting
+### 3.3 Frontend Hosting
+
+[↑ Back to TOC](#table-of-contents)
 
 Prepare one of:
 
@@ -147,6 +161,8 @@ Prepare one of:
 ---
 
 ## 4. Get the Source Code & Run Locally
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 # 1) Clone the repo
@@ -171,7 +187,9 @@ Local access:
 
 > `npm run dev` runs `tsx server.ts` (Express + Vite middleware + HMR).
 
-### Important Folder Structure (Handover)
+### 4.1 Important Folder Structure (Handover)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```text
 .
@@ -191,6 +209,8 @@ Local access:
 ---
 
 ## 5. Environment Variable Configuration
+
+[↑ Back to TOC](#table-of-contents)
 
 See `.env.example` for the full list. Summary of variables relevant to this handover:
 
@@ -215,9 +235,13 @@ See `.env.example` for the full list. Summary of variables relevant to this hand
 
 ## 6. Replace the Bootstrap Super Admin (Real Example)
 
+[↑ Back to TOC](#table-of-contents)
+
 This handover example: move from `optikalbahari@gmail.com` to **`bookings@rumahanaksurga.com`** (same Google Workspace domain).
 
 ### 6.1 Understand the Two Bootstrap Paths
+
+[↑ Back to TOC](#table-of-contents)
 
 There are two contexts you need to align:
 
@@ -227,6 +251,8 @@ There are two contexts you need to align:
    Bootstrap is controlled by the `BOOTSTRAP_SUPERADMIN_EMAIL` env var. Code default is also `optikalbahari@gmail.com`.
 
 ### 6.2 Change for Production Apps Script (Required for Handover)
+
+[↑ Back to TOC](#table-of-contents)
 
 In the Apps Script editor: **Project Settings → Script properties** add/update:
 
@@ -240,6 +266,8 @@ In the Apps Script editor: **Project Settings → Script properties** add/update
 
 ### 6.3 Change for Local/Express (Optional but Recommended)
 
+[↑ Back to TOC](#table-of-contents)
+
 In `.env` / Express hosting environment:
 
 ```env
@@ -248,6 +276,8 @@ GOOGLE_OAUTH_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
 ### 6.4 If You Want to Change the Default in Source Code (Optional, for New Deployments)
+
+[↑ Back to TOC](#table-of-contents)
 
 If you want the source code default to change as well (not just Script Property/env), update the canonical files then regenerate:
 
@@ -268,6 +298,8 @@ npm test
 
 ### 6.5 Bootstrap Security Notes
 
+[↑ Back to TOC](#table-of-contents)
+
 - The bootstrap Super Admin **cannot be deleted/demoted/suspended** if it is the last active Super Admin.
 - Use an organization-controlled Workspace account (not a personal account).
 - Enable 2FA/MFA in Google Workspace for admin accounts.
@@ -276,15 +308,21 @@ npm test
 
 ## 7. Google Cloud / OAuth Setup (Google Workspace)
 
+[↑ Back to TOC](#table-of-contents)
+
 This section is required for Google Sign-In at `/buna` to work.
 
 ### 7.1 Create/Select a Google Cloud Project
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/).
 2. Select an organization project or create a new one, e.g. `rans-booking-prod`.
 3. Billing is not required for basic OAuth, but the project must be managed properly.
 
 ### 7.2 Configure the OAuth Consent Screen
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open **APIs & Services → OAuth consent screen**.
 2. Choose type:
@@ -296,6 +334,8 @@ This section is required for Google Sign-In at `/buna` to work.
 > **Recommendation for this case:** `Internal`, because admins are Workspace accounts.
 
 ### 7.3 Create an OAuth Client ID (Web Application)
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open **APIs & Services → Credentials**.
 2. Click **Create Credentials → OAuth client ID**.
@@ -318,6 +358,8 @@ This section is required for Google Sign-In at `/buna` to work.
 
 ### 7.4 Place the Client ID
 
+[↑ Back to TOC](#table-of-contents)
+
 | Location | Variable/Property | Effective when |
 |---|---|---|
 | Frontend env | `VITE_GOOGLE_CLIENT_ID` | After frontend rebuild/redeploy |
@@ -327,6 +369,8 @@ This section is required for Google Sign-In at `/buna` to work.
 The value must be the **same Client ID**.
 
 ### 7.5 Verify Origins
+
+[↑ Back to TOC](#table-of-contents)
 
 If you see origin-not-allowed errors / credentials not showing:
 
@@ -338,9 +382,13 @@ If you see origin-not-allowed errors / credentials not showing:
 
 ## 8. Google Spreadsheet & Apps Script Backend Setup
 
+[↑ Back to TOC](#table-of-contents)
+
 This is the recommended production backend.
 
 ### 8.1 Prepare the Spreadsheet
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Create a new Google Spreadsheet in the organization Workspace account.
 2. Give it a clear name, e.g. `RAnS Booking - Production`.
@@ -348,6 +396,8 @@ This is the recommended production backend.
    `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
 
 ### 8.2 Generate `Code.gs`
+
+[↑ Back to TOC](#table-of-contents)
 
 From the local repo:
 
@@ -365,12 +415,16 @@ Output: `google-apps-script/Code.gs` (generated).
 
 ### 8.3 Paste into the Apps Script Editor
 
+[↑ Back to TOC](#table-of-contents)
+
 1. In the Spreadsheet: **Extensions → Apps Script**.
 2. Open `Code.gs` in the editor.
 3. Delete old content, paste the newly generated `google-apps-script/Code.gs`.
 4. **Save**.
 
 ### 8.4 Set Script Properties
+
+[↑ Back to TOC](#table-of-contents)
 
 In Apps Script: **Project Settings → Script properties**.
 
@@ -383,6 +437,8 @@ In Apps Script: **Project Settings → Script properties**.
 | `ADMIN_VIEWER_KEY` | *(optional)* | No | Legacy read-only; prefer RBAC |
 
 ### 8.5 Ensure Manifest / OAuth Scopes
+
+[↑ Back to TOC](#table-of-contents)
 
 In Apps Script: **Project Settings → Show "appsscript.json" manifest file in editor**. Make sure scopes include:
 
@@ -409,12 +465,16 @@ In Apps Script: **Project Settings → Show "appsscript.json" manifest file in e
 
 ### 8.6 Run `initialSetup`
 
+[↑ Back to TOC](#table-of-contents)
+
 1. In the Apps Script editor, select the `initialSetup` function.
 2. Click **Run**.
 3. Review permissions → choose deployer account → Advanced → Allow.
 4. `initialSetup` prepares core sheets: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`, and automation triggers.
 
 ### 8.7 Deploy the `/exec` Web App
+
+[↑ Back to TOC](#table-of-contents)
 
 1. **Deploy → New deployment** (or Manage deployments for updates).
 2. Type: **Web app**.
@@ -424,6 +484,8 @@ In Apps Script: **Project Settings → Show "appsscript.json" manifest file in e
 6. Deploy and copy the `/exec` URL.
 
 ### 8.8 Update Rule (Very Important)
+
+[↑ Back to TOC](#table-of-contents)
 
 Every time `src/utils/gas/*.gs` changes:
 
@@ -443,6 +505,8 @@ Then in Apps Script:
 ---
 
 ## 9. Build, Test, and Validation
+
+[↑ Back to TOC](#table-of-contents)
 
 Run before deploying:
 
@@ -465,7 +529,9 @@ Frontend build output: `dist/`.
 
 `npm run build` also creates precompressed assets (`.br`, `.zst`, `.gz`) for text files.
 
-### CI
+### 9.1 CI
+
+[↑ Back to TOC](#table-of-contents)
 
 Workflow `.github/workflows/validate.yml` (Node 22) runs:
 
@@ -482,11 +548,17 @@ CI **does not** deploy.
 
 ## 10. Frontend Deployment
 
+[↑ Back to TOC](#table-of-contents)
+
 The frontend is a Vite SPA. All routes (`/buna/`, deep links) must fall back to `index.html`.
 
 ### 10.1 Cloudflare Pages
 
-#### Option A: Dashboard (easiest for handover)
+[↑ Back to TOC](#table-of-contents)
+
+#### 10.1.1 Option A: Dashboard (easiest for handover)
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Push the repo to a connected Git provider.
 2. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
@@ -504,7 +576,9 @@ The frontend is a Vite SPA. All routes (`/buna/`, deep links) must fall back to 
 
 6. Deploy.
 
-#### Cloudflare SPA Fallback
+#### 10.1.2 Cloudflare SPA Fallback
+
+[↑ Back to TOC](#table-of-contents)
 
 This repo already includes `public/_redirects`:
 
@@ -514,7 +588,9 @@ This repo already includes `public/_redirects`:
 
 This file is copied into `dist/` during build and used by Cloudflare Pages for SPA fallback.
 
-#### Cloudflare Notes
+#### 10.1.3 Cloudflare Notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - After changing `VITE_*`, do a **redeploy**.
 - Add the Cloudflare Pages/custom domain to **Authorized JavaScript origins** in Google OAuth.
@@ -522,7 +598,11 @@ This file is copied into `dist/` during build and used by Cloudflare Pages for S
 
 ### 10.2 Vercel
 
-#### Option A: Dashboard
+[↑ Back to TOC](#table-of-contents)
+
+#### 10.2.1 Option A: Dashboard
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Vercel → **Add New Project → Import Git Repository**.
 2. Framework preset: **Vite**.
@@ -537,7 +617,9 @@ This file is copied into `dist/` during build and used by Cloudflare Pages for S
 
 6. Deploy.
 
-#### Vercel SPA Fallback
+#### 10.2.2 Vercel SPA Fallback
+
+[↑ Back to TOC](#table-of-contents)
 
 Vercel needs a rewrite for SPA routes. Add `vercel.json` (if not present) at the repo root:
 
@@ -551,7 +633,9 @@ Vercel needs a rewrite for SPA routes. Add `vercel.json` (if not present) at the
 
 > The repo currently does not include `vercel.json`. If deploying to Vercel, add this file before production so `/buna/` and route refreshes do not 404.
 
-#### Vercel Notes
+#### 10.2.3 Vercel Notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - Set env vars in Project Settings → Environment Variables.
 - Redeploy after env var changes.
@@ -559,7 +643,11 @@ Vercel needs a rewrite for SPA routes. Add `vercel.json` (if not present) at the
 
 ### 10.3 Netlify
 
-#### Option A: Dashboard
+[↑ Back to TOC](#table-of-contents)
+
+#### 10.3.1 Option A: Dashboard
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Netlify → **Add new site → Import an existing project**.
 2. Connect your Git provider and select the production repo/branch.
@@ -575,7 +663,9 @@ Vercel needs a rewrite for SPA routes. Add `vercel.json` (if not present) at the
 
 5. Deploy.
 
-#### Netlify SPA Fallback
+#### 10.3.2 Netlify SPA Fallback
+
+[↑ Back to TOC](#table-of-contents)
 
 This repo already includes `public/_redirects`:
 
@@ -600,7 +690,9 @@ Alternatively, you can add `netlify.toml` at the repo root:
 
 > `public/_redirects` is already sufficient for SPA fallback. Add `netlify.toml` if you want Netlify config versioned in-repo.
 
-#### Netlify Notes
+#### 10.3.3 Netlify Notes
+
+[↑ Back to TOC](#table-of-contents)
 
 - After changing `VITE_*`, trigger a **new deploy**.
 - Add the Netlify/custom domain to **Authorized JavaScript origins** in Google OAuth.
@@ -610,7 +702,11 @@ Alternatively, you can add `netlify.toml` at the repo root:
 
 ## 11. Connect the Webhook & First Sign-In to `/buna`
 
+[↑ Back to TOC](#table-of-contents)
+
 ### 11.1 Make Sure the Frontend Knows the Webhook URL
+
+[↑ Back to TOC](#table-of-contents)
 
 Two options:
 
@@ -619,6 +715,8 @@ Two options:
 
 ### 11.2 Test Connection
 
+[↑ Back to TOC](#table-of-contents)
+
 In `/buna`:
 
 1. Paste the `/exec` webhook URL.
@@ -626,6 +724,8 @@ In `/buna`:
 3. Confirm success and backend version (if shown).
 
 ### 11.3 First Sign-In (Handover Example)
+
+[↑ Back to TOC](#table-of-contents)
 
 Use the **`bookings@rumahanaksurga.com`** account (or the bootstrap email you set in `BOOTSTRAP_SUPERADMIN_EMAIL`).
 
@@ -636,6 +736,8 @@ Use the **`bookings@rumahanaksurga.com`** account (or the bootstrap email you se
 5. Verify admin tabs appear, including **Access & Roles**.
 
 ### 11.4 If Sign-In Fails
+
+[↑ Back to TOC](#table-of-contents)
 
 Check in order:
 
@@ -650,6 +752,8 @@ Check in order:
 ---
 
 ## 12. Post-Go-Live Hardening
+
+[↑ Back to TOC](#table-of-contents)
 
 After the first successful sign-in:
 
@@ -667,7 +771,11 @@ After the first successful sign-in:
 
 ## 13. Operations & Maintenance
 
-### Deploy Frontend Changes
+[↑ Back to TOC](#table-of-contents)
+
+### 13.1 Deploy Frontend Changes
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 npm run lint
@@ -677,7 +785,9 @@ npm run build
 
 Deploy `dist/` according to platform (Cloudflare/Vercel/Netlify will build automatically if Git integration is active).
 
-### Deploy Apps Script Changes
+### 13.2 Deploy Apps Script Changes
+
+[↑ Back to TOC](#table-of-contents)
 
 ```bash
 npm run build:gas
@@ -686,11 +796,15 @@ node --check < google-apps-script/Code.gs
 
 Paste into Apps Script → Save → **Deploy New version**.
 
-### Runtime Configuration Changes
+### 13.3 Runtime Configuration Changes
+
+[↑ Back to TOC](#table-of-contents)
 
 Use `/buna` → **System Configuration**. A save is only considered successful when the backend confirms the read-back.
 
-### Audit & Access
+### 13.4 Audit & Access
+
+[↑ Back to TOC](#table-of-contents)
 
 - Use **Activity Logs** for audit.
 - Use **Access & Roles** for users/roles/sessions.
@@ -699,6 +813,8 @@ Use `/buna` → **System Configuration**. A save is only considered successful w
 ---
 
 ## 14. Troubleshooting
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -731,6 +847,8 @@ flowchart TD
 ---
 
 ## 15. Key File Reference
+
+[↑ Back to TOC](#table-of-contents)
 
 | File | Purpose |
 |---|---|

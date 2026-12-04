@@ -4,20 +4,22 @@
 
 ## Table of Contents
 
-- [Platform](#platform)
-- [Users](#users)
-- [Product Purpose](#product-purpose)
-- [Positioning](#positioning)
-- [Operating Context](#operating-context)
-- [Capabilities and Constraints](#capabilities-and-constraints)
-- [Brand Commitments](#brand-commitments)
-- [Evidence on Hand](#evidence-on-hand)
-- [Product Principles](#product-principles)
-- [Accessibility & Inclusion](#accessibility--inclusion)
+- [1. Platform](#1-platform)
+- [2. Users](#2-users)
+- [3. Product Purpose](#3-product-purpose)
+- [4. Positioning](#4-positioning)
+- [5. Operating Context](#5-operating-context)
+- [6. Capabilities and Constraints](#6-capabilities-and-constraints)
+- [7. Brand Commitments](#7-brand-commitments)
+- [8. Evidence on Hand](#8-evidence-on-hand)
+- [9. Product Principles](#9-product-principles)
+- [10. Accessibility & Inclusion](#10-accessibility--inclusion)
 
 ---
 
-## Platform
+## 1. Platform
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS Booking is a visitor reservation and operations platform for Rumah Anak Surga (RAnS) Semarang. It runs as a web React SPA for public visitors and administrators, backed by Google Apps Script and Google Sheets, with Google Calendar and email integrations.
 
@@ -49,29 +51,39 @@ mindmap
       Auditability
 ```
 
-## Users
+## 2. Users
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Public visitors (primary):** Families, communities, and donors who want to book a visit to Rumah Anak Surga Semarang. Their situation is often time-constrained and emotionally sensitive; their job is to request a visit confidently and easily without disrupting the children’s routine.
 - **Admin staff / Pengurus / Buna (primary):** Caregivers and administrators who review visit requests, manage capacity and schedules, communicate decisions, and maintain operational settings. Their job is to run visit operations reliably with minimal friction, even when juggling caregiving duties.
 
 Both audiences are first-class. Future work should balance visitor ease with admin operational reliability.
 
-## Product Purpose
+## 3. Product Purpose
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS Booking is a visitor booking and management system for **Rumah Anak Surga (RAnS) Semarang**, a home for abandoned infants and toddlers. It exists to make visits possible in a way that protects the children’s routine, gives visitors a clear and respectful booking experience, and gives staff a dependable way to review, schedule, and communicate visit decisions. Success means visits are booked and managed accurately, with clear expectations, appropriate capacity control, and minimal operational burden on staff.
 
-## Positioning
+## 4. Positioning
+
+[↑ Back to TOC](#table-of-contents)
 
 RAnS Booking is a **routine-protective booking system** for a sensitive child-care institution. Unlike a generic booking form, it treats availability, approval, capacity, scheduling rules, and communication as safeguards for the children’s daily routine and the institution’s operating reality, not just calendar logistics.
 
-## Operating Context
+## 5. Operating Context
+
+[↑ Back to TOC](#table-of-contents)
 
 - The product serves visit scheduling for a real child home (panti/rumah anak) where children’s rest, care routines, and group capacity constrain when visits can happen.
 - Admin users are caregivers/administrators (Pengurus/Buna) who may have limited time and digital training; the interface must support clear, low-friction operation.
 - Admin work may happen on **shared devices across shifts**; sessions, handover, login/logout, and visible state must be safe and clear.
 - The system operates in a real-world context with existing contact channels (WhatsApp, email) and operational coordination outside the app.
 
-## Capabilities and Constraints
+## 6. Capabilities and Constraints
+
+[↑ Back to TOC](#table-of-contents)
 
 **Confirmed capabilities (from current product):**
 - Public 4-step booking wizard (Identitas → Jadwal & Slot → Rencana Kunjungan → Konfirmasi) for visit requests, with live availability, slot/capacity rules, blocked dates, **special event days** (`full_day` locks the date to the event purpose; `time_window` reserves only the event window while normal purposes can book outside it), lead time, and rest/break windows.
@@ -92,14 +104,18 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 - Any stricter data-retention, PII handling, or compliance policy beyond current implementation behavior should be confirmed before being treated as binding.
 - Specific device/browser support targets for shared-shift hardware should be confirmed if future work depends on them.
 
-## Brand Commitments
+## 7. Brand Commitments
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Name:** “Rumah Anak Surga” in product/navigation contexts; “Rumah Anak Surga Semarang” on first/formal mentions; “RAnS” only in compact/internal contexts.
 - **Voice:** Indonesian, formal but warm. Use “Anda”; avoid “kamu/kalian”. Language should be clear, respectful, and plain enough for low digital literacy users.
 - **Assets/identity:** Use existing confirmed logo and favicon/app icon assets in `public/assets/img/`; do not recolor, distort, or invent alternate logos/taglines/English brand names.
 - **Contact identity (confirmed):** WhatsApp `0812-2605-7151` (`wa.me/6281226057151`), email `rans@rumahanaksurga.com`.
 
-## Evidence on Hand
+## 8. Evidence on Hand
+
+[↑ Back to TOC](#table-of-contents)
 
 - Product/design documentation: `README.md`, `docs/DESIGN.md`, `docs/USERGUIDE.md`, `ARCHITECTURE.md`.
 - Codebase implementation: `src/` (React/Vite/Tailwind frontend), `server.ts` + `server/` (local Express backend), `src/utils/gas/*.gs` and `google-apps-script/Code.gs` (Apps Script source/generated output).
@@ -108,7 +124,9 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 
 **Absences / do not fabricate:** Do not invent testimonials, donor/customer quotes, impact metrics, pricing, partnerships, certifications, or compliance claims not present in confirmed project evidence.
 
-## Product Principles
+## 9. Product Principles
+
+[↑ Back to TOC](#table-of-contents)
 
 1. **Protect the children’s routine first.** Scheduling, capacity, and approval rules are safeguards for care, not just workflow features.
 2. **Be clear and respectful for everyone.** Public visitors and staff should understand what is happening, what to do next, and why, in plain Indonesian.
@@ -116,7 +134,9 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 4. **Be trustworthy with real data.** Show accurate state, name where data is saved, preserve auditability, and never fabricate evidence or confirmations.
 5. **Keep the system maintainable.** Prefer durable, understandable flows and configuration over fragile, operator-dependent workarounds.
 
-## Accessibility & Inclusion
+## 10. Accessibility & Inclusion
+
+[↑ Back to TOC](#table-of-contents)
 
 - Target **WCAG 2.1 AA** as the baseline accessibility standard.
 - Support **low digital literacy**: use plain, concrete Indonesian language; clear labels; actionable errors; minimal jargon; and recoverable flows.

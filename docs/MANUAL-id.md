@@ -8,11 +8,11 @@
 ## Daftar Isi
 
 - [1. Gambaran Cepat](#1-gambaran-cepat)
-  - [Apa yang bisa dilakukan admin?](#apa-yang-bisa-dilakukan-admin)
+  - [1.1 Apa yang bisa dilakukan admin?](#11-apa-yang-bisa-dilakukan-admin)
 - [2. Akses & Peran](#2-akses--peran)
-  - [Login Admin](#login-admin)
-  - [Role Default](#role-default)
-  - [Edit Profil Sendiri](#edit-profil-sendiri)
+  - [2.1 Login Admin](#21-login-admin)
+  - [2.2 Role Default](#22-role-default)
+  - [2.3 Edit Profil Sendiri](#23-edit-profil-sendiri)
 - [3. Orientasi Antarmuka](#3-orientasi-antarmuka)
   - [3.1 Halaman Publik `/`](#31-halaman-publik-)
   - [3.2 Portal Admin `/buna`](#32-portal-admin-buna)
@@ -20,11 +20,11 @@
   - [3.4 Visibilitas Tab dan Izin](#34-visibilitas-tab-dan-izin)
   - [3.5 Draft Konfigurasi Bersama](#35-draft-konfigurasi-bersama)
 - [4. Onboarding Admin Pertama (Contoh: bookings@rumahanaksurga.com)](#4-onboarding-admin-pertama-contoh-bookingsrumahanaksurgacom)
-  - [Langkah 1 — Buka Portal Admin](#langkah-1--buka-portal-admin)
-  - [Langkah 2 — Login Google](#langkah-2--login-google)
-  - [Langkah 3 — Cek Koneksi Backend](#langkah-3--cek-koneksi-backend)
-  - [Langkah 4 — Verifikasi Profil Anda](#langkah-4--verifikasi-profil-anda)
-  - [Langkah 5 — Amankan Akses](#langkah-5--amankan-akses)
+  - [4.1 Langkah 1 — Buka Portal Admin](#41-langkah-1--buka-portal-admin)
+  - [4.2 Langkah 2 — Login Google](#42-langkah-2--login-google)
+  - [4.3 Langkah 3 — Cek Koneksi Backend](#43-langkah-3--cek-koneksi-backend)
+  - [4.4 Langkah 4 — Verifikasi Profil Anda](#44-langkah-4--verifikasi-profil-anda)
+  - [4.5 Langkah 5 — Amankan Akses](#45-langkah-5--amankan-akses)
 - [5. Mengelola Akun & Peran di Akses & Peran](#5-mengelola-akun--peran-di-akses--peran)
   - [5.1 Menambah Akun Admin Baru](#51-menambah-akun-admin-baru)
   - [5.2 Mengubah/Suspend/Hapus User](#52-mengubahsuspendhapus-user)
@@ -72,6 +72,8 @@
 
 ## 1. Gambaran Cepat
 
+[↑ Back to TOC](#daftar-isi)
+
 **RAnS Booking** digunakan untuk dua tujuan utama:
 
 | Pengguna | URL | Tujuan |
@@ -79,7 +81,9 @@
 | **Publik / pengunjung** | `/` | Mengajukan permintaan reservasi kunjungan |
 | **Staf / admin** | `/buna/` | Meninjau, menyetujui, menolak, membuat, mengubah, dan mengelola reservasi serta konfigurasi |
 
-### Apa yang bisa dilakukan admin?
+### 1.1 Apa yang bisa dilakukan admin?
+
+[↑ Back to TOC](#daftar-isi)
 
 Tergantung izin RBAC, admin dapat:
 
@@ -95,13 +99,19 @@ Tergantung izin RBAC, admin dapat:
 
 ## 2. Akses & Peran
 
-### Login Admin
+[↑ Back to TOC](#daftar-isi)
+
+### 2.1 Login Admin
+
+[↑ Back to TOC](#daftar-isi)
 
 - Login admin menggunakan **Google Sign-In**.
 - Tidak ada password internal aplikasi.
 - Akun Google Anda harus **diprovinsi/diizinkan** oleh Super Admin di **Akses & Peran**.
 
-### Role Default
+### 2.2 Role Default
+
+[↑ Back to TOC](#daftar-isi)
 
 | Role | Deskripsi |
 |---|---|
@@ -112,7 +122,9 @@ Tergantung izin RBAC, admin dapat:
 
 > **Catatan:** UI dapat menyembunyikan tombol berdasarkan izin, tetapi backend tetap memeriksa izin. Ini normal dan aman.
 
-### Edit Profil Sendiri
+### 2.3 Edit Profil Sendiri
+
+[↑ Back to TOC](#daftar-isi)
 
 Di **Akses & Peran → Akun Admin**, pengguna dapat mengedit **profil sendiri**:
 
@@ -133,7 +145,11 @@ Aturan username:
 
 ## 3. Orientasi Antarmuka
 
+[↑ Back to TOC](#daftar-isi)
+
 ### 3.1 Halaman Publik `/`
+
+[↑ Back to TOC](#daftar-isi)
 
 Yang akan dilihat pengunjung:
 
@@ -143,6 +159,8 @@ Yang akan dilihat pengunjung:
 - Layar sukses dengan **ID Reservasi**, **Kode Konfirmasi**, tombol kalender/ICS, WhatsApp, dan (jika aktif) Kelola Reservasi.
 
 ### 3.2 Portal Admin `/buna`
+
+[↑ Back to TOC](#daftar-isi)
 
 Setelah login, layout utama:
 
@@ -156,6 +174,8 @@ Setelah login, layout utama:
 | **FAB / toast** | Tombol buat mobile dan toast undo/status |
 
 ### 3.3 Anatomi Shell Admin
+
+[↑ Back to TOC](#daftar-isi)
 
 | Area | Yang terlihat | Fungsinya | Catatan |
 |---|---|---|---|
@@ -171,6 +191,8 @@ Setelah login, layout utama:
 
 ### 3.4 Visibilitas Tab dan Izin
 
+[↑ Back to TOC](#daftar-isi)
+
 Tab yang tampil dihitung dari izin Anda. Jika tidak ada tab yang diizinkan, aplikasi kembali ke Reservasi.
 
 | Tab (UI) | Tampil jika | Gate izin utama di dalam tab |
@@ -185,6 +207,8 @@ Tab yang tampil dihitung dari izin Anda. Jika tidak ada tab yang diizinkan, apli
 
 ### 3.5 Draft Konfigurasi Bersama
 
+[↑ Back to TOC](#daftar-isi)
+
 Config, Template Email, dan Sheets memakai **satu draft** dalam sesi admin. Ini praktis, tapi Anda harus paham efek Simpan dan Batal.
 
 | Aksi | Yang sebenarnya terjadi | Hasil yang diharapkan | Waspada |
@@ -197,6 +221,8 @@ Config, Template Email, dan Sheets memakai **satu draft** dalam sesi admin. Ini 
 ---
 
 ## 4. Onboarding Admin Pertama (Contoh: bookings@rumahanaksurga.com)
+
+[↑ Back to TOC](#daftar-isi)
 
 Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, Apps Script, webhook, dan bootstrap Super Admin ke `bookings@rumahanaksurga.com`.
 
@@ -216,24 +242,32 @@ flowchart TD
   J --> K[Siap operasi harian]
 ```
 
-### Langkah 1 — Buka Portal Admin
+### 4.1 Langkah 1 — Buka Portal Admin
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Buka `https://<domain-anda>/buna`.
 2. Pastikan halaman login admin tampil.
 
-### Langkah 2 — Login Google
+### 4.2 Langkah 2 — Login Google
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Klik **Continue with Google**.
 2. Pilih akun **`bookings@rumahanaksurga.com`** (atau akun terprovisi).
 3. Jika berhasil, Anda masuk ke dashboard admin.
 
-### Langkah 3 — Cek Koneksi Backend
+### 4.3 Langkah 3 — Cek Koneksi Backend
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Lihat indikator status sinkron di header.
 2. Jika ada error webhook, buka **Google Sheets & Script** atau panel koneksi di login.
 3. Pastikan URL `/exec` benar dan tes ping berhasil.
 
-### Langkah 4 — Verifikasi Profil Anda
+### 4.4 Langkah 4 — Verifikasi Profil Anda
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Buka tab **Akses & Peran**.
 2. Di **Akun Admin**, cari baris dengan badge **Akun Anda**.
@@ -248,7 +282,9 @@ flowchart TD
 | Nama tampilan | `Booking RAnS` |
 | Username | `booking.rans` |
 
-### Langkah 5 — Amankan Akses
+### 4.5 Langkah 5 — Amankan Akses
+
+[↑ Back to TOC](#daftar-isi)
 
 - Pastikan Anda login sebagai Super Admin yang benar.
 - Jangan bagikan akun Super Admin untuk operasi harian.
@@ -258,9 +294,13 @@ flowchart TD
 
 ## 5. Mengelola Akun & Peran di Akses & Peran
 
+[↑ Back to TOC](#daftar-isi)
+
 Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`, dan `system.manage_sessions` yang tepat dapat mengelolanya penuh.
 
 ### 5.1 Menambah Akun Admin Baru
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Buka **Akses & Peran**.
 2. Di **Akun Admin**, klik aksi tambah user.
@@ -277,6 +317,8 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 
 ### 5.2 Mengubah/Suspend/Hapus User
 
+[↑ Back to TOC](#daftar-isi)
+
 | Aksi | Siapa yang bisa | Yang terjadi | Gunakan saat |
 |---|---|---|---|
 | **Edit profil sendiri** | Admin terautentikasi pada baris sendiri | Bisa edit Nama tampilan & Username saja. | Koreksi nama/handle. |
@@ -288,6 +330,8 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 **Proteksi:** Super Admin aktif terakhir tidak bisa dihapus, diturunkan, atau disuspend. Role sistem terproteksi tidak bisa dihapus.
 
 ### 5.3 Mengelola Role & Permission
+
+[↑ Back to TOC](#daftar-isi)
 
 1. Buka bagian **Peran & Izin**.
 2. Buat role kustom atau edit role non-sistem (sesuai kebijakan).
@@ -301,6 +345,8 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 | **Custom role** | Ya, jika punya `roles.edit` / `roles.assign_permissions` | Ya, jika punya `roles.delete` dan role tidak terpakai/terproteksi | Terbaik untuk peran operasional spesifik. |
 
 ### 5.4 Bagian Akun Admin
+
+[↑ Back to TOC](#daftar-isi)
 
 **Tujuan:** mengelola siapa yang bisa login ke `/buna`, role-nya, dan status aktifnya.
 
@@ -321,6 +367,8 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 | **Status** | Active/Suspended | Suspended mencabut akses. | Jangan suspend Super Admin aktif terakhir. |
 
 ### 5.5 Bagian Peran dan Izin
+
+[↑ Back to TOC](#daftar-isi)
 
 **Tujuan:** mendefinisikan bundel permission yang dapat digunakan ulang.
 
@@ -346,6 +394,8 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 
 ### 5.6 Use Case Akses
 
+[↑ Back to TOC](#daftar-isi)
+
 | Skenario | Setup yang disarankan | Hasil yang diharapkan |
 |---|---|---|
 | **Onboard Booking Manager** | Buat user, tetapkan `Booking Manager`, Active. | Bisa kelola booking/kalender/email tapi tidak bisa ubah role/user/sesi sistem. |
@@ -357,9 +407,13 @@ Tab ini adalah pusat kontrol akses. Hanya role dengan izin `users.*`, `roles.*`,
 
 ## 6. Setup Sistem Konfigurasi
 
+[↑ Back to TOC](#daftar-isi)
+
 Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersediaan, alur reservasi, kebijakan formulir, notifikasi, konten publik, dan keamanan/tampilan.
 
 ### 6.1 Cara Konfigurasi Diorganisasi
+
+[↑ Back to TOC](#daftar-isi)
 
 | Sub-tab (UI) | Tujuan | Mempengaruhi publik `/`? | Mempengaruhi admin `/buna`? |
 |---|---|---|---|
@@ -373,6 +427,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.2 Urutan First-Run yang Disarankan
 
+[↑ Back to TOC](#daftar-isi)
+
 > **Contoh di bawah adalah nilai sampel, bukan default pabrik.** Lihat [12.3 Referensi Cepat Default](#123-referensi-cepat-default) untuk default aktual.
 
 1. **Konten Publik → Profil & Kontak** — set nama organisasi, alamat, WhatsApp, dan email kontak admin. Ini juga memberi makan notifikasi dan template kalender/event.
@@ -385,6 +441,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 8. **Keamanan & Tampilan** — timeout sesi, versi consent, retensi audit, format tanggal/jam/timezone.
 
 ### 6.3 Menyimpan, Memverifikasi, dan Membuang Perubahan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Kontrol (UI) | Perilaku | Hasil yang diharapkan | Waspada |
 |---|---|---|---|
@@ -404,6 +462,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.4 Ketersediaan (Availability)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** menentukan kapan pengunjung bisa booking, bagaimana slot dibuat, dan kapan tanggal/waktu ditutup.  
 **Mempengaruhi publik:** pemilih slot, tanggal/waktu tidak tersedia, perilaku hari acara.  
 **Mempengaruhi admin:** kapasitas kalender, blok tanggal, peringatan override.
@@ -420,7 +480,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Hari Acara Khusus** | Tanggal acara, sehari penuh atau periode waktu | HUT, Maulid, Lebaran, event internal | Aturan acara menimpa perilaku tujuan/slot normal. |
 | **Pola Tanggal Berulang** | Aturan blokir berulang | Rapat bulanan, penutupan rutin | Tanggal yang cocok otomatis terblokir. |
 
-#### Interval Slot & Jam Operasional Default
+#### 6.4.1 Interval Slot & Jam Operasional Default
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -432,7 +494,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** mengatur jadwal dasar.  
 **Hasil yang diharapkan:** wizard publik menampilkan slot pada interval terpilih antara jam default, sampai batas hari ke depan.
 
-#### Hari & Jam Operasional per Hari
+#### 6.4.2 Hari & Jam Operasional per Hari
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -444,7 +508,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** akhir pekan/Jumat punya jam berbeda, atau hari tertentu tutup.  
 **Hasil yang diharapkan:** hanya hari buka yang tersedia; tiap hari buka memakai jam khusus atau default.
 
-#### Waktu Istirahat Harian
+#### 6.4.3 Waktu Istirahat Harian
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -457,7 +523,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** istirahat makan siang, istirahat staf/ibadah, waktu ruang tidak tersedia rutin.  
 **Hasil yang diharapkan:** slot yang tumpang tindih dengan istirahat tidak bisa dibooking.
 
-#### Kebijakan Waktu Blokir
+#### 6.4.4 Kebijakan Waktu Blokir
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -470,7 +538,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** sesekali perlu booking di atas jam istirahat untuk kasus khusus.  
 **Hasil yang diharapkan:** aktor terpilih bisa memilih slot terblokir, dengan peringatan; perilaku kuota mengikuti toggle.
 
-#### Tanggal Libur & Pengecualian
+#### 6.4.5 Tanggal Libur & Pengecualian
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -484,7 +554,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** libur nasional, event internal, renovasi, penutupan parsial.  
 **Hasil yang diharapkan:** pengunjung tidak bisa memilih tanggal/waktu terblokir; kalender menampilkan penutupan.
 
-#### Hari Acara Khusus
+#### 6.4.6 Hari Acara Khusus
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -501,7 +573,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Gunakan saat:** HUT RAnS, Maulid, Lebaran, atau event internal terbatas waktu.  
 **Hasil yang diharapkan:** `full_day` mengunci tujuan ke acara seharian; `time_window` hanya mencadangkan jendela terpilih untuk tujuan acara.
 
-#### Pola Tanggal Berulang
+#### 6.4.7 Pola Tanggal Berulang
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -521,6 +595,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.5 Alur Reservasi (Reservation Flow)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengontrol bagaimana booking disetujui, diubah, dikelola mandiri, ditransisikan, auto-approve kondisional, dan diselesaikan.  
 **Mempengaruhi publik:** status booking awal, kemampuan self-service, perilaku batal/jadwal ulang.  
 **Mempengaruhi admin:** tombol aksi yang valid dan notifikasi/efek samping.
@@ -535,7 +611,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Auto-approve Kondisional** | Aturan auto-approve kondisional | Menyetujui otomatis booking risiko rendah | Booking yang cocok auto-approve meski mode dasar manual. |
 | **Penyelesaian Reservasi** | Penyelesaian manual/otomatis | Penutupan pasca-kunjungan dan timing terima kasih | Kunjungan approved menjadi completed sesuai kebijakan. |
 
-#### Alur Persetujuan & Perubahan Jadwal
+#### 6.5.1 Alur Persetujuan & Perubahan Jadwal
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -543,7 +621,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Izin Ubah Jadwal saat Pending** | Admin boleh reschedule booking pending. | Off default. | Email perubahan jadwal hanya terkirim jika jadwal benar-benar berubah. |
 | **Izin Ubah Jadwal saat Disetujui** | Admin boleh reschedule booking approved. | Off default. | Event kalender diperbarui saat sinkron aktif. |
 
-#### Layanan Mandiri Publik
+#### 6.5.2 Layanan Mandiri Publik
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -551,7 +631,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Izinkan pembatalan publik** | Pengunjung bisa batalkan booking sendiri. | On default di policy, efektif hanya saat master on. | Aturan status/kebijakan tetap berlaku. |
 | **Izinkan ubah jadwal publik** | Pengunjung bisa reschedule ke slot tersedia. | On default di policy, efektif hanya saat master on. | Kapasitas, lead time, dan aturan publik tetap divalidasi. |
 
-#### Aturan Transisi Status
+#### 6.5.3 Aturan Transisi Status
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -559,7 +641,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Wajib Alasan saat Membatalkan** | Wajibkan alasan pembatalan. | Off default. | Berguna untuk jejak operasional. |
 | **Izinkan Batalkan Reservasi Disetujui** | Izinkan/blokir pembatalan booking approved. | On default. | Nonaktifkan untuk mencegah pembatalan tidak sengaja pada jadwal terkonfirmasi. |
 
-#### Auto-approve Kondisional
+#### 6.5.4 Auto-approve Kondisional
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -568,7 +652,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Batasi Tujuan Kunjungan (opsional)** | ID tujuan yang diizinkan. | Kosong = semua tujuan. | Menggunakan ID tujuan; label tampil di UI. |
 | **Batasi Hari Kunjungan (opsional)** | Hari yang diizinkan. | Kosong = semua hari. | Hari non-operasional bisa dipilih sebagai syarat tapi ketersediaan normal tetap berlaku. |
 
-#### Penyelesaian Reservasi
+#### 6.5.5 Penyelesaian Reservasi
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -578,11 +664,15 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.6 Kuota & Batas (Quota & Limits)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengontrol lead time booking, kapasitas slot/hari, pengecualian override admin, dan prefiks kode booking.  
 **Mempengaruhi publik:** apakah slot/tanggal bisa dipilih.  
 **Mempengaruhi admin:** kemampuan override dengan peringatan.
 
-#### Batas Waktu & Kuota
+#### 6.6.1 Batas Waktu & Kuota
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -593,7 +683,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Maks. Pengunjung per Hari** | Total tamu per hari. | 1–100. Default: 25. | UI menyarankan `slot tersedia × maxVisitorsPerSlot`. |
 | **Pengecualian admin: lewati kuota harian** | Admin bisa melebihi cap harian. | Off default. | Gunakan hemat; bisa membebani operasi. |
 
-#### Kode Reservasi & Konfirmasi
+#### 6.6.2 Kode Reservasi & Konfirmasi
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -602,11 +694,15 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.7 Formulir (Form dan Tujuan Kunjungan)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mendefinisikan tujuan kunjungan yang bisa dipilih pengunjung dan field mana yang wajib/opsional/tersembunyi.  
 **Mempengaruhi publik:** langkah wizard "Rencana Kunjungan".  
 **Mempengaruhi admin:** validasi booking manual mengikuti aturan inti yang sama.
 
-#### Tujuan Utama Kunjungan
+#### 6.7.1 Tujuan Utama Kunjungan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -622,7 +718,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Instruksi khusus tujuan (opsional)** | Teks bantuan ekstra. | Textarea. | Bagus untuk syukuran/medis/grup besar. |
 | **Tambah / Hapus** | Tambah/hapus tujuan. | Dialog konfirmasi hapus. | Minimal satu tujuan harus ada; booking lama menyimpan ID tujuan tersimpan. |
 
-#### Kebijakan Formulir Kunjungan
+#### 6.7.2 Kebijakan Formulir Kunjungan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -635,11 +733,15 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.8 Notifikasi & Otomasi (Notifications & Automation)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengontrol email mana yang dikirim, kapan pengingat/terima kasih terjadi, alert/SLA admin, dan sinkron Google Calendar.  
 **Mempengaruhi publik:** email pembatalan/jadwal ulang/persetujuan/penolakan/pengingat/terima kasih.  
 **Mempengaruhi admin:** uji email, alert admin, sinkron/resync kalender.
 
-#### Notifikasi Pengunjung
+#### 6.8.1 Notifikasi Pengunjung
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -652,7 +754,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Pengingat kunjungan** | Email pengingat. | On default. | Juga perlu lead time > 0, otomasi pengingat aktif, dan otomasi harian GAS di mode webhook. |
 | **Ucapan terima kasih** | Email terima kasih. | On default. | Tunduk pada eligibility, thankYouSent, status dikecualikan, mode penyelesaian. |
 
-#### Perilaku otomatisasi
+#### 6.8.2 Perilaku otomatisasi
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -662,7 +766,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Pengingat Sebelum Kunjungan** | Lead time sebelum kunjungan. | 0–168 jam langkah 15 menit. Default: 24 jam. | 0 menonaktifkan pengingat. |
 | **Jeda Penyelesaian Otomatis** | Grace period setelah akhir kunjungan. | 0–720 jam langkah 15 menit. Default: 4 jam. | Juga dipakai sebelum timing auto terima kasih/auto-complete. |
 
-#### Notifikasi Admin
+#### 6.8.3 Notifikasi Admin
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -673,7 +779,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Ambang SLA (Jam)** | Threshold SLA pending. | 0,1,2,4,8,12,24,48,72,96,120,168. Default: 0. | Toggle event saja tidak cukup saat threshold 0. |
 | **Penerima admin tambahan** | Email penerima tambahan. | Maks 20, deduped. | Email kontak utama organisasi (Konten Publik → Profil & Kontak) selalu menerima notifikasi admin. |
 
-#### Pengaturan Kalender
+#### 6.8.4 Pengaturan Kalender
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -687,11 +795,15 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.9 Konten Publik (Public Content)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengelola apa yang dilihat pengunjung di halaman publik dan info kontak/link/panduan yang dipublikasikan.  
 **Mempengaruhi publik:** hero, banner, pesan sukses, WhatsApp, map/donation links, panduan, profil/kontak.  
 **Mempengaruhi admin/email:** `{{bookingURL}}` berasal dari URL Booking Publik; email notifikasi admin utama berasal dari Profil & Kontak.
 
-#### Banner & Pesan Publik
+#### 6.9.1 Banner & Pesan Publik
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -701,7 +813,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Tampilkan konfeti perayaan** | Menampilkan konfeti perayaan di layar terima kasih publik. | On/Off. Default: On. | Otomatis dinonaktifkan untuk pengunjung dengan preferensi reduced motion. |
 | **Gaya konfeti** | Gaya animasi konfeti. | `Kembang api (fireworks)`, `Meriam kiri-kanan (cannon)`, `Semburan samping (side)`. Default: fireworks. | Hanya berlaku saat konfeti aktif. |
 
-#### Judul & Pesan WhatsApp
+#### 6.9.2 Judul & Pesan WhatsApp
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -709,7 +823,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Subjudul hero publik (opsional)** | Override subjudul hero. | Teks. | Jaga singkat dan hangat. |
 | **Template pesan WhatsApp (opsional)** | Pesan WhatsApp pra-isi. | Teks dengan token. | Token: `{{bookingId}}`, `{{visitorName}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`, `{{orgPhone}}`. |
 
-#### Tautan & Informasi Kontak Publik
+#### 6.9.3 Tautan & Informasi Kontak Publik
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -718,7 +834,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Jam kontak / respons (opsional)** | Teks jam kontak. | Teks. | Mengatur ekspektasi pengunjung. |
 | **URL Booking Publik (Produksi)** | URL booking publik untuk variabel email `{{bookingURL}}`. | URL. | Wajib jika ingin link self-service/kelola di email mengarah ke produksi. |
 
-#### Konten Panduan (Opsional)
+#### 6.9.4 Konten Panduan (Opsional)
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -727,7 +845,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Wishlist donasi** | Daftar wishlist donasi. | Textarea. | Opsional. |
 | **Etika kunjungan** | Etika kunjungan. | Textarea. | Membantu keamanan bayi/balita. |
 
-#### Profil & Kontak
+#### 6.9.5 Profil & Kontak
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -738,11 +858,15 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.10 Keamanan & Tampilan (Security & Display)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengontrol perilaku sesi admin, keterlacakan consent, retensi audit, dan format tampilan.  
 **Mempengaruhi publik:** versi consent tercatat pada booking; tampilan tanggal/jam/timezone.  
 **Mempengaruhi admin:** TTL sesi, retensi audit, format.
 
-#### Sesi & Persetujuan
+#### 6.10.1 Sesi & Persetujuan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -750,7 +874,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Versi teks persetujuan (consent)** | Versi consent tercatat pada booking baru. | Teks, maks panjang normalisasi. Default: `v1`. | Ubah saat pedoman/persetujuan publik berubah material. |
 | **Retensi log audit (hari)** | Retensi log audit/error. | 0–3650. Default: 0 (simpan selamanya). | Pembersihan berjalan oleh otomasi harian; 0 berarti tanpa auto-cleanup. |
 
-#### Format Tampilan
+#### 6.10.2 Format Tampilan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
@@ -759,6 +885,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Zona Waktu** | Label timezone tampilan. | Opsi WIB/WITA/WIT; default WIB. | Label/tampilan saja; tidak mengonversi HH:mm tersimpan. |
 
 ### 6.11 Resep Tugas
+
+[↑ Back to TOC](#daftar-isi)
 
 | Tujuan | Ke mana | Field yang diatur | Hasil yang diharapkan |
 |---|---|---|---|
@@ -774,6 +902,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 6.12 Playbook Salah Konfigurasi
 
+[↑ Back to TOC](#daftar-isi)
+
 | Gejala | Penyebab kemungkinan | Perbaikan |
 |---|---|---|
 | **Tanggal acara tidak memblokir kunjungan biasa** | Hari acara khusus nonaktif, unpublished, cakupan salah, atau tanggal salah | Cek **Aktifkan Hari Acara Khusus**, status publish event, tanggal, dan cakupan (`full_day` vs `time_window`). |
@@ -788,10 +918,14 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ## 7. Operasional Booking (Daftar Reservasi)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** mengelola siklus hidup booking — meninjau permintaan masuk, menyetujui/menolak/menyelesaikan/membatalkan/menjadwal ulang, membuat booking manual, memeriksa kapasitas, dan mengekspor data.  
 **Tab utama:** **Daftar Reservasi** (`bookings.view`).
 
 ### 7.1 Yang Bisa Anda Lakukan
+
+[↑ Back to TOC](#daftar-isi)
 
 | Aksi | Label UI | Izin | Kapan digunakan | Hasil yang diharapkan |
 |---|---|---|---|---|
@@ -811,6 +945,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 7.2 Toolbar dan Filter
 
+[↑ Back to TOC](#daftar-isi)
+
 | Field/kontrol (UI) | Fungsinya | Opsi / default | Hasil yang diharapkan | Catatan |
 |---|---|---|---|---|
 | **Pencarian / trigger pencarian global** | Membuka pencarian global atau memfilter booking | Teks; placeholder `Cari reservasi, halaman, atau aksi...` | Mempersempit hasil booking | `Ctrl/⌘+K`, `/`, atau `F`. |
@@ -820,12 +956,16 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 7.3 Panel Kapasitas dan Kunjungan Terdekat
 
+[↑ Back to TOC](#daftar-isi)
+
 | Panel | Yang ditampilkan | Aksi | Hasil yang diharapkan |
 |---|---|---|---|
 | **Kapasitas Hari Ini** | Pengunjung terpakai/maks, chip tone, progress bar, approved/waiting/remaining, kunjungan approved saat ini/berikutnya, ringkasan blocker | Collapse/expand di mobile | Penilaian beban hari ini cepat. |
 | **Jadwal Terdekat** | Kunjungan terkonfirmasi mendatang | Tombol `Kalender`, pilih/buka booking | Lompat ke tampilan operasional dekat. |
 
 ### 7.4 Modal Detail Booking
+
+[↑ Back to TOC](#daftar-isi)
 
 | Area / field | Yang ditampilkan | Aksi | Catatan |
 |---|---|---|---|
@@ -835,6 +975,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Aksi footer** | Aksi tergantung status | Pending: approve/decline; Approved: complete/no-show/cancel | Aksi tergantung izin dan status booking. |
 
 ### 7.5 Buat Booking Manual
+
+[↑ Back to TOC](#daftar-isi)
 
 **Gunakan saat:** booking telepon/walk-in, bantuan admin, atau koreksi operasional.
 
@@ -849,6 +991,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 7.6 Tolak, Jadwal Ulang, dan Konfirmasi Status
 
+[↑ Back to TOC](#daftar-isi)
+
 | Alur | Field / kontrol | Aturan | Hasil yang diharapkan |
 |---|---|---|---|
 | **Tolak** | `Alasan Penolakan`, `Batal`, `Konfirmasi Tolak` | Alasan wajib jika `Wajib Alasan saat Menolak` aktif | Booking menjadi Declined; email penolakan bisa terkirim. |
@@ -856,6 +1000,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Konfirmasi No-show / Cancel / Complete** | Dialog konfirmasi | Kebijakan transisi status berlaku (batal-approved, aturan alasan) | Status diperbarui; undo toast tersedia 8 detik. |
 
 ### 7.7 Undo, Ekspor, dan Pitfall Umum
+
+[↑ Back to TOC](#daftar-isi)
 
 | Area | Perilaku | Waspada |
 |---|---|---|
@@ -868,7 +1014,11 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ## 8. Kalender, Email, Log, dan Integrasi
 
+[↑ Back to TOC](#daftar-isi)
+
 ### 8.1 Kalender & Kepadatan (Kalender & Kepadatan)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Tujuan:** memvisualisasikan kepadatan/kapasitas booking per hari dan mengelola ketersediaan tanggal.  
 **Izin:** `calendar.view`; tulis/blokir tanggal memerlukan **kedua** `calendar.manage` dan `config.edit`.
@@ -887,6 +1037,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 **Waspada:** Tanggal lampau tidak bisa diblokir/dibuka oleh alur ini. Tanggal terblokir berulang ditampilkan tapi tidak dihapus oleh tombol buka blokir eksplisit; edit aturan di **Konfigurasi Sistem → Ketersediaan → Pola Tanggal Berulang**.
 
 ### 8.2 Template Email Notifikasi (Template Email Notifikasi)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Tujuan:** menyesuaikan subjek/body email transaksional, preview, uji, reset, dan simpan.  
 **Izin:** `emails.view`; simpan perlu `config.edit`; kirim uji perlu `emails.send_test`.
@@ -907,6 +1059,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 8.3 Log Aktivitas (Log Aktivitas)
 
+[↑ Back to TOC](#daftar-isi)
+
 **Tujuan:** tinjauan audit dan keterlacakan kepatuhan/operasional.  
 **Izin:** `audit.view`; ekspor perlu `audit.export`.
 
@@ -917,11 +1071,14 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Filter** | Mempersempit hasil | `Cari`, `Aksi`, `Aktor`, `Dari`, `Sampai`, `Outcome`, `Target type` | Query terfilter diterapkan. |
 | **Terapkan filter / Reset** | Terapkan atau hapus filter | Tombol | Memperbarui tabel log. |
 | **Tabel log** | Inspeksi event | Waktu, aksi, aktor, target, outcome, detail | Baris desktop bisa expand; mobile pakai modal detail. |
+| **Salin detail log** | Salin satu record sebagai teks | Tombol salin di setiap baris | Menyalin waktu, aksi, aktor, target, outcome, detail, request ID, IP, user agent, dan nilai previous/new. |
 | **Paginasi** | Navigasi halaman | `Sebelumnya`, `Berikutnya` | Bergerak melalui result set. |
 
-**Waspada:** Di mode browser lokal, log bisa tidak tersedia (“Log aktivitas tidak tersedia pada mode lokal browser...”).
+**Waspada:** Di mode browser lokal, log bisa tidak tersedia (“Log aktivitas tidak tersedia pada mode lokal browser...”). `Aktor` bisa berupa identitas admin yang login atau `Automation` untuk job terjadwal (misalnya auto-complete atau catch-up terima kasih harian). Lihat [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit) dan [FAQ](./FAQ.md#2-for-adminsoperators).
 
 ### 8.4 Google Sheets & Script (Google Sheets & Apps Script)
+
+[↑ Back to TOC](#daftar-isi)
 
 **Tujuan:** menghubungkan admin/frontend ke webhook GAS dan mengelola integrasi Spreadsheet.  
 **Izin:** `system.view` atau `config.manage_integrations` untuk melihat; simpan perlu `config.edit` / `config.manage_integrations` sesuai kebutuhan.
@@ -942,7 +1099,11 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ## 9. Pencarian Global & Pintasan Keyboard
 
+[↑ Back to TOC](#daftar-isi)
+
 ### 9.1 Pencarian Global
+
+[↑ Back to TOC](#daftar-isi)
 
 | Fitur | Cara pakai | Yang ditemukan | Hasil yang diharapkan |
 |---|---|---|---|
@@ -952,6 +1113,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Aksi cepat** | Pilih aksi | `create-booking`, `refresh`, `export-csv`, `keyboard-shortcuts`, `logout` | Menjalankan aksi jika diizinkan. |
 
 ### 9.2 Pintasan Keyboard
+
+[↑ Back to TOC](#daftar-isi)
 
 | Pintasan | Aksi | Kondisi |
 |---|---|---|
@@ -964,6 +1127,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ---
 ## 10. Troubleshooting untuk Pengguna
+
+[↑ Back to TOC](#daftar-isi)
 
 | Gejala | Penyebab kemungkinan | Cek | Perbaikan |
 |---|---|---|---|
@@ -979,6 +1144,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 ---
 ## 11. Istilah Penting
 
+[↑ Back to TOC](#daftar-isi)
+
 | Istilah | Arti |
 |---|---|
 | **Booking ID** | Identifier reservasi publik/admin (prefiks dapat dikonfigurasi, mis. `RANS-...`). |
@@ -992,7 +1159,11 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 ---
 ## 12. Lampiran
 
+[↑ Back to TOC](#daftar-isi)
+
 ### 12.1 Peta Izin ke UI
+
+[↑ Back to TOC](#daftar-isi)
 
 | Izin | Area UI / efek |
 |---|---|
@@ -1019,6 +1190,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 ### 12.2 Indeks Key Konfigurasi
 
+[↑ Back to TOC](#daftar-isi)
+
 > UI-first: key di bawah untuk handover/dukungan/debugging. Edit melalui UI admin kecuali Anda melakukan migrasi terkontrol.
 
 | Area UI | Key config (tidak lengkap) |
@@ -1035,6 +1208,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Integrasi** | `googleSheetWebhookUrl`, `googleSheetId`, `googleOAuthClientId` |
 
 ### 12.3 Referensi Cepat Default
+
+[↑ Back to TOC](#daftar-isi)
 
 > Nilai di bawah adalah default kode dari `src/data/defaultConfig.ts` dan normalizer terkait. Instalasi bisa berbeda.
 

@@ -11,18 +11,20 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 - [1. System context & runtime data modes](#1-system-context--runtime-data-modes)
 - [2. Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
 - [3. Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
-- [3b. Public self-service (manage / cancel / reschedule)](#3b-public-self-service-manage--cancel--reschedule)
-- [3c. End-to-end booking lifecycle (visitor + admin)](#3c-end-to-end-booking-lifecycle-visitor--admin)
-- [4. Booking lifecycle & status transitions](#4-booking-lifecycle--status-transitions)
-- [4b. Email notification flow on status/schedule changes](#4b-email-notification-flow-on-statusschedule-changes)
-- [5. Admin journey (login to daily operations)](#5-admin-journey-login-to-daily-operations)
-- [6. Admin booking operations flow](#6-admin-booking-operations-flow)
-- [7. Calendar & capacity interpretation flow](#7-calendar--capacity-interpretation-flow)
-- [8. Admin config save flow (authoritative persistence)](#8-admin-config-save-flow-authoritative-persistence)
+- [4. Public self-service (manage / cancel / reschedule)](#4-public-self-service-manage--cancel--reschedule)
+- [5. End-to-end booking lifecycle (visitor + admin)](#5-end-to-end-booking-lifecycle-visitor--admin)
+- [6. Booking lifecycle & status transitions](#6-booking-lifecycle--status-transitions)
+- [7. Email notification flow on status/schedule changes](#7-email-notification-flow-on-statusschedule-changes)
+- [8. Admin journey (login to daily operations)](#8-admin-journey-login-to-daily-operations)
+- [9. Admin booking operations flow](#9-admin-booking-operations-flow)
+- [10. Calendar & capacity interpretation flow](#10-calendar--capacity-interpretation-flow)
+- [11. Admin config save flow (authoritative persistence)](#11-admin-config-save-flow-authoritative-persistence)
 
 ---
 
 ## 1. System context & runtime data modes
+
+[↑ Back to TOC](#table-of-contents)
 
 How the SPA chooses where data lives at runtime (no build-time mode flag).
 
@@ -52,6 +54,8 @@ Notes:
 ---
 
 ## 2. Public visitor journey (end-to-end)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 journey
@@ -84,6 +88,8 @@ journey
 
 ## 3. Public booking flow (wizard & validation)
 
+[↑ Back to TOC](#table-of-contents)
+
 ```mermaid
 flowchart TD
   A[Open / public page] --> B[Load public config + sanitized bookings/availability]
@@ -111,7 +117,9 @@ Key rules:
 
 ---
 
-## 3b. Public self-service (manage / cancel / reschedule)
+## 4. Public self-service (manage / cancel / reschedule)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -133,7 +141,9 @@ flowchart TD
   L -->|fail| I
 ```
 
-## 3c. End-to-end booking lifecycle (visitor + admin)
+## 5. End-to-end booking lifecycle (visitor + admin)
+
+[↑ Back to TOC](#table-of-contents)
 
 Single flow showing the full booking cycle from public visit to closure, including visitor and admin/system actions.
 
@@ -199,7 +209,9 @@ Notes:
 - **Calendar lifecycle sync** still runs for status/schedule changes, including undo flows (`skipNotification` skips notification emails, not calendar sync).
 - **Reminder email** and SLA/daily digest admin automations may also occur between approval and visit, depending on config.
 
-## 4. Booking lifecycle & status transitions
+## 6. Booking lifecycle & status transitions
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 stateDiagram-v2
@@ -238,7 +250,9 @@ stateDiagram-v2
   end note
 ```
 
-## 4b. Email notification flow on status/schedule changes
+## 7. Email notification flow on status/schedule changes
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -287,7 +301,9 @@ Notes:
 
 ---
 
-## 5. Admin journey (login to daily operations)
+## 8. Admin journey (login to daily operations)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 journey
@@ -319,7 +335,9 @@ journey
 
 ---
 
-## 6. Admin booking operations flow
+## 9. Admin booking operations flow
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -361,7 +379,9 @@ flowchart TD
 
 ---
 
-## 7. Calendar & capacity interpretation flow
+## 10. Calendar & capacity interpretation flow
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 flowchart TD
@@ -395,7 +415,9 @@ flowchart TD
 
 ---
 
-## 8. Admin config save flow (authoritative persistence)
+## 11. Admin config save flow (authoritative persistence)
+
+[↑ Back to TOC](#table-of-contents)
 
 ```mermaid
 sequenceDiagram

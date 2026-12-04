@@ -6,6 +6,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_TEXTAREA_SHORT_CLASS, CONFIG_TEXTAREA_LONG_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface Props {
   localConfig: SystemConfig;
@@ -46,11 +47,11 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint label="Pesan banner" hint="Teks singkat untuk pengumuman atau informasi operasional. Ditampilkan saat banner diaktifkan." />
-                <textarea value={publicContent.maintenanceBannerMessage} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ maintenanceBannerMessage: e.target.value })} className="min-h-[96px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" />
+                <textarea value={publicContent.maintenanceBannerMessage} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ maintenanceBannerMessage: e.target.value })} className={CONFIG_TEXTAREA_CLASS} />
               </div>
               <div>
                 <LabelHint label="Pesan sukses reservasi (opsional)" hint="Jika diisi, menggantikan pesan sukses default pada halaman konfirmasi setelah reservasi terkirim." />
-                <textarea value={publicContent.successMessage} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ successMessage: e.target.value })} className="min-h-[96px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15" />
+                <textarea value={publicContent.successMessage} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ successMessage: e.target.value })} className={CONFIG_TEXTAREA_CLASS} />
               </div>
             </div>
 
@@ -67,7 +68,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               </div>
               <div className="mt-3 max-w-xs">
                 <LabelHint label="Gaya konfeti" hint="Pilih gaya animasi konfeti pada halaman sukses. Efek otomatis dinonaktifkan jika pengunjung mengaktifkan preferensi reduced motion." />
-                <NativeSelect value={publicContent.successConfettiStyle} onChange={(e) => update({ successConfettiStyle: e.target.value as 'fireworks' | 'cannon' | 'side' })} disabled={!publicContent.successConfettiEnabled} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]">
+                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS} value={publicContent.successConfettiStyle} onChange={(e) => update({ successConfettiStyle: e.target.value as 'fireworks' | 'cannon' | 'side' })} disabled={!publicContent.successConfettiEnabled}>
                   <NativeSelectOption value="fireworks">Kembang api (fireworks)</NativeSelectOption>
                   <NativeSelectOption value="cannon">Meriam kiri-kanan (cannon)</NativeSelectOption>
                   <NativeSelectOption value="side">Semburan samping (side)</NativeSelectOption>
@@ -88,11 +89,11 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint label="Judul hero publik (opsional)" hint="Menggantikan judul bawaan pada halaman wizard. Kosongkan untuk memakai teks bawaan." />
-                <input type="text" value={publicContent.heroTitle} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ heroTitle: e.target.value })} placeholder="Contoh: Mari Berbagi Kasih di Rumah Anak Surga" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+                <input type="text" value={publicContent.heroTitle} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ heroTitle: e.target.value })} placeholder="Contoh: Mari Berbagi Kasih di Rumah Anak Surga" className={CONFIG_INPUT_CLASS} />
               </div>
               <div>
                 <LabelHint label="Subjudul hero publik (opsional)" hint="Penjelasan singkat di bawah judul hero. Kosongkan untuk memakai teks bawaan." />
-                <textarea value={publicContent.heroSubtitle} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ heroSubtitle: e.target.value })} className="min-h-[72px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+                <textarea value={publicContent.heroSubtitle} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ heroSubtitle: e.target.value })} className={CONFIG_TEXTAREA_SHORT_CLASS} />
               </div>
             </div>
           </div>
@@ -106,7 +107,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               label="Template pesan WhatsApp (opsional)"
               hint="Pesan yang sudah terisi saat pengunjung membagikan bukti reservasi. Token: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}."
             />
-            <textarea value={publicContent.whatsappShareTemplate} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ whatsappShareTemplate: e.target.value })} placeholder="Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}..." className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+            <textarea value={publicContent.whatsappShareTemplate} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ whatsappShareTemplate: e.target.value })} placeholder="Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}..." className={CONFIG_TEXTAREA_LONG_CLASS} />
             <p className="mt-2 text-xs text-slate-500">Kosongkan untuk memakai template bawaan. Token akan diganti otomatis saat pesan dibuat.</p>
           </div>
         </div>
@@ -121,19 +122,19 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <LabelHint label="URL Peta (opsional)" hint="Tautan Google Maps atau peta lokasi. Ditampilkan sebagai akses cepat lokasi publik." />
-              <input type="text" value={publicContent.mapUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ mapUrl: e.target.value })} placeholder="https://maps.google.com/..." className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <input type="text" value={publicContent.mapUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ mapUrl: e.target.value })} placeholder="https://maps.google.com/..." className={CONFIG_INPUT_CLASS} />
             </div>
             <div>
               <LabelHint label="URL Donasi / Wishlist (opsional)" hint="Tautan halaman donasi atau daftar kebutuhan yang ingin dibagikan ke pengunjung." />
-              <input type="text" value={publicContent.donationLinkUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ donationLinkUrl: e.target.value })} placeholder="https://..." className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <input type="text" value={publicContent.donationLinkUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ donationLinkUrl: e.target.value })} placeholder="https://..." className={CONFIG_INPUT_CLASS} />
             </div>
             <div>
               <LabelHint label="Jam kontak / respons (opsional)" hint="Ditampilkan di info publik sebagai panduan kapan admin/pengurus biasanya merespons." />
-              <input type="text" value={publicContent.contactHoursText} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ contactHoursText: e.target.value })} placeholder="Senin–Jumat 09.00–16.00 WIB" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <input type="text" value={publicContent.contactHoursText} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ contactHoursText: e.target.value })} placeholder="Senin–Jumat 09.00–16.00 WIB" className={CONFIG_INPUT_CLASS} />
             </div>
             <div>
               <LabelHint label="URL Booking Publik (Produksi)" hint="URL halaman booking publik yang digunakan di template email melalui variabel {{bookingURL}} (contoh: tautan kelola/ubah jadwal reservasi)." />
-              <input type="text" value={publicContent.bookingUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ bookingUrl: e.target.value })} placeholder="https://rans-booking.example.com/" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <input type="text" value={publicContent.bookingUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ bookingUrl: e.target.value })} placeholder="https://rans-booking.example.com/" className={CONFIG_INPUT_CLASS} />
             </div>
           </div>
         </div>
@@ -148,19 +149,19 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <LabelHint label="Panduan kunjungan" hint="Konten panduan umum untuk pengunjung sebelum datang." />
-              <textarea value={publicContent.guidelinesText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ guidelinesText: e.target.value })} className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <textarea value={publicContent.guidelinesText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ guidelinesText: e.target.value })} className={CONFIG_TEXTAREA_LONG_CLASS} />
             </div>
             <div>
               <LabelHint label="FAQ" hint="Pertanyaan umum dan jawaban untuk mengurangi pertanyaan berulang." />
-              <textarea value={publicContent.faqText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ faqText: e.target.value })} className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <textarea value={publicContent.faqText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ faqText: e.target.value })} className={CONFIG_TEXTAREA_LONG_CLASS} />
             </div>
             <div>
               <LabelHint label="Wishlist donasi" hint="Daftar kebutuhan/donasi yang diinginkan saat ini." />
-              <textarea value={publicContent.donationWishlistText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ donationWishlistText: e.target.value })} className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <textarea value={publicContent.donationWishlistText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ donationWishlistText: e.target.value })} className={CONFIG_TEXTAREA_LONG_CLASS} />
             </div>
             <div>
               <LabelHint label="Etika kunjungan" hint="Aturan/etika selama berkunjung agar pengalaman nyaman dan aman." />
-              <textarea value={publicContent.visitEtiquetteText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ visitEtiquetteText: e.target.value })} className="min-h-[110px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]" />
+              <textarea value={publicContent.visitEtiquetteText} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ visitEtiquetteText: e.target.value })} className={CONFIG_TEXTAREA_LONG_CLASS} />
             </div>
           </div>
         </div>
@@ -186,7 +187,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, organizationName: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                className={CONFIG_INPUT_CLASS}
               />
             </div>
             <div>
@@ -200,7 +201,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, location: e.target.value }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                className={CONFIG_TEXTAREA_CLASS}
               />
             </div>
           </div>
@@ -217,7 +218,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, contactPhone: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                className={CONFIG_INPUT_CLASS}
               />
             </div>
             <div>
@@ -231,7 +232,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                 onChange={(e) =>
                   setLocalConfig((prev) => ({ ...prev, contactEmail: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                className={CONFIG_INPUT_CLASS}
               />
             </div>
           </div>

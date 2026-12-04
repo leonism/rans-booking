@@ -13,3 +13,4 @@ AGENTS.md
 .env
 opencode.json
 .playwright-mcp
+.opencode

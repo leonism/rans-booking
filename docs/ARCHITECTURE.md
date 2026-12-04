@@ -16,48 +16,50 @@ This document is the **code-level companion** to the other docs:
 
 ## Table of Contents
 
-- [Authentication and RBAC](#authentication-and-rbac)
-- [1. System context](#1-system-context)
-- [2. Runtime topology: the three data modes](#2-runtime-topology-the-three-data-modes)
-- [3. Frontend architecture](#3-frontend-architecture)
-  - [3.1 Boot chain](#31-boot-chain)
-  - [3.2 State ownership](#32-state-ownership)
-  - [3.3 Read lifecycle](#33-read-lifecycle)
-  - [3.4 Public surface](#34-public-surface)
-  - [3.5 Admin surface](#35-admin-surface)
-  - [3.6 i18n and UI hooks](#36-i18n-and-ui-hooks)
-  - [3.7 Keyboard shortcuts and accessibility](#37-keyboard-shortcuts-and-accessibility)
-- [4. Domain model and invariants](#4-domain-model-and-invariants)
-  - [4.1 Core types (`src/types/booking.ts`)](#41-core-types-srctypesbookingts)
-  - [4.2 Defaults and normalisation](#42-defaults-and-normalisation)
-  - [4.3 Date contract](#43-date-contract)
-  - [4.4 Slot and capacity engine](#44-slot-and-capacity-engine)
-  - [4.5 Booking identity](#45-booking-identity)
-- [5. Data access, persistence, and conflicts](#5-data-access-persistence-and-conflicts)
-  - [5.1 Transport (`src/utils/apiClient.ts`)](#51-transport-srcutilsapiclientts)
-  - [5.2 Local storage keys](#52-local-storage-keys)
-  - [5.3 Config conflict resolution](#53-config-conflict-resolution)
-  - [5.4 PII boundary](#54-pii-boundary)
-- [6. Google Apps Script backend (default production)](#6-google-apps-script-backend-default-production)
-  - [6.1 Source pipeline](#61-source-pipeline)
-  - [6.2 HTTP surface](#62-http-surface)
-  - [6.3 Auth, sessions, and RBAC](#63-auth-sessions-and-rbac)
-  - [6.4 Sheets schema](#64-sheets-schema)
-  - [6.5 Side effects](#65-side-effects)
-  - [6.6 Scheduled jobs and maintenance](#66-scheduled-jobs-and-maintenance)
-- [7. Express backend (local development and self-hosting)](#7-express-backend-local-development-and-self-hosting)
-- [8. Security model](#8-security-model)
-- [9. Configuration edit flow](#9-configuration-edit-flow)
-- [10. Build and release pipeline](#10-build-and-release-pipeline)
-  - [Scripts (`package.json`)](#scripts-packagejson)
-  - [Vite](#vite)
-  - [Precompression](#precompression)
-  - [CI (`validate.yml`)](#ci-validateyml)
-- [11. Extension recipes](#11-extension-recipes)
-- [12. Invariants and known constraints](#12-invariants-and-known-constraints)
-- [13. Related documentation](#13-related-documentation)
+- [1. Authentication and RBAC](#1-authentication-and-rbac)
+- [2. System context](#2-system-context)
+- [3. Runtime topology: the three data modes](#3-runtime-topology-the-three-data-modes)
+- [4. Frontend architecture](#4-frontend-architecture)
+  - [4.1 Boot chain](#41-boot-chain)
+  - [4.2 State ownership](#42-state-ownership)
+  - [4.3 Read lifecycle](#43-read-lifecycle)
+  - [4.4 Public surface](#44-public-surface)
+  - [4.5 Admin surface](#45-admin-surface)
+  - [4.6 i18n and UI hooks](#46-i18n-and-ui-hooks)
+  - [4.7 Keyboard shortcuts and accessibility](#47-keyboard-shortcuts-and-accessibility)
+- [5. Domain model and invariants](#5-domain-model-and-invariants)
+  - [5.1 Core types (`src/types/booking.ts`)](#51-core-types-srctypesbookingts)
+  - [5.2 Defaults and normalisation](#52-defaults-and-normalisation)
+  - [5.3 Date contract](#53-date-contract)
+  - [5.4 Slot and capacity engine](#54-slot-and-capacity-engine)
+  - [5.5 Booking identity](#55-booking-identity)
+- [6. Data access, persistence, and conflicts](#6-data-access-persistence-and-conflicts)
+  - [6.1 Transport (`src/utils/apiClient.ts`)](#61-transport-srcutilsapiclientts)
+  - [6.2 Local storage keys](#62-local-storage-keys)
+  - [6.3 Config conflict resolution](#63-config-conflict-resolution)
+  - [6.4 PII boundary](#64-pii-boundary)
+- [7. Google Apps Script backend (default production)](#7-google-apps-script-backend-default-production)
+  - [7.1 Source pipeline](#71-source-pipeline)
+  - [7.2 HTTP surface](#72-http-surface)
+  - [7.3 Auth, sessions, and RBAC](#73-auth-sessions-and-rbac)
+  - [7.4 Sheets schema](#74-sheets-schema)
+  - [7.5 Side effects](#75-side-effects)
+  - [7.6 Scheduled jobs and maintenance](#76-scheduled-jobs-and-maintenance)
+- [8. Express backend (local development and self-hosting)](#8-express-backend-local-development-and-self-hosting)
+- [9. Security model](#9-security-model)
+- [10. Configuration edit flow](#10-configuration-edit-flow)
+- [11. Build and release pipeline](#11-build-and-release-pipeline)
+  - [11.1 Scripts (`package.json`)](#111-scripts-packagejson)
+  - [11.2 Vite](#112-vite)
+  - [11.3 Precompression](#113-precompression)
+  - [11.4 CI (`validate.yml`)](#114-ci-validateyml)
+- [12. Extension recipes](#12-extension-recipes)
+- [13. Invariants and known constraints](#13-invariants-and-known-constraints)
+- [14. Related documentation](#14-related-documentation)
 
-## Authentication and RBAC
+## 1. Authentication and RBAC
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
 - **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
@@ -69,7 +71,9 @@ This document is the **code-level companion** to the other docs:
 
 See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 
-## 1. System context
+## 2. System context
+
+[↑ Back to TOC](#table-of-contents)
 
 Rumah Anak Surga (RAnS) is a home for abandoned infants and toddlers in Semarang. The product has
 two audiences and one job each:
@@ -104,7 +108,9 @@ spreadsheet. An optional Express server exists for local development and self-ho
 
 ---
 
-## 2. Runtime topology: the three data modes
+## 3. Runtime topology: the three data modes
+
+[↑ Back to TOC](#table-of-contents)
 
 Mode selection is **not** a build-time flag. It is resolved at runtime in
 `src/hooks/rans/usePublicFeed.ts` (`loadPublicData`, composed by `useRansApp`) and cached for the session.
@@ -148,9 +154,13 @@ deployments that want webhook mode by default must provide a configured `/exec` 
 
 ---
 
-## 3. Frontend architecture
+## 4. Frontend architecture
 
-### 3.1 Boot chain
+[↑ Back to TOC](#table-of-contents)
+
+### 4.1 Boot chain
+
+[↑ Back to TOC](#table-of-contents)
 
 ```
 index.html
@@ -170,7 +180,9 @@ business logic. `useRansApp.ts` is the root state assembler; runtime concerns ar
 `useInitialRansLoad`, `useLocalAutoCompletion`, `useCapacitySummary`, etc.). If you need to know *how* something works,
 start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or component.
 
-### 3.2 State ownership
+### 4.2 State ownership
+
+[↑ Back to TOC](#table-of-contents)
 
 `useRansApp` is the single owner of server-facing state:
 
@@ -191,7 +203,9 @@ start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or c
 Component state stays local: active admin tab, booking search/filter/sort (persisted under
 `rans_admin_booking_prefs_v1`), modal open flags, and the shared config draft.
 
-### 3.3 Read lifecycle
+### 4.3 Read lifecycle
+
+[↑ Back to TOC](#table-of-contents)
 
 On mount, and then on a 60-second interval, on `window.focus`, and on `visibilitychange`:
 
@@ -208,11 +222,13 @@ On mount, and then on a 60-second interval, on `window.focus`, and on `visibilit
 - **other error** → keep the last good data visible, set `syncError`, still mark data ready
 
 Session restore and login call it with `{ authoritative: true }`: the admin payload is the full
-Settings snapshot and must replace a browser-only config (see §5.3). The periodic/focus refresh
+Settings snapshot and must replace a browser-only config (see §6.3). The periodic/focus refresh
 uses the version-gated merge so an out-of-order response cannot roll back a value that was just
 saved.
 
-### 3.4 Public surface
+### 4.4 Public surface
+
+[↑ Back to TOC](#table-of-contents)
 
 `BookingWizard` is a four-step flow with no persistence between reloads:
 
@@ -237,7 +253,9 @@ exposes **Kelola Reservasi** (`ManageBookingModal`) for booking lookup/cancel/re
 booking ID + confirmation code. The public page also shows `PublicInfoStrip`, `AppFooter`, the
 guidelines modal, the location modal, and a WhatsApp FAB driven by `config.contactPhone`.
 
-### 3.5 Admin surface
+### 4.5 Admin surface
+
+[↑ Back to TOC](#table-of-contents)
 
 `AdminDashboard` is the orchestrator for `/buna/`:
 
@@ -288,7 +306,9 @@ Tabs:
 Config, Emails, and Sheets **share one draft** (`useConfigDraft`). `hasUnsavedConfigChanges`
 compares normalised drafts with `JSON.stringify`; saving from any tab persists the entire config.
 
-### 3.6 i18n and UI hooks
+### 4.6 i18n and UI hooks
+
+[↑ Back to TOC](#table-of-contents)
 
 - `LanguageContext` resolves `t('a.b.c')` by path against `translations.id` / `translations.en`,
   interpolates `{vars}`, sets `<html lang>`, and persists the choice to `localStorage`.
@@ -298,7 +318,9 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 - Design tokens, base layer, and typeset rules live in `src/index.css`; see `docs/DESIGN.md` for the
   rules, not the values.
 
-### 3.7 Keyboard shortcuts and accessibility
+### 4.7 Keyboard shortcuts and accessibility
+
+[↑ Back to TOC](#table-of-contents)
 
 **Admin shortcuts** are implemented in `src/components/admin/hooks/useAdminKeyboardShortcuts.ts` and surfaced in the dashboard/help dialog.
 
@@ -319,13 +341,17 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 - Dialogs/modals use `useDialogA11y` for focus trap, Escape handling, scroll lock, and focus restoration.
 - Common controls expose `aria-keyshortcuts` and accessible labels/titles where applicable.
 - Status is communicated with text + color; reduced motion is respected by authored animations.
-- See [`DESIGN.md` §11](./DESIGN.md#11-accessibility) for the canonical UI/a11y rules and known gaps.
+- See [`DESIGN.md` §8](./DESIGN.md#8-technical-appendix-design-system-reference) for the canonical UI/a11y rules and known gaps.
 
 ---
 
-## 4. Domain model and invariants
+## 5. Domain model and invariants
 
-### 4.1 Core types (`src/types/booking.ts`)
+[↑ Back to TOC](#table-of-contents)
+
+### 5.1 Core types (`src/types/booking.ts`)
+
+[↑ Back to TOC](#table-of-contents)
 
 `Booking` stores the canonical visit record:
 
@@ -364,7 +390,9 @@ Attendance fields (`actualVisitorCount`, `attendanceStatus`, `attendedAt`, `atte
 persisted in the booking model and GAS row mapping for future operational use; the current admin UI
 does not yet provide a dedicated attendance recording workflow.
 
-### 4.2 Defaults and normalisation
+### 5.2 Defaults and normalisation
+
+[↑ Back to TOC](#table-of-contents)
 
 `DEFAULT_CONFIG` is defined in `src/data/defaultConfig.ts` and re-exported via the
 `src/data/mockDatabase.ts` barrel (alongside other split data modules). It is the single default
@@ -383,14 +411,18 @@ deployment:
 - `normalizeOperatingDays` de-duplicates and sorts 0–6; `includes(2)` never matches `"2"`, which
   would otherwise mark every date closed.
 
-### 4.3 Date contract
+### 5.3 Date contract
+
+[↑ Back to TOC](#table-of-contents)
 
 Calendar dates are **local** `YYYY-MM-DD` strings. `src/utils/date.ts` is the only place allowed to
 produce them (`todayString`, `toLocalDateString`, `addDays`, `parseDateString`). Never use
 `toISOString().split('T')[0]`: in UTC+7 it returns the previous day between 00:00 and 06:59.
 `dateFormat`, `timeFormat`, and `timezone` are display/export-only; stored dates stay ISO `YYYY-MM-DD` and times stay `HH:mm`. Default timezone is `WIB` (GMT+7).
 
-### 4.4 Slot and capacity engine
+### 5.4 Slot and capacity engine
+
+[↑ Back to TOC](#table-of-contents)
 
 `generateTimeSlots(date, config, bookings, now, options?)` walks operating hours in
 `slotIntervalMinutes` steps while `current + interval <= end`. For each slot:
@@ -412,7 +444,9 @@ A slot is unavailable when, in priority order (each rule applies only when its c
 5. the day's counted visitors already meet `maxVisitorsPerDay` (or event `maxVisitorsTotal` when event overrides apply)
 6. `remaining <= 0`
 
-#### Special Event Days (Hari Acara Khusus)
+#### 5.4.1 Special Event Days (Hari Acara Khusus)
+
+[↑ Back to TOC](#table-of-contents)
 
 `SystemConfig.specialEventDays[]` defines special dates with a linked `purposeId`. When `specialEventDaysEnabled` is `false`, all special event rules are ignored. Each event has `coverage`:
 
@@ -455,7 +489,9 @@ local Express API, and one JavaScript port inside Apps Script.
 
 Client-side availability is a UX optimisation, not a security boundary.
 
-### 4.5 Booking identity
+### 5.5 Booking identity
+
+[↑ Back to TOC](#table-of-contents)
 
 - **ID** — `<prefix>-<YYYYMM>-<3 digits>`, e.g. `RANS-202611-482`. Prefix comes from
   `config.bookingCodePrefix`; collisions are retried against existing rows. Local fallbacks append
@@ -469,9 +505,13 @@ Client-side availability is a UX optimisation, not a security boundary.
 
 ---
 
-## 5. Data access, persistence, and conflicts
+## 6. Data access, persistence, and conflicts
 
-### 5.1 Transport (`src/utils/apiClient.ts`)
+[↑ Back to TOC](#table-of-contents)
+
+### 6.1 Transport (`src/utils/apiClient.ts`)
+
+[↑ Back to TOC](#table-of-contents)
 
 - `fetchJson(url, init, timeoutMs = 12000)` wraps `fetch` with an `AbortController`, parses text
   first, and converts non-JSON bodies into a friendly `INVALID_RESPONSE` error — the usual symptom
@@ -483,7 +523,9 @@ Client-side availability is a UX optimisation, not a security boundary.
   expired session.
 - Express calls send `Authorization: Bearer <token>` via `authHeader`.
 
-### 5.2 Local storage keys
+### 6.2 Local storage keys
+
+[↑ Back to TOC](#table-of-contents)
 
 | Key | Store | Contents | Lifetime |
 | --- | --- | --- | --- |
@@ -496,7 +538,9 @@ Client-side availability is a UX optimisation, not a security boundary.
 The bookings cache is deliberately conditional. Public visitors in webhook mode never write PII to
 disk; `loadInitialState` applies the same rule when restoring.
 
-### 5.3 Config conflict resolution
+### 6.3 Config conflict resolution
+
+[↑ Back to TOC](#table-of-contents)
 
 `updatedAt` is a **server version**, not a local edit clock: it is written only by
 `saveSystemConfig_` (Apps Script) / `PUT /api/config` (Express), and identifies the stored
@@ -533,7 +577,9 @@ flowchart TD
 Unsaved admin edits are protected by `useConfigDraft` (it only adopts an incoming config when the
 draft is clean), not by dropping the server payload.
 
-### 5.4 PII boundary
+### 6.4 PII boundary
+
+[↑ Back to TOC](#table-of-contents)
 
 | Surface | Exposed fields |
 | --- | --- |
@@ -548,9 +594,13 @@ are never returned unauthenticated.
 
 ---
 
-## 6. Google Apps Script backend (default production)
+## 7. Google Apps Script backend (default production)
 
-### 6.1 Source pipeline
+[↑ Back to TOC](#table-of-contents)
+
+### 7.1 Source pipeline
+
+[↑ Back to TOC](#table-of-contents)
 
 ```
 src/utils/gas/*.gs                     canonical source modules, %%PLACEHOLDER%% tokens
@@ -575,7 +625,9 @@ and run `npm run build:gas`.
 The renderer is dependency-free so all consumers (Vite bundle, Express, build script) produce
 byte-identical rendered code.
 
-### 6.2 HTTP surface
+### 7.2 HTTP surface
+
+[↑ Back to TOC](#table-of-contents)
 
 **`doGet`** — public read, returns:
 
@@ -617,7 +669,9 @@ format, WhatsApp 9–15 digits, `YYYY-MM-DD` date that round-trips, `HH:mm` slot
 per-slot cap, selected slot available with enough remaining capacity, and the day's remaining
 quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 1000 chars.
 
-### 6.3 Auth, sessions, and RBAC
+### 7.3 Auth, sessions, and RBAC
+
+[↑ Back to TOC](#table-of-contents)
 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
 - **Bootstrap Super Admin**: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
@@ -627,7 +681,9 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 - **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
 - **Lockout**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
 
-### 6.4 Sheets schema
+### 7.4 Sheets schema
+
+[↑ Back to TOC](#table-of-contents)
 
 `initialSetup` creates, and the handlers use:
 
@@ -661,7 +717,9 @@ missing). Guard rails:
   `updatedAt`/templates match what it wrote. A failed write or mismatched read-back produces a
   specific error (and an `ErrorLogs` entry) instead of a false "saved" state.
 
-### 6.5 Side effects
+### 7.5 Side effects
+
+[↑ Back to TOC](#table-of-contents)
 
 Email and calendar work is best-effort and never blocks the write:
 
@@ -672,7 +730,7 @@ Email and calendar work is best-effort and never blocks the write:
 - **Status → completed** (manual/early admin action or auto-completion) — thank-you/follow-up email
   (`thankYouNote`) only when the booking has not already sent thank-you and automation/notification
   policy allows for the outcome/status (`shouldSendThankYou_` / thank-you disabled statuses); `thankYouSent`
-  is set when sent.
+  is set when sent. The log actor is the signed-in admin for manual status changes, or `Automation` for auto-complete/catch-up jobs (see [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit), [FAQ](./FAQ.md#2-for-adminsoperators)).
 - **Automatic completion** (`completionMode: "automatic"`, triggered by daily automation and on
   `get_admin_data`) — only `approved` bookings whose visit end time plus
   `automationSettings.autoCompleteGraceHours` (fallback: legacy `thankYouDelayHours`) has passed become
@@ -707,7 +765,9 @@ modes is limited compared to the Apps Script webhook deployment.
 Notification work sits inside a `try/catch` that writes an `ErrorLogs` row on failure, so a Gmail
 quota error cannot lose a booking.
 
-### 6.6 Scheduled jobs and maintenance
+### 7.6 Scheduled jobs and maintenance
+
+[↑ Back to TOC](#table-of-contents)
 
 - `setupDailyTrigger` (name kept for compatibility) installs an **hourly** time trigger for
   `runDailyAutomations`. The hourly cadence makes reminder timing reliable (the old daily 08:00
@@ -738,7 +798,9 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 
 ---
 
-## 7. Express backend (local development and self-hosting)
+## 8. Express backend (local development and self-hosting)
+
+[↑ Back to TOC](#table-of-contents)
 
 `server.ts` is a thin Express 4 entrypoint on `PORT` (default 3000). In development it mounts Vite
 as middleware (HMR); in production it serves `dist/` with an SPA fallback. The implementation is
@@ -782,7 +844,9 @@ deployments that genuinely want an ephemeral demo.
 
 ---
 
-## 8. Security model
+## 9. Security model
+
+[↑ Back to TOC](#table-of-contents)
 
 Trust boundaries:
 
@@ -821,7 +885,9 @@ Known limits, by design:
 
 ---
 
-## 9. Configuration edit flow
+## 10. Configuration edit flow
+
+[↑ Back to TOC](#table-of-contents)
 
 ```
 config (remote/local) ──► useConfigDraft ──► section components
@@ -843,7 +909,7 @@ Key behaviours:
   form. `useConfigDraft` only adopts an incoming config when the draft is clean, so background
   refresh never discards unsaved edits.
 - Config, Emails, and Sheets can each save the whole draft; there is no partial save.
-- Login, session restore, and **Segarkan** merge the admin payload authoritatively (§5.3), so the
+- Login, session restore, and **Segarkan** merge the admin payload authoritatively (§6.3), so the
   values shown always come from the stored `Settings` row — not from the browser's cached copy.
 - After saving, the backend's read-back value wins (`normalizeConfig` of the response) and every
   tab adopts it. What the admin sees is exactly what persisted, and the "unsaved changes" hint
@@ -857,9 +923,13 @@ Key behaviours:
 
 ---
 
-## 10. Build and release pipeline
+## 11. Build and release pipeline
 
-### Scripts (`package.json`)
+[↑ Back to TOC](#table-of-contents)
+
+### 11.1 Scripts (`package.json`)
+
+[↑ Back to TOC](#table-of-contents)
 
 | Script | Does |
 | --- | --- |
@@ -872,14 +942,18 @@ Key behaviours:
 | `test` | `tsx --test tests/*.test.ts` — Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
 | `clean` | Removes `dist/` and `server.js` |
 
-### Vite
+### 11.2 Vite
+
+[↑ Back to TOC](#table-of-contents)
 
 - `@` alias resolves to the **repo root**, not `src/`.
 - Output target `es2022`, esbuild minify, CSS minify.
 - Manual chunks: `vendor-react` (react + react-dom) and `vendor-icons` (lucide-react).
 - `DISABLE_HMR=true` disables HMR and file watching (used by hosted editing environments).
 
-### Precompression
+### 11.3 Precompression
+
+[↑ Back to TOC](#table-of-contents)
 
 `scripts/compress-dist.ts` walks `dist/`, compresses `.css`, `.html`, `.js`, `.json`, `.map`,
 `.mjs`, `.svg`, `.txt`, `.webmanifest`, `.xml` with gzip (level 9) and Brotli (quality 11), and
@@ -887,7 +961,9 @@ zstd (level 19) when available. zstd uses Node ≥ 22.15's built-in encoder, oth
 CLI, otherwise it skips `.zst` with a warning. Serve these with `gzip_static` / `brotli_static` or a
 CDN.
 
-### CI (`validate.yml`)
+### 11.4 CI (`validate.yml`)
+
+[↑ Back to TOC](#table-of-contents)
 
 Apps Script is deployed **manually**; CI never calls the Apps Script API and holds no secrets. On
 push to `main`/`master`, on pull requests, and on manual dispatch it runs:
@@ -907,7 +983,9 @@ Script step.
 
 ---
 
-## 11. Extension recipes
+## 12. Extension recipes
+
+[↑ Back to TOC](#table-of-contents)
 
 **Add a booking field**
 
@@ -947,7 +1025,7 @@ Script step.
 **Change config loading or `save_config`**
 
 1. Update `mergeRemoteConfig` in `src/utils/bookingTransforms.ts` (keep equal versions applying and
-   the omission-preservation rules — see §5.3).
+   the omission-preservation rules — see §6.3).
 2. Update the call sites in `useRansApp` (`refreshAdminData`, `loadPublicData`,
    `handleSetWebhookUrl`, `handleUpdateConfig`) and keep `authoritative: true` on login, session
    restore, and **Segarkan**.
@@ -958,7 +1036,9 @@ Script step.
 
 ---
 
-## 12. Invariants and known constraints
+## 13. Invariants and known constraints
+
+[↑ Back to TOC](#table-of-contents)
 
 - **`google-apps-script/Code.gs` is generated.** Edit `src/utils/gas/*.gs` only.
 - **Calendar dates are local `YYYY-MM-DD`.** Use `src/utils/date.ts`; never `toISOString()` slicing.
@@ -983,7 +1063,9 @@ Script step.
 
 ---
 
-## 13. Related documentation
+## 14. Related documentation
+
+[↑ Back to TOC](#table-of-contents)
 
 - [`README.md`](../README.md) — deployment, configuration reference, webhook API, troubleshooting.
 - [`API.md`](./API.md) — developer API reference (webhook actions, local Express endpoints, auth, errors, examples).

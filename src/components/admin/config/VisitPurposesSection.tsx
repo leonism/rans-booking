@@ -7,6 +7,8 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { useVisitPurposesSection } from '@/src/components/admin/config/useVisitPurposesSection';
+import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_SELECT_ALIGN_CLASS, CONFIG_HELP_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { RECORD_ICON_ACTION_CLASS as ACTION_BTN } from '@/src/components/admin/config/shared/recordCardStyles';
 
 interface VisitPurposesSectionProps {
   localConfig: SystemConfig;
@@ -92,7 +94,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 >
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-start">
                     <div className="sm:pt-5">
-                      <label className="mb-1 block text-xs font-medium text-slate-700 sm:hidden">Urutan</label>
+                      <label className={`${CONFIG_LABEL_CLASS} sm:hidden`}>Urutan</label>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -122,7 +124,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             const next = Math.max(0, Math.min(purposes.length - 1, Math.floor(Number(e.target.value) || 0)));
                             if (next !== index) vm.movePurpose(index, next);
                           }}
-                          className="h-10 w-16 rounded-xl border border-slate-200 bg-white px-2 text-center text-sm font-semibold text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                          className={`${CONFIG_CONTROL_CLASS} w-16 text-center font-semibold`}
                           aria-label={`Urutan tujuan ${purpose.label || purpose.id} (0 = pertama)`}
                           title="Urutan tampil (0 = pertama)"
                         />
@@ -143,15 +145,15 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         type="text"
                         value={purpose.label}
                         onChange={(e) => vm.handleChange(index, { label: e.target.value })}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                        className={CONFIG_INPUT_CLASS}
                         placeholder="Contoh: Silaturahmi"
                       />
-                      <p className="mt-1 text-[length:var(--text-11)] text-slate-500">
+                      <p className={CONFIG_HELP_CLASS}>
                         ID: <span className="font-mono text-slate-700">{purpose.id}</span>
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                      <label className={CONFIG_LABEL_CLASS}>
                         Deskripsi (opsional)
                       </label>
                       <input
@@ -177,7 +179,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             onClick={() => vm.toggleCollapsed(purpose.id)}
                             aria-expanded={!collapsed}
                             aria-label={collapsed ? `Tampilkan detail tujuan ${purpose.label || purpose.id}` : `Sembunyikan detail tujuan ${purpose.label || purpose.id}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-primary bg-brand-primary text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                            className={ACTION_BTN}
                           >
                             <ChevronDown className={`h-4 w-4 transition-transform ${collapsed ? '' : 'rotate-180'}`} aria-hidden="true" />
                           </button>
@@ -206,7 +208,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         type="button"
                         onClick={() => vm.requestRemove(index)}
                         disabled={purposes.length <= 1}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-brand-primary bg-brand-primary text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                        className={ACTION_BTN}
                         aria-label={`Hapus tujuan ${purpose.label || purpose.id}`}
                         title={purposes.length <= 1 ? 'Minimal satu tujuan harus tersedia' : 'Hapus tujuan'}
                       >
@@ -218,7 +220,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                   {!collapsed && (
                     <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-slate-700">Min. Pengunjung</label>
+                        <label className={CONFIG_LABEL_CLASS}>Min. Pengunjung</label>
                         <input
                           type="number"
                           min={1}
@@ -228,7 +230,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             const v = e.target.value;
                             vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                           }}
-                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                          className={CONFIG_INPUT_CLASS}
                           placeholder="Opsional"
                         />
                       </div>
@@ -243,7 +245,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             const v = e.target.value;
                             vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                           }}
-                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                          className={CONFIG_INPUT_CLASS}
                           placeholder="Opsional"
                         />
                       </div>
@@ -255,13 +257,13 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             const v = e.target.value;
                             vm.handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
                           }}
-                          className="h-10 min-h-10 rounded-xl border-slate-200 py-1.5 text-sm shadow-none"
+                          className={CONFIG_SELECT_ALIGN_CLASS}
                         >
                           <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
                           <NativeSelectOption value="manual">Manual (wajib disetujui admin)</NativeSelectOption>
                           <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
                         </NativeSelect>
-                        <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
+                        <p className={CONFIG_HELP_CLASS}>Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
                       </div>
 
                       <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
@@ -289,7 +291,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           rows={2}
                           value={purpose.extraInstructions || ''}
                           onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                          className={CONFIG_TEXTAREA_CLASS}
                           placeholder="Contoh: Untuk syukuran, mohon cantumkan jumlah anak & rencana kegiatan singkat."
                         />
                       </div>
@@ -310,7 +312,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 <button
                   type="button"
                   onClick={vm.handleAdd}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Tambah</span>

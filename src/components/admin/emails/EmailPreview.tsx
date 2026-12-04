@@ -110,14 +110,14 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 Kirim ke <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong> dan anda dapat menambahkan email lainnya
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="email"
                 value={recipientDraft}
                 onChange={(e) => setRecipientDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addRecipient(); } }}
                 placeholder="admin@contoh.org"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
+                className="h-10 min-w-0 flex-1 basis-[12rem] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
               />
               <button
                 type="button"
@@ -126,6 +126,34 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Tambah
               </button>
+              <Tooltip>
+                <TooltipTrigger>
+                  <span className="inline-flex">
+                    <button
+                      type="button"
+                      onClick={handleSendTest}
+                      disabled={sendState === 'sending' || !contactEmail || !canSendTest}
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {sendState === 'sending' ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : sendState === 'success' ? (
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Send className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>{sendState === 'sending' ? 'Mengirim…' : 'Kirim'}</span>
+                    </button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {!canSendTest
+                    ? 'Anda tidak memiliki izin mengirim email uji.'
+                    : contactEmail
+                      ? `Kirim uji coba ke ${contactEmail}${selectedAdditional.length > 0 ? ` + ${selectedAdditional.length} penerima tambahan` : ''}`
+                      : 'Email Pengurus belum diatur'}
+                </TooltipContent>
+              </Tooltip>
             </div>
             {additionalRecipients.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -157,37 +185,6 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 {sendMessage}
               </p>
             )}
-
-            <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
-              <Tooltip>
-                <TooltipTrigger>
-                  <span className="inline-flex w-full sm:w-auto">
-                    <button
-                      type="button"
-                      onClick={handleSendTest}
-                      disabled={sendState === 'sending' || !contactEmail || !canSendTest}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto sm:text-[length:var(--text-13)]"
-                    >
-                      {sendState === 'sending' ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : sendState === 'success' ? (
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <Send className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      <span>{sendState === 'sending' ? 'Mengirim…' : 'Kirim'}</span>
-                    </button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {!canSendTest
-                    ? 'Anda tidak memiliki izin mengirim email uji.'
-                    : contactEmail
-                      ? `Kirim uji coba ke ${contactEmail}${selectedAdditional.length > 0 ? ` + ${selectedAdditional.length} penerima tambahan` : ''}`
-                      : 'Email Pengurus belum diatur'}
-                </TooltipContent>
-              </Tooltip>
-            </div>
           </div>
         </div>
       </div>

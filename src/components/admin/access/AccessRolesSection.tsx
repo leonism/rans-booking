@@ -6,6 +6,7 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { PERMISSION_GROUPS } from '@/src/components/admin/access/accessTabUtils';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
+import { CONFIG_ERROR_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface AccessRolesSectionProps {
   model: AccessTabModel;
@@ -16,7 +17,8 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
     users, roles, loading,
     canCreateRoles, canEditRoles, canDeleteRoles, canAssignPermissions,
     roleForm, setRoleForm, savingRole, setRoleDeleteTarget,
-    startEditRole, resetRoleForm, toggleRolePermission, handleSaveRole
+    startEditRole, startNewRole, resetRoleForm, toggleRolePermission, handleSaveRole,
+    roleError, setRoleError, roleFormActive
   } = model;
 
   return (
@@ -88,7 +90,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
               const deleteGuard = canDeleteRole(role, users);
               const canDeleteThis = canDeleteRoles && deleteGuard.ok;
               const deleteTooltip = canDeleteThis
-                ? 'Hapus role ini. Role yang masih dipakai tidak bisa dihapus.'
+                ? 'Hapus role ini. Role yang masih dipakai akun tidak bisa dihapus; pindahkan akun ke role lain terlebih dahulu.'
                 : 'reason' in deleteGuard ? deleteGuard.reason : 'Role ini tidak dapat dihapus.';
               const active = roleForm.id === role.id;
               return (
@@ -129,11 +131,11 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                 </div>
               );
             })}
-            {(canCreateRoles || canEditRoles) && (
+            {canCreateRoles && (
               <Tooltip>
                 <TooltipTrigger>
                   <span className="inline-flex">
-                    <Button variant="outline" size="sm" onClick={resetRoleForm}>Role baru</Button>
+                    <Button variant="outline" size="sm" onClick={startNewRole}>Role baru</Button>
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>Buat role baru dengan izin khusus. Isi nama, deskripsi, lalu pilih izin.</TooltipContent>
@@ -149,9 +151,12 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                   required
                   value={roleForm.name}
                   disabled={roleForm.id === 'role_super_admin' || (!roleForm.id && !canCreateRoles) || (!!roleForm.id && !canEditRoles)}
-                  onChange={(e) => setRoleForm((p) => ({ ...p, name: e.target.value }))}
-                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm disabled:bg-slate-100"
+                  onChange={(e) => { setRoleError(''); setRoleForm((p) => ({ ...p, name: e.target.value })); }}
+                  aria-invalid={roleError ? true : undefined}
+                  aria-describedby={roleError ? 'role-name-error' : undefined}
+                  className={`${CONFIG_INPUT_CLASS} mt-1`}
                 />
+                {roleError && <span id="role-name-error" role="alert" className={`${CONFIG_ERROR_CLASS} mt-1 block`}>{roleError}</span>}
               </label>
               <label className="text-xs font-medium text-slate-700">
                 Deskripsi
@@ -159,7 +164,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                   value={roleForm.description}
                   disabled={(!roleForm.id && !canCreateRoles) || (!!roleForm.id && !canEditRoles)}
                   onChange={(e) => setRoleForm((p) => ({ ...p, description: e.target.value }))}
-                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm disabled:bg-slate-100"
+                  className={`${CONFIG_INPUT_CLASS} mt-1`}
                 />
               </label>
             </div>
@@ -210,17 +215,17 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                   </TooltipTrigger>
                   <TooltipContent>{roleForm.id ? 'Simpan perubahan pada role ini.' : 'Buat role baru dengan izin yang dipilih.'}</TooltipContent>
                 </Tooltip>
-                {roleForm.id && (
+                {roleFormActive && (
                   <Tooltip>
                     <TooltipTrigger>
                       <span className="inline-flex">
                         <Button type="button" variant="outline" onClick={resetRoleForm}>
                           <X className="h-4 w-4" aria-hidden="true" />
-                          Batal edit
+                          Batalkan
                         </Button>
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent>Batalkan perubahan dan kosongkan form role.</TooltipContent>
+                    <TooltipContent>{roleForm.id ? 'Batalkan perubahan dan kosongkan form role.' : 'Batalkan pembuatan role baru.'}</TooltipContent>
                   </Tooltip>
                 )}
               </div>
