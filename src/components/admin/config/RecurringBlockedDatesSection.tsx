@@ -78,33 +78,33 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor={vm.patternTypeId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Jenis Pola</label>
-                <NativeSelect id={vm.patternTypeId} value={vm.patternType} onChange={(e) => { vm.setPatternType(e.target.value as 'day_of_month' | 'nth_weekday'); vm.setError(''); }} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
+                <NativeSelect id={vm.patternTypeId} value={vm.patternType} onChange={(e) => { vm.setPatternType(e.target.value as 'day_of_month' | 'nth_weekday'); vm.setError(''); }} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-white">
                   <NativeSelectOption value="day_of_month">Tanggal tertentu setiap bulan</NativeSelectOption>
                   <NativeSelectOption value="nth_weekday">Pola minggu + hari</NativeSelectOption>
                 </NativeSelect>
               </div>
               <div>
                 <label htmlFor={vm.reasonId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Alasan</label>
-                <input id={vm.reasonId} type="text" value={vm.reason} onChange={(e) => vm.setReason(e.target.value)} placeholder="Contoh: Rapat bulanan" className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+                <input id={vm.reasonId} type="text" value={vm.reason} onChange={(e) => vm.setReason(e.target.value)} placeholder="Contoh: Rapat bulanan" className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
               </div>
 
               {vm.patternType === 'day_of_month' ? (
                 <div>
                   <label htmlFor={vm.dayOfMonthId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Tanggal (1-31)</label>
-                  <input id={vm.dayOfMonthId} type="number" min={1} max={31} value={vm.dayOfMonth} onChange={(e) => vm.setDayOfMonth(Number(e.target.value || 1))} className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
+                  <input id={vm.dayOfMonthId} type="number" min={1} max={31} value={vm.dayOfMonth} onChange={(e) => vm.setDayOfMonth(Number(e.target.value || 1))} className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-[border-color,box-shadow] focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20" />
                   <p className="mt-1 text-[length:var(--text-11)] text-slate-500">Jika bulan tidak memiliki tanggal ini (mis. 31), aturan otomatis dilewati pada bulan itu.</p>
                 </div>
               ) : (
                 <>
                   <div>
                     <label htmlFor={vm.nthId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Minggu ke</label>
-                    <NativeSelect id={vm.nthId} value={String(vm.nth)} onChange={(e) => vm.setNth((Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | -1) || 1)} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
+                    <NativeSelect id={vm.nthId} value={String(vm.nth)} onChange={(e) => vm.setNth((Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | -1) || 1)} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-white">
                       {NTH_OPTIONS.map((opt) => <NativeSelectOption key={String(opt.value)} value={String(opt.value)}>{opt.label}</NativeSelectOption>)}
                     </NativeSelect>
                   </div>
                   <div>
                     <label htmlFor={vm.weekdayId} className="mb-1.5 block text-[length:var(--text-11)] font-medium text-slate-600">Hari</label>
-                    <NativeSelect id={vm.weekdayId} value={String(vm.weekday)} onChange={(e) => vm.setWeekday(Number(e.target.value || 0))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-slate-50">
+                    <NativeSelect id={vm.weekdayId} value={String(vm.weekday)} onChange={(e) => vm.setWeekday(Number(e.target.value || 0))} wrapperClassName="w-full" className="min-h-10 rounded-xl border-slate-200 bg-white">
                       {WEEKDAY_OPTIONS.map((opt) => <NativeSelectOption key={opt.value} value={String(opt.value)}>{opt.label}</NativeSelectOption>)}
                     </NativeSelect>
                   </div>

@@ -264,7 +264,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-500">Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
                       </div>
 
-                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
+                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
                         <input
                           type="checkbox"
                           checked={purpose.requiresOrganization === true}
@@ -273,7 +273,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         />
                         <span className="inline-flex items-center gap-1.5"><span>Wajib isi organisasi/komunitas</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
                       </label>
-                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
+                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
                         <input
                           type="checkbox"
                           checked={purpose.requiresDonationNotes === true}
