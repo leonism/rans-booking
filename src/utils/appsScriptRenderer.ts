@@ -38,7 +38,7 @@ export function renderAppsScriptSource(source: string, options: AppsScriptRender
     .replace(/%%SPREADSHEET_ID_JSON%%/g, () => JSON.stringify(options.sheetId || ''))
     .replace(
       /%%ADMIN_EMAIL_JSON%%/g,
-      () => JSON.stringify(options.adminEmail || options.defaults.contactEmail || 'optikalbahari@gmail.com')
+      () => JSON.stringify(options.adminEmail || options.defaults.contactEmail || 'ransbookingsystem@gmail.com')
     )
     .replace(/%%DEFAULT_CONFIG_JSON%%/g, () => defaultConfigJson)
     .replace(/%%BUILD_ID_JSON%%/g, () => JSON.stringify(buildId))

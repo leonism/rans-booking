@@ -114,7 +114,7 @@ export function buildDefaultRoles(): RoleDefinition[] {
 export const DEFAULT_ROLES: RoleDefinition[] = buildDefaultRoles();
 
 export const SUPER_ADMIN_ROLE_ID = 'role_super_admin';
-export const BOOTSTRAP_SUPERADMIN_EMAIL = 'optikalbahari@gmail.com';
+export const BOOTSTRAP_SUPERADMIN_EMAIL = 'ransbookingsystem@gmail.com';
 
 /**
  * Synthetic role used only by the browser-local demo mode. It is deliberately

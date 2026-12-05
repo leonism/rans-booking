@@ -218,7 +218,7 @@ See `.env.example` for the full list. Summary of variables relevant to this hand
 |---|---|---:|---|---|
 | `VITE_GOOGLE_CLIENT_ID` | Frontend build | **Yes** | OAuth Web Client ID for the Google Sign-In button | `VITE_*` is embedded at build time; changing it requires rebuild/redeploy |
 | `GOOGLE_OAUTH_CLIENT_ID` | Express / backend verification | **Yes** (self-hosted/Express) | ID [token](./GLOSSARY.md#token) audience verification | Must match the Client ID above |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / local bootstrap | Optional but recommended | Initial Super Admin email | Code default: `optikalbahari@gmail.com`; for this handover set to `bookings@rumahanaksurga.com` |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / local bootstrap | Optional but recommended | Initial Super Admin email | Code default: `ransbookingsystem@gmail.com`; for this handover set to `bookings@rumahanaksurga.com` |
 | `VITE_WEBHOOK_URL` | Frontend build | Recommended | [Fallback](./GLOSSARY.md#fallback) Apps Script [`/exec` URL](./GLOSSARY.md#web-app-exec-url) for new/incognito browsers | Build-time; redeploy after changing |
 | `SPREADSHEET_ID` | `build:gas` | Optional | Injects Spreadsheet ID into Code.gs during generation | Useful for standalone scripts |
 | `ADMIN_EMAIL` | `build:gas` | Recommended | Injects default admin email into Code.gs | Set to the operational email |
@@ -237,7 +237,7 @@ See `.env.example` for the full list. Summary of variables relevant to this hand
 
 [↑ Back to TOC](#table-of-contents)
 
-This handover example: move from `optikalbahari@gmail.com` to **`bookings@rumahanaksurga.com`** (same Google Workspace domain).
+This handover example: move from `ransbookingsystem@gmail.com` to **`bookings@rumahanaksurga.com`** (same Google Workspace domain).
 
 ### 6.1 Understand the Two Bootstrap Paths
 
@@ -246,9 +246,9 @@ This handover example: move from `optikalbahari@gmail.com` to **`bookings@rumaha
 There are two contexts you need to align:
 
 1. **Apps Script / production webhook (Google Sheets)**  
-   Bootstrap is controlled by the Apps Script Script Property `BOOTSTRAP_SUPERADMIN_EMAIL`. Code default: `optikalbahari@gmail.com`.
+   Bootstrap is controlled by the Apps Script Script Property `BOOTSTRAP_SUPERADMIN_EMAIL`. Code default: `ransbookingsystem@gmail.com`.
 2. **Express/local self-hosted**  
-   Bootstrap is controlled by the `BOOTSTRAP_SUPERADMIN_EMAIL` env var. Code default is also `optikalbahari@gmail.com`.
+   Bootstrap is controlled by the `BOOTSTRAP_SUPERADMIN_EMAIL` env var. Code default is also `ransbookingsystem@gmail.com`.
 
 ### 6.2 Change for Production Apps Script (Required for Handover)
 

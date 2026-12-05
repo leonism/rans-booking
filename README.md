@@ -367,7 +367,7 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 
 - **Google Sign-In + RBAC**: admins authenticate with Google Identity Services. The backend verifies the Google ID token (`aud/iss/exp/email_verified/sub`) and maps it to a provisioned `AdminUsers` record. No Google password/token is stored as an app credential.
 - **Backend-enforced authorization**: every protected Apps Script action and Express route checks the session and required permission. Frontend checks are presentation-only.
-- **Bootstrap Super Admin**: `optikalbahari@gmail.com` is provisioned idempotently (Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` / env). It cannot be claimed by typing the email and cannot be removed/demoted/suspended as the last active Super Admin.
+- **Bootstrap Super Admin**: `ransbookingsystem@gmail.com` is provisioned idempotently (Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` / env). It cannot be claimed by typing the email and cannot be removed/demoted/suspended as the last active Super Admin.
 - **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`. CacheService entries are capped at 6h; valid sessions are rehydrated from the `AdminSessions` sheet on cache miss/eviction, and transient auth/registry lookups are retried to avoid premature logout.
 - **Legacy key auth migration bridge**: `ADMIN_KEY`/`admin_login` is retained only for controlled migration. Apps Script uses `LEGACY_KEY_AUTH_ENABLED`; Express disables legacy key auth in production by default. Disable it after Google Sign-In validation.
 - **Audit trail**: ActivityLogs records actor identity, role, target, previous/new values, request ID, outcome, and request metadata where available. Sensitive values are not logged.
@@ -498,7 +498,7 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - `initialSetup` creates `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, and `AdminSessions`, and installs the hourly automation trigger.
 - In **Project Settings → Script properties**, set:
   - `GOOGLE_OAUTH_CLIENT_ID` = your OAuth Web Client ID (must match frontend `VITE_GOOGLE_CLIENT_ID`).
-  - `BOOTSTRAP_SUPERADMIN_EMAIL` = `optikalbahari@gmail.com` (optional; this is the default).
+  - `BOOTSTRAP_SUPERADMIN_EMAIL` = `ransbookingsystem@gmail.com` (optional; this is the default).
   - `LEGACY_KEY_AUTH_ENABLED` = `false` after Google Sign-In is validated (optional during migration).
 - Ensure `appsscript.json` includes required scopes, especially `https://www.googleapis.com/auth/script.external_request` for Google ID token verification. Reauthorize and deploy a **New version** after manifest changes.
 - Legacy key bridge (optional migration only): `showAdminKey` / `ADMIN_KEY` / `ADMIN_VIEWER_KEY` remain available only when legacy bridge is enabled. Prefer Google Sign-In + RBAC.
@@ -526,7 +526,7 @@ update an existing `/exec` deployment.
 - Open `/buna/`.
 - Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec` URL, or paste it in **Google Sheets & Script → URL Webhook**.
 - Click **Simpan & Uji Koneksi** (login screen) or **Uji Koneksi (Test Ping)** followed by **Simpan URL**.
-- Sign in with **Continue with Google** using a provisioned active admin account. The bootstrap Super Admin (`optikalbahari@gmail.com` by default) is provisioned idempotently by the backend.
+- Sign in with **Continue with Google** using a provisioned active admin account. The bootstrap Super Admin (`ransbookingsystem@gmail.com` by default) is provisioned idempotently by the backend.
 - After validation, provision other users/roles in **Akses & Peran** and disable legacy key auth.
 
 The public form, confirmation emails, Google Calendar, RBAC, and audit trail are now connected.
@@ -685,7 +685,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | --- | --- | --- |
 | `VITE_GOOGLE_CLIENT_ID` | Frontend build | Public Google OAuth Web Client ID for GIS sign-in. **Build-time**; rebuild/redeploy after change. |
 | `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. Must match frontend Client ID. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express env / Apps Script Script Property | Initial Super Admin email. Code default: `optikalbahari@gmail.com`. For production handover, set explicitly (e.g. `bookings@rumahanaksurga.com`). |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Express env / Apps Script Script Property | Initial Super Admin email. Code default: `ransbookingsystem@gmail.com`. For production handover, set explicitly (e.g. `bookings@rumahanaksurga.com`). |
 | `VITE_WEBHOOK_URL` | Frontend build | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito. Redeploy after change. |
 | `RANS_DEV_AUTH` | Express | Legacy key-login bridge. Disabled in production by default; set `true` only for explicit dev migration. |
 | `LEGACY_KEY_AUTH_ENABLED` | Apps Script Script Property | Legacy key bridge for Apps Script; set `false` after Google Sign-In validation. |

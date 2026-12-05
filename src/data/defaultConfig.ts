@@ -27,7 +27,7 @@ export const DEFAULT_CONFIG: SystemConfig = {
   confirmationCodePrefix: 'KNF',
   location: 'Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115',
   contactPhone: '0812-2605-7151',
-  contactEmail: 'optikalbahari@gmail.com',
+  contactEmail: 'ransbookingsystem@gmail.com',
   slotIntervalMinutes: 60, // 60 minutes
   dateFormat: DEFAULT_DATE_FORMAT,
   timeFormat: DEFAULT_TIME_FORMAT,

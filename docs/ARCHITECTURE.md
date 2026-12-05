@@ -65,7 +65,7 @@ This document is the **code-level companion** to the other docs:
 - **Authorization**: backend-enforced [RBAC](./GLOSSARY.md#rbac-role-based-access-control) permissions. [Frontend](./GLOSSARY.md#frontend) checks are presentation-only.
 - **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
 - **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain [permission](./GLOSSARY.md#permission)-gated.
-- **Bootstrap**: default `optikalbahari@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
+- **Bootstrap**: default `ransbookingsystem@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
 - **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
 - **[Migration](./GLOSSARY.md#migration-bridge) bridge**: legacy key auth is controlled and should be disabled after [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) validation.
 
@@ -674,7 +674,7 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 [↑ Back to TOC](#table-of-contents)
 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
-- **Bootstrap Super Admin**: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
+- **Bootstrap Super Admin**: `ransbookingsystem@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
 - **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
 - **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
 - **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
