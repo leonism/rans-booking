@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import type { AdminDashboardProps } from '@/src/components/admin/types';
 import { Database, History, Mail, Settings, Shield } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
@@ -12,15 +12,20 @@ import { useAdminDashboardState } from '@/src/components/admin/dashboard/useAdmi
 import { useAdminKpis } from '@/src/components/admin/dashboard/useAdminKpis';
 import { useAdminDashboardShell } from '@/src/components/admin/dashboard/useAdminDashboardShell';
 import { AdminShortcutsDialog } from '@/src/components/admin/dashboard/AdminShortcutsDialog';
-import { BookingsTab } from '@/src/components/admin/bookings/BookingsTab';
-import { CreateBookingModal } from '@/src/components/admin/bookings/modals/CreateBookingModal';
-import { CalendarTab } from '@/src/components/admin/calendar/CalendarTab';
-import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
-import { ConfigTab } from '@/src/components/admin/config/ConfigTab';
-import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
-import { ActivityLogsTab } from '@/src/components/admin/logs/ActivityLogsTab';
-import { AccessTab } from '@/src/components/admin/access/AccessTab';
-import { GlobalSearchPalette } from '@/src/components/admin/search/GlobalSearchPalette';
+
+const BookingsTab = lazy(() => import('@/src/components/admin/bookings/BookingsTab').then((m) => ({ default: m.BookingsTab })));
+const CreateBookingModal = lazy(() => import('@/src/components/admin/bookings/modals/CreateBookingModal').then((m) => ({ default: m.CreateBookingModal })));
+const CalendarTab = lazy(() => import('@/src/components/admin/calendar/CalendarTab').then((m) => ({ default: m.CalendarTab })));
+const EmailsTab = lazy(() => import('@/src/components/admin/emails/EmailsTab').then((m) => ({ default: m.EmailsTab })));
+const ConfigTab = lazy(() => import('@/src/components/admin/config/ConfigTab').then((m) => ({ default: m.ConfigTab })));
+const SheetsTab = lazy(() => import('@/src/components/admin/sheets/SheetsTab').then((m) => ({ default: m.SheetsTab })));
+const ActivityLogsTab = lazy(() => import('@/src/components/admin/logs/ActivityLogsTab').then((m) => ({ default: m.ActivityLogsTab })));
+const AccessTab = lazy(() => import('@/src/components/admin/access/AccessTab').then((m) => ({ default: m.AccessTab })));
+const GlobalSearchPalette = lazy(() => import('@/src/components/admin/search/GlobalSearchPalette').then((m) => ({ default: m.GlobalSearchPalette })));
+
+function TabFallback() {
+  return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Memuat...</div>;
+}
 
 export type { AdminDashboardProps } from '@/src/components/admin/types';
 
@@ -105,45 +110,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="min-h-0">
-          {activeTab === 'bookings' && (
-            <BookingsTab config={config} bookings={bookings} isLoading={!adminDataReady} searchQuery={state.searchQuery} onSearchQueryChange={state.setSearchQuery} statusFilter={state.statusFilter} onStatusFilterChange={state.setStatusFilter} sortBy={state.bookingSortBy} onSortByChange={state.setBookingSortBy} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} onOpenCalendar={() => setActiveTab('calendar')} requestedBookingId={shell.requestedBookingId} onRequestedBookingHandled={() => shell.setRequestedBookingId(null)} onOpenGlobalSearch={globalSearch.openPalette} canWrite={can('bookings.edit') || can('bookings.approve') || can('bookings.decline') || can('bookings.cancel') || can('bookings.complete')} canReschedule={can('bookings.reschedule')} canExport={can('bookings.export')} />
-          )}
+          <Suspense fallback={<TabFallback />}>
+            {activeTab === 'bookings' && (
+              <BookingsTab config={config} bookings={bookings} isLoading={!adminDataReady} searchQuery={state.searchQuery} onSearchQueryChange={state.setSearchQuery} statusFilter={state.statusFilter} onStatusFilterChange={state.setStatusFilter} sortBy={state.bookingSortBy} onSortByChange={state.setBookingSortBy} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} onOpenCalendar={() => setActiveTab('calendar')} requestedBookingId={shell.requestedBookingId} onRequestedBookingHandled={() => shell.setRequestedBookingId(null)} onOpenGlobalSearch={globalSearch.openPalette} canWrite={can('bookings.edit') || can('bookings.approve') || can('bookings.decline') || can('bookings.cancel') || can('bookings.complete')} canReschedule={can('bookings.reschedule')} canExport={can('bookings.export')} />
+            )}
 
-          {activeTab === 'calendar' && (
-            <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} onUpdateConfig={onUpdateConfig} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} readOnly={!can('calendar.manage') || !can('config.edit')} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
-          )}
+            {activeTab === 'calendar' && (
+              <CalendarTab config={config} bookings={bookings} isLoading={!adminDataReady} onUpdateConfig={onUpdateConfig} onUpdateBookingStatus={onUpdateBookingStatus} onUpdateBookingSchedule={state.handleUpdateBookingSchedule} onSyncBookingCalendar={onSyncBookingCalendar} readOnly={!can('calendar.manage') || !can('config.edit')} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
+            )}
 
-          {activeTab === 'emails' && (
-            <EmailsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} canSendTest={can('emails.send_test')} />
-          )}
+            {activeTab === 'emails' && (
+              <EmailsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} canSendTest={can('emails.send_test')} />
+            )}
 
-          {activeTab === 'logs' && onFetchActivityLogs && <ActivityLogsTab onFetchLogs={onFetchActivityLogs} canExport={can('audit.export')} />}
+            {activeTab === 'logs' && onFetchActivityLogs && <ActivityLogsTab onFetchLogs={onFetchActivityLogs} canExport={can('audit.export')} />}
 
-          {activeTab === 'access' && accessApi && (
-            <AccessTab session={{ token: sessionUser?.id || '', mode: dataMode || 'webhook', user: sessionUser ? { id: sessionUser.id || '', email: sessionUser.email || '', displayName: sessionUser.displayName || '', roleId: sessionUser.roleId || '', roleName: sessionUser.roleName || '', status: 'active', permissions: (sessionUser.permissions as string[]) || [] } : undefined, demo: isDemo }} accessApi={accessApi} isDemo={isDemo} onProfileUpdated={onProfileUpdated} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
-          )}
+            {activeTab === 'access' && accessApi && (
+              <AccessTab session={{ token: sessionUser?.id || '', mode: dataMode || 'webhook', user: sessionUser ? { id: sessionUser.id || '', email: sessionUser.email || '', displayName: sessionUser.displayName || '', roleId: sessionUser.roleId || '', roleName: sessionUser.roleName || '', status: 'active', permissions: (sessionUser.permissions as string[]) || [] } : undefined, demo: isDemo }} accessApi={accessApi} isDemo={isDemo} onProfileUpdated={onProfileUpdated} dataMode={dataMode} lastSyncedAt={lastSyncedAt} syncError={syncError} />
+            )}
 
-          {activeTab === 'config' && (
-            <ConfigTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onCancelChanges={state.resetLocalConfig} onTestCalendarConnection={onTestCalendarConnection} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} requestedSubTab={shell.requestedConfigSubTab} onRequestedSubTabHandled={() => shell.setRequestedConfigSubTab(null)} />
-          )}
+            {activeTab === 'config' && (
+              <ConfigTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} onCancelChanges={state.resetLocalConfig} onTestCalendarConnection={onTestCalendarConnection} hasUnsavedChanges={state.hasUnsavedConfigChanges} dataMode={dataMode} isLoading={!adminDataReady} readOnly={!can('config.edit')} requestedSubTab={shell.requestedConfigSubTab} onRequestedSubTabHandled={() => shell.setRequestedConfigSubTab(null)} />
+            )}
 
-          {activeTab === 'sheets' && (
-            <SheetsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} hasUnsavedChanges={state.hasUnsavedConfigChanges} isLoading={!adminDataReady} readOnly={!can('config.edit') && !can('config.manage_integrations')} />
-          )}
+            {activeTab === 'sheets' && (
+              <SheetsTab localConfig={state.localConfig} setLocalConfig={state.setLocalConfig} onUpdateConfig={onUpdateConfig} hasUnsavedChanges={state.hasUnsavedConfigChanges} isLoading={!adminDataReady} readOnly={!can('config.edit') && !can('config.manage_integrations')} />
+            )}
+          </Suspense>
         </div>
       </div>
 
       <AdminFab ready={adminDataReady} onClick={() => state.setIsCreateOpen(true)} disabled={!canCreateBooking} />
 
-      {state.isCreateOpen && <CreateBookingModal config={config} bookings={bookings} onClose={() => state.setIsCreateOpen(false)} onCreate={state.handleCreateBooking} />}
+      {state.isCreateOpen && <Suspense fallback={null}><CreateBookingModal config={config} bookings={bookings} onClose={() => state.setIsCreateOpen(false)} onCreate={state.handleCreateBooking} /></Suspense>}
 
-      <GlobalSearchPalette
-        open={globalSearch.open} query={globalSearch.query} onQueryChange={globalSearch.setQuery}
-        groups={globalSearch.groups} flatItems={globalSearch.flatItems} activeIndex={globalSearch.activeIndex}
-        onActiveIndexChange={globalSearch.setActiveIndex} onMoveActive={globalSearch.moveActive}
-        onSelectActive={globalSearch.selectActive} onSelectItem={globalSearch.selectItem} onClose={globalSearch.close}
-        onViewAllBookings={() => { const q = globalSearch.query.trim(); state.setActiveTab('bookings'); state.setStatusFilter('all'); if (q) state.setSearchQuery(q); globalSearch.close(); }}
-      />
+      <Suspense fallback={null}>
+        <GlobalSearchPalette
+          open={globalSearch.open} query={globalSearch.query} onQueryChange={globalSearch.setQuery}
+          groups={globalSearch.groups} flatItems={globalSearch.flatItems} activeIndex={globalSearch.activeIndex}
+          onActiveIndexChange={globalSearch.setActiveIndex} onMoveActive={globalSearch.moveActive}
+          onSelectActive={globalSearch.selectActive} onSelectItem={globalSearch.selectItem} onClose={globalSearch.close}
+          onViewAllBookings={() => { const q = globalSearch.query.trim(); state.setActiveTab('bookings'); state.setStatusFilter('all'); if (q) state.setSearchQuery(q); globalSearch.close(); }}
+        />
+      </Suspense>
 
       {shortcuts.helpOpen && <AdminShortcutsDialog onClose={() => shortcuts.setHelpOpen(false)} />}
     </div>
