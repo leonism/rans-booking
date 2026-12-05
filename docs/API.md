@@ -2,12 +2,12 @@
 
 Developer-facing reference for the RAnS Booking APIs.
 
-This project has **two backend interfaces** with similar domain behavior but different transport shapes:
+This project has **two [backend](./GLOSSARY.md#backend) interfaces** with similar domain behavior but different transport shapes:
 
 | Interface | When used | Base | Auth |
 | --- | --- | --- | --- |
-| **Google Apps Script Webhook API** | Production/default when `googleSheetWebhookUrl` is configured | Deployed Apps Script `/exec` URL | Session token from `admin_login` for admin actions; booking ID + confirmation code for public self-service |
-| **Local Express API** | Local/self-hosted mode (`server.ts`) when no webhook is configured and `/api/health` responds | Same origin, `/api/*` | Bearer token from `POST /api/admin/login` for admin routes |
+| **Google [Apps Script](./GLOSSARY.md#apps-script-gas) [Webhook](./GLOSSARY.md#webhook) API** | Production/default when `googleSheetWebhookUrl` is configured | Deployed Apps Script [`/exec` URL](./GLOSSARY.md#web-app-exec-url) | [Session](./GLOSSARY.md#session) [token](./GLOSSARY.md#token) from `admin_login` for admin actions; booking ID + confirmation code for public self-service |
+| **Local Express API** | Local/self-hosted mode (`server.ts`) when no webhook is configured and `/api/health` responds | Same origin, `/api/*` | [Bearer token](./GLOSSARY.md#bearer-token) from `POST /api/admin/login` for admin routes |
 
 > Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
 
@@ -59,9 +59,9 @@ This project has **two backend interfaces** with similar domain behavior but dif
 
 [↑ Back to TOC](#table-of-contents)
 
-The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Apps Script stores durable data in Google Sheets and can send Gmail/Calendar side effects.
+The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Google Apps Script web app [deployment](./GLOSSARY.md#deploy--deployment) (`/exec`). Apps Script stores durable data in Google Sheets and can send Gmail/Calendar side effects.
 
-- `GET` returns public config, sanitized public bookings, and sanitized slot availability.
+- `GET` returns public config, [sanitized](./GLOSSARY.md#sanitized-data) public bookings, and sanitized [slot](./GLOSSARY.md#slot) availability.
 - `POST` dispatches by `action` in the JSON body.
 - `doPost` is serialized with `LockService.getScriptLock()` (15s wait) to reduce concurrent write conflicts.
 
@@ -83,8 +83,8 @@ The frontend sends JSON to a Google Apps Script web app deployment (`/exec`). Ap
 
 - Primary admin auth: `admin_google_login` (webhook) / `POST /api/admin/google-login` (Express) with a Google ID credential.
 - Backend verifies `aud`, `iss`, `exp`, `email_verified`, and `sub`, then maps the email/subject to an active `AdminUsers` record.
-- Sessions are server-side opaque tokens. Frontend stores only the session token in `sessionStorage`.
-- Every protected action/route checks session validity and required permission. Frontend permission checks are presentation-only.
+- Sessions are server-side opaque tokens. Frontend stores only the session token in `[sessionStorage](./GLOSSARY.md#session-storage--sessionstorage)`.
+- Every protected action/route checks session validity and required [permission](./GLOSSARY.md#permission). Frontend permission checks are presentation-only.
 
 ```mermaid
 sequenceDiagram
@@ -124,7 +124,7 @@ Permission groups include dashboard, bookings, calendar, emails, config, audit, 
 - Current user: `get_auth_me` with `{ action, token }`.
 - Logout: `admin_logout`.
 - Admin actions pass `token`/`sessionToken`.
-- TTL follows `securitySettings.sessionTimeoutHours`. In Apps Script, session payloads are cached in CacheService (6h cap) and rehydrated from `AdminSessions` on cache miss/eviction for the remaining TTL; transient registry/RBAC lookup failures are retried.
+- [TTL](./GLOSSARY.md#ttl-time-to-live) follows `securitySettings.sessionTimeoutHours`. In Apps Script, session payloads are cached in CacheService (6h cap) and rehydrated from `AdminSessions` on cache miss/eviction for the remaining TTL; transient registry/RBAC lookup failures are retried.
 
 ### 2.4 Local API sessions
 
@@ -139,7 +139,7 @@ Permission groups include dashboard, bookings, calendar, emails, config, audit, 
 
 [↑ Back to TOC](#table-of-contents)
 
-`admin_login` / `POST /api/admin/login` exists only for controlled migration. Disable after Google Sign-In validation (`LEGACY_KEY_AUTH_ENABLED=false`, Express production default disabled).
+`admin_login` / `POST /api/admin/login` exists only for controlled migration. Disable after [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) validation (`LEGACY_KEY_AUTH_ENABLED=false`, Express production default disabled).
 
 ### 2.6 Public self-service auth
 
@@ -279,7 +279,7 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 
 | Action | Auth | Purpose |
 | --- | --- | --- |
-| `admin_google_login` | Google credential | Verify Google ID token and create RBAC session |
+| `admin_google_login` | Google credential | Verify Google ID token and create [RBAC](./GLOSSARY.md#rbac-role-based-access-control) session |
 | `get_auth_me` | token | Current authenticated user + permissions |
 | `list_admin_users` | `users.view` | List admin users |
 | `create_admin_user` | `users.create` | Create admin user |
@@ -358,7 +358,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 
 [↑ Back to TOC](#table-of-contents)
 
-| Action | Auth | Purpose | Main request fields | Success payload highlights |
+| Action | Auth | Purpose | Main request fields | Success [payload](./GLOSSARY.md#payload) highlights |
 | --- | --- | --- | --- | --- |
 | `ping_test` | none | Health/connectivity test | `action` | `message`, `spreadsheetName`, `version`, `buildId`, `capabilities`, `timestamp` |
 | `admin_login` | admin key | Create admin session | `key` | `token`, `role`, `expiresInSeconds` |
@@ -526,7 +526,7 @@ Request:
 
 Notes:
 - Server validates rules/capacity; client-side availability is not authoritative.
-- Same `id` + same email is treated as idempotent retry and may return `duplicate: true`.
+- Same `id` + same email is treated as [idempotent](./GLOSSARY.md#idempotency--idempotent) retry and may return `duplicate: true`.
 - Same `id` + different email gets a fresh booking ID (prevents confirmation-code leakage).
 
 #### 5.4.7 `admin_create_booking`
@@ -574,7 +574,7 @@ Side effects (best effort, config-dependent):
 - `declined` → `rejectionNotification` email (if enabled).
 - `no_show` → no status notification email.
 - `cancelled` → no status notification email for admin-initiated status updates; guest self-service cancellation via `public_cancel_booking` sends the `cancellation` template when enabled.
-- Calendar lifecycle sync still runs for status updates.
+- Calendar lifecycle [sync](./GLOSSARY.md#sync--synchronize) still runs for status updates.
 - `skipNotification: true` skips status notification emails for that update (used by admin Undo), while keeping calendar lifecycle sync.
 
 #### 5.4.9 `update_booking_schedule`
@@ -771,7 +771,7 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 [↑ Back to TOC](#table-of-contents)
 
 - **No Gmail/Calendar side effects** like Apps Script webhook mode. Some routes explicitly note email/calendar not available locally.
-- **Schedule edit route**: local route currently enforces pending schedule edit (`allowPendingScheduleEdit`) and pending status; GAS webhook also supports approved reschedule when `allowApprovedScheduleEdit` is enabled. Treat GAS as the richer production backend.
+- **Schedule edit route**: local route currently enforces pending schedule edit (`allowPendingScheduleEdit`) and pending status; GAS webhook also supports approved reschedule when `allowApprovedScheduleEdit` is enabled. Treat GAS as the richer [production](./GLOSSARY.md#production) backend.
 - **Public config sanitization** differs slightly in implementation details; always rely on server response. Do not expose secrets from admin config to public clients.
 - **Logs/sessions/config/bookings** are in-memory.
 
@@ -780,10 +780,10 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 [↑ Back to TOC](#table-of-contents)
 
 - **Never expose admin keys in frontend code or repo.** Keys belong in Script Properties (GAS) or server environment variables (Express).
-- **Public endpoints must not return PII.** Use sanitized public booking/config shapes.
+- **Public endpoints must not return [PII](./GLOSSARY.md#pii-personal-data).** Use sanitized public booking/config shapes.
 - **Webhook deployment version matters.** After updating GAS code, paste generated `Code.gs` and publish **Manage deployments > Edit > New version**. `ping_test` `version`/`buildId` helps detect stale deployments.
-- **Read-back verification:** `save_config` success should be trusted only when backend confirms persisted config.
-- **CORS/preflight:** webhook POST uses `text/plain` intentionally. Do not change to `application/json` without considering Apps Script CORS behavior.
+- **[Read-back verification](./GLOSSARY.md#read-back-verification):** `save_config` success should be trusted only when backend confirms persisted config.
+- **CORS/preflight:** webhook POST uses `text/plain` intentionally. Do not change to `application/json` without considering Apps Script [CORS](./GLOSSARY.md#cors) behavior.
 - **Rate/lockout:** Apps Script login lockout is global (no client IP). Express applies per-IP limits to public feeds and per-IP/email limits to booking creation; Apps Script applies CacheService limits to public create and self-service actions.
 
 ## 8. Examples

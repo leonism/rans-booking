@@ -1,6 +1,6 @@
 # Authentication, RBAC, and Audit Trail
 
-This document describes the Google Sign-In authentication model, configurable Role-Based Access Control (RBAC), and administrative audit trail implemented for RAnS Booking.
+This document describes the [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) authentication model, configurable [Role-Based Access Control](./GLOSSARY.md#rbac-role-based-access-control) (RBAC), and administrative audit trail implemented for RAnS Booking.
 
 ## Table of Contents
 
@@ -10,6 +10,7 @@ This document describes the Google Sign-In authentication model, configurable Ro
   - [2.2 Token Verification](#22-token-verification)
   - [2.3 Sessions](#23-sessions)
   - [2.4 Legacy Key Auth Migration Bridge](#24-legacy-key-auth-migration-bridge)
+  - [2.5 Diagram overview](#25-diagram-overview)
 - [3. Bootstrap Super Admin](#3-bootstrap-super-admin)
 - [4. RBAC Model](#4-rbac-model)
   - [4.1 Default Roles](#41-default-roles)
@@ -37,9 +38,9 @@ This document describes the Google Sign-In authentication model, configurable Ro
 
 [↑ Back to TOC](#table-of-contents)
 
-RAnS Booking uses **Google Identity Services (GIS)** for admin authentication. Passwords are never stored or accepted. The backend verifies the Google ID token independently and maps the verified Google identity to an admin account provisioned in `AdminUsers`.
+RAnS Booking uses **Google Identity Services (GIS)** for admin authentication. Passwords are never stored or accepted. The [backend](./GLOSSARY.md#backend) verifies the Google ID [token](./GLOSSARY.md#token) independently and maps the verified Google identity to an admin account provisioned in `AdminUsers`.
 
-Authorization is **backend-enforced RBAC**. Frontend permission checks are presentation-only. Every protected operation in Apps Script and Express resolves the acting identity from the server session and checks the required permission.
+Authorization is **backend-enforced RBAC**. [Frontend](./GLOSSARY.md#frontend) [permission](./GLOSSARY.md#permission) checks are presentation-only. Every protected operation in [Apps Script](./GLOSSARY.md#apps-script-gas) and Express resolves the acting identity from the server [session](./GLOSSARY.md#session) and checks the required permission.
 
 ## 2. Authentication Architecture
 
@@ -53,7 +54,7 @@ Authorization is **backend-enforced RBAC**. Frontend permission checks are prese
 2. GIS returns a Google ID credential (JWT) to the frontend.
 3. Frontend sends the credential to the backend (`admin_google_login` webhook action or `POST /api/admin/google-login`).
 4. Backend verifies the token, finds the matching active admin account, creates a server-side session, and returns the session token + user identity/permissions.
-5. Frontend stores only the session token in `sessionStorage`; it never stores the Google credential as an auth secret.
+5. Frontend stores only the session token in `[sessionStorage](./GLOSSARY.md#session-storage--sessionstorage)`; it never stores the Google credential as an auth secret.
 
 ```mermaid
 sequenceDiagram
@@ -88,14 +89,14 @@ Both backends independently verify:
 - `email_verified` is true
 - `email` and `sub` are present
 
-Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`. Express uses the same tokeninfo endpoint.
+Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`. Express uses the same tokeninfo [endpoint](./GLOSSARY.md#endpoint).
 
 ### 2.3 Sessions
 
 [↑ Back to TOC](#table-of-contents)
 
-- Sessions are server-side. Apps Script stores the hot-path session payload in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
-- CacheService entries are capped at 6 hours by Apps Script. On cache miss/eviction, `getSession_` rehydrates a still-valid session from `AdminSessions` and restores it to cache for the remaining TTL (capped to 21600s). Registry writes and rehydration retry transient sheet/RBAC read failures to reduce premature logout before `sessionTimeoutHours`.
+- Sessions are server-side. Apps Script stores the hot-path session [payload](./GLOSSARY.md#payload) in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
+- CacheService entries are capped at 6 hours by Apps Script. On cache miss/eviction, `getSession_` rehydrates a still-valid session from `AdminSessions` and restores it to cache for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live) (capped to 21600s). Registry writes and rehydration retry transient sheet/RBAC read failures to reduce premature logout before `sessionTimeoutHours`.
 - Session expiry is controlled by `securitySettings.sessionTimeoutHours` (existing config).
 - User sessions are revoked on logout, suspension, role/permission changes affecting the user, and administrative session revocation.
 - Concurrent sessions are allowed; revocation targets a user's active sessions.
@@ -108,10 +109,23 @@ Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`.
 
 Legacy `ADMIN_KEY` / `admin_login` remains only as a controlled migration bridge.
 
-- **Apps Script**: controlled by Script Property `LEGACY_KEY_AUTH_ENABLED`. Set to `false` after Google Sign-In is verified in production.
+- **Apps Script**: controlled by Script Property `LEGACY_KEY_AUTH_ENABLED`. Set to `false` after Google Sign-In is verified in [production](./GLOSSARY.md#production).
 - **Express**: disabled in production by default. In development it is enabled unless `RANS_DEV_AUTH=false`. It can be explicitly enabled with `RANS_DEV_AUTH=true`.
 - Legacy sessions are labeled clearly in audit logs as legacy owner/viewer sessions.
 - Do not use legacy key auth as a permanent production mechanism.
+
+
+### 2.5 Diagram overview
+
+[↑ Back to TOC](#table-of-contents)
+
+This document includes three Mermaid diagrams; each explains a different auth/RBAC concern:
+
+| Diagram | Location | What it explains |
+|---|---|---|
+| Sequence diagram | [2.1 Google Sign-In Flow](#21-google-sign-in-flow) | End-to-end login exchange: browser gets a GIS ID credential → frontend sends it to backend (`admin_google_login` / `POST /api/admin/google-login`) → backend verifies token claims (`aud`/`iss`/`exp`/`email_verified`/`sub`) → backend resolves an active `AdminUsers` record and role → backend creates a server-side session → frontend stores only the session token and loads the dashboard. |
+| Mindmap | [4. RBAC Model](#4-rbac-model) | RBAC structure at a glance: verified Google identity maps to provisioned users/roles/permissions; backend checks the required permission per action (frontend checks are presentation-only); privileged and operational actions are recorded in `ActivityLogs` with actor/target/outcome. |
+| Flowchart | [11.2 Rollback](#112-rollback) | Safe rollout/recovery path: deploy new auth/RBAC version → keep legacy bridge temporarily → verify Google Sign-In → provision users/roles and confirm audit logs → disable legacy bridge. If issues occur, recover by fixing OAuth/provisioning, redeploying the previous Apps Script version, or keeping additive RBAC/audit sheets intact (no audit-history deletion). |
 
 ## 3. Bootstrap Super Admin
 
@@ -196,7 +210,7 @@ mindmap
 | Role Management | `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` |
 | System | `system.view`, `system.manage_sessions` |
 
-> Booking CSV export requires `bookings.export`; activity-log export requires
+> Booking [CSV](./GLOSSARY.md#csv) export requires `bookings.export`; activity-log export requires
 > `audit.export`. Both are enforced in the action layer and hidden in the UI
 > when absent.
 
@@ -226,7 +240,7 @@ Existing columns are preserved in order:
 1. `Log ID`
 2. `Timestamp`
 3. `Action`
-4. `Booking ID`
+4. `[Booking ID](./GLOSSARY.md#booking-id)`
 5. `Actor`
 6. `Status`
 7. `Details`
@@ -285,7 +299,7 @@ The audit log includes authentication, authorization, access management, and ope
 
 [↑ Back to TOC](#table-of-contents)
 
-The value is the **OAuth 2.0 Client ID** from Google Cloud Console. Creating it is **free** for normal Google Sign-In use.
+The value is the **OAuth 2.0 [Client ID](./GLOSSARY.md#client-id-oauth)** from Google Cloud Console. Creating it is **free** for normal Google Sign-In use.
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/).
 2. Select or create a project.
@@ -386,8 +400,8 @@ Example manifest:
 2. In Apps Script, paste the regenerated `google-apps-script/Code.gs`.
 3. Set Script Properties (`GOOGLE_OAUTH_CLIENT_ID`, optionally `BOOTSTRAP_SUPERADMIN_EMAIL`).
 4. Run `initialSetup()` once to ensure sheets/roles/bootstrap user exist.
-5. Deploy as **Web app** using a **New version**. Pasting code does not update an existing `/exec` deployment.
-6. In the admin Config tab or env, set the webhook URL and Google Client ID.
+5. [Deploy](./GLOSSARY.md#deploy--deployment) as **Web app** using a **New version**. Pasting code does not update an existing `/exec` deployment.
+6. In the admin Config tab or env, set the [webhook](./GLOSSARY.md#webhook) URL and Google Client ID.
 7. Sign in with `optikalbahari@gmail.com` and verify access.
 8. Create additional admin users and assign roles.
 9. After validation, set `LEGACY_KEY_AUTH_ENABLED=false`.

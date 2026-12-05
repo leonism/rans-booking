@@ -61,13 +61,13 @@ This document is the **code-level companion** to the other docs:
 
 [↑ Back to TOC](#table-of-contents)
 
-- **Primary auth**: Google Identity Services. Backend verifies Google ID token and maps to `AdminUsers`.
-- **Authorization**: backend-enforced RBAC permissions. Frontend checks are presentation-only.
+- **Primary auth**: Google Identity Services. [Backend](./GLOSSARY.md#backend) verifies Google ID [token](./GLOSSARY.md#token) and maps to `AdminUsers`.
+- **Authorization**: backend-enforced [RBAC](./GLOSSARY.md#rbac-role-based-access-control) permissions. [Frontend](./GLOSSARY.md#frontend) checks are presentation-only.
 - **Default roles**: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
-- **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain permission-gated.
+- **Self-profile edit**: authenticated users may edit their own `displayName` and `username` via the existing user-update path; role/status/other-user changes remain [permission](./GLOSSARY.md#permission)-gated.
 - **Bootstrap**: default `optikalbahari@gmail.com` provisioned idempotently as Super Admin; set `BOOTSTRAP_SUPERADMIN_EMAIL` (Apps Script Script Property / Express env) for handover/deployment-specific bootstrap (e.g. `bookings@rumahanaksurga.com`).
 - **Audit**: ActivityLogs extended with actor identity, target, previous/new values, request ID, outcome, IP/UA.
-- **Migration bridge**: legacy key auth is controlled and should be disabled after Google Sign-In validation.
+- **[Migration](./GLOSSARY.md#migration-bridge) bridge**: legacy key auth is controlled and should be disabled after [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) validation.
 
 See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 
@@ -86,7 +86,7 @@ two audiences and one job each:
 | Gmail / Google Calendar | backend | Visitor + admin notifications, calendar holds on approval |
 
 The public surface is a single-page React app. There is **no dedicated application server in the
-default deployment**: the browser talks directly to a Google Apps Script web app that owns the
+default [deployment](./GLOSSARY.md#deploy--deployment)**: the browser talks directly to a Google [Apps Script](./GLOSSARY.md#apps-script-gas) web app that owns the
 spreadsheet. An optional Express server exists for local development and self-hosting.
 
 ```
@@ -113,13 +113,13 @@ spreadsheet. An optional Express server exists for local development and self-ho
 [↑ Back to TOC](#table-of-contents)
 
 Mode selection is **not** a build-time flag. It is resolved at runtime in
-`src/hooks/rans/usePublicFeed.ts` (`loadPublicData`, composed by `useRansApp`) and cached for the session.
+`src/hooks/rans/usePublicFeed.ts` (`loadPublicData`, composed by `useRansApp`) and cached for the [session](./GLOSSARY.md#session).
 
 | Order | Mode | Selected when | Durable store | Admin login |
 | --- | --- | --- | --- | --- |
-| 1 | `webhook` | `config.googleSheetWebhookUrl` is non-empty | Google Sheets via Apps Script | `admin_login` action → session token |
+| 1 | `[webhook](./GLOSSARY.md#webhook)` | `config.googleSheetWebhookUrl` is non-empty | Google Sheets via Apps Script | `admin_login` action → session token |
 | 2 | `api` | No webhook URL **and** `GET /api/health` succeeds within 3 s | In-memory Express state | `POST /api/admin/login` |
-| 3 | `local` | Neither of the above | `localStorage` in this browser | Hard-coded local key |
+| 3 | `local` | Neither of the above | `[localStorage](./GLOSSARY.md#local-storage--localstorage)` in this browser | Hard-coded local key |
 
 ```mermaid
 flowchart TD
@@ -136,18 +136,18 @@ flowchart TD
 Resolution details that matter:
 
 - The webhook URL is **preferred even if unreachable**. A failed `GET` to Apps Script is logged and
-  the app stays in `webhook` mode; admin calls then surface a sync error instead of silently
+  the app stays in `webhook` mode; admin calls then surface a [sync](./GLOSSARY.md#sync--synchronize) error instead of silently
   falling back to stale local data.
 - The `/api/health` probe only runs when no webhook is configured, so a local Express instance
-  cannot shadow a configured production backend.
+  cannot shadow a configured [production](./GLOSSARY.md#production) backend.
 - `loadPublicData()` is memoised through `publicLoadRef` in `usePublicFeed`, so overlapping calls
   (mount, focus, interval) share one in-flight promise instead of stampeding the backend.
 - The public load timeout is 20 s for the webhook and 3 s for the health probe; `callWebhook`
   defaults to 25 s, and booking submission uses 30 s.
-- In webhook mode the public feed may also carry sanitized `availability` (slot-level availability
+- In webhook mode the public feed may also carry [sanitized](./GLOSSARY.md#sanitized-data) `availability` (slot-level availability
   per date) used by the wizard when present.
 
-**Consequence for operators:** a deployment with a stale `/exec` URL is still "webhook mode". The
+**Consequence for operators:** a deployment with a stale [`/exec` URL](./GLOSSARY.md#web-app-exec-url) is still "webhook mode". The
 dashboard exposes "set webhook URL" on the login screen (`handleSetWebhookUrl`) so an admin can
 recover without a working session. Note: `DEFAULT_CONFIG` currently ships with an empty webhook URL;
 deployments that want webhook mode by default must provide a configured `/exec` URL.
@@ -190,11 +190,11 @@ start at `useRansApp.ts` and follow into the relevant `hooks/rans/*` module or c
 | --- | --- | --- |
 | `activeView` | `'public' \| 'admin'` | Derived from `isBunaRoute()` and kept in sync with `popstate` |
 | `config` | `SystemConfig` | Persisted to `localStorage` on every change |
-| `bookings` | `Booking[]` | Full rows incl. PII. Only meaningful with an admin session or in local mode |
+| `bookings` | `Booking[]` | Full rows incl. [PII](./GLOSSARY.md#pii-personal-data). Only meaningful with an admin session or in local mode |
 | `publicBookings` | `Booking[]` | Sanitised rows used for public capacity math |
-| `publicAvailability` | `PublicAvailabilityMap` | Sanitised per-date slot availability from the public feed (webhook/API when provided), preferred by the wizard for slots/capacity when present |
+| `publicAvailability` | `PublicAvailabilityMap` | Sanitised per-date [slot](./GLOSSARY.md#slot) availability from the public feed (webhook/API when provided), preferred by the wizard for slots/capacity when present |
 | `capacityBookings` | `useMemo` | Union of `publicBookings` + `bookings` by `id`; admin rows win |
-| `session` | `AdminSession \| null` | `{ token, mode, role? }`, mirrored to `sessionStorage` |
+| `session` | `AdminSession \| null` | `{ token, mode, role? }`, mirrored to `[sessionStorage](./GLOSSARY.md#session-storage--sessionstorage)` |
 | `dataMode` | `'webhook' \| 'api' \| 'local' \| null` | `null` until the first load resolves |
 | `syncError` | `string` | Banner text; cleared on successful writes |
 | `lastSyncedAt` | `number \| null` | Shown in the admin header |
@@ -221,7 +221,7 @@ On mount, and then on a 60-second interval, on `window.focus`, and on `visibilit
   PII, then show "Sesi admin sudah berakhir"
 - **other error** → keep the last good data visible, set `syncError`, still mark data ready
 
-Session restore and login call it with `{ authoritative: true }`: the admin payload is the full
+Session restore and login call it with `{ authoritative: true }`: the admin [payload](./GLOSSARY.md#payload) is the full
 Settings snapshot and must replace a browser-only config (see §6.3). The periodic/focus refresh
 uses the version-gated merge so an out-of-order response cannot roll back a value that was just
 saved.
@@ -251,7 +251,7 @@ On success the wizard renders `WizardSuccess` with the returned booking (ID and 
 When public self-service is enabled (`approvalWorkflow.publicSelfServiceEnabled`), the wizard also
 exposes **Kelola Reservasi** (`ManageBookingModal`) for booking lookup/cancel/reschedule using
 booking ID + confirmation code. The public page also shows `PublicInfoStrip`, `AppFooter`, the
-guidelines modal, the location modal, and a WhatsApp FAB driven by `config.contactPhone`.
+guidelines modal, the location modal, and a WhatsApp [FAB](./GLOSSARY.md#fab-floating-action-button) driven by `config.contactPhone`.
 
 ### 4.5 Admin surface
 
@@ -304,7 +304,7 @@ Tabs:
 - **Sheets** — webhook URL, spreadsheet ID, generated Apps Script code, troubleshooting.
 
 Config, Emails, and Sheets **share one draft** (`useConfigDraft`). `hasUnsavedConfigChanges`
-compares normalised drafts with `JSON.stringify`; saving from any tab persists the entire config.
+compares normalised drafts with `[JSON](./GLOSSARY.md#json).stringify`; saving from any tab persists the entire config.
 
 ### 4.6 i18n and UI hooks
 
@@ -367,7 +367,7 @@ compares normalised drafts with `JSON.stringify`; saving from any tab persists t
 `SystemConfig` is the full rule set: identity/contact, slot interval, operating hours, break
 window, operating days (0 = Sunday), approval mode (`manual` | `auto_confirm`), completion mode
 (`manual` | `automatic`, default `automatic`), per-slot and per-day visitor caps, configurable
-`capacityThresholds` (moderate/nearly full/full percentages), lead time, max
+`capacityThresholds` (moderate/nearly full/full percentages), [lead time](./GLOSSARY.md#lead-time), max
 booking advance days, webhook + sheet IDs, blocked dates, visit purposes, operation/visitor/approval
 policies, schedule edit flags (`allowPendingScheduleEdit`, `allowApprovedScheduleEdit`), and email
 templates, plus configurable domains for:
@@ -500,7 +500,7 @@ Client-side availability is a UX optimisation, not a security boundary.
   `config.confirmationCodePrefix` (default `KNF`), generated by whichever backend creates the booking.
 - **Retries** — in webhook mode the client sends a proposed booking (`buildLocalBooking`) including
   its ID. `handleCreateBooking_` treats a repeat with the same ID **and** the same email as an
-  idempotent retry; a different email gets a fresh ID so one visitor can never learn another's
+  [idempotent](./GLOSSARY.md#idempotency--idempotent) retry; a different email gets a fresh ID so one visitor can never learn another's
   confirmation code.
 
 ---
@@ -517,7 +517,7 @@ Client-side availability is a UX optimisation, not a security boundary.
   first, and converts non-JSON bodies into a friendly `INVALID_RESPONSE` error — the usual symptom
   of a Google login HTML page instead of a deployed web app.
 - `callWebhook(url, payload, timeoutMs = 25000)` POSTs with
-  `Content-Type: text/plain;charset=utf-8`. This is intentional: Apps Script cannot answer CORS
+  `Content-Type: text/plain;charset=utf-8`. This is intentional: Apps Script cannot answer [CORS](./GLOSSARY.md#cors)
   preflight, so a "simple" request avoids the `OPTIONS` round trip.
 - `ApiError` carries `code` and `status`; `isAuthError` treats `AUTH_REQUIRED` or HTTP 401 as an
   expired session.
@@ -585,7 +585,7 @@ draft is clean), not by dropping the server payload.
 | --- | --- |
 | `GET` webhook (`doGet`) | Sanitized config (no `googleSheetId`, `googleSheetWebhookUrl`, `emailTemplates`, `notificationSettings`, `automationSettings`; `securitySettings.consentVersion` only; `calendarSettings` without `calendarId`; `approvalWorkflow` public self-service flags only) plus slot availability |
 | `GET /api/public/bookings` | `id`, `visitDate`, `timeSlotStart`, `timeSlotEnd`, `visitorCount`, `status` |
-| Public self-service lookup | Booking ID + confirmation code required; returns sanitized booking fields and permissions only |
+| Public self-service lookup | [Booking ID](./GLOSSARY.md#booking-id) + confirmation code required; returns sanitized booking fields and permissions only |
 | Admin webhook (`get_admin_data`) | Full rows, session required |
 | `GET /api/bookings` (Express) | Full rows, `requireAuth` |
 
@@ -676,10 +676,10 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
 - **Bootstrap Super Admin**: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property) is provisioned idempotently. It cannot be claimed by typing email and cannot be removed/demoted/suspended as the last active Super Admin.
 - **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
-- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining TTL. Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
+- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
 - **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
 - **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
-- **Lockout**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
+- **[Lockout](./GLOSSARY.md#lockout)**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
 
 ### 7.4 Sheets schema
 
@@ -803,7 +803,7 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 [↑ Back to TOC](#table-of-contents)
 
 `server.ts` is a thin Express 4 entrypoint on `PORT` (default 3000). In development it mounts Vite
-as middleware (HMR); in production it serves `dist/` with an SPA fallback. The implementation is
+as middleware (HMR); in production it serves `dist/` with an [SPA](./GLOSSARY.md#spa-single-page-app) [fallback](./GLOSSARY.md#fallback). The implementation is
 split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/auth.ts`,
 `server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
 All state is in memory.
@@ -949,7 +949,7 @@ Key behaviours:
 - `@` alias resolves to the **repo root**, not `src/`.
 - Output target `es2022`, esbuild minify, CSS minify.
 - Manual chunks: `vendor-react` (react + react-dom) and `vendor-icons` (lucide-react).
-- `DISABLE_HMR=true` disables HMR and file watching (used by hosted editing environments).
+- `DISABLE_HMR=true` disables [HMR](./GLOSSARY.md#hmr-hot-module-replacement) and file watching (used by hosted editing environments).
 
 ### 11.3 Precompression
 
@@ -994,7 +994,7 @@ Script step.
 3. `src/data/*` (and barrel/defaults) — any default or domain logic needed for capacity/validation.
 4. `src/utils/gas/*.gs` — headers/row mapping/validation/handlers as applicable.
 5. `server/validation.ts`, `server/state.ts`, and/or `server/routes/*` — local API validation and persistence shape.
-6. Wizard steps, review, admin detail/table/cards, email template variables.
+6. [Wizard](./GLOSSARY.md#wizard) steps, review, admin detail/table/cards, email template variables.
 7. `npm run build:gas` and commit the regenerated `Code.gs`.
 
 **Add a webhook action**

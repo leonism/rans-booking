@@ -1,7 +1,7 @@
 # Installation & Handover Guide — RAnS Booking
 
 > **This document is written as a DevOps → SysAdmin handover guide.**  
-> Goal: you can take over the source code, replace the bootstrap/admin identity, set up Google Cloud & Apps Script, deploy the frontend (Cloudflare Pages/Vercel/Netlify), and complete the first secure sign-in to `/buna`.
+> Goal: you can take over the source code, replace the bootstrap/admin identity, set up Google Cloud & [Apps Script](./GLOSSARY.md#apps-script-gas), deploy the [frontend](./GLOSSARY.md#frontend) (Cloudflare Pages/Vercel/Netlify), and complete the first secure sign-in to `/buna`.
 
 ---
 
@@ -71,9 +71,9 @@
 | **Frontend** | React 19 + Vite 8 + TypeScript + Tailwind v4 |
 | **Public route** | `/` — public reservation wizard |
 | **Admin route** | `/buna/` — admin portal (Google Sign-In + RBAC) |
-| **Recommended production backend** | Google Apps Script Web App (`/exec`) + Google Sheets |
+| **Recommended [production](./GLOSSARY.md#production) [backend](./GLOSSARY.md#backend)** | Google Apps Script Web App (`/exec`) + Google Sheets |
 | **Optional local backend** | Express (`server.ts`, in-memory, non-durable) |
-| **Runtime data modes** | `webhook` → `api` → `local` (selected automatically) |
+| **Runtime data modes** | `[webhook](./GLOSSARY.md#webhook)` → `api` → `local` (selected automatically) |
 
 ### 1.1 Data Modes
 
@@ -83,9 +83,9 @@
 |---|---|---|---|
 | **Webhook** | `googleSheetWebhookUrl` is set | Google Sheets + Apps Script | **Recommended for production** |
 | **API** | No webhook URL, but `/api/health` responds | Express memory | Lost on restart; for dev/demo |
-| **Local** | No webhook/API available | Browser `localStorage` | Demo only, not production |
+| **Local** | No webhook/API available | Browser `[localStorage](./GLOSSARY.md#local-storage--localstorage)` | Demo only, not production |
 
-> **Important rule:** If a webhook URL is configured but unreachable, the app **stays in webhook mode** and shows a sync error. It does not silently fall back to local mode.
+> **Important rule:** If a webhook URL is configured but unreachable, the app **stays in webhook mode** and shows a [sync](./GLOSSARY.md#sync--synchronize) error. It does not silently fall back to local mode.
 
 ---
 
@@ -113,11 +113,11 @@ flowchart TD
 - [ ] Google Workspace admin access granted (or someone who can create OAuth clients / manage users).
 - [ ] Google Cloud project access granted (or a new project prepared).
 - [ ] Operational Google Spreadsheet access granted.
-- [ ] Apps Script deployment access granted.
+- [ ] Apps Script [deployment](./GLOSSARY.md#deploy--deployment) access granted.
 - [ ] Frontend hosting access granted (Cloudflare Pages / Vercel / Netlify).
 - [ ] Production domain/URL recorded.
 - [ ] Bootstrap Super Admin email decided (this handover example: `bookings@rumahanaksurga.com`).
-- [ ] OAuth Client ID recorded securely (not a secret, but still internal documentation).
+- [ ] [OAuth](./GLOSSARY.md#oauth--google-sign-in) [Client ID](./GLOSSARY.md#client-id-oauth) recorded securely (not a secret, but still internal documentation).
 - [ ] Production Script Properties and env vars documented.
 - [ ] New Apps Script deploy procedure understood: **paste Code.gs + Deploy New version**.
 - [ ] Admin access rotation/revocation procedure understood.
@@ -217,13 +217,13 @@ See `.env.example` for the full list. Summary of variables relevant to this hand
 | Variable | Used in | Required? | Purpose | Notes |
 |---|---|---:|---|---|
 | `VITE_GOOGLE_CLIENT_ID` | Frontend build | **Yes** | OAuth Web Client ID for the Google Sign-In button | `VITE_*` is embedded at build time; changing it requires rebuild/redeploy |
-| `GOOGLE_OAUTH_CLIENT_ID` | Express / backend verification | **Yes** (self-hosted/Express) | ID token audience verification | Must match the Client ID above |
+| `GOOGLE_OAUTH_CLIENT_ID` | Express / backend verification | **Yes** (self-hosted/Express) | ID [token](./GLOSSARY.md#token) audience verification | Must match the Client ID above |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Express / local bootstrap | Optional but recommended | Initial Super Admin email | Code default: `optikalbahari@gmail.com`; for this handover set to `bookings@rumahanaksurga.com` |
-| `VITE_WEBHOOK_URL` | Frontend build | Recommended | Fallback Apps Script `/exec` URL for new/incognito browsers | Build-time; redeploy after changing |
+| `VITE_WEBHOOK_URL` | Frontend build | Recommended | [Fallback](./GLOSSARY.md#fallback) Apps Script [`/exec` URL](./GLOSSARY.md#web-app-exec-url) for new/incognito browsers | Build-time; redeploy after changing |
 | `SPREADSHEET_ID` | `build:gas` | Optional | Injects Spreadsheet ID into Code.gs during generation | Useful for standalone scripts |
 | `ADMIN_EMAIL` | `build:gas` | Recommended | Injects default admin email into Code.gs | Set to the operational email |
-| `ADMIN_KEY` | Express / GAS legacy bridge | Migration only | Legacy key auth | Do not make this the primary production auth |
-| `ADMIN_VIEWER_KEY` | Express / GAS legacy bridge | Optional | Legacy read-only key | Prefer RBAC Viewer |
+| `ADMIN_KEY` | Express / GAS legacy bridge | [Migration](./GLOSSARY.md#migration-bridge) only | Legacy key auth | Do not make this the primary production auth |
+| `ADMIN_VIEWER_KEY` | Express / GAS legacy bridge | Optional | Legacy read-only key | Prefer [RBAC](./GLOSSARY.md#rbac-role-based-access-control) Viewer |
 | `LEGACY_KEY_AUTH_ENABLED` | Express | Optional | Temporarily enables legacy key bridge | Default production: off; disable after Google Sign-In is validated |
 | `RANS_DEV_AUTH` | Express | Dev only | Dev legacy bridge | Do not enable in production |
 | `PORT` | Express | Optional | Server port | Default `3000` |
@@ -550,7 +550,7 @@ CI **does not** deploy.
 
 [↑ Back to TOC](#table-of-contents)
 
-The frontend is a Vite SPA. All routes (`/buna/`, deep links) must fall back to `index.html`.
+The frontend is a Vite [SPA](./GLOSSARY.md#spa-single-page-app). All routes (`/buna/`, deep links) must fall back to `index.html`.
 
 ### 10.1 Cloudflare Pages
 
@@ -760,7 +760,7 @@ After the first successful sign-in:
 1. **Disable legacy key bridge**: set `LEGACY_KEY_AUTH_ENABLED=false` (GAS) and do not enable `RANS_DEV_AUTH` in production.
 2. **Provision other admins via Access & Roles**: do not share the Super Admin account.
 3. **Use the smallest sufficient role** (Viewer, Booking Manager, Administrator, or custom role).
-4. **Verify session revocation**: suspending a user or changing role should revoke active sessions.
+4. **Verify [session](./GLOSSARY.md#session) revocation**: suspending a user or changing role should revoke active sessions.
 5. **Enable MFA/2FA** in Google Workspace.
 6. **Restrict Spreadsheet/Apps Script/Cloud project access** to authorized personnel only.
 7. **Back up the Spreadsheet**: version history + periodic export.
@@ -836,11 +836,11 @@ flowchart TD
 |---|---|---|
 | `Google OAuth Client ID belum dikonfigurasi` | `VITE_GOOGLE_CLIENT_ID` missing / not rebuilt | Set env, rebuild/redeploy |
 | Google login succeeds but `Access denied` | Email not provisioned / wrong bootstrap / suspended status | Check `BOOTSTRAP_SUPERADMIN_EMAIL`, `AdminUsers`, account status |
-| `origin_mismatch` / OAuth popup issues | Origin not registered in Google Cloud | Add the correct Authorized JavaScript origin |
+| `origin_mismatch` / OAuth popup issues | [Origin](./GLOSSARY.md#origin-authorized-javascript-origin) not registered in Google Cloud | Add the correct Authorized JavaScript origin |
 | `/buna` 404 on refresh | SPA fallback not active | Cloudflare: ensure `public/_redirects`; Vercel: add `vercel.json` rewrite; Netlify: ensure `public/_redirects` or `netlify.toml` redirect |
 | Unknown action / new feature missing | Apps Script not deployed as New version | Paste new `Code.gs` → Deploy → Manage deployments → New version |
 | Data not syncing across devices | Save not verified / wrong webhook / local mode | Check webhook URL, test ping, verified save message |
-| `UrlFetchApp.fetch` permission error | `script.external_request` scope missing / not reauthorized | Update `appsscript.json`, run function, reauthorize, deploy new version |
+| `UrlFetchApp.fetch` [permission](./GLOSSARY.md#permission) error | `script.external_request` scope missing / not reauthorized | Update `appsscript.json`, run function, reauthorize, deploy new version |
 | Test email fails | Gmail/Apps Script permission/notification config | Check execution log, permissions, template, recipient |
 | Env change not visible | `VITE_*` is build-time | Rebuild and redeploy frontend |
 

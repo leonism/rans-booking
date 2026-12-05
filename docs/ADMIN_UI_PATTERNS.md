@@ -51,7 +51,7 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 | Hint icon/tooltip | `InlineInfo` / `LabelHint` | `src/components/admin/config/shared/InlineInfo.tsx` |
 | Text input | `CONFIG_INPUT_CLASS` | Default admin input. |
 | Dense table/card input | `CONFIG_COMPACT_INPUT_CLASS` | Only for dense layouts; keep 44px touch target where possible. |
-| Textarea | `CONFIG_TEXTAREA_*` | Use the appropriate textarea token variant. |
+| Textarea | `CONFIG_TEXTAREA_*` | Use the appropriate textarea [token](./GLOSSARY.md#token) variant. |
 | Select | `NativeSelect` + `CONFIG_SELECT_ALIGN_CLASS` | Prefer over hand-rolled select chrome. |
 | Help text | `CONFIG_HELP_CLASS` | Below control. |
 | Inline error | `CONFIG_ERROR_CLASS` | `role="status"`, `aria-invalid`, `aria-describedby`. |

@@ -1,7 +1,7 @@
 # RAnS Booking — Brand Guidelines
 
 **Document type:** Brand guidelines / visual identity / messaging reference  
-**Status:** Production reference for product, marketing, and external partners  
+**Status:** [Production](./GLOSSARY.md#production) reference for product, marketing, and external partners  
 **Last updated:** 2026-12-01  
 **Applies to:** RAnS Booking public website, admin portal, email communications, social/marketing collateral, and partner-facing materials.
 
@@ -129,7 +129,7 @@ Enable families, communities, and donors to schedule visits with dignity and cla
 | Audience | Needs | Brand response |
 | --- | --- | --- |
 | **Visitors / families / communities / donors** | Easy booking, clear schedule, confidence that visit is accepted/managed. | Airy layout, simple 4-step flow, clear confirmation, supportive language. |
-| **Pengurus / Buna / admins** | Fast review, capacity visibility, safe control, low training burden. | Compact but readable admin UI, clear status/actions, RBAC, audit trail. |
+| **Pengurus / Buna / admins** | Fast review, capacity visibility, safe control, low training burden. | Compact but readable admin UI, clear status/actions, [RBAC](./GLOSSARY.md#rbac-role-based-access-control), audit trail. |
 | **Partners / external stakeholders** | Credible, consistent representation of RAnS. | Restrained visual identity, consistent naming, formal-warm voice, no off-brand embellishment. |
 
 ### 1.5 Brand Personality Spectrum
@@ -222,14 +222,14 @@ RAnS uses **one rose accent family**, **calm slate neutrals**, and **functional 
 
 [↑ Back to TOC](#table-of-contents)
 
-| Role | Token / Hex | Use | Do | Don't |
+| Role | [Token](./GLOSSARY.md#token) / Hex | Use | Do | Don't |
 | --- | --- | --- | --- | --- |
 | **Primary Rose** | `brand-primary` `#BD428D` | Primary actions, active states, key identity accents, focus base. | Use for the main CTA and active selection. | Don't use as large background fills. |
 | **Deep Rose** | `brand-dark` `#AA428D` | Hover/pressed, emphasized links, important IDs. | Use for interactive emphasis. | Don't use for error states. |
 | **Darker Rose** | `brand-darker` `#A01349` | Deeper pressed/hover accent where needed. | Use sparingly for strong accent contrast. | Don't introduce as a new default button color. |
 | **Rose Tint** | `brand-light` `#FCE4EC` | Soft surfaces, icon tiles, selected backgrounds. | Use for gentle emphasis. | Don't place low-contrast text on it without checking. |
 | **Rose Soft** | `brand-soft` `#FFF0F5` | Very subtle callouts/backgrounds. | Use for quiet brand warmth. | Don't use as primary text color. |
-| **Rose Accent** | `brand-accent` `#E91E63` | Gradient endpoint for approved CTA/success moments only. | Use only in approved gradient CTA/success badge. | Don't use as general UI accent. |
+| **Rose Accent** | `brand-accent` `#E91E63` | Gradient [endpoint](./GLOSSARY.md#endpoint) for approved CTA/success moments only. | Use only in approved gradient CTA/success badge. | Don't use as general UI accent. |
 
 ### 3.3 Neutral Palette
 
@@ -343,8 +343,8 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | --- | --- | --- | --- |
 | **Marketing / public info** | Warm, inviting, clear | Emphasize welcome, clarity, and care. Avoid fundraising pressure. | "Jadwalkan kunjungan dengan mudah dan hormati rutinitas anak-anak." |
 | **Product UI / forms** | Clear, calm, instructive | Use concrete verbs and visible labels. | "Simpan", "Pilih tanggal kunjungan". |
-| **Success states** | Reassuring, specific | Confirm what happened and what to do next. | "Reservasi berhasil dikirim. Simpan Booking ID dan Kode Konfirmasi Anda." |
-| **Error / support states** | Calm, actionable, non-blaming | Say what went wrong and how to fix it. | "Koneksi gagal. Periksa URL webhook dan coba lagi." |
+| **Success states** | Reassuring, specific | Confirm what happened and what to do next. | "Reservasi berhasil dikirim. Simpan [Booking ID](./GLOSSARY.md#booking-id) dan Kode Konfirmasi Anda." |
+| **Error / support states** | Calm, actionable, non-blaming | Say what went wrong and how to fix it. | "Koneksi gagal. Periksa URL [webhook](./GLOSSARY.md#webhook) dan coba lagi." |
 | **Admin operations** | Terse, precise, operational | Prioritize speed and clarity. | "Tandai Selesai Hadir", "Buka Kembali Tanggal". |
 
 ### 5.3 Word Choice Do / Don't
@@ -449,7 +449,7 @@ Typography should feel **clear, modern, warm, and trustworthy**. Headlines carry
 | **WhatsApp/messaging** | Use confirmed contact channel; keep messages formal-warm, clear, and respectful. Include booking reference when relevant; avoid casual slang. |
 | **Marketing/social** | Respectful imagery, clear value, restrained rose/slate palette, no pity/sales pressure. |
 | **Docs/presentations** | Use brand typography hierarchy, clear tables, concrete examples, and neutral backgrounds. |
-| **Slide decks** | 16:9 at 1920×1080, one idea per slide, left-aligned body at 60–75ch. Screenshots go full-bleed or in a 1280×720 slot; product screenshots keep their own backdrop rather than being cut out. Covers and closing slides may use one two-stop brand gradient (`brand-primary` → `brand-dark`); every other background stays flat, and section breaks use solid `slate-900` with a single oversized section numeral. Name the deck sections in slide rows so presenter view can jump between them. |
+| **Slide decks** | 16:9 at 1920×1080, one idea per slide, left-aligned body at 60–75ch. Screenshots go full-bleed or in a 1280×720 [slot](./GLOSSARY.md#slot); product screenshots keep their own backdrop rather than being cut out. Covers and closing slides may use one two-stop brand gradient (`brand-primary` → `brand-dark`); every other background stays flat, and section breaks use solid `slate-900` with a single oversized section numeral. Name the deck sections in slide rows so presenter view can jump between them. |
 | **External partners** | Share logo as-is, follow name usage, avoid recoloring or unofficial taglines. |
 
 ### 7.2 Quick Review Checklist
@@ -476,7 +476,7 @@ Before publishing any asset or UI:
 | **Token/visual rule** | Design/frontend maintainer | Update `src/index.css` or component, then update this doc in same change. |
 | **Voice/copy rule** | Product/content maintainer | Update this doc and relevant i18n/copy patterns. |
 | **New logo/asset** | Brand owner | Add asset pack with usage specs; update Section 2. |
-| **New component/pattern** | Frontend maintainer | Follow design system contracts; document in Technical Appendix or linked doc. |
+| **New component/pattern** | [Frontend](./GLOSSARY.md#frontend) maintainer | Follow design system contracts; document in Technical Appendix or linked doc. |
 | **External partner request** | Project maintainer | Provide approved assets and this guide; require review for major campaigns. |
 
 ### 7.4 Versioning

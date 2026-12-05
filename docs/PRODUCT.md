@@ -21,7 +21,7 @@
 
 [↑ Back to TOC](#table-of-contents)
 
-RAnS Booking is a visitor reservation and operations platform for Rumah Anak Surga (RAnS) Semarang. It runs as a web React SPA for public visitors and administrators, backed by Google Apps Script and Google Sheets, with Google Calendar and email integrations.
+RAnS Booking is a visitor reservation and operations platform for Rumah Anak Surga (RAnS) Semarang. It runs as a web React [SPA](./GLOSSARY.md#spa-single-page-app) for public visitors and administrators, backed by Google [Apps Script](./GLOSSARY.md#apps-script-gas) and Google Sheets, with Google Calendar and email integrations.
 
 ```mermaid
 mindmap
@@ -86,22 +86,22 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 [↑ Back to TOC](#table-of-contents)
 
 **Confirmed capabilities (from current product):**
-- Public 4-step booking wizard (Identitas → Jadwal & Slot → Rencana Kunjungan → Konfirmasi) for visit requests, with live availability, slot/capacity rules, blocked dates, **special event days** (`full_day` locks the date to the event purpose; `time_window` reserves only the event window while normal purposes can book outside it), lead time, and rest/break windows.
+- Public 4-step booking wizard (Identitas → Jadwal & Slot → Rencana Kunjungan → Konfirmasi) for visit requests, with live availability, slot/capacity rules, blocked dates, **special event days** (`full_day` locks the date to the event purpose; `time_window` reserves only the event window while normal purposes can book outside it), [lead time](./GLOSSARY.md#lead-time), and rest/break windows.
 - Public booking confirmation with booking ID/confirmation code, calendar actions, and pre-filled WhatsApp messaging.
 - Public self-service booking lookup/cancel/reschedule where enabled by product policy.
 - Admin portal for booking review and actions (approve/decline/complete/no-show/cancel/reschedule), calendar/capacity views, email templates, activity logs, RBAC/access management, system configuration, and Google Sheets/Apps Script integration.
-- Notification and automation support through the configured backend (transactional emails, calendar lifecycle sync, scheduled automations when using Apps Script).
+- Notification and automation support through the configured [backend](./GLOSSARY.md#backend) (transactional emails, calendar lifecycle sync, scheduled automations when using Apps Script).
 
 **Confirmed constraints/facts to preserve:**
 - Protect children’s routines and institutional operating rules through explicit availability, capacity, approval, and scheduling constraints.
-- Data/runtime modes are part of the product reality: durable Google Sheets + Google Apps Script backend is the preferred/durable production mode; local Express API and browser-local modes exist for development/fallback/self-hosted scenarios. Do not assume a single deployment mode without checking configuration.
+- Data/runtime modes are part of the product reality: durable Google Sheets + Google Apps Script backend is the preferred/durable [production](./GLOSSARY.md#production) mode; local Express API and browser-local modes exist for development/fallback/self-hosted scenarios. Do not assume a single [deployment](./GLOSSARY.md#deploy--deployment) mode without checking configuration.
 - Admin users are often non-technical caregivers; workflows must remain understandable and recoverable.
-- Shared-device, shift-based admin usage requires clear session boundaries and safe handover behavior.
+- Shared-device, shift-based admin usage requires clear [session](./GLOSSARY.md#session) boundaries and safe handover behavior.
 - Real contact, identity, and operational assets must not be fabricated. Use confirmed organization details/assets only.
 - Dates are treated as local calendar dates (`YYYY-MM-DD`) in product behavior; calendar-day meaning must not drift due to timezone conversion.
 
 **Open decisions:**
-- Any stricter data-retention, PII handling, or compliance policy beyond current implementation behavior should be confirmed before being treated as binding.
+- Any stricter data-retention, [PII](./GLOSSARY.md#pii-personal-data) handling, or compliance policy beyond current implementation behavior should be confirmed before being treated as binding.
 - Specific device/browser support targets for shared-shift hardware should be confirmed if future work depends on them.
 
 ## 7. Brand Commitments

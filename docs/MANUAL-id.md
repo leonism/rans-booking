@@ -85,15 +85,15 @@
 
 [↑ Back to TOC](#daftar-isi)
 
-Tergantung izin RBAC, admin dapat:
+Tergantung izin [RBAC](./GLOSSARY.md#rbac-role-based-access-control), admin dapat:
 
-- Melihat dasbor, KPI, dan daftar reservasi.
+- Melihat dasbor, [KPI](./GLOSSARY.md#kpi), dan daftar reservasi.
 - Membuat booking manual.
 - Menyetujui / menolak / menyelesaikan / membatalkan / menjadwal ulang booking.
 - Mengatur kapasitas, jam operasional, tanggal tutup, dan kebijakan booking.
 - Mengedit template email dan konfigurasi sistem.
 - Melihat log aktivitas/audit trail.
-- Mengelola akun admin, role, permission, dan sesi (**Akses & Peran**).
+- Mengelola akun admin, role, [permission](./GLOSSARY.md#permission), dan sesi (**Akses & Peran**).
 
 ---
 
@@ -105,7 +105,7 @@ Tergantung izin RBAC, admin dapat:
 
 [↑ Back to TOC](#daftar-isi)
 
-- Login admin menggunakan **Google Sign-In**.
+- Login admin menggunakan **[Google Sign-In](./GLOSSARY.md#oauth--google-sign-in)**.
 - Tidak ada password internal aplikasi.
 - Akun Google Anda harus **diprovinsi/diizinkan** oleh Super Admin di **Akses & Peran**.
 
@@ -120,7 +120,7 @@ Tergantung izin RBAC, admin dapat:
 | **Booking Manager** | Fokus pada operasi booking/kalender/email dan lihat audit. |
 | **Viewer** | Pemantauan baca-saja (dashboard/bookings/calendar/emails/config/audit/users/roles/system view). |
 
-> **Catatan:** UI dapat menyembunyikan tombol berdasarkan izin, tetapi backend tetap memeriksa izin. Ini normal dan aman.
+> **Catatan:** UI dapat menyembunyikan tombol berdasarkan izin, tetapi [backend](./GLOSSARY.md#backend) tetap memeriksa izin. Ini normal dan aman.
 
 ### 2.3 Edit Profil Sendiri
 
@@ -153,7 +153,7 @@ Aturan username:
 
 Yang akan dilihat pengunjung:
 
-- **Wizard 4 langkah**: Identitas Diri → Jadwal & Slot → Rencana Kunjungan → Konfirmasi.
+- **[Wizard](./GLOSSARY.md#wizard) 4 langkah**: Identitas Diri → Jadwal & [Slot](./GLOSSARY.md#slot) → Rencana Kunjungan → Konfirmasi.
 - Panduan kunjungan, info lokasi/kontak, dan strip informasi publik (dari konfigurasi **Konten Publik**).
 - Ketersediaan slot mengikuti aturan backend (jam operasional, lead time, kapasitas, tanggal tutup, hari acara khusus, dll.).
 - Layar sukses dengan **ID Reservasi**, **Kode Konfirmasi**, tombol kalender/ICS, WhatsApp, dan (jika aktif) Kelola Reservasi.
@@ -166,12 +166,12 @@ Setelah login, layout utama:
 
 | Area | Fungsi |
 |---|---|
-| **Header / status sync** | Mode data, status sinkron, refresh, logout, info user login |
+| **Header / status [sync](./GLOSSARY.md#sync--synchronize)** | Mode data, status sinkron, refresh, logout, info user login |
 | **Kartu KPI** | 4 kartu ringkasan yang bisa di-drag pada tab Reservasi |
 | **Tab navigasi** | Modul kerja admin; strip atas desktop, bottom bar mobile |
 | **Konten tab** | Tabel/kartu/form per modul |
 | **Pencarian global** | Cari booking, navigasi, aksi cepat |
-| **FAB / toast** | Tombol buat mobile dan toast undo/status |
+| **[FAB](./GLOSSARY.md#fab-floating-action-button) / toast** | Tombol buat mobile dan toast undo/status |
 
 ### 3.3 Anatomi Shell Admin
 
@@ -186,7 +186,7 @@ Setelah login, layout utama:
 | **Tab desktop** | Strip tab atas | Pindah modul | Tab tampil tergantung izin. |
 | **Bottom bar mobile** | Reservasi, Kalender, **+**, Cari, Lainnya | Navigasi mobile cepat | **+** membuat booking (jika diizinkan). "Lainnya" membuka tab lain dan Logout. |
 | **Palette pencarian global** | Overlay pencarian | Lompat ke booking, tab, seksi config, atau aksi | `Ctrl/⌘+K`, `/`, atau `F`. |
-| **Toast undo** | Toast setelah aksi status | Jendela undo **8 detik** | Undo sebelum finalisasi membatalkan aksi; setelah commit mengembalikan status/catatan admin sebelumnya dengan `skipNotification`. |
+| **[Toast](./GLOSSARY.md#toast) undo** | Toast setelah aksi status | Jendela undo **8 detik** | Undo sebelum finalisasi membatalkan aksi; setelah commit mengembalikan status/catatan admin sebelumnya dengan `skipNotification`. |
 | **FAB admin** | Tombol aksi mengambang (mobile) | Buat booking manual | Tersembunyi/dinonaktifkan jika tidak punya `bookings.create`. |
 
 ### 3.4 Visibilitas Tab dan Izin
@@ -200,7 +200,7 @@ Tab yang tampil dihitung dari izin Anda. Jika tidak ada tab yang diizinkan, apli
 | **Daftar Reservasi** | `bookings.view` | Buat perlu `bookings.create`; approve/decline/cancel/complete perlu izin booking terkait; reschedule perlu `bookings.reschedule`; export perlu `bookings.export`. |
 | **Kalender & Kepadatan** | `calendar.view` | Tulis kalender/blokir tanggal baca-saja kecuali punya **kedua** `calendar.manage` dan `config.edit` (blokir tanggal mengubah config). |
 | **Template Email Notifikasi** | `emails.view` | Simpan template perlu `config.edit`; kirim uji perlu `emails.send_test`. |
-| **Log Aktivitas** | `audit.view` | Ekspor CSV perlu `audit.export`. |
+| **Log Aktivitas** | `audit.view` | Ekspor [CSV](./GLOSSARY.md#csv) perlu `audit.export`. |
 | **Akses & Peran** | `users.view` atau `roles.view` | Aksi user perlu `users.*`; aksi role perlu `roles.*`; sesi perlu `system.manage_sessions`. |
 | **Konfigurasi Sistem** | `config.view` | Simpan perlu `config.edit`; aksi integrasi tertentu bisa juga perlu `config.manage_integrations` atau `calendar.manage`. |
 | **Google Sheets & Script** | `system.view` atau `config.manage_integrations` | Simpan webhook/spreadsheet perlu `config.edit` / `config.manage_integrations` sesuai kebutuhan. |
@@ -216,7 +216,7 @@ Config, Template Email, dan Sheets memakai **satu draft** dalam sesi admin. Ini 
 | **Simpan** | Menormalisasi dan menyimpan **seluruh draft config aktif**, termasuk perubahan di subtab config lain, Email, atau Sheets. | Read-back backend mengonfirmasi nilai tersimpan; pesan sukses menunjukkan lokasi simpan (Spreadsheet / server lokal / browser lokal). | Jangan mengira hanya subtab saat ini yang tersimpan. |
 | **Batal** | Membuang perubahan draft yang belum disimpan dengan reset ke config tersinkron/kanonik terakhir. | Semua field belum tersimpan di draft bersama kembali seperti semula. | Bisa membuang edit di subtab config lain atau Email/Sheets. |
 | **Simpan terverifikasi** | `save_config` mengembalikan nilai yang dibaca ulang dari storage. | Anda bisa percaya state tersimpan. | Jika simpan tidak terverifikasi, anggap belum tersimpan. |
-| **Refresh/sync** | Refresh latar belakang memperbarui config kanonik. | Draft bersih mengadopsi config terbaru; draft kotor mempertahankan edit lokal. | Perhatikan peringatan perubahan belum disimpan sebelum keluar. |
+| **Refresh/sync** | Refresh latar belakang memperbarui config kanonik. | [Draft](./GLOSSARY.md#draft-shared-config-draft) bersih mengadopsi config terbaru; draft kotor mempertahankan edit lokal. | Perhatikan peringatan perubahan belum disimpan sebelum keluar. |
 
 ---
 
@@ -224,7 +224,7 @@ Config, Template Email, dan Sheets memakai **satu draft** dalam sesi admin. Ini 
 
 [↑ Back to TOC](#daftar-isi)
 
-Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, Apps Script, webhook, dan bootstrap Super Admin ke `bookings@rumahanaksurga.com`.
+Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), dan bootstrap Super Admin ke `bookings@rumahanaksurga.com`.
 
 ```mermaid
 flowchart TD
@@ -419,11 +419,11 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 |---|---|---|---|
 | **Ketersediaan** | Kapan dan berapa banyak pengunjung bisa booking | Ya — slot, tanggal tutup, hari acara | Ya — kalender/kapasitas/override |
 | **Alur Reservasi** | Persetujuan, aturan status, self-service, penyelesaian | Ya — status booking dan self-service | Ya — tombol aksi dan transisi yang valid |
-| **Kuota & Batas** | Lead time, kuota, prefiks kode | Ya — ketersediaan slot/hari dan kode booking | Ya — peringatan override admin |
+| **Kuota & Batas** | [Lead time](./GLOSSARY.md#lead-time), kuota, prefiks kode | Ya — ketersediaan slot/hari dan kode booking | Ya — peringatan override admin |
 | **Formulir** | Tujuan kunjungan dan kebijakan field form | Ya — field wizard dan validasi | Ya — validasi booking manual |
 | **Notifikasi & Otomasi** | Event email, pengingat, terima kasih, kalender | Tidak langsung (email self-service/pembatalan) | Ya — notifikasi, sinkron kalender, otomasi |
 | **Konten Publik** | Banner, hero, link, panduan, profil/kontak | Ya — konten terlihat dan {{bookingURL}} | Ya — email kontak untuk alert admin |
-| **Keamanan & Tampilan** | Sesi, consent, retensi, format | Tidak langsung (consent/version, tampilan format) | Ya — TTL sesi, retensi audit, format |
+| **Keamanan & Tampilan** | Sesi, consent, retensi, format | Tidak langsung (consent/version, tampilan format) | Ya — [TTL](./GLOSSARY.md#ttl-time-to-live) sesi, retensi audit, format |
 
 ### 6.2 Urutan First-Run yang Disarankan
 
@@ -764,7 +764,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Kirim email ucapan terima kasih** | Mengaktifkan email terima kasih. | On default. | Tetap cek eligibility dan status dikecualikan. |
 | **Jangan kirim email terima kasih untuk status** | Daftar pengecualian status. | Default: `declined`, `cancelled`, `no_show`. | Mencegah email terima kasih yang tidak pantas. |
 | **Pengingat Sebelum Kunjungan** | Lead time sebelum kunjungan. | 0–168 jam langkah 15 menit. Default: 24 jam. | 0 menonaktifkan pengingat. |
-| **Jeda Penyelesaian Otomatis** | Grace period setelah akhir kunjungan. | 0–720 jam langkah 15 menit. Default: 4 jam. | Juga dipakai sebelum timing auto terima kasih/auto-complete. |
+| **Jeda Penyelesaian Otomatis** | [Grace period](./GLOSSARY.md#grace-period) setelah akhir kunjungan. | 0–720 jam langkah 15 menit. Default: 4 jam. | Juga dipakai sebelum timing auto terima kasih/auto-complete. |
 
 #### 6.8.3 Notifikasi Admin
 
@@ -788,7 +788,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Aktifkan sinkronisasi kalender** | Saklar utama sinkron kalender. | On default. | Sinkron otomatis di mode webhook GAS; lokal/browser pakai tombol ICS/Google Calendar manual. |
 | **ID Google Calendar (opsional)** | ID kalender target. | Kosong = kalender default Apps Script. | Akun Apps Script harus punya akses. |
 | **Tes Koneksi** | Tes konektivitas kalender. | Perlu `onTestCalendarConnection`. | Di UI admin, aksi tes memerlukan izin calendar manage. |
-| **Judul event** | Template judul event. | Default: `Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)`. | Token: `{{visitorName}}`, `{{bookingId}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`. |
+| **Judul event** | Template judul event. | Default: `Kunjungan {{orgName}}: {{visitorName}} ({{visitorCount}} org)`. | [Token](./GLOSSARY.md#token): `{{visitorName}}`, `{{bookingId}}`, `{{visitorCount}}`, `{{purpose}}`, `{{orgName}}`. |
 | **Lokasi event (opsional)** | Lokasi event. | Kosong = alamat org dari Profil & Kontak. | Isi jika lokasi kunjungan berbeda. |
 | **Pengingat popup (menit)** | Pengingat popup Google Calendar. | 0–10080. Default: 0. | Terpisah dari pengingat email RAnS. |
 | **Deskripsi event** | Template deskripsi event. | Default mencakup booking ID/purpose/notes/admin notes. | Token: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgAddress}}`, `{{orgPhone}}`. |
@@ -932,7 +932,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Cari / filter / urutkan** | Pencarian, filter status, `Kunjungan Terbaru/Sebelumnya/Mendatang` | `bookings.view` | Cari booking atau tinjau antrean | Daftar diperbarui tanpa mengubah data. |
 | **Ekspor CSV** | `Ekspor CSV` | `bookings.export` | Pelaporan/tinjau offline | Mengunduh CSV booking terfilter. |
 | **Buat booking manual** | `+` / alur buat | `bookings.create` | Walk-in, telepon, atau reservasi dibuat admin | Booking baru dibuat; status mengikuti aturan config. |
-| **Lihat detail** | `Lihat detail` / `Detail` | `bookings.view` | Inspeksi info booking lengkap | Modal detail terbuka. |
+| **Lihat detail** | `Lihat detail` / `Detail` | `bookings.view` | Inspeksi info booking lengkap | [Modal](./GLOSSARY.md#modal) detail terbuka. |
 | **Setujui** | `Setujui` | `bookings.approve` | Terima permintaan pending | Status menjadi Approved; email persetujuan/sinkron kalender mengikuti config. |
 | **Tolak** | `Tolak` | `bookings.decline` | Tolak permintaan | Modal alasan tolak (jika kebijakan mewajibkan alasan); email penolakan bisa terkirim. |
 | **Selesaikan** | `Selesaikan` / `Tandai selesai hadir` | `bookings.complete` | Tandai kunjungan selesai | Status menjadi Completed; eligibility terima kasih mengikuti aturan. |
@@ -1085,9 +1085,9 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Area / kontrol (UI) | Fungsinya | Field / opsi | Hasil yang diharapkan |
 |---|---|---|---|
-| **URL Webhook Google Apps Script (Web App Deployment)** | Endpoint backend | Input URL, placeholder `https://script.google.com/macros/s/.../exec` | Dipakai untuk operasi ping/save/config/booking di mode webhook. |
+| **URL Webhook Google Apps Script (Web App Deployment)** | [Endpoint](./GLOSSARY.md#endpoint) backend | Input URL, placeholder `https://script.google.com/macros/s/.../exec` | Dipakai untuk operasi ping/save/config/booking di mode webhook. |
 | **Uji Koneksi** | Ping webhook | Tombol | Pesan sukses/gagal. |
-| **Simpan URL** | Simpan URL webhook | Tombol | Menyimpan ke config; uji versi deployment seperti disarankan. |
+| **Simpan URL** | Simpan URL webhook | Tombol | Menyimpan ke config; uji versi [deployment](./GLOSSARY.md#deploy--deployment) seperti disarankan. |
 | **Google Spreadsheet ID** | Binding spreadsheet opsional | Input teks | Disimpan ke config; opsional untuk script container-bound. |
 | **Simpan ID** | Simpan ID spreadsheet | Tombol | Menyimpan ID. |
 | **Salin Seluruh Kode** | Salin Apps Script yang dihasilkan | Tombol | Menyalin template `Code.gs` dengan nilai terkonfigurasi. |
@@ -1148,7 +1148,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Istilah | Arti |
 |---|---|
-| **Booking ID** | Identifier reservasi publik/admin (prefiks dapat dikonfigurasi, mis. `RANS-...`). |
+| **[Booking ID](./GLOSSARY.md#booking-id)** | Identifier reservasi publik/admin (prefiks dapat dikonfigurasi, mis. `RANS-...`). |
 | **Kode Konfirmasi** | Kode yang dipakai dengan Booking ID untuk self-service publik. |
 | **Draft bersama** | Perubahan Config/Emails/Sheets yang belum disimpan disimpan bersama sebelum Simpan/Batal. |
 | **Simpan terverifikasi** | Simpan dikonfirmasi oleh read-back backend dari config tersimpan. |
