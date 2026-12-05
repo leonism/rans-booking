@@ -26,7 +26,7 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 
 [↑ Back to TOC](#table-of-contents)
 
-How the SPA chooses where data lives at runtime (no build-time mode flag).
+How the [SPA](./GLOSSARY.md#spa-single-page-app) chooses where data lives at runtime (no build-time mode flag).
 
 ```mermaid
 flowchart LR
@@ -48,8 +48,8 @@ flowchart LR
 ```
 
 Notes:
-- Webhook is preferred even if temporarily unreachable; the app stays in webhook mode and surfaces sync errors instead of silently falling back.
-- Public read is sanitized (capacity/availability data only). Full booking PII is available only via authenticated admin calls or local mode.
+- [Webhook](./GLOSSARY.md#webhook) is preferred even if temporarily unreachable; the app stays in webhook mode and surfaces [sync](./GLOSSARY.md#sync--synchronize) errors instead of silently falling back.
+- Public read is [sanitized](./GLOSSARY.md#sanitized-data) (capacity/availability data only). Full booking [PII](./GLOSSARY.md#pii-personal-data) is available only via authenticated admin calls or local mode.
 
 ---
 
@@ -112,8 +112,8 @@ flowchart TD
 ```
 
 Key rules:
-- Backend re-validates every submission (authoritative capacity/rules), so stale client availability cannot overbook.
-- Slots consider operating days/hours, blockers/breaks, blocked dates, lead time, per-slot/day caps, and admin override policies (server/admin context where applicable).
+- [Backend](./GLOSSARY.md#backend) re-validates every submission (authoritative capacity/rules), so stale client availability cannot overbook.
+- Slots consider operating days/hours, blockers/breaks, blocked dates, [lead time](./GLOSSARY.md#lead-time), per-slot/day caps, and admin override policies (server/admin context where applicable).
 
 ---
 
@@ -204,7 +204,7 @@ flowchart TD
 ```
 
 Notes:
-- **Guest self-service** actions depend on policy flags (`publicSelfServiceEnabled`, cancel/reschedule enabled) and Booking ID + Confirmation Code.
+- **Guest self-service** actions depend on policy flags (`publicSelfServiceEnabled`, cancel/reschedule enabled) and [Booking ID](./GLOSSARY.md#booking-id) + [Confirmation Code](./GLOSSARY.md#confirmation-code).
 - **Cancellation email** is sent for guest self-service cancellation when the visitor cancellation event is enabled; admin-initiated cancellation/no-show does not send a status notification email.
 - **Calendar lifecycle sync** still runs for status/schedule changes, including undo flows (`skipNotification` skips notification emails, not calendar sync).
 - **Reminder email** and SLA/daily digest admin automations may also occur between approval and visit, depending on config.

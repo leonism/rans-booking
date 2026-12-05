@@ -34,10 +34,10 @@ flowchart TD
 1. Open the main page at `/`.
 2. Complete the **4-step wizard**:
    - **Personal Information** (*Identitas Diri*): name, email, WhatsApp number, and other required details.
-   - **Schedule & Time Slot** (*Jadwal & Slot*): choose an available date and time slot.
+   - **Schedule & Time [Slot](./GLOSSARY.md#slot)** (*Jadwal & Slot*): choose an available date and time slot.
    - **Visit Plan** (*Rencana Kunjungan*): number of visitors, purpose, and donation notes (optional). On a `full_day` special event, the purpose is locked to the event. On a `time_window` special event, the event purpose is available inside the event window while normal purposes remain available outside it.
    - **Confirmation** (*Konfirmasi*): review the details, accept the consent/acknowledgment, then submit.
-3. After a successful submission, save your **Booking ID** and **Confirmation Code**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
+3. After a successful submission, save your **[Booking ID](./GLOSSARY.md#booking-id)** and **[Confirmation Code](./GLOSSARY.md#confirmation-code)**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
 4. If the public self-service feature is enabled, use **Manage Booking** with your Booking ID + Confirmation Code to check status, cancel, or reschedule (depending on configuration policy).
 
 ## 2. For Admins (`/buna`)
@@ -49,10 +49,10 @@ flowchart TD
 [↑ Back to TOC](#table-of-contents)
 
 1. Open `/buna`.
-2. Make sure `VITE_GOOGLE_CLIENT_ID` / the OAuth client is configured and the origin is allowed in Google Cloud Console.
+2. Make sure `VITE_GOOGLE_CLIENT_ID` / the [OAuth](./GLOSSARY.md#oauth--google-sign-in) client is configured and the origin is allowed in Google Cloud Console.
 3. Click **Continue with Google**.
-4. The account must be **provisioned and active** in the RBAC system. Default bootstrap Super Admin: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL`).
-5. If the backend connection has not been configured yet, open **Setting** on the login screen, enter the Google Apps Script webhook URL (`.../exec`), then click **Save & Test Connection**.
+4. The account must be **provisioned and active** in the [RBAC](./GLOSSARY.md#rbac-role-based-access-control) system. Default bootstrap Super Admin: `optikalbahari@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL`).
+5. If the [backend](./GLOSSARY.md#backend) connection has not been configured yet, open **Setting** on the login screen, enter the Google [Apps Script](./GLOSSARY.md#apps-script-gas) [webhook](./GLOSSARY.md#webhook) URL (`.../exec`), then click **Save & Test Connection**.
 
 ### 2.2 Adding Users & Roles
 
@@ -70,7 +70,7 @@ Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions
 
 Go to **System Configuration** (requires `config.edit` permission):
 
-- Configure organization identity, operating hours, capacity, lead time, blocked dates, special event days, and time slot blockers.
+- Configure organization identity, operating hours, capacity, [lead time](./GLOSSARY.md#lead-time), blocked dates, special event days, and time slot blockers.
 - Configure email notifications, templates, calendar, approval workflow, public content, and security.
 - Save changes; in webhook mode, the system performs a read-back verification after saving.
 
@@ -78,7 +78,7 @@ Go to **System Configuration** (requires `config.edit` permission):
 
 [↑ Back to TOC](#table-of-contents)
 
-- **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export CSV.
+- **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export [CSV](./GLOSSARY.md#csv).
 - **Calendar & Capacity**: view daily/slot load, block dates, monitor occupancy.
 - **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. See [Manual: Log Aktivitas](./MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
 
@@ -86,6 +86,6 @@ Go to **System Configuration** (requires `config.edit` permission):
 
 [↑ Back to TOC](#table-of-contents)
 
-- **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in production after validation.
+- **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in [production](./GLOSSARY.md#production) after validation.
 - **Browser-local mode** is a demo/local mode, not a production security boundary.
 - For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](../README.md).

@@ -150,13 +150,13 @@ First impressions matter. RAnS Booking is designed so visitors feel the process 
 
 [↑ Back to TOC](#table-of-contents)
 
-Visitors follow clear steps: fill in identity, choose an available schedule & slot, complete the visit plan, then review and submit the request. The system validates data as it is entered, so mistakes can be corrected before moving on. For **Special Event Days** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), the event date is clearly marked and the visit purpose is locked to that event.
+Visitors follow clear steps: fill in identity, choose an available schedule & [slot](./GLOSSARY.md#slot), complete the visit plan, then review and submit the request. The system validates data as it is entered, so mistakes can be corrected before moving on. For **Special Event Days** (e.g. RAnS anniversary, Maulid Nabi, Lebaran), the event date is clearly marked and the visit purpose is locked to that event.
 
 ### 4.2 Clarity from the start
 
 [↑ Back to TOC](#table-of-contents)
 
-Visitors only see slots that can actually be booked. Rules such as operating hours, closed days, break times, booking lead time, and capacity are calculated automatically. This reduces disappointment from discovering a schedule is unavailable.
+Visitors only see slots that can actually be booked. Rules such as operating hours, closed days, break times, booking [lead time](./GLOSSARY.md#lead-time), and capacity are calculated automatically. This reduces disappointment from discovering a schedule is unavailable.
 
 ### 4.3 Neat confirmation
 
@@ -221,9 +221,9 @@ When choosing an operational system, attractive looks are not enough. What matte
 
 RAnS Booking is built with a stability-first approach:
 - **Strictly validated rules** — slots, capacity, dates, and policies are checked before a reservation is accepted.
-- **Secure admin flow** — admin login uses Google Sign-In + RBAC (roles & permissions), sessions are managed, and a read-only role is available for monitoring.
+- **Secure admin flow** — admin login uses [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) + [RBAC](./GLOSSARY.md#rbac-role-based-access-control) (roles & permissions), sessions are managed, and a read-only role is available for monitoring.
 - **Clear activity records** — important changes are recorded so they are easy to trace.
-- **Communication and calendar stay in sync** — status/schedule changes can trigger notification and calendar updates according to configuration.
+- **Communication and calendar stay in [sync](./GLOSSARY.md#sync--synchronize)** — status/schedule changes can trigger notification and calendar updates according to configuration.
 - **Designed for real use** — from the public flow, admin dashboard, to daily automations, the system is prepared to work consistently.
 
 In short: RAnS Booking is not an experimental project. It is a system designed to be **used, trusted, and run continuously.**
@@ -242,7 +242,7 @@ Many reservation systems require a dedicated server, a separate database, comple
 
 [↑ Back to TOC](#table-of-contents)
 
-RAnS Booking can run with a static frontend and a backend based on Google Sheets + Google Apps Script. That means, for many operational needs, organizations **do not need to maintain their own application server**.
+RAnS Booking can run with a static [frontend](./GLOSSARY.md#frontend) and a [backend](./GLOSSARY.md#backend) based on Google Sheets + Google [Apps Script](./GLOSSARY.md#apps-script-gas). That means, for many operational needs, organizations **do not need to maintain their own application server**.
 
 ### 7.2 Direct benefits
 
@@ -354,7 +354,7 @@ For Rumah Anak Surga Semarang, this means more time and energy can be focused on
 
 [↑ Back to TOC](#table-of-contents)
 
-- [`../README.md`](../README.md) — operational and deployment overview
+- [`../README.md`](../README.md) — operational and [deployment](./GLOSSARY.md#deploy--deployment) overview
 - [`USERGUIDE.md`](./USERGUIDE.md) — public & admin usage guide
 - [`INSTALLATION.md`](./INSTALLATION.md) — installation and maintenance guide
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system architecture

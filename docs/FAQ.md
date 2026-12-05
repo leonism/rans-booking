@@ -14,7 +14,7 @@ Common questions and troubleshooting guidance for **RAnS Booking** users (public
 
 ---
 
-> **Note:** Answers below reflect current application behavior. If your experience differs, check the backend mode (webhook/API/local), active configuration, and deployed Apps Script version.
+> **Note:** Answers below reflect current application behavior. If your experience differs, check the [backend](./GLOSSARY.md#backend) mode (webhook/API/local), active configuration, and deployed [Apps Script](./GLOSSARY.md#apps-script-gas) version.
 
 ## 1. For visitors
 
@@ -32,7 +32,7 @@ flowchart TD
 ```
 
 **Q: Why can't I select a date or time slot?**  
-A: A slot may be unavailable because the date is in the past, the day is closed, the date is blocked (explicit/recurring), slot/daily capacity is full, the time falls in a break/rest/blocked window, the lead-time requirement is not met, or the date/slot conflicts with a **Special Event Day** rule. For `full_day` events the whole date is reserved for the event purpose; for `time_window` events only the event window is reserved and normal purposes can book outside it. Try another date/time.
+A: A [slot](./GLOSSARY.md#slot) may be unavailable because the date is in the past, the day is closed, the date is blocked (explicit/recurring), slot/daily capacity is full, the time falls in a break/rest/blocked window, the lead-time requirement is not met, or the date/slot conflicts with a **Special Event Day** rule. For `full_day` events the whole date is reserved for the event purpose; for `time_window` events only the event window is reserved and normal purposes can book outside it. Try another date/time.
 
 **Q: Why did a slot that looked available suddenly become unavailable when I submitted?**  
 A: Availability is revalidated on submit/reschedule. Another visitor may have just taken the slot, or rules/capacity may have changed. Choose another available slot; your entered data usually remains.
@@ -44,10 +44,10 @@ A: If manual approval mode is active, requests usually start as *pending* (`pend
 A: Initial status depends on approval mode and auto-approve rules. `auto_confirm` mode or satisfied auto-approve conditions can approve a booking immediately; otherwise it enters `pending`.
 
 **Q: I didn't receive an email.**  
-A: Confirm your email address is correct, check spam/promotions, and wait a moment. Email delivery depends on backend/notification event configuration, Gmail/Apps Script permissions, and the active deployment mode.
+A: Confirm your email address is correct, check spam/promotions, and wait a moment. Email delivery depends on backend/notification event configuration, Gmail/Apps Script permissions, and the active [deployment](./GLOSSARY.md#deploy--deployment) mode.
 
 **Q: Can I change my schedule after submitting?**  
-A: Yes, **if public self-service is enabled and policy allows it**. Open **Manage Booking** on `/` or the success screen, then enter your **Booking ID** and **Confirmation Code**.
+A: Yes, **if public self-service is enabled and policy allows it**. Open **Manage Booking** on `/` or the success screen, then enter your **[Booking ID](./GLOSSARY.md#booking-id)** and **[Confirmation Code](./GLOSSARY.md#confirmation-code)**.
 
 - **`pending` or `approved` status:** can be rescheduled through self-service if admin enables **Public Self-Service** (`publicSelfServiceEnabled`) and **public reschedule** (`publicRescheduleEnabled`).
 - **`completed` / `declined` / `cancelled` / `no_show` status:** cannot be rescheduled through self-service. For completed bookings, the system shows a CTA to create a new reservation.
@@ -100,11 +100,11 @@ flowchart TD
   E -->|Different data across devices| E2[Check same webhook URL<br/>not local mode]
 ```
 
-**Q: I can't log in / my session keeps expiring.**  
+**Q: I can't log in / my [session](./GLOSSARY.md#session) keeps expiring.**  
 A: Make sure you sign in with a Google account that is provisioned in **Access & Roles** and active. Check `VITE_GOOGLE_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_ID`, authorized JavaScript origins, webhook/backend connection, and deployed Apps Script version. Sessions can end due to expiry (`securitySettings.sessionTimeoutHours`), logout, suspension, role/permission changes, or admin session revocation. For valid sessions, CacheService eviction/the 6-hour cache cap should be handled automatically by `AdminSessions` rehydration; if you are still logged out early, deploy the latest Apps Script version, then check `AdminSessions`/`ErrorLogs`. If using the legacy key bridge, ensure it is intentionally enabled temporarily.
 
-**Q: Data is out of sync or I see sync errors.**  
-A: Click **Refresh**. In webhook mode, check the `/exec` URL, Apps Script deployment status, script permissions, and connectivity. Webhook mode does not automatically fall back to local mode to prevent stale data.
+**Q: Data is out of [sync](./GLOSSARY.md#sync--synchronize) or I see sync errors.**  
+A: Click **Refresh**. In webhook mode, check the [`/exec` URL](./GLOSSARY.md#web-app-exec-url), Apps Script deployment status, script permissions, and connectivity. [Webhook](./GLOSSARY.md#webhook) mode does not automatically fall back to local mode to prevent stale data.
 
 **Q: I saved configuration but changes don't appear on other devices.**  
 A: Make sure the save message confirms it was saved to the correct destination (e.g. Google Spreadsheet) and not a "not verified" warning. Save again after fixing connection/deploy issues. Remember, Apps Script code changes require deploying a new version.
@@ -140,7 +140,7 @@ A: No. Closing/blocking a date prevents new reservations on that date, but exist
 A: Depends on admin exception configuration (e.g. lead time/slot/day override, blocked-slot override) and rules still in effect. Backend still validates; exceptions only apply when explicitly allowed by configuration.
 
 **Q: Why can't I press save/change status/add account buttons?**  
-A: Your account may not have the required RBAC permission (e.g. Viewer role or limited custom role). The UI hides/disables actions based on permissions, but the backend remains the authority and will reject requests without permission. Contact a Super Admin for role/permission adjustments.
+A: Your account may not have the required [RBAC](./GLOSSARY.md#rbac-role-based-access-control) [permission](./GLOSSARY.md#permission) (e.g. Viewer role or limited custom role). The UI hides/disables actions based on permissions, but the backend remains the authority and will reject requests without permission. Contact a Super Admin for role/permission adjustments.
 
 **Q: Can I change my own display name/username?**  
 A: Yes. In **Access & Roles → Admin Accounts**, find your **Your account** row and click **Edit profile**. You can change **Display name** and **Username** without `users.edit` permission. Username must be 3–32 characters, only letters/numbers/dots (`.`)/underscores (`_`)/hyphens (`-`), no spaces, and unique. Changes to other users' roles/status remain permission-gated.
@@ -173,7 +173,7 @@ flowchart TD
 A: Pasting code into the Apps Script editor is not enough. You must **Deploy → Manage deployments → Edit → New version → Deploy** so the `/exec` URL runs the latest version. After that, run a test ping/refresh admin.
 
 **Q: What's the difference between Webhook, Local API, and Browser-local modes?**  
-A: **Webhook** = persistent data in Google Sheets/Apps Script (recommended for production). **Local API** = local Express server, in-memory data (lost on restart). **Browser-local** = data in the device browser; not suitable for multi-device production and has no server audit trail.
+A: **Webhook** = persistent data in Google Sheets/Apps Script (recommended for production). **Local API** = local Express server, in-memory data (lost on restart). **Browser-local** = data in the device browser; not suitable for multi-device [production](./GLOSSARY.md#production) and has no server audit trail.
 
 **Q: Why is Activity Log empty or says unsupported?**  
 A: Server activity logs are available in webhook/API modes. Browser-local mode does not store server audits. In webhook/API mode, clear filters, expand the date range, and check audit retention (`securitySettings.auditRetentionDays`).
@@ -191,7 +191,7 @@ A: Not always. Depends on event/configuration: approval/decline/schedule change 
 A: Reminders are processed by the hourly automation trigger according to lead-time configuration and execution window. Treat this as operational automation, not second-precision guarantee.
 
 **Q: What is `{{bookingURL}}` in email templates?**  
-A: A variable to insert the configured public booking URL. If empty, the system may use a default fallback per implementation. Make sure the production URL is correct before sending emails to visitors.
+A: A variable to insert the configured public booking URL. If empty, the system may use a default [fallback](./GLOSSARY.md#fallback) per implementation. Make sure the production URL is correct before sending emails to visitors.
 
 **Q: What happens to calendar events when booking status changes?**  
 A: Generally: `approved`/reschedule can create or update an event; `declined`/`cancelled`/`no_show` can remove the event; `completed` usually keeps the event. Final behavior follows calendar configuration and backend mode.
@@ -216,16 +216,16 @@ flowchart TD
 ```
 
 **Q: How does admin login work?**  
-A: Admins sign in using **Google Sign-In**. The backend verifies the Google ID token and maps the email to an active `AdminUsers` account. The browser stores the app session token (not the Google password); sessions expire per `securitySettings.sessionTimeoutHours` and are revoked on logout/suspension/role/permission changes. Server-side rehydration from `AdminSessions` covers CacheService eviction; the UI retries a transient auth failure once before forcing re-login.
+A: Admins sign in using **[Google Sign-In](./GLOSSARY.md#oauth--google-sign-in)**. The backend verifies the Google ID [token](./GLOSSARY.md#token) and maps the email to an active `AdminUsers` account. The browser stores the app session token (not the Google password); sessions expire per `securitySettings.sessionTimeoutHours` and are revoked on logout/suspension/role/permission changes. Server-side rehydration from `AdminSessions` covers CacheService eviction; the UI retries a transient auth failure once before forcing re-login.
 
 **Q: What's the difference between Super Admin, Administrator, Booking Manager, and Viewer?**  
 A: These are default RBAC roles. **Super Admin** has full access including access management. **Administrator** manages operations/config but Roles & Permissions is read-only. **Booking Manager** focuses on booking operations. **Viewer** is read-only. Final permissions are enforced by the backend; UI only hides/disables actions.
 
 **Q: Is visitor data visible on the public page?**  
-A: Public data is sanitized for public availability/operational needs. Full PII (contact details/full admin notes, etc.) is only available through authenticated admin access.
+A: Public data is [sanitized](./GLOSSARY.md#sanitized-data) for public availability/operational needs. Full [PII](./GLOSSARY.md#pii-personal-data) (contact details/full admin notes, etc.) is only available through authenticated admin access.
 
 **Q: How long are audit logs kept?**  
-A: Depends on `securitySettings.auditRetentionDays`. `0` means keep forever; values > 0 allow automatic pruning by the scheduled trigger.
+A: Depends on `securitySettings.auditRetentionDays`. `0` means keep forever; values > 0 allow automatic pruning by the [scheduled trigger](./GLOSSARY.md#cron--scheduled-trigger).
 
 **Q: Should I be careful when exporting CSV?**  
 A: Yes. Booking/log CSVs may contain operational data or PII. Store only in trusted locations, limit access, and delete according to your organization's internal policy.

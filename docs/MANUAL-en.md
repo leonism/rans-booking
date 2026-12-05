@@ -85,7 +85,7 @@
 
 [↑ Back to TOC](#table-of-contents)
 
-Depending on RBAC permissions, admins can:
+Depending on [RBAC](./GLOSSARY.md#rbac-role-based-access-control) permissions, admins can:
 
 - View dashboard, KPIs, and reservation lists.
 - Create manual bookings.
@@ -105,7 +105,7 @@ Depending on RBAC permissions, admins can:
 
 [↑ Back to TOC](#table-of-contents)
 
-- Admin login uses **Google Sign-In**.
+- Admin login uses **[Google Sign-In](./GLOSSARY.md#oauth--google-sign-in)**.
 - There is no internal application password.
 - Your Google account must be **provisioned/allowed** by a Super Admin in **Access & Roles**.
 
@@ -120,7 +120,7 @@ Depending on RBAC permissions, admins can:
 | **Booking Manager** | Focused on booking/calendar/email operations and audit view. |
 | **Viewer** | Read-only monitoring (dashboard/bookings/calendar/emails/config/audit/users/roles/system view). |
 
-> **Note:** The UI may hide buttons based on permissions, but the backend still checks permissions. This is normal and secure.
+> **Note:** The UI may hide buttons based on permissions, but the [backend](./GLOSSARY.md#backend) still checks permissions. This is normal and secure.
 
 ### 2.3 Edit Your Own Profile
 
@@ -153,10 +153,10 @@ Username rules:
 
 What visitors will see:
 
-- **4-step wizard**: Identity (*Identitas Diri*) → Schedule & Slot (*Jadwal & Slot*) → Visit Plan (*Rencana Kunjungan*) → Confirmation (*Konfirmasi*).
+- **4-step wizard**: Identity (*Identitas Diri*) → Schedule & [Slot](./GLOSSARY.md#slot) (*Jadwal & Slot*) → Visit Plan (*Rencana Kunjungan*) → Confirmation (*Konfirmasi*).
 - Visit guidelines, location/contact info, and public information strip (from **Konten Publik** config).
 - Slot availability follows backend rules (operating hours, lead time, capacity, blocked dates, special event days, etc.).
-- Success screen with **Booking ID**, **Confirmation Code**, calendar/ICS buttons, WhatsApp, and (if enabled) Manage Reservation.
+- Success screen with **[Booking ID](./GLOSSARY.md#booking-id)**, **[Confirmation Code](./GLOSSARY.md#confirmation-code)**, calendar/ICS buttons, WhatsApp, and (if enabled) Manage Reservation.
 
 ### 3.2 Admin Portal `/buna`
 
@@ -166,12 +166,12 @@ After login, the main layout:
 
 | Area | Function |
 |---|---|
-| **Header / sync status** | Data mode, sync status, refresh, logout, logged-in user info |
-| **KPI cards** | 4 draggable summary cards on the Reservations tab |
+| **Header / [sync](./GLOSSARY.md#sync--synchronize) status** | Data mode, sync status, refresh, logout, logged-in user info |
+| **[KPI](./GLOSSARY.md#kpi) cards** | 4 draggable summary cards on the Reservations tab |
 | **Navigation tabs** | Admin work modules; desktop top strip, mobile bottom bar |
 | **Tab content** | Tables/cards/forms per module |
 | **Global search** | Find bookings, navigation, quick actions |
-| **FAB / toast** | Mobile create button and undo/status toasts |
+| **[FAB](./GLOSSARY.md#fab-floating-action-button) / toast** | Mobile create button and undo/status toasts |
 
 ### 3.3 Admin Shell Anatomy
 
@@ -186,7 +186,7 @@ After login, the main layout:
 | **Desktop tabs** | Top tab strip | Switch modules | Tabs shown depend on permissions. |
 | **Mobile bottom bar** | Reservasi, Kalender, **+**, Cari, Lainnya | Fast mobile navigation | **+** creates a booking (if permitted). "Lainnya" opens the remaining tabs and Logout. |
 | **Global search palette** | Search overlay | Jump to booking, tab, config section, or action | `Ctrl/⌘+K`, `/`, or `F`. |
-| **Undo toast** | Toast after status actions | Gives an **8-second** undo window | Undo before finalization cancels the action; after commit it restores previous status/admin notes with `skipNotification`. |
+| **Undo toast** | [Toast](./GLOSSARY.md#toast) after status actions | Gives an **8-second** undo window | Undo before finalization cancels the action; after commit it restores previous status/admin notes with `skipNotification`. |
 | **Admin FAB** | Floating action button (mobile) | Create manual booking | Hidden/disabled when you lack `bookings.create`. |
 
 ### 3.4 Tab Visibility and Permissions
@@ -195,12 +195,12 @@ After login, the main layout:
 
 Visible tabs are computed from your permissions. If no allowed tab is found, the app falls back to Reservations.
 
-| Tab (UI) | Shown when | Main permission gates inside the tab |
+| Tab (UI) | Shown when | Main [permission](./GLOSSARY.md#permission) gates inside the tab |
 |---|---|---|
 | **Daftar Reservasi** | `bookings.view` | Create needs `bookings.create`; approve/decline/cancel/complete need matching booking permissions; reschedule needs `bookings.reschedule`; export needs `bookings.export`. |
 | **Kalender & Kepadatan** | `calendar.view` | Calendar write/date blocking is read-only unless you have **both** `calendar.manage` and `config.edit` (blocking changes config). |
 | **Template Email Notifikasi** | `emails.view` | Saving templates needs `config.edit`; sending test email needs `emails.send_test`. |
-| **Log Aktivitas** | `audit.view` | CSV export needs `audit.export`. |
+| **Log Aktivitas** | `audit.view` | [CSV](./GLOSSARY.md#csv) export needs `audit.export`. |
 | **Akses & Peran** | `users.view` or `roles.view` | User actions need `users.*`; role actions need `roles.*`; sessions need `system.manage_sessions`. |
 | **Konfigurasi Sistem** | `config.view` | Saving needs `config.edit`; integration-specific actions may also need `config.manage_integrations` or `calendar.manage`. |
 | **Google Sheets & Script** | `system.view` or `config.manage_integrations` | Saving webhook/spreadsheet settings needs `config.edit` / `config.manage_integrations` as applicable. |
@@ -209,7 +209,7 @@ Visible tabs are computed from your permissions. If no allowed tab is found, the
 
 [↑ Back to TOC](#table-of-contents)
 
-Config, Email Templates, and Sheets share **one draft** in the admin session. This is convenient, but it means you must understand what Save and Cancel do.
+Config, Email Templates, and Sheets share **one draft** in the admin [session](./GLOSSARY.md#session). This is convenient, but it means you must understand what Save and Cancel do.
 
 | Action | What actually happens | Expected outcome | Watch out |
 |---|---|---|---|
@@ -223,7 +223,7 @@ Config, Email Templates, and Sheets share **one draft** in the admin session. Th
 
 [↑ Back to TOC](#table-of-contents)
 
-This scenario assumes the SysAdmin has already set up Google OAuth, Apps Script, webhook, and bootstrap Super Admin to `bookings@rumahanaksurga.com`.
+This scenario assumes the SysAdmin has already set up Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), and bootstrap Super Admin to `bookings@rumahanaksurga.com`.
 
 ```mermaid
 flowchart TD
@@ -262,7 +262,7 @@ flowchart TD
 
 1. Look at the sync status indicator in the header.
 2. If there is a webhook error, open **Google Sheets & Script** or the connection panel on login.
-3. Make sure the `/exec` URL is correct and the ping test succeeds.
+3. Make sure the [`/exec` URL](./GLOSSARY.md#web-app-exec-url) is correct and the ping test succeeds.
 
 ### 4.4 Step 4 — Verify Your Profile
 
@@ -417,11 +417,11 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 |---|---|---|---|
 | **Ketersediaan** | When and how many visitors can book | Yes — slots, closed dates, event days | Yes — calendar/capacity/overrides |
 | **Alur Reservasi** | Approval, status rules, self-service, completion | Yes — booking status and self-service | Yes — action buttons and allowed transitions |
-| **Kuota & Batas** | Lead time, quotas, code prefixes | Yes — slot/day availability and booking codes | Yes — admin override warnings |
+| **Kuota & Batas** | [Lead time](./GLOSSARY.md#lead-time), quotas, code prefixes | Yes — slot/day availability and booking codes | Yes — admin override warnings |
 | **Formulir** | Visit purposes and form field policy | Yes — wizard fields and validation | Yes — manual booking validation |
 | **Notifikasi & Otomasi** | Email events, reminders, thank-you, calendar | Indirectly (self-service/cancellation emails) | Yes — notifications, calendar sync, automation |
 | **Konten Publik** | Banner, hero, links, guides, profile/contact | Yes — visible content and {{bookingURL}} | Yes — contact email for admin alerts |
-| **Keamanan & Tampilan** | Session, consent, retention, formats | Indirectly (consent/version, format display) | Yes — session TTL, audit retention, formats |
+| **Keamanan & Tampilan** | Session, consent, retention, formats | Indirectly (consent/version, format display) | Yes — session [TTL](./GLOSSARY.md#ttl-time-to-live), audit retention, formats |
 
 ### 6.2 Recommended First-Run Order
 
@@ -813,7 +813,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Kirim email ucapan terima kasih** | Enables thank-you emails. | On by default. | Still checks eligibility and excluded statuses. |
 | **Jangan kirim email terima kasih untuk status** | Status exclusion list. | Default: `declined`, `cancelled`, `no_show`. | Prevents inappropriate thank-you emails. |
 | **Pengingat Sebelum Kunjungan** | Lead time before visit. | 0–168 hours in 15-min steps. Default: 24 hours. | 0 disables reminders. |
-| **Jeda Penyelesaian Otomatis** | Grace period after visit end. | 0–720 hours in 15-min steps. Default: 4 hours. | Also used before auto thank-you/auto-complete timing. |
+| **Jeda Penyelesaian Otomatis** | [Grace period](./GLOSSARY.md#grace-period) after visit end. | 0–720 hours in 15-min steps. Default: 4 hours. | Also used before auto thank-you/auto-complete timing. |
 
 **Use when:** tuning when reminders/thank-you are sent.  
 **Expected outcome:** automation runs at the right time and avoids excluded outcomes.
@@ -900,7 +900,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **URL Peta (opsional)** | Public map link. | URL. | Use full valid URL. |
 | **URL Donasi / Wishlist (opsional)** | Donation/wishlist link. | URL. | Optional. |
 | **Jam kontak / respons (opsional)** | Contact hours text. | Text. | Sets visitor expectation. |
-| **URL Booking Publik (Produksi)** | Public booking URL for email variable `{{bookingURL}}`. | URL. | Required if you want self-service/manage links in emails to point to production. |
+| **URL Booking Publik (Produksi)** | Public booking URL for email variable `{{bookingURL}}`. | URL. | Required if you want self-service/manage links in emails to point to [production](./GLOSSARY.md#production). |
 
 #### 6.9.4 Konten Panduan (Opsional)
 
@@ -1160,9 +1160,9 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Area / control (UI) | What it does | Fields / options | Expected outcome |
 |---|---|---|---|
-| **URL Webhook Google Apps Script (Web App Deployment)** | Backend endpoint | URL input, placeholder `https://script.google.com/macros/s/.../exec` | Used for ping/save/config/booking operations in webhook mode. |
+| **URL Webhook Google Apps Script (Web App Deployment)** | Backend [endpoint](./GLOSSARY.md#endpoint) | URL input, placeholder `https://script.google.com/macros/s/.../exec` | Used for ping/save/config/booking operations in webhook mode. |
 | **Uji Koneksi** | Ping webhook | Button | Success/fail message. |
-| **Simpan URL** | Save webhook URL | Button | Saves to config; test deployment version as advised. |
+| **Simpan URL** | Save webhook URL | Button | Saves to config; test [deployment](./GLOSSARY.md#deploy--deployment) version as advised. |
 | **Google Spreadsheet ID** | Optional spreadsheet binding | Text input | Saved to config; optional for container-bound script. |
 | **Simpan ID** | Save spreadsheet ID | Button | Persists ID. |
 | **Salin Seluruh Kode** | Copy generated Apps Script | Button | Copies `Code.gs` template with configured values. |
@@ -1214,7 +1214,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Public slot unavailable** | Closed day, blocked date, break, quota, lead time, event day, advance limit | Ketersediaan, Kuota & Batas, event rules | Adjust relevant rule; check blocked-slot override policy. |
 | **Email not received** | Notification disabled, wrong template/event, no contact email, GAS automation missing | Notifikasi & Otomasi, Konten Publik Profil & Kontak, Email Templates | Enable event/master, set Email Pengurus, check GAS trigger/webhook mode. |
 | **Calendar not syncing** | Sync off, wrong calendar ID, no Apps Script access, local mode | Pengaturan Kalender | Enable sync, test connection, verify calendar ID, use Resync Kalender. |
-| **Self-service link wrong** | `{{bookingURL}}`/Public Booking URL missing | Konten Publik → URL Booking Publik (Produksi) | Set production booking URL and verify template token. |
+| **Self-service link wrong** | `{{bookingURL}}`/Public Booking URL missing | Konten Publik → URL Booking Publik (Produksi) | Set production booking URL and verify template [token](./GLOSSARY.md#token). |
 
 ---
 ## 11. Key Terms
