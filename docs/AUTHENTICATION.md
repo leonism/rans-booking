@@ -135,8 +135,8 @@ The initial Super Admin is provisioned idempotently.
 
 | Environment | Config | Default in code | Handover example |
 |---|---|---|---|
-| Apps Script | Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` | `optikalbahari@gmail.com` | `bookings@rumahanaksurga.com` |
-| Express | Env `BOOTSTRAP_SUPERADMIN_EMAIL` | `optikalbahari@gmail.com` | `bookings@rumahanaksurga.com` |
+| Apps Script | Script Property `BOOTSTRAP_SUPERADMIN_EMAIL` | `ransbookingsystem@gmail.com` | `bookings@rumahanaksurga.com` |
+| Express | Env `BOOTSTRAP_SUPERADMIN_EMAIL` | `ransbookingsystem@gmail.com` | `bookings@rumahanaksurga.com` |
 
 Behavior:
 
@@ -351,7 +351,7 @@ Set in **Apps Script → Project Settings → Script properties**:
 | Property | Required | Description |
 | --- | --- | --- |
 | `GOOGLE_OAUTH_CLIENT_ID` | Yes (Google auth) | OAuth Web Client ID used to verify `aud`. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | Optional | Defaults to `optikalbahari@gmail.com`. |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Optional | Defaults to `ransbookingsystem@gmail.com`. |
 | `LEGACY_KEY_AUTH_ENABLED` | Optional | `true/false`. Set `false` after Google Sign-In validation. |
 | `ADMIN_KEY` | Legacy bridge | Existing legacy owner key; keep secret; rotate/disable after migration. |
 | `ADMIN_VIEWER_KEY` | Legacy bridge | Optional legacy read-only key. |
@@ -402,7 +402,7 @@ Example manifest:
 4. Run `initialSetup()` once to ensure sheets/roles/bootstrap user exist.
 5. [Deploy](./GLOSSARY.md#deploy--deployment) as **Web app** using a **New version**. Pasting code does not update an existing `/exec` deployment.
 6. In the admin Config tab or env, set the [webhook](./GLOSSARY.md#webhook) URL and Google Client ID.
-7. Sign in with `optikalbahari@gmail.com` and verify access.
+7. Sign in with `ransbookingsystem@gmail.com` and verify access.
 8. Create additional admin users and assign roles.
 9. After validation, set `LEGACY_KEY_AUTH_ENABLED=false`.
 
@@ -417,7 +417,7 @@ Example manifest:
 1. Deploy new code as a new Apps Script version.
 2. Keep legacy key auth enabled temporarily.
 3. Configure Google OAuth Client ID.
-4. Verify `optikalbahari@gmail.com` can sign in as Super Admin.
+4. Verify `ransbookingsystem@gmail.com` can sign in as Super Admin.
 5. Provision AdminUsers and assign roles.
 6. Confirm audit logs record actor identity and permission changes.
 7. Disable legacy key auth.

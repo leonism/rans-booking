@@ -15,7 +15,7 @@
  * 5. Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.
  */
 
-var ADMIN_EMAIL = "optikalbahari@gmail.com";
+var ADMIN_EMAIL = "ransbookingsystem@gmail.com";
 var ORG_NAME = "Rumah Anak Surga Semarang";
 var ORG_PHONE = "0812-2605-7151";
 var ORG_ADDRESS = "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang 50115";
@@ -37,7 +37,7 @@ var DEFAULT_CONFIG = {
   "confirmationCodePrefix": "KNF",
   "location": "Jl. Gangin RT.4/RW.4, Bangetayu Wetan, Kec. Genuk, Kota Semarang, Jawa Tengah, Indonesia 50115",
   "contactPhone": "0812-2605-7151",
-  "contactEmail": "optikalbahari@gmail.com",
+  "contactEmail": "ransbookingsystem@gmail.com",
   "slotIntervalMinutes": 60,
   "dateFormat": "D MMMM YYYY",
   "timeFormat": "HH:mm",
@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.205.20261204-170401";
-var SCRIPT_BUILD_TIMESTAMP = "Fri, 2026-12-04 17:04:01 Asia/Jakarta";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #205 (Fri, 2026-12-04 17:04:01 Asia/Jakarta)";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+build.207.20261205-224440";
+var SCRIPT_BUILD_TIMESTAMP = "Sat, 2026-12-05 22:44:40 Asia/Jakarta";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build #207 (Sat, 2026-12-05 22:44:40 Asia/Jakarta)";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
