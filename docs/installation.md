@@ -228,6 +228,11 @@ See `.env.example` for the full list. Summary of variables relevant to this hand
 | `RANS_DEV_AUTH` | Express | Dev only | Dev legacy bridge | Do not enable in production |
 | `PORT` | Express | Optional | Server port | Default `3000` |
 | `NODE_ENV` | Express | Optional | `production` serves `dist/` |  |
+| `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | Frontend build | Optional | PostHog browser analytics/error capture | Public project key only |
+| `VITE_SENTRY_DSN` | Frontend build | Optional | Browser Sentry errors/tracing/replay | Public DSN |
+| `SENTRY_DSN` | Express (`instrument.ts`) | Optional | Node Sentry errors/profiling | Set per environment |
+| `POSTHOG_PROJECT_TOKEN` / `POSTHOG_HOST` | Express | Optional | Server-side PostHog events/error capture | Server env only |
+| `POSTHOG_API_KEY` / `POSTHOG_PROJECT_ID` | Vite build | Optional | Upload source maps to PostHog | Secret API key; CI/build env only |
 
 > **Warning:** Do not put secrets in `VITE_*`. `VITE_GOOGLE_CLIENT_ID` is public (client ID), but never put a client secret/private key in the frontend.
 

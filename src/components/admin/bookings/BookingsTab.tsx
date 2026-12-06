@@ -269,7 +269,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             </>
           }
           confirmLabel="Tandai Tidak Hadir"
-          tone="warning"
+          tone="default"
           busy={view.pendingBookingId === noShowTarget.id}
           onCancel={() => view.setNoShowTargetId(null)}
           onConfirm={view.handleConfirmNoShow}
@@ -285,7 +285,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
             </>
           }
           confirmLabel="Batalkan Kunjungan"
-          tone="danger"
+          tone="default"
           busy={view.pendingBookingId === cancelTarget.id}
           onCancel={() => view.setCancelTargetId(null)}
           onConfirm={view.handleConfirmCancel}
@@ -297,7 +297,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           title="Tandai Selesai Hadir"
           description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa."
           confirmLabel="Tandai Selesai"
-          tone="warning"
+          tone="default"
           busy={view.pendingBookingId === completeTarget.id}
           onCancel={() => view.setCompleteTargetId(null)}
           onConfirm={view.handleConfirmComplete}

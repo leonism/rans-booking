@@ -164,14 +164,24 @@ deployments that want webhook mode by default must provide a configured `/exec` 
 
 ```
 index.html
-  └─ src/main.tsx
-       └─ <LanguageProvider>          i18n + localStorage("rans_lang")
-            └─ <App>                  thin composition shell
-                 ├─ <PublicInfoStrip> / <BookingWizard>   when activeView === 'public'
-                 ├─ <AdminDashboard>                     when activeView === 'admin'
-                 ├─ <AppFooter>, <GuidelinesModal>, <LocationModal>, WhatsApp FAB
-                 └─ useRansApp()        state assembly + I/O/auth orchestration
+  └─ src/main.tsx                     Sentry.init (VITE_SENTRY_DSN), posthog.init (VITE_POSTHOG_KEY), OTLP logger
+       └─ <Sentry.ErrorBoundary>
+            └─ <PostHogProvider> / <PostHogErrorBoundary>
+                 └─ <LanguageProvider>          i18n + localStorage("rans_lang")
+                      └─ <App>                  thin composition shell
+                           ├─ <OpenGraphMeta>   document title, description, canonical, OG/Twitter tags, robots
+                           ├─ <PublicInfoStrip> / <BookingWizard>   when activeView === 'public'
+                           ├─ <AdminDashboard>                     lazy-loaded when activeView === 'admin'
+                           ├─ <AppFooter>, <GuidelinesModal>, <LocationModal>, WhatsApp FAB
+                           └─ useRansApp()        state assembly + I/O/auth orchestration
 ```
+
+Observability is env-gated: browser Sentry (errors, tracing, session replay) only initialises when
+`VITE_SENTRY_DSN` is set; PostHog initialises from `VITE_POSTHOG_KEY`/`VITE_POSTHOG_HOST`;
+`src/lib/logger.ts` emits OTLP logs to PostHog. Server-side Sentry comes from `instrument.ts`
+(loaded by `npm run dev` / `npm start`), and `server/posthog.ts` enables PostHog events and
+exception autocapture when `POSTHOG_PROJECT_TOKEN`/`POSTHOG_HOST` are set. Missing configuration
+degrades to no-op (PostHog key throws in dev only).
 
 `App.tsx` is deliberately a shell: it passes `app.*` values into two feature trees and owns no
 business logic. `useRansApp.ts` is the root state assembler; runtime concerns are split into
@@ -265,12 +275,17 @@ AdminDashboard
 └─ AdminHeader                 mode badge, last sync, contact email
    SyncErrorBanner             dismissible sync/auth errors
    KpiCards                    pending, approved, today's visitors, config shortcut
-   AdminTabs                   bookings | calendar | emails | config | sheets
-   BookingsTab / CalendarTab / EmailsTab / ConfigTab / SheetsTab
+   AdminTabs                   bookings | calendar | emails | logs | access | config | sheets
+   <Suspense>                  every tab, GlobalSearchPalette, and CreateBookingModal is React.lazy()
+      BookingsTab / CalendarTab / EmailsTab / ActivityLogsTab / AccessTab / ConfigTab / SheetsTab
    GlobalSearchPalette         Ctrl/⌘+K command palette: bookings, navigation, quick actions
    CreateBookingModal          one FAB, available on every tab
    Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–7 tabs, ? help dialog
 ```
+
+Only the shell (header, tabs, KPI cards) loads eagerly; each tab and the create-booking modal is
+code-split so the initial admin bundle stays small. `AdminDashboard.tsx` therefore holds almost no
+tab markup.
 
 Tabs:
 
@@ -291,6 +306,11 @@ Tabs:
   remain read-only context). This is a quick operational shortcut for the selected date; the full explicit blocked-date and date-specific time-slot blocker list is managed in **Konfigurasi Sistem → Ketersediaan → Penutupan & Blokir Tanggal**. Closing a date means it cannot be selected for new reservations; existing bookings are not auto-cancelled and can be reopened later. Day entries are rendered as compact booking cards in **Daftar Reservasi**
   (scrollable on desktop at `lg+`).
 - **Emails** — template selector, editor, preview, test send.
+- **Logs** (`ActivityLogsTab`) — audit trail with actor/target/outcome filters, date range, search,
+  pagination, detail modal, copy-to-clipboard, and CSV export. Gated by `audit.view`.
+- **Access** (`AccessTab`) — admin users, roles, and permission assignments: create/suspend/delete
+  users, assign roles, create/edit/delete custom roles, and revoke sessions. Gated by `users.*`,
+  `roles.*`, and `system.manage_sessions`.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
   diblokir), **Alur Reservasi** (alur persetujuan, ubah jadwal, layanan mandiri publik, aturan
@@ -808,6 +828,8 @@ split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/
 `server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
 All state is in memory.
 
+Observability is optional and env-gated: `instrument.ts` preloads Node Sentry (`npm run dev/start` uses `--import ./instrument.ts`), `server/posthog.ts` wires PostHog events/exception capture, and `server.ts` registers PostHog's Express error handler when configured. `GET /debug-sentry` exists for diagnostics and returns 404 in production unless `SENTRY_DEBUG_ROUTE=true`.
+
 | Route | Auth | Notes |
 | --- | --- | --- |
 | `GET /api/health` | — | Mode probe used only when no webhook is configured |
@@ -822,6 +844,7 @@ All state is in memory.
 | `POST /api/admin/logout` | bearer | Revoke session |
 | `GET /api/admin/users` / `POST` / `PATCH /:id` / `DELETE /:id` | bearer + `users.*` | Admin user management |
 | `POST /api/admin/users/:id/revoke-sessions` | bearer + `system.manage_sessions` | Revoke user sessions |
+| `GET /api/admin/sessions` | bearer + `system.manage_sessions` | List active sessions (optional `?userId=`) |
 | `GET /api/admin/roles` / `POST` / `PATCH /:id` / `DELETE /:id` | bearer + `roles.*` | Role management |
 | `GET /api/bookings` | bearer + `bookings.view` | Full bookings |
 | `POST /api/admin/bookings` | bearer + `bookings.create` | Manual admin booking |
@@ -947,8 +970,9 @@ Key behaviours:
 [↑ Back to TOC](#table-of-contents)
 
 - `@` alias resolves to the **repo root**, not `src/`.
-- Output target `es2022`, esbuild minify, CSS minify.
-- Manual chunks: `vendor-react` (react + react-dom) and `vendor-icons` (lucide-react).
+- Output target `es2022`, esbuild minify, hidden sourcemaps (uploaded to PostHog when configured), CSS minify/split.
+- Manual chunks: `vendor-react` (react/react-dom/scheduler), `vendor-observability` (Sentry/OpenTelemetry), `vendor-posthog`.
+- `@posthog/rollup-plugin` uploads sourcemaps during build when `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` are set, then deletes them from `dist/`.
 - `DISABLE_HMR=true` disables [HMR](./GLOSSARY.md#hmr-hot-module-replacement) and file watching (used by hosted editing environments).
 
 ### 11.3 Precompression

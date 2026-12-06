@@ -145,19 +145,19 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
       {vm.noShowTargetId && (() => {
         const t = bookings.find((b) => b.id === vm.noShowTargetId);
         if (!t) return null;
-        return <ConfirmDialog title="Tandai Tidak Hadir" description={<>Tandai reservasi <strong>{t.visitorName || t.id}</strong> sebagai tidak hadir?</>} confirmLabel="Tandai Tidak Hadir" tone="warning" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setNoShowTargetId(null)} onConfirm={() => { vm.setNoShowTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${vm.bookingLabel(t, t.id)} ditandai tidak hadir.`, 'approved', t.adminNotes); }} />;
+        return <ConfirmDialog title="Tandai Tidak Hadir" description={<>Tandai reservasi <strong>{t.visitorName || t.id}</strong> sebagai tidak hadir?</>} confirmLabel="Tandai Tidak Hadir" tone="default" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setNoShowTargetId(null)} onConfirm={() => { vm.setNoShowTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'no_show', 'Pengunjung tidak hadir (ditandai oleh admin)', `Reservasi ${vm.bookingLabel(t, t.id)} ditandai tidak hadir.`, 'approved', t.adminNotes); }} />;
       })()}
 
       {vm.cancelTargetId && (() => {
         const t = bookings.find((b) => b.id === vm.cancelTargetId);
         if (!t) return null;
-        return <ConfirmDialog title="Batalkan Kunjungan" description={<>Batalkan kunjungan <strong>{t.visitorName || t.id}</strong>? Slot akan tersedia kembali.</>} confirmLabel="Batalkan Kunjungan" tone="danger" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setCancelTargetId(null)} onConfirm={() => { vm.setCancelTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${vm.bookingLabel(t, t.id)} dibatalkan.`, 'approved', t.adminNotes); }} />;
+        return <ConfirmDialog title="Batalkan Kunjungan" description={<>Batalkan kunjungan <strong>{t.visitorName || t.id}</strong>? Slot akan tersedia kembali.</>} confirmLabel="Batalkan Kunjungan" tone="default" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setCancelTargetId(null)} onConfirm={() => { vm.setCancelTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'cancelled', 'Dibatalkan oleh pengurus (pengunjung tidak dapat hadir)', `Reservasi ${vm.bookingLabel(t, t.id)} dibatalkan.`, 'approved', t.adminNotes); }} />;
       })()}
 
       {vm.completeTargetId && (() => {
         const t = bookings.find((b) => b.id === vm.completeTargetId);
         if (!t) return null;
-        return <ConfirmDialog title="Tandai Selesai Hadir" description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa." confirmLabel="Tandai Selesai" tone="warning" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setCompleteTargetId(null)} onConfirm={() => { vm.setCompleteTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'completed', undefined, `Reservasi ${vm.bookingLabel(t, t.id)} ditandai selesai.`, 'approved', t.adminNotes); }} />;
+        return <ConfirmDialog title="Tandai Selesai Hadir" description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa." confirmLabel="Tandai Selesai" tone="default" busy={vm.pendingBookingId === t.id} onCancel={() => vm.setCompleteTargetId(null)} onConfirm={() => { vm.setCompleteTargetId(null); void vm.runStatusUpdateWithUndo(t.id, 'completed', undefined, `Reservasi ${vm.bookingLabel(t, t.id)} ditandai selesai.`, 'approved', t.adminNotes); }} />;
       })()}
 
       {vm.editTarget && <EditBookingScheduleModal booking={vm.editTarget} config={config} bookings={bookings} onClose={() => vm.setEditTarget(null)} onSave={vm.handleSaveSchedule} />}

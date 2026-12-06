@@ -304,6 +304,7 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | PATCH | `/api/admin/users/:id` | auth; self can edit own `displayName`/`username`, else `users.edit`; `users.assign_roles` for role; `users.suspend` for status | Update user |
 | DELETE | `/api/admin/users/:id` | `users.delete` | Delete user |
 | POST | `/api/admin/users/:id/revoke-sessions` | `system.manage_sessions` | Revoke sessions |
+| GET | `/api/admin/sessions` | `system.manage_sessions` | List active sessions (optional `?userId=` filter) |
 | GET | `/api/admin/roles` | `roles.view` | List roles |
 | POST | `/api/admin/roles` | `roles.create` | Create role |
 | PATCH | `/api/admin/roles/:id` | `roles.edit` | Update role |

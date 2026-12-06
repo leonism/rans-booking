@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -26,22 +26,14 @@ function main() {
   }
   const source = modules.map((name) => readFileSync(`${gasDir}/${name}`, 'utf8')).join('');
 
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const buildTimestamp = `${dayNames[now.getDay()]}, ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${Intl.DateTimeFormat().resolvedOptions().timeZone || 'local'}`;
-  let buildNumber = '';
-  try {
-    buildNumber = execSync('git rev-list --count HEAD', { cwd: projectRoot, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  } catch {
-    buildNumber = '';
-  }
-  const buildId = buildNumber
-    ? `rans-gas-v${DEFAULT_CONFIG ? '2.3.0' : '0.0.0'}+build.${buildNumber}.${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
-    : `rans-gas-v2.3.0+${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const buildProgress = buildNumber
-    ? `v2.3.0 build #${buildNumber} (${buildTimestamp})`
-    : `v2.3.0 (${buildTimestamp})`;
+  // Build metadata must be a pure function of the sources, otherwise the
+  // committed Code.gs can never match a CI regeneration (clock, timezone and
+  // git history all differ per machine).
+  const version = (source.match(/var APP_VERSION = "([^"]+)"/) || [, '0.0.0'])[1];
+  const sourceHash = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const buildId = `rans-gas-v${version}+${sourceHash}`;
+  const buildTimestamp = `${version} source ${sourceHash}`;
+  const buildProgress = `v${version} build ${sourceHash}`;
 
   const rendered = renderAppsScriptSource(source, {
     sheetId: process.env.SPREADSHEET_ID || '',
