@@ -6,7 +6,7 @@ interface OpenGraphMetaProps {
   config: SystemConfig;
 }
 
-const DEFAULT_IMAGE_PATH = '/assets/img/android-chrome-512x512_99335bc6.png';
+const DEFAULT_IMAGE_PATH = '/assets/img/rans-booking.png';
 const DEFAULT_SITE_NAME = 'RANS Booking';
 const DEFAULT_LOCALE = 'id_ID';
 

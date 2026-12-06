@@ -181,7 +181,7 @@ export function useBookingsView({
   const handleComplete = (id: string) => {
     if (pendingBookingId) return;
     const booking = bookings.find((b) => b.id === id);
-    if (booking?.status === 'approved' && !isVisitEndOverdue(booking)) { setCompleteTargetId(id); return; }
+    if (booking?.status === 'approved' && !isVisitEndOverdue(booking)) { setSelectedBookingId(null); setCompleteTargetId(id); return; }
     void completeBooking(id);
   };
 
@@ -194,8 +194,8 @@ export function useBookingsView({
     dismissUndoAction();
     try { await action.run(); } catch { setActionError('Gagal mengurungkan aksi. Coba lagi.'); }
   };
-  const handleMarkNoShow = (id: string) => { if (pendingBookingId) return; setNoShowTargetId(id); };
-  const handleCancel = (id: string) => { if (pendingBookingId) return; setCancelTargetId(id); };
+  const handleMarkNoShow = (id: string) => { if (pendingBookingId) return; setSelectedBookingId(null); setNoShowTargetId(id); };
+  const handleCancel = (id: string) => { if (pendingBookingId) return; setSelectedBookingId(null); setCancelTargetId(id); };
 
   const handleConfirmNoShow = () => {
     const id = noShowTargetId; setNoShowTargetId(null); if (!id) return;
@@ -251,9 +251,12 @@ export function useBookingsView({
     el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, [page]);
 
+  const openDecline = (booking: Booking | null) => { if (booking) setSelectedBookingId(null); setDeclineTarget(booking); };
+  const openEdit = (booking: Booking | null) => { if (booking) setSelectedBookingId(null); setEditTarget(booking); };
+
   return {
     selectedBookingDetail, setSelectedBookingId,
-    declineTarget, setDeclineTarget, editTarget, setEditTarget,
+    declineTarget, setDeclineTarget: openDecline, editTarget, setEditTarget: openEdit,
     noShowTargetId, setNoShowTargetId, cancelTargetId, setCancelTargetId, completeTargetId, setCompleteTargetId,
     undoAction, dismissUndoAction, handleUndoAction, commitUndoAction,
     pendingBookingId, pendingAction, actionError,
