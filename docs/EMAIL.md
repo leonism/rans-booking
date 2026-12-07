@@ -491,7 +491,7 @@ flowchart TD
                         </td>
                         <td class="pass-col" width="32%" valign="top" style="padding: 10px 8px; vertical-align: top;">
                           <div style="font-size: 9px; font-weight: 600; letter-spacing: 0.1em; color: #64748b; text-transform: uppercase; margin-bottom: 3px;">WAKTU SESI</div>
-                          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #0f172a;">{{timeSlot}} WIB</div>
+                          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #0f172a;">{{timeSlot}}</div>
                         </td>
                         <td class="pass-col" width="33%" valign="top" style="padding: 10px 0 10px 8px; vertical-align: top;">
                           <div style="font-size: 9px; font-weight: 600; letter-spacing: 0.1em; color: #64748b; text-transform: uppercase; margin-bottom: 3px;">KODE KONFIRMASI</div>
@@ -818,11 +818,11 @@ flowchart TD
                       <tr>
                         <td class="pass-col" width="50%" valign="top" style="padding: 10px 10px 10px 0; vertical-align: top;">
                           <div style="font-size: 9px; font-weight: 600; letter-spacing: 0.1em; color: #64748b; text-transform: uppercase; margin-bottom: 3px;">JADWAL SEBELUMNYA</div>
-                          <div style="font-size: 12px; font-weight: 600; line-height: 1.35; color: #64748b; text-decoration: line-through;">{{previousVisitDate}} &middot; {{previousTimeSlot}} WIB</div>
+                          <div style="font-size: 12px; font-weight: 600; line-height: 1.35; color: #64748b; text-decoration: line-through;">{{previousVisitDate}} &middot; {{previousTimeSlot}}</div>
                         </td>
                         <td class="pass-col" width="50%" valign="top" style="padding: 10px 0 10px 10px; vertical-align: top;">
                           <div style="font-size: 9px; font-weight: 600; letter-spacing: 0.1em; color: #b53684; text-transform: uppercase; margin-bottom: 3px;">JADWAL BARU</div>
-                          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #0f172a;">{{visitDate}} &middot; {{timeSlot}} WIB</div>
+                          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #0f172a;">{{visitDate}} &middot; {{timeSlot}}</div>
                         </td>
                       </tr>
                     </table>

@@ -100,6 +100,7 @@ export function useEmailsTab({ localConfig, setLocalConfig, onUpdateConfig, read
     saveState, copiedEmailToast, resetConfirmTemplate, setResetConfirmTemplate,
     undoAction, dismissUndoAction, handleUndoAction,
     safeSubject, safeBody, previewHtml,
+    resetSaveState: () => setSaveState('idle'),
     handleUpdateSubject: (v: string) => updateActive({ subject: v }),
     handleUpdateBody: (v: string) => updateActive({ body: v }),
     handleInsertSnippet: (snippet: string) => updateActive({ body: safeBody + '\n' + snippet }),

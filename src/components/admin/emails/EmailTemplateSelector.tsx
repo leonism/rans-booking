@@ -18,7 +18,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
         <Tabs.List
           aria-label="Template email notifikasi"
           className="flex min-w-max flex-nowrap gap-2 sm:min-w-0 sm:w-full"
-          indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-brand-primary/30"
+          indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-inset ring-brand-primary/30"
         >
           {EMAIL_TEMPLATE_OPTIONS.map(tpl => {
             const isSelected = selectedTemplate === tpl.id;
