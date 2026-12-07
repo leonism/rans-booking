@@ -52,6 +52,9 @@ export const BookingsListSkeleton: React.FC = () => (
         </div>
       ))}
     </div>
-    <p className="hidden text-sm text-slate-500 lg:block">Memuat data reservasi…</p>
+    <p className="hidden items-center gap-2 text-sm font-medium text-slate-700 lg:flex" role="status" aria-live="polite">
+      <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
+      <span className="animate-pulse">Memuat data reservasi…</span>
+    </p>
   </div>
 );

@@ -122,7 +122,15 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                 <span className="font-mono font-semibold text-slate-800">{capacity.totalVisitors}</span>/{maxVisitors} tamu
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/50">
-                <div className={`h-full rounded-full ${capacity.status === 'full' ? 'bg-red-500' : capacity.status === 'moderate' ? 'bg-amber-500' : capacity.status === 'event' ? 'bg-amber-500' : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+                <div
+                  className={`h-full rounded-full ${
+                    capacity.status === 'full' ? 'bg-red-500'
+                    : capacity.status === 'moderate' || capacity.status === 'event' ? 'bg-amber-500'
+                    : capacity.status === 'closed' || capacity.status === 'past' ? 'bg-slate-400'
+                    : 'bg-emerald-500'
+                  }`}
+                  style={{ width: `${pct}%` }}
+                />
               </div>
               <div className="mt-2 text-[length:var(--text-11)] text-slate-500">
                 {capacity.isClosedDay || capacity.isBlocked ? 'Tutup/libur' : capacity.isEventDay ? `Acara khusus${capacity.eventTitle ? `: ${capacity.eventTitle}` : ''}` : `${upcomingCount} reservasi aktif`}

@@ -33,7 +33,10 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
               <span>Aktifkan sinkronisasi kalender</span>
-              <InlineInfo label="Aktifkan sinkronisasi kalender" hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual." />
+              <InlineInfo
+                label="Aktifkan sinkronisasi kalender"
+                hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual."
+              />
             </span>
             <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
           </span>
@@ -48,7 +51,10 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <LabelHint label="ID Google Calendar (opsional)" hint="Kosongkan untuk memakai kalender default akun Apps Script. Isi jika ingin sinkron ke kalender khusus (mis. kalender operasional RAnS). Cara cari: Google Calendar > Settings > pilih kalender > Integrate calendar/Integrasikan kalender > salin Calendar ID (biasanya ...@group.calendar.google.com atau alamat email)." />
+            <LabelHint
+              label="ID Google Calendar (opsional)"
+              hint="Kosongkan untuk memakai kalender default akun Apps Script. Isi jika ingin sinkron ke kalender khusus (mis. kalender operasional RAnS). Cara cari: Google Calendar > Settings > pilih kalender > Integrate calendar/Integrasikan kalender > salin Calendar ID (biasanya ...@group.calendar.google.com atau alamat email)."
+            />
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
@@ -87,7 +93,11 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
               className={CONFIG_INPUT_CLASS}
             />
             <p className="mt-2 text-xs text-slate-500">
-              Judul yang tampil di Google Calendar. Gunakan token seperti <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{visitorName}}'}</code> atau <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{bookingId}}'}</code> agar mudah dikenali.
+              Judul yang tampil di Google Calendar. Gunakan token seperti{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{visitorName}}'}</code>{' '}
+              atau{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[length:var(--text-11)]">{'{{bookingId}}'}</code>{' '}
+              agar mudah dikenali.
             </p>
           </div>
         </div>
@@ -117,7 +127,10 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
         </div>
 
         <div>
-          <LabelHint label="Deskripsi event" hint="Template deskripsi event Google Calendar. Token tersedia: {{visitorName}}, {{bookingId}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{donationNotes}}, {{adminNotes}}, {{orgName}}, {{orgAddress}}, {{orgPhone}}. Gunakan untuk memberi konteks lengkap kepada tim saat melihat kalender." />
+          <LabelHint
+            label="Deskripsi event"
+            hint="Template deskripsi event Google Calendar. Token tersedia: {{visitorName}}, {{bookingId}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{donationNotes}}, {{adminNotes}}, {{orgName}}, {{orgAddress}}, {{orgPhone}}. Gunakan untuk memberi konteks lengkap kepada tim saat melihat kalender."
+          />
           <textarea
             value={calendarSettings.descriptionTemplate}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => updateCalendar({ descriptionTemplate: e.target.value })}

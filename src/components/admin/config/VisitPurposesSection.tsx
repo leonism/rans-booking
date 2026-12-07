@@ -51,7 +51,11 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 aria-expanded={open}
                 aria-controls={contentId}
                 aria-label={open ? 'Sembunyikan Tujuan Utama Kunjungan' : 'Tampilkan Tujuan Utama Kunjungan'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                className={[
+                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
+                  'transition-colors hover:bg-slate-50 hover:text-slate-700',
+                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
+                ].join(' ')}
               >
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
@@ -108,7 +112,11 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             setDragIndex(null);
                             setDragOverIndex(null);
                           }}
-                          className="inline-flex h-10 w-10 cursor-grab items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                          className={[
+                            'inline-flex h-10 w-10 cursor-grab items-center justify-center rounded-xl border border-slate-200',
+                            'bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700',
+                            'active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
+                          ].join(' ')}
                           aria-label={`Geser urutan tujuan ${purpose.label || purpose.id}`}
                           title="Seret untuk mengubah urutan"
                           onClick={(e) => e.preventDefault()}
@@ -235,7 +243,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Maks. Pengunjung</span><InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." /></label>
+                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                          <span>Maks. Pengunjung</span>
+                          <InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." />
+                        </label>
                         <input
                           type="number"
                           min={1}
@@ -250,7 +261,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         />
                       </div>
                       <div className="sm:col-span-2 lg:col-span-2">
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Mode Persetujuan Tujuan</span><InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." /></label>
+                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                          <span>Mode Persetujuan Tujuan</span>
+                          <InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." />
+                        </label>
                         <NativeSelect
                           value={purpose.approvalMode || 'inherit'}
                           onChange={(e) => {
@@ -286,7 +300,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       </label>
 
                       <div className="sm:col-span-2 lg:col-span-4">
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700"><span>Instruksi khusus tujuan (opsional)</span><InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." /></label>
+                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                          <span>Instruksi khusus tujuan (opsional)</span>
+                          <InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." />
+                        </label>
                         <textarea
                           rows={2}
                           value={purpose.extraInstructions || ''}

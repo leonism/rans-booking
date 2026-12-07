@@ -3,6 +3,7 @@ import {
   Ban,
   CalendarClock,
   CalendarPlus,
+  CalendarX2,
   Check,
   CheckCircle2,
   FileText,
@@ -20,6 +21,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from '@/src/components/admin/bookings/BookingOverflowMenu';
 import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
+
+const CONTACT_ICON_ACTION_CLASS = [
+  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-primary/20',
+  'bg-brand-soft/70 text-brand-primary transition-colors',
+  'hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark',
+  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
+].join(' ');
 
 interface BookingTableProps {
   bookings: Booking[];
@@ -60,8 +68,10 @@ export const BookingTable: React.FC<BookingTableProps> = ({
         <tbody className="divide-y divide-slate-200 text-slate-700">
           {bookings.length === 0 ? (
             <tr>
-              <td colSpan={4} className="py-12 text-center text-slate-500">
-                Tidak ada data reservasi kunjungan yang sesuai dengan filter.
+              <td colSpan={4} className="px-4 py-12 text-center">
+                <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+                <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
+                <p className="mt-1 text-xs text-slate-500">Coba ubah filter, urutan, atau kata kunci pencarian.</p>
               </td>
             </tr>
           ) : (
@@ -159,7 +169,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`Hubungi ${b.visitorName || 'pengunjung'} via WhatsApp`}
-                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                              className={CONTACT_ICON_ACTION_CLASS}
                             >
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
@@ -181,7 +191,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                             <a
                               href={`mailto:${b.email}`}
                               aria-label={`Kirim email ke ${b.visitorName || 'pengunjung'}`}
-                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                              className={CONTACT_ICON_ACTION_CLASS}
                             >
                               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
@@ -203,7 +213,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                             type="button"
                             onClick={() => openBookingGoogleCalendar(b, config)}
                             aria-label={`Buka di Google Calendar untuk ${b.id}`}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-primary/20 bg-brand-soft/70 text-brand-primary transition-colors hover:border-brand-primary/35 hover:bg-brand-light hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                            className={CONTACT_ICON_ACTION_CLASS}
                           >
                             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

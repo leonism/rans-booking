@@ -13,6 +13,18 @@ import {
 import { EMAIL_VARIABLE_OPTIONS } from '@/src/components/admin/constants';
 import type { EmailEditorMode } from '@/src/components/admin/types';
 
+const NOTE_SNIPPET = [
+  '<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 12px 16px; border-radius: 6px; margin: 14px 0;">',
+  '  <strong style="color: #C2185B;">Catatan Penting:</strong>',
+  '  <p style="margin: 4px 0 0 0; color: #475569;">Mohon konfirmasi kedatangan minimal 1 jam sebelum sesi.</p>',
+  '</div>',
+].join('\n');
+
+const BUTTON_SNIPPET =
+  '<a href="https://wa.me/{{orgPhone}}" title="Hubungi Pengurus WhatsApp" ' +
+  'style="display: inline-block; background-color: #D81B60; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 12px 0;">' +
+  'Hubungi Pengurus WhatsApp</a>';
+
 interface EmailFormattingToolbarProps {
   editorMode: EmailEditorMode;
   onEditorModeChange: (mode: EmailEditorMode) => void;
@@ -115,7 +127,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
 
         <button
           type="button"
-          onClick={() => onInsertSnippet('<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 12px 16px; border-radius: 6px; margin: 14px 0;">\n  <strong style="color: #C2185B;">Catatan Penting:</strong>\n  <p style="margin: 4px 0 0 0; color: #475569;">Mohon konfirmasi kedatangan minimal 1 jam sebelum sesi.</p>\n</div>')}
+          onClick={() => onInsertSnippet(NOTE_SNIPPET)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
           title="Kotak Catatan"
         >
@@ -125,7 +137,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
 
         <button
           type="button"
-          onClick={() => onInsertSnippet('<a href="https://wa.me/{{orgPhone}}" title="Hubungi Pengurus WhatsApp" style="display: inline-block; background-color: #D81B60; color: #ffffff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 12px 0;">Hubungi Pengurus WhatsApp</a>')}
+          onClick={() => onInsertSnippet(BUTTON_SNIPPET)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
           title="Tombol Link"
         >

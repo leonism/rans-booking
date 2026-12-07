@@ -62,7 +62,21 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cx(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-slate-500 [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-slate-200 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-slate-200 [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-slate-200 [&_.recharts-radial-bar-background-sector]:fill-slate-100 [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-slate-100 [&_.recharts-reference-line_[stroke='#ccc']]:stroke-slate-200 [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          [
+            'flex aspect-video justify-center text-xs',
+            "[&_.recharts-cartesian-axis-tick_text]:fill-slate-500",
+            "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-slate-200",
+            "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-slate-200",
+            "[&_.recharts-dot[stroke='#fff']]:stroke-transparent",
+            '[&_.recharts-layer]:outline-hidden',
+            "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-slate-200",
+            '[&_.recharts-radial-bar-background-sector]:fill-slate-100',
+            '[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-slate-100',
+            "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-slate-200",
+            '[&_.recharts-sector]:outline-hidden',
+            "[&_.recharts-sector[stroke='#fff']]:stroke-transparent",
+            '[&_.recharts-surface]:outline-hidden',
+          ].join(' '),
           className
         )}
         {...props}

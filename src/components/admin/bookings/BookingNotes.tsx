@@ -36,7 +36,12 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
             aria-expanded={expanded}
             aria-controls={contentId}
             aria-label={expanded ? 'Sembunyikan catatan' : 'Selengkapnya catatan'}
-            className={`-my-1 -mr-1 inline-flex shrink-0 items-center justify-center rounded-full text-slate-500 transition-[color,background-color,transform] duration-150 hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${compact ? 'h-8 w-8' : 'h-8 w-8'}`}
+            className={[
+              '-my-1 -mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500',
+              'transition-[color,background-color,transform] duration-150 hover:bg-slate-200/70',
+              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
+              'active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
+            ].join(' ')}
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}

@@ -186,14 +186,19 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
 }) => {
   const isOpen = variant === 'desktop' ? true : open;
 
+  const sectionClass =
+    variant === 'mobile'
+      ? [
+          'rounded-2xl border border-slate-200/90 bg-white lg:hidden',
+          'ipad-air-13-portrait:block! ipad-pro-13-portrait:block!',
+          'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
+          'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
+          'md:landscape:max-h-none md:landscape:overflow-visible',
+        ].join(' ')
+      : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block ipad-air-13-portrait:hidden! ipad-pro-13-portrait:hidden!';
+
   return (
-    <section
-      className={`${
-        variant === 'mobile'
-          ? 'rounded-2xl border border-slate-200/90 bg-white lg:hidden ipad-air-13-portrait:block! ipad-pro-13-portrait:block! md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible'
-          : 'hidden rounded-2xl border border-slate-200/90 bg-white lg:block ipad-air-13-portrait:hidden! ipad-pro-13-portrait:hidden!'
-      } ${className}`.trim()}
-    >
+    <section className={`${sectionClass} ${className}`.trim()}>
       <div className="flex items-start gap-2 p-4 sm:p-5">
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
@@ -219,7 +224,12 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
                 aria-controls={contentId}
                 aria-label={open ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
                 disabled={isLoading}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
+                className={[
+                  'hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
+                  'transition-colors hover:bg-slate-50 hover:text-slate-700',
+                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
+                  'disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex',
+                ].join(' ')}
               >
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>

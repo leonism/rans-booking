@@ -251,7 +251,10 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             contentEditable
             suppressContentEditableWarning
             onInput={(e) => onBodyChange(e.currentTarget.innerHTML)}
-            className="min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+            className={[
+              'min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3',
+              'text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]',
+            ].join(' ')}
             aria-label="Editor visual isi email"
           />
           <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">

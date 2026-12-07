@@ -90,7 +90,13 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             onClick={handleCancel}
             disabled={readOnly || saveState === 'saving' || !hasUnsavedChanges}
             title={readOnly ? 'Akun hanya-baca tidak dapat mengubah konfigurasi.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan'}
-            className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100"
+            className={[
+              'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5',
+              'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
+              'hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary',
+              'active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60',
+              'sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100',
+            ].join(' ')}
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Batal</span>
@@ -101,9 +107,13 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             disabled={saveState === 'saving' || readOnly}
             aria-busy={saveState === 'saving' || undefined}
             title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
-            className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100 ${
-              saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary'
-            }`}
+            className={[
+              'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5',
+              'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60',
+              'sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100',
+              saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary',
+            ].join(' ')}
           >
             {saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
             <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
@@ -127,7 +137,11 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
       <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
-          <Tabs.List aria-label="Kategori konfigurasi" className="flex min-w-max flex-nowrap items-center gap-1" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
+          <Tabs.List
+            aria-label="Kategori konfigurasi"
+            className="flex min-w-max flex-nowrap items-center gap-1"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary"
+          >
             {CONFIG_SUBTABS.map(tab => {
               const isActive = activeSubTab === tab.id;
               return (

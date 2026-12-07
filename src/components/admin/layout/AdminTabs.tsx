@@ -134,8 +134,12 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
     (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'emails'
   );
 
-  const mobileNavItemBase =
-    'relative flex min-h-[54px] min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1 text-[length:var(--text-10)] font-medium leading-tight tracking-tight transition-colors duration-150 min-[360px]:text-[length:var(--text-11)] min-[360px]:tracking-normal focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary';
+  const mobileNavItemBase = [
+    'relative flex min-h-[54px] min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1',
+    'text-[length:var(--text-10)] font-medium leading-tight tracking-tight transition-colors duration-150',
+    'min-[360px]:text-[length:var(--text-11)] min-[360px]:tracking-normal',
+    'focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary',
+  ].join(' ');
   const mobileIconWrap = (active: boolean) =>
     `relative inline-flex h-8 w-11 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${
       active ? 'bg-brand-light/80' : ''
@@ -315,7 +319,11 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     title={canCreateBooking ? 'Tambah reservasi manual (N)' : 'Anda tidak memiliki izin membuat reservasi'}
                     className={`inline-flex h-12 w-12 items-center justify-center rounded-full ring-1 motion-reduce:transition-none ${
                       canCreateBooking
-                        ? 'bg-brand-primary text-white shadow-fab-dock ring-white/25 transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:active:scale-100'
+                        ? [
+                            'bg-brand-primary text-white shadow-fab-dock ring-white/25',
+                            'transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-dark active:scale-95',
+                            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:active:scale-100',
+                          ].join(' ')
                         : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none ring-slate-300/60'
                     }`}
                   >

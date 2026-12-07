@@ -52,11 +52,18 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   totalPages,
   onPageChange,
   className = ''
-}) => (
-  <section
-    ref={listTopRef}
-    className={`hidden md:flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28 md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-hidden ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-hidden md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:bg-white md:ring-1 md:ring-slate-200/70 md:portrait:col-span-1 ipad-mini-portrait:col-span-1 ipad-air-13-portrait:col-span-1! ipad-pro-13-portrait:col-span-1! lg:col-span-2 ${className}`.trim()}
-  >
+}) => {
+  const sectionClass = [
+    'hidden md:flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28',
+    'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-hidden',
+    'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-hidden',
+    'md:landscape:max-h-none md:landscape:overflow-visible md:rounded-2xl md:bg-white md:ring-1 md:ring-slate-200/70',
+    'md:portrait:col-span-1 ipad-mini-portrait:col-span-1 ipad-air-13-portrait:col-span-1! ipad-pro-13-portrait:col-span-1! lg:col-span-2',
+    className,
+  ].join(' ').trim();
+
+  return (
+  <section ref={listTopRef} className={sectionClass}>
     <div className="hidden items-start justify-between gap-2 px-4 py-3 md:flex md:border-b md:border-slate-200/70 md:bg-white/70">
       {isLoading ? (
         <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat hasil reservasi">
@@ -121,4 +128,5 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
       )}
     </div>
   </section>
-);
+  );
+};

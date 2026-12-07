@@ -118,7 +118,15 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
       <div className="space-y-4 sm:space-y-6">
         <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70">
           {/* Tablet vertical orientation: pair capacity + daftar reservasi toolbar */}
-          <div className="grid grid-cols-1 gap-4 md:portrait:grid-cols-2 md:portrait:items-stretch ipad-mini-portrait:grid-cols-2 ipad-mini-portrait:items-stretch ipad-air-13-portrait:grid-cols-2! ipad-air-13-portrait:items-stretch ipad-pro-13-portrait:grid-cols-2! ipad-pro-13-portrait:items-stretch lg:grid-cols-1">
+          <div
+            className={[
+              'grid grid-cols-1 gap-4',
+              'md:portrait:grid-cols-2 md:portrait:items-stretch',
+              'ipad-mini-portrait:grid-cols-2 ipad-mini-portrait:items-stretch',
+              'ipad-air-13-portrait:grid-cols-2! ipad-air-13-portrait:items-stretch',
+              'ipad-pro-13-portrait:grid-cols-2! ipad-pro-13-portrait:items-stretch lg:grid-cols-1',
+            ].join(' ')}
+          >
             <div className="min-w-0 lg:hidden">
               <CapacitySummarySection
                 variant="mobile"
@@ -186,7 +194,15 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           )}
 
           {/* Tablet vertical orientation: pair hasil reservasi + jadwal terdekat */}
-          <div className="grid gap-4 md:portrait:grid-cols-2 md:portrait:items-stretch ipad-mini-portrait:grid-cols-2 ipad-mini-portrait:items-stretch ipad-air-13-portrait:grid-cols-2! ipad-pro-13-portrait:grid-cols-2! ipad-air-13-portrait:items-stretch ipad-pro-13-portrait:items-stretch lg:grid-cols-3 lg:gap-5">
+          <div
+            className={[
+              'grid gap-4',
+              'md:portrait:grid-cols-2 md:portrait:items-stretch',
+              'ipad-mini-portrait:grid-cols-2 ipad-mini-portrait:items-stretch',
+              'ipad-air-13-portrait:grid-cols-2! ipad-pro-13-portrait:grid-cols-2!',
+              'ipad-air-13-portrait:items-stretch ipad-pro-13-portrait:items-stretch lg:grid-cols-3 lg:gap-5',
+            ].join(' ')}
+          >
             <BookingsListSection
               listTopRef={view.listTopRef}
               isLoading={isLoading}

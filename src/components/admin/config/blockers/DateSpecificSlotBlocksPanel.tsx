@@ -119,7 +119,16 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
     {pendingDeleteSlotId && (() => {
       const target = dateSpecificBlockers.find((b) => b.id === pendingDeleteSlotId);
       if (!target) return null;
-      return <ConfirmDialog title="Hapus Blokir Waktu" description={<>Hapus blokir waktu <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong> pukul <strong>{target.startTime} - {target.endTime}</strong>?</>} confirmLabel="Hapus" tone="danger" onCancel={() => setPendingDeleteSlotId(null)} onConfirm={() => onRemove(target.id)} />;
+      return (
+        <ConfirmDialog
+          title="Hapus Blokir Waktu"
+          description={<>Hapus blokir waktu <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong> pukul <strong>{target.startTime} - {target.endTime}</strong>?</>}
+          confirmLabel="Hapus"
+          tone="danger"
+          onCancel={() => setPendingDeleteSlotId(null)}
+          onConfirm={() => onRemove(target.id)}
+        />
+      );
     })()}
   </>
 );

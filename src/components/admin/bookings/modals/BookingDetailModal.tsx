@@ -105,8 +105,21 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
 
   return (
     <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}>
-      <div className="flex min-h-full items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}>
-        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="booking-detail-title" tabIndex={-1} className={`relative flex max-h-[var(--size-modal-max-h)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none ${desktopClosing ? 'animate-pop-out' : 'animate-pop'}`}>
+      <div
+        className="flex min-h-full items-center justify-center p-4"
+        onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
+      >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-detail-title"
+          tabIndex={-1}
+          className={[
+            'relative flex max-h-[var(--size-modal-max-h)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl outline-none motion-reduce:animate-none',
+            desktopClosing ? 'animate-pop-out' : 'animate-pop',
+          ].join(' ')}
+        >
           {header}{body}{footer}
         </div>
       </div>

@@ -42,8 +42,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   // Refined admin action buttons: icon-only on mobile, text+icon on desktop
-  const adminActionClasses =
-    'inline-flex h-10 w-10 shrink-0 items-center justify-center gap-0 rounded-xl bg-slate-100 text-slate-600 shadow-none transition-[color,background-color,transform] duration-150 hover:bg-slate-200 hover:text-slate-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs md:font-semibold';
+  const adminActionClasses = [
+    'inline-flex h-10 w-10 shrink-0 items-center justify-center gap-0 rounded-xl bg-slate-100 text-slate-600 shadow-none',
+    'transition-[color,background-color,transform] duration-150 hover:bg-slate-200 hover:text-slate-900 active:scale-95',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary',
+    'md:w-auto md:justify-start md:gap-1.5 md:px-3 md:text-xs md:font-semibold',
+  ].join(' ');
 
   const visibilityClass =
     activeView === 'admin'
@@ -74,7 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title={t('navbar.homeTitle')}
             >
               <img
-                src="/assets/img/rumahanaksurga_09862866.png"
+                src="/assets/img/rumahanaksurga.png"
                 alt={t('navbar.brandName')}
                 className="h-[3.25rem] w-[3.25rem] sm:h-14 sm:w-14 md:h-16 md:w-16 object-contain rounded-lg sm:rounded-xl bg-transparent group-hover:scale-105 transition-transform p-0.5"
               />

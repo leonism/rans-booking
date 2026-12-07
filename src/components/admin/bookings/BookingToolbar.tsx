@@ -47,13 +47,18 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   onOpenGlobalSearch,
   mobileList
 }) => {
+  const containerClass = [
+    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5',
+    'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
+    'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
+    'md:landscape:max-h-none md:landscape:overflow-visible',
+    'lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible',
+    className,
+  ].join(' ').trim();
+
   if (isLoading) {
     return (
-      <div
-        className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}
-        aria-busy="true"
-        aria-label="Memuat filter reservasi"
-      >
+      <div className={containerClass} aria-busy="true" aria-label="Memuat filter reservasi">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-5 w-40" />
@@ -76,7 +81,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   }
 
   return (
-    <div className={`flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5 md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto md:landscape:max-h-none md:landscape:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pb-4 lg:max-h-none lg:overflow-visible ${className}`.trim()}>
+    <div className={containerClass}>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch ipad-mini-portrait:flex-col ipad-mini-portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
@@ -100,7 +105,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 onClick={onOpenGlobalSearch}
                 aria-label="Buka pencarian global"
                 aria-keyshortcuts="Control+K Meta+K"
-                className={`flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors hover:bg-slate-50 hover:border-slate-300 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)] ${searchQuery ? 'pr-20 sm:pr-24' : 'pr-3'}`}
+                className={[
+                  'flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors',
+                  'hover:bg-slate-50 hover:border-slate-300 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]',
+                  searchQuery ? 'pr-20 sm:pr-24' : 'pr-3',
+                ].join(' ')}
               >
                 <span className="min-w-0 flex-1 truncate">
                   {searchQuery ? (
@@ -119,7 +128,10 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 placeholder="Cari nama, email, WA..."
                 aria-label="Cari reservasi"
                 aria-keyshortcuts="/ F"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
+                className={[
+                  'h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400',
+                  'focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]',
+                ].join(' ')}
               />
             )}
             {onOpenGlobalSearch && searchQuery ? (
@@ -158,7 +170,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onClick={onExportCsv}
               disabled={exportDisabled}
               title={exportDisabled ? 'Tidak ada data untuk diekspor' : `Ekspor ${exportCount} reservasi (hasil filter) ke CSV`}
-              className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[length:var(--text-13)]"
+              className={[
+                'hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors',
+                'hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary',
+                'disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex sm:text-[length:var(--text-13)]',
+              ].join(' ')}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Ekspor CSV</span>
@@ -172,7 +188,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
           <Tabs.List
             aria-label="Filter status reservasi"
             className="flex min-w-max flex-nowrap items-center gap-1"
-            indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary"
+            indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-brand-primary sm:ring-2"
           >
             {STATUS_FILTER_OPTIONS.map(st => {
               const isActive = statusFilter === st.id;

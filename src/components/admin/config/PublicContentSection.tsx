@@ -68,7 +68,12 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               </div>
               <div className="mt-3 max-w-xs">
                 <LabelHint label="Gaya konfeti" hint="Pilih gaya animasi konfeti pada halaman sukses. Efek otomatis dinonaktifkan jika pengunjung mengaktifkan preferensi reduced motion." />
-                <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS} value={publicContent.successConfettiStyle} onChange={(e) => update({ successConfettiStyle: e.target.value as 'fireworks' | 'cannon' | 'side' })} disabled={!publicContent.successConfettiEnabled}>
+                <NativeSelect
+                  className={CONFIG_SELECT_ALIGN_CLASS}
+                  value={publicContent.successConfettiStyle}
+                  onChange={(e) => update({ successConfettiStyle: e.target.value as 'fireworks' | 'cannon' | 'side' })}
+                  disabled={!publicContent.successConfettiEnabled}
+                >
                   <NativeSelectOption value="fireworks">Kembang api (fireworks)</NativeSelectOption>
                   <NativeSelectOption value="cannon">Meriam kiri-kanan (cannon)</NativeSelectOption>
                   <NativeSelectOption value="side">Semburan samping (side)</NativeSelectOption>
@@ -107,7 +112,12 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               label="Template pesan WhatsApp (opsional)"
               hint="Pesan yang sudah terisi saat pengunjung membagikan bukti reservasi. Token: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}."
             />
-            <textarea value={publicContent.whatsappShareTemplate} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ whatsappShareTemplate: e.target.value })} placeholder="Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}..." className={CONFIG_TEXTAREA_LONG_CLASS} />
+            <textarea
+              value={publicContent.whatsappShareTemplate}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ whatsappShareTemplate: e.target.value })}
+              placeholder="Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}..."
+              className={CONFIG_TEXTAREA_LONG_CLASS}
+            />
             <p className="mt-2 text-xs text-slate-500">Kosongkan untuk memakai template bawaan. Token akan diganti otomatis saat pesan dibuat.</p>
           </div>
         </div>

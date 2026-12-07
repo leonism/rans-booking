@@ -53,7 +53,13 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
           <LabelHint htmlFor={newReasonId} label="Alasan" hint="Contoh: Libur Nasional, Renovasi, Agenda Internal." />
           <input id={newReasonId} type="text" value={newReason} onChange={(e) => setNewReason(e.target.value)} placeholder="Contoh: Libur Nasional" className={CONFIG_INPUT_CLASS} />
         </div>
-        <button type="button" onClick={onAdd} disabled={isSavingBlockedDate} aria-busy={isSavingBlockedDate} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={isSavingBlockedDate}
+          aria-busy={isSavingBlockedDate}
+          className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
           {isSavingBlockedDate ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {isSavingBlockedDate ? 'Menyimpan...' : 'Tambah'}
         </button>

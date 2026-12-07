@@ -6,7 +6,9 @@ interface OpenGraphMetaProps {
   config: SystemConfig;
 }
 
-const DEFAULT_IMAGE_PATH = '/assets/img/rans-booking.png';
+const DEFAULT_IMAGE_PATH = '/assets/img/opengraph.png';
+const DEFAULT_IMAGE_WIDTH = '2400';
+const DEFAULT_IMAGE_HEIGHT = '1260';
 const DEFAULT_SITE_NAME = 'RANS Booking';
 const DEFAULT_LOCALE = 'id_ID';
 
@@ -46,7 +48,7 @@ export function OpenGraphMeta({ activeView, config }: OpenGraphMetaProps) {
       : `Sistem Booking Kunjungan | ${config.organizationName || 'Rumah Anak Surga Semarang'}`;
     const description = isAdmin
       ? `Area administrasi ${DEFAULT_SITE_NAME} untuk mengelola reservasi, konfigurasi, dan operasional kunjungan.`
-      : 'Sistem reservasi dan manajemen jadwal kunjungan serta donatur untuk Panti Asuhan Rumah Anak Surga Semarang, dilengkapi Google Sheets & Apps Script bridge.';
+      : 'Sistem reservasi dan manajemen jadwal kunjungan serta donatur untuk Panti Asuhan Rumah Anak Surga Semarang';
     const url = isAdmin ? `${origin}/buna/` : `${baseUrl}/`;
     const robots = isAdmin ? 'noindex,nofollow' : 'index,follow';
 
@@ -66,16 +68,16 @@ export function OpenGraphMeta({ activeView, config }: OpenGraphMetaProps) {
     upsertMeta('property', 'og:image', imageUrl);
     upsertMeta('property', 'og:image:secure_url', imageUrl);
     upsertMeta('property', 'og:image:type', 'image/png');
-    upsertMeta('property', 'og:image:width', '512');
-    upsertMeta('property', 'og:image:height', '512');
-    upsertMeta('property', 'og:image:alt', `Logo ${config.organizationName || 'Rumah Anak Surga Semarang'}`);
+    upsertMeta('property', 'og:image:width', DEFAULT_IMAGE_WIDTH);
+    upsertMeta('property', 'og:image:height', DEFAULT_IMAGE_HEIGHT);
+    upsertMeta('property', 'og:image:alt', `Sistem Booking Kunjungan ${config.organizationName || 'Rumah Anak Surga Semarang'}`);
 
     // Twitter
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
     upsertMeta('name', 'twitter:image', imageUrl);
-    upsertMeta('name', 'twitter:image:alt', `Logo ${config.organizationName || 'Rumah Anak Surga Semarang'}`);
+    upsertMeta('name', 'twitter:image:alt', `Sistem Booking Kunjungan ${config.organizationName || 'Rumah Anak Surga Semarang'}`);
   }, [activeView, config.organizationName, config.publicContent?.bookingUrl]);
 
   return null;
