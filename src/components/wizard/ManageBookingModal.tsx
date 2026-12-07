@@ -179,7 +179,17 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
             <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
               <div>
                 <label htmlFor="manage-visit-date" className={CONFIG_LABEL_CLASS}>{t('wizard.newVisitDate')}</label>
-                <input id="manage-visit-date" type="date" value={vm.visitDate} min={todayString()} onChange={(e) => { vm.setVisitDate(e.target.value); vm.setSelectedSlot(null); }} className={inputClass} />
+                <input
+                  id="manage-visit-date"
+                  type="date"
+                  value={vm.visitDate}
+                  min={todayString()}
+                  onChange={(e) => { vm.setVisitDate(e.target.value); vm.setSelectedSlot(null); }}
+                  data-vaul-no-drag
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation(); (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); }}
+                  className={inputClass}
+                />
               </div>
               <div>
                 <label className={CONFIG_LABEL_CLASS}>{t('wizard.selectTimeSlot')}</label>

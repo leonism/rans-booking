@@ -18,10 +18,6 @@ function PublicLoadingSkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat halaman">
       <div className="max-w-3xl mx-auto py-6 px-4 sm:px-6">
-        <p className="mb-4 flex items-center justify-center gap-2 text-sm font-medium text-slate-700" role="status" aria-live="polite">
-          <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-          <span className="animate-pulse">Memuat...</span>
-        </p>
         <div className="text-center mb-6 sm:mb-8 space-y-3">
           <Skeleton className="mx-auto h-10 w-72 max-w-full sm:h-12 sm:w-[28rem]" />
           <Skeleton className="mx-auto h-4 w-full max-w-xl" />
@@ -150,10 +146,6 @@ export default function App() {
             fallback={
               <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Memuat dashboard admin">
                 <div className="space-y-4">
-                  <p className="flex items-center gap-2 text-sm font-medium text-slate-700" role="status" aria-live="polite">
-                    <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-                    <span className="animate-pulse">Memuat...</span>
-                  </p>
                   <Skeleton className="h-8 w-52" />
                   <Skeleton className="h-5 w-80 max-w-full" />
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

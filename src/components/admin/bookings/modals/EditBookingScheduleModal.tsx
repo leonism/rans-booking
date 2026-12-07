@@ -112,6 +112,9 @@ export const EditBookingScheduleModal: React.FC<EditBookingScheduleModalProps> =
             min={todayString()}
             onChange={e => vm.setVisitDate(e.target.value)}
             className={inputClass}
+            data-vaul-no-drag
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); }}
           />
           {vm.errors.visitDate && <p className="mt-1 text-xs text-red-600">{vm.errors.visitDate}</p>}
           {selectedEventDay && (
