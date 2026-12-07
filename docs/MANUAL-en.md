@@ -7,6 +7,9 @@
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Quick Overview](#1-quick-overview)
   - [1.1 What can admins do?](#11-what-can-admins-do)
 - [2. Access & Roles](#2-access--roles)
@@ -67,6 +70,9 @@
   - [12.1 Permission to UI Map](#121-permission-to-ui-map)
   - [12.2 Config Key Index](#122-config-key-index)
   - [12.3 Defaults Quick Reference](#123-defaults-quick-reference)
+
+</details>
+
 
 ---
 
@@ -550,7 +556,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Hapus** | Removes block entry. | Confirm/undo behavior in UI. | Removing reopens the date/time if no other rule blocks it. |
 
 **Use when:** public holiday, internal event, renovation, partial closure.  
-**Expected outcome:** visitors cannot select blocked date/time; calendar shows the closure.
+**Expected outcome:** visitors cannot select blocked date/time; calendar shows the closure.  
+**Date-conflict guard:** a date already used by a Special Event Day or an existing date-specific time block cannot be added as a full-day holiday (and vice versa). Dates matched by a recurring pattern are also rejected.
 
 #### 6.4.6 Hari Acara Khusus
 
@@ -569,7 +576,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Edit / Hapus** | Manage rules. | — | Delete removes the special rule. |
 
 **Use when:** RAnS anniversary, Maulid, Lebaran, or a time-limited internal event.  
-**Expected outcome:** `full_day` locks purpose to event all day; `time_window` reserves only the selected window for event purpose.
+**Expected outcome:** `full_day` locks purpose to event all day; `time_window` reserves only the selected window for event purpose.  
+**Date-conflict guard:** an event date cannot conflict with a full-day holiday or a recurring blocked pattern. A full-day event also cannot be used on a date that already has date-specific time blocks.
 
 #### 6.4.7 Pola Tanggal Berulang
 
@@ -587,7 +595,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Hapus aturan** | Removes rule. | Confirm dialog + undo. | Dates stop being auto-blocked by that rule. |
 
 **Use when:** monthly meeting, routine maintenance, recurring religious/community schedule.  
-**Expected outcome:** every matching future/present date is blocked automatically unless rule is disabled/removed.
+**Expected outcome:** every matching future/present date is blocked automatically unless rule is disabled/removed.  
+**Date-conflict guard:** when adding a full-day holiday, a date-specific time block, or a special event day, dates already matched by a recurring pattern are rejected to avoid confusion.
 
 ---
 ### 6.5 Alur Reservasi (Reservation Flow)

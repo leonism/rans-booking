@@ -13,6 +13,9 @@ This project has **two [backend](./GLOSSARY.md#backend) interfaces** with simila
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Overview](#1-overview)
   - [1.1 Webhook mode (recommended production)](#11-webhook-mode-recommended-production)
   - [1.2 Local Express mode](#12-local-express-mode)
@@ -50,6 +53,9 @@ This project has **two [backend](./GLOSSARY.md#backend) interfaces** with simila
   - [8.4 Local API: login and fetch bookings](#84-local-api-login-and-fetch-bookings)
   - [8.5 Local API: public slots](#85-local-api-public-slots)
 - [9. Related docs](#9-related-docs)
+
+</details>
+
 
 ## 1. Overview
 

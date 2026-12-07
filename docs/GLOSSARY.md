@@ -4,6 +4,9 @@ Plain-language explanations for technical terms used in RAnS Booking docs. This 
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [A](#a)
 - [B](#b)
 - [C](#c)
@@ -26,6 +29,9 @@ Plain-language explanations for technical terms used in RAnS Booking docs. This 
 - [U](#u)
 - [W](#w)
 - [Notes for RAnS users](#notes-for-rans-users)
+
+</details>
+
 
 ---
 

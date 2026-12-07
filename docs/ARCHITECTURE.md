@@ -16,6 +16,9 @@ This document is the **code-level companion** to the other docs:
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Authentication and RBAC](#1-authentication-and-rbac)
 - [2. System context](#2-system-context)
 - [3. Runtime topology: the three data modes](#3-runtime-topology-the-three-data-modes)
@@ -56,6 +59,9 @@ This document is the **code-level companion** to the other docs:
 - [12. Extension recipes](#12-extension-recipes)
 - [13. Invariants and known constraints](#13-invariants-and-known-constraints)
 - [14. Related documentation](#14-related-documentation)
+
+</details>
+
 
 ## 1. Authentication and RBAC
 

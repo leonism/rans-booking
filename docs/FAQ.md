@@ -6,11 +6,17 @@ Common questions and troubleshooting guidance for **RAnS Booking** users (public
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. For visitors](#1-for-visitors)
 - [2. For admins/operators](#2-for-adminsoperators)
 - [3. Configuration, email, calendar, and integrations](#3-configuration-email-calendar-and-integrations)
 - [4. Security, access, and privacy](#4-security-access-and-privacy)
 - [5. Global search, shortcuts, and accessibility](#5-global-search-shortcuts-and-accessibility)
+
+</details>
+
 
 ---
 

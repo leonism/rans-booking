@@ -8,6 +8,9 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. System context & runtime data modes](#1-system-context--runtime-data-modes)
 - [2. Public visitor journey (end-to-end)](#2-public-visitor-journey-end-to-end)
 - [3. Public booking flow (wizard & validation)](#3-public-booking-flow-wizard--validation)
@@ -20,6 +23,9 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 - [10. Calendar & capacity interpretation flow](#10-calendar--capacity-interpretation-flow)
 - [11. Admin config save flow (authoritative persistence)](#11-admin-config-save-flow-authoritative-persistence)
 - [12. How time slots are made available](#12-how-time-slots-are-made-available)
+
+</details>
+
 
 ---
 

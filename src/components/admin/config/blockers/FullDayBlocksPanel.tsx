@@ -47,7 +47,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <LabelHint htmlFor={newDateId} label="Tanggal" hint="Pilih tanggal yang ingin ditutup untuk kunjungan." />
-          <input id={newDateId} type="date" value={newDate} onChange={(e) => { setNewDate(e.target.value); if (blockedDateError) setBlockedDateError(''); }} className={CONFIG_INPUT_CLASS} />
+          <input id={newDateId} type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className={CONFIG_INPUT_CLASS} />
         </div>
         <div className="min-w-0 flex-1">
           <LabelHint htmlFor={newReasonId} label="Alasan" hint="Contoh: Libur Nasional, Renovasi, Agenda Internal." />

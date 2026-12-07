@@ -74,7 +74,10 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
 
           <div className="border-t border-slate-200/80 pt-5">
             <div className="mb-3">
-              <h4 className="text-xs font-semibold text-slate-900 sm:text-[length:var(--text-13)]">Blokir Waktu pada Tanggal Tertentu</h4>
+              <div className="flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold text-slate-900 sm:text-[length:var(--text-13)]">Blokir Waktu pada Tanggal Tertentu</h4>
+                <InlineInfo label="Blokir Waktu pada Tanggal Tertentu" hint="Blokir jam tertentu hanya untuk tanggal tertentu (bukan libur sehari penuh). Tanggal yang sudah diblokir sehari penuh tidak bisa dipakai di sini, dan sebaliknya." />
+              </div>
               <p className="mt-0.5 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">Blokir jam tertentu hanya untuk tanggal tertentu (bukan libur sehari penuh).</p>
             </div>
             <DateSpecificSlotBlocksPanel

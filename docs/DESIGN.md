@@ -15,6 +15,9 @@ This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, a
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Brand Overview & Positioning](#1-brand-overview--positioning)
   - [1.1 Brand Snapshot](#11-brand-snapshot)
   - [1.2 Mission](#12-mission)
@@ -59,6 +62,9 @@ This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, a
   - [8.2 Implementation Rules (Summary)](#82-implementation-rules-summary)
   - [8.3 Key Files](#83-key-files)
   - [8.4 Technical Changelog (from prior design-system upgrade)](#84-technical-changelog-from-prior-design-system-upgrade)
+
+</details>
+
 
 ---
 

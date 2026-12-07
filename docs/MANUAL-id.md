@@ -7,6 +7,9 @@
 
 ## Daftar Isi
 
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
 - [1. Gambaran Cepat](#1-gambaran-cepat)
   - [1.1 Apa yang bisa dilakukan admin?](#11-apa-yang-bisa-dilakukan-admin)
 - [2. Akses & Peran](#2-akses--peran)
@@ -67,6 +70,9 @@
   - [12.1 Peta Izin ke UI](#121-peta-izin-ke-ui)
   - [12.2 Indeks Key Konfigurasi](#122-indeks-key-konfigurasi)
   - [12.3 Referensi Cepat Default](#123-referensi-cepat-default)
+
+</details>
+
 
 ---
 
@@ -552,7 +558,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Hapus** | Menghapus entri blokir. | Perilaku konfirmasi/undo di UI. | Menghapus membuka kembali tanggal/waktu jika tidak ada aturan lain yang memblokir. |
 
 **Gunakan saat:** libur nasional, event internal, renovasi, penutupan parsial.  
-**Hasil yang diharapkan:** pengunjung tidak bisa memilih tanggal/waktu terblokir; kalender menampilkan penutupan.
+**Hasil yang diharapkan:** pengunjung tidak bisa memilih tanggal/waktu terblokir; kalender menampilkan penutupan.  
+**Waspada konflik tanggal:** tanggal yang sudah dipakai di Hari Acara Khusus atau sudah punya blokir waktu tanggal tertentu tidak bisa ditambah sebagai libur sehari penuh (dan sebaliknya). Tanggal yang cocok dengan Pola Tanggal Berulang juga ditolak.
 
 #### 6.4.6 Hari Acara Khusus
 
@@ -571,7 +578,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Edit / Hapus** | Kelola aturan. | — | Hapus menghilangkan aturan khusus. |
 
 **Gunakan saat:** HUT RAnS, Maulid, Lebaran, atau event internal terbatas waktu.  
-**Hasil yang diharapkan:** `full_day` mengunci tujuan ke acara seharian; `time_window` hanya mencadangkan jendela terpilih untuk tujuan acara.
+**Hasil yang diharapkan:** `full_day` mengunci tujuan ke acara seharian; `time_window` hanya mencadangkan jendela terpilih untuk tujuan acara.  
+**Waspada konflik tanggal:** tanggal acara tidak bisa bentrok dengan tanggal libur sehari penuh atau pola tanggal berulang. Acara sepenuh hari juga tidak bisa dipakai pada tanggal yang sudah punya blokir waktu tertentu.
 
 #### 6.4.7 Pola Tanggal Berulang
 
@@ -589,7 +597,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Hapus aturan** | Menghapus aturan. | Dialog konfirmasi + undo. | Tanggal berhenti terblokir otomatis oleh aturan itu. |
 
 **Gunakan saat:** rapat bulanan, maintenance rutin, jadwal keagamaan/komunitas berulang.  
-**Hasil yang diharapkan:** setiap tanggal yang cocok terblokir otomatis kecuali aturan dinonaktifkan/dihapus.
+**Hasil yang diharapkan:** setiap tanggal yang cocok terblokir otomatis kecuali aturan dinonaktifkan/dihapus.  
+**Waspada konflik tanggal:** saat admin menambah libur sehari penuh, blokir waktu tanggal tertentu, atau hari acara khusus, tanggal yang sudah cocok dengan pola berulang akan ditolak agar tidak membingungkan.
 
 ---
 

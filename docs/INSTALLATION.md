@@ -9,6 +9,9 @@
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. System Overview & Deployment Mode](#1-system-overview--deployment-mode)
   - [1.1 Data Modes](#11-data-modes)
   - [1.2 Pick Deployment Mode](#12-pick-deployment-mode)
@@ -63,6 +66,9 @@
   - [11.4 Audit & Access](#114-audit--access)
 - [12. Troubleshooting](#12-troubleshooting)
 - [13. Key File Reference](#13-key-file-reference)
+
+</details>
+
 
 ---
 
@@ -270,7 +276,7 @@ Output: `google-apps-script/Code.gs` (generated).
 
 > **Do not edit `Code.gs` manually.** The canonical source is in `src/utils/gas/*.gs`.
 >
-> Not one-time: regenerate whenever `src/utils/gas/*.gs` changes (see §4.8). `npm run build` also runs `build:gas`, but without `SPREADSHEET_ID`/`ADMIN_EMAIL` set it falls back to defaults (`SPREADSHEET_ID` empty, `ADMIN_EMAIL` = `contactEmail` default in code). Use the explicit command when you need handover values injected.
+> Not one-time, regenerate whenever `src/utils/gas/*.gs` changes (see §4.8). `npm run build` also runs `build:gas`, but without `SPREADSHEET_ID`/`ADMIN_EMAIL` set it falls back to defaults (`SPREADSHEET_ID` empty, `ADMIN_EMAIL` = `contactEmail` default in code). Use the explicit command when you need handover values injected.
 
 ### 4.3 Paste into the Apps Script Editor
 

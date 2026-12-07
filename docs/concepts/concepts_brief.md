@@ -3,6 +3,27 @@
 * **Author:** TBD
 * **Date:** 2026-12-05
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Overview](#overview)
+- [Problem statement and why](#problem-statement-and-why)
+- [Anchored hypothesis (from drill)](#anchored-hypothesis-from-drill)
+- [Analysis (stress-tested)](#analysis-stress-tested)
+  - [1. Public wizard](#1-public-wizard)
+  - [2. /api routes (local Express)](#2-api-routes-local-express)
+  - [3. Apps Script webhook](#3-apps-script-webhook)
+  - [4. Booking status, calendar, email side effects](#4-booking-status-calendar-email-side-effects)
+  - [5. Audit logging](#5-audit-logging)
+- [Goals vs. Non-Goals](#goals-vs-non-goals)
+- [Alternatives Weighed](#alternatives-weighed)
+- [Key Decisions & Staging for Next Steps](#key-decisions-staging-for-next-steps)
+- [Suggested next step](#suggested-next-step)
+
+</details>
+
 ## Overview
 
 RAnS Booking lets visitors book a visit through a 4-step public wizard. The requested feature is a machine-callable MCP server that lets a personal AI assistant (for example ChatGPT, Claude, or Gemini, used by a logged-in person) look up availability and complete booking self-service on that person's behalf without opening the RAnS wizard. The first version covers the full self-service flow: read public config/availability, create a booking, look up a booking, cancel it, and reschedule it.

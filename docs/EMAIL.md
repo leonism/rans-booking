@@ -2,6 +2,9 @@
 
 ## Daftar Isi
 
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
 - [1. Catatan perilaku template](#1-catatan-perilaku-template)
 - [2. Registrasi Masuk (Pending)](#2-registrasi-masuk-pending)
 - [3. Jadwal Disetujui (Approval)](#3-jadwal-disetujui-approval)
@@ -10,6 +13,9 @@
 - [6. Jadwal Ditolak (Rejected)](#6-jadwal-ditolak-rejected)
 - [7. Pengingat (Reminder)](#7-pengingat-reminder)
 - [8. Terima kasih (post visit)](#8-terima-kasih-post-visit)
+
+</details>
+
 
 ## 1. Catatan perilaku template
 

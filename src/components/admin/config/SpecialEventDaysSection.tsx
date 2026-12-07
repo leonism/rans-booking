@@ -4,6 +4,8 @@ import type { SpecialEventDay, SystemConfig } from '@/src/types/booking';
 import { normalizeSpecialEventDays } from '@/src/data/specialEventDays';
 import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
 import { formatDisplayDate } from '@/src/utils/date';
+import { findRecurringBlockedDate } from '@/src/data/recurringBlockedDates';
+import { normalizeDateSpecificTimeSlotBlockers } from '@/src/data/dateSpecificTimeSlotBlockers';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
@@ -88,6 +90,11 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
     if (!purposeId) return setError('Tujuan kunjungan acara wajib dipilih.');
     if (coverage === 'time_window' && !hasValidWindow) return setError('Periode waktu acara wajib diisi (jam mulai < jam selesai).');
     if (events.some((e) => e.date === date && e.id !== editingId)) return setError('Sudah ada acara khusus pada tanggal tersebut.');
+    if ((localConfig.blockedDates || []).some((bd) => bd.date === date)) return setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.');
+    const recurringMatch = findRecurringBlockedDate(date, localConfig.recurringBlockedDates);
+    if (recurringMatch) return setError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`);
+    const dateSpecificBlockers = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
+    if (coverage === 'full_day' && dateSpecificBlockers.some((b) => b.date === date)) return setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.');
 
     const base: Partial<SpecialEventDay> & Pick<SpecialEventDay, 'date' | 'title' | 'purposeId' | 'isPublished' | 'coverage'> = {
       date,
@@ -153,7 +160,18 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0">
             <label htmlFor="special-event-date" className={CONFIG_LABEL_CLASS}>Tanggal acara</label>
-            <input id="special-event-date" type="date" value={String(draft.date || '')} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} className={CONFIG_INPUT_CLASS} />
+            <input id="special-event-date" type="date" value={String(draft.date || '')} onChange={(e) => {
+              const v = e.target.value;
+              setDraft((d) => ({ ...d, date: v }));
+              if (!v) { setError(''); return; }
+              if ((localConfig.blockedDates || []).some((bd) => bd.date === v)) { setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.'); return; }
+              const rm = findRecurringBlockedDate(v, localConfig.recurringBlockedDates);
+              if (rm) { setError(`Tanggal ini sudah tertutup oleh pola berulang: "${rm.reason}".`); return; }
+              if (events.some((ev) => ev.date === v && ev.id !== editingId)) { setError('Sudah ada acara khusus pada tanggal tersebut.'); return; }
+              const ds = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
+              if ((draft.coverage === 'full_day' || !draft.coverage) && ds.some((b) => b.date === v)) { setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'); return; }
+              setError('');
+            }} className={CONFIG_INPUT_CLASS} />
           </div>
           <div className="min-w-0">
             <label htmlFor="special-event-title" className={CONFIG_LABEL_CLASS}>Nama acara</label>
