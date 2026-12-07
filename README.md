@@ -12,7 +12,6 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 - [Adoption Kit](https://www.figma.com/deck/wef6spHvWPHgQhzPXCjUxI/RAnS-Booking-Management-System?node-id=0-1&t=jTVjSU4quxDqDNID-1)
 
 
-
 | Entry point | URL |
 | --- | --- |
 | Public booking wizard | `/` |
@@ -23,6 +22,9 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
 ## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
 
 - [1. Features](#1-features)
   - [1.1 Public (`/`)](#11-public)
@@ -64,6 +66,9 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
   - [16.6 Booking submission rejected](#166-booking-submission-rejected)
   - [16.7 Dates appear one day early/late](#167-dates-appear-one-day-earlylate)
 - [17. Related documentation](#17-related-documentation)
+
+</details>
+
 
 ---
 

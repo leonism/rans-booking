@@ -4,6 +4,9 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [Purpose and scope](#purpose-and-scope)
 - [Field pattern](#field-pattern)
   - [Anatomy](#field-anatomy)
@@ -15,6 +18,9 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
   - [Record card states](#record-card-states)
 - [Adoption checklist](#adoption-checklist)
 - [Related files](#related-files)
+
+</details>
+
 
 ## Purpose and scope
 

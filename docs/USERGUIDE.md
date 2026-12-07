@@ -4,6 +4,9 @@ A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. For Visitors (Public `/`)](#1-for-visitors-public-)
 - [2. For Admins (`/buna`)](#2-for-admins-buna)
   - [2.1 First Login](#21-first-login)
@@ -11,6 +14,9 @@ A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
   - [2.3 System Configuration](#23-system-configuration)
   - [2.4 Managing Reservations](#24-managing-reservations)
 - [3. Important Notes](#3-important-notes)
+
+</details>
+
 
 ## 1. For Visitors (Public `/`)
 

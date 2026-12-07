@@ -52,7 +52,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
       title="Pola Tanggal Berulang"
       description="Atur tanggal libur otomatis berdasarkan pola bulanan/tahunan (mis. setiap tanggal 1, atau Jumat pertama tiap bulan)."
       hint="Jika pola berulang ini aktif, sistem otomatis menganggap tanggal yang cocok sebagai libur. Contoh: 'tanggal 1 setiap bulan' atau 'Jumat pertama setiap bulan'."
-      badge={<span className="text-xs font-normal text-slate-400">({vm.rules.length} aturan)</span>}
+      badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.rules.length}</span>}
       defaultOpen={defaultOpen}
     >
       <div className="space-y-5">

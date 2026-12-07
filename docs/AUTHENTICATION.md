@@ -4,6 +4,9 @@ This document describes the [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Overview](#1-overview)
 - [2. Authentication Architecture](#2-authentication-architecture)
   - [2.1 Google Sign-In Flow](#21-google-sign-in-flow)
@@ -33,6 +36,9 @@ This document describes the [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in
   - [11.2 Rollback](#112-rollback)
 - [12. Security Notes](#12-security-notes)
 - [13. Limitations](#13-limitations)
+
+</details>
+
 
 ## 1. Overview
 

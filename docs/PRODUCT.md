@@ -4,6 +4,9 @@
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Platform](#1-platform)
 - [2. Users](#2-users)
 - [3. Product Purpose](#3-product-purpose)
@@ -14,6 +17,9 @@
 - [8. Evidence on Hand](#8-evidence-on-hand)
 - [9. Product Principles](#9-product-principles)
 - [10. Accessibility & Inclusion](#10-accessibility--inclusion)
+
+</details>
+
 
 ---
 

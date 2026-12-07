@@ -8,6 +8,9 @@
 
 ## Table of Contents
 
+<details>
+<summary>Show / hide</summary>
+
 - [1. Why RAnS Booking?](#1-why-rans-booking)
 - [2. Common problems without a reservation system](#2-common-problems-without-a-reservation-system)
 - [3. What RAnS Booking provides](#3-what-rans-booking-provides)
@@ -39,6 +42,9 @@
 - [10. Suggested getting-started steps](#10-suggested-getting-started-steps)
 - [11. Closing](#11-closing)
 - [12. Supporting references](#12-supporting-references)
+
+</details>
+
 
 ---
 

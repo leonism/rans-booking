@@ -30,7 +30,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       title="Waktu Istirahat Harian"
       description="Tentukan rentang waktu istirahat harian yang tidak dapat dipesan."
       hint="Waktu istirahat harian adalah jam-jam yang selalu diblokir setiap hari buka (misalnya istirahat siang). Slot pada rentang ini tidak bisa dipesan."
-      badge={<span className="text-xs font-normal text-slate-400">({vm.safeTimeSlotBlockers.length} item)</span>}
+      badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.safeTimeSlotBlockers.length}</span>}
       defaultOpen={defaultOpen}
     >
       <div className="space-y-5">
