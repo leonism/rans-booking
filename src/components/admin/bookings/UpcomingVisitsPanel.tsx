@@ -42,8 +42,17 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
   const contentId = useId();
   const isEmpty = !isLoading && bookings.length === 0;
 
+  const sectionClass = [
+    'flex flex-col md:max-h-[var(--size-bookings-panel-h)] md:overflow-hidden',
+    'md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full',
+    'md:landscape:h-[var(--size-bookings-panel-h)] md:landscape:max-h-[var(--size-bookings-panel-h)] md:landscape:overflow-hidden',
+    'md:rounded-2xl md:border md:border-slate-200/90 md:bg-white',
+    isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent',
+    className,
+  ].join(' ').trim();
+
   return (
-    <section className={`flex flex-col md:max-h-[var(--size-bookings-panel-h)] md:overflow-hidden md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full md:landscape:h-[var(--size-bookings-panel-h)] md:landscape:max-h-[var(--size-bookings-panel-h)] md:landscape:overflow-hidden md:rounded-2xl md:border md:border-slate-200/90 md:bg-white ${isEmpty ? 'rounded-2xl border border-slate-200/90 bg-white' : 'rounded-none border-0 bg-transparent'} ${className}`.trim()}>
+    <section className={sectionClass}>
       <div className={`flex items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 md:border-b md:border-slate-100 md:p-5 ${isEmpty ? 'border-b border-slate-100' : 'border-b-0'}`}>
         {isLoading ? (
           <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat jadwal terdekat">
@@ -83,7 +92,11 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
                 aria-expanded={open}
                 aria-controls={contentId}
                 aria-label={open ? 'Sembunyikan Jadwal Terdekat' : 'Tampilkan Jadwal Terdekat'}
-                className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary md:inline-flex lg:hidden"
+                className={[
+                  'hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
+                  'transition-colors hover:bg-slate-50 hover:text-slate-700',
+                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary md:inline-flex lg:hidden',
+                ].join(' ')}
               >
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>

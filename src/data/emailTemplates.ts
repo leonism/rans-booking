@@ -1,4 +1,14 @@
 import type { EmailTemplates } from '@/src/types/booking';
+const SOCIAL_LINKS_HTML = [
+  '<a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a>',
+  '<span style="color:#cbd5e1;">•</span>',
+  '<a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a>',
+  '<span style="color:#cbd5e1;">•</span>',
+  '<a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a>',
+  '<span style="color:#cbd5e1;">•</span>',
+  '<a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a>',
+].join('');
+
 
 /**
  * Default email templates. Kept in a dedicated module so the (large) HTML
@@ -53,7 +63,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -111,7 +121,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -157,7 +167,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -209,7 +219,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -257,7 +267,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -313,7 +323,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
               <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
             </p>
             <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-            <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
             <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
               {{orgName}}<br/>
               {{orgAddress}}<br/>
@@ -350,7 +360,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
                 <a href="https://rumahanaksurga.com" target="_blank" rel="noreferrer" style="display:inline-block;background:#BD428D;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Kunjungi Website Resmi</a>
               </p>
               <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Ikuti media sosial kami:</p>
-              <p style="margin:0;font-size:12px;line-height:1.8;"><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Instagram</a><span style="color:#cbd5e1;">•</span><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">TikTok</a><span style="color:#cbd5e1;">•</span><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">YouTube</a><span style="color:#cbd5e1;">•</span><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" style="display:inline-block;margin:0 6px;color:#BD428D;text-decoration:none;font-weight:600;">Facebook</a></p>
+            <p style="margin:0;font-size:12px;line-height:1.8;">${SOCIAL_LINKS_HTML}</p>
               <p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">
                 {{orgName}}<br>
                 {{orgAddress}}<br>

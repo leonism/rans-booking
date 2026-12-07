@@ -133,7 +133,11 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={vm.addRule} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto sm:self-start">
+            <button
+              type="button"
+              onClick={vm.addRule}
+              className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto sm:self-start"
+            >
               <Plus className="h-4 w-4" aria-hidden="true" /> Tambah Aturan Berulang
             </button>
           </div>
@@ -171,7 +175,16 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
         {vm.pendingDeleteId && (() => {
           const target = vm.rules.find((r) => r.id === vm.pendingDeleteId);
           if (!target) return null;
-          return <ConfirmDialog title="Hapus Aturan Berulang" description={<>Hapus aturan <strong>{target.reason}</strong>? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).</>} confirmLabel="Hapus" tone="danger" onCancel={() => vm.setPendingDeleteId(null)} onConfirm={() => vm.removeRule(target.id)} />;
+          return (
+            <ConfirmDialog
+              title="Hapus Aturan Berulang"
+              description={<>Hapus aturan <strong>{target.reason}</strong>? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).</>}
+              confirmLabel="Hapus"
+              tone="danger"
+              onCancel={() => vm.setPendingDeleteId(null)}
+              onConfirm={() => vm.removeRule(target.id)}
+            />
+          );
         })()}
 
         {vm.undoAction && <UndoToast message={vm.undoAction.message} onUndo={() => void vm.handleUndoAction()} onDismiss={vm.dismissUndoAction} />}

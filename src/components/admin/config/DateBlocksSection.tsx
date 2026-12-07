@@ -38,7 +38,13 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
         </div>
         <Tooltip placement="top">
           <TooltipTrigger>
-            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? 'Sembunyikan Tanggal Libur & Pengecualian' : 'Tampilkan Tanggal Libur & Pengecualian'} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-label={open ? 'Sembunyikan Tanggal Libur & Pengecualian' : 'Tampilkan Tanggal Libur & Pengecualian'}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+            >
               <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
           </TooltipTrigger>

@@ -35,11 +35,22 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
           )}
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => openBookingGoogleCalendar(booking, config)} aria-label="Buka di Google Calendar" title="Buka di Google Calendar" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">
+          <button
+            type="button"
+            onClick={() => openBookingGoogleCalendar(booking, config)}
+            aria-label="Buka di Google Calendar"
+            title="Buka di Google Calendar"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+          >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
           </button>
           {onSyncCalendar && (
-            <button type="button" onClick={onSync} disabled={syncBusy || !canSyncCalendar} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+            <button
+              type="button"
+              onClick={onSync}
+              disabled={syncBusy || !canSyncCalendar}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
               {syncBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
               Resync Kalender
             </button>

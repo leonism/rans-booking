@@ -77,7 +77,12 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                       </p>
                     ) : null}
                     {vm.authError ? (
-                      <p role="alert" className="flex h-11 w-full items-center justify-center rounded-full bg-red-50 px-4 text-center text-sm text-red-800 ring-1 ring-red-200/70">{vm.authError}</p>
+                      <p
+                        role="alert"
+                        className="flex h-11 w-full items-center justify-center rounded-full bg-red-50 px-4 text-center text-sm text-red-800 ring-1 ring-red-200/70"
+                      >
+                        {vm.authError}
+                      </p>
                     ) : null}
                     <div className="group relative min-h-11 w-full" aria-busy={vm.isLoggingIn}>
                       <div

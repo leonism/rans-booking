@@ -24,6 +24,11 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
     pageStart, pageEnd, canPrev, canNext
   } = model;
 
+  const toolbarBtnClass =
+    'inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]';
+  const pagerBtnClass =
+    'inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50';
+
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
       <div className="hidden flex-col gap-3 pb-3 md:flex sm:flex-row sm:items-start sm:justify-between sm:pb-4">
@@ -41,7 +46,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
             type="button"
             onClick={() => void load()}
             disabled={isLoading || unsupported}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
+            className={toolbarBtnClass}
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Segarkan</span>
@@ -51,7 +56,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
               type="button"
               onClick={() => void exportLogs()}
               disabled={isLoading || isExporting || unsupported || total === 0}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 sm:text-[length:var(--text-13)]"
+              className={toolbarBtnClass}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>{isExporting ? 'Mengekspor…' : 'Ekspor CSV'}</span>
@@ -97,10 +102,10 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
         <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">Menampilkan {pageStart}–{pageEnd} dari {total}</p>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={!canPrev} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={!canPrev} className={pagerBtnClass}>
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> Sebelumnya
             </button>
-            <button type="button" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={!canNext} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={!canNext} className={pagerBtnClass}>
               Berikutnya <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>

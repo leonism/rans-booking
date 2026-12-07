@@ -11,6 +11,22 @@ import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab'
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface Props { session: AdminSession | null; model: AccessTabModel }
+const TH_CLASS = 'px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]';
+
+const HeaderTip: React.FC<{ label: string; tip: string }> = ({ label, tip }) => (
+  <Tooltip>
+    <TooltipTrigger>
+      <span
+        tabIndex={0}
+        className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+      >
+        {label} <Info className="h-3 w-3 text-slate-500" aria-hidden="true" />
+      </span>
+    </TooltipTrigger>
+    <TooltipContent>{tip}</TooltipContent>
+  </Tooltip>
+);
+
 export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => {
   const { users, loading, roleOptions, canAssignRoles, canSuspendUsers, canDeleteUsers, canManageSessions, editingProfileId, profileDraft, setProfileDraft, savingProfile, setDeleteTarget, setSuspendTarget, setRevokeTarget, handleUpdateUser, startEditOwnProfile, cancelEditOwnProfile, handleSaveOwnProfile } = model;
   return (
@@ -19,31 +35,10 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>
               <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Akun</th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
-                <Tooltip>
-                  <TooltipTrigger>
-                    <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Role <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
-                  </TooltipTrigger>
-                  <TooltipContent>Peran menentukan izin yang dimiliki akun.</TooltipContent>
-                </Tooltip>
-              </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
-                <Tooltip>
-                  <TooltipTrigger>
-                    <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Status <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
-                  </TooltipTrigger>
-                  <TooltipContent>Aktif bisa login; Suspended diblokir sampai diaktifkan kembali.</TooltipContent>
-                </Tooltip>
-              </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">
-                <Tooltip>
-                  <TooltipTrigger>
-                    <span tabIndex={0} className="inline-flex items-center gap-1 cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary">Login terakhir <Info className="h-3 w-3 text-slate-500" aria-hidden="true" /></span>
-                  </TooltipTrigger>
-                  <TooltipContent>Waktu terakhir akun berhasil login dengan Google.</TooltipContent>
-                </Tooltip>
-              </th>
-              <th className="px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Aksi</th>
+              <th className={TH_CLASS}><HeaderTip label="Role" tip="Peran menentukan izin yang dimiliki akun." /></th>
+              <th className={TH_CLASS}><HeaderTip label="Status" tip="Aktif bisa login; Suspended diblokir sampai diaktifkan kembali." /></th>
+              <th className={TH_CLASS}><HeaderTip label="Login terakhir" tip="Waktu terakhir akun berhasil login dengan Google." /></th>
+              <th className={TH_CLASS}>Aksi</th>
             </tr>
           </thead>
           <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 text-slate-700 animate-enter motion-reduce:animate-none">
@@ -105,7 +100,13 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                   Nama tampilan
                                   <Tooltip>
                                     <TooltipTrigger>
-                                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                      <button
+                                        type="button"
+                                        className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm"
+                                        aria-label="Info Nama tampilan"
+                                      >
+                                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
                                     </TooltipTrigger>
                                     <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
                                   </Tooltip>
@@ -122,7 +123,13 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                   Username
                                   <Tooltip>
                                     <TooltipTrigger>
-                                      <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                      <button
+                                        type="button"
+                                        className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm"
+                                        aria-label="Info Username"
+                                      >
+                                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
                                     </TooltipTrigger>
                                     <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
                                   </Tooltip>

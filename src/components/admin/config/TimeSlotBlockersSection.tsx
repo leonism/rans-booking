@@ -70,7 +70,11 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                   {timeOptions.map((t) => <NativeSelectOption key={`be-${t}`} value={t}>{t}</NativeSelectOption>)}
                 </NativeSelect>
               </div>
-              <button type="button" onClick={vm.addBlocker} className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">
+              <button
+                type="button"
+                onClick={vm.addBlocker}
+                className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto"
+              >
                 <Plus className="h-4 w-4" aria-hidden="true" /> Tambah
               </button>
             </div>
@@ -110,7 +114,14 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           const target = vm.safeTimeSlotBlockers.find((b) => b.id === vm.pendingDeleteId);
           if (!target) return null;
           return (
-            <ConfirmDialog title="Hapus Waktu Istirahat" description={<>Hapus waktu istirahat <strong>{target.label}</strong> ({target.startTime} - {target.endTime})?</>} confirmLabel="Hapus" tone="danger" onCancel={() => vm.setPendingDeleteId(null)} onConfirm={() => vm.removeBlocker(target.id)} />
+            <ConfirmDialog
+              title="Hapus Waktu Istirahat"
+              description={<>Hapus waktu istirahat <strong>{target.label}</strong> ({target.startTime} - {target.endTime})?</>}
+              confirmLabel="Hapus"
+              tone="danger"
+              onCancel={() => vm.setPendingDeleteId(null)}
+              onConfirm={() => vm.removeBlocker(target.id)}
+            />
           );
         })()}
 
