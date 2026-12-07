@@ -20,7 +20,17 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
         <FieldLabel label="Tanggal Kunjungan *" hint="Tanggal rencana kunjungan. Slot waktu yang tersedia akan menyesuaikan tanggal ini." htmlFor="create-visit-date" />
-        <input id="create-visit-date" type="date" value={form.visitDate} min={todayString()} onChange={e => form.setVisitDate(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} />
+        <input
+          id="create-visit-date"
+          type="date"
+          value={form.visitDate}
+          min={todayString()}
+          onChange={e => form.setVisitDate(e.target.value)}
+          className={CREATE_BOOKING_INPUT_CLASS}
+          data-vaul-no-drag
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); }}
+        />
         {form.errors.visitDate && <p className="mt-1 text-xs text-red-600">{form.errors.visitDate}</p>}
       </div>
       {form.selectedEventDay && (
