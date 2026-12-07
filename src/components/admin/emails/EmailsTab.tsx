@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, CheckCircle2, Mail, Save } from 'lucide-react';
+import { Check, CheckCircle2, Loader2, Mail, RotateCcw, Save } from 'lucide-react';
 import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
@@ -14,6 +14,7 @@ interface EmailsTabProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onSendTestEmail: (subject: string, body: string, additionalRecipients?: string[]) => Promise<{ ok: boolean; message: string }>;
+  onCancelChanges?: () => void;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
@@ -22,10 +23,15 @@ interface EmailsTabProps {
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
-  localConfig, setLocalConfig, onUpdateConfig, onSendTestEmail,
+  localConfig, setLocalConfig, onUpdateConfig, onSendTestEmail, onCancelChanges,
   hasUnsavedChanges = false, dataMode = null, isLoading = false, readOnly = false, canSendTest = true
 }) => {
   const vm = useEmailsTab({ localConfig, setLocalConfig, onUpdateConfig, readOnly });
+
+  const handleCancel = () => {
+    onCancelChanges?.();
+    vm.resetSaveState();
+  };
 
   if (isLoading) {
     return (
@@ -59,10 +65,41 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: template tidak dapat disimpan.</p>}
             {!readOnly && hasUnsavedChanges && vm.saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan template yang belum disimpan.</p>}
           </div>
-          <button type="button" onClick={() => void vm.handleSaveEmailTemplates()} disabled={vm.saveState === 'saving' || readOnly} title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[length:var(--text-13)]">
-            {vm.saveState === 'saving' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-            <span>{vm.saveState === 'saving' ? 'Menyimpan…' : 'Simpan Template'}</span>
-          </button>
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={readOnly || vm.saveState === 'saving' || !hasUnsavedChanges}
+              title={readOnly ? 'Akun hanya-baca tidak dapat mengubah template.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan'}
+              className={[
+                'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5',
+                'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
+                'hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary',
+                'active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60',
+                'sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100',
+              ].join(' ')}
+            >
+              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Batal</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void vm.handleSaveEmailTemplates()}
+              disabled={vm.saveState === 'saving' || readOnly}
+              aria-busy={vm.saveState === 'saving' || undefined}
+              title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined}
+              className={[
+                'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5',
+                'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60',
+                'sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100',
+                vm.saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary',
+              ].join(' ')}
+            >
+              {vm.saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : vm.saveState === 'success' ? <Check className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
+              <span>{vm.saveState === 'saving' ? 'Menyimpan…' : vm.saveState === 'success' ? 'Tersimpan' : 'Simpan Template'}</span>
+            </button>
+          </div>
         </div>
 
         <div aria-live="polite" className="space-y-2">
