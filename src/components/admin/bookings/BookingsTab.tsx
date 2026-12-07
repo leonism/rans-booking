@@ -166,6 +166,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                       onEdit={canReschedule ? view.setEditTarget : undefined}
                       onDetail={view.openDetail}
                       onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
+                      emptyKind={bookings.length > 0 ? 'no_results' : 'empty'}
                     />
                     {view.filteredBookings.length > 0 && (
                       <div className="px-4 pb-4">
@@ -218,10 +219,12 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
               onDetail={view.openDetail}
               onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
               filteredCount={view.filteredBookings.length}
+              totalCount={bookings.length}
               page={view.page}
               totalPages={view.totalPages}
               onPageChange={view.handlePageChange}
               className="min-w-0 md:portrait:h-full"
+              isOffline={typeof navigator !== 'undefined' && navigator.onLine === false}
             />
 
             <div className="min-w-0 space-y-4 md:portrait:h-full md:landscape:h-auto lg:col-span-1 lg:h-auto">

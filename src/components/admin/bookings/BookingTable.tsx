@@ -40,6 +40,8 @@ interface BookingTableProps {
   onEdit?: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
+  /** Distinguishes a truly empty dataset from "no matches for current filters/search". */
+  emptyKind?: 'empty' | 'no_results';
 }
 
 export const BookingTable: React.FC<BookingTableProps> = ({
@@ -52,7 +54,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   onDecline,
   onEdit,
   onDetail,
-  onMarkNoShow
+  onMarkNoShow,
+  emptyKind = 'empty'
 }) => {
   return (
     <div className="hidden flex-1 overflow-x-auto font-jakarta lg:block">
@@ -69,9 +72,19 @@ export const BookingTable: React.FC<BookingTableProps> = ({
           {bookings.length === 0 ? (
             <tr>
               <td colSpan={4} className="px-4 py-12 text-center">
-                <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-                <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
-                <p className="mt-1 text-xs text-slate-500">Coba ubah filter, urutan, atau kata kunci pencarian.</p>
+                {emptyKind === 'no_results' ? (
+                  <FileText className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+                ) : (
+                  <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
+                )}
+                <p className="text-sm font-medium text-slate-700">
+                  {emptyKind === 'no_results' ? 'Tidak ada hasil' : 'Belum ada reservasi'}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {emptyKind === 'no_results'
+                    ? 'Coba ubah filter, urutan, atau kata kunci pencarian.'
+                    : 'Reservasi baru akan muncul di sini.'}
+                </p>
               </td>
             </tr>
           ) : (

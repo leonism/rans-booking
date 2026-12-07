@@ -7,6 +7,7 @@ import { BookingMobileCards } from '@/src/components/admin/bookings/BookingMobil
 import { BookingTable } from '@/src/components/admin/bookings/BookingTable';
 import { BookingsListSkeleton } from '@/src/components/admin/bookings/BookingsListSkeleton';
 import { BOOKINGS_PAGE_SIZE } from '@/src/components/admin/bookings/useBookingsView';
+import { ViewStatePanel } from '@/src/components/ui/ViewStatePanel';
 
 interface BookingsListSectionProps {
   listTopRef: React.RefObject<HTMLDivElement | null>;
@@ -23,10 +24,14 @@ interface BookingsListSectionProps {
   onDetail: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
   filteredCount: number;
+  totalCount?: number;
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   className?: string;
+  loadError?: string;
+  isOffline?: boolean;
+  onRetry?: () => void;
 }
 
 /**
@@ -48,10 +53,14 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   onDetail,
   onMarkNoShow,
   filteredCount,
+  totalCount = 0,
   page,
   totalPages,
   onPageChange,
-  className = ''
+  className = '',
+  loadError,
+  isOffline = false,
+  onRetry
 }) => {
   const sectionClass = [
     'hidden md:flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28',
@@ -61,6 +70,11 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
     'md:portrait:col-span-1 ipad-mini-portrait:col-span-1 ipad-air-13-portrait:col-span-1! ipad-pro-13-portrait:col-span-1! lg:col-span-2',
     className,
   ].join(' ').trim();
+
+  // No premature empty flash: only show empty/no-results/error after loading finished.
+  const emptyKind: 'empty' | 'no_results' = totalCount > 0 ? 'no_results' : 'empty';
+  const showError = !isLoading && !!loadError && filteredCount === 0;
+  const showOffline = !isLoading && !loadError && isOffline && filteredCount === 0;
 
   return (
   <section ref={listTopRef} className={sectionClass}>
@@ -86,6 +100,10 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
     <div className="md:portrait:min-h-0 md:portrait:flex-1 md:portrait:overflow-y-auto ipad-mini-portrait:min-h-0 ipad-mini-portrait:flex-1 ipad-mini-portrait:overflow-y-auto md:landscape:overflow-visible">
       {isLoading ? (
         <BookingsListSkeleton />
+      ) : showOffline ? (
+        <ViewStatePanel kind="offline" title="Tidak ada koneksi internet" description="Data reservasi tidak dapat dimuat. Periksa koneksi lalu coba lagi." actionLabel={onRetry ? 'Coba lagi' : undefined} onAction={onRetry} />
+      ) : showError ? (
+        <ViewStatePanel kind="error" title="Gagal memuat reservasi" description={loadError} actionLabel={onRetry ? 'Coba lagi' : undefined} onAction={onRetry} />
       ) : (
         <div key="bookings-loaded" className="animate-enter motion-reduce:animate-none">
           <BookingTable
@@ -99,6 +117,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
             onEdit={onEdit}
             onDetail={onDetail}
             onMarkNoShow={onMarkNoShow}
+            emptyKind={emptyKind}
           />
           <div className="hidden md:block">
             <BookingMobileCards
@@ -113,6 +132,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
               onEdit={onEdit}
               onDetail={onDetail}
               onMarkNoShow={onMarkNoShow}
+              emptyKind={emptyKind}
             />
             {filteredCount > 0 && (
               <Pagination

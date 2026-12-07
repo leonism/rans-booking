@@ -5,6 +5,7 @@ import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
 import { useAccessTab } from '@/src/components/admin/access/useAccessTab';
 import { AccessUsersSection } from '@/src/components/admin/access/AccessUsersSection';
 import { AccessRolesSection } from '@/src/components/admin/access/AccessRolesSection';
+import { ViewStatePanel } from '@/src/components/ui/ViewStatePanel';
 
 interface AccessTabProps {
   session: AdminSession | null;
@@ -38,6 +39,9 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
     );
   }
 
+  const showLoadFailure = !model.loading && notice?.tone === 'error' && model.users.length === 0 && model.roles.length === 0;
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
   return (
     <div className="space-y-6">
       {notice ? (
@@ -50,20 +54,45 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
           }`}
         >
           <span>{notice.message}</span>
-          {notice.onUndo && notice.undoLabel ? (
-            <button
-              type="button"
-              className="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
-              onClick={() => void notice.onUndo?.()}
-            >
-              {notice.undoLabel}
-            </button>
-          ) : null}
+          <div className="flex items-center gap-2">
+            {notice.tone === 'error' && (
+              <button
+                type="button"
+                className="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
+                onClick={() => void model.load()}
+              >
+                Coba lagi
+              </button>
+            )}
+            {notice.onUndo && notice.undoLabel ? (
+              <button
+                type="button"
+                className="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
+                onClick={() => void notice.onUndo?.()}
+              >
+                {notice.undoLabel}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
-      {canViewUsers && <AccessUsersSection session={session} model={model} />}
-      {canViewRoles && <AccessRolesSection model={model} />}
+      {showLoadFailure ? (
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-surface">
+          <ViewStatePanel
+            kind={offline ? 'offline' : 'error'}
+            title={offline ? 'Tidak ada koneksi internet' : 'Gagal memuat data akses'}
+            description={offline ? 'Periksa koneksi lalu muat ulang data akses.' : notice?.message}
+            actionLabel="Muat ulang"
+            onAction={() => void model.load()}
+          />
+        </div>
+      ) : (
+        <>
+          {canViewUsers && <AccessUsersSection session={session} model={model} />}
+          {canViewRoles && <AccessRolesSection model={model} />}
+        </>
+      )}
 
       {suspendTarget && (
         <ConfirmDialog

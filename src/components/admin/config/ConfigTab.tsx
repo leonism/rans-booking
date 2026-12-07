@@ -105,7 +105,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             type="button"
             onClick={() => void handleSaveConfig()}
             disabled={saveState === 'saving' || readOnly}
-            aria-busy={saveState === 'saving' || undefined}
+            aria-busy={saveState === 'saving' || saveState === 'slow' || undefined}
             title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
             className={[
               'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5',
@@ -115,8 +115,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
               saveState === 'success' ? 'bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-700' : 'bg-brand-primary hover:bg-brand-dark focus-visible:outline-brand-primary',
             ].join(' ')}
           >
-            {saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <span>{saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
+            {saveState === 'saving' || saveState === 'slow' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            <span>{saveState === 'slow' ? 'Masih menyimpan…' : saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
           </button>
         </div>
       </div>
@@ -126,6 +126,16 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           <div role="status" className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
             <span>{dataMode === 'webhook' ? 'Konfigurasi tersimpan ke Google Spreadsheet.' : dataMode === 'api' ? 'Konfigurasi tersimpan ke server lokal.' : 'Konfigurasi tersimpan secara lokal di browser ini (belum ke Google Spreadsheet).'}</span>
+          </div>
+        )}
+        {saveState === 'slow' && (
+          <div role="status" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200/70">
+            Penyimpanan memakan waktu lebih lama dari biasa. Tetap tunggu sebentar, jangan tutup halaman ini.
+          </div>
+        )}
+        {saveState === 'offline' && (
+          <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200/70">
+            Tidak ada koneksi internet. Periksa koneksi lalu coba simpan lagi.
           </div>
         )}
         {saveState === 'error' && (

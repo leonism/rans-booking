@@ -9,6 +9,7 @@ import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks
 import { useManageBookingModal } from '@/src/components/wizard/useManageBookingModal';
 import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/src/components/ui/drawer';
+import { ViewStatePanel } from '@/src/components/ui/ViewStatePanel';
 
 interface ManageBookingModalProps {
   config: SystemConfig;
@@ -100,7 +101,19 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
         </div>
       </form>
 
-      {vm.error && (
+      {vm.lookupStatus === 'slow' && !vm.error && (
+        <ViewStatePanel kind="slow" title="Masih mencari reservasi..." description="Koneksi tampak lambat. Mohon tunggu sebentar." compact />
+      )}
+      {vm.lookupStatus === 'offline' && (
+        <ViewStatePanel kind="offline" title="Tidak ada koneksi internet" description={vm.error || 'Periksa koneksi lalu coba lagi.'} compact />
+      )}
+      {vm.lookupStatus === 'not_found' && (
+        <ViewStatePanel kind="no_results" title="Reservasi tidak ditemukan" description={vm.error || 'Periksa kode reservasi dan kode konfirmasi, lalu coba lagi.'} compact />
+      )}
+      {vm.lookupStatus === 'error' && (
+        <ViewStatePanel kind="error" title="Gagal memuat reservasi" description={vm.error || 'Terjadi kesalahan. Coba lagi.'} actionLabel="Coba lagi" onAction={() => { const fake = { preventDefault() {} } as React.FormEvent; void vm.handleLookup(fake); }} compact />
+      )}
+      {vm.error && !['offline', 'not_found', 'error'].includes(vm.lookupStatus) && (
         <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200/70">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{vm.error}</span>

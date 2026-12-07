@@ -16,6 +16,7 @@ interface BookingMobileCardsProps {
   onEdit?: (booking: Booking) => void;
   onDetail: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
+  emptyKind?: 'empty' | 'no_results';
 }
 
 /**
@@ -33,15 +34,17 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
   onDecline,
   onEdit,
   onDetail,
-  onMarkNoShow
+  onMarkNoShow,
+  emptyKind = 'empty'
 }) => {
   if (bookings.length === 0) {
+    const noResults = emptyKind === 'no_results';
     return (
       <div className="px-4 pb-4 md:px-4 md:pb-4 lg:hidden">
         <div className="mb-2 rounded-xl bg-slate-50/70 px-4 py-8 text-center">
           <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
-          <p className="mt-0.5 text-xs text-slate-500">Coba ubah filter, urutan, atau kata kunci pencarian.</p>
+          <p className="text-sm font-medium text-slate-700">{noResults ? 'Tidak ada hasil' : 'Belum ada reservasi'}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{noResults ? 'Coba ubah filter, urutan, atau kata kunci pencarian.' : 'Reservasi baru akan muncul di sini.'}</p>
         </div>
       </div>
     );
