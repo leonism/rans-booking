@@ -23,9 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          # Node 22+: `tsx --test tests/*.test.ts` needs the test runner's glob
-          # support. On Node 20 the pattern matches nothing and the suite
-          # silently "passes" with zero tests.
+          # Node 22+: test runner glob and built-in coverage support.
           node-version: '22'
           cache: npm
 
@@ -48,8 +46,18 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
-      - name: Test config merge contract
-        run: npm test
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Integration tests
+        run: npm run test:integration
+
+      - name: Component tests
+        run: npm run test:component
+
+      - name: Coverage (non-blocking report)
+        continue-on-error: true
+        run: npm run test:coverage
 
       - name: Frontend production build
         run: npm run build
