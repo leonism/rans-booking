@@ -12,6 +12,7 @@ import { useAdminDashboardState } from '@/src/components/admin/dashboard/useAdmi
 import { useAdminKpis } from '@/src/components/admin/dashboard/useAdminKpis';
 import { useAdminDashboardShell } from '@/src/components/admin/dashboard/useAdminDashboardShell';
 import { AdminShortcutsDialog } from '@/src/components/admin/dashboard/AdminShortcutsDialog';
+import { useOnlineStatus } from '@/src/hooks/useOnlineStatus';
 import { Skeleton } from '@/src/components/ui/skeleton';
 
 const BookingsTab = lazy(() => import('@/src/components/admin/bookings/BookingsTab').then((m) => ({ default: m.BookingsTab })));
@@ -56,6 +57,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const state = useAdminDashboardState({ config, onCreateBooking, onUpdateBookingSchedule });
   const { pendingCount, registrationTrend, upcomingLoad, statusBreakdown, purposeBreakdown } = useAdminKpis(bookings, config);
   const shell = useAdminDashboardShell({ config, bookings, hasPermission, adminRole, onRefresh, onLogout, state });
+  const isOnline = useOnlineStatus();
 
   if (!isAuthenticated) {
     return (
@@ -121,6 +123,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
+        {!isOnline && (
+          <div role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 sm:text-[length:var(--text-13)]">
+            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[length:var(--text-10)] font-bold text-white">!</span>
+            <span className="leading-relaxed"><strong className="font-semibold">Anda sedang offline.</strong> Data yang sudah dimuat tetap ditampilkan. Beberapa aksi akan gagal sampai koneksi kembali.</span>
+          </div>
+        )}
         {syncError && <SyncErrorBanner message={syncError} onClose={onClearSyncError} />}
 
         {isDemo && (

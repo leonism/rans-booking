@@ -3,6 +3,8 @@ import type { Booking, SystemConfig, TimeSlotOption } from '@/src/types/booking'
 import { generateTimeSlots } from '@/src/data/mockDatabase';
 import type { PublicBookingPermissions, PublicManagedBooking } from '@/src/hooks/rans/usePublicBookingActions';
 
+type LookupStatus = 'idle' | 'loading' | 'slow' | 'not_found' | 'error' | 'offline' | 'success';
+
 interface Args {
   config: SystemConfig;
   existingBookings: Booking[];
@@ -25,6 +27,7 @@ export function useManageBookingModal({ config, existingBookings, onLookup, onCa
   const [visitDate, setVisitDate] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>('idle');
   const requireCancelReason = config.approvalWorkflow?.requireCancelReason === true;
 
   const bookingsExcludingTarget = useMemo(
@@ -38,19 +41,42 @@ export function useManageBookingModal({ config, existingBookings, onLookup, onCa
 
   const handleLookup = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(''); setMessage(''); setLookupBusy(true);
+    setError(''); setMessage('');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setManagedBooking(null); setPermissions(null);
+      setLookupStatus('offline');
+      setError(t('wizard.lookupOffline') || 'Tidak ada koneksi internet. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+    setLookupBusy(true);
+    setLookupStatus('loading');
+    const slow = window.setTimeout(() => setLookupStatus((s) => (s === 'loading' ? 'slow' : s)), 2500);
     try {
       const result = await onLookup(bookingId.trim(), confirmationCode.trim());
       if (!result.ok || !result.booking) {
         setManagedBooking(null); setPermissions(null);
-        setError(result.error || t('wizard.lookupNotFound'));
+        const msg = result.error || t('wizard.lookupNotFound');
+        setError(msg);
+        // Heuristic: not-found message/code => no_results; network-ish => error.
+        const lower = msg.toLowerCase();
+        const networkish = /network|offline|gagal terhubung|timeout|timed out|fetch/.test(lower);
+        setLookupStatus(networkish ? 'error' : 'not_found');
         return;
       }
       setManagedBooking(result.booking);
       setPermissions(result.permissions || null);
       setVisitDate(result.booking.visitDate || '');
       setSelectedSlot(null); setRescheduleMode(false); setCancelReason('');
-    } finally { setLookupBusy(false); }
+      setLookupStatus('success');
+    } catch (err) {
+      setManagedBooking(null); setPermissions(null);
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      setLookupStatus(offline ? 'offline' : 'error');
+      setError(offline ? (t('wizard.lookupOffline') || 'Tidak ada koneksi internet. Periksa koneksi lalu coba lagi.') : (err instanceof Error ? err.message : t('wizard.lookupNotFound')));
+    } finally {
+      window.clearTimeout(slow);
+      setLookupBusy(false);
+    }
   }, [bookingId, confirmationCode, onLookup, t]);
 
   const handleCancel = useCallback(async () => {
@@ -86,6 +112,7 @@ export function useManageBookingModal({ config, existingBookings, onLookup, onCa
     managedBooking, permissions, rescheduleMode, setRescheduleMode,
     visitDate, setVisitDate, selectedSlot, setSelectedSlot,
     cancelReason, setCancelReason, requireCancelReason, slots,
+    lookupStatus,
     handleLookup, handleCancel, handleReschedule
   };
 }

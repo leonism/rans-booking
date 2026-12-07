@@ -32,7 +32,7 @@ interface UseConfigTabArgs {
 }
 
 export function useConfigTab({ localConfig, setLocalConfig, onUpdateConfig, requestedSubTab, onRequestedSubTabHandled }: UseConfigTabArgs) {
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'slow' | 'success' | 'error' | 'offline'>('idle');
   const [activeSubTab, setActiveSubTab] = useState<ConfigSubTab>('availability');
   const resetTimerRef = useRef<number | null>(null);
 
@@ -53,7 +53,12 @@ export function useConfigTab({ localConfig, setLocalConfig, onUpdateConfig, requ
       window.clearTimeout(resetTimerRef.current);
       resetTimerRef.current = null;
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSaveState('offline');
+      return;
+    }
     setSaveState('saving');
+    const slowTimer = window.setTimeout(() => setSaveState((s) => (s === 'saving' ? 'slow' : s)), 2500);
     const baseTemplates = (DEFAULT_CONFIG.emailTemplates || {}) as NonNullable<SystemConfig['emailTemplates']>;
     const currentTemplates = localConfig.emailTemplates || baseTemplates;
     const timeSlotBlockers = normalizeTimeSlotBlockers(localConfig.timeSlotBlockers, localConfig.breakStartTime, localConfig.breakEndTime);
@@ -90,11 +95,18 @@ export function useConfigTab({ localConfig, setLocalConfig, onUpdateConfig, requ
         thankYouNote: { ...baseTemplates.thankYouNote, ...(currentTemplates.thankYouNote || {}) }
       }
     };
-    const saved = await onUpdateConfig(normalized);
-    setSaveState(saved ? 'success' : 'error');
-    if (saved) {
-      setLocalConfig(saved);
-      resetTimerRef.current = window.setTimeout(() => { setSaveState('idle'); resetTimerRef.current = null; }, 3000);
+    try {
+      const saved = await onUpdateConfig(normalized);
+      setSaveState(saved ? 'success' : 'error');
+      if (saved) {
+        setLocalConfig(saved);
+        resetTimerRef.current = window.setTimeout(() => { setSaveState('idle'); resetTimerRef.current = null; }, 3000);
+      }
+    } catch {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      setSaveState(offline ? 'offline' : 'error');
+    } finally {
+      window.clearTimeout(slowTimer);
     }
   };
 
