@@ -968,7 +968,7 @@ Key behaviours:
 | `compress` | Writes `.gz`, `.br`, `.zst` siblings for text assets in `dist/` |
 | `preview` | `vite preview` |
 | `lint` | `tsc --noEmit` (typecheck only — no ESLint/Prettier) |
-| `test` | `tsx --test tests/*.test.ts` — Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
+| `test` | `node --import tsx --test tests/*.test.ts tests/*.test.tsx` — Node test suites (unit/integration/component; see also `test:unit`, `test:integration`, `test:component`, `test:e2e`, `test:coverage`). |
 | `clean` | Removes `dist/` and `server.js` |
 
 ### 11.2 Vite
@@ -996,20 +996,22 @@ CDN.
 [↑ Back to TOC](#table-of-contents)
 
 Apps Script is deployed **manually**; CI never calls the Apps Script API and holds no secrets. On
-push to `main`/`master`, on pull requests, and on manual dispatch it runs:
+push to `main`/`master`/`dev`, on pull requests, and on manual dispatch it runs:
 
-1. `npm ci` on Node 22 (`tsx --test tests/*.test.ts` relies on the test runner's glob support;
-   Node 20 would match nothing and report zero tests as a pass)
+1. `npm ci` on Node 22.
 2. `npm run build:gas`
 3. `git diff --exit-code -- google-apps-script/Code.gs` — fails when the committed output is
    stale (regenerate without `SPREADSHEET_ID`/`ADMIN_EMAIL` overrides)
 4. `node --check < google-apps-script/Code.gs`
-5. `npm run lint`
-6. `npm test`
+5. `npm run lint` (`tsc --noEmit`)
+6. `npm run test:unit`
+7. `npm run test:integration`
+8. `npm run test:component`
+9. `npm run test:coverage` (non-blocking)
+10. `npm run build` (frontend bundle + GAS build/compress path as configured)
 
-CI does **not** run `npm run build` for the frontend; the static site is deployed separately. It
-also cannot repoint an existing `/exec` deployment — publishing a new version stays a manual Apps
-Script step.
+CI still does **not** deploy. Repopointing an existing `/exec` deployment stays a manual Apps
+Script step. Playwright E2E (`npm run test:e2e`) exists locally; run it separately when needed.
 
 ---
 

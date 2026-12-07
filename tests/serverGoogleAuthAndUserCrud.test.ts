@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import request from 'supertest';
+import { registerAdminAuthRoutes } from '@/server/routes/adminAuthRoutes.ts';
+import { registerAdminUserRoutes } from '@/server/routes/adminUserRoutes.ts';
+import { activityLogs, sessions, setSystemConfig } from '@/server/state.ts';
+import { DEFAULT_CONFIG } from '@/src/data/mockDatabase.ts';
+import { buildDefaultRoles, SUPER_ADMIN_ROLE_ID } from '@/src/data/rbac.ts';
+import { adminUsers, roles } from '@/server/rbac.ts';
+
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  registerAdminAuthRoutes(app);
+  registerAdminUserRoutes(app);
+  return app;
+}
+
+function reset() {
+  activityLogs.length = 0;
+  sessions.clear();
+  setSystemConfig({ ...DEFAULT_CONFIG } as any);
+  roles.clear();
+  for (const r of buildDefaultRoles()) roles.set(r.id, r);
+  adminUsers.clear();
+  process.env.GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+  process.env.RANS_DEV_AUTH = 'true';
+}
+
+function seedSuperAdmin() {
+  const now = new Date().toISOString();
+  adminUsers.set('usr-sa1', {
+    id: 'usr-sa1', googleSubjectId: '', email: 'admin@example.com', displayName: 'Admin', username: 'superadmin',
+    roleId: SUPER_ADMIN_ROLE_ID, status: 'active', createdAt: now, createdBy: 'test', updatedAt: now, updatedBy: 'test', lastLoginAt: '', notes: ''
+  } as any);
+}
+
+function mockTokenInfo(payload: any, ok = true) {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (url: any) => {
+    const u = String(url);
+    if (u.includes('oauth2.googleapis.com/tokeninfo')) {
+      return new Response(JSON.stringify(payload), { status: ok ? 200 : 400, headers: { 'content-type': 'application/json' } });
+    }
+    return orig(url);
+  };
+  return () => { globalThis.fetch = orig; };
+}
+
+test('google login rejects missing credential', async () => {
+  reset();
+  const app = makeApp();
+  const res = await request(app).post('/api/admin/google-login').send({});
+  assert.equal(res.status, 400);
+  assert.equal(res.body.code, 'AUTH_FAILED');
+});
+
+test('google login rejects invalid token payload', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  const restore = mockTokenInfo({ error: 'invalid_token' }, false);
+  try {
+    const res = await request(app).post('/api/admin/google-login').send({ credential: 'bad' });
+    assert.equal(res.status, 401);
+  } finally { restore(); }
+});
+
+test('google login rejects wrong audience / unverified / expired', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  const base = {
+    aud: 'wrong', iss: 'https://accounts.google.com', exp: Math.floor(Date.now()/1000)+3600,
+    email: 'admin@example.com', email_verified: 'true', sub: 'sub1', name: 'Admin'
+  };
+  for (const payload of [
+    { ...base, aud: 'wrong' },
+    { ...base, aud: 'test-client-id', email_verified: 'false' },
+    { ...base, aud: 'test-client-id', exp: Math.floor(Date.now()/1000)-10 },
+    { ...base, aud: 'test-client-id', iss: 'https://evil.example' },
+  ]) {
+    const restore = mockTokenInfo(payload, true);
+    try {
+      const res = await request(app).post('/api/admin/google-login').send({ credential: 'tok' });
+      assert.equal(res.status, 401, JSON.stringify(payload));
+    } finally { restore(); }
+  }
+});
+
+test('google login succeeds for provisioned active admin and creates session', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  const restore = mockTokenInfo({
+    aud: 'test-client-id', iss: 'https://accounts.google.com', exp: Math.floor(Date.now()/1000)+3600,
+    email: 'admin@example.com', email_verified: 'true', sub: 'google-sub-1', name: 'Admin Name'
+  }, true);
+  try {
+    const res = await request(app).post('/api/admin/google-login').send({ credential: 'good' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.token);
+    assert.equal(res.body.user.email, 'admin@example.com');
+    assert.equal(res.body.user.roleId, SUPER_ADMIN_ROLE_ID);
+
+    const me = await request(app).get('/api/admin/me').set('Authorization', `Bearer ${res.body.token}`);
+    assert.equal(me.status, 200);
+    assert.equal(me.body.user.email, 'admin@example.com');
+  } finally { restore(); }
+});
+
+test('google login rejects unknown or suspended user', async () => {
+  reset();
+  seedSuperAdmin();
+  adminUsers.get('usr-sa1')!.status = 'suspended' as any;
+  const app = makeApp();
+  const restore = mockTokenInfo({
+    aud: 'test-client-id', iss: 'https://accounts.google.com', exp: Math.floor(Date.now()/1000)+3600,
+    email: 'admin@example.com', email_verified: 'true', sub: 'google-sub-1', name: 'Admin Name'
+  }, true);
+  try {
+    const res = await request(app).post('/api/admin/google-login').send({ credential: 'good' });
+    assert.equal(res.status, 403);
+    assert.equal(res.body.code, 'ACCOUNT_SUSPENDED');
+  } finally { restore(); }
+});
+
+test('admin user CRUD edge cases', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  // login as legacy owner for simplicity
+  sessions.set('owner', { role:'owner', type:'legacy', expiresAt: Date.now()+60000 } as any);
+  const auth = { Authorization: 'Bearer owner' };
+
+  const badEmail = await request(app).post('/api/admin/users').set(auth).send({ email:'bad', displayName:'X', username:'validname', roleId:'role_viewer' });
+  assert.equal(badEmail.status, 400);
+
+  const badUsername = await request(app).post('/api/admin/users').set(auth).send({ email:'u2@example.com', displayName:'X', username:'a b', roleId:'role_viewer' });
+  assert.equal(badUsername.status, 400);
+
+  const ok = await request(app).post('/api/admin/users').set(auth).send({ email:'u2@example.com', displayName:'User 2', username:'user2', roleId:'role_viewer' });
+  assert.equal(ok.status, 201);
+  const id = ok.body.user.id;
+
+  const dupEmail = await request(app).post('/api/admin/users').set(auth).send({ email:'u2@example.com', displayName:'X', username:'user3', roleId:'role_viewer' });
+  assert.equal(dupEmail.status, 409);
+
+  const dupUser = await request(app).post('/api/admin/users').set(auth).send({ email:'u3@example.com', displayName:'X', username:'user2', roleId:'role_viewer' });
+  assert.equal(dupUser.status, 409);
+
+  // self delete blocked (session bound to real super-admin user)
+  sessions.set('self', { role:'owner', type:'user', userId:'usr-sa1', roleId:SUPER_ADMIN_ROLE_ID, expiresAt: Date.now()+60000, permissions:['*'], email:'admin@example.com', displayName:'Admin' } as any);
+  const selfDel = await request(app).delete('/api/admin/users/usr-sa1').set({ Authorization: 'Bearer self' });
+  assert.equal(selfDel.status, 409);
+});

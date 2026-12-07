@@ -10,9 +10,14 @@
     "compress": "tsx scripts/compress-dist.ts",
     "start": "tsx --import ./instrument.ts server.ts",
     "preview": "vite preview",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:unit": "node --import tsx --test tests/activityLogText.test.ts tests/adminGlobalSearch.test.ts tests/bookingCompletion.test.ts tests/configMerge.test.ts tests/dataLayer.test.ts tests/dateUtils.test.ts tests/rbacAndAudit.test.ts tests/settingsStorage.test.ts tests/specialEventDays.test.ts tests/statusAndNotificationFlow.test.ts tests/slotEngine.test.ts tests/validation.test.ts tests/apiClient.test.ts tests/gasLogic.test.ts",
+    "test:integration": "node --import tsx --test tests/serverIntegration.test.ts tests/serverAuthConfigIntegration.test.ts tests/serverAdminRbacIntegration.test.ts tests/serverGoogleAuthAndUserCrud.test.ts tests/serverMoreIntegration.test.ts",
+    "test:coverage": "node --import tsx --experimental-test-coverage --test tests/*.test.ts",
+    "test:e2e": "npx playwright test",
+    "test:component": "node --import tsx --test tests/componentBookingStatusBadge.test.tsx"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
@@ -46,14 +51,20 @@
   },
   "devDependencies": {
     "@posthog/rollup-plugin": "^1.6.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/canvas-confetti": "^1.9.0",
     "@types/express": "^4.17.21",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.27.0",
+    "jsdom": "^31.0.1",
     "shadcn": "^4.23.1",
+    "supertest": "^7.3.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

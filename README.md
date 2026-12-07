@@ -185,7 +185,7 @@ RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets
 | **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) for bookings, config, RBAC, audit logs, email, and calendar automation. |
 | **Data/storage** | Google Sheets, `localStorage`/`sessionStorage`, in-memory | Sheets are durable production storage; browser-local is demo fallback; Express local API is in-memory. |
 | **External Google services** | Gmail / MailApp, Google Calendar, Sheets API via Apps Script | Transactional emails, calendar sync, and durable spreadsheet persistence. |
-| **Testing** | Node test runner + `tsx` | `npm test` runs `tsx --test tests/*.test.ts`. |
+| **Testing** | Node test runner + `tsx`, Playwright (E2E) | `npm test` runs unit/integration/component Node tests (`*.test.ts`/`*.test.tsx`); `npm run test:e2e` runs Playwright E2E. |
 | **Build/deploy tooling** | Node scripts, Cloudflare Pages/Vercel (static SPA) | `build:gas` renders `Code.gs`; `compress` emits `.br/.zst/.gz`; SPA rewrites needed for `/buna/`. |
 
 ---
@@ -656,7 +656,12 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `preview` | `vite preview` | Preview the Vite build |
 | `clean` | `rm -rf dist server.js` | Remove build output |
 | `lint` | `tsc --noEmit` | Type-check only |
-| `test` | `tsx --test tests/*.test.ts` | Node test suites (config merge/persistence, data layer, settings storage, auto-completion, etc.) |
+| `test` | `node --import tsx --test tests/*.test.ts tests/*.test.tsx` | All Node tests (unit + integration + component suites). |
+| `test:unit` | `node --import tsx --test ...` | Focused unit tests. |
+| `test:integration` | `node --import tsx --test tests/server*Integration*.test.ts ...` | Server/API integration tests. |
+| `test:component` | `node --import tsx --test tests/componentBookingStatusBadge.test.tsx` | Component tests (React Testing Library + jsdom). |
+| `test:e2e` | `npx playwright test` | Playwright E2E (`tests/e2e/`, starts production server on port 4173 by default). |
+| `test:coverage` | `node --import tsx --experimental-test-coverage --test tests/*.test.ts` | Coverage report (Node built-in). |
 
 ### 15.1 Environment variables
 
