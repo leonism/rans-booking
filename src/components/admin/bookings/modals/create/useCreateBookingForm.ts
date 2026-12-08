@@ -35,7 +35,7 @@ export function useCreateBookingForm({ config, bookings, onCreate, onSuccess }: 
   const [whatsapp, setWhatsapp] = useState('');
   const [organization, setOrganization] = useState('');
   const [purpose, setPurpose] = useState<BookingPurpose>(() => getDefaultVisitPurposeId(config.visitPurposes));
-  const [visitorCount, setVisitorCount] = useState('1');
+  const [visitorCount, setVisitorCount] = useState(() => String(Math.max(1, Number(config.maxVisitorsPerSlot) || 1)));
   const [donationNotes, setDonationNotes] = useState('');
   const [visitDate, setVisitDate] = useState<string>(() => addDays(todayString(), 1));
   const [selectedSlot, setSelectedSlot] = useState<TimeSlotOption | null>(null);

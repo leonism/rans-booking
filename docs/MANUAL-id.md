@@ -192,7 +192,7 @@ Setelah login, layout utama:
 | **Tab desktop** | Strip tab atas | Pindah modul | Tab tampil tergantung izin. |
 | **Bottom bar mobile** | Reservasi, Kalender, **+**, Cari, Lainnya | Navigasi mobile cepat | **+** membuat booking (jika diizinkan). "Lainnya" membuka tab lain dan Logout. |
 | **Palette pencarian global** | Overlay pencarian | Lompat ke booking, tab, seksi config, atau aksi | `Ctrl/⌘+K`, `/`, atau `F`. |
-| **[Toast](./GLOSSARY.md#toast) undo** | Toast setelah aksi status | Jendela undo **8 detik** | Undo sebelum finalisasi membatalkan aksi; setelah commit mengembalikan status/catatan admin sebelumnya dengan `skipNotification`. |
+| **[Toast](./GLOSSARY.md#toast) undo** | Toast setelah aksi status/reschedule | Jendela undo **8 detik** | Aksi status (setujui/tolak/selesai/tidak hadir/batalkan) dan ubah jadwal butuh konfirmasi dulu; setelah konfirmasi, aksi baru difinalisasi saat countdown selesai atau tombol **X** ditekan. **Urungkan** membatalkan sebelum finalisasi (tanpa API/email) atau mengembalikan status/catatan/jadwal sebelumnya dengan `skipNotification` bila commit sudah berjalan. Aksi berikutnya bisa dilakukan setelah aksi pending selesai. |
 | **FAB admin** | Tombol aksi mengambang (mobile) | Buat booking manual | Tersembunyi/dinonaktifkan jika tidak punya `bookings.create`. |
 
 ### 3.4 Visibilitas Tab dan Izin
@@ -942,12 +942,12 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | **Ekspor CSV** | `Ekspor CSV` | `bookings.export` | Pelaporan/tinjau offline | Mengunduh CSV booking terfilter. |
 | **Buat booking manual** | `+` / alur buat | `bookings.create` | Walk-in, telepon, atau reservasi dibuat admin | Booking baru dibuat; status mengikuti aturan config. |
 | **Lihat detail** | `Lihat detail` / `Detail` | `bookings.view` | Inspeksi info booking lengkap | [Modal](./GLOSSARY.md#modal) detail terbuka. |
-| **Setujui** | `Setujui` | `bookings.approve` | Terima permintaan pending | Status menjadi Approved; email persetujuan/sinkron kalender mengikuti config. |
-| **Tolak** | `Tolak` | `bookings.decline` | Tolak permintaan | Modal alasan tolak (jika kebijakan mewajibkan alasan); email penolakan bisa terkirim. |
-| **Selesaikan** | `Selesaikan` / `Tandai selesai hadir` | `bookings.complete` | Tandai kunjungan selesai | Status menjadi Completed; eligibility terima kasih mengikuti aturan. |
-| **No-show** | `Tandai tidak hadir` / `Tidak Hadir` | izin status terkait (aksi UI) | Pengunjung tidak datang | Status menjadi No-show; dialog konfirmasi digunakan. |
-| **Batalkan** | `Batalkan` | `bookings.cancel` | Batalkan booking | Dialog konfirmasi; kebijakan batal-approved/aturan alasan bisa berlaku. |
-| **Jadwal ulang** | `Ubah jadwal` | `bookings.reschedule` | Pindahkan booking ke slot/tanggal lain | Jadwal diperbarui jika berubah; email perubahan jadwal/resync kalender mengikuti config. |
+| **Setujui** | `Setujui` | `bookings.approve` | Terima permintaan pending | Dialog konfirmasi muncul; setelah konfirmasi, toast undo 8 detik. Status menjadi Approved hanya setelah X/timeout finalisasi (email/sinkron kalender mengikuti config). Urungkan membatalkan sebelum finalisasi. |
+| **Tolak** | `Tolak` | `bookings.decline` | Tolak permintaan | Modal alasan tolak (jika kebijakan mewajibkan alasan) lalu toast undo 8 detik; finalisasi saat X/timeout. |
+| **Selesaikan** | `Selesaikan` / `Tandai selesai hadir` | `bookings.complete` | Tandai kunjungan selesai | Dialog konfirmasi + toast undo 8 detik; status menjadi Completed saat finalisasi. |
+| **No-show** | `Tandai tidak hadir` / `Tidak Hadir` | izin status terkait (aksi UI) | Pengunjung tidak datang | Dialog konfirmasi + toast undo 8 detik; status menjadi No-show saat finalisasi. |
+| **Batalkan** | `Batalkan` | `bookings.cancel` | Batalkan booking | Dialog konfirmasi + toast undo 8 detik; kebijakan batal-approved/aturan alasan tetap berlaku. |
+| **Jadwal ulang** | `Ubah jadwal` | `bookings.reschedule` | Pindahkan booking ke slot/tanggal lain | Tombol Simpan aktif hanya jika tanggal/slot berubah. Simpan menutup modal lalu toast undo 8 detik; jadwal/email/resync final saat X/timeout. |
 | **Shortcut kalender/komunikasi** | Google Calendar, WhatsApp, Email, Copy ID | `bookings.view` (+ spesifik aksi) | Tindak lanjut cepat | Membuka aksi eksternal atau menyalin ID. |
 
 > **Catatan:** UI menyembunyikan/menonaktifkan aksi berdasarkan izin, tetapi backend selalu memeriksa ulang.
@@ -1006,7 +1006,8 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 |---|---|---|---|
 | **Tolak** | `Alasan Penolakan`, `Batal`, `Konfirmasi Tolak` | Alasan wajib jika `Wajib Alasan saat Menolak` aktif | Booking menjadi Declined; email penolakan bisa terkirim. |
 | **Jadwal ulang** | `Tanggal Kunjungan *`, pemilih slot, `Batal`, `Simpan` | Tanggal min hari ini; simpan tanpa perubahan diblokir; editabilitas pending/approved mengikuti config | Jadwal diperbarui; toast “Jadwal reservasi berhasil diperbarui.”; resync kalender/email bisa mengikuti. |
-| **Konfirmasi No-show / Cancel / Complete** | Dialog konfirmasi | Kebijakan transisi status berlaku (batal-approved, aturan alasan) | Status diperbarui; undo toast tersedia 8 detik. |
+| **Konfirmasi status (Setujui/Tolak/No-show/Cancel/Complete)** | Dialog konfirmasi (atau modal alasan tolak) | Kebijakan transisi status berlaku (batal-approved, aturan alasan) | Setelah konfirmasi muncul toast undo 8 detik; X/timeout finalisasi, Urungkan membatalkan/mengembalikan. |
+| **Jadwal ulang** | Modal ubah jadwal | Tanggal/slot harus berubah | Simpan aktif setelah perubahan; finalisasi lewat toast undo 8 detik (X/timeout). |
 
 ### 7.7 Undo, Ekspor, dan Pitfall Umum
 
@@ -1014,7 +1015,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Area | Perilaku | Waspada |
 |---|---|---|
-| **Toast undo** | Jendela undo 8 detik setelah aksi status | Undo sebelum finalisasi membatalkan aksi; setelah commit mengembalikan status/catatan admin sebelumnya dengan `skipNotification`. |
+| **Toast undo** | Jendela undo 8 detik setelah aksi status/jadwal | X/timeout = finalisasi (API/email/sinkron berjalan sekali). Urungkan sebelum finalisasi = batal tanpa efek; setelah commit in-flight = revert dengan `skipNotification`. Berlaku berulang (aksi ke-N). |
 | **Ekspor CSV** | Mengekspor booking terfilter | Perlu `bookings.export`; dinonaktifkan saat tidak ada data/loading. |
 | **Aksi baca-saja / tersembunyi** | UI bisa menyembunyikan tombol | Backend tetap menegakkan; cek izin role. |
 | **Jadwal ulang tidak tersedia** | Tergantung status + config | Aktifkan `Izin Ubah Jadwal saat Pending/Disetujui` di Alur Reservasi. |

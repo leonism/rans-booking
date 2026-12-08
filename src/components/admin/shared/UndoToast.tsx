@@ -148,7 +148,15 @@ export const UndoToast: React.FC<UndoToastProps> = ({
           style={{ animationDuration: `${durationMs}ms` }}
         />
       </svg>
-      <div className="relative flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => requestDismiss()}
+        aria-label="Tutup dan lanjutkan aksi"
+        className="absolute -right-1.5 -top-1.5 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-brand-primary shadow-sm ring-1 ring-brand-primary transition-colors hover:bg-rose-50 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+      >
+        <X className="h-3 w-3" aria-hidden="true" />
+      </button>
+      <div className="relative flex items-center gap-3 pr-2">
         <p className="min-w-0 flex-1 text-sm text-slate-700">{message}</p>
         <button
           type="button"
@@ -158,14 +166,6 @@ export const UndoToast: React.FC<UndoToastProps> = ({
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Urungkan
-        </button>
-        <button
-          type="button"
-          onClick={() => requestDismiss()}
-          aria-label="Tutup notifikasi urungkan"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -283,7 +283,7 @@ mindmap
 Simple rules:
 - No email when notification is skipped (undo/revert safety), or email/setting/template is missing.
 - Email failure does not block the booking update; system logs it.
-- Admin undo window: action can be undone; if already committed, revert avoids resending status email.
+- Admin confirm + undo window: status/reschedule actions confirm first, then finalize on X/timeout. Undo before finalization sends nothing; undo after commit restores previous state with `skipNotification`.
 
 ---
 

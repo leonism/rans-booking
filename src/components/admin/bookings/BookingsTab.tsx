@@ -88,6 +88,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
     onRequestedBookingHandled?.();
   }, [requestedBookingId, bookings, onRequestedBookingHandled]);
 
+  const approveTarget = view.approveTargetId
+    ? bookings.find((b) => b.id === view.approveTargetId) ?? null
+    : null;
   const noShowTarget = view.noShowTargetId
     ? bookings.find((b) => b.id === view.noShowTargetId) ?? null
     : null;
@@ -268,6 +271,18 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
           onSyncCalendar={onSyncBookingCalendar}
           onClose={() => view.setSelectedBookingId(null)}
+        />
+      )}
+
+      {approveTarget && (
+        <ConfirmDialog
+          title="Setujui Kunjungan"
+          description={<>Setujui reservasi <strong>{approveTarget.visitorName || approveTarget.id}</strong>?</>}
+          confirmLabel="Setujui Kunjungan"
+          tone="default"
+          busy={view.pendingBookingId === approveTarget.id}
+          onCancel={() => view.setApproveTargetId(null)}
+          onConfirm={view.handleConfirmApprove}
         />
       )}
 

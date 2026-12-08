@@ -36,9 +36,9 @@ export function useEditBookingScheduleModal({ booking, config, bookings, onSave,
     const errs: Record<string, string> = {};
     if (!visitDate) errs.visitDate = 'Tanggal kunjungan wajib dipilih.';
     if (!selectedSlot) errs.selectedSlot = 'Pilih slot waktu yang tersedia.';
-    if (visitDate && selectedSlot && isUnchanged) errs.selectedSlot = 'Jadwal belum berubah. Pilih tanggal atau jam yang berbeda.';
     setErrors(errs);
     if (Object.keys(errs).length > 0 || !selectedSlot) return;
+    if (isUnchanged) { onDismiss(); return; }
 
     setIsSubmitting(true);
     try {

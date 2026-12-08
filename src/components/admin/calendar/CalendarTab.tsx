@@ -207,6 +207,22 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         />
       )}
 
+      {vm.approveTargetId && (() => {
+        const t = bookings.find((b) => b.id === vm.approveTargetId);
+        if (!t) return null;
+        return (
+          <ConfirmDialog
+            title="Setujui Kunjungan"
+            description={<>Setujui reservasi <strong>{t.visitorName || t.id}</strong>?</>}
+            confirmLabel="Setujui Kunjungan"
+            tone="default"
+            busy={vm.pendingBookingId === t.id}
+            onCancel={() => vm.setApproveTargetId(null)}
+            onConfirm={vm.handleConfirmApprove}
+          />
+        );
+      })()}
+
       {vm.declineTarget && (
         <DeclineBookingModal
           booking={vm.declineTarget}
@@ -295,7 +311,15 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
 
       {vm.editTarget && <EditBookingScheduleModal booking={vm.editTarget} config={config} bookings={bookings} onClose={() => vm.setEditTarget(null)} onSave={vm.handleSaveSchedule} />}
 
-      {vm.undoAction && <UndoToast key={vm.undoAction.id} message={vm.undoAction.message} onUndo={vm.handleUndoAction} onDismiss={vm.dismissUndoAction} />}
+      {vm.undoAction && (
+        <UndoToast
+          key={vm.undoAction.id}
+          message={vm.undoAction.message}
+          onUndo={vm.handleUndoAction}
+          onDismiss={() => { void vm.commitUndoAction(); }}
+          onExpire={() => { void vm.commitUndoAction(); }}
+        />
+      )}
     </div>
   );
 };
