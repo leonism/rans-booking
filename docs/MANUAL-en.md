@@ -192,7 +192,7 @@ After login, the main layout:
 | **Desktop tabs** | Top tab strip | Switch modules | Tabs shown depend on permissions. |
 | **Mobile bottom bar** | Reservasi, Kalender, **+**, Cari, Lainnya | Fast mobile navigation | **+** creates a booking (if permitted). "Lainnya" opens the remaining tabs and Logout. |
 | **Global search palette** | Search overlay | Jump to booking, tab, config section, or action | `Ctrl/⌘+K`, `/`, or `F`. |
-| **Undo toast** | [Toast](./GLOSSARY.md#toast) after status actions | Gives an **8-second** undo window | Undo before finalization cancels the action; after commit it restores previous status/admin notes with `skipNotification`. |
+| **Undo toast** | [Toast](./GLOSSARY.md#toast) after status/schedule actions | Gives an **8-second** undo window | Status actions (approve/decline/complete/no-show/cancel) and reschedule ask for confirmation first; after confirm, action finalizes on timeout or **X**. **Urungkan** cancels before finalization (no API/email) or restores previous status/notes/schedule with `skipNotification` if commit already ran. Next actions work after pending action finalizes. |
 | **Admin FAB** | Floating action button (mobile) | Create manual booking | Hidden/disabled when you lack `bookings.create`. |
 
 ### 3.4 Tab Visibility and Permissions
@@ -1017,12 +1017,12 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | **Export CSV** | `Ekspor CSV` | `bookings.export` | Reporting/offline review | Downloads filtered bookings CSV. |
 | **Create manual booking** | `+` / create flow | `bookings.create` | Walk-in, phone, or admin-created reservation | New booking created; status follows config rules. |
 | **View detail** | `Lihat detail` / `Detail` | `bookings.view` | Inspect full booking info | Detail modal opens. |
-| **Approve** | `Setujui` | `bookings.approve` | Accept a pending request | Status becomes Approved; approval email/calendar side effects follow config. |
-| **Decline** | `Tolak` | `bookings.decline` | Reject a request | Decline reason modal (if policy requires reason); rejection email may send. |
-| **Complete** | `Selesaikan` / `Tandai selesai hadir` | `bookings.complete` | Mark visit done | Status becomes Completed; thank-you eligibility follows rules. |
-| **No-show** | `Tandai tidak hadir` / `Tidak Hadir` | `bookings.complete` or related status permission (UI action) | Visitor did not arrive | Status becomes No-show; confirmation dialog used. |
-| **Cancel** | `Batalkan` | `bookings.cancel` | Cancel booking | Confirmation dialog; approved-cancel policy/reason policy may apply. |
-| **Reschedule** | `Ubah jadwal` | `bookings.reschedule` | Move booking to another slot/date | Schedule updated if changed; schedule-change email/calendar resync follow config. |
+| **Approve** | `Setujui` | `bookings.approve` | Accept a pending request | Confirmation dialog appears; after confirm, 8s undo toast. Status becomes Approved only on X/timeout finalization (approval email/calendar follow config). Urungkan cancels before finalization. |
+| **Decline** | `Tolak` | `bookings.decline` | Reject a request | Decline reason modal (if policy requires reason), then 8s undo toast; finalizes on X/timeout. |
+| **Complete** | `Selesaikan` / `Tandai selesai hadir` | `bookings.complete` | Mark visit done | Confirmation dialog + 8s undo toast; becomes Completed on finalization. |
+| **No-show** | `Tandai tidak hadir` / `Tidak Hadir` | `bookings.complete` or related status permission (UI action) | Visitor did not arrive | Confirmation dialog + 8s undo toast; becomes No-show on finalization. |
+| **Cancel** | `Batalkan` | `bookings.cancel` | Cancel booking | Confirmation dialog + 8s undo toast; approved-cancel/reason policy still applies. |
+| **Reschedule** | `Ubah jadwal` | `bookings.reschedule` | Move booking to another slot/date | Save enabled only when date/slot changes. Save closes modal then 8s undo toast; schedule/email/resync finalize on X/timeout. |
 | **Calendar/communication shortcuts** | Google Calendar, WhatsApp, Email, Copy ID | `bookings.view` (+ action-specific) | Quick follow-up | Opens external action or copies ID. |
 
 > **Note:** UI hides/disables actions based on permissions, but backend always re-checks.
@@ -1081,7 +1081,8 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 |---|---|---|---|
 | **Decline** | `Alasan Penolakan`, `Batal`, `Konfirmasi Tolak` | Reason required if `Wajib Alasan saat Menolak` is enabled | Booking becomes Declined; rejection email may send. |
 | **Reschedule** | `Tanggal Kunjungan *`, slot picker, `Batal`, `Simpan` | Date min today; unchanged save blocked; pending/approved editability follows config | Schedule updated; toast “Jadwal reservasi berhasil diperbarui.”; calendar resync/email may follow. |
-| **No-show / Cancel / Complete confirm** | Confirm dialog | Status transition policy applies (approved-cancel, reason rules) | Status updated; undo toast available for 8 seconds. |
+| **Status confirms (Approve/Decline/No-show/Cancel/Complete)** | Confirm dialog (or decline reason modal) | Status transition policy applies (approved-cancel, reason rules) | After confirm, 8s undo toast appears; X/timeout finalizes, Urungkan cancels/restores. |
+| **Reschedule** | Edit schedule modal | Date/slot must change | Save enabled after change; finalizes via 8s undo toast (X/timeout). |
 
 ### 7.7 Undo, Export, and Common Pitfalls
 
@@ -1089,7 +1090,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Area | Behavior | Watch out |
 |---|---|---|
-| **Undo toast** | 8-second undo window after status actions | Undo before finalization cancels action; after commit it restores previous status/admin notes with `skipNotification`. |
+| **Undo toast** | 8-second undo window after status/schedule actions | X/timeout = finalize (API/email/sync run once). Urungkan before finalization = cancel with no effect; after in-flight commit = revert with `skipNotification`. Works for repeated (N-th) actions. |
 | **CSV export** | Exports filtered bookings | Needs `bookings.export`; disabled when no data/loading. |
 | **Read-only / hidden actions** | UI may hide buttons | Backend still enforces; check role permissions. |
 | **Reschedule not available** | Depends on status + config | Enable `Izin Ubah Jadwal saat Pending/Disetujui` in Alur Reservasi. |

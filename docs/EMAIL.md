@@ -23,7 +23,7 @@
 
 - **Variables:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
 - **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview.
-- **Admin undo:** Status actions enter an undo window in the UI. Before finalization, status/email is not sent yet. If **Undo** is clicked after the commit already ran/completed, the client restores the status with `skipNotification=true` so the notification email is not sent again; calendar sync still runs.
+- **Admin undo:** Status/reschedule actions use confirm first, then an undo window in the UI. Before finalization (X/timeout), status/schedule/email is not sent yet. If **Urungkan** is clicked after commit already ran/completed, the client restores the previous status/notes/schedule with `skipNotification=true` so notification email is not sent again; calendar sync still runs.
 
 ```mermaid
 flowchart TD

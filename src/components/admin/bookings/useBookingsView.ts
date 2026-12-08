@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
+import { useBookingActionFlow } from '@/src/hooks/useBookingActionFlow';
 import {
   BOOKINGS_PAGE_SIZE,
   bookingLabel,
   filterAndSortBookings,
-  getBookingsViewSummary,
-  isVisitEndOverdue
+  getBookingsViewSummary
 } from '@/src/components/admin/bookings/bookingsViewHelpers';
 
 export { BOOKINGS_PAGE_SIZE };
@@ -37,24 +37,22 @@ export function useBookingsView({
   onUpdateBookingSchedule
 }: UseBookingsViewArgs) {
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+  const [approveTargetId, setApproveTargetId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<Booking | null>(null);
   const [editTarget, setEditTarget] = useState<Booking | null>(null);
   const [noShowTargetId, setNoShowTargetId] = useState<string | null>(null);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const [completeTargetId, setCompleteTargetId] = useState<string | null>(null);
-  const [undoAction, setUndoAction] = useState<{ id: number; message: string; run: () => Promise<void>; commit?: () => Promise<void> } | null>(null);
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<BookingStatus | null>(null);
   const [actionError, setActionError] = useState<string>('');
   const pendingBookingIdRef = useRef<string | null>(null);
-  const undoActionRef = useRef<{ id: number; message: string; run: () => Promise<void>; commit?: () => Promise<void> } | null>(null);
-  const queuedUndoRef = useRef<(() => Promise<void>) | null>(null);
-  const undoQueuedConsumedRef = useRef(false);
   const onUpdateBookingStatusRef = useRef(onUpdateBookingStatus);
   const onUpdateBookingScheduleRef = useRef(onUpdateBookingSchedule);
   const [page, setPage] = useState(1);
   const [capacityOpen, setCapacityOpen] = useState(true);
   const listTopRef = useRef<HTMLDivElement | null>(null);
+  const flow = useBookingActionFlow(8000);
 
   onUpdateBookingStatusRef.current = onUpdateBookingStatus;
   onUpdateBookingScheduleRef.current = onUpdateBookingSchedule;
@@ -100,37 +98,14 @@ export function useBookingsView({
     if (!ok) {
       setActionError('Status reservasi gagal diperbarui. Periksa koneksi atau pesan galat, lalu coba lagi.');
     }
-    const queuedUndo = queuedUndoRef.current;
-    if (queuedUndo) {
-      queuedUndoRef.current = null;
-      undoQueuedConsumedRef.current = true;
-      void queuedUndo();
-    }
     return ok;
   };
 
-  const dismissUndoAction = () => {
-    undoActionRef.current = null;
-    setUndoAction(null);
-    if (!pendingBookingIdRef.current) {
-      setPendingBookingId(null);
-      setPendingAction(null);
-    }
-  };
-  const showUndoAction = (message: string, run: () => Promise<void>, commit?: () => Promise<void>) => {
-    const next = { id: Date.now(), message, run, commit };
-    undoActionRef.current = next;
-    setUndoAction(next);
-  };
-
   const commitUndoAction = async () => {
-    const action = undoActionRef.current;
-    if (!action) return;
-    // Clear first to avoid re-entry from timer/dismiss races.
-    undoActionRef.current = null;
-    setUndoAction(null);
-    if (action.commit) {
-      try { await action.commit(); } catch { setActionError('Gagal menyelesaikan aksi. Coba lagi.'); }
+    try {
+      await flow.commitPending(flow.pendingRef.current?.id);
+    } catch {
+      setActionError('Gagal menyelesaikan aksi. Coba lagi.');
     }
   };
 
@@ -138,64 +113,56 @@ export function useBookingsView({
     id: string, status: BookingStatus, adminNotes: string | undefined,
     undoMessage: string, previousStatus: BookingStatus, previousAdminNotes?: string
   ) => {
-    // If another delayed action is pending, finalize it before queuing a new one.
-    if (undoActionRef.current?.commit && !pendingBookingIdRef.current) {
-      await commitUndoAction();
-    }
-    if (pendingBookingIdRef.current) return false;
-    setActionError('');
-    // Mark as queued so the same booking can't be actioned twice during undo window.
-    setPendingBookingId(id);
-    setPendingAction(status);
-
-    let committed = false;
     const restoreNotes = previousAdminNotes ?? '';
-    const commit = async () => {
-      committed = true;
-      await runStatusUpdate(id, status, adminNotes);
-    };
-    const cancelOrRevert = async () => {
-      if (committed || pendingBookingIdRef.current === id) {
-        // Already committed/in-flight: revert via API (skip notification to avoid extra email).
-        await runStatusUpdate(id, previousStatus, restoreNotes, true);
-        return;
+    let committed = false;
+    await flow.startPending(
+      undoMessage,
+      async () => {
+        committed = true;
+        const ok = await runStatusUpdate(id, status, adminNotes);
+        if (!ok) throw new Error('commit failed');
+      },
+      async () => {
+        if (committed || pendingBookingIdRef.current === id) {
+          await runStatusUpdate(id, previousStatus, restoreNotes, true);
+        }
       }
-      // Not yet committed: just cancel, no API/email.
-    };
-
-    // Delay API/email until undo window finalizes (timer/close = commit, urungkan = cancel).
-    showUndoAction(undoMessage, cancelOrRevert, commit);
+    );
     return true;
   };
 
   const handleApprove = (id: string) => {
+    if (pendingBookingIdRef.current) return;
+    setSelectedBookingId(null);
+    setApproveTargetId(id);
+  };
+  const handleConfirmApprove = () => {
+    const id = approveTargetId; setApproveTargetId(null); if (!id) return;
     const booking = bookings.find((b) => b.id === id);
     void runStatusUpdateWithUndo(id, 'approved', undefined, `Reservasi ${bookingLabel(booking, id)} akan disetujui.`, 'pending', booking?.adminNotes);
   };
 
-  const completeBooking = async (id: string) => {
-    const booking = bookings.find((b) => b.id === id);
-    await runStatusUpdateWithUndo(id, 'completed', undefined, `Reservasi ${bookingLabel(booking, id)} akan ditandai selesai.`, 'approved', booking?.adminNotes);
-  };
-
   const handleComplete = (id: string) => {
-    if (pendingBookingId) return;
-    const booking = bookings.find((b) => b.id === id);
-    if (booking?.status === 'approved' && !isVisitEndOverdue(booking)) { setSelectedBookingId(null); setCompleteTargetId(id); return; }
-    void completeBooking(id);
+    if (pendingBookingIdRef.current) return;
+    setSelectedBookingId(null);
+    setCompleteTargetId(id);
   };
 
-  const handleConfirmComplete = () => { const id = completeTargetId; setCompleteTargetId(null); if (id) void completeBooking(id); };
-  const handleUndoAction = async () => {
-    const action = undoActionRef.current;
-    if (!action) return;
-    // If an API commit is in flight, queue the cancel/revert once it finishes.
-    if (pendingBookingIdRef.current) { queuedUndoRef.current = action.run; dismissUndoAction(); return; }
-    dismissUndoAction();
-    try { await action.run(); } catch { setActionError('Gagal mengurungkan aksi. Coba lagi.'); }
+  const handleConfirmComplete = () => {
+    const id = completeTargetId; setCompleteTargetId(null); if (!id) return;
+    const booking = bookings.find((b) => b.id === id);
+    void runStatusUpdateWithUndo(id, 'completed', undefined, `Reservasi ${bookingLabel(booking, id)} akan ditandai selesai.`, 'approved', booking?.adminNotes);
   };
-  const handleMarkNoShow = (id: string) => { if (pendingBookingId) return; setSelectedBookingId(null); setNoShowTargetId(id); };
-  const handleCancel = (id: string) => { if (pendingBookingId) return; setSelectedBookingId(null); setCancelTargetId(id); };
+
+  const handleUndoAction = async () => {
+    try {
+      await flow.undoPending(flow.pendingRef.current?.id);
+    } catch {
+      setActionError('Gagal mengurungkan aksi. Coba lagi.');
+    }
+  };
+  const handleMarkNoShow = (id: string) => { if (pendingBookingIdRef.current) return; setSelectedBookingId(null); setNoShowTargetId(id); };
+  const handleCancel = (id: string) => { if (pendingBookingIdRef.current) return; setSelectedBookingId(null); setCancelTargetId(id); };
 
   const handleConfirmNoShow = () => {
     const id = noShowTargetId; setNoShowTargetId(null); if (!id) return;
@@ -221,16 +188,24 @@ export function useBookingsView({
     const booking = bookings.find((b) => b.id === editTarget.id) || editTarget;
     const previousDate = booking.visitDate;
     const previousStart = booking.timeSlotStart;
-    showUndoAction(`Jadwal reservasi ${bookingLabel(booking, editTarget.id)} diperbarui.`, async () => {
-      const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
-      if (!restore.ok) setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
-    });
-    const result = await updateSchedule(editTarget.id, visitDate, timeSlotStart);
-    if (!result.ok) { queuedUndoRef.current = null; dismissUndoAction(); return { ok: false, error: result.error || 'Gagal memperbarui jadwal reservasi.' }; }
-    setActionError('');
-    const queuedUndo = queuedUndoRef.current;
-    if (queuedUndo) { queuedUndoRef.current = null; undoQueuedConsumedRef.current = true; void queuedUndo(); }
-    if (undoQueuedConsumedRef.current) { undoQueuedConsumedRef.current = false; undoActionRef.current = null; setUndoAction(null); }
+    let committed = false;
+    await flow.startPending(
+      `Jadwal reservasi ${bookingLabel(booking, editTarget.id)} akan diperbarui.`,
+      async () => {
+        committed = true;
+        const result = await updateSchedule(editTarget.id, visitDate, timeSlotStart);
+        if (!result.ok) {
+          setActionError(result.error || 'Gagal memperbarui jadwal reservasi.');
+          throw new Error(result.error || 'schedule update failed');
+        }
+        setActionError('');
+      },
+      async () => {
+        if (!committed) return;
+        const restore = await updateSchedule(editTarget.id, previousDate, previousStart, true);
+        if (!restore.ok) setActionError(restore.error || 'Gagal mengurungkan perubahan jadwal.');
+      }
+    );
     return { ok: true };
   };
 
@@ -256,10 +231,16 @@ export function useBookingsView({
 
   return {
     selectedBookingDetail, setSelectedBookingId,
+    approveTargetId, setApproveTargetId, handleConfirmApprove,
     declineTarget, setDeclineTarget: openDecline, editTarget, setEditTarget: openEdit,
     noShowTargetId, setNoShowTargetId, cancelTargetId, setCancelTargetId, completeTargetId, setCompleteTargetId,
-    undoAction, dismissUndoAction, handleUndoAction, commitUndoAction,
-    pendingBookingId, pendingAction, actionError,
+    undoAction: flow.pending,
+    dismissUndoAction: () => { void commitUndoAction(); },
+    handleUndoAction,
+    commitUndoAction,
+    pendingBookingId,
+    pendingAction,
+    actionError,
     page, totalPages, listTopRef, capacityOpen, setCapacityOpen,
     statusCounts, filteredBookings, pagedBookings,
     ...summary,

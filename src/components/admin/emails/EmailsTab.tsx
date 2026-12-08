@@ -97,7 +97,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
               ].join(' ')}
             >
               {vm.saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : vm.saveState === 'success' ? <Check className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              <span>{vm.saveState === 'saving' ? 'Menyimpan…' : vm.saveState === 'success' ? 'Tersimpan' : 'Simpan Template'}</span>
+              <span>{vm.saveState === 'saving' ? 'Menyimpan…' : vm.saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
             </button>
           </div>
         </div>
