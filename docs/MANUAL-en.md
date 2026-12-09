@@ -229,7 +229,7 @@ Config, Email Templates, and Sheets share **one draft** in the admin [session](.
 
 [↑ Back to TOC](#table-of-contents)
 
-This scenario assumes the SysAdmin has already set up Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), and bootstrap Super Admin to `bookings@rumahanaksurga.com`.
+This scenario assumes the SysAdmin has already set up Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), and `BOOTSTRAP_SUPERADMIN_EMAIL` to a controlled Workspace account (handover example: `bookings@rumahanaksurga.com`; code default: `ransbookingsystem@gmail.com`).
 
 ```mermaid
 flowchart TD
