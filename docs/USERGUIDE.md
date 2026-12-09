@@ -57,7 +57,7 @@ flowchart TD
 1. Open `/buna`.
 2. Make sure `VITE_GOOGLE_CLIENT_ID` / the [OAuth](./GLOSSARY.md#oauth--google-sign-in) client is configured and the origin is allowed in Google Cloud Console.
 3. Click **Continue with Google**.
-4. The account must be **provisioned and active** in the [RBAC](./GLOSSARY.md#rbac-role-based-access-control) system. Default bootstrap Super Admin: `ransbookingsystem@gmail.com` (or `BOOTSTRAP_SUPERADMIN_EMAIL`).
+4. The account must be **provisioned and active** in the [RBAC](./GLOSSARY.md#rbac-role-based-access-control) system. Bootstrap Super Admin comes from `BOOTSTRAP_SUPERADMIN_EMAIL` (code default: `ransbookingsystem@gmail.com`; for handover/new install use the Workspace account you control). The last active Super Admin cannot be demoted/suspended/deleted.
 5. If the [backend](./GLOSSARY.md#backend) connection has not been configured yet, open **Setting** on the login screen, enter the Google [Apps Script](./GLOSSARY.md#apps-script-gas) [webhook](./GLOSSARY.md#webhook) URL (`.../exec`), then click **Save & Test Connection**.
 
 ### 2.2 Adding Users & Roles
