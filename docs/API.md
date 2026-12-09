@@ -11,6 +11,9 @@ This project has **two [backend](./GLOSSARY.md#backend) interfaces** with simila
 
 > Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
 
+> [!TIP]
+> For stale-backend symptoms, call `ping_test` and check `version`. Apps Script `APP_VERSION` is currently `2.3.0`; missing/mismatched version means deploy a **New version** of the web app.
+
 ## Table of Contents
 
 <details>

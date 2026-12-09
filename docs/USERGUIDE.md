@@ -46,6 +46,9 @@ flowchart TD
 3. After a successful submission, save your **[Booking ID](./GLOSSARY.md#booking-id)** and **[Confirmation Code](./GLOSSARY.md#confirmation-code)**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
 4. If the public self-service feature is enabled, use **Manage Booking** with your Booking ID + Confirmation Code to check status, cancel, or reschedule (depending on configuration policy).
 
+> [!TIP]
+> Save both Booking ID and Confirmation Code. Public self-service (lookup/cancel/reschedule) needs both, and admin can enable/disable it by policy.
+
 ## 2. For Admins (`/buna`)
 
 [↑ Back to TOC](#table-of-contents)

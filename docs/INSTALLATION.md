@@ -95,6 +95,9 @@ Default Super Admin email in code is `ransbookingsystem@gmail.com`. For a fresh 
 
 You will set `BOOTSTRAP_SUPERADMIN_EMAIL` in Apps Script Script Properties (Step 5.4). This is best for handover because no code rebuild is needed.
 
+> [!TIP]
+> Prefer Option A for handover: setting `BOOTSTRAP_SUPERADMIN_EMAIL` as Script Property avoids source edits and frontend rebuild.
+
 ### Option B: edit source files (fresh install)
 
 Open these files and replace the email:
@@ -218,7 +221,8 @@ Apps Script → **Project Settings → Show "appsscript.json" manifest file in e
 4. Who has access: **Anyone**.
 5. Deploy and copy the Web App URL ending with `/exec`.
 
-> Important: after code changes, paste new `Code.gs`, then **Deploy → Manage deployments → Edit → New version → Deploy**. Pasting code alone does not update existing `/exec`.
+> [!TIP]
+> After code changes, paste new `Code.gs`, then **Deploy → Manage deployments → Edit → New version → Deploy**. Pasting code alone does not update existing `/exec`. Use `ping_test` version to confirm the live deployment.
 
 **Outputs you now have:** Spreadsheet ID, `/exec` webhook URL, Script Properties set.
 
@@ -309,7 +313,8 @@ SPA fallback already included: `public/_redirects`
 3. Add env vars.
 4. SPA fallback already works via `public/_redirects` (or add `netlify.toml`).
 
-> After changing `VITE_*`, rebuild/redeploy.
+> [!TIP]
+> After changing `VITE_*`, rebuild/redeploy. `VITE_*` values are baked into the frontend bundle.
 
 **Outputs you now have:** live frontend URL.
 
@@ -334,6 +339,9 @@ If sign-in fails, check:
 - you signed in with the correct Google account
 
 **Outputs you now have:** working admin login.
+
+> [!TIP]
+> If sign-in works but data does not load, check webhook URL ends with `/exec` and the deployment was published as **New version**.
 
 ---
 

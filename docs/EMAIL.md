@@ -25,6 +25,9 @@
 - **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview.
 - **Admin undo:** Status/reschedule actions use confirm first, then an undo window in the UI. Before finalization (X/timeout), status/schedule/email is not sent yet. If **Urungkan** is clicked after commit already ran/completed, the client restores the previous status/notes/schedule with `skipNotification=true` so notification email is not sent again; calendar sync still runs.
 
+> [!TIP]
+> After changing template text/variables, use admin **Kirim Email Uji Coba** (test send) and check real placeholders (`{{bookingURL}}`, dates, confirmation code) before saving broadly.
+
 ```mermaid
 flowchart TD
   A[Booking event] --> B{Event type}

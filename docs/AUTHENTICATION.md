@@ -154,6 +154,9 @@ Behavior:
 - **Last-active guard (enforced):** a Super Admin cannot be demoted, suspended, or deleted when they are the **last active Super Admin**. Once another active Super Admin exists, Super Admins can be managed by another Super Admin, but the system never leaves zero active Super Admins.
 - To retire the old default account (`ransbookingsystem@gmail.com`), make the handover account active first, add a second trusted Super Admin, then demote/suspend/remove the old account only when it is not the last active Super Admin and policy allows.
 
+> [!TIP]
+> Keep at least 2 active Super Admins. After Google Sign-In is verified in production, disable legacy key auth (`LEGACY_KEY_AUTH_ENABLED=false`; Express prod default is disabled).
+
 ## 4. RBAC Model
 
 [↑ Back to TOC](#table-of-contents)

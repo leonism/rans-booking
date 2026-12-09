@@ -499,6 +499,9 @@ deployment (**Deploy → Manage deployments → Edit → Version: New version �
 the old code keeps serving the same `/exec` URL. Saving or pasting updated `Code.gs` alone does not
 update an existing `/exec` deployment.
 
+> [!TIP]
+> If the dashboard shows stale backend behavior, run **Uji Koneksi (Test Ping)** and confirm `version` matches current Apps Script (`2.3.0`). Missing/mismatched `version` usually means the `/exec` deployment is still old.
+
 ### 11.5 Connect the application
 
 [↑ Back to TOC](#table-of-contents)
@@ -544,7 +547,8 @@ The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna
 }
 ```
 
-> After changing `VITE_*` variables, rebuild/redeploy. Add production/staging origins to Google OAuth Authorized JavaScript origins.
+> [!TIP]
+> After changing `VITE_*` variables, rebuild/redeploy (Vite bakes them at build time). Also add production/staging origins to Google OAuth Authorized JavaScript origins.
 
 ## 13. Manual deployment
 

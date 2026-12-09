@@ -22,6 +22,9 @@ Common questions and troubleshooting guidance for **RAnS Booking** users (public
 
 > **Note:** Answers below reflect current application behavior. If your experience differs, check the [backend](./GLOSSARY.md#backend) mode (webhook/API/local), active configuration, and deployed [Apps Script](./GLOSSARY.md#apps-script-gas) version.
 
+> [!TIP]
+> Fast triage: confirm mode (webhook/API/local), then check active config, then `ping_test`/deployed Apps Script `version`. Many "bug" reports are stale deployment or wrong environment.
+
 ## 1. For visitors
 
 [↑ Back to TOC](#table-of-contents)
