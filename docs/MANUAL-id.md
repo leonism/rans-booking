@@ -230,7 +230,7 @@ Config, Template Email, dan Sheets memakai **satu draft** dalam sesi admin. Ini 
 
 [↑ Back to TOC](#daftar-isi)
 
-Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), dan bootstrap Super Admin ke `bookings@rumahanaksurga.com`.
+Skenario ini mengasumsikan SysAdmin sudah menyiapkan Google OAuth, [Apps Script](./GLOSSARY.md#apps-script-gas), [webhook](./GLOSSARY.md#webhook), dan `BOOTSTRAP_SUPERADMIN_EMAIL` ke akun Workspace yang dikontrol (contoh handover: `bookings@rumahanaksurga.com`; default kode: `ransbookingsystem@gmail.com`).
 
 ```mermaid
 flowchart TD
