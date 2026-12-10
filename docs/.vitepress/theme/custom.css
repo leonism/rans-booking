@@ -1536,7 +1536,7 @@ html.dark .VPFooter { border-top: 0 !important; }
   border-radius: 10px;
 }
 @media (max-width: 768px) {
-  .VPNavBarTitle .VPImage.logo { height: 44px !important; width: 44px !important; }
+  .VPNavBarTitle .VPImage.logo { height: 48px !important; width: 48px !important; }
 }
 
 /* Internal group icon: terminal instead of the solid lock block */
@@ -1655,6 +1655,6 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 }
 
 @media (max-width: 959px) {
-  .VPNavBar .container { padding: 0 12px 0 2px !important; }
+  .VPNavBar .container { padding: 0 12px 0 0 !important; }
   .VPNavBarTitle .title { padding-left: 0 !important; margin-left: 0 !important; }
 }
