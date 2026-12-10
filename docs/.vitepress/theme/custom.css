@@ -1607,16 +1607,16 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 38px;
-    height: 38px;
-    padding: 0 10px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 999px;
     background: #fff;
     color: #334155;
   }
   .VPLocalNavOutlineDropdown > button:hover { background: #f8fafc; }
-  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 16px; }
+  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 14px; }
   .dark .VPLocalNavOutlineDropdown > button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
   .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
 }
