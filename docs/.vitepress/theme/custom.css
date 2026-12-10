@@ -1001,7 +1001,9 @@ body {
 /* Old appearance switch removed */
 .VPNavBarAppearance,
 .VPNavScreenAppearance,
-.VPNavScreen .appearance { display: none !important; }
+.VPNavScreen .appearance,
+.VPNavBarExtra .appearance,
+.VPNavBarExtra .group:has(.appearance) { display: none !important; }
 
 /* Sticky nav + subnav on mobile */
 @media (max-width: 960px) {
@@ -1268,7 +1270,9 @@ html { scroll-padding-top: calc(var(--vp-nav-height) + 56px); }
 /* shadcn-style mode toggle (replaces VPNavBarAppearance switch) */
 .VPNavBarAppearance,
 .VPNavScreenAppearance,
-.VPNavScreen .appearance { display: none !important; }
+.VPNavScreen .appearance,
+.VPNavBarExtra .appearance,
+.VPNavBarExtra .group:has(.appearance) { display: none !important; }
 
 .rans-mode-toggle { position: relative; display: flex; align-items: center; }
 .rans-mode-toggle__btn {

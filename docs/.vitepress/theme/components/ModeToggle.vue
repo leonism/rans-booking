@@ -56,10 +56,6 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  // Remove VitePress's built-in appearance switch markup entirely.
-  document
-    .querySelectorAll('.VPNavBarAppearance, .VPNavScreenAppearance, .VPNavScreen .appearance')
-    .forEach((el) => el.remove());
   mode.value = readStoredMode();
   document.addEventListener('click', onDocumentClick);
   document.addEventListener('keydown', onKeydown);
