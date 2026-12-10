@@ -121,18 +121,25 @@ export default withMermaid(defineConfig({
           const k = key(inline.content);
           if (k && !ids.has(k)) ids.set(k, id);
         });
-        for (const t of state.tokens) {
-          if (t.type !== 'link_open') continue;
-          const href = t.attrGet('href');
-          if (!href || !href.startsWith('#') || href.length < 2) continue;
+        const remap = (href: string | null): string | null => {
+          if (!href || !href.startsWith('#') || href.length < 2) return null;
           let fragment: string;
-          try {
-            fragment = decodeURIComponent(href.slice(1));
-          } catch {
-            continue;
-          }
+          try { fragment = decodeURIComponent(href.slice(1)); } catch { return null; }
           const id = ids.get(key(fragment));
-          if (id && id !== href.slice(1)) t.attrSet('href', `#${id}`);
+          return id && id !== href.slice(1) ? `#${id}` : null;
+        };
+        for (const t of state.tokens) {
+          if (t.type === 'link_open') {
+            const next = remap(t.attrGet('href'));
+            if (next) t.attrSet('href', next);
+          }
+          if (t.type === 'inline') {
+            for (const c of t.children || []) {
+              if (c.type !== 'link_open') continue;
+              const next = remap(c.attrGet('href'));
+              if (next) c.attrSet('href', next);
+            }
+          }
         }
       });
     },
@@ -242,7 +249,7 @@ export default withMermaid(defineConfig({
       {
         text: 'Mulai',
         items: [
-          { text: 'Ringkasan', link: '/README' },
+          { text: 'Beranda', link: '/README' },
           { text: 'Panduan Pengguna', link: '/USERGUIDE' },
           { text: 'Instalasi & Handover', link: '/INSTALLATION' },
           { text: 'FAQ', link: '/FAQ' },
