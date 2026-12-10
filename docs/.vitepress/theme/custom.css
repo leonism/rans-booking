@@ -1469,7 +1469,7 @@ html.dark {
   color: var(--rans-accent);
 }
 .rans-footer-social svg { width: 18px; height: 18px; fill: currentColor; }
-.VPFooter.has-sidebar { display: block; }
+.VPFooter.has-sidebar { display: block !important; }
 .VPFooter .message { max-width: 720px; margin: 0 auto; }
 .VPFooter .message a { color: var(--rans-accent); }
 
