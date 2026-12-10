@@ -626,7 +626,7 @@ h1, h2, h3, h4, h5, h6,
   overflow: hidden;
 }
 @media (max-width: 960px) {
-  .ui-progress { top: calc(var(--vp-nav-height) + 48px); z-index: 34; }
+  .ui-progress { top: calc(var(--vp-nav-height) + 49px); z-index: 34; }
 }
 .ui-progress__indicator {
   height: 100%;
@@ -1573,16 +1573,20 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 }
 @media (max-width: 959px) {
   .DocSearch-Button,
-  .rans-mode-toggle__btn {
-    width: 38px !important;
-    height: 38px !important;
-    min-height: 38px !important;
+  .rans-mode-toggle__btn,
+  .VPNavBarHamburger {
+    width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     background: #fff !important;
   }
   .dark .DocSearch-Button,
-  .dark .rans-mode-toggle__btn { background: #1e293b !important; border-color: #334155 !important; }
+  .dark .rans-mode-toggle__btn,
+  .dark .VPNavBarHamburger { background: #1e293b !important; border-color: #334155 !important; }
+  .VPNavBarHamburger .container { width: 16px; height: 14px; }
+  .VPNavBarHamburger .top, .VPNavBarHamburger .middle, .VPNavBarHamburger .bottom { width: 16px; }
   .rans-mode-toggle__menu { top: calc(100% + 12px); z-index: 70; }
 }
 
@@ -1610,28 +1614,28 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 8px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 7px;
     border: 1px solid #e2e8f0;
     border-radius: 999px;
     background: #fff;
     color: #334155;
   }
   .VPLocalNavOutlineDropdown > button:hover { background: #f8fafc; }
-  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 14px; }
+  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 12px; }
   .dark .VPLocalNavOutlineDropdown > button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
   .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
 }
 
-/* Mobile search modal: inset from screen edges, desktop-like elements */
+/* Mobile search modal: compact like desktop */
 @media (max-width: 768px) {
   .VPLocalSearchBox .shell {
-    margin: 24px 16px !important;
+    margin: 64px 16px 0 !important;
     width: calc(100vw - 32px) !important;
-    max-width: calc(100vw - 32px) !important;
+    max-width: 560px !important;
     height: auto !important;
-    max-height: min(560px, calc(100dvh - 48px)) !important;
+    max-height: min(420px, calc(100dvh - 96px)) !important;
     top: 0;
   }
   .VPLocalSearchBox .search-keyboard-shortcuts {
