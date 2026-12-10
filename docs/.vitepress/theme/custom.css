@@ -1638,3 +1638,8 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 
 /* Hero: brand words */
 .rans-brand-word { color: var(--rans-brand-primary); }
+
+/* Prevent hydration mismatch: toggle mounts client-side only */
+.rans-mode-toggle--placeholder .rans-mode-toggle__btn--placeholder {
+  pointer-events: none;
+}

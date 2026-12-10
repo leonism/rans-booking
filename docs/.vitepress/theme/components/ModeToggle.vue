@@ -10,6 +10,7 @@ const { isDark } = useData();
 const open = ref(false);
 const mode = ref<Mode>('system');
 const root = ref<HTMLElement | null>(null);
+const mounted = ref(false);
 
 const options: { value: Mode; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -56,6 +57,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
+  mounted.value = true;
   mode.value = readStoredMode();
   document.addEventListener('click', onDocumentClick);
   document.addEventListener('keydown', onKeydown);
@@ -72,7 +74,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="rans-mode-toggle">
+  <div v-if="mounted" ref="root" class="rans-mode-toggle">
     <button
       type="button"
       class="rans-mode-toggle__btn"
@@ -102,5 +104,8 @@ onBeforeUnmount(() => {
         <svg v-if="mode === option.value" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
       </button>
     </div>
+  </div>
+  <div v-else class="rans-mode-toggle rans-mode-toggle--placeholder" aria-hidden="true">
+    <span class="rans-mode-toggle__btn rans-mode-toggle__btn--placeholder"></span>
   </div>
 </template>
