@@ -107,6 +107,34 @@ export default withMermaid(defineConfig({
           ? codeInline(tokens, idx, options, env, self)
           : self.renderToken(tokens, idx, options);
       };
+
+      // Hand-written in-page TOCs use GitHub-style slugs, but VitePress ids differ
+      // (digit-led headings get a "_" prefix, em dashes are kept). Remap by loose key.
+      md.core.ruler.push('rans_anchor_links', (state) => {
+        const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        const ids = new Map<string, string>();
+        state.tokens.forEach((t, i) => {
+          if (t.type !== 'heading_open') return;
+          const id = t.attrGet('id');
+          const inline = state.tokens[i + 1];
+          if (!id || !inline || inline.type !== 'inline') return;
+          const k = key(inline.content);
+          if (k && !ids.has(k)) ids.set(k, id);
+        });
+        for (const t of state.tokens) {
+          if (t.type !== 'link_open') continue;
+          const href = t.attrGet('href');
+          if (!href || !href.startsWith('#') || href.length < 2) continue;
+          let fragment: string;
+          try {
+            fragment = decodeURIComponent(href.slice(1));
+          } catch {
+            continue;
+          }
+          const id = ids.get(key(fragment));
+          if (id && id !== href.slice(1)) t.attrSet('href', `#${id}`);
+        }
+      });
     },
   },
   head: [

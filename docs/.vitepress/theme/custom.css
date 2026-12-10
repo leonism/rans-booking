@@ -1585,3 +1585,35 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   html.dark .rans-mode-toggle__btn { background: #1e293b; border-color: #334155; }
   html.dark .rans-mode-toggle__btn:hover { background: #334155; border-color: #475569; }
 }
+
+/* Anchor symbol aligns with the heading text (h2 padding-top was removed) */
+.vp-doc h2 .header-anchor { top: 0 !important; }
+
+/* Doc footer: last-updated, edit link, then pager; edit link no longer buried */
+.VPDocFooter { display: flex; flex-direction: column; }
+.VPDocFooter > .rans-doc-meta--bottom { order: 0; margin: 0; }
+.VPDocFooter > .edit-info { order: 1; margin: 10px 0 0 !important; padding: 0 !important; }
+.VPDocFooter > .ui-pager { order: 2; margin-top: 20px !important; }
+
+/* Mobile outline toggle ("Kembali ke atas"): same chrome as the hamburger */
+@media (max-width: 960px) {
+  .VPLocalNav { border-top: 1px solid #e2e8f0; }
+  .dark .VPLocalNav { border-top-color: #334155; }
+  .VPLocalNavOutlineDropdown { padding: 5px 12px !important; }
+  .VPLocalNavOutlineDropdown > button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+  }
+  .VPLocalNavOutlineDropdown > button:hover { background: #f8fafc; }
+  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 16px; }
+  .dark .VPLocalNavOutlineDropdown > button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
+}
