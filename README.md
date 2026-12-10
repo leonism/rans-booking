@@ -10,6 +10,7 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 
 - [Design System](https://www.figma.com/deck/A5koY0Sz5pVCui59ywL2zw/RAnS-Booking-%E2%80%94-Design-System?node-id=0-1&t=sbFU0uQG5TZNGuZB-1)
 - [Adoption Kit](https://www.figma.com/deck/wef6spHvWPHgQhzPXCjUxI/RAnS-Booking-Management-System?node-id=0-1&t=jTVjSU4quxDqDNID-1)
+- [RAnS Documentation](https://rans-booking.pages.dev/docs/)
 
 
 | Entry point | URL |
@@ -80,10 +81,10 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 [↑ Back to TOC](#table-of-contents)
 
-- **4-step wizard**: Identitas Diri → Jadwal & Slot → Rencana Kunjungan → Konfirmasi.
+- **4-step wizard**: `Identitas Diri` → `Jadwal & Slot` → `Rencana Kunjungan` → `Konfirmasi`.
 - **On-the-fly validation** before advancing (name, email format, WhatsApp, required/adaptable fields, date/slot/consent).
-- **Live availability** driven by operating days, blocked dates, lead time, slot/day capacity, rest/break windows, and **event-only special days** (normal visits closed, festive/event purpose locked).
-- **Success screen** with copyable Booking ID + Confirmation Code, Google Calendar link, `.ics` download, and pre-filled WhatsApp message.
+- **Live availability** driven by `operating days`, `blocked dates`, `lead time`, `slot/day capacity`, `rest/break windows`, and `**event-only special days** (normal visits closed, festive/event purpose locked)`.
+- **Success screen** with copyable `Booking ID + Confirmation Code`, `Google Calendar link`, `.ics` download, and pre-filled WhatsApp message.
 - **Public self-service (optional)**: lookup/cancel/reschedule by Booking ID + Confirmation Code. Completed bookings can show a CTA to create a new reservation.
 - **Public content**: guidelines, donation wish-list, location/contact modal, configurable hero/banner/success/donation/map/WhatsApp template.
 

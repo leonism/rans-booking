@@ -25,7 +25,8 @@ export function useAdminKeyboardShortcuts(handlers: ShortcutHandlers) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
+      const key = (e.key ?? '').toLowerCase();
+      if (!key) return;
       const metaOrCtrl = e.metaKey || e.ctrlKey;
 
       if (metaOrCtrl && !e.altKey && key === 'k') {

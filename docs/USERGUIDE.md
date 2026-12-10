@@ -97,4 +97,4 @@ Go to **System Configuration** (requires `config.edit` permission):
 
 - **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in [production](./GLOSSARY.md#production) after validation.
 - **Browser-local mode** is a demo/local mode, not a production security boundary.
-- For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](../README.md).
+- For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](./README).

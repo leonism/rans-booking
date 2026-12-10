@@ -63,6 +63,11 @@ app.get("/debug-sentry", function mainHandler(_req, res) {
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //
 
 async function startServer() {
+  // Docs site (VitePress build output in public/docs). Works in dev and prod.
+  const docsDir = path.join(__dirname, 'public', 'docs');
+  app.get('/docs', (_req, res) => res.redirect(301, '/docs/'));
+  app.use('/docs', express.static(docsDir, { extensions: ['html'] }));
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

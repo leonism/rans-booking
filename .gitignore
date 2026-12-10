@@ -15,3 +15,14 @@ opencode.json
 .playwright-mcp
 .opencode
 test-results/
+
+# VitePress docs (generated)
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/README.md
+docs/public/assets/img/
+public/docs/
+public/sitemap.xml
+public/llms.txt
+public/llms-full.txt
+public/.well-known/security.txt
