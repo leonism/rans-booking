@@ -105,7 +105,4 @@ onBeforeUnmount(() => {
       </button>
     </div>
   </div>
-  <div v-else class="rans-mode-toggle rans-mode-toggle--placeholder" aria-hidden="true">
-    <span class="rans-mode-toggle__btn rans-mode-toggle__btn--placeholder"></span>
-  </div>
 </template>
