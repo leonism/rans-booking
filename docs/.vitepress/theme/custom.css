@@ -1617,3 +1617,14 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   .dark .VPLocalNavOutlineDropdown > button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
   .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
 }
+
+/* Mobile search modal: inset from screen edges */
+@media (max-width: 768px) {
+  .VPLocalSearchBox .shell {
+    margin: 16px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+    height: calc(100dvh - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+  }
+}
