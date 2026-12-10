@@ -1103,4 +1103,4 @@ Script step. Playwright E2E (`npm run test:e2e`) exists locally; run it separate
 - [`API.md`](./API.md) — developer API reference (webhook actions, local Express endpoints, auth, errors, examples).
 - [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
 - [`DIAGRAM.md`](./DIAGRAM.md) — user-flow and journey diagrams (public and admin).
-- [`AGENTS.md`](./AGENTS.md) — commands, repo conventions, and gotchas.
+- `AGENTS.md` — commands, repo conventions, and gotchas (repo root, not published).
