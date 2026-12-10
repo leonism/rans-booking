@@ -627,7 +627,7 @@ h1, h2, h3, h4, h5, h6,
 }
 @media (max-width: 960px) {
   body:has(.VPLocalNav:not(.empty)) .ui-progress {
-    top: calc(var(--vp-nav-height) + 49px);
+    top: calc(var(--vp-nav-height) + 40px);
     z-index: 34;
   }
 }
