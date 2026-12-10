@@ -8,7 +8,7 @@ hero:
   text: Panduan operasional dan teknis
   tagline: Semua yang dibutuhkan tim RAnS untuk menjalankan reservasi kunjungan — dari setup, penggunaan harian, sampai referensi API.
   image:
-    src: /assets/img/rans-wizard.png
+    src: /assets/img/rans-dashboard.png
     alt: RAnS Booking - sistem reservasi kunjungan Rumah Anak Surga Semarang
   actions:
     - theme: brand
@@ -56,7 +56,7 @@ features:
 <section class="rans-home-section rans-home-section--split">
   <div class="rans-home-panel">
     <p class="rans-eyebrow">Untuk admin</p>
-    <h3 class="rans-home-subheading">Kerja harian, tanpa tebak-tebakan</h3>
+    <h3 class="rans-home-subheading">Kerja harian, tanpa menduga</h3>
     <ul class="rans-home-list">
       <li><a href="/docs/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
       <li><a href="/docs/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
