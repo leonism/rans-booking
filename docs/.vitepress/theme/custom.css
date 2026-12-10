@@ -1618,14 +1618,18 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
 }
 
-/* Mobile search modal: inset from screen edges */
+/* Mobile search modal: inset from screen edges, desktop-like elements */
 @media (max-width: 768px) {
   .VPLocalSearchBox .shell {
-    margin: 16px !important;
+    margin: 24px 16px !important;
     width: calc(100vw - 32px) !important;
     max-width: calc(100vw - 32px) !important;
-    height: calc(100dvh - 32px) !important;
-    max-height: calc(100dvh - 32px) !important;
+    height: auto !important;
+    max-height: min(560px, calc(100dvh - 48px)) !important;
+    top: 0;
+  }
+  .VPLocalSearchBox .search-keyboard-shortcuts {
+    display: flex !important;
   }
 }
 
