@@ -1542,3 +1542,40 @@ html.dark .VPFooter { border-top: 0 !important; }
 .dark .VPNavBarMenuLink.active { box-shadow: none !important; }
 .dark .VPFooter .message .rans-footer-social a { color: #f8fafc !important; }
 .dark .VPFooter .message .rans-footer-social a:hover { color: #f8fafc !important; }
+
+/* ===== restore borders on interactive chrome ===== */
+.DocSearch-Button { border: 1px solid var(--vp-c-border) !important; }
+.VPNavBarMenu { border: 1px solid var(--vp-c-border) !important; background: #fff !important; }
+html.dark .VPNavBarMenu { background: #1e293b !important; border-color: #334155 !important; }
+.rans-mode-toggle__btn { border: 1px solid var(--vp-c-border); }
+html.dark .rans-mode-toggle__btn { border-color: #334155; }
+.rans-home-panel,
+.VPFeature,
+.ui-card-link { border: 1px solid var(--vp-c-border) !important; }
+html.dark .rans-home-panel,
+html.dark .VPFeature,
+html.dark .ui-card-link { border-color: #334155 !important; }
+.VPButton.brand { border-color: var(--rans-brand-dark) !important; }
+.VPButton.alt { border-color: var(--vp-c-border) !important; background: transparent !important; }
+html.dark .VPButton.alt { border-color: #334155 !important; }
+
+/* ===== mobile: same button chrome as the hamburger, white subnav, dropdown on top ===== */
+@media (max-width: 960px) {
+  .VPLocalNav { background: #fff !important; }
+  .dark .VPLocalNav { background: #0f172a !important; }
+  .VPNav { z-index: 60 !important; }
+}
+@media (max-width: 959px) {
+  .DocSearch-Button,
+  .rans-mode-toggle__btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+  }
+  .dark .DocSearch-Button,
+  .dark .rans-mode-toggle__btn { background: #1e293b !important; border-color: #334155 !important; }
+  .rans-mode-toggle__menu { top: calc(100% + 12px); z-index: 70; }
+}
