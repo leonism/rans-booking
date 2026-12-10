@@ -1628,3 +1628,6 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
     max-height: calc(100dvh - 32px) !important;
   }
 }
+
+/* Hero: brand words */
+.rans-brand-word { color: var(--rans-brand-primary); }

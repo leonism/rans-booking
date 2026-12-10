@@ -1,6 +1,7 @@
 import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
-import { h } from 'vue';
+import { h, onMounted, watch } from 'vue';
+import { useRoute } from 'vitepress';
 import TocToggle from './components/TocToggle.vue';
 import DocTop from './components/DocTop.vue';
 import DocPager from './components/DocPager.vue';
@@ -10,11 +11,31 @@ import ModeToggle from './components/ModeToggle.vue';
 import DocCard from './components/ui/DocCard.vue';
 import './custom.css';
 
+const HeroBrand = {
+  setup() {
+    const route = useRoute();
+    const paint = () => {
+      if (typeof document === 'undefined') return;
+      document.querySelectorAll<HTMLElement>('.VPHero .text').forEach((el) => {
+        if (el.dataset.branded) return;
+        const html = el.innerHTML.replace(/\b(operasional|teknis)\b/gi, '<span class="rans-brand-word">$1</span>');
+        if (html !== el.innerHTML) {
+          el.innerHTML = html;
+          el.dataset.branded = '1';
+        }
+      });
+    };
+    onMounted(() => { paint(); setTimeout(paint, 80); });
+    watch(() => route.path, () => setTimeout(paint, 80));
+    return () => null;
+  },
+};
+
 export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      'layout-top': () => h(ReadingProgress),
+      'layout-top': () => [h(ReadingProgress), h(HeroBrand)],
       'nav-bar-content-after': () => h(ModeToggle),
       'doc-before': () => h(DocTop),
       'aside-outline-before': () => h(TocToggle),
