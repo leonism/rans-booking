@@ -1,8 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, type HeadConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
 const SITE = 'https://rans-booking.pages.dev';
 const BASE = '/docs/';
+
+/** PageData carries no raw markdown, so read the source file for the description fallback. */
+function readSource(relativePath: string): string {
+  try {
+    return readFileSync(resolve(process.cwd(), 'docs', relativePath), 'utf8');
+  } catch {
+    return '';
+  }
+}
 
 function stripMd(text: string): string {
   return text
@@ -99,10 +110,10 @@ export default withMermaid(defineConfig({
     },
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: '${SITE}/assets/img/favicon-16x16.png' }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '${SITE}/assets/img/favicon-32x32.png' }],
-    ['link', { rel: 'icon', href: './assets/img/favicon.ico', sizes: 'any' }],
-    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '${SITE}/assets/img/apple-touch-icon.png' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${SITE}/assets/img/favicon-16x16.png` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${SITE}/assets/img/favicon-32x32.png` }],
+    ['link', { rel: 'icon', href: `${SITE}/assets/img/favicon.ico`, sizes: 'any' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: `${SITE}/assets/img/apple-touch-icon.png` }],
     ['meta', { name: 'theme-color', content: '#BD428D' }],
     ['meta', { property: 'og:site_name', content: 'RAnS Booking Docs' }],
     ['meta', { property: 'og:image', content: `${SITE}/assets/img/opengraph.png` }],
@@ -119,7 +130,7 @@ export default withMermaid(defineConfig({
     const canonical = `${SITE}${routePath}`;
     const title = (pageData.frontmatter.title as string) || pageData.title || 'RAnS Booking Docs';
     const raw = pageData.frontmatter.description as string | undefined;
-    const description = raw || firstParagraph(pageData.src || '');
+    const description = raw || firstParagraph(readSource(pageData.relativePath));
     const image = (pageData.frontmatter.ogImage as string) || `${SITE}/assets/img/opengraph.png`;
     const isEn = pageData.relativePath.toLowerCase().includes('manual-en');
     const locale = (pageData.frontmatter.lang as string) || (isEn ? 'en-US' : 'id-ID');
