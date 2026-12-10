@@ -1653,3 +1653,7 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 .rans-mode-toggle--placeholder .rans-mode-toggle__btn--placeholder {
   pointer-events: none;
 }
+
+@media (max-width: 959px) {
+  .VPNavBar .container { padding: 0 12px !important; }
+}
