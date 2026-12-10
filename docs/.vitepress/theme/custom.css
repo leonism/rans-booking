@@ -1655,5 +1655,5 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 }
 
 @media (max-width: 959px) {
-  .VPNavBar .container { padding: 0 12px !important; }
+  .VPNavBar .container { padding: 0 12px 0 6px !important; }
 }
