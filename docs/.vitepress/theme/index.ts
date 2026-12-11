@@ -8,6 +8,7 @@ import DocPager from './components/DocPager.vue';
 import ReadingProgress from './components/ReadingProgress.vue';
 import DocMetaBottom from './components/DocMetaBottom.vue';
 import ModeToggle from './components/ModeToggle.vue';
+import KeyboardShortcuts from './components/KeyboardShortcuts.vue';
 import DocCard from './components/ui/DocCard.vue';
 import './custom.css';
 
@@ -35,7 +36,7 @@ export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      'layout-top': () => [h(ReadingProgress), h(HeroBrand)],
+      'layout-top': () => [h(ReadingProgress), h(HeroBrand), h(KeyboardShortcuts)],
       'nav-bar-content-after': () => h(ModeToggle),
       'doc-before': () => h(DocTop),
       'aside-outline-before': () => h(TocToggle),

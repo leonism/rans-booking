@@ -1717,3 +1717,61 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   .VPNavBar .container { padding: 0 12px 0 0 !important; }
   .VPNavBarTitle .title { padding-left: 0 !important; margin-left: 0 !important; }
 }
+
+/* Keyboard shortcuts help */
+.rans-kbd-help {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
+}
+.rans-kbd-help__panel {
+  width: min(480px, 100%);
+  border: 1px solid var(--vp-c-border);
+  border-radius: 14px;
+  background: var(--vp-c-bg-elv);
+  box-shadow: var(--vp-shadow-3);
+  padding: 16px 18px;
+}
+.rans-kbd-help__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rans-kbd-help__title { margin: 0; font-size: 16px; font-weight: 700; color: var(--vp-c-text-1); }
+.rans-kbd-help__close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 1px solid var(--vp-c-border); border-radius: 8px;
+  background: var(--vp-c-bg); color: var(--vp-c-text-2); cursor: pointer;
+}
+.rans-kbd-help__close:hover { color: var(--vp-c-text-1); border-color: var(--vp-c-border); }
+.rans-kbd-help__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rans-kbd-help__list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--vp-c-text-2); }
+.rans-kbd-help__list kbd {
+  font-family: var(--vp-font-family-mono); font-size: 12px; color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft); border: 1px solid var(--vp-c-border); border-bottom-width: 2px;
+  border-radius: 6px; padding: 2px 7px; white-space: nowrap;
+}
+.dark .rans-kbd-help { background: rgba(2, 6, 23, 0.6); }
+
+/* A11y: visible keyboard focus */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+:where(.VPNavBarMenuLink, .rans-mode-toggle__btn, .rans-mode-toggle__item, .rans-toc-toggle__btn, .ui-pager__link, .rans-kbd-help__close):focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+/* Skip link visible on keyboard focus */
+.VPSkipLink:focus {
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-1);
+  border: 2px solid var(--vp-c-brand-1);
+  box-shadow: var(--vp-shadow-2);
+}
