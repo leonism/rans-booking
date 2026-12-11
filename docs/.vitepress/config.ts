@@ -108,6 +108,41 @@ export default withMermaid(defineConfig({
           : self.renderToken(tokens, idx, options);
       };
 
+      // Mark wide markdown tables for mobile card layout (labels come from th text).
+      md.core.ruler.push('rans_table_stack', (state) => {
+        for (let i = 0; i < state.tokens.length; i++) {
+          const t = state.tokens[i];
+          if (t.type !== 'table_open') continue;
+          let j = i + 1;
+          const headers: string[] = [];
+          let inThead = false;
+          let inTh = false;
+          let th = '';
+          while (j < state.tokens.length && state.tokens[j].type !== 'table_close') {
+            const tok = state.tokens[j];
+            if (tok.type === 'thead_open') inThead = true;
+            if (tok.type === 'thead_close') inThead = false;
+            if (inThead && tok.type === 'th_open') { inTh = true; th = ''; }
+            if (inThead && inTh && tok.type === 'inline') th += tok.content;
+            if (inThead && tok.type === 'th_close') { headers.push(th.trim()); inTh = false; }
+            j++;
+          }
+          if (headers.length < 3) { i = j; continue; }
+          t.attrJoin('class', 'rans-stack');
+          let col = 0;
+          for (let k = i + 1; k < j; k++) {
+            const tok = state.tokens[k];
+            if (tok.type === 'tr_open') col = 0;
+            if (tok.type === 'td_open') {
+              const label = headers[col] || '';
+              if (label) tok.attrSet('data-label', label);
+              col++;
+            }
+          }
+          i = j;
+        }
+      });
+
       // Hand-written in-page TOCs use GitHub-style slugs, but VitePress ids differ
       // (digit-led headings get a "_" prefix, em dashes are kept). Remap by loose key.
       md.core.ruler.push('rans_anchor_links', (state) => {
