@@ -41,8 +41,7 @@ features:
 
 <div class="rans-home-sections">
 
-<section class="rans-home-section">
-  <p class="rans-eyebrow">Mulai cepat</p>
+<section class="rans-home-section">  
   <h2 class="rans-home-heading">Pilih jalur yang tepat</h2>
   <p class="rans-home-lead">Tiga jalur paling umum. Gunakan pencarian <kbd>Ctrl</kbd> <kbd>K</kbd> untuk lompat langsung ke topik.</p>
 
