@@ -90,6 +90,12 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 700;
   font-size: 15px;
 }
+/* kill VitePress' extra divider above the sidebar (it doubles the nav line) */
+@media (min-width: 960px) {
+  .VPNavBarTitle.has-sidebar .title { border-bottom-color: transparent !important; }
+  /* one nav border across the whole width, sidebar included */
+  .VPNavBar.has-sidebar .divider { padding-left: 0 !important; }
+}
 .VPImage.logo { border-radius: 8px; }
 
 /* Links */
@@ -625,12 +631,12 @@ h1, h2, h3, h4, h5, h6,
   right: 0;
   z-index: 40;
   height: 3px;
-  background: rgba(226, 232, 240, 0.8);
+  background: transparent;
   overflow: hidden;
 }
 @media (max-width: 960px) {
   body:has(.VPLocalNav:not(.empty)) .ui-progress {
-    top: calc(var(--vp-nav-height) + 39px);
+    top: calc(var(--vp-nav-height) + 37px);
     z-index: 34;
   }
 }
@@ -705,7 +711,7 @@ h1, h2, h3, h4, h5, h6,
 .dark .vp-doc :not(pre) > code { background: #1e293b; color: var(--rans-accent); }
 .dark .VPLocalSearchBox .shell { background: #1e293b; border-color: #334155; }
 .dark .VPLocalSearchBox .search-bar { background: #0f172a; border-color: #334155; }
-.dark .ui-progress { background: rgba(51, 65, 85, 0.9); }
+.dark .ui-progress { background: transparent; }
 .dark .ui-progress__indicator { background: var(--rans-accent-hover); }
 
 /* Typeset (shadcn-style content primitives) */
