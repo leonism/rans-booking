@@ -1654,13 +1654,13 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 @media (max-width: 960px) {
   .VPLocalNav { border-top: 1px solid #e2e8f0; }
   .dark .VPLocalNav { border-top-color: #334155; }
-  .VPLocalNav .container { position: relative; }
+  .VPLocalNav .container { position: relative; padding-right: 48px !important; }
   .VPLocalNavOutlineDropdown {
     padding: 0 !important;
     position: absolute;
-    left: 50%;
+    right: 12px;
     top: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateY(-50%);
     display: flex !important;
     align-items: center;
     justify-content: center;
