@@ -131,8 +131,7 @@ h1, h2, h3, h4, h5, h6,
 /* Tables */
 .vp-doc table {
   display: block;
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -143,6 +142,7 @@ h1, h2, h3, h4, h5, h6,
   background: var(--vp-c-bg-elv);
   font-size: 14px;
 }
+.vp-doc table thead, .vp-doc table tbody { display: table; width: 100%; }
 .vp-doc thead { background: #f8fafc; }
 .vp-doc th {
   background: transparent;
@@ -1530,7 +1530,7 @@ html.dark {
   border-radius: 8px;
 }
 html:not(.dark) .rans-mode-toggle__btn { background: #fff; }
-html:not(.dark) .rans-mode-toggle__btn:hover { background: #f8fafc; border-color: transparent; }
+html:not(.dark) .rans-mode-toggle__btn:hover { background: #f8fafc; border-color: var(--vp-c-divider); }
 html.dark .rans-mode-toggle__btn { background: transparent; }
 html.dark .rans-mode-toggle__btn:hover { background: #334155; border-color: transparent; }
 
@@ -1654,16 +1654,12 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 @media (max-width: 960px) {
   .VPLocalNav { border-top: 1px solid #e2e8f0; }
   .dark .VPLocalNav { border-top-color: #334155; }
-  .VPLocalNav .container { position: relative; padding-right: 48px !important; }
+  .VPLocalNav .container { position: relative; padding-right: 12px !important; }
   .VPLocalNavOutlineDropdown {
     padding: 0 !important;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
+    margin-left: auto;
+    flex-shrink: 0;
+    align-self: center;
   }
   .VPLocalNavOutlineDropdown > button {
     display: inline-flex !important;
