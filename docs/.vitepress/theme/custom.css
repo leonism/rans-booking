@@ -1649,25 +1649,46 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 .VPDocFooter > .edit-info { order: 1; margin: 10px 0 0 !important; padding: 0 !important; }
 .VPDocFooter > .ui-pager { order: 2; margin-top: 20px !important; }
 
-/* Mobile outline toggle ("Kembali ke atas"): same chrome as the hamburger */
+/* Mobile outline toggle: compact, centered, no "Kembali ke atas" text */
 @media (max-width: 960px) {
   .VPLocalNav { border-top: 1px solid #e2e8f0; }
   .dark .VPLocalNav { border-top-color: #334155; }
-  .VPLocalNavOutlineDropdown { padding: 5px 12px !important; }
+  .VPLocalNav .container { position: relative; }
+  .VPLocalNavOutlineDropdown {
+    padding: 0 !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
   .VPLocalNavOutlineDropdown > button {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 7px;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 !important;
     border: 1px solid #e2e8f0;
     border-radius: 999px;
     background: #fff;
     color: #334155;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    gap: 0 !important;
   }
   .VPLocalNavOutlineDropdown > button:hover { background: #f8fafc; }
-  .VPLocalNavOutlineDropdown > button .icon { margin: 0; font-size: 12px; }
+  .VPLocalNavOutlineDropdown > button .icon,
+  .VPLocalNavOutlineDropdown > button svg,
+  .VPLocalNavOutlineDropdown > button .vpi-chevron-right {
+    margin: 0 !important;
+    font-size: 12px !important;
+    width: 12px;
+    height: 12px;
+  }
   .dark .VPLocalNavOutlineDropdown > button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
   .dark .VPLocalNavOutlineDropdown > button:hover { background: #334155; }
 }
