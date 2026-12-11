@@ -817,7 +817,9 @@ h1, h2, h3, h4, h5, h6,
 .dark .vp-doc th { color: #e2e8f0; }
 .dark .vp-doc td { color: #cbd5e1; }
 .dark .vp-doc th, .dark .vp-doc td { border-bottom-color: #334155; }
-.dark .vp-doc tbody tr:hover { background: #243247; }
+.dark .vp-doc tbody tr:nth-child(even) { background: rgba(15, 23, 42, 0.45); }
+.dark .vp-doc tbody tr:hover { background: #2b3f5a; }
+.dark .vp-doc table:has(td[data-label]) tbody tr:nth-child(even) { background: inherit; }
 .dark .vp-doc blockquote { background: rgba(189,66,141,.08); border-left-color: var(--rans-accent); color: #cbd5e1; }
 .dark .vp-doc div[class*='language-'] { border-color: #334155; background: #020617; }
 .dark .vp-doc div[class*='language-'] pre code { color: inherit; }
