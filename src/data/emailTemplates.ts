@@ -21,6 +21,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Konfirmasi Persetujuan Kunjungan</h2>
           </div>
@@ -79,6 +80,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Konfirmasi Persetujuan Kunjungan</h2>
           </div>
@@ -137,6 +139,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Perubahan Jadwal Kunjungan</h2>
           </div>
@@ -183,6 +186,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Pembatalan Reservasi Kunjungan</h2>
           </div>
@@ -235,6 +239,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Informasi Permohonan Kunjungan</h2>
           </div>
@@ -284,6 +289,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Pengingat Jadwal Kunjungan</h2>
           </div>
@@ -339,6 +345,7 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplates = {
       body: `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
         <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#BD428D,#AA428D);padding:20px 24px;color:#ffffff;">
+            <div style="margin:0 0 12px;"><img src="{{logoUrl}}" width="48" height="48" alt="Rumah Anak Surga" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
             <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.04em;opacity:0.95;">Rumah Anak Surga Semarang</p>
             <h2 style="margin:0;font-size:20px;line-height:1.3;">Ucapan Terima Kasih Kunjungan</h2>
           </div>

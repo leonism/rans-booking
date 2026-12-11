@@ -21,8 +21,8 @@
 
 [↑ Back to TOC](#table-of-contents)
 
-- **Variables:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`.
-- **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview.
+- **Variables:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{logoUrl}}`, `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
+- **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}` / `{{logoUrl}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview. `{{logoUrl}}` is derived from that base URL (`/assets/img/rans-logo.png`).
 - **Admin undo:** Status/reschedule actions use confirm first, then an undo window in the UI. Before finalization (X/timeout), status/schedule/email is not sent yet. If **Urungkan** is clicked after commit already ran/completed, the client restores the previous status/notes/schedule with `skipNotification=true` so notification email is not sent again; calendar sync still runs.
 
 > [!TIP]

@@ -93,7 +93,10 @@ export const EMAIL_VARIABLE_OPTIONS = [
   { tag: '{{purpose}}', desc: 'Tujuan' },
   { tag: '{{donationNotes}}', desc: 'Donasi' },
   { tag: '{{adminNotes}}', desc: 'Catatan' },
+  { tag: '{{orgName}}', desc: 'Nama Org' },
   { tag: '{{orgPhone}}', desc: 'WA' },
   { tag: '{{orgAddress}}', desc: 'Alamat' },
-  { tag: '{{bookingURL}}', desc: 'URL Booking' }
+  { tag: '{{bookingURL}}', desc: 'URL Booking' },
+  { tag: '{{logoUrl}}', desc: 'URL Logo' },
+  { tag: '{{timezone}}', desc: 'Zona Waktu' }
 ];

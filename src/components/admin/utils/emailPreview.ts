@@ -4,7 +4,9 @@ import type { SystemConfig } from '@/src/types/booking';
 
 /** Simulated live render with mock variables. */
 export function renderEmailPreview(text: string, config: SystemConfig): string {
+  const baseUrl = (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim().replace(/\/+$/, '');
   return String(text || '')
+    .replace(/\{\{logoUrl\}\}/g, `${baseUrl}/assets/img/rans-logo.png`)
     .replace(/\{\{visitorName\}\}/g, 'Budi Santoso & Keluarga')
     .replace(/\{\{bookingId\}\}/g, 'RANS-202611-001')
     .replace(/\{\{visitDate\}\}/g, formatDisplayDate('2026-11-12', normalizeDateFormat(config.dateFormat)))
@@ -39,8 +41,29 @@ function escapePreviewHtml(text: string): string {
 
 export function renderEmailPreviewHtml(body: string, config: SystemConfig): string {
   const rendered = renderEmailPreview(body, config);
-  if (hasHtmlTags(body)) return rendered;
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#334155;white-space:normal;">${escapePreviewHtml(rendered).replace(/\n/g, '<br/>')}</div>`;
+  const baseUrl = (config.publicContent?.bookingUrl || 'https://rans-booking.pages.dev/').trim().replace(/\/+$/, '');
+  const orgName = escapePreviewHtml(config.organizationName || DEFAULT_CONFIG.organizationName);
+  const orgAddress = escapePreviewHtml(config.location || DEFAULT_CONFIG.location);
+  const orgPhone = escapePreviewHtml(config.contactPhone || DEFAULT_CONFIG.contactPhone);
+  const logoUrl = `${baseUrl}/assets/img/rans-logo.png`;
+  if (hasHtmlTags(body)) {
+    // Customised HTML saved before the logo header existed: add the brand strip when no logo is present.
+    if (/<img[\s>]/i.test(rendered)) return rendered;
+    return `<div style="margin:0;padding:16px 24px;background:#fff7fa;border-bottom:1px solid #f1d4e1;text-align:center;"><img src="${logoUrl}" width="48" height="48" alt="${orgName}" style="display:inline-block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>${rendered}`;
+  }
+  return `<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+    <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:18px 24px;color:#ffffff;">
+        <div style="margin:0 0 12px;"><img src="${logoUrl}" width="48" height="48" alt="${orgName}" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>
+        <h2 style="margin:0;font-size:18px;line-height:1.3;">${orgName}</h2>
+      </div>
+      <div style="padding:24px;font-size:14px;line-height:1.7;">${escapePreviewHtml(rendered).replace(/\n/g, '<br/>')}</div>
+      <div style="border-top:1px solid #f1c4d6;padding:16px 24px;font-size:12px;line-height:1.7;color:#64748b;">
+        <p style="margin:0;">${orgName}<br/>${orgAddress}<br/>WhatsApp: ${orgPhone}</p>
+        <p style="margin:8px 0 0;"><a href="${baseUrl}" style="color:#BD428D;text-decoration:none;font-weight:600;">${escapePreviewHtml(baseUrl)}</a></p>
+      </div>
+    </div>
+  </div>`;
 }
 
 /** Wrap preview HTML in a document shell for iframe srcDoc rendering. */

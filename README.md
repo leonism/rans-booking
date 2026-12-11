@@ -8,10 +8,10 @@ The system combines a public booking experience with an admin portal for day-to-
 
 Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run with low operational overhead: a Google Sheets + Google Apps Script backend provides durable storage, email, and calendar automation, with optional local/self-hosted Express modes for development.
 
-- [Design System](https://www.figma.com/deck/A5koY0Sz5pVCui59ywL2zw/RAnS-Booking-%E2%80%94-Design-System?node-id=0-1&t=sbFU0uQG5TZNGuZB-1)
-- [Adoption Kit](https://www.figma.com/deck/wef6spHvWPHgQhzPXCjUxI/RAnS-Booking-Management-System?node-id=0-1&t=jTVjSU4quxDqDNID-1)
-- [RAnS Documentation](https://rans-booking.pages.dev/docs/)
-
+- [RAnS Booking System Design System](https://www.figma.com/deck/A5koY0Sz5pVCui59ywL2zw/RAnS-Booking-%E2%80%94-Design-System?node-id=0-1&t=sbFU0uQG5TZNGuZB-1)
+- [RAnS Booking System Adoption Kit](https://www.figma.com/deck/wef6spHvWPHgQhzPXCjUxI/RAnS-Booking-Management-System?node-id=0-1&t=jTVjSU4quxDqDNID-1)
+- [RAnS Booking System Documentation](https://rans-booking.pages.dev/docs/)
+- [Rans Booking System Flow Diagram](https://www.figma.com/board/QcSlMww5QAONUVjNjflELG/RAnS-Booking---Visitor-to-Thank-You-Workflow?node-id=0-1&p=f&t=NBfd0VayGuRwIYIP-0)
 
 | Entry point | URL |
 | --- | --- |
@@ -338,7 +338,7 @@ never shifts a booking to the previous day.
 
 Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`,
 `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`,
-`{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
+`{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{logoUrl}}`, `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
 
 ---
 

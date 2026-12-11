@@ -18,6 +18,7 @@ function buildTemplateVars_(b, config, extra) {
     confirmationCode: b.confirmationCode || "",
     bookingURL: (config.publicContent && String(config.publicContent.bookingUrl || "").trim()) ? String(config.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/",
     bookingUrl: (config.publicContent && String(config.publicContent.bookingUrl || "").trim()) ? String(config.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/",
+    logoUrl: ((config.publicContent && String(config.publicContent.bookingUrl || "").trim()) ? String(config.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/").replace(/\/+$/, "") + "/assets/img/rans-logo.png",
     previousVisitDate: "",
     previousTimeSlot: ""
   };
@@ -110,7 +111,7 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
 
   try {
     GmailApp.sendEmail(booking.email, subject, body, {
-      htmlBody: bodyToHtml_(body),
+      htmlBody: bodyToHtml_(body, config),
       name: config.organizationName || ORG_NAME
     });
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "sent", actor, "Subjek: " + subject);
@@ -292,7 +293,7 @@ function handleSendTestEmail_(payload) {
   if (!body) body = "Ini adalah email uji coba template notifikasi.";
 
   try {
-    var htmlBody = bodyToHtml_(body);
+    var htmlBody = bodyToHtml_(body, config);
     var senderName = (config.organizationName || ORG_NAME) + " (Uji Coba)";
     GmailApp.sendEmail(toEmail, subject, body, { htmlBody: htmlBody, name: senderName });
 
@@ -343,25 +344,42 @@ function textToHtml_(text) {
 }
 
 /** Renders admin-authored HTML as HTML; plain text is wrapped in a branded, email-safe layout. */
-function bodyToHtml_(body) {
+function bodyToHtml_(body, config) {
   var text = String(body || "");
   if (!text) return "";
+
+  var cfg = config || {};
+  var orgName = cfg.organizationName || ORG_NAME;
+  var orgAddress = cfg.location || ORG_ADDRESS;
+  var orgPhone = cfg.contactPhone || ORG_PHONE;
+  var baseUrl = ((cfg.publicContent && String(cfg.publicContent.bookingUrl || "").trim()) ? String(cfg.publicContent.bookingUrl).trim() : "https://rans-booking.pages.dev/").replace(/\/+$/, "");
+  var logoUrl = baseUrl + "/assets/img/rans-logo.png";
 
   // If body already looks like a full/structured HTML email or rich template, send as-is.
   if (/<html[\s>]/i.test(text) || /<!doctype/i.test(text)) return text;
   if (/<body[\s>]/i.test(text)) return text;
-  if (/<div[^>]+style=["'][^"']*background:#fff7fa/i.test(text)) return text;
-  if (/<[a-z][\s\S]*>/i.test(text)) return text;
+  // Customised HTML saved before the logo header existed: keep it, add the brand strip when no logo is present.
+  if (/<[a-z][\s\S]*>/i.test(text)) {
+    if (/<img[\s>]/i.test(text)) return text;
+    return '<div style="margin:0;padding:16px 24px;background:#fff7fa;border-bottom:1px solid #f1d4e1;text-align:center;">' +
+      '<img src="' + logoUrl + '" width="48" height="48" alt="' + escapeHtml(orgName) + '" style="display:inline-block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" />' +
+    '</div>' + text;
+  }
 
   // Plain text fallback: render with a simple professional branded wrapper.
   return '' +
     '<div style="margin:0;padding:24px;background:#fff7fa;font-family:Arial,Helvetica,sans-serif;color:#334155;">' +
       '<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #f1d4e1;border-radius:16px;overflow:hidden;">' +
         '<div style="background:linear-gradient(135deg,#C2185B,#E91E63);padding:18px 24px;color:#ffffff;">' +
-          '<h2 style="margin:0;font-size:18px;line-height:1.3;">Rumah Anak Surga Semarang</h2>' +
+          '<div style="margin:0 0 12px;"><img src="' + logoUrl + '" width="48" height="48" alt="' + escapeHtml(orgName) + '" style="display:block;width:48px;height:48px;border:0;border-radius:12px;background:#ffffff;" /></div>' +
+          '<h2 style="margin:0;font-size:18px;line-height:1.3;">' + escapeHtml(orgName) + '</h2>' +
         '</div>' +
         '<div style="padding:24px;font-size:14px;line-height:1.7;">' +
           textToHtml_(text) +
+        '</div>' +
+        '<div style="border-top:1px solid #f1c4d6;padding:16px 24px;font-size:12px;line-height:1.7;color:#64748b;">' +
+          '<p style="margin:0;">' + escapeHtml(orgName) + '<br/>' + escapeHtml(orgAddress) + '<br/>WhatsApp: ' + escapeHtml(orgPhone) + '</p>' +
+          '<p style="margin:8px 0 0;"><a href="' + baseUrl + '" style="color:#BD428D;text-decoration:none;font-weight:600;">' + escapeHtml(baseUrl) + '</a></p>' +
         '</div>' +
       '</div>' +
     '</div>';
