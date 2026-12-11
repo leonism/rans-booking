@@ -130,15 +130,18 @@ h1, h2, h3, h4, h5, h6,
 
 /* Tables */
 .vp-doc table {
-  display: table;
-  width: 100%;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--vp-c-border);
   border-radius: 12px;
   background: var(--vp-c-bg-elv);
   font-size: 14px;
-  overflow: hidden;
 }
 .vp-doc thead { background: #f8fafc; }
 .vp-doc th {
