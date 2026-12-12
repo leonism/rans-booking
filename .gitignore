@@ -26,3 +26,5 @@ public/sitemap.xml
 public/llms.txt
 public/llms-full.txt
 public/.well-known/security.txt
+tmp/
+docs/docs/.vitepress/cache/
