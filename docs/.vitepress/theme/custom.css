@@ -1601,8 +1601,16 @@ html.dark .VPFooter { border-top: 0 !important; }
 
 /* ===== restore borders on interactive chrome ===== */
 .DocSearch-Button { border: 1px solid var(--vp-c-border) !important; }
-.VPNavBarMenu { border: 1px solid var(--vp-c-border) !important; background: #fff !important; }
-html.dark .VPNavBarMenu { background: #1e293b !important; border-color: #334155 !important; }
+/* Tabs pill only fits the desktop bar; at tablet widths it collides with the title */
+@media (min-width: 960px) {
+  .VPNavBarMenu { border: 1px solid var(--vp-c-border) !important; background: #fff !important; }
+  html.dark .VPNavBarMenu { background: #1e293b !important; border-color: #334155 !important; }
+}
+@media (max-width: 959px) {
+  .VPNavBarMenu { border: 0 !important; background: transparent !important; margin-left: 12px; }
+  html.dark .VPNavBarMenu { background: transparent !important; border-color: transparent !important; }
+  .VPNavBarMenuLink { padding: 0 10px !important; font-size: 13px !important; }
+}
 .rans-mode-toggle__btn { border: 1px solid var(--vp-c-border); }
 html.dark .rans-mode-toggle__btn { border-color: #334155; }
 .rans-home-panel,
