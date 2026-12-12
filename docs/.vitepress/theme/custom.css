@@ -646,7 +646,8 @@ h1, h2, h3, h4, h5, h6,
   :root { --rans-subnav-h: 31px; }
 }
 @media (min-width: 960px) and (max-width: 1279px) {
-  :root { --rans-subnav-h: 32px; }
+  :root { --rans-subnav-h: 38px; }
+  .VPLocalNav .container { height: 37px; }
 }
 .ui-progress__indicator {
   height: 100%;
@@ -785,8 +786,8 @@ h1, h2, h3, h4, h5, h6,
 }
 
 
-/* Top-right desktop nav as shadcn tabs */
-@media (min-width: 960px) {
+/* Top-right nav as shadcn tabs (tablet + desktop) */
+@media (min-width: 768px) {
   .VPNavBarMenu.menu {
     display: flex !important;
     align-items: center;
@@ -1615,11 +1616,15 @@ html.dark .VPFooter { border-top: 0 !important; }
   html.dark .VPNavBarMenu { background: #1e293b !important; border-color: #334155 !important; }
 }
 @media (max-width: 959px) {
-  .VPNavBarMenu { border: 0 !important; background: transparent !important; margin-left: 12px; }
+  .VPNavBarMenu {
+    margin-left: 12px;
+    border: 1px solid var(--vp-c-border) !important;
+    background: #fff !important;
+  }
+  html.dark .VPNavBarMenu { background: #1e293b !important; border-color: #334155 !important; }
   /* Keep the icon buttons grouped at the right instead of stranding the search icon */
   .VPNavBarSearch { flex-grow: 0 !important; padding-left: 0 !important; }
-  html.dark .VPNavBarMenu { background: transparent !important; border-color: transparent !important; }
-  .VPNavBarMenuLink { padding: 0 10px !important; font-size: 13px !important; }
+  .VPNavBarMenuLink { padding: 8px 10px !important; font-size: 13px !important; }
 }
 .rans-mode-toggle__btn { border: 1px solid var(--vp-c-border); }
 html.dark .rans-mode-toggle__btn { border-color: #334155; }
