@@ -643,7 +643,7 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 @media (min-width: 768px) and (max-width: 959px) {
-  :root { --rans-subnav-h: 31px; }
+  :root { --rans-subnav-h: 37px; }
 }
 @media (min-width: 960px) and (max-width: 1279px) {
   :root { --rans-subnav-h: 38px; }
@@ -1809,7 +1809,7 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
 @media (min-width: 768px) and (max-width: 959px) {
   .VPNavBar .wrapper { padding-right: 8px; }
   .DocSearch-Button .DocSearch-Search-Icon { margin-right: 0; }
-  .VPLocalNav .container { height: 29px; }
+  .VPLocalNav .container { height: 35px; }
   .VPNavBar.home::after {
     content: '';
     position: absolute;
@@ -1819,4 +1819,12 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
     height: 1px;
     background: var(--vp-c-divider);
   }
+}
+
+/* Brand sits closer to the left edge on every viewport */
+.VPNavBar .wrapper { padding-left: 12px !important; }
+.VPNavBar .container { max-width: 100% !important; }
+@media (min-width: 960px) {
+  .VPNavBar.has-sidebar .wrapper { padding-left: 0 !important; }
+  .VPNavBar.has-sidebar .wrapper > .container > .title { padding-left: 12px !important; }
 }
