@@ -122,10 +122,14 @@ function main(): void {
 
     let raw = fs.readFileSync(file);
     if (extension === '.html') {
-      const minified = minifyHtml(raw.toString('utf8'));
-      if (Buffer.byteLength(minified, 'utf8') <= raw.byteLength) {
-        raw = Buffer.from(minified, 'utf8');
-        fs.writeFileSync(file, raw);
+      // Only minify the SPA shell; VitePress/docs HTML is SSR-hydration sensitive.
+      const rel = path.relative(DIST_DIR, file);
+      if (rel === 'index.html') {
+        const minified = minifyHtml(raw.toString('utf8'));
+        if (Buffer.byteLength(minified, 'utf8') <= raw.byteLength) {
+          raw = Buffer.from(minified, 'utf8');
+          fs.writeFileSync(file, raw);
+        }
       }
     }
 
