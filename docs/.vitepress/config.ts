@@ -90,7 +90,12 @@ export default withMermaid(defineConfig({
   appearance: true,
   ignoreDeadLinks: [/^http:\/\/localhost/],
   srcExclude: ['**/.DS_Store'],
-  sitemap: { hostname: SITE },
+  sitemap: {
+    hostname: SITE,
+    transformItems(items) {
+      return items.filter((item) => !/\/docs\/concepts\/.+_report(?:\.html)?$/.test(item.url));
+    },
+  },
   vite: {
     build: { chunkSizeWarningLimit: 1200 },
   },
@@ -230,6 +235,7 @@ export default withMermaid(defineConfig({
           url: `${SITE}/`,
           logo: `${SITE}/assets/img/rumahanaksurga.png`,
           email: 'rans@rumahanaksurga.com',
+          sameAs: ['https://github.com/leonism/rans-booking'],
         },
         {
           '@type': 'WebSite',
@@ -248,6 +254,7 @@ export default withMermaid(defineConfig({
           inLanguage,
           isPartOf: { '@id': `${SITE}/docs/#website` },
           image,
+          ...(pageData.lastUpdated ? { dateModified: new Date(pageData.lastUpdated).toISOString() } : {}),
         },
         {
           '@type': 'BreadcrumbList',
@@ -255,23 +262,58 @@ export default withMermaid(defineConfig({
         },
       ],
     };
+    const isProduct = routePath === '/docs/PRODUCT';
+    const isApi = routePath === '/docs/API';
+    if (isProduct || isApi) {
+      (jsonLd['@graph'] as any[]).push({
+        '@type': 'SoftwareApplication',
+        name: 'RAnS Booking',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: `${SITE}/`,
+        description: 'Visitor reservation and operations system for Rumah Anak Surga (RAnS) Semarang.',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+      });
+    }
 
+    const imageAlt = 'RAnS Booking documentation';
+    const modified = pageData.lastUpdated ? new Date(pageData.lastUpdated).toISOString() : undefined;
+    const isInternalReport = /^concepts\/.+_report\.md$/.test(mdPath);
+    const isHome = routePath === '/docs/' || mdPath === 'index.md';
+    const is404 = routePath === '/docs/404' || mdPath === '404.md';
     const head: HeadConfig[] = [
       ['link', { rel: 'canonical', href: canonical }],
       ['link', { rel: 'alternate', type: 'text/markdown', href: mdHref, title: 'Markdown version' }],
+      ['link', { rel: 'alternate', type: 'text/plain', href: `${SITE}/docs/llms.txt`, title: 'LLM context' }],
       ['link', { rel: 'sitemap', type: 'application/xml', title: 'RAnS Booking Documentation', href: `${SITE}/docs/sitemap.xml` }],
       ['meta', { name: 'description', content: description }],
+      ['meta', { name: 'author', content: 'Rumah Anak Surga (RAnS) Semarang' }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: canonical }],
-      ['meta', { property: 'og:type', content: 'article' }],
+      ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
       ['meta', { property: 'og:image', content: image }],
+      ['meta', { property: 'og:image:secure_url', content: image }],
+      ['meta', { property: 'og:image:alt', content: imageAlt }],
+      ['meta', { property: 'og:image:type', content: 'image/png' }],
+      ['meta', { property: 'og:image:width', content: '2400' }],
+      ['meta', { property: 'og:image:height', content: '1260' }],
+      ['meta', { property: 'og:logo', content: `${SITE}/assets/img/rans-logo.png` }],
       ['meta', { property: 'og:locale', content: locale.replace('-', '_') }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
       ['meta', { name: 'twitter:image', content: image }],
+      ['meta', { name: 'twitter:image:alt', content: imageAlt }],
       ['script', { type: 'application/ld+json' }, JSON.stringify(jsonLd)],
     ];
+    if (isInternalReport || is404) head.push(['meta', { name: 'robots', content: 'noindex,follow' }]);
+    else head.push(['meta', { name: 'robots', content: 'index,follow,max-image-preview:large' }]);
+    if (routePath === '/docs/MANUAL-id' || routePath === '/docs/MANUAL-en') {
+      head.push(['link', { rel: 'alternate', hreflang: 'id', href: `${SITE}/docs/MANUAL-id` }]);
+      head.push(['link', { rel: 'alternate', hreflang: 'en', href: `${SITE}/docs/MANUAL-en` }]);
+      head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: `${SITE}/docs/MANUAL-id` }]);
+    }
+    if (modified) head.push(['meta', { property: 'article:modified_time', content: modified }]);
     return head;
   },
   themeConfig: {

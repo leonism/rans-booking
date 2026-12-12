@@ -1,0 +1,40 @@
+# RAnS Booking Docs
+
+> RAnS Booking is a visitor reservation and operations system for Rumah Anak Surga (RAnS) Semarang. Public booking wizard + admin portal, backed by Google Sheets + Google Apps Script (optional local Express).
+
+## Key docs
+- [Docs Home](https://rans-booking.pages.dev/docs/)
+- [README](https://rans-booking.pages.dev/docs/README)
+- [Installation](https://rans-booking.pages.dev/docs/INSTALLATION)
+- [User Guide](https://rans-booking.pages.dev/docs/USERGUIDE)
+- [API](https://rans-booking.pages.dev/docs/API)
+- [Architecture](https://rans-booking.pages.dev/docs/ARCHITECTURE)
+- [FAQ](https://rans-booking.pages.dev/docs/FAQ)
+- [Authentication](https://rans-booking.pages.dev/docs/AUTHENTICATION)
+
+## Full export
+- [llms-full.txt](https://rans-booking.pages.dev/docs/llms-full.txt)
+
+## All docs pages
+- https://rans-booking.pages.dev/docs/ADMIN_UI_PATTERNS
+- https://rans-booking.pages.dev/docs/API
+- https://rans-booking.pages.dev/docs/ARCHITECTURE
+- https://rans-booking.pages.dev/docs/AUTHENTICATION
+- https://rans-booking.pages.dev/docs/DESIGN
+- https://rans-booking.pages.dev/docs/DIAGRAM
+- https://rans-booking.pages.dev/docs/EMAIL
+- https://rans-booking.pages.dev/docs/FAQ
+- https://rans-booking.pages.dev/docs/GLOSSARY
+- https://rans-booking.pages.dev/docs/INSTALLATION
+- https://rans-booking.pages.dev/docs/MANUAL-en
+- https://rans-booking.pages.dev/docs/MANUAL-id
+- https://rans-booking.pages.dev/docs/MARKETING
+- https://rans-booking.pages.dev/docs/PRODUCT
+- https://rans-booking.pages.dev/docs/README
+- https://rans-booking.pages.dev/docs/USERGUIDE
+- https://rans-booking.pages.dev/docs/
+
+## Notes
+- Public app: https://rans-booking.pages.dev/
+- Admin portal: https://rans-booking.pages.dev/buna/ (admin-only; not in public docs content).
+- Contact: rans@rumahanaksurga.com

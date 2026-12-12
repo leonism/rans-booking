@@ -991,6 +991,8 @@ zstd (level 19) when available. zstd uses Node ≥ 22.15's built-in encoder, oth
 CLI, otherwise it skips `.zst` with a warning. Serve these with `gzip_static` / `brotli_static` or a
 CDN.
 
+For HTML, the script minifies only the SPA shell (`dist/index.html`). VitePress docs HTML under `dist/docs/` is left unminified to avoid SSR hydration mismatches.
+
 ### 11.4 CI (`validate.yml`)
 
 [↑ Back to TOC](#table-of-contents)
