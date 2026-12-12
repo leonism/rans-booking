@@ -47,3 +47,4 @@ Disallow: /
 Content-Signal: ai-train=no, search=yes, ai-input=yes
 
 Sitemap: https://rans-booking.pages.dev/sitemap.xml
+Sitemap: https://rans-booking.pages.dev/docs/sitemap.xml
