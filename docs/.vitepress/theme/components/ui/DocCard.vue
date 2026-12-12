@@ -2,14 +2,13 @@
 import { computed } from 'vue';
 import { withBase } from 'vitepress';
 
+const props = defineProps<{ href: string; label: string; title: string; desc: string; icon?: string }>();
 
 const href = computed(() => {
   if (/^https?:/.test(props.href)) return props.href;
   const b = withBase(props.href);
   return b.replace(/\/docs\/docs\//, '/docs/');
 });
-
-const props = defineProps<{ href: string; label: string; title: string; desc: string; icon?: string }>();
 
 const iconSvg = computed(() => {
   const icons: Record<string, string> = {

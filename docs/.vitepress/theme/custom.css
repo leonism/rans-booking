@@ -61,7 +61,21 @@
   --vp-home-hero-image-filter: none;
 }
 
-/* Base */
+/*
+  RAnS docs theme (VitePress)
+  Order matters: later rules override earlier ones. Do not reorder blindly.
+
+  Map:
+    1. Tokens / base / typography
+    2. Nav / sidebar / content / code / tables / callouts
+    3. Home (hero, features, cards, panels)
+    4. Doc page (breadcrumb, meta, TOC, pager)
+    5. Search / keyboard help / mode toggle
+    6. Dark mode + DESIGN.md token layer
+    7. Responsive / a11y overrides (keep near end)
+*/
+
+/* ===== 1. Base ===== */
 body {
   font-family: var(--vp-font-family-base);
   color: var(--vp-c-text-2);
@@ -483,14 +497,14 @@ h1, h2, h3, h4, h5, h6,
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  box-shadow: var(--rans-shadow-card);
   text-decoration: none !important;
   transition: transform 160ms ease, border-color 160ms ease;
   position: relative;
 }
 .ui-card-link:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15,23,42,.08);
+  box-shadow: var(--rans-shadow-float);
   border-color: var(--rans-tint-border);
 }
 .ui-card-link:focus-visible { outline: 2px solid var(--rans-brand-primary); outline-offset: 2px; }
@@ -1122,6 +1136,64 @@ body {
 }
 .rans-doc-meta svg { flex: 0 0 auto; color: #94a3b8; }
 
+/* Page actions (desktop) */
+.rans-page-actions { position: relative; flex: 0 0 auto; }
+.rans-page-actions__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.rans-page-actions__trigger:hover { color: #0f172a; background: #f8fafc; }
+.rans-page-actions__trigger:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.rans-page-actions__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+.rans-page-actions__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.rans-page-actions__item:hover { background: #f8fafc; color: #0f172a; }
+.rans-page-actions__item svg { flex: 0 0 auto; color: #64748b; }
+.rans-page-actions__item:hover svg { color: var(--rans-accent); }
+.dark .rans-page-actions__trigger { color: #94a3b8; }
+.dark .rans-page-actions__trigger:hover { color: #f8fafc; background: #1e293b; }
+.dark .rans-page-actions__menu { background: #1e293b; border-color: #334155; box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35); }
+.dark .rans-page-actions__item { color: #cbd5e1; }
+.dark .rans-page-actions__item:hover { background: #334155; color: #f8fafc; }
+.dark .rans-page-actions__item svg { color: #94a3b8; }
+@media (max-width: 959px) {
+  .rans-page-actions { display: none; }
+}
+
 /* Hide duplicate markdown H1 (DocTop renders title) */
 .vp-doc > div > h1:first-child,
 .vp-doc h1:first-of-type { display: none !important; }
@@ -1192,8 +1264,8 @@ body {
 .rans-doc-top__row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .rans-doc-top__row .rans-breadcrumb { margin: 0; }

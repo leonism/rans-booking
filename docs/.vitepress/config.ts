@@ -218,6 +218,8 @@ export default withMermaid(defineConfig({
     const locale = seo.locale || 'id-ID';
     const inLanguage = locale.startsWith('en') ? 'en' : 'id';
     const routePath = seo.routePath || '/docs/';
+    const mdPath = pageData.relativePath || '';
+    const mdHref = mdPath ? `https://raw.githubusercontent.com/leonism/rans-booking/main/docs/${mdPath}` : `${SITE}/docs/README.md`;
     const jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -256,6 +258,8 @@ export default withMermaid(defineConfig({
 
     const head: HeadConfig[] = [
       ['link', { rel: 'canonical', href: canonical }],
+      ['link', { rel: 'alternate', type: 'text/markdown', href: mdHref, title: 'Markdown version' }],
+      ['link', { rel: 'sitemap', type: 'application/xml', title: 'RAnS Booking Documentation', href: `${SITE}/docs/sitemap.xml` }],
       ['meta', { name: 'description', content: description }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
