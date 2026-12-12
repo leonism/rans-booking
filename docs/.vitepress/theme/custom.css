@@ -1805,26 +1805,30 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   box-shadow: var(--vp-shadow-2);
 }
 
-/* Tablet: right-aligned icon group, roomier sub-nav, home nav border */
+/* Tablet: right-aligned icon group, roomier sub-nav */
 @media (min-width: 768px) and (max-width: 959px) {
   .VPNavBar .wrapper { padding-right: 8px; }
   .DocSearch-Button .DocSearch-Search-Icon { margin-right: 0; }
   .VPLocalNav .container { height: 35px; }
-  .VPNavBar.home::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--vp-c-divider);
-  }
 }
 
-/* Brand sits closer to the left edge on every viewport */
-.VPNavBar .wrapper { padding-left: 12px !important; }
+/* Brand gutter mirrors the right-side control gutter */
+.VPNavBar .wrapper { padding-left: 20px !important; }
 .VPNavBar .container { max-width: 100% !important; }
 @media (min-width: 960px) {
+  .VPNavBar .wrapper { padding-left: 32px !important; }
   .VPNavBar.has-sidebar .wrapper { padding-left: 0 !important; }
-  .VPNavBar.has-sidebar .wrapper > .container > .title { padding-left: 12px !important; }
+  .VPNavBar.has-sidebar .wrapper > .container > .title { padding-left: 32px !important; }
+}
+
+/* Home nav keeps its bottom border before any scroll */
+.VPNavBar.home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--vp-c-divider);
+  pointer-events: none;
 }
