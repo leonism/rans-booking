@@ -91,7 +91,32 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://rans-booking.pages.dev/docs/concepts/comprehension_report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://rans-booking.pages.dev/docs/concepts/concepts_brief</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/concepts/critic_report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/concepts/goldfish_review_report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/concepts/intermediate_zoom_out_report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/concepts/zoom_out_report</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
