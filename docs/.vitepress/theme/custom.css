@@ -1832,3 +1832,23 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   background: var(--vp-c-divider);
   pointer-events: none;
 }
+
+/* Mobile: theme toggle is the rightmost control so its gutter matches the brand's */
+@media (max-width: 767px) {
+  .VPNavBar .content-body .rans-mode-toggle { order: 5; }
+}
+
+/* Mobile: one deterministic gutter on both nav edges */
+@media (max-width: 767px) {
+  .VPNavBar .wrapper { padding-left: 20px !important; padding-right: 20px !important; }
+  .VPNavBar .container { padding-right: 0 !important; }
+  .VPNavBar .content, .VPNavBar .content-body { padding-right: 0 !important; }
+}
+
+/* Mobile: let the brand truncate instead of pushing the controls off-gutter */
+@media (max-width: 767px) {
+  .VPNavBar .wrapper > .container > .title { min-width: 0; flex-shrink: 1; }
+  .VPNavBarTitle { min-width: 0; overflow: hidden; }
+  .VPNavBarTitle .title { min-width: 0; }
+  .VPNavBarTitle .title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
