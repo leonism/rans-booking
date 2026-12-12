@@ -608,7 +608,7 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: none !important;
   outline: none !important;
 }
-@media (max-width: 768px) {
+@media (max-width: 959px) {
   .VPNavBarSearch { padding: 0; }
   .DocSearch-Button {
     width: 36px !important;
@@ -1608,6 +1608,8 @@ html.dark .VPFooter { border-top: 0 !important; }
 }
 @media (max-width: 959px) {
   .VPNavBarMenu { border: 0 !important; background: transparent !important; margin-left: 12px; }
+  /* Keep the icon buttons grouped at the right instead of stranding the search icon */
+  .VPNavBarSearch { flex-grow: 0 !important; padding-left: 0 !important; }
   html.dark .VPNavBarMenu { background: transparent !important; border-color: transparent !important; }
   .VPNavBarMenuLink { padding: 0 10px !important; font-size: 13px !important; }
 }
