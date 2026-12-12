@@ -258,6 +258,8 @@ export default withMermaid(defineConfig({
         },
         {
           '@type': 'BreadcrumbList',
+          '@id': `${canonical}#breadcrumb`,
+          name: title,
           itemListElement: breadcrumbs(routePath),
         },
       ],
