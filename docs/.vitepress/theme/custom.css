@@ -634,11 +634,19 @@ h1, h2, h3, h4, h5, h6,
   background: transparent;
   overflow: hidden;
 }
-@media (max-width: 960px) {
+/* Progress bar sits flush under the sub-nav; --rans-subnav-h tracks its height */
+@media (max-width: 1279px) {
+  :root { --rans-subnav-h: 39px; }
   body:has(.VPLocalNav:not(.empty)) .ui-progress {
-    top: calc(var(--vp-nav-height) + 37px);
+    top: calc(var(--vp-nav-height) + var(--rans-subnav-h));
     z-index: 34;
   }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  :root { --rans-subnav-h: 31px; }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+  :root { --rans-subnav-h: 32px; }
 }
 .ui-progress__indicator {
   height: 100%;
@@ -1790,4 +1798,20 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   color: var(--vp-c-text-1);
   border: 2px solid var(--vp-c-brand-1);
   box-shadow: var(--vp-shadow-2);
+}
+
+/* Tablet: right-aligned icon group, roomier sub-nav, home nav border */
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .wrapper { padding-right: 8px; }
+  .DocSearch-Button .DocSearch-Search-Icon { margin-right: 0; }
+  .VPLocalNav .container { height: 29px; }
+  .VPNavBar.home::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--vp-c-divider);
+  }
 }
