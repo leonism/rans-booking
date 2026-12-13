@@ -1,7 +1,7 @@
 import type { Booking } from '@/src/types/booking';
 import type { AdminTabId } from '@/src/components/admin/types';
 
-export type ConfigSubTabId = 'availability' | 'reservation' | 'quota' | 'identity' | 'notifications' | 'emails' | 'public' | 'security-display' | 'sheets';
+export type ConfigSubTabId = 'availability' | 'special-events' | 'blocked-dates' | 'reservation' | 'reservation-automation' | 'quota' | 'identity' | 'notifications' | 'admin-notifications' | 'automation' | 'calendar-settings' | 'emails' | 'public' | 'security-display' | 'sheets';
 
 export type SearchNavigationTarget =
   | { type: 'tab'; tab: AdminTabId }

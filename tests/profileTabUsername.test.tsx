@@ -78,3 +78,45 @@ test('username persists when switching language then saving', async () => {
   await waitFor(() => { assert.equal(calls.length, 1); });
   assert.equal(calls[0].username, 'gerryleonardo');
 });
+
+test('partial session refresh does not wipe typed username', async () => {
+  cleanup();
+  const calls: any[] = [];
+  const accessApi: any = {
+    updateUser: async (_id: string, patch: any) => {
+      calls.push(patch);
+      return { id: 'u1', email: 'a@b.com', displayName: patch.displayName, username: patch.username, roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [], preferences: patch.preferences };
+    },
+    uploadAvatar: async () => ({ url: '' }),
+  };
+  const session: any = {
+    user: { id: 'u1', email: 'a@b.com', displayName: 'Admin', username: '', roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [], preferences: { language: 'id', theme: 'system', notifications: {} } },
+  };
+  const ui = render(
+    React.createElement(LanguageProvider, null,
+      React.createElement(ThemeProvider, { enabled: true, children:
+        React.createElement(ProfileTab, { session, accessApi, onProfileUpdated: () => {} }),
+      }),
+    ),
+  );
+  const usernameInput = ui.getByLabelText(/username/i) as HTMLInputElement;
+  fireEvent.change(usernameInput, { target: { value: 'gerryleonardo' } });
+  assert.equal(usernameInput.value, 'gerryleonardo');
+
+  // Simulate sync refresh: same user but missing username field (partial auth payload)
+  const refreshedSession: any = { ...session, user: { ...session.user, username: '', preferences: { ...session.user.preferences } } };
+  ui.rerender(
+    React.createElement(LanguageProvider, null,
+      React.createElement(ThemeProvider, { enabled: true, children:
+        React.createElement(ProfileTab, { session: refreshedSession, accessApi, onProfileUpdated: () => {} }),
+      }),
+    ),
+  );
+
+  const usernameAfter = ui.getByLabelText(/username/i) as HTMLInputElement;
+  assert.equal(usernameAfter.value, 'gerryleonardo', 'username must survive partial session refresh');
+
+  fireEvent.click(ui.getByRole('button', { name: /simpan|save/i }));
+  await waitFor(() => { assert.equal(calls.length, 1); });
+  assert.equal(calls[0].username, 'gerryleonardo');
+});

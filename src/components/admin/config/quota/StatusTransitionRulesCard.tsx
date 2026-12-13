@@ -41,7 +41,7 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
       title="Aturan Transisi Status"
       description="Aturan alasan wajib dan batas pembatalan saat status reservasi berubah."
       hint="Kebijakan status: alasan wajib saat tolak/batalkan, dan apakah reservasi yang sudah disetujui boleh dibatalkan."
-      defaultOpen={false}
+      defaultOpen
     >
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">

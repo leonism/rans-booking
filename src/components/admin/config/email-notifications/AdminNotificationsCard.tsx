@@ -36,7 +36,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
       title={String(t('admin.configSections.adminNotificationsTitle'))}
       description={String(t('admin.configSections.adminNotificationsDesc'))}
       hint="Email kontak utama tetap digunakan; Anda dapat menambah penerima tambahan."
-      defaultOpen={false}
+      defaultOpen
     >
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">

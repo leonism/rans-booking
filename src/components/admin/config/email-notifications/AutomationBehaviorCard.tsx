@@ -28,7 +28,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
     title={String(t('admin.configSections.automationTitle'))}
     description={String(t('admin.configSections.automationDesc'))}
     hint="Kontrol perilaku pengingat dan ucapan terima kasih. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">

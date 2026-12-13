@@ -4,11 +4,13 @@ import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
 import { SpecialEventDaysSection } from '@/src/components/admin/config/SpecialEventDaysSection';
+import { BlockedDatesSection } from '@/src/components/admin/config/BlockedDatesSection';
 import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
 import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
 import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
 import { QuotaLimitsSection } from '@/src/components/admin/config/QuotaLimitsSection';
 import { ReservationFlowSection } from '@/src/components/admin/config/ReservationFlowSection';
+import { ReservationAutomationSection } from '@/src/components/admin/config/ReservationAutomationSection';
 import { SecurityDisplaySection } from '@/src/components/admin/config/SecurityDisplaySection';
 import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
 import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
@@ -169,7 +171,8 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           >
             {tabs.map(tab => {
               const isActive = activeSubTab === tab.id;
-              const labelKey = tab.id === 'security-display' ? 'admin.config.subtabs.security' : tab.id === 'special-events' ? 'admin.config.subtabs.specialEvents' : `admin.config.subtabs.${tab.id}`;
+              const labelKeyMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.security', 'special-events': 'admin.config.subtabs.specialEvents', 'blocked-dates': 'admin.config.subtabs.blockedDates', 'reservation-automation': 'admin.config.subtabs.reservationAutomation', 'admin-notifications': 'admin.config.subtabs.adminNotifications', 'calendar-settings': 'admin.config.subtabs.calendarSettings' };
+              const labelKey = labelKeyMap[tab.id] || `admin.config.subtabs.${tab.id}`;
               return (
                 <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
                   {String(t(labelKey))}
@@ -180,15 +183,20 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         </Tabs.ListContainer>
       </Tabs>
 
-      {activeMeta && (() => { const k = activeMeta.id === 'security-display' ? 'admin.config.subtabs.securityDesc' : activeMeta.id === 'special-events' ? 'admin.config.subtabs.specialEventsDesc' : `admin.config.subtabs.${activeMeta.id}Desc`; return <p className="-mt-1 text-xs leading-snug text-slate-500">{String(t(k))}</p>; })()}
+      {activeMeta && (() => { const kMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.securityDesc', 'special-events': 'admin.config.subtabs.specialEventsDesc', 'blocked-dates': 'admin.config.subtabs.blockedDatesDesc', 'reservation-automation': 'admin.config.subtabs.reservationAutomationDesc', 'admin-notifications': 'admin.config.subtabs.adminNotificationsDesc', 'calendar-settings': 'admin.config.subtabs.calendarSettingsDesc' }; const k = kMap[activeMeta.id] || `admin.config.subtabs.${activeMeta.id}Desc`; return <p className="-mt-1 text-xs leading-snug text-slate-500">{String(t(k))}</p>; })()}
 
       <div key={activeSubTab} className="animate-enter pt-1">
         {activeSubTab === 'availability' && <AvailabilitySection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
-        {activeSubTab === 'special-events' && <SpecialEventDaysSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />}
+        {activeSubTab === 'special-events' && <SpecialEventDaysSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen />}
+        {activeSubTab === 'blocked-dates' && <BlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
         {activeSubTab === 'reservation' && <ReservationFlowSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'reservation-automation' && <ReservationAutomationSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'quota' && <QuotaLimitsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'identity' && <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} />}
+        {activeSubTab === 'notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="visitor" />}
+        {activeSubTab === 'admin-notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="admin" />}
+        {activeSubTab === 'automation' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="automation" />}
+        {activeSubTab === 'calendar-settings' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="calendar" />}
         {activeSubTab === 'emails' && <EmailsTab embedded localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={hasUnsavedChanges} dataMode={dataMode} readOnly={readOnly} canSendTest={canSendTestEmail} />}
         {activeSubTab === 'public' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'security-display' && <SecurityDisplaySection localConfig={localConfig} setLocalConfig={setLocalConfig} />}

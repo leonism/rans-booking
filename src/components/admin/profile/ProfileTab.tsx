@@ -68,11 +68,22 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const { setTheme } = useTheme();
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>('profile');
-  const [displayName, setDisplayName] = useState(user?.displayName || '');
-  const [username, setUsername] = useState(user?.username || '');
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
-  const [prefs, setPrefs] = useState(() => defaultPrefs(user?.preferences));
+  const draftKey = `rans_profile_draft:${user?.id || 'anon'}`;
+  const readDraft = () => {
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed as any : null;
+    } catch { return null; }
+  };
+  const initialDraft = readDraft();
+
+  const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
+  const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || ''));
+  const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || ''));
+  const [avatarUrl, setAvatarUrl] = useState(typeof initialDraft?.avatarUrl === 'string' ? initialDraft.avatarUrl : (user?.avatarUrl || ''));
+  const [prefs, setPrefs] = useState(() => initialDraft?.prefs ? defaultPrefs(initialDraft.prefs) : defaultPrefs(user?.preferences));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -102,6 +113,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
       if (Object.keys(patch).length) setBaseline((prev) => ({ ...prev, ...patch }));
       return;
     }
+    const nextBaseline = next.username || !b.username ? next : { ...next, username: b.username };
+    const sameAsLocal =
+      d.displayName === (user?.displayName || '') &&
+      d.username === (nextBaseline.username || '') &&
+      (d.avatarUrl || '') === (user?.avatarUrl || '') &&
+      JSON.stringify(d.prefs) === JSON.stringify(next.prefs) &&
+      JSON.stringify(b) === JSON.stringify(nextBaseline);
+    if (sameAsLocal) return;
     setDisplayName(user?.displayName || '');
     // Don't wipe a known username when a partial/stale session payload omits it.
     if (next.username || !b.username) {
@@ -109,7 +128,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
     }
     setAvatarUrl(user?.avatarUrl || '');
     setPrefs(next.prefs);
-    setBaseline(next.username || !b.username ? next : { ...next, username: b.username });
+    setBaseline(nextBaseline);
     setSaveState('idle');
     setNotice(null);
   }, [user?.id, user?.username, user?.displayName, user?.avatarUrl, JSON.stringify(user?.preferences || null)]);
@@ -117,6 +136,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const dirty = displayName.trim() !== baseline.displayName
     || username.trim() !== baseline.username
     || JSON.stringify(prefs) !== JSON.stringify(baseline.prefs);
+
+  useEffect(() => {
+    try {
+      if (dirty) {
+        localStorage.setItem(draftKey, JSON.stringify({ activeSubTab, displayName, username, avatarUrl, prefs }));
+      } else {
+        localStorage.removeItem(draftKey);
+      }
+    } catch { /* ignore */ }
+  }, [dirty, draftKey, activeSubTab, displayName, username, avatarUrl, prefs]);
 
   const reset = () => {
     setDisplayName(baseline.displayName);

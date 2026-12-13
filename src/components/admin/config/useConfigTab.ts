@@ -11,16 +11,20 @@ import {
 } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
 
-export type ConfigSubTab = 'availability' | 'special-events' | 'reservation' | 'quota' | 'identity' | 'notifications' | 'emails' | 'public' | 'security-display' | 'sheets';
+export type ConfigSubTab = 'availability' | 'special-events' | 'blocked-dates' | 'reservation' | 'reservation-automation' | 'quota' | 'identity' | 'notifications' | 'admin-notifications' | 'automation' | 'calendar-settings' | 'emails' | 'public' | 'security-display' | 'sheets';
 export type ConfigScope = 'all' | 'reservation' | 'notifications' | 'settings';
 
 export const CONFIG_SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
   { id: 'availability', label: 'Ketersediaan', description: 'Jadwal, interval slot, hari operasional, waktu blokir, dan tanggal tutup' },
   { id: 'special-events', label: 'Hari Acara Khusus', description: 'Tanggal acara khusus, penutup slot, dan tujuan kunjungan terkait' },
+  { id: 'blocked-dates', label: 'Blokir Hari/Waktu', description: 'Tanggal libur, pengecualian, dan pola tutup berulang' },
   { id: 'reservation', label: 'Alur Reservasi', description: 'Persetujuan, perubahan jadwal, layanan mandiri publik, aturan status, auto-approve, dan penyelesaian' },
   { id: 'quota', label: 'Kuota & Batas', description: 'Batas waktu pemesanan, kuota slot/harian, pengecualian admin, dan kode reservasi' },
   { id: 'identity', label: 'Formulir', description: 'Pilihan tujuan kunjungan dan kebijakan formulir' },
-  { id: 'notifications', label: 'Notifikasi & Otomasi', description: 'Email pengunjung/admin, pengingat SLA, otomasi waktu, dan sinkronisasi kalender' },
+  { id: 'notifications', label: 'Notifikasi Pengunjung', description: 'Notifikasi email pengunjung' },
+  { id: 'admin-notifications', label: 'Notifikasi Admin', description: 'Notifikasi email admin, penerima, dan SLA' },
+  { id: 'automation', label: 'Perilaku otomatisasi', description: 'Pengingat, ucapan terima kasih, dan perilaku otomatisasi' },
+  { id: 'calendar-settings', label: 'Pengaturan Kalender', description: 'Sinkronisasi dan detail acara Google Calendar' },
   { id: 'emails', label: 'Template Email Notifikasi', description: 'Template email untuk pending, persetujuan, penolakan, perubahan jadwal, dan ucapan terima kasih' },
   { id: 'public', label: 'Konten Publik', description: 'Banner, pesan sukses, tautan, dan konten informasi publik' },
   { id: 'security-display', label: 'Keamanan & Tampilan', description: 'Sesi admin, persetujuan/retensi, serta format tanggal dan jam' },
@@ -29,8 +33,8 @@ export const CONFIG_SUBTABS: { id: ConfigSubTab; label: string; description: str
 
 export const CONFIG_SCOPE_TABS: Record<ConfigScope, ConfigSubTab[]> = {
   all: CONFIG_SUBTABS.map((t) => t.id),
-  reservation: ['availability', 'special-events', 'reservation', 'quota', 'identity'],
-  notifications: ['notifications', 'emails'],
+  reservation: ['availability', 'special-events', 'blocked-dates', 'reservation', 'reservation-automation', 'quota', 'identity'],
+  notifications: ['notifications', 'admin-notifications', 'automation', 'calendar-settings', 'emails'],
   settings: ['public', 'security-display', 'sheets'],
 };
 

@@ -89,7 +89,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'blocked-slot-policy',
-    subtab: 'availability',
+    subtab: 'blocked-dates',
     title: 'Kebijakan Waktu Blokir',
     description: 'Aturan override untuk slot yang tumpang tindih dengan waktu blokir.',
     keywords: [
@@ -98,7 +98,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'blocked-dates',
-    subtab: 'availability',
+    subtab: 'blocked-dates',
     title: 'Penutupan & Blokir Tanggal',
     description: 'Tanggal tutup penuh hari dan blokir rentang jam pada tanggal tertentu.',
     keywords: [
@@ -109,7 +109,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'recurring-blocked-dates',
-    subtab: 'availability',
+    subtab: 'blocked-dates',
     title: 'Pola Penutupan Berulang',
     description: 'Aturan penutupan berulang berdasarkan hari/bulan.',
     keywords: [
@@ -136,7 +136,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'public-self-service',
-    subtab: 'reservation',
+    subtab: 'reservation-automation',
     title: 'Layanan Mandiri Publik',
     description: 'Kelola reservasi sendiri dengan ID dan kode konfirmasi.',
     keywords: [

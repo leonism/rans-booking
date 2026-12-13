@@ -1935,15 +1935,22 @@ function handleUpdateAdminUser_(payload) {
     user.displayName = String(payload.displayName || "").trim();
     if (!user.displayName) return jsonResponse_({ success: false, error: "Nama tampilan wajib diisi." });
   }
+  var prevUsername = normalizeUsername_(user.username);
   if (wantsUsername) {
     user.username = normalizeUsername_(payload.username);
   } else {
-    user.username = normalizeUsername_(user.username);
+    user.username = prevUsername;
   }
-  var usernameError = validateUsername_(user.username);
-  if (usernameError) return jsonResponse_({ success: false, error: usernameError });
-  if (isUsernameTaken_(user.username, user.id)) {
-    return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
+  // Username required once set; legacy accounts with no username may keep it empty until they set one.
+  var usernameRequired = wantsUsername || !!prevUsername;
+  if (usernameRequired || user.username) {
+    var usernameError = validateUsername_(user.username);
+    if (usernameError) return jsonResponse_({ success: false, error: usernameError });
+    if (isUsernameTaken_(user.username, user.id)) {
+      return jsonResponse_({ success: false, error: "Username sudah digunakan. Pilih username lain." });
+    }
+  } else {
+    user.username = "";
   }
 
   if (wantsNotes) user.notes = String(payload.notes || "").trim();

@@ -30,7 +30,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
     title={String(t('admin.configSections.calendarSettingsTitle'))}
     description={String(t('admin.configSections.calendarSettingsDesc'))}
     hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
