@@ -16,6 +16,8 @@ import {
   RECORD_META_CLASS,
   RECORD_TITLE_CLASS,
 } from '@/src/components/admin/config/shared/recordCardStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface FullDayBlocksPanelProps {
   localConfig: SystemConfig;
@@ -37,7 +39,10 @@ interface FullDayBlocksPanelProps {
 export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
   localConfig, newDate, setNewDate, newReason, setNewReason, blockedDateError, setBlockedDateError,
   isSavingBlockedDate, pendingDeleteId, setPendingDeleteId, newDateId, newReasonId, onAdd, onRemove
-}) => (
+}) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
@@ -64,7 +69,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
           {isSavingBlockedDate ? 'Menyimpan...' : 'Tambah'}
         </button>
       </div>
-      {blockedDateError ? <p className={CONFIG_ERROR_CLASS} role="status">{blockedDateError}</p> : null}
+      {blockedDateError ? <p className={CONFIG_ERROR_CLASS} role="status">{tr(blockedDateError)}</p> : null}
     </div>
 
     <div>
@@ -97,7 +102,8 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
     {pendingDeleteId && (() => {
       const target = localConfig.blockedDates.find((bd) => bd.id === pendingDeleteId);
       if (!target) return null;
-      return <ConfirmDialog title="Hapus Tanggal Libur" description={<>Hapus blokir <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong>? Tanggal ini akan kembali tersedia untuk pemesanan.</>} confirmLabel="Hapus" tone="danger" onCancel={() => setPendingDeleteId(null)} onConfirm={() => onRemove(target.id)} />;
+      return <ConfirmDialog title="Hapus Tanggal Libur" description={<>Hapus blokir <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong>{tr('? Tanggal ini akan kembali tersedia untuk pemesanan.')}</>} confirmLabel="Hapus" tone="danger" onCancel={() => setPendingDeleteId(null)} onConfirm={() => onRemove(target.id)} />;
     })()}
   </>
-);
+  );
+};

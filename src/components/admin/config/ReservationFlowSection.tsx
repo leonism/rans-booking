@@ -5,6 +5,7 @@ import { AutoApproveConditionsCard } from '@/src/components/admin/config/quota/A
 import { CompletionModeCard } from '@/src/components/admin/config/quota/CompletionModeCard';
 import { PublicSelfServiceCard } from '@/src/components/admin/config/quota/PublicSelfServiceCard';
 import { StatusTransitionRulesCard } from '@/src/components/admin/config/quota/StatusTransitionRulesCard';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ReservationFlowSectionProps {
   localConfig: SystemConfig;
@@ -14,7 +15,9 @@ interface ReservationFlowSectionProps {
 export const ReservationFlowSection: React.FC<ReservationFlowSectionProps> = ({
   localConfig,
   setLocalConfig
-}) => (
+}) => {
+  const { t } = useI18n();
+  return (
   <div className="space-y-4 sm:space-y-5">
     <ApprovalFlowCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
     <PublicSelfServiceCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
@@ -22,4 +25,5 @@ export const ReservationFlowSection: React.FC<ReservationFlowSectionProps> = ({
     <AutoApproveConditionsCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
     <CompletionModeCard localConfig={localConfig} setLocalConfig={setLocalConfig} />
   </div>
-);
+  );
+};

@@ -4,6 +4,7 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { todayString } from '@/src/utils/date';
 import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
 import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface DetailsStepProps {
   form: CreateBookingForm;
@@ -11,6 +12,7 @@ interface DetailsStepProps {
 }
 
 export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
+  const tr = useAdminGlossary();
   const slotMax = Math.max(1, Number(config.maxVisitorsPerSlot) || 1);
   const countMin = Math.min(slotMax, Math.max(1, Number(form.effectiveVisitorMin) || 1));
   const countMax = Math.max(countMin, Math.min(slotMax, Number(form.effectiveVisitorMax) || slotMax));
@@ -89,7 +91,7 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
           ))}
         </NativeSelect>
         {form.isPurposeLocked ? (
-          <p className="mt-1 text-xs text-emerald-700">Tujuan ini mengikuti pengaturan Hari Acara Khusus dan tidak dapat diubah.</p>
+          <p className="mt-1 text-xs text-emerald-700">{tr('Tujuan ini mengikuti pengaturan Hari Acara Khusus dan tidak dapat diubah.')}</p>
         ) : null}
         {form.selectedPurpose?.extraInstructions ? (
           <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs text-blue-900 whitespace-pre-wrap">

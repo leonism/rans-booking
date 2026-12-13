@@ -25,6 +25,8 @@ import {
   RECORD_TITLE_CLASS,
 } from '@/src/components/admin/config/shared/recordCardStyles';
 import { CONFIG_ERROR_CLASS, CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props {
   localConfig: SystemConfig;
@@ -37,6 +39,8 @@ function newId(): string {
 }
 
 export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const events = useMemo(() => normalizeSpecialEventDays(localConfig.specialEventDays), [localConfig.specialEventDays]);
   const purposes = useMemo(() => normalizeVisitPurposes(localConfig.visitPurposes).filter((p) => p.isPublished !== false), [localConfig.visitPurposes]);
   const enabled = localConfig.specialEventDaysEnabled !== false;
@@ -132,8 +136,8 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
   return (
     <SectionCard
       id="special-event-days"
-      title="Hari Acara Khusus"
-      description="Atur tanggal acara khusus: sepenuh hari (tutup kunjungan biasa) atau periode waktu tertentu (hanya blokir periode acara, di luar itu kunjungan biasa tetap bisa)."
+      title={String(t('admin.configSections.specialDaysTitle'))}
+      description={String(t('admin.configSections.specialDaysDesc'))}
       hint="Contoh: HUT RAnS, Maulid Nabi, Lebaran. Mode sepenuh hari mengunci tujuan kunjungan ke acara. Mode periode waktu hanya memblokir jam acara."
       defaultOpen={defaultOpen}
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{events.length}</span>}
@@ -143,7 +147,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan Hari Acara Khusus</span>
+                <span>{tr('Aktifkan Hari Acara Khusus')}</span>
                 <InlineInfo label="Aktifkan Hari Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan hari acara khusus.</span>
@@ -151,7 +155,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
             <Switch
               checked={enabled}
               onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, specialEventDaysEnabled: checked }))}
-              aria-label="Aktifkan Hari Acara Khusus"
+              aria-label={String(t('admin.a11y.activateSpecialDays'))}
             />
           </div>
         </div>
@@ -175,7 +179,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
           </div>
           <div className="min-w-0">
             <label htmlFor="special-event-title" className={CONFIG_LABEL_CLASS}>Nama acara</label>
-            <input id="special-event-title" type="text" value={String(draft.title || '')} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} placeholder="Contoh: Maulid Nabi" className={CONFIG_INPUT_CLASS} />
+            <input id="special-event-title" type="text" value={String(draft.title || '')} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} placeholder={String(t('admin.a11y.eventTitlePlaceholder'))} className={CONFIG_INPUT_CLASS} />
           </div>
           <div className="min-w-0 sm:col-span-2">
             <label htmlFor="special-event-coverage" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
@@ -190,7 +194,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               className={CONFIG_SELECT_ALIGN_CLASS}
             >
               <NativeSelectOption value="full_day">Sepenuh hari (blokir kunjungan biasa seharian)</NativeSelectOption>
-              <NativeSelectOption value="time_window">Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)</NativeSelectOption>
+              <NativeSelectOption value="time_window">{tr('Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)')}</NativeSelectOption>
             </NativeSelect>
           </div>
           {draft.coverage === 'time_window' && (
@@ -229,7 +233,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
           </div>
           <div className="min-w-0 sm:col-span-2">
             <label htmlFor="special-event-description" className={CONFIG_LABEL_CLASS}>Deskripsi (opsional)</label>
-            <input id="special-event-description" type="text" value={String(draft.description || '')} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder="Info singkat untuk pengunjung" className={CONFIG_INPUT_CLASS} />
+            <input id="special-event-description" type="text" value={String(draft.description || '')} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder={String(t('admin.a11y.eventDescPlaceholder'))} className={CONFIG_INPUT_CLASS} />
           </div>
         </div>
         {error && <p className={CONFIG_ERROR_CLASS} role="status">{error}</p>}
@@ -289,10 +293,10 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                       </TooltipTrigger>
                       <TooltipContent showArrow>{ev.isPublished !== false ? 'Status: Published. Klik untuk unpublish (sembunyikan dari wizard publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di wizard publik).'}</TooltipContent>
                     </Tooltip>
-                    <button type="button" onClick={() => startEdit(ev)} className={ACTION_BTN} aria-label={`Edit acara ${ev.title}`} title="Edit acara">
+                    <button type="button" onClick={() => startEdit(ev)} className={ACTION_BTN} aria-label={`${String(t('admin.a11y.editEvent'))} ${ev.title}`} title={String(t('admin.a11y.editEvent'))}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <button type="button" onClick={() => removeEvent(ev.id)} className={ACTION_BTN} aria-label={`Hapus acara ${ev.title}`} title="Hapus acara">
+                    <button type="button" onClick={() => removeEvent(ev.id)} className={ACTION_BTN} aria-label={`${String(t('admin.a11y.deleteEvent'))} ${ev.title}`} title={String(t('admin.a11y.deleteEvent'))}>
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>

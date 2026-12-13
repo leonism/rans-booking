@@ -22,6 +22,7 @@ test('BookingStatusBadge renders label for each known status', async () => {
   const React = await import('react');
   const { render, screen, cleanup } = await import('@testing-library/react');
   const { BookingStatusBadge } = await import('@/src/components/admin/shared/BookingStatusBadge.tsx');
+  const { LanguageProvider } = await import('@/src/i18n/LanguageContext.tsx');
 
   const cases: Array<[any, string]> = [
     ['pending', 'Menunggu'],
@@ -33,7 +34,7 @@ test('BookingStatusBadge renders label for each known status', async () => {
   ];
 
   for (const [status, label] of cases) {
-    render(React.createElement(BookingStatusBadge, { status }));
+    render(React.createElement(LanguageProvider, null, React.createElement(BookingStatusBadge, { status })));
     assert.ok(screen.getByText(label));
     cleanup();
   }
@@ -44,7 +45,8 @@ test('BookingStatusBadge returns nothing for unknown status', async () => {
   const React = await import('react');
   const { render, cleanup } = await import('@testing-library/react');
   const { BookingStatusBadge } = await import('@/src/components/admin/shared/BookingStatusBadge.tsx');
-  const { container } = render(React.createElement(BookingStatusBadge, { status: 'bogus' as any }));
+  const { LanguageProvider } = await import('@/src/i18n/LanguageContext.tsx');
+  const { container } = render(React.createElement(LanguageProvider, null, React.createElement(BookingStatusBadge, { status: 'bogus' as any })));
   assert.equal(container.textContent, '');
   cleanup();
 });

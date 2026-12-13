@@ -8,6 +8,7 @@ import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { Switch } from '@/src/components/ui/switch';
 import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface AutoApproveConditionsCardProps {
   localConfig: SystemConfig;
@@ -20,6 +21,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
   localConfig,
   setLocalConfig
 }) => {
+  const tr = useAdminGlossary();
   const workflow = normalizeApprovalWorkflow(localConfig.approvalWorkflow);
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
   const operatingDays = normalizeOperatingDays(localConfig.operatingDays);
@@ -74,9 +76,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                   hint="Jika aktif, reservasi yang memenuhi semua syarat yang dipilih akan langsung disetujui saat dibuat (termasuk saat mode dasar manual), selama validasi kapasitas/slot terpenuhi."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-                Reservasi yang memenuhi syarat akan langsung disetujui.
-              </span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Reservasi yang memenuhi syarat akan langsung disetujui.')}</span>
             </span>
             <Switch
               checked={cond.enabled}
@@ -89,7 +89,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
         <div className={`rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4 ${cond.enabled ? '' : 'opacity-60'}`}>
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Syarat Auto-approve</p>
-            <p className="mt-0.5 text-xs text-slate-500">Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi.')}</p>
           </div>
 
           <div className="space-y-4">

@@ -9,6 +9,8 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { useVisitPurposesSection } from '@/src/components/admin/config/useVisitPurposesSection';
 import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_SELECT_ALIGN_CLASS, CONFIG_HELP_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { RECORD_ICON_ACTION_CLASS as ACTION_BTN } from '@/src/components/admin/config/shared/recordCardStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface VisitPurposesSectionProps {
   localConfig: SystemConfig;
@@ -21,6 +23,8 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   setLocalConfig,
   defaultOpen = true
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const vm = useVisitPurposesSection({ localConfig, setLocalConfig, defaultOpen });
   const { open, setOpen, contentId, purposes, confirmRemoveIndex } = vm;
   const confirmRemoveTarget = confirmRemoveIndex !== null ? purposes[confirmRemoveIndex] ?? null : null;
@@ -38,9 +42,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
               hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
             />
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-            Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.
-          </p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Tooltip placement="top">
@@ -60,7 +62,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
             </TooltipTrigger>
-            <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
+            <TooltipContent showArrow>{String(t(open ? 'admin.common.hideSection' : 'admin.common.showSection'))}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -70,7 +72,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Tujuan Kunjungan</p>
-              <p className="mt-0.5 text-xs text-slate-500">Kelola label, deskripsi, batas pengunjung, dan aturan per tujuan. Perubahan diterapkan setelah konfigurasi disimpan.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Kelola label, deskripsi, batas pengunjung, dan aturan per tujuan. Perubahan diterapkan setelah konfigurasi disimpan.')}</p>
             </div>
           <div className="space-y-2.5">
             {purposes.map((purpose, index) => {
@@ -118,7 +120,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             'active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
                           ].join(' ')}
                           aria-label={`Geser urutan tujuan ${purpose.label || purpose.id}`}
-                          title="Seret untuk mengubah urutan"
+                          title={String(t('admin.a11y.dragReorderItem'))}
                           onClick={(e) => e.preventDefault()}
                         >
                           <GripVertical className="h-4 w-4" aria-hidden="true" />
@@ -134,7 +136,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           }}
                           className={`${CONFIG_CONTROL_CLASS} w-16 text-center font-semibold`}
                           aria-label={`Urutan tujuan ${purpose.label || purpose.id} (0 = pertama)`}
-                          title="Urutan tampil (0 = pertama)"
+                          title={String(t('admin.a11y.displayOrder'))}
                         />
                       </div>
                     </div>
@@ -154,7 +156,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         value={purpose.label}
                         onChange={(e) => vm.handleChange(index, { label: e.target.value })}
                         className={CONFIG_INPUT_CLASS}
-                        placeholder="Contoh: Silaturahmi"
+                        placeholder={String(t('admin.a11y.purposeLabelPlaceholder'))}
                       />
                       <p className={CONFIG_HELP_CLASS}>
                         ID: <span className="font-mono text-slate-700">{purpose.id}</span>
@@ -173,10 +175,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             ? 'border-amber-300 focus:border-amber-400 focus:ring-amber-200/50'
                             : 'border-slate-200 focus:border-brand-primary focus:ring-brand-primary/15'
                         }`}
-                        placeholder="Penjelasan singkat tujuan kunjungan (min. 10 karakter)"
+                        placeholder={String(t('admin.a11y.purposeDescPlaceholder'))}
                       />
                       {(purpose.description || '').trim().length > 0 && (purpose.description || '').trim().length < 10 && (
-                        <p className="mt-1 text-[length:var(--text-11)] text-amber-700">Deskripsi minimal 10 karakter agar kartu tujuan tampil informatif di sisi publik.</p>
+                        <p className="mt-1 text-[length:var(--text-11)] text-amber-700">{tr('Deskripsi minimal 10 karakter agar kartu tujuan tampil informatif di sisi publik.')}</p>
                       )}
                     </div>
                     <div className="flex items-end gap-1.5 sm:pt-5">
@@ -239,7 +241,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                           }}
                           className={CONFIG_INPUT_CLASS}
-                          placeholder="Opsional"
+                          placeholder={String(t('admin.a11y.optionalPlaceholder'))}
                         />
                       </div>
                       <div>
@@ -257,7 +259,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
                           }}
                           className={CONFIG_INPUT_CLASS}
-                          placeholder="Opsional"
+                          placeholder={String(t('admin.a11y.optionalPlaceholder'))}
                         />
                       </div>
                       <div className="sm:col-span-2 lg:col-span-2">
@@ -277,7 +279,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           <NativeSelectOption value="manual">Manual (wajib disetujui admin)</NativeSelectOption>
                           <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
                         </NativeSelect>
-                        <p className={CONFIG_HELP_CLASS}>Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.</p>
+                        <p className={CONFIG_HELP_CLASS}>{tr('Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.')}</p>
                       </div>
 
                       <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
@@ -309,7 +311,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           value={purpose.extraInstructions || ''}
                           onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
                           className={CONFIG_TEXTAREA_CLASS}
-                          placeholder="Contoh: Untuk syukuran, mohon cantumkan jumlah anak & rencana kegiatan singkat."
+                          placeholder={String(t('admin.a11y.purposeInstructionsPlaceholder'))}
                         />
                       </div>
                     </div>
@@ -319,9 +321,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             })}
           </div>
 
-          <p className="mt-3 text-xs leading-snug text-slate-500">
-            Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.
-          </p>
+          <p className="mt-3 text-xs leading-snug text-slate-500">{tr('Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.')}</p>
           </div>
           <div className="flex justify-end">
             <Tooltip placement="top">
@@ -343,11 +343,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
 
       {confirmRemoveTarget && confirmRemoveIndex !== null && (
         <ConfirmDialog
-          title="Hapus Tujuan Kunjungan"
+          title={String(t('admin.a11y.deleteVisitPurpose'))}
           description={
             <>
-              Hapus tujuan <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi. Reservasi lama tetap terbaca berdasarkan ID tujuan yang tersimpan.
-            </>
+              Hapus tujuan <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>{tr('? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi. Reservasi lama tetap terbaca berdasarkan ID tujuan yang tersimpan.')}</>
           }
           confirmLabel="Hapus Tujuan"
           tone="danger"

@@ -6,6 +6,8 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { CONFIG_HELP_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface BlockedSlotPolicyCardProps {
   policies: OperationPolicies;
@@ -13,13 +15,15 @@ interface BlockedSlotPolicyCardProps {
 }
 
 export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ policies, updatePolicies }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const blocked = policies.blockedSlotOverride;
 
   return (
     <SectionCard
       id="blocked-slot-policy"
-      title="Kebijakan Waktu Blokir"
-      description="Atur apakah slot yang tumpang tindih dengan waktu blokir dapat dipilih, oleh siapa, dan bagaimana kuota diperlakukan."
+      title={String(t('admin.configSections.blockedSlotPolicyTitle'))}
+      description={String(t('admin.configSections.blockedSlotPolicyDesc'))}
       hint="Pengecualian untuk waktu blokir slot. Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride."
       defaultOpen={false}
     >
@@ -28,15 +32,13 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Izinkan reservasi pada waktu blokir slot</span>
+                <span>{tr('Izinkan reservasi pada waktu blokir slot')}</span>
                 <InlineInfo
                   label="Izinkan reservasi pada waktu blokir slot"
                   hint="Jika aktif, slot yang tumpang tindih dengan Waktu Blokir Slot Kunjungan dapat dipilih sesuai pengaturan aktor. Tidak berlaku untuk tanggal diblokir, hari non-operasional, atau slot yang sudah lewat."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-                Izinkan pemilihan slot yang tumpang tindih dengan waktu blokir (bukan tanggal/hari tutup/slot lewat).
-              </span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Izinkan pemilihan slot yang tumpang tindih dengan waktu blokir (bukan tanggal/hari tutup/slot lewat).')}</span>
             </span>
             <Switch
               checked={!!blocked.enabled}
@@ -52,7 +54,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Aturan Override</p>
-              <p className="mt-0.5 text-xs text-slate-500">Tentukan siapa yang boleh override dan bagaimana peringatan ditampilkan.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan siapa yang boleh override dan bagaimana peringatan ditampilkan.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div className="min-w-0">
@@ -77,7 +79,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                   <NativeSelectOption value="admin">Admin (/buna) saja</NativeSelectOption>
                   <NativeSelectOption value="both">Publik &amp; Admin</NativeSelectOption>
                 </NativeSelect>
-                <p className={CONFIG_HELP_CLASS}>Hanya berlaku jika override waktu blokir aktif.</p>
+                <p className={CONFIG_HELP_CLASS}>{tr('Hanya berlaku jika override waktu blokir aktif.')}</p>
               </div>
 
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
@@ -149,9 +151,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
-            Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.
-          </div>
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.')}</div>
         </fieldset>
       </div>
     </SectionCard>

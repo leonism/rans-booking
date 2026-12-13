@@ -1,20 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Bell,
   CalendarCheck,
-  Database,
   History,
   Home,
   LogOut,
-  Mail,
   MoreHorizontal,
   Plus,
   Search,
   Settings,
-  Shield
+  Shield,
+  SlidersHorizontal,
+  UserRound
 } from 'lucide-react';
 import type { AdminTabId } from '@/src/components/admin/types';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tabs } from '@/src/components/ui/Tabs';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const MORE_PANEL_EXIT_MS = 180;
 
@@ -39,22 +41,21 @@ interface AdminTabsProps {
   allowedTabs?: AdminTabId[];
 }
 
-const TABS: Array<{
+const TAB_DEFS: Array<{
   id: AdminTabId;
-  label: string;
-  shortLabel: string;
+  labelKey: string;
+  shortKey: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'bookings', label: 'Daftar Reservasi', shortLabel: 'Reservasi', icon: Home },
-  { id: 'calendar', label: 'Kalender & Kepadatan', shortLabel: 'Kalender', icon: CalendarCheck },
-  { id: 'emails', label: 'Template Email Notifikasi', shortLabel: 'Email', icon: Mail },
-  { id: 'logs', label: 'Log Aktivitas', shortLabel: 'Log', icon: History },
-  { id: 'access', label: 'Akses & Peran', shortLabel: 'Akses', icon: Shield },
-  { id: 'config', label: 'Konfigurasi Sistem', shortLabel: 'Config', icon: Settings },
-  { id: 'sheets', label: 'Google Sheets & Script', shortLabel: 'Sheets', icon: Database }
+  { id: 'bookings', labelKey: 'admin.nav.bookings', shortKey: 'admin.nav.bookingsShort', icon: Home },
+  { id: 'calendar', labelKey: 'admin.nav.calendar', shortKey: 'admin.nav.calendarShort', icon: CalendarCheck },
+  { id: 'reservation', labelKey: 'admin.nav.reservation', shortKey: 'admin.nav.reservationShort', icon: SlidersHorizontal },
+  { id: 'notifications', labelKey: 'admin.nav.notifications', shortKey: 'admin.nav.notificationsShort', icon: Bell },
+  { id: 'logs', labelKey: 'admin.nav.logs', shortKey: 'admin.nav.logsShort', icon: History },
+  { id: 'access', labelKey: 'admin.nav.access', shortKey: 'admin.nav.accessShort', icon: Shield },
+  { id: 'settings', labelKey: 'admin.nav.settings', shortKey: 'admin.nav.settingsShort', icon: Settings },
+  { id: 'profile', labelKey: 'admin.nav.profile', shortKey: 'admin.nav.profileShort', icon: UserRound }
 ];
-
-const MORE_TABS = TABS.filter(tab => tab.id !== 'bookings' && tab.id !== 'calendar');
 
 export const AdminTabs: React.FC<AdminTabsProps> = ({
   activeTab,
@@ -69,6 +70,9 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   isLoading = false,
   allowedTabs
 }) => {
+  const { t } = useI18n();
+  const TABS = TAB_DEFS.map(tab => ({ ...tab, label: String(t(tab.labelKey)), shortLabel: String(t(tab.shortKey)) }));
+  const MORE_TABS = TABS.filter(tab => tab.id !== 'bookings' && tab.id !== 'calendar');
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreRendered, setMoreRendered] = useState(false);
   const [moreClosing, setMoreClosing] = useState(false);
@@ -131,7 +135,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
   const moreTabs = visibleTabs.filter(
-    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'emails'
+    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar'
   );
 
   const mobileNavItemBase = [
@@ -142,7 +146,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   ].join(' ');
   const mobileIconWrap = (active: boolean) =>
     `relative inline-flex h-8 w-11 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${
-      active ? 'bg-brand-light/80' : ''
+      active ? 'bg-brand-light/80 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20' : ''
     }`;
 
   return (
@@ -150,7 +154,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       {/* Desktop: top tab strip */}
       <div className="mb-4 hidden md:block sm:mb-5">
         {isLoading ? (
-          <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label="Memuat navigasi admin">
+          <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label={String(t('admin.a11y.adminNavLoading'))}>
             <div className="flex min-w-max flex-nowrap items-center gap-2">
               {TABS.map(tab => (
                 <Skeleton key={tab.id} className="h-10 w-40 rounded-xl" />
@@ -159,11 +163,11 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
           </div>
         ) : (
           <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
-            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5">
+            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5 dark:border-slate-700/80">
               <Tabs.List
-                aria-label="Navigasi admin"
-                className="flex min-w-max flex-nowrap items-center gap-0.5"
-                indicatorClassName="rounded-xl bg-brand-light/70"
+                aria-label={String(t('admin.a11y.adminNav'))}
+                className="flex min-w-max flex-nowrap items-center gap-1"
+                indicatorClassName="rounded-xl bg-brand-light/70 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20"
               >
                 {visibleTabs.map(tab => {
                   const Icon = tab.icon;
@@ -174,8 +178,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       id={tab.id}
                       className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
                         isActive
-                          ? 'text-brand-dark'
-                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                          ? 'text-brand-dark dark:text-rose-100'
+                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                       }`}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +192,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       {tab.id === 'bookings' && pendingCount === 0 && (
                         <span
                           className={`relative -translate-y-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-bold leading-none tabular-nums shadow-sm ${
-                            isActive ? 'bg-white/80 text-brand-dark' : 'bg-brand-primary text-white'
+                            isActive ? 'bg-white/80 text-brand-dark dark:bg-rose-400/20 dark:text-rose-100' : 'bg-brand-primary text-white'
                           }`}
                         >
                           {bookingsCount}
@@ -206,14 +210,14 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       {/* Mobile: bottom navigation bar */}
       <nav
         ref={navRef}
-        aria-label="Navigasi admin"
-        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/60 bg-white/75 shadow-bottom-nav backdrop-blur-lg md:hidden"
+        aria-label={String(t('admin.a11y.adminNav'))}
+        className="fixed inset-x-3 bottom-[calc(15px+env(safe-area-inset-bottom))] z-40 rounded-3xl border border-slate-200/60 bg-white/75 shadow-bottom-nav backdrop-blur-lg dark:border-slate-700/70 dark:bg-slate-900/92 dark:shadow-[0_8px_32px_-8px_rgba(0,0,0,0.55)] md:hidden"
       >
         {isLoading ? (
           <div
             className="mx-auto flex max-w-lg items-center px-1 pt-1 pb-1"
             aria-busy="true"
-            aria-label="Memuat navigasi admin"
+            aria-label={String(t('admin.a11y.adminNavLoading'))}
           >
             <div className="grid min-w-0 flex-1 grid-cols-5 gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -235,7 +239,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 aria-hidden={!moreOpen || moreClosing}
               >
                 <div className="overflow-hidden">
-                  <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1">
+                  <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1 dark:border-slate-700/70">
                     {moreTabs.map(tab => {
                       const Icon = tab.icon;
                       const isActive = activeTab === tab.id;
@@ -248,7 +252,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                             onSelect(tab.id);
                           }}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
+                          className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
                         >
                           <span className={mobileIconWrap(isActive)}>
                             <Icon className="h-5 w-5" aria-hidden="true" />
@@ -264,12 +268,12 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                         onClick={() => {
                           onLogout();
                         }}
-                        className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
+                        className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200`}
                       >
                         <span className="relative inline-flex h-8 w-11 items-center justify-center rounded-full">
                           <LogOut className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <span className="max-w-full truncate px-0">Keluar</span>
+                        <span className="max-w-full truncate px-0">{String(t('admin.nav.logout'))}</span>
                       </button>
                     )}
                   </div>
@@ -290,7 +294,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       onSelect(tab.id);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
+                    className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
                   >
                     <span className={mobileIconWrap(isActive)}>
                       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -339,14 +343,14 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 onClick={() => {
                   onOpenSearch?.();
                 }}
-                aria-label="Cari"
-                title="Cari"
-                className={`${mobileNavItemBase} text-slate-500 active:text-slate-700`}
+                aria-label={String(t('admin.nav.search'))}
+                title={String(t('admin.nav.search'))}
+                className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200`}
               >
                 <span className={mobileIconWrap(false)}>
                   <Search className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="max-w-full truncate px-0">Cari</span>
+                <span className="max-w-full truncate px-0">{String(t('admin.nav.search'))}</span>
               </button>
 
               <button
@@ -354,9 +358,9 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 onClick={() => setMoreOpen(value => !value)}
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
-                aria-label="Menu lainnya"
-                title="Menu lainnya"
-                className={`${mobileNavItemBase} ${moreOpen || moreTabs.some((t) => t.id === activeTab) ? 'text-brand-dark' : 'text-slate-500 active:text-slate-700'}`}
+                aria-label={String(t('admin.a11y.moreMenu'))}
+                title={String(t('admin.a11y.moreMenu'))}
+                className={`${mobileNavItemBase} ${moreOpen || moreTabs.some((t) => t.id === activeTab) ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
               >
                 <span className={mobileIconWrap(moreOpen || moreTabs.some((t) => t.id === activeTab))}>
                   <MoreHorizontal className="h-5 w-5" aria-hidden="true" />

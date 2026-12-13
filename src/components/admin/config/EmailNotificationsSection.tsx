@@ -5,6 +5,8 @@ import { VisitorNotificationsCard } from '@/src/components/admin/config/email-no
 import { AutomationBehaviorCard } from '@/src/components/admin/config/email-notifications/AutomationBehaviorCard';
 import { AdminNotificationsCard } from '@/src/components/admin/config/email-notifications/AdminNotificationsCard';
 import { CalendarSettingsCard } from '@/src/components/admin/config/email-notifications/CalendarSettingsCard';
+import { Tabs } from '@/src/components/ui/Tabs';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface EmailNotificationsSectionProps {
   localConfig: SystemConfig;
@@ -12,11 +14,15 @@ interface EmailNotificationsSectionProps {
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
 }
 
+type NotifSubTab = 'visitor' | 'admin' | 'automation' | 'calendar';
+
 export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps> = ({
   localConfig,
   setLocalConfig,
   onTestCalendarConnection
 }) => {
+  const { t } = useI18n();
+  const [activeSubTab, setActiveSubTab] = useState<NotifSubTab>('visitor');
   const notificationSettings = useMemo(
     () => normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
     [localConfig.notificationSettings, localConfig.emailNotificationVisitor, localConfig.emailNotificationAdmin]
@@ -93,31 +99,63 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
     setRecipientDraft('');
   };
 
+  const tabs: Array<{ id: NotifSubTab; label: string }> = [
+    { id: 'visitor', label: String(t('admin.configSections.visitorNotificationsTitle')) },
+    { id: 'admin', label: String(t('admin.configSections.adminNotificationsTitle')) },
+    { id: 'automation', label: String(t('admin.configSections.automationTitle')) },
+    { id: 'calendar', label: String(t('admin.configSections.calendarSettingsTitle')) },
+  ];
+
   return (
     <div className="space-y-4 sm:space-y-5">
-      <VisitorNotificationsCard notificationSettings={notificationSettings} updateNotification={updateNotification} />
-      <AutomationBehaviorCard
-        localConfig={localConfig}
-        setLocalConfig={setLocalConfig}
-        automationSettings={automationSettings}
-        updateAutomation={updateAutomation}
-      />
-      <AdminNotificationsCard
-        localConfig={localConfig}
-        setLocalConfig={setLocalConfig}
-        notificationSettings={notificationSettings}
-        updateNotification={updateNotification}
-        recipientDraft={recipientDraft}
-        setRecipientDraft={setRecipientDraft}
-        addRecipient={addRecipient}
-      />
-      <CalendarSettingsCard
-        localConfig={localConfig}
-        calendarSettings={calendarSettings}
-        updateCalendar={updateCalendar}
-        calendarTest={calendarTest}
-        onTestCalendarConnection={handleTestCalendarConnection}
-      />
+      <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as NotifSubTab)}>
+        <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
+          <Tabs.List aria-label={String(t('admin.nav.notifications'))} className="flex min-w-max flex-nowrap items-center gap-1" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
+            {tabs.map((tab) => {
+              const isActive = activeSubTab === tab.id;
+              return (
+                <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
+                  {tab.label}
+                </Tabs.Tab>
+              );
+            })}
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
+
+      <div key={activeSubTab} className="animate-enter space-y-4 sm:space-y-5">
+        {activeSubTab === 'visitor' && (
+          <VisitorNotificationsCard notificationSettings={notificationSettings} updateNotification={updateNotification} />
+        )}
+        {activeSubTab === 'admin' && (
+          <AdminNotificationsCard
+            localConfig={localConfig}
+            setLocalConfig={setLocalConfig}
+            notificationSettings={notificationSettings}
+            updateNotification={updateNotification}
+            recipientDraft={recipientDraft}
+            setRecipientDraft={setRecipientDraft}
+            addRecipient={addRecipient}
+          />
+        )}
+        {activeSubTab === 'automation' && (
+          <AutomationBehaviorCard
+            localConfig={localConfig}
+            setLocalConfig={setLocalConfig}
+            automationSettings={automationSettings}
+            updateAutomation={updateAutomation}
+          />
+        )}
+        {activeSubTab === 'calendar' && (
+          <CalendarSettingsCard
+            localConfig={localConfig}
+            calendarSettings={calendarSettings}
+            updateCalendar={updateCalendar}
+            calendarTest={calendarTest}
+            onTestCalendarConnection={handleTestCalendarConnection}
+          />
+        )}
+      </div>
     </div>
   );
 };

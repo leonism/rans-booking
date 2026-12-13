@@ -3,14 +3,18 @@ import { Check, CheckCircle2, Loader2, RotateCcw, Save, Settings } from 'lucide-
 import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
+import { SpecialEventDaysSection } from '@/src/components/admin/config/SpecialEventDaysSection';
 import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
 import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
 import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
 import { QuotaLimitsSection } from '@/src/components/admin/config/QuotaLimitsSection';
 import { ReservationFlowSection } from '@/src/components/admin/config/ReservationFlowSection';
 import { SecurityDisplaySection } from '@/src/components/admin/config/SecurityDisplaySection';
+import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
+import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
 import { Tabs } from '@/src/components/ui/Tabs';
-import { CONFIG_SUBTABS, type ConfigSubTab, useConfigTab } from '@/src/components/admin/config/useConfigTab';
+import { getConfigSubTabs, type ConfigScope, type ConfigSubTab, useConfigTab } from '@/src/components/admin/config/useConfigTab';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 export type { ConfigSubTab } from '@/src/components/admin/config/useConfigTab';
 
@@ -20,22 +24,33 @@ interface ConfigTabProps {
   onUpdateConfig: (newConfig: SystemConfig) => Promise<SystemConfig | null>;
   onCancelChanges?: () => void;
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
+  onSendTestEmail: (subject: string, body: string, additionalRecipients?: string[]) => Promise<{ ok: boolean; message: string }>;
+  canSendTestEmail?: boolean;
   hasUnsavedChanges?: boolean;
   dataMode?: DataMode | null;
   isLoading?: boolean;
   readOnly?: boolean;
   requestedSubTab?: ConfigSubTab | null;
   onRequestedSubTabHandled?: () => void;
+  scope?: ConfigScope;
+  title?: string;
+  subtitle?: string;
 }
 
 export const ConfigTab: React.FC<ConfigTabProps> = ({
   localConfig, setLocalConfig, onUpdateConfig, onCancelChanges, onTestCalendarConnection,
+  onSendTestEmail, canSendTestEmail = true,
   hasUnsavedChanges = false, dataMode = null, isLoading = false, readOnly = false,
-  requestedSubTab = null, onRequestedSubTabHandled
+  requestedSubTab = null, onRequestedSubTabHandled, scope = 'all', title, subtitle
 }) => {
+  const { t } = useI18n();
+  const tabs = getConfigSubTabs(scope);
   const { saveState, activeSubTab, setActiveSubTab, handleSaveConfig, resetSaveState } = useConfigTab({
-    localConfig, setLocalConfig, onUpdateConfig, requestedSubTab, onRequestedSubTabHandled
+    localConfig, setLocalConfig, onUpdateConfig, requestedSubTab, onRequestedSubTabHandled,
+    allowedSubTabs: tabs.map((tab) => tab.id)
   });
+  const resolvedTitle = title || String(t('admin.config.title'));
+  const resolvedSubtitle = subtitle || String(t('admin.config.subtitle'));
 
   const handleCancel = () => {
     onCancelChanges?.();
@@ -66,7 +81,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
     );
   }
 
-  const activeMeta = CONFIG_SUBTABS.find(tab => tab.id === activeSubTab);
+  const activeMeta = tabs.find(tab => tab.id === activeSubTab);
 
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
@@ -75,14 +90,14 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           <div className="hidden md:block">
             <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <Settings className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Konfigurasi Sistem</span>
+              <span>{resolvedTitle}</span>
             </h2>
             <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-              Atur ketersediaan, alur reservasi, kuota, identitas, notifikasi, konten publik, keamanan, dan tampilan.
+              {resolvedSubtitle}
             </p>
           </div>
-          {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: perubahan tidak dapat disimpan.</p>}
-          {!readOnly && hasUnsavedChanges && saveState !== 'success' && <p className="text-xs font-semibold text-red-600 md:mt-1.5 [animation:attention-blink_0.8s_ease-in-out_2]">Ada perubahan yang belum disimpan.</p>}
+          {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">{String(t('admin.config.readOnly'))}</p>}
+          {!readOnly && hasUnsavedChanges && saveState !== 'success' && <p className="text-xs font-semibold text-red-600 md:mt-1.5 [animation:attention-blink_0.8s_ease-in-out_2]">{String(t('admin.config.unsaved'))}</p>}
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
           <button
@@ -99,7 +114,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             ].join(' ')}
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Batal</span>
+            <span>{String(t('admin.config.cancel'))}</span>
           </button>
           <button
             type="button"
@@ -116,7 +131,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             ].join(' ')}
           >
             {saveState === 'saving' || saveState === 'slow' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : saveState === 'success' ? <Check key="success" className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <span>{saveState === 'slow' ? 'Masih menyimpan…' : saveState === 'saving' ? 'Menyimpan…' : saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
+            <span>{saveState === 'slow' ? String(t('admin.config.savingSlow')) : saveState === 'saving' ? String(t('admin.config.saving')) : saveState === 'success' ? String(t('admin.config.saved')) : String(t('admin.config.save'))}</span>
           </button>
         </div>
       </div>
@@ -125,22 +140,22 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {saveState === 'success' && (
           <div role="status" className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>{dataMode === 'webhook' ? 'Konfigurasi tersimpan ke Google Spreadsheet.' : dataMode === 'api' ? 'Konfigurasi tersimpan ke server lokal.' : 'Konfigurasi tersimpan secara lokal di browser ini (belum ke Google Spreadsheet).'}</span>
+            <span>{String(t(dataMode === 'webhook' ? 'admin.config.savedWebhook' : dataMode === 'api' ? 'admin.config.savedApi' : 'admin.config.savedLocal'))}</span>
           </div>
         )}
         {saveState === 'slow' && (
           <div role="status" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200/70">
-            Penyimpanan memakan waktu lebih lama dari biasa. Tetap tunggu sebentar, jangan tutup halaman ini.
+            {String(t('admin.config.savingSlow'))}
           </div>
         )}
         {saveState === 'offline' && (
           <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200/70">
-            Tidak ada koneksi internet. Periksa koneksi lalu coba simpan lagi.
+            {String(t('admin.config.offline'))}
           </div>
         )}
         {saveState === 'error' && (
           <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">
-            Konfigurasi gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.
+            {String(t('admin.config.saveError'))}
           </div>
         )}
       </div>
@@ -148,15 +163,16 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
-            aria-label="Kategori konfigurasi"
+            aria-label={resolvedTitle}
             className="flex min-w-max flex-nowrap items-center gap-1"
             indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary"
           >
-            {CONFIG_SUBTABS.map(tab => {
+            {tabs.map(tab => {
               const isActive = activeSubTab === tab.id;
+              const labelKey = tab.id === 'security-display' ? 'admin.config.subtabs.security' : tab.id === 'special-events' ? 'admin.config.subtabs.specialEvents' : `admin.config.subtabs.${tab.id}`;
               return (
                 <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
-                  {tab.label}
+                  {String(t(labelKey))}
                 </Tabs.Tab>
               );
             })}
@@ -164,16 +180,19 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         </Tabs.ListContainer>
       </Tabs>
 
-      {activeMeta && <p className="-mt-1 text-xs leading-snug text-slate-500">{activeMeta.description}</p>}
+      {activeMeta && (() => { const k = activeMeta.id === 'security-display' ? 'admin.config.subtabs.securityDesc' : activeMeta.id === 'special-events' ? 'admin.config.subtabs.specialEventsDesc' : `admin.config.subtabs.${activeMeta.id}Desc`; return <p className="-mt-1 text-xs leading-snug text-slate-500">{String(t(k))}</p>; })()}
 
       <div key={activeSubTab} className="animate-enter pt-1">
         {activeSubTab === 'availability' && <AvailabilitySection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
+        {activeSubTab === 'special-events' && <SpecialEventDaysSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />}
         {activeSubTab === 'reservation' && <ReservationFlowSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'quota' && <QuotaLimitsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'identity' && <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} />}
+        {activeSubTab === 'emails' && <EmailsTab embedded localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={hasUnsavedChanges} dataMode={dataMode} readOnly={readOnly} canSendTest={canSendTestEmail} />}
         {activeSubTab === 'public' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'security-display' && <SecurityDisplaySection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'sheets' && <SheetsTab localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} hasUnsavedChanges={hasUnsavedChanges} isLoading={isLoading} readOnly={readOnly} />}
       </div>
     </div>
   );

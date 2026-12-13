@@ -12,6 +12,7 @@ import { buildConfigTimeOptions } from '@/src/components/admin/config/shared/tim
 import { CONFIG_ERROR_CLASS, CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { RECORD_ICON_ACTION_CLASS as ACTION_BTN } from '@/src/components/admin/config/shared/recordCardStyles';
 import { useTimeSlotBlockers } from '@/src/components/admin/config/blockers/useTimeSlotBlockers';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface TimeSlotBlockersSectionProps {
   localConfig: SystemConfig;
@@ -20,6 +21,7 @@ interface TimeSlotBlockersSectionProps {
 }
 
 export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
+  const { t } = useI18n();
   const vm = useTimeSlotBlockers({ localConfig, setLocalConfig });
   const timeOptions = buildConfigTimeOptions(localConfig);
   const enabled = localConfig.timeSlotBlockersEnabled !== false;
@@ -27,8 +29,8 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
   return (
     <SectionCard
       id="config-time-slot-blockers"
-      title="Waktu Istirahat Harian"
-      description="Tentukan rentang waktu istirahat harian yang tidak dapat dipesan."
+      title={String(t('admin.configSections.timeBlockersTitle'))}
+      description={String(t('admin.configSections.timeBlockersDesc'))}
       hint="Waktu istirahat harian adalah jam-jam yang selalu diblokir setiap hari buka (misalnya istirahat siang). Slot pada rentang ini tidak bisa dipesan."
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.safeTimeSlotBlockers.length}</span>}
       defaultOpen={defaultOpen}
@@ -43,7 +45,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan waktu istirahat harian.</span>
             </span>
-            <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, timeSlotBlockersEnabled: checked }))} aria-label="Aktifkan Waktu Istirahat" />
+            <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, timeSlotBlockersEnabled: checked }))} aria-label={String(t('admin.a11y.activateTimeBlocker'))} />
           </div>
         </div>
 
@@ -56,7 +58,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
             <div className="grid gap-3 sm:grid-cols-[1fr_9rem_9rem_auto] sm:items-end">
               <div className="min-w-0">
                 <LabelHint htmlFor={`${vm.listId}-label`} label="Label" hint="Nama waktu istirahat, misalnya Makan Siang." />
-                <input id={`${vm.listId}-label`} type="text" value={vm.label} onChange={(e) => vm.setLabel(e.target.value)} placeholder="Makan Siang" className={CONFIG_INPUT_CLASS} />
+                <input id={`${vm.listId}-label`} type="text" value={vm.label} onChange={(e) => vm.setLabel(e.target.value)} placeholder={String(t('admin.a11y.breakLabelPlaceholder'))} className={CONFIG_INPUT_CLASS} />
               </div>
               <div className="min-w-0">
                 <LabelHint htmlFor={vm.startId} label="Mulai" hint="Jam mulai waktu istirahat." />
@@ -92,13 +94,13 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                     <th className="px-4 py-2.5 text-right font-medium">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80">
                   {vm.safeTimeSlotBlockers.map((b) => (
                     <tr key={b.id} className="transition-colors hover:bg-slate-50/70">
                       <td className="px-4 py-2.5 font-medium text-slate-800">{b.label}</td>
                       <td className="px-4 py-2.5 tabular-nums text-slate-600">{b.startTime} - {b.endTime}</td>
                       <td className="px-4 py-2.5 text-right">
-                        <button type="button" onClick={() => vm.setPendingDeleteId(b.id)} aria-label={`Hapus ${b.label}`} title="Hapus" className={ACTION_BTN}>
+                        <button type="button" onClick={() => vm.setPendingDeleteId(b.id)} aria-label={`Hapus ${b.label}`} title={String(t('admin.a11y.delete'))} className={ACTION_BTN}>
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </td>
@@ -115,7 +117,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           if (!target) return null;
           return (
             <ConfirmDialog
-              title="Hapus Waktu Istirahat"
+              title={String(t('admin.a11y.deleteTimeBlocker'))}
               description={<>Hapus waktu istirahat <strong>{target.label}</strong> ({target.startTime} - {target.endTime})?</>}
               confirmLabel="Hapus"
               tone="danger"

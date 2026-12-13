@@ -11,7 +11,7 @@ import type {
   SystemConfig
 } from '@/src/types/booking';
 
-export type AdminTabId = 'bookings' | 'calendar' | 'emails' | 'logs' | 'config' | 'sheets' | 'access';
+export type AdminTabId = 'bookings' | 'calendar' | 'reservation' | 'notifications' | 'logs' | 'access' | 'settings' | 'profile';
 
 export type StatusFilter = string;
 

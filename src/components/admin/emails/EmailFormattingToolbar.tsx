@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { EMAIL_VARIABLE_OPTIONS } from '@/src/components/admin/constants';
 import type { EmailEditorMode } from '@/src/components/admin/types';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const NOTE_SNIPPET = [
   '<div style="background-color: #FFF0F5; border-left: 4px solid #D81B60; padding: 12px 16px; border-radius: 6px; margin: 14px 0;">',
@@ -38,6 +39,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
   onInsertSnippet,
   onInsertVariable
 }) => {
+  const { t } = useI18n();
   const [showVariables, setShowVariables] = useState(false);
 
   return (
@@ -79,7 +81,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<strong>Teks Tebal</strong>')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Teks Tebal"
+          title={String(t('admin.emails.fmt.bold'))}
         >
           <Bold className="h-3.5 w-3.5" />
           <span>Tebal</span>
@@ -89,7 +91,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<em>Teks Miring</em>')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium italic text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Teks Miring"
+          title={String(t('admin.emails.fmt.italic'))}
         >
           <Italic className="h-3.5 w-3.5" />
           <span>Miring</span>
@@ -99,7 +101,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<h3 style="color: #C2185B; margin-top: 14px; margin-bottom: 6px; font-weight: bold;">Judul Bagian</h3>')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Judul"
+          title={String(t('admin.emails.fmt.heading'))}
         >
           <Heading className="h-3.5 w-3.5" />
           <span>Judul</span>
@@ -109,7 +111,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<p style="margin-bottom: 12px; line-height: 1.6;">Paragraf penjelasan di sini...</p>')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Paragraf"
+          title={String(t('admin.emails.fmt.paragraph'))}
         >
           <FileText className="h-3.5 w-3.5" />
           <span>Paragraf</span>
@@ -119,7 +121,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<ul style="margin: 8px 0; padding-left: 20px; line-height: 1.6;">\n  <li>Poin 1</li>\n  <li>Poin 2</li>\n</ul>')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Daftar Poin"
+          title={String(t('admin.emails.fmt.list'))}
         >
           <List className="h-3.5 w-3.5" />
           <span>Daftar</span>
@@ -129,7 +131,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet(NOTE_SNIPPET)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Kotak Catatan"
+          title={String(t('admin.emails.fmt.note'))}
         >
           <Sparkles className="h-3.5 w-3.5 text-brand-dark" />
           <span>Catatan</span>
@@ -139,7 +141,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet(BUTTON_SNIPPET)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Tombol Link"
+          title={String(t('admin.emails.fmt.link'))}
         >
           <LinkIcon className="h-3.5 w-3.5" />
           <span>Tombol</span>
@@ -149,7 +151,7 @@ export const EmailFormattingToolbar: React.FC<EmailFormattingToolbarProps> = ({
           type="button"
           onClick={() => onInsertSnippet('<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />')}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-rose-50 hover:text-brand-dark"
-          title="Garis Pembatas"
+          title={String(t('admin.emails.fmt.divider'))}
         >
           <span>— Garis</span>
         </button>

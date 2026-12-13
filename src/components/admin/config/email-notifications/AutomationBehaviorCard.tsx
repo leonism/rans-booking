@@ -7,6 +7,8 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { Switch } from '@/src/components/ui/switch';
 import { getDefaultAutomationSettings, normalizeAutomationSettings } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type AutomationSettings = NonNullable<SystemConfig['automationSettings']>;
 
@@ -17,11 +19,14 @@ interface AutomationBehaviorCardProps {
   updateAutomation: (patch: Partial<AutomationSettings>) => void;
 }
 
-export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ localConfig, setLocalConfig, automationSettings, updateAutomation }) => (
+export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ localConfig, setLocalConfig, automationSettings, updateAutomation }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="automation-behavior"
-    title="Perilaku otomatisasi"
-    description="Atur perilaku pengingat dan ucapan terima kasih."
+    title={String(t('admin.configSections.automationTitle'))}
+    description={String(t('admin.configSections.automationDesc'))}
     hint="Kontrol perilaku pengingat dan ucapan terima kasih. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
     defaultOpen={false}
   >
@@ -34,11 +39,12 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                 <span>Kirim pengingat kunjungan</span>
                 <InlineInfo label="Kirim pengingat kunjungan" hint="Mengaktifkan pengiriman pengingat sebelum kunjungan. Efektif hanya jika: (1) Pengingat Sebelum (Jam) > 0, (2) event Pengingat kunjungan di Notifikasi Pengunjung aktif, dan (3) otomasi harian GAS berjalan pada mode webhook." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Memerlukan lead time &gt; 0 dan event pengingat pengunjung aktif.</span>
+              <span className="block text-xs leading-snug text-slate-500">{tr('Memerlukan lead time > 0 dan event pengingat pengunjung aktif.')}</span>
             </span>
             <Switch
               checked={automationSettings.reminderEnabled}
               onCheckedChange={(checked) => {
+  const { t } = useI18n();
                 setLocalConfig((prev) => {
                   const currentLead = Number(prev.reminderLeadHours ?? 0);
                   const nextLead = checked ? (currentLead > 0 ? currentLead : 24) : 0;
@@ -58,7 +64,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                 <span>Kirim email ucapan terima kasih</span>
                 <InlineInfo label="Kirim ucapan email terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.</span>
+              <span className="block text-xs leading-snug text-slate-500">{tr('Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.')}</span>
             </span>
             <Switch
               checked={automationSettings.thankYouEnabled}
@@ -93,7 +99,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
         <div className="mt-4 border-t border-slate-200/80 pt-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
-            <p className="mt-0.5 text-xs text-slate-500">Tentukan waktu pengingat dan jeda penyelesaian otomatis.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan waktu pengingat dan jeda penyelesaian otomatis.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
@@ -175,4 +181,5 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
       </div>
     </div>
   </SectionCard>
-);
+  );
+};

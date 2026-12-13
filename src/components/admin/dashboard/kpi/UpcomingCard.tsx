@@ -6,6 +6,7 @@ import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell'
 import { upcomingChartConfig } from '@/src/components/admin/dashboard/kpi/chartConfigs';
 import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
 import type { UpcomingLoadPoint } from '@/src/components/admin/dashboard/kpi/types';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface UpcomingCardProps {
   upcomingLoad: UpcomingLoadPoint[];
@@ -22,6 +23,7 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
   over,
   dragHandle
 }) => {
+  const { t } = useI18n();
   const upcomingTotal = useMemo(
     () => upcomingLoad.reduce((sum, point) => sum + point.approved + point.pending, 0),
     [upcomingLoad]
@@ -32,10 +34,10 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
       {dragHandle}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className={KPI_CARD_LABEL}>Kunjungan Mendatang</h3>
+          <h3 className={KPI_CARD_LABEL}>{String(t('admin.kpi.upcomingTitle'))}</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{upcomingTotal}</span>
-            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">tamu · 7 hari</span>
+            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">{String(t('admin.kpi.upcomingMeta'))}</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-emerald-50 text-emerald-600 ring-emerald-100`}>

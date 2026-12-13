@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
 import { actionLabel, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ActivityLogDetailModalProps {
   log: ActivityLogEntry;
@@ -9,6 +10,7 @@ interface ActivityLogDetailModalProps {
 }
 
 export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ log, onClose }) => {
+  const { t } = useI18n();
   const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
   return (
     <div
@@ -24,13 +26,13 @@ export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ 
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900">Detail Log Aktivitas</h3>
+            <h3 className="text-base font-semibold text-slate-900">{String(t('admin.logs.detailTitle'))}</h3>
             <p className="mt-0.5 text-xs text-slate-500">{formatTimestamp(log.timestamp)}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup detail log"
+            aria-label={String(t('admin.a11y.closeLogDetail'))}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -38,11 +40,11 @@ export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ 
         </div>
 
         <div className="mt-4 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 sm:text-[length:var(--text-13)]">
-          <div><span className="font-medium text-slate-700">Aksi:</span> <span className="break-words">{actionLabel(log.action)}</span></div>
+          <div><span className="font-medium text-slate-700">{String(t('admin.logs.colAction'))}:</span> <span className="break-words">{actionLabel(log.action)}</span></div>
           <div><span className="font-medium text-slate-700">Outcome:</span> {outcome ? <span className={`inline-flex rounded-md px-2 py-0.5 text-[length:var(--text-10)] font-semibold ring-1 sm:text-[length:var(--text-11)] ${outcomeBadgeClass(outcome)}`}>{statusLabel(outcome)}</span> : '-'}</div>
-          <div><span className="font-medium text-slate-700">Aktor:</span> <span className="break-words">{log.actorDisplayName || log.actor || '-'}</span></div>
-          <div><span className="font-medium text-slate-700">Email aktor:</span> <span className="break-all">{log.actorEmail || '-'}</span></div>
-          <div><span className="font-medium text-slate-700">Role aktor:</span> {log.actorRole || '-'}</div>
+          <div><span className="font-medium text-slate-700">{String(t('admin.logs.actor'))}:</span> <span className="break-words">{log.actorDisplayName || log.actor || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">{String(t('admin.logs.actorEmail'))}:</span> <span className="break-all">{log.actorEmail || '-'}</span></div>
+          <div><span className="font-medium text-slate-700">{String(t('admin.logs.actorRole'))}:</span> {log.actorRole || '-'}</div>
           <div><span className="font-medium text-slate-700">Actor ID:</span> <span className="break-all">{log.actorUserId || '-'}</span></div>
           <div><span className="font-medium text-slate-700">Target:</span> <span className="break-all">{[log.targetType, log.targetId || log.bookingId].filter(Boolean).join(': ') || '-'}</span></div>
           <div><span className="font-medium text-slate-700">Request ID:</span> <span className="break-all">{log.requestId || '-'}</span></div>

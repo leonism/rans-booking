@@ -5,6 +5,8 @@ import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface OperatingDaysCardProps {
   localConfig: SystemConfig;
@@ -37,6 +39,8 @@ function toMinutes(t: string) {
 }
 
 export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
   const safeDays = normalizeOperatingDays(localConfig.operatingDays);
   const byDay = normalizeOperatingHoursByDay(localConfig.operatingHoursByDay);
@@ -114,8 +118,8 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
   return (
     <SectionCard
       id="operating-days"
-      title="Hari & Jam Operasional per Hari"
-      description="Pilih hari buka dan atur jam operasional khusus per hari (opsional)."
+      title={String(t('admin.configSections.operatingDaysTitle'))}
+      description={String(t('admin.configSections.operatingDaysDesc'))}
       hint="Hari yang tidak aktif tertutup untuk kunjungan publik. Jika jam per hari tidak diisi khusus, sistem memakai jam operasional default."
       defaultOpen={false}
     >
@@ -123,7 +127,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hari Buka</p>
-            <p className="mt-0.5 text-xs text-slate-500">Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.')}</p>
           </div>
           <div className="flex items-center gap-1.5 mb-2">
             <p className="text-xs font-medium text-slate-700">Hari buka kunjungan</p>
@@ -162,13 +166,11 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
               type="button"
               onClick={applyGlobalToAllOpenDays}
               className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              Reset semua ke jam default
-            </button>
+            >{tr('Reset semua ke jam default')}</button>
           </div>
 
           {safeDays.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</div>
+            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">{tr('Pilih minimal satu hari operasional untuk mengatur jam per hari.')}</div>
           ) : (
             <div className="grid gap-2 lg:grid-cols-2">
               {OPERATING_DAY_OPTIONS.filter((d) => safeDays.includes(d.id)).map((day) => {
@@ -221,7 +223,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                           <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
                         ) : null}
                         {!isCustom ? (
-                          <p className="mt-2 text-center text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
+                          <p className="mt-2 text-center text-xs text-slate-500">{tr('Ubah jam di atas untuk membuat jadwal khusus hari ini.')}</p>
                         ) : null}
                       </div>
                     </div>

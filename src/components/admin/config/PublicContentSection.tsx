@@ -7,6 +7,8 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_TEXTAREA_SHORT_CLASS, CONFIG_TEXTAREA_LONG_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props {
   localConfig: SystemConfig;
@@ -14,6 +16,8 @@ interface Props {
 }
 
 export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalConfig }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const publicContent = normalizePublicContent(localConfig.publicContent);
   const update = (patch: Partial<typeof publicContent>) => {
     setLocalConfig((prev) => ({
@@ -24,7 +28,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <SectionCard id="public-banner" title="Banner & Pesan Publik" description="Konten yang ditampilkan di halaman reservasi publik." defaultOpen>
+      <SectionCard id="public-banner" title={String(t('admin.configSections.publicBannerTitle'))} description={String(t('admin.configSections.publicBannerDesc'))} defaultOpen>
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="flex items-center justify-between gap-4">
@@ -33,16 +37,16 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                   <span>Tampilkan banner informasi/maintenance</span>
                   <InlineInfo label="Tampilkan banner informasi/maintenance" hint="Tampilkan banner pengumuman di bagian atas halaman publik. Gunakan untuk libur operasional, maintenance, atau informasi penting lainnya." />
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Banner muncul di bagian atas halaman publik.</span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Banner muncul di bagian atas halaman publik.')}</span>
               </span>
-              <Switch checked={publicContent.maintenanceBannerEnabled} onCheckedChange={(checked) => update({ maintenanceBannerEnabled: checked })} aria-label="Tampilkan banner informasi/maintenance" />
+              <Switch checked={publicContent.maintenanceBannerEnabled} onCheckedChange={(checked) => update({ maintenanceBannerEnabled: checked })} aria-label={String(t('admin.a11y.showMaintenanceBanner'))} />
             </div>
           </div>
 
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pesan Publik</p>
-              <p className="mt-0.5 text-xs text-slate-500">Atur pesan banner dan pesan sukses reservasi.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Atur pesan banner dan pesan sukses reservasi.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
@@ -62,9 +66,9 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                     <span>Tampilkan konfeti perayaan</span>
                     <InlineInfo label="Tampilkan konfeti perayaan" hint="Menampilkan efek konfeti saat pengunjung berhasil menyelesaikan reservasi dan sampai di halaman terima kasih." />
                   </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Efek perayaan singkat di layar sukses reservasi publik.</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Efek perayaan singkat di layar sukses reservasi publik.')}</span>
                 </span>
-                <Switch checked={publicContent.successConfettiEnabled} onCheckedChange={(checked) => update({ successConfettiEnabled: checked })} aria-label="Tampilkan konfeti perayaan" />
+                <Switch checked={publicContent.successConfettiEnabled} onCheckedChange={(checked) => update({ successConfettiEnabled: checked })} aria-label={String(t('admin.a11y.showSuccessConfetti'))} />
               </div>
               <div className="mt-3 max-w-xs">
                 <LabelHint label="Gaya konfeti" hint="Pilih gaya animasi konfeti pada halaman sukses. Efek otomatis dinonaktifkan jika pengunjung mengaktifkan preferensi reduced motion." />
@@ -84,12 +88,12 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard id="public-whatsapp" title="Judul & Pesan WhatsApp" description="Override judul hero publik dan template pesan WhatsApp setelah reservasi." defaultOpen={false}>
+      <SectionCard id="public-whatsapp" title={String(t('admin.configSections.publicWhatsappTitle'))} description={String(t('admin.configSections.publicWhatsappDesc'))} defaultOpen={false}>
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hero Halaman Publik</p>
-              <p className="mt-0.5 text-xs text-slate-500">Sesuaikan judul dan subjudul utama di halaman reservasi.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Sesuaikan judul dan subjudul utama di halaman reservasi.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
@@ -106,7 +110,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Template WhatsApp</p>
-              <p className="mt-0.5 text-xs text-slate-500">Pesan yang terisi otomatis saat pengunjung menekan tombol WhatsApp di layar sukses.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Pesan yang terisi otomatis saat pengunjung menekan tombol WhatsApp di layar sukses.')}</p>
             </div>
             <LabelHint
               label="Template pesan WhatsApp (opsional)"
@@ -118,16 +122,16 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               placeholder="Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}..."
               className={CONFIG_TEXTAREA_LONG_CLASS}
             />
-            <p className="mt-2 text-xs text-slate-500">Kosongkan untuk memakai template bawaan. Token akan diganti otomatis saat pesan dibuat.</p>
+            <p className="mt-2 text-xs text-slate-500">{tr('Kosongkan untuk memakai template bawaan. Token akan diganti otomatis saat pesan dibuat.')}</p>
           </div>
         </div>
       </SectionCard>
 
-      <SectionCard id="public-links" title="Tautan & Informasi Kontak Publik" description="Tautan peta, donasi, dan informasi jam operasional publik." defaultOpen={false}>
+      <SectionCard id="public-links" title={String(t('admin.configSections.publicLinksTitle'))} description={String(t('admin.configSections.publicLinksDesc'))} defaultOpen={false}>
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tautan & Kontak</p>
-            <p className="mt-0.5 text-xs text-slate-500">Informasi publik yang membantu pengunjung menemukan lokasi dan kontak.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Informasi publik yang membantu pengunjung menemukan lokasi dan kontak.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
@@ -150,11 +154,11 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
         </div>
       </SectionCard>
 
-      <SectionCard id="public-guides" title="Konten Panduan (Opsional)" description="Teks panduan/FAQ/etika/wishlist yang dapat dikelola admin untuk referensi publik." defaultOpen={false}>
+      <SectionCard id="public-guides" title={String(t('admin.configSections.publicGuidesTitle'))} description={String(t('admin.configSections.publicGuidesDesc'))} defaultOpen={false}>
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Konten Referensi</p>
-            <p className="mt-0.5 text-xs text-slate-500">Kelola teks panduan yang membantu pengunjung memahami aturan dan kebutuhan kunjungan.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Kelola teks panduan yang membantu pengunjung memahami aturan dan kebutuhan kunjungan.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
@@ -179,8 +183,8 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
 
       <SectionCard
         id="profile-contact"
-        title="Profil & Kontak"
-        description="Informasi organisasi dan saluran kontak yang ditampilkan kepada pengunjung."
+        title={String(t('admin.configSections.profileContactTitle'))}
+        description={String(t('admin.configSections.profileContactDesc'))}
         hint="Identitas panti/yayasan serta kontak (WhatsApp dan email pengurus) yang digunakan dalam informasi dan notifikasi."
         defaultOpen={false}
       >

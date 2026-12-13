@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface UndoToastProps {
   message: string;
@@ -31,6 +32,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   disabled = false,
   durationMs = 8000,
 }) => {
+  const { t } = useI18n();
   const [paused, setPaused] = useState(false);
   const [closing, setClosing] = useState(false);
   const remainingRef = useRef(durationMs);
@@ -151,7 +153,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
       <button
         type="button"
         onClick={() => requestDismiss()}
-        aria-label="Tutup dan lanjutkan aksi"
+        aria-label={String(t('admin.a11y.dismissToast'))}
         className="absolute -right-1.5 -top-1.5 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-brand-primary shadow-sm ring-1 ring-brand-primary transition-colors hover:bg-rose-50 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
       >
         <X className="h-3 w-3" aria-hidden="true" />

@@ -9,6 +9,8 @@ import { adminEventLabels } from '@/src/components/admin/config/email-notificati
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow';
 import type { SystemConfig } from '@/src/types/booking';
 import { CONFIG_CONTROL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type NotificationSettings = NonNullable<SystemConfig['notificationSettings']>;
 
@@ -25,12 +27,14 @@ interface AdminNotificationsCardProps {
 export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
   localConfig, setLocalConfig, notificationSettings, updateNotification, recipientDraft, setRecipientDraft, addRecipient
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const approvalWorkflow = normalizeApprovalWorkflow(localConfig.approvalWorkflow);
   return (
     <SectionCard
       id="admin-notifications"
-      title="Notifikasi Admin"
-      description="Atur penerima dan event notifikasi untuk pengurus/admin."
+      title={String(t('admin.configSections.adminNotificationsTitle'))}
+      description={String(t('admin.configSections.adminNotificationsDesc'))}
       hint="Email kontak utama tetap digunakan; Anda dapat menambah penerima tambahan."
       defaultOpen={false}
     >
@@ -39,10 +43,10 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan email ke admin</span>
+                <span>{tr('Aktifkan email ke admin')}</span>
                 <InlineInfo label="Aktifkan email ke admin" hint="Saklar utama untuk notifikasi operasional ke pengurus. Jika dimatikan, alert reservasi baru/SLA/ringkasan harian tidak dikirim. Email kontak utama dan penerima tambahan tetap tersimpan untuk digunakan saat diaktifkan kembali." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Master toggle untuk semua notifikasi admin.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Master toggle untuk semua notifikasi admin.')}</span>
             </span>
             <Switch
               checked={notificationSettings.adminEnabled}
@@ -56,7 +60,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Event notifikasi</p>
-              <p className="mt-0.5 text-xs text-slate-500">Pilih notifikasi operasional yang perlu dikirim ke tim pengurus.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih notifikasi operasional yang perlu dikirim ke tim pengurus.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {adminEventLabels.map((item) => {
@@ -67,10 +71,10 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                     <label className="flex items-center justify-between gap-3">
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                          <span>{item.label}</span>
+                          <span>{tr(item.label)}</span>
                           <InlineInfo label={item.label} hint={item.hint} />
                         </span>
-                        <span className="block text-xs leading-snug text-slate-500">{item.desc}</span>
+                        <span className="block text-xs leading-snug text-slate-500">{tr(item.desc)}</span>
                       </span>
                       <Switch
                         checked={notificationSettings.adminEvents[item.key] !== false}
@@ -79,7 +83,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                             adminEvents: { ...notificationSettings.adminEvents, [item.key]: checked }
                           })
                         }
-                        aria-label={item.label}
+                        aria-label={tr(item.label)}
                         disabled={!notificationSettings.adminEnabled}
                       />
                     </label>
@@ -112,9 +116,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                             ))}
                           </NativeSelect>
                         </div>
-                        <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:pb-2">
-                          Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.
-                        </p>
+                        <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:pb-2">{tr('Toggle di atas mengontrol event; ambang jam ini menentukan kapan pengingat SLA dikirim ke penerima admin.')}</p>
                       </div>
                     ) : null}
                   </div>
@@ -126,7 +128,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Penerima</p>
-              <p className="mt-0.5 text-xs text-slate-500">Tambahkan koordinator lain yang perlu menerima notifikasi admin.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Tambahkan koordinator lain yang perlu menerima notifikasi admin.')}</p>
             </div>
             <LabelHint label="Penerima admin tambahan" hint="Email kontak utama organisasi (dari Konten Publik > Profil & Kontak) selalu menerima notifikasi admin. Tambahkan alamat lain di sini untuk koordinator/pengurus tambahan. Maks. 20 penerima; duplikat otomatis diabaikan." />
             <div className="flex gap-2">

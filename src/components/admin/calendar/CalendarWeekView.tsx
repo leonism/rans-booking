@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { getDailyCapacity } from '@/src/data/mockDatabase';
 import { formatDisplayDate, todayString } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface CalendarWeekViewProps {
   config: SystemConfig;
@@ -57,6 +58,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   onNextWeek,
   onToday
 }) => {
+  const { t } = useI18n();
   const today = todayString();
   const days = useMemo(() => {
     const start = startOfWeek(anchorDate);
@@ -81,15 +83,15 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
     <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
-          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Mingguan</h2>
+          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">{String(t('admin.a11y.weekly'))}</h2>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">
             {weekStart ? formatDisplayDate(weekStart, config.dateFormat) : ''} – {weekEnd ? formatDisplayDate(weekEnd, config.dateFormat) : ''}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <button type="button" onClick={onToday} className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">Hari ini</button>
-          <button type="button" onClick={onPrevWeek} aria-label="Minggu sebelumnya" className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
-          <button type="button" onClick={onNextWeek} aria-label="Minggu berikutnya" className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
+          <button type="button" onClick={onToday} className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">{String(t('admin.a11y.today'))}</button>
+          <button type="button" onClick={onPrevWeek} aria-label={String(t('admin.a11y.prevWeek'))} className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
+          <button type="button" onClick={onNextWeek} aria-label={String(t('admin.a11y.nextWeek'))} className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
         </div>
       </div>
 
@@ -112,7 +114,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                 <span className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">
                   {date.toLocaleDateString('id-ID', { weekday: 'short' })}
                 </span>
-                {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold text-white">Hari ini</span>}
+                {isToday && <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold text-white">{String(t('admin.a11y.today'))}</span>}
               </div>
               <div className="mt-1 flex items-end justify-between gap-2">
                 <span className="font-mono text-lg font-semibold text-slate-900">{date.getDate()}</span>

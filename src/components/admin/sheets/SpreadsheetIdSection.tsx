@@ -3,6 +3,8 @@ import { Check, Loader2, Save } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_HELP_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface SpreadsheetIdSectionProps {
   localConfig: SystemConfig;
@@ -19,6 +21,8 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
   onUpdateConfig,
   readOnly = false
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   // Dedicated Save for Spreadsheet ID
@@ -41,9 +45,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             label="Google Spreadsheet ID (opsional jika container-bound)"
             hint="ID Spreadsheet tujuan sinkronisasi data. Wajib untuk Apps Script standalone; kosongkan jika script terikat langsung ke Spreadsheet (container-bound)."
           />
-          <p className={CONFIG_HELP_CLASS}>
-            Wajib diisi untuk script standalone dari <code className="font-mono text-brand-dark">script.google.com</code>. Kosongkan jika dari menu Extensions di Sheet.
-          </p>
+          <p className={CONFIG_HELP_CLASS}>{tr('Wajib diisi untuk script standalone dari')}<code className="font-mono text-brand-dark">script.google.com</code>{tr('. Kosongkan jika dari menu Extensions di Sheet.')}</p>
         </div>
         {saveState === 'success' && (
           <span
@@ -64,7 +66,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
             setLocalConfig({ ...localConfig, googleSheetId: e.target.value.trim() });
             if (saveState === 'error' || saveState === 'success') setSaveState('idle');
           }}
-          placeholder="Contoh: 1B720VxQYyT5f8..."
+          placeholder={String(t('admin.a11y.sheetsIdPlaceholder'))}
           className={`${CONFIG_INPUT_CLASS} h-11 flex-1 font-mono text-xs placeholder:font-sans placeholder:text-slate-500 sm:text-[length:var(--text-13)]`}
         />
         <button

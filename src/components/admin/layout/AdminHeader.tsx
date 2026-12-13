@@ -3,6 +3,7 @@ import { LayoutDashboard } from 'lucide-react';
 import type { DataMode } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { useNetworkHealth, type NetworkHealth } from '@/src/hooks/useNetworkHealth';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface AdminHeaderProps {
   contactEmail: string;
@@ -22,17 +23,17 @@ const NETWORK_HEALTH_CLASS: Record<NetworkHealth, { outer: string; inner: string
   good: {
     outer: 'bg-emerald-500/30',
     inner: 'bg-emerald-500',
-    label: 'Koneksi stabil'
+    label: 'admin.a11y.netGood'
   },
   warning: {
     outer: 'bg-amber-500/30',
     inner: 'bg-amber-500',
-    label: 'Koneksi kurang stabil'
+    label: 'admin.a11y.netWarning'
   },
   bad: {
     outer: 'bg-red-500/30',
     inner: 'bg-red-500',
-    label: 'Koneksi terputus'
+    label: 'admin.a11y.netBad'
   }
 };
 
@@ -52,6 +53,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   mobileSubtitle,
   mobileIcon
 }) => {
+  const { t } = useI18n();
   const syncedLabel = lastSyncedAt
     ? new Intl.DateTimeFormat('id-ID', {
         dateStyle: 'medium',
@@ -65,7 +67,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     <div className="flex flex-col gap-2 pb-0.5 sm:pb-1 md:flex-row md:items-start md:justify-between md:gap-6">
       <div className="min-w-0">
         {isLoading ? (
-          <div className="space-y-2" aria-busy="true" aria-label="Memuat header dashboard">
+          <div className="space-y-2" aria-busy="true" aria-label={String(t('admin.a11y.loadingHeader'))}>
             <Skeleton className="h-6 w-44 sm:h-7 sm:w-52" />
             <Skeleton className="hidden h-4 w-80 max-w-full md:block" />
             <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -84,13 +86,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   </span>
                   <span className="hidden md:inline-flex items-center gap-2">
                     <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
-                    <span>Dashboard Pengurus</span>
+                    <span>{String(t('admin.header.title'))}</span>
                   </span>
                 </>
               ) : (
                 <>
                   <LayoutDashboard className="h-5 w-5 shrink-0 text-brand-dark md:h-[1.2rem] md:w-[1.2rem]" aria-hidden="true" />
-                  <span>Dashboard Pengurus</span>
+                  <span>{String(t('admin.header.title'))}</span>
                 </>
               )}
             </h1>
@@ -100,12 +102,12 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   {mobileSubtitle}
                 </p>
                 <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
-                  Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
+                  {String(t('admin.header.subtitle'))}
                 </p>
               </>
             ) : (
               <p className="mt-1.5 hidden max-w-xl text-sm leading-snug text-slate-500 md:block">
-                Kelola jadwal kunjungan, kapasitas, template notifikasi, dan integrasi operasional.
+                {String(t('admin.header.subtitle'))}
               </p>
             )}
             {(dataMode || syncedLabel) && (
@@ -114,13 +116,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                   <span
                     className="relative flex h-2 w-2 shrink-0"
                     role="img"
-                    aria-label={NETWORK_HEALTH_CLASS[networkHealth].label}
-                    title={NETWORK_HEALTH_CLASS[networkHealth].label}
+                    aria-label={String(t(NETWORK_HEALTH_CLASS[networkHealth].label))}
+                    title={String(t(NETWORK_HEALTH_CLASS[networkHealth].label))}
                   >
                     <span className={`absolute inline-flex h-full w-full rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].outer}`} />
                     <span className={`relative inline-flex h-2 w-2 rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].inner}`} />
                   </span>
-                  {syncedLabel ? `Sinkron ${syncedLabel}` : 'Sinkron -'}
+                  {syncedLabel ? `${String(t('admin.header.synced'))} ${syncedLabel}` : `${String(t('admin.header.synced'))} -`}
                 </span>
               </div>
             )}
@@ -136,7 +138,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         ) : (
           <>
-            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Pengurus bertugas</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.header.onDuty'))}</span>
             <span className="mt-0.5 block max-w-[16rem] truncate text-sm font-semibold text-slate-800">
               {loggedInName || loggedInEmail || contactEmail}
               {loggedInRole ? <span className="font-medium text-slate-500"> - {loggedInRole}</span> : null}

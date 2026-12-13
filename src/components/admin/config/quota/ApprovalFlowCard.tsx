@@ -4,13 +4,16 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface ApprovalFlowCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig, setLocalConfig }) => (
+export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig, setLocalConfig }) => {
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="approval-flow"
     title="Alur Persetujuan & Perubahan Jadwal"
@@ -42,7 +45,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
               <span>Persetujuan Manual</span>
               <InlineInfo label="Persetujuan Manual" hint="Setiap reservasi baru berstatus menunggu dan harus disetujui/ditolak oleh admin." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin harus klik Setujui</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Admin harus klik Setujui')}</span>
           </button>
           <button
             type="button"
@@ -57,7 +60,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
               <span>Konfirmasi Otomatis</span>
               <InlineInfo label="Konfirmasi Otomatis" hint="Reservasi langsung disetujui secara otomatis selama slot/kuota dan aturan lainnya terpenuhi." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Langsung approved jika kuota ada</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Langsung approved jika kuota ada')}</span>
           </button>
         </div>
       </div>
@@ -80,7 +83,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
                 <span>Izin Ubah Jadwal saat Pending</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Pending" hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi berstatus Menunggu. Pendaftar menerima email perubahan jadwal jika jadwal benar-benar berubah." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Admin dapat mengubah jadwal booking Menunggu.</span>
+              <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Menunggu.')}</span>
             </span>
             <Switch
               checked={!!localConfig.allowPendingScheduleEdit}
@@ -101,7 +104,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
                 <span>Izin Ubah Jadwal saat Disetujui</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Disetujui" hint="Jika aktif, admin dapat mengubah jadwal reservasi Disetujui. Pendaftar menerima email perubahan jadwal, dan event Google Calendar diperbarui jika sinkron aktif." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Admin dapat mengubah jadwal booking Disetujui.</span>
+              <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Disetujui.')}</span>
             </span>
             <Switch
               checked={!!localConfig.allowApprovedScheduleEdit}
@@ -113,4 +116,5 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
       </div>
     </div>
   </SectionCard>
-);
+  );
+};

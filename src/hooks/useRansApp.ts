@@ -82,18 +82,24 @@ export function useRansApp() {
         prevUser?.id === user.id &&
         prevUser?.email === user.email &&
         prevUser?.displayName === user.displayName &&
+        prevUser?.username === user.username &&
         prevUser?.roleId === user.roleId &&
         prevUser?.roleName === user.roleName &&
         prevUser?.status === user.status &&
+        prevUser?.avatarUrl === user.avatarUrl &&
+        JSON.stringify(prevUser?.preferences || null) === JSON.stringify(user.preferences || null) &&
         previous.role === nextRole &&
         Array.isArray(prevUser?.permissions) &&
         Array.isArray(user.permissions) &&
         prevUser.permissions.length === user.permissions.length &&
         prevUser.permissions.every((p, i) => p === user.permissions![i]);
       if (sameUser) return previous;
+      const mergedUser = { ...(prevUser || {}), ...user } as NonNullable<AdminSession['user']>;
+      // Preserve known username when a partial/stale auth payload omits it.
+      if (!mergedUser.username && prevUser?.username) mergedUser.username = prevUser.username;
       const next: AdminSession = {
         ...previous,
-        user,
+        user: mergedUser,
         role: nextRole
       };
       persistSession(next);

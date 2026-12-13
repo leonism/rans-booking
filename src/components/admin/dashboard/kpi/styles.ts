@@ -11,4 +11,4 @@ export const KPI_VALUE_CLASS =
   'text-2xl font-semibold leading-none tracking-tight tabular-nums min-[420px]:text-[1.75rem] sm:text-[2rem]';
 
 export const KPI_ICON_WRAPPER_CLASS =
-  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ring-1 sm:h-8 sm:w-8';
+  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ring-1 dark:rounded-full dark:ring-slate-700/70 sm:h-8 sm:w-8';

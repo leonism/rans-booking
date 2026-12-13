@@ -21,6 +21,8 @@ import {
   RECORD_TITLE_CLASS,
 } from '@/src/components/admin/config/shared/recordCardStyles';
 import { MONTH_OPTIONS, NTH_OPTIONS, WEEKDAY_OPTIONS, useRecurringBlockedDates } from '@/src/components/admin/config/blockers/useRecurringBlockedDates';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface RecurringBlockedDatesSectionProps {
   localConfig: SystemConfig;
@@ -43,14 +45,16 @@ function ruleTypeLabel(rule: RecurringBlockedDate): string {
 }
 
 export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSectionProps> = ({ localConfig, setLocalConfig, defaultOpen = true }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const vm = useRecurringBlockedDates({ localConfig, setLocalConfig });
   const enabled = localConfig.recurringBlockedDatesEnabled !== false;
 
   return (
     <SectionCard
       id="config-recurring-blocked-dates"
-      title="Pola Tanggal Berulang"
-      description="Atur tanggal libur otomatis berdasarkan pola bulanan/tahunan (mis. setiap tanggal 1, atau Jumat pertama tiap bulan)."
+      title={String(t('admin.configSections.recurringTitle'))}
+      description={String(t('admin.configSections.recurringDesc'))}
       hint="Jika pola berulang ini aktif, sistem otomatis menganggap tanggal yang cocok sebagai libur. Contoh: 'tanggal 1 setiap bulan' atau 'Jumat pertama setiap bulan'."
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.rules.length}</span>}
       defaultOpen={defaultOpen}
@@ -65,7 +69,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.</span>
             </span>
-            <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label="Aktifkan Pola Tanggal Berulang" />
+            <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateRecurring'))} />
           </div>
         </div>
 
@@ -113,7 +117,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
 
             <div className="mt-3">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className={CONFIG_LABEL_CLASS}>Berlaku pada bulan (opsional)</span>
+                <span className={CONFIG_LABEL_CLASS}>{tr('Berlaku pada bulan (opsional)')}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-[length:var(--text-11)] text-slate-500">{vm.monthsSummary}</span>
                   <button type="button" onClick={() => vm.setMonths([])} className="text-[length:var(--text-11)] font-medium text-slate-500 hover:text-slate-700">Reset bulan</button>
@@ -146,7 +150,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           <div>
             <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Aturan Aktif</p>
             {vm.rules.length === 0 ? (
-              <p className={RECORD_EMPTY_BOX_CLASS}>Belum ada aturan berulang. Tambahkan pola di atas untuk memblokir tanggal secara otomatis.</p>
+              <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada aturan berulang. Tambahkan pola di atas untuk memblokir tanggal secara otomatis.')}</p>
             ) : (
               <div className={RECORD_LIST_CLASS}>
                 {vm.rules.map((rule) => (
@@ -160,7 +164,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                         <p className={RECORD_META_CLASS}>{formatRuleSummary(rule)}</p>
                       </div>
                       <div className={RECORD_ACTIONS_CLASS}>
-                        <button type="button" onClick={() => vm.setPendingDeleteId(rule.id)} aria-label={`Hapus aturan ${rule.reason}`} title="Hapus aturan" className={RECORD_ICON_ACTION_CLASS}>
+                        <button type="button" onClick={() => vm.setPendingDeleteId(rule.id)} aria-label={`Hapus aturan ${rule.reason}`} title={String(t('admin.a11y.deleteRecurringRule'))} className={RECORD_ICON_ACTION_CLASS}>
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
@@ -177,8 +181,8 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           if (!target) return null;
           return (
             <ConfirmDialog
-              title="Hapus Aturan Berulang"
-              description={<>Hapus aturan <strong>{target.reason}</strong>? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).</>}
+              title={String(t('admin.a11y.deleteRecurringRule'))}
+              description={<>Hapus aturan <strong>{target.reason}</strong>{tr('? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).')}</>}
               confirmLabel="Hapus"
               tone="danger"
               onCancel={() => vm.setPendingDeleteId(null)}

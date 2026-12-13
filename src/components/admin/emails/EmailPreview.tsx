@@ -4,6 +4,8 @@ import type { SystemConfig } from '@/src/types/booking';
 import { renderEmailPreview } from '@/src/components/admin/utils/emailPreview';
 import { HtmlPreviewFrame } from '@/src/components/admin/emails/HtmlPreviewFrame';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface EmailPreviewProps {
   config: SystemConfig;
@@ -24,6 +26,8 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
   onChangeAdditionalRecipients,
   canSendTest = true
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const contactEmail = config.contactEmail || '';
   const additionalRecipients = (config.notificationSettings?.adminRecipients || []).filter((e) => e && e.includes('@'));
   const [recipientDraft, setRecipientDraft] = useState('');
@@ -99,16 +103,15 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 <p className="text-xs font-medium text-slate-800">Penerima tambahan</p>
                 <Tooltip>
                   <TooltipTrigger>
-                    <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Penerima tambahan">
+                    <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label={String(t('admin.a11y.infoAdditionalRecipients'))}>
                       <Info className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Tambahkan email penerima admin tambahan untuk menerima email uji coba ini. Daftar ini tersimpan di pengaturan notifikasi admin.</TooltipContent>
+                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">{tr('Tambahkan email penerima admin tambahan untuk menerima email uji coba ini. Daftar ini tersimpan di pengaturan notifikasi admin.')}</TooltipContent>
                 </Tooltip>
               </div>
               <p className="text-[length:var(--text-11)] text-slate-500">
-                Kirim ke <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong> dan anda dapat menambahkan email lainnya
-              </p>
+                Kirim ke <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong>{tr('dan anda dapat menambahkan email lainnya')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input

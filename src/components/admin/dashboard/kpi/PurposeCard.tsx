@@ -3,6 +3,7 @@ import { Target } from 'lucide-react';
 import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell';
 import { KPI_CARD_LABEL, KPI_CARD_META, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
 import type { PurposeBreakdownPoint } from '@/src/components/admin/dashboard/kpi/types';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface PurposeCardProps {
   purposeBreakdown: PurposeBreakdownPoint[];
@@ -17,6 +18,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
   over,
   dragHandle
 }) => {
+  const { t } = useI18n();
   const purposeTotal = useMemo(
     () => purposeBreakdown.reduce((sum, point) => sum + point.count, 0),
     [purposeBreakdown]
@@ -28,10 +30,10 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
       {dragHandle}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className={KPI_CARD_LABEL}>Tujuan Kunjungan</h3>
+          <h3 className={KPI_CARD_LABEL}>{String(t('admin.kpi.purposeTitle'))}</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{purposeTotal}</span>
-            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">30 hari</span>
+            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">{String(t('admin.kpi.last30Days'))}</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-violet-50 text-violet-600 ring-violet-100`}>
@@ -41,7 +43,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
       <div
         className="mt-2 space-y-1 sm:space-y-1.5"
         role="list"
-        aria-label="Rincian tujuan kunjungan 30 hari terakhir"
+        aria-label={String(t('admin.a11y.purpose30d'))}
       >
         {purposeBreakdown.map((item) => (
           <div key={item.purpose} role="listitem" className="flex items-center gap-2">
@@ -60,7 +62,7 @@ export const PurposeCard: React.FC<PurposeCardProps> = ({
           </div>
         ))}
       </div>
-      <p className={KPI_CARD_META}>30 Hari terakhir</p>
+      <p className={KPI_CARD_META}>{String(t('admin.kpi.last30DaysMeta'))}</p>
     </KpiCardShell>
   );
 };

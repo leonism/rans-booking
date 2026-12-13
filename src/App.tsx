@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { GuidelinesModal } from '@/src/components/GuidelinesModal';
 import { LocationModal } from '@/src/components/LocationModal';
 import { Navbar } from '@/src/components/Navbar';
@@ -9,6 +9,8 @@ import { WhatsAppFloatingButton } from '@/src/components/public/WhatsAppFloating
 import { BookingWizard } from '@/src/components/wizard/BookingWizard';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { useRansApp } from '@/src/hooks/useRansApp';
+import { ThemeProvider, useTheme } from '@/src/components/theme-provider';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const AdminDashboard = lazy(() =>
   import('@/src/components/admin/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
@@ -71,11 +73,31 @@ function PublicLoadingSkeleton() {
   );
 }
 
+function UserPreferenceSync({ sessionUser }: { sessionUser: ReturnType<typeof useRansApp>['sessionUser'] }) {
+  const { setTheme } = useTheme();
+  const { setLanguage } = useI18n();
+  const appliedFor = useRef<string>('');
+  useEffect(() => {
+    const uid = sessionUser?.id;
+    if (!uid) { appliedFor.current = ''; return; }
+    if (appliedFor.current === uid) return;
+    appliedFor.current = uid;
+    const prefs = sessionUser?.preferences;
+    if (prefs?.language === 'en' || prefs?.language === 'id') setLanguage(prefs.language);
+    else setLanguage('id');
+    if (prefs?.theme === 'light' || prefs?.theme === 'dark' || prefs?.theme === 'system') setTheme(prefs.theme);
+  }, [sessionUser?.id, sessionUser?.preferences, setLanguage, setTheme]);
+  return null;
+}
+
 export default function App() {
   const app = useRansApp();
+  const isAdmin = app.activeView === 'admin';
 
   return (
-    <div className="min-h-dvh bg-slate-50 flex flex-col selection:bg-rose-100 selection:text-brand-dark">
+    <ThemeProvider defaultTheme="system" storageKey="rans_theme" enabled={isAdmin}>
+    <UserPreferenceSync sessionUser={app.sessionUser} />
+    <div className={"min-h-dvh flex flex-col selection:bg-rose-100 selection:text-brand-dark " + (isAdmin ? "bg-app-bg text-app-text dark:selection:bg-brand-primary/30 dark:selection:text-rose-100" : "bg-slate-50")}>
       <OpenGraphMeta activeView={app.activeView} config={app.config} />
       <a
         href="#main-content"
@@ -229,5 +251,6 @@ export default function App() {
         />
       )}
     </div>
+    </ThemeProvider>
   );
 }

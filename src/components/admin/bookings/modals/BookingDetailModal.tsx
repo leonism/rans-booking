@@ -9,6 +9,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } fr
 import { BookingDetailInfo } from '@/src/components/admin/bookings/modals/BookingDetailInfo';
 import { BookingDetailCalendar } from '@/src/components/admin/bookings/modals/BookingDetailCalendar';
 import { BookingDetailFooter } from '@/src/components/admin/bookings/modals/BookingDetailFooter';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface BookingDetailModalProps {
   booking: Booking;
@@ -26,6 +27,7 @@ interface BookingDetailModalProps {
 export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   booking, config, isBusy = false, onApprove, onComplete, onCancel, onDecline, onMarkNoShow, onSyncCalendar, onClose
 }) => {
+  const { t } = useI18n();
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncMessage, setSyncMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [desktopClosing, setDesktopClosing] = useState(false);
@@ -73,12 +75,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         <BookingStatusBadge status={booking.status} size="md" />
         {isMobile ? (
           <DrawerClose asChild>
-            <button type="button" aria-label="Tutup rincian reservasi" className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
+            <button type="button" aria-label={String(t('admin.a11y.closeBookingDetail'))} className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </DrawerClose>
         ) : (
-          <button type="button" onClick={dismissDesktop} aria-label="Tutup rincian reservasi" className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
+          <button type="button" onClick={dismissDesktop} aria-label={String(t('admin.a11y.closeBookingDetail'))} className="inline-flex h-[26px] w-[26px] touch-auto items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         )}

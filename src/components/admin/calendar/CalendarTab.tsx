@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '@/src/i18n/LanguageContext';
 import { CalendarDays, CalendarRange, ListOrdered } from 'lucide-react';
 import type { Booking, BookingStatus, DataMode, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import { useNetworkHealth, type NetworkHealth } from '@/src/hooks/useNetworkHealth';
@@ -14,6 +15,7 @@ import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { CalendarWeekView } from '@/src/components/admin/calendar/CalendarWeekView';
 import { CalendarAgendaView } from '@/src/components/admin/calendar/CalendarAgendaView';
 import { useCalendarTab, type CalendarViewMode } from '@/src/components/admin/calendar/useCalendarTab';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CalendarTabProps {
   config: SystemConfig;
@@ -39,13 +41,15 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
   config, bookings, isLoading = false, onUpdateConfig, onUpdateBookingStatus, onUpdateBookingSchedule, onSyncBookingCalendar,
   readOnly = false, dataMode = null, lastSyncedAt = null
 }) => {
+  const gl = useAdminGlossary();
+  const { t: tr } = useI18n();
   const networkHealth = useNetworkHealth();
   const vm = useCalendarTab({ bookings, onUpdateBookingStatus, onUpdateBookingSchedule });
 
   const viewModes: { id: CalendarViewMode; label: string; icon: React.ElementType }[] = [
-    { id: 'month', label: 'Bulan', icon: CalendarDays },
-    { id: 'week', label: 'Minggu', icon: CalendarRange },
-    { id: 'agenda', label: 'Agenda', icon: ListOrdered }
+    { id: 'month', label: String(tr('admin.calendar.viewMonth')), icon: CalendarDays },
+    { id: 'week', label: String(tr('admin.calendar.viewWeek')), icon: CalendarRange },
+    { id: 'agenda', label: String(tr('admin.calendar.viewAgenda')), icon: ListOrdered }
   ];
 
   return (
@@ -55,11 +59,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
           <div>
             <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Kalender & Kepadatan</span>
+              <span>{String(tr('admin.nav.calendar'))}</span>
             </h2>
-            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)] md:block">
-              Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.
-            </p>
+            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)] md:block">{gl('Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.')}</p>
             {(dataMode || lastSyncedAt) && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs md:hidden">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
@@ -90,7 +92,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label="Memuat kalender">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label={String(tr('admin.a11y.loadingCalendar'))}>
             <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2 lg:row-start-1">
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-8 w-28 rounded-lg" />
@@ -212,9 +214,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         if (!t) return null;
         return (
           <ConfirmDialog
-            title="Setujui Kunjungan"
-            description={<>Setujui reservasi <strong>{t.visitorName || t.id}</strong>?</>}
-            confirmLabel="Setujui Kunjungan"
+            title={String(tr('admin.a11y.approveVisit'))}
+            description={<>{String(tr('admin.a11y.approveDesc'))} <strong>{t.visitorName || t.id}</strong>?</>}
+            confirmLabel={String(tr('admin.a11y.approveVisit'))}
             tone="default"
             busy={vm.pendingBookingId === t.id}
             onCancel={() => vm.setApproveTargetId(null)}
@@ -236,9 +238,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         if (!t) return null;
         return (
           <ConfirmDialog
-            title="Tandai Tidak Hadir"
-            description={<>Tandai reservasi <strong>{t.visitorName || t.id}</strong> sebagai tidak hadir?</>}
-            confirmLabel="Tandai Tidak Hadir"
+            title={String(tr('admin.a11y.markNoShow'))}
+            description={<>{String(tr('admin.a11y.noShowDesc'))} <strong>{t.visitorName || t.id}</strong> {String(tr('admin.a11y.noShowDescTail'))}</>}
+            confirmLabel={String(tr('admin.a11y.markNoShow'))}
             tone="default"
             busy={vm.pendingBookingId === t.id}
             onCancel={() => vm.setNoShowTargetId(null)}
@@ -262,9 +264,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         if (!t) return null;
         return (
           <ConfirmDialog
-            title="Batalkan Kunjungan"
-            description={<>Batalkan kunjungan <strong>{t.visitorName || t.id}</strong>? Slot akan tersedia kembali.</>}
-            confirmLabel="Batalkan Kunjungan"
+            title={String(tr('admin.a11y.cancelVisit'))}
+            description={<>{String(tr('admin.a11y.cancelDesc'))} <strong>{t.visitorName || t.id}</strong> {String(tr('admin.a11y.cancelDescTail'))}</>}
+            confirmLabel={String(tr('admin.a11y.cancelVisit'))}
             tone="default"
             busy={vm.pendingBookingId === t.id}
             onCancel={() => vm.setCancelTargetId(null)}
@@ -288,9 +290,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
         if (!t) return null;
         return (
           <ConfirmDialog
-            title="Tandai Selesai Hadir"
-            description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa."
-            confirmLabel="Tandai Selesai"
+            title={String(tr('admin.a11y.completeVisit'))}
+            description={String(tr('admin.a11y.completeVisitDesc'))}
+            confirmLabel={String(tr('admin.a11y.completeVisit'))}
             tone="default"
             busy={vm.pendingBookingId === t.id}
             onCancel={() => vm.setCompleteTargetId(null)}

@@ -3,13 +3,16 @@ import type { SystemConfig } from '@/src/types/booking';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CompletionModeCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localConfig, setLocalConfig }) => (
+export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localConfig, setLocalConfig }) => {
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="completion-mode"
     title="Penyelesaian Reservasi"
@@ -21,7 +24,7 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
         <div className="mb-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Penyelesaian</p>
-          <p className="mt-0.5 text-xs text-slate-500">Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.</p>
+          <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.')}</p>
         </div>
         <LabelHint
           label="Mode Penyelesaian Kunjungan"
@@ -68,8 +71,9 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
       </div>
 
       <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
-        Hanya reservasi <span className="font-medium text-slate-700">Disetujui</span> yang dapat diselesaikan otomatis. Reservasi <span className="font-medium text-slate-700">Menunggu</span>, <span className="font-medium text-slate-700">Ditolak</span>, atau <span className="font-medium text-slate-700">Dibatalkan</span> tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun. Jeda otomatis dan kebijakan email terima kasih diatur di <span className="font-medium text-slate-700">Notifikasi &amp; Otomasi</span>.
+        {tr('Only bookings ')}<span className="font-medium text-slate-700">{tr('Disetujui')}</span>{tr('that can be completed automatically. Bookings ')}<span className="font-medium text-slate-700">{tr('Menunggu')}</span>, <span className="font-medium text-slate-700">{tr('Ditolak')}</span>{tr(', or ')}<span className="font-medium text-slate-700">{tr('Dibatalkan')}</span>{tr('will not change. Admins can still mark Completed earlier in any mode. The auto delay and thank-you email policy are set in ')}<span className="font-medium text-slate-700">{tr('Notifikasi & Otomasi')}</span>.
       </div>
     </div>
   </SectionCard>
-);
+  );
+};

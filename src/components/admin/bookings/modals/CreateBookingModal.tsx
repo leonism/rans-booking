@@ -8,6 +8,7 @@ import { DetailsStep } from '@/src/components/admin/bookings/modals/create/Detai
 import { SlotStep } from '@/src/components/admin/bookings/modals/create/SlotStep';
 import { CREATE_BOOKING_STEPS, useCreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/src/components/ui/drawer';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface CreateBookingModalProps {
   config: SystemConfig;
@@ -26,6 +27,7 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
   onClose,
   onCreate
 }) => {
+  const { t } = useI18n();
   const [desktopClosing, setDesktopClosing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const isMobile = useMediaQuery('(max-width: 639px)');
@@ -74,12 +76,12 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
         </div>
         {isMobile ? (
           <DrawerClose asChild>
-            <button type="button" aria-label="Tutup" className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
+            <button type="button" aria-label={String(t('admin.a11y.close'))} className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </DrawerClose>
         ) : (
-          <button type="button" onClick={dismissDesktop} aria-label="Tutup" className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
+          <button type="button" onClick={dismissDesktop} aria-label={String(t('admin.a11y.close'))} className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         )}

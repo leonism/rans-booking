@@ -3,6 +3,8 @@ import { Info } from 'lucide-react';
 import type { Booking } from '@/src/types/booking';
 import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface DeclineBookingModalProps {
   booking: Booking;
@@ -15,6 +17,8 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
   onCancel,
   onConfirm
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const [declineReason, setDeclineReason] = useState<string>('');
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(true, onCancel, { controlled: false });
 
@@ -58,14 +62,12 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
                   <button
                     type="button"
                     className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                    aria-label="Info: Alasan Penolakan"
+                    aria-label={String(t('admin.a11y.infoRejectionReason'))}
                   >
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
-                  Jelaskan alasan penolakan secara singkat dan jelas. Pesan ini akan dikirimkan ke pengunjung.
-                </TooltipContent>
+                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">{tr('Jelaskan alasan penolakan secara singkat dan jelas. Pesan ini akan dikirimkan ke pengunjung.')}</TooltipContent>
               </Tooltip>
             </span>
             <textarea
@@ -74,7 +76,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               data-autofocus
-              placeholder="Contoh: Pada tanggal tersebut sedang berlangsung pemeriksaan medis balita..."
+              placeholder={String(t('admin.a11y.declineReasonPlaceholder'))}
               className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-500 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/15"
             />
           </div>

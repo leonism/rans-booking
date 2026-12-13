@@ -33,6 +33,12 @@ const CONFIG_SUBTABS: Array<{ id: ConfigSubTabId; label: string; description: st
     keywords: ['notifications', 'automation', 'notifikasi', 'otomasi', 'email', 'reminder', 'pengingat', 'calendar', 'kalender', 'sla']
   },
   {
+    id: 'emails',
+    label: 'Template Email Notifikasi',
+    description: 'Template email untuk pending, persetujuan, penolakan, perubahan jadwal, dan ucapan terima kasih',
+    keywords: ['email', 'template', 'notifikasi', 'notification', 'pending', 'approval', 'rejection', 'reminder', 'test email']
+  },
+  {
     id: 'public',
     label: 'Konten Publik',
     description: 'Banner, pesan sukses, tautan, dan konten publik',
@@ -43,6 +49,12 @@ const CONFIG_SUBTABS: Array<{ id: ConfigSubTabId; label: string; description: st
     label: 'Keamanan & Tampilan',
     description: 'Sesi admin, consent, retensi, format tanggal/jam',
     keywords: ['security', 'display', 'keamanan', 'tampilan', 'session', 'sesi', 'consent', 'retention', 'retensi', 'date format', 'time format', 'format tanggal', 'format jam']
+  },
+  {
+    id: 'sheets',
+    label: 'Google Sheets & Script',
+    description: 'Spreadsheet, webhook Apps Script, dan koneksi integrasi data',
+    keywords: ['sheets', 'spreadsheet', 'google sheets', 'script', 'apps script', 'webhook', 'integrasi', 'database']
   }
 ];
 
@@ -296,35 +308,54 @@ interface BuildFeatureItemsArgs {
   canRefresh: boolean;
   canLogout: boolean;
   canExportCsv: boolean;
+  tr: (text: string) => string;
 }
 
-export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportCsv }: BuildFeatureItemsArgs): SearchItem[] {
+export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportCsv, tr }: BuildFeatureItemsArgs): SearchItem[] {
   const navigation: NavigationSearchItem[] = [
     {
       id: 'nav-bookings',
       kind: 'navigation',
       group: 'navigation',
-      title: 'Daftar Reservasi',
+      title: 'Beranda',
       subtitle: 'Tab admin',
       target: { type: 'tab', tab: 'bookings' },
-      keywords: ['reservasi', 'bookings', 'reservation', 'daftar', 'list', 'status']
+      keywords: ['beranda', 'home', 'reservasi', 'bookings', 'reservation', 'daftar', 'list', 'status']
     },
     {
       id: 'nav-calendar',
       kind: 'navigation',
       group: 'navigation',
-      title: 'Kalender & Kepadatan',
+      title: 'Kalender',
       subtitle: 'Tab admin',
       target: { type: 'tab', tab: 'calendar' },
       keywords: ['kalender', 'calendar', 'schedule', 'jadwal', 'kepadatan', 'capacity']
+    },
+    {
+      id: 'nav-reservation',
+      kind: 'navigation',
+      group: 'navigation',
+      title: 'Reservasi',
+      subtitle: 'Tab admin',
+      target: { type: 'tab', tab: 'reservation' },
+      keywords: ['reservasi', 'reservation', 'slot', 'kuota', 'formulir', 'aturan', 'availability', 'quota', 'booking flow']
+    },
+    {
+      id: 'nav-notifications',
+      kind: 'navigation',
+      group: 'navigation',
+      title: 'Notifikasi',
+      subtitle: 'Tab admin',
+      target: { type: 'tab', tab: 'notifications' },
+      keywords: ['notifikasi', 'notifications', 'email', 'template', 'otomasi', 'automation', 'reminder', 'calendar sync']
     },
     {
       id: 'nav-emails',
       kind: 'navigation',
       group: 'navigation',
       title: 'Template Email Notifikasi',
-      subtitle: 'Tab admin',
-      target: { type: 'tab', tab: 'emails' },
+      subtitle: 'Sub-tab notifikasi',
+      target: { type: 'config-subtab', subtab: 'emails' },
       keywords: ['email', 'template', 'notifikasi', 'notification', 'surel', 'reminder', 'kirim uji coba', 'test email', 'kirim', 'penerima tambahan', 'additional recipients', 'admin recipients']
     },
     {
@@ -337,21 +368,21 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
       keywords: ['log', 'aktivitas', 'activity', 'audit', 'history', 'riwayat']
     },
     {
-      id: 'nav-config',
+      id: 'nav-settings',
       kind: 'navigation',
       group: 'navigation',
-      title: 'Konfigurasi Sistem',
+      title: 'Pengaturan',
       subtitle: 'Tab admin',
-      target: { type: 'tab', tab: 'config' },
-      keywords: ['konfigurasi', 'config', 'settings', 'pengaturan', 'sistem', 'system']
+      target: { type: 'tab', tab: 'settings' },
+      keywords: ['pengaturan', 'settings', 'konten publik', 'keamanan', 'sheets', 'integrasi']
     },
     {
       id: 'nav-sheets',
       kind: 'navigation',
       group: 'navigation',
       title: 'Google Sheets & Script',
-      subtitle: 'Tab admin',
-      target: { type: 'tab', tab: 'sheets' },
+      subtitle: 'Sub-tab pengaturan',
+      target: { type: 'config-subtab', subtab: 'sheets' },
       keywords: ['sheets', 'spreadsheet', 'google sheets', 'script', 'apps script', 'database', 'integrasi']
     },
     {
@@ -385,8 +416,8 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
       id: `nav-config-${subtab.id}`,
       kind: 'navigation' as const,
       group: 'navigation' as const,
-      title: `Konfigurasi: ${subtab.label}`,
-      subtitle: subtab.description,
+      title: `${tr('Konfigurasi')}: ${tr(subtab.label)}`,
+      subtitle: tr(subtab.description),
       target: { type: 'config-subtab' as const, subtab: subtab.id },
       keywords: ['config', 'konfigurasi', 'settings', 'pengaturan', subtab.label, ...subtab.keywords]
     })),
@@ -394,8 +425,8 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
       id: `nav-config-section-${section.subtab}-${section.id}`,
       kind: 'navigation' as const,
       group: 'navigation' as const,
-      title: section.title,
-      subtitle: `Konfigurasi > ${CONFIG_SUBTABS.find((s) => s.id === section.subtab)?.label || section.subtab}`,
+      title: tr(section.title),
+      subtitle: `${tr('Konfigurasi')} > ${tr(CONFIG_SUBTABS.find((s) => s.id === section.subtab)?.label || section.subtab)}`,
       target: { type: 'config-subtab' as const, subtab: section.subtab, sectionId: section.id },
       keywords: ['config', 'konfigurasi', 'section', 'bagian', section.title, section.description, ...section.keywords]
     }))
@@ -453,6 +484,10 @@ export function buildFeatureItems({ adminRole, canRefresh, canLogout, canExportC
     }
   ];
 
-  return [...navigation, ...actions];
+  return [...navigation, ...actions].map((item) => ({
+    ...item,
+    title: tr(item.title),
+    subtitle: item.subtitle ? tr(item.subtitle) : item.subtitle
+  }));
 }
 

@@ -7,6 +7,7 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { CONFIG_INPUT_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface QuotaLimitsCardProps {
   localConfig: SystemConfig;
@@ -21,6 +22,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
   policies,
   updatePolicies
 }) => {
+  const tr = useAdminGlossary();
   const suggestedMaxVisitorsPerDay = useMemo(() => {
     const toMinutes = (t: string) => {
       const [h, m] = String(t || '').split(':').map(Number);
@@ -87,7 +89,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Batas Waktu Pemesanan</p>
-            <p className="mt-0.5 text-xs text-slate-500">Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div className="min-w-0">
@@ -142,7 +144,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kuota Pengunjung</p>
-            <p className="mt-0.5 text-xs text-slate-500">Atur kapasitas per slot dan per hari, beserta pengecualian admin.</p>
+            <p className="mt-0.5 text-xs text-slate-500">{tr('Atur kapasitas per slot dan per hari, beserta pengecualian admin.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div className="space-y-3">
@@ -190,7 +192,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                   }}
                   className={CONFIG_INPUT_CLASS}
                 />
-                <p className="mt-1.5 text-xs text-slate-500">Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.</p>
+                <p className="mt-1.5 text-xs text-slate-500">{tr('Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.')}</p>
               </div>
               <div
                 className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
@@ -266,9 +268,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
-          Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.
-        </div>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.')}</div>
       </div>
     </SectionCard>
   );

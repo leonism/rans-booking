@@ -3,6 +3,8 @@ import { Ban, Clock3, FileText, LockOpen, Users } from 'lucide-react';
 import { findRecurringBlockedDate, generateTimeSlots, getDailyCapacity } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, todayString } from '@/src/utils/date';
 import { CAPACITY_LABEL, type CalendarDayDetailProps } from '@/src/components/admin/calendar/calendarDayDetailShared';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   selectedDate,
@@ -13,6 +15,8 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   onUpdateConfig,
   readOnly = false
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const [blockReason, setBlockReason] = useState('');
   const [showBlockForm, setShowBlockForm] = useState(false);
   const [isSavingBlock, setIsSavingBlock] = useState(false);
@@ -34,9 +38,9 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
       <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 ${className}`}>
         <h3 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
           <FileText className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-          <span>Rincian Harian</span>
+          <span>{String(t('admin.a11y.dailyDetail'))}</span>
         </h3>
-        <p className="py-8 text-center text-sm text-slate-500">Pilih tanggal pada kalender untuk melihat rincian kunjungan.</p>
+        <p className="py-8 text-center text-sm text-slate-500">{String(t('admin.a11y.dailyDetailEmpty'))}</p>
       </div>
     );
   }
@@ -90,12 +94,12 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <FileText className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-            <span>Rincian Harian</span>
+            <span>{String(t('admin.a11y.dailyDetail'))}</span>
           </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-medium text-brand-dark">{formatDisplayDate(selectedDate, config.dateFormat)}</span>
-            {isToday && <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-brand-dark ring-1 ring-brand-primary/20">Hari ini</span>}
-            {!isToday && isPast && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-slate-600 ring-1 ring-slate-200/70">Riwayat</span>}
+            {isToday && <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-brand-dark ring-1 ring-brand-primary/20">{String(t('admin.a11y.today'))}</span>}
+            {!isToday && isPast && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-slate-600 ring-1 ring-slate-200/70">{String(t('admin.a11y.history'))}</span>}
             <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-semibold ring-1 ${tone.chip}`}>{tone.label}</span>
           </div>
         </div>
@@ -117,7 +121,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             {capacity.isClosedDay ? 'tertutup' : 'tamu tersisa'}
           </span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitors} aria-valuenow={capacity.totalVisitors} aria-label="Keterisian kuota harian">
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitors} aria-valuenow={capacity.totalVisitors} aria-label={String(t('admin.a11y.dailyQuotaUsage'))}>
           <div className={`h-full rounded-full transition-[width] duration-300 ${isPast ? 'bg-slate-400' : tone.bar}`} style={{ width: `${usedPercent}%` }} />
         </div>
         <p className="mt-1.5 text-xs text-slate-600">
@@ -128,17 +132,17 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Users className="h-3 w-3" aria-hidden="true" />Disetujui</span>
+          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Users className="h-3 w-3" aria-hidden="true" />{String(t('admin.a11y.approved'))}</span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{activeBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">{approvedVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Clock3 className="h-3 w-3" aria-hidden="true" />Menunggu</span>
+          <span className="flex items-center gap-1 text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500"><Clock3 className="h-3 w-3" aria-hidden="true" />{String(t('admin.a11y.pending'))}</span>
           <span className={`mt-0.5 block font-mono text-base font-semibold tabular-nums ${pendingBookings.length > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{pendingBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">{pendingVisitors} tamu</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Total</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.a11y.total'))}</span>
           <span className="mt-0.5 block font-mono text-base font-semibold tabular-nums text-slate-900">{dayBookings.length}</span>
           <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
         </div>
@@ -146,7 +150,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {!isPast && slots.length > 0 && (
         <div className="mt-3 rounded-xl bg-slate-50/60 p-3 ring-1 ring-slate-200/70">
-          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Ketersediaan Slot Waktu</p>
+          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.a11y.slotAvailability'))}</p>
           <div className="mt-2 space-y-1.5">
             {slots.map((slot) => {
               const slotMax = Number(config.maxVisitorsPerSlot) || 10;
@@ -174,7 +178,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {isPast && !capacity.isClosedDay && (
         <div className="mt-3 rounded-xl bg-slate-50/80 p-3 ring-1 ring-slate-200/70">
-          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Performa historis</p>
+          <p className="text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.a11y.historicalPerformance'))}</p>
           <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-800">{capacity.totalVisitors}/{maxVisitors}<span className="ml-1.5 font-sans text-xs font-medium text-slate-500">· {usedPercent}% okupansi</span></p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[length:var(--text-11)] font-medium">
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700 ring-1 ring-blue-200/70">{completedBookings.length} selesai</span>
@@ -187,7 +191,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {!isPast && nextActiveBooking && !capacity.isClosedDay && (
         <div className="mt-3 rounded-xl bg-white p-2.5 text-xs text-slate-700 ring-1 ring-slate-100">
-          <span className="font-medium text-slate-900">Kunjungan disetujui berikutnya:</span>{' '}
+          <span className="font-medium text-slate-900">{String(t('admin.a11y.nextApprovedVisit'))}</span>{' '}
           <span className="font-mono">{formatDisplayTimeRange(nextActiveBooking.timeSlotStart, nextActiveBooking.timeSlotEnd, config.timeFormat)}</span>
           {nextActiveBooking.visitorName ? (
             <>
@@ -210,7 +214,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
       {blocked && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">
-          <strong className="font-semibold">Tanggal Diblokir:</strong> {blocked.reason}
+          <strong className="font-semibold">{String(t('admin.a11y.blockedDateLabel'))}</strong> {blocked.reason}
           {recurringBlocked && !explicitBlocked ? <span className="ml-1 text-xs font-medium text-red-700">(pola berulang)</span> : null}
         </div>
       )}
@@ -230,9 +234,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
           ) : !recurringBlocked ? (
             showBlockForm ? (
               <div className="space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-3">
-                <p className="text-[length:var(--text-11)] leading-relaxed text-slate-600">
-                  Tanggal yang diblokir tidak bisa dipilih untuk reservasi baru. Reservasi yang sudah ada tidak otomatis dibatalkan.
-                </p>
+                <p className="text-[length:var(--text-11)] leading-relaxed text-slate-600">{tr('Tanggal yang diblokir tidak bisa dipilih untuk reservasi baru. Reservasi yang sudah ada tidak otomatis dibatalkan.')}</p>
                 <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>
                   Alasan penutupan
                 </label>
@@ -262,9 +264,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
                   </button>
                 </div>
                 {dayBookings.filter((b) => b.status === 'approved' || b.status === 'pending').length > 0 && (
-                  <p className="text-[length:var(--text-11)] text-red-700">
-                    Ada reservasi aktif pada tanggal ini. Pastikan ditangani sebelum menutup.
-                  </p>
+                  <p className="text-[length:var(--text-11)] text-red-700">{tr('Ada reservasi aktif pada tanggal ini. Pastikan ditangani sebelum menutup.')}</p>
                 )}
               </div>
             ) : (
@@ -277,9 +277,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
                   <Ban className="h-4 w-4" aria-hidden="true" />
                   Blokir Tanggal Ini
                 </button>
-                <p className="px-1 text-[length:var(--text-11)] leading-relaxed text-slate-500">
-                  Menutup tanggal agar tidak bisa dipilih untuk reservasi baru.
-                </p>
+                <p className="px-1 text-[length:var(--text-11)] leading-relaxed text-slate-500">{tr('Menutup tanggal agar tidak bisa dipilih untuk reservasi baru.')}</p>
               </div>
             )
           ) : null}

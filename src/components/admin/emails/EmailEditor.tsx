@@ -3,6 +3,8 @@ import { Code, Copy, Info, RotateCcw } from 'lucide-react';
 import { EmailFormattingToolbar } from '@/src/components/admin/emails/EmailFormattingToolbar';
 import type { EmailEditorMode } from '@/src/components/admin/types';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface EmailEditorProps {
   subject: string;
@@ -75,6 +77,8 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
   onCopyHtml,
   onCopyRendered
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const visualRef = useRef<HTMLDivElement | null>(null);
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
@@ -221,7 +225,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             onKeyUp={updateSelection}
             onClick={updateSelection}
             className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]"
-            placeholder="Ketik konten email atau gunakan toolbar di atas..."
+            placeholder={String(t('admin.a11y.emailBodyPlaceholder'))}
           />
         </div>
       ) : (
@@ -234,17 +238,15 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
                   <button
                     type="button"
                     className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
-                    aria-label="Info: Editor Visual"
+                    aria-label={String(t('admin.a11y.infoVisualEditor'))}
                   >
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">
-                  Edit isi email secara visual (WYSIWYG). Perubahan disimpan sebagai HTML dan variabel template tetap dipertahankan.
-                </TooltipContent>
+                <TooltipContent showArrow className="max-w-[var(--size-tooltip-max)] text-left font-normal">{tr('Edit isi email secara visual (WYSIWYG). Perubahan disimpan sebagai HTML dan variabel template tetap dipertahankan.')}</TooltipContent>
               </Tooltip>
             </span>
-            <span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Edit langsung · toolbar untuk format</span>
+            <span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">{tr('Edit langsung · toolbar untuk format')}</span>
           </div>
           <div
             ref={visualRef}
@@ -255,7 +257,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
               'min-h-[var(--size-editor-min-h)] h-[var(--size-editor-h)] w-full overflow-auto rounded-lg border border-slate-100 bg-white p-3',
               'text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary/15 sm:text-[length:var(--text-13)]',
             ].join(' ')}
-            aria-label="Editor visual isi email"
+            aria-label={String(t('admin.a11y.visualEditorBody'))}
           />
           <p className="text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">
             Mengedit HTML template secara langsung. Variabel seperti <code className="font-mono">{'{{visitorName}}'}</code> tetap dipertahankan.
@@ -271,7 +273,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:text-[length:var(--text-13)]"
         >
           <RotateCcw className="h-4 w-4" />
-          <span>Reset ke Default</span>
+          <span>{tr('Reset ke Default')}</span>
         </button>
 
         <div className="flex items-center gap-2">

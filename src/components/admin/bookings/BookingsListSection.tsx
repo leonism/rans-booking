@@ -8,6 +8,8 @@ import { BookingTable } from '@/src/components/admin/bookings/BookingTable';
 import { BookingsListSkeleton } from '@/src/components/admin/bookings/BookingsListSkeleton';
 import { BOOKINGS_PAGE_SIZE } from '@/src/components/admin/bookings/useBookingsView';
 import { ViewStatePanel } from '@/src/components/ui/ViewStatePanel';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface BookingsListSectionProps {
   listTopRef: React.RefObject<HTMLDivElement | null>;
@@ -62,6 +64,8 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   isOffline = false,
   onRetry
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const sectionClass = [
     'hidden md:flex scroll-mt-24 flex-col overflow-visible border-0 md:scroll-mt-28',
     'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-hidden',
@@ -80,7 +84,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
   <section ref={listTopRef} className={sectionClass}>
     <div className="hidden items-start justify-between gap-2 px-4 py-3 md:flex md:border-b md:border-slate-200/70 md:bg-white/70">
       {isLoading ? (
-        <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat hasil reservasi">
+        <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label={String(t('admin.bookings.loadingResults'))}>
           <Skeleton className="h-4 w-32 sm:h-[15px] sm:w-36" />
           <Skeleton className="h-3 w-72 max-w-full" />
         </div>
@@ -90,9 +94,7 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
             <ClipboardList className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
             <span>Hasil Reservasi</span>
           </h2>
-          <p className="mt-0.5 text-[length:var(--text-12)] leading-[1.4] text-slate-500">
-            Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.
-          </p>
+          <p className="mt-0.5 text-[length:var(--text-12)] leading-[1.4] text-slate-500">{tr('Daftar reservasi sesuai pencarian, filter, dan urutan yang dipilih.')}</p>
         </div>
       )}
     </div>
@@ -101,9 +103,9 @@ export const BookingsListSection: React.FC<BookingsListSectionProps> = ({
       {isLoading ? (
         <BookingsListSkeleton />
       ) : showOffline ? (
-        <ViewStatePanel kind="offline" title="Tidak ada koneksi internet" description="Data reservasi tidak dapat dimuat. Periksa koneksi lalu coba lagi." actionLabel={onRetry ? 'Coba lagi' : undefined} onAction={onRetry} />
+        <ViewStatePanel kind="offline" title={String(t('admin.bookings.loadOfflineTitle'))} description={String(t('admin.bookings.loadOfflineDesc'))} actionLabel={onRetry ? String(t('admin.bookings.retry')) : undefined} onAction={onRetry} />
       ) : showError ? (
-        <ViewStatePanel kind="error" title="Gagal memuat reservasi" description={loadError} actionLabel={onRetry ? 'Coba lagi' : undefined} onAction={onRetry} />
+        <ViewStatePanel kind="error" title={String(t('admin.bookings.loadErrorTitle'))} description={loadError} actionLabel={onRetry ? String(t('admin.bookings.retry')) : undefined} onAction={onRetry} />
       ) : (
         <div key="bookings-loaded" className="animate-enter motion-reduce:animate-none">
           <BookingTable

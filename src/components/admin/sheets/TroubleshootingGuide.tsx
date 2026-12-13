@@ -1,7 +1,9 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 export const TroubleshootingGuide: React.FC = () => {
+  const tr = useAdminGlossary();
   return (
     <div className="space-y-3 pt-2">
       <h3 className="text-[length:var(--text-11)] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
@@ -20,11 +22,9 @@ export const TroubleshootingGuide: React.FC = () => {
               <strong>Belum ditempel:</strong> salin ulang <code className="font-mono">google-apps-script/Code.gs</code> ke editor Apps Script, lalu simpan.
             </li>
             <li>
-              <strong>Belum versi baru:</strong> Deploy → Manage deployments → Edit → Version: <em>New version</em> → Deploy. Menyimpan kode saja tidak mengubah URL <code className="font-mono">/exec</code> yang aktif.
-            </li>
+              <strong>Belum versi baru:</strong> Deploy → Manage deployments → Edit → Version: <em>New version</em>{tr('→ Deploy. Menyimpan kode saja tidak mengubah URL')}<code className="font-mono">/exec</code>{tr('yang aktif.')}</li>
             <li>
-              <strong><code className="font-mono">Code.gs</code> di repo usang:</strong> jalankan <code className="font-mono">npm run build:gas</code> lalu tempel ulang. CI menolak commit yang belum diregenerasi.
-            </li>
+              <strong><code className="font-mono">Code.gs</code>{tr('di repo usang:')}</strong> jalankan <code className="font-mono">npm run build:gas</code>{tr('lalu tempel ulang. CI menolak commit yang belum diregenerasi.')}</li>
           </ul>
         </div>
 

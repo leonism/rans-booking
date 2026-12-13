@@ -9,9 +9,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props { session: AdminSession | null; model: AccessTabModel }
 export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const { users, loading, roleOptions, canAssignRoles, canSuspendUsers, canDeleteUsers, canManageSessions, editingProfileId, profileDraft, setProfileDraft, savingProfile, setDeleteTarget, setSuspendTarget, setRevokeTarget, handleUpdateUser, startEditOwnProfile, cancelEditOwnProfile, handleSaveOwnProfile } = model;
   return (
       <div className="space-y-3 md:hidden">
@@ -81,9 +85,9 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                                 Nama tampilan
                                 <Tooltip>
                                   <TooltipTrigger>
-                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Nama tampilan"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label={String(t('admin.a11y.infoDisplayName'))}><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">{tr('Nama yang ditampilkan di dashboard dan log aktivitas.')}</TooltipContent>
                                 </Tooltip>
                               </span>
                               <input
@@ -98,9 +102,9 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                                 Username
                                 <Tooltip>
                                   <TooltipTrigger>
-                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label="Info Username"><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                    <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label={String(t('admin.a11y.infoUsername'))}><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                                  <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">{tr('Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.')}</TooltipContent>
                                 </Tooltip>
                               </span>
                               <input
@@ -183,7 +187,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                               </Button>
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>{user.status === 'active' ? 'Nonaktifkan akun ini agar tidak bisa login. Bisa diurungkan.' : 'Aktifkan kembali akun ini.'}</TooltipContent>
+                          <TooltipContent>{user.status === 'active' ? String(t('admin.a11y.disableAccountHint')) : String(t('admin.a11y.enableAccountHint'))}</TooltipContent>
                         </Tooltip>
                       )}
                       {canManageSessions && !isSelf && (
@@ -196,7 +200,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                               </Button>
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>Paksa logout semua sesi aktif akun ini.</TooltipContent>
+                          <TooltipContent>{tr('Paksa logout semua sesi aktif akun ini.')}</TooltipContent>
                         </Tooltip>
                       )}
                       {canDeleteUsers && !isSelf && (
@@ -208,7 +212,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                               </Button>
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.</TooltipContent>
+                          <TooltipContent>{tr('Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.')}</TooltipContent>
                         </Tooltip>
                       )}
                     </div>

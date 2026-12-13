@@ -4,6 +4,7 @@ import type { AdminTabId } from '@/src/components/admin/types';
 import { buildBookingItems, buildFeatureItems, type ConfigSubTabId, type SearchItem } from '@/src/components/admin/search/searchIndex';
 import { useGlobalSearch } from '@/src/components/admin/search/useGlobalSearch';
 import { useAdminKeyboardShortcuts } from '@/src/components/admin/hooks/useAdminKeyboardShortcuts';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface UseAdminDashboardShellArgs {
   config: SystemConfig;
@@ -22,6 +23,7 @@ interface UseAdminDashboardShellArgs {
 }
 
 export function useAdminDashboardShell({ config, bookings, hasPermission, adminRole = 'owner', onRefresh, onLogout, state }: UseAdminDashboardShellArgs) {
+  const tr = useAdminGlossary();
   const [requestedBookingId, setRequestedBookingId] = useState<string | null>(null);
   const [requestedConfigSubTab, setRequestedConfigSubTab] = useState<ConfigSubTabId | null>(null);
   const [requestedConfigSectionId, setRequestedConfigSectionId] = useState<string | null>(null);
@@ -37,11 +39,12 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
     const tabs: AdminTabId[] = [];
     if (can('bookings.view')) tabs.push('bookings');
     if (can('calendar.view')) tabs.push('calendar');
-    if (can('emails.view')) tabs.push('emails');
+    if (can('config.view')) tabs.push('reservation');
+    if (can('config.view') || can('emails.view')) tabs.push('notifications');
     if (can('audit.view')) tabs.push('logs');
     if (can('users.view') || can('roles.view')) tabs.push('access');
-    if (can('config.view')) tabs.push('config');
-    if (can('system.view') || can('config.manage_integrations')) tabs.push('sheets');
+    if (can('config.view')) tabs.push('settings');
+    tabs.push('profile'); // always available for logged-in admin
     return tabs.length ? tabs : ['bookings'];
   }, [can]);
 
@@ -68,9 +71,10 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
       adminRole: isReadOnly ? 'viewer' : 'owner',
       canRefresh: !!onRefresh,
       canLogout: !!onLogout,
-      canExportCsv: can('bookings.export') && bookings.length > 0
+      canExportCsv: can('bookings.export') && bookings.length > 0,
+      tr
     }),
-    [can, isReadOnly, onRefresh, onLogout, bookings.length]
+    [can, isReadOnly, onRefresh, onLogout, bookings.length, tr]
   );
 
   const bookingItems = useMemo(() => buildBookingItems(bookings, config), [bookings, config]);
@@ -84,7 +88,12 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
     }
     if (item.kind === 'navigation') {
       if (item.target.type === 'tab') { state.setActiveTab(item.target.tab); return; }
-      state.setActiveTab('config');
+      const tabBySub: Record<string, AdminTabId> = {
+        availability: 'reservation', reservation: 'reservation', quota: 'reservation', identity: 'reservation',
+        notifications: 'notifications', emails: 'notifications',
+        public: 'settings', 'security-display': 'settings', sheets: 'settings',
+      };
+      state.setActiveTab(tabBySub[item.target.subtab] || 'settings');
       setRequestedConfigSubTab(item.target.subtab);
       setRequestedConfigSectionId(item.target.sectionId ?? null);
       return;
@@ -121,7 +130,8 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
   openSearchRef.current = globalSearch.openPalette;
 
   useEffect(() => {
-    if (state.activeTab !== 'config' || !requestedConfigSectionId) return;
+    const configTabs = ['reservation', 'notifications', 'settings'];
+    if (!configTabs.includes(state.activeTab) || !requestedConfigSectionId) return;
     let cancelled = false;
     const tryScroll = (attempt = 0) => {
       if (cancelled) return;

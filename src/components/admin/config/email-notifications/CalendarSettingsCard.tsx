@@ -6,6 +6,8 @@ import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { Switch } from '@/src/components/ui/switch';
 import type { SystemConfig } from '@/src/types/booking';
 import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type CalendarSettings = NonNullable<SystemConfig['calendarSettings']>;
 
@@ -19,11 +21,14 @@ interface CalendarSettingsCardProps {
 
 export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
   localConfig, calendarSettings, updateCalendar, calendarTest, onTestCalendarConnection
-}) => (
+}) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="calendar-settings"
-    title="Pengaturan Kalender"
-    description="Sinkronkan reservasi yang disetujui ke Google Calendar secara otomatis."
+    title={String(t('admin.configSections.calendarSettingsTitle'))}
+    description={String(t('admin.configSections.calendarSettingsDesc'))}
     hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."
     defaultOpen={false}
   >
@@ -47,7 +52,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3 sm:p-4">
         <div className="mb-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Detail kalender</p>
-          <p className="mt-0.5 text-xs text-slate-500">Atur kalender tujuan, template event, lokasi, dan pengingat popup.</p>
+          <p className="mt-0.5 text-xs text-slate-500">{tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')}</p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -79,9 +84,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 <span>{calendarTest.message}</span>
               </p>
             ) : (
-              <p className="mt-2 text-xs text-slate-500">
-                Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar &gt; Settings &gt; kalender terkait &gt; Integrasikan kalender &gt; Calendar ID.
-              </p>
+              <p className="mt-2 text-xs text-slate-500">{tr('Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar > Settings > kalender terkait > Integrasikan kalender > Calendar ID.')}</p>
             )}
           </div>
           <div>
@@ -136,11 +139,10 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => updateCalendar({ descriptionTemplate: e.target.value })}
             className="min-h-[100px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
           />
-          <p className="mt-2 text-xs text-slate-500">
-            Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{tr('Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.')}</p>
         </div>
       </div>
     </div>
   </SectionCard>
-);
+  );
+};

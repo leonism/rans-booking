@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { DEFAULT_CARD_ORDER, type KpiCardId } from '@/src/components/admin/dashboard/kpi/types';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const KPI_ORDER_STORAGE_KEY = 'rans_admin_kpi_order_v1';
 
@@ -25,6 +26,7 @@ function loadCardOrder(): KpiCardId[] {
  * Drag-to-reorder behaviour for KPI cards, persisted in localStorage.
  */
 export function useKpiCardOrder(onShowPending: () => void) {
+  const { t } = useI18n();
   const [order, setOrder] = useState<KpiCardId[]>(loadCardOrder);
   const [draggingId, setDraggingId] = useState<KpiCardId | null>(null);
   const [overId, setOverId] = useState<KpiCardId | null>(null);
@@ -127,7 +129,7 @@ export function useKpiCardOrder(onShowPending: () => void) {
       <TooltipTrigger>
         <button
           type="button"
-          aria-label="Geser untuk mengatur urutan kartu"
+          aria-label={String(t('admin.a11y.dragReorder'))}
           onPointerDown={startDrag(id)}
           onClick={(e) => e.stopPropagation()}
           className="absolute right-1.5 top-1.5 z-[var(--z-above)] inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-lg text-slate-300 opacity-100 transition-[color,background-color,opacity] duration-150 hover:bg-slate-100 hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary active:cursor-grabbing sm:right-2 sm:top-2 sm:opacity-0 sm:group-hover:opacity-100"
@@ -135,7 +137,7 @@ export function useKpiCardOrder(onShowPending: () => void) {
           <GripVertical className="h-4 w-4" aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent showArrow>Geser untuk mengatur urutan kartu</TooltipContent>
+      <TooltipContent showArrow>{String(t('admin.a11y.dragReorder'))}</TooltipContent>
     </Tooltip>
   );
 

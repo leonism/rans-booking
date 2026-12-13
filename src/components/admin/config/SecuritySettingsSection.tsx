@@ -4,6 +4,8 @@ import { normalizeSecuritySettings } from '@/src/data/mockDatabase';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { CONFIG_INPUT_CLASS, CONFIG_HELP_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props {
   localConfig: SystemConfig;
@@ -11,6 +13,8 @@ interface Props {
 }
 
 export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocalConfig }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const security = normalizeSecuritySettings(localConfig.securitySettings);
   const update = (patch: Partial<typeof security>) => {
     setLocalConfig((prev) => ({
@@ -23,8 +27,8 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
         id="security-session"
-        title="Sesi & Persetujuan"
-        description="Atur sesi admin, versi persetujuan, dan retensi log audit."
+        title={String(t('admin.a11y.sessionAndConsent'))}
+        description={String(t('admin.configSections.securityDesc'))}
         hint="Pengaturan keamanan dasar dan tata kelola data. Perubahan sesi berlaku untuk sesi admin baru setelah disimpan."
         defaultOpen
       >
@@ -32,7 +36,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sesi Admin</p>
-              <p className="mt-0.5 text-xs text-slate-500">Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
@@ -48,7 +52,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ sessionTimeoutHours: Number(e.target.value) || 6 })}
                   className={CONFIG_INPUT_CLASS}
                 />
-                <p className={CONFIG_HELP_CLASS}>Sesi yang sudah ada tetap berlaku sampai TTL-nya berakhir.</p>
+                <p className={CONFIG_HELP_CLASS}>{tr('Sesi yang sudah ada tetap berlaku sampai TTL-nya berakhir.')}</p>
               </div>
             </div>
           </div>
@@ -56,7 +60,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Consent & Retensi Audit</p>
-              <p className="mt-0.5 text-xs text-slate-500">Kelola versi persetujuan reservasi dan kebijakan penyimpanan log.</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Kelola versi persetujuan reservasi dan kebijakan penyimpanan log.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
@@ -71,7 +75,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
                   placeholder="v1"
                   className={CONFIG_INPUT_CLASS}
                 />
-                <p className={CONFIG_HELP_CLASS}>Dicatat pada booking baru untuk jejak kepatuhan/persetujuan.</p>
+                <p className={CONFIG_HELP_CLASS}>{tr('Dicatat pada booking baru untuk jejak kepatuhan/persetujuan.')}</p>
               </div>
               <div>
                 <LabelHint
@@ -91,8 +95,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
-            Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab <strong>Log Aktivitas</strong>.
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>Log Aktivitas</strong>.
           </div>
         </div>
       </SectionCard>

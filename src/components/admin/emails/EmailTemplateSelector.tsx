@@ -2,6 +2,7 @@ import React from 'react';
 import { EMAIL_TEMPLATE_OPTIONS } from '@/src/components/admin/constants';
 import type { EmailTemplateKey } from '@/src/components/admin/types';
 import { Tabs } from '@/src/components/ui/Tabs';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface EmailTemplateSelectorProps {
   selectedTemplate: EmailTemplateKey;
@@ -12,13 +13,14 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
   selectedTemplate,
   onSelect
 }) => {
+  const { t } = useI18n();
   return (
     <Tabs selectedKey={selectedTemplate} onSelectionChange={(key) => onSelect(key as EmailTemplateKey)}>
       <Tabs.ListContainer className="overflow-x-auto scrollbar-none">
         <Tabs.List
-          aria-label="Template email notifikasi"
+          aria-label={String(t('admin.a11y.emailTemplateSelector'))}
           className="flex min-w-max flex-nowrap gap-2 sm:min-w-0 sm:w-full"
-          indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-inset ring-brand-primary/30"
+          indicatorClassName="rounded-xl bg-rose-50/80 ring-1 ring-inset ring-brand-primary/30 dark:bg-slate-800/90 dark:ring-rose-300/20"
         >
           {EMAIL_TEMPLATE_OPTIONS.map(tpl => {
             const isSelected = selectedTemplate === tpl.id;
@@ -27,7 +29,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
                 key={tpl.id}
                 id={tpl.id}
                 className={`min-w-[10.5rem] flex-1 rounded-xl border p-3 text-left transition-colors sm:min-w-0 ${
-                  isSelected ? 'border-transparent' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'
+                  isSelected ? 'border-transparent dark:text-slate-100' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:bg-slate-800/60'
                 }`}
               >
                 <span className={`block text-sm font-semibold leading-snug ${isSelected ? 'text-brand-dark' : 'text-slate-900'}`}>

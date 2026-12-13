@@ -1,21 +1,24 @@
 import React from 'react';
 import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
 import { CREATE_BOOKING_INPUT_CLASS, type CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ContactStepProps {
   form: CreateBookingForm;
 }
 
-export const ContactStep: React.FC<ContactStepProps> = ({ form }) => (
+export const ContactStep: React.FC<ContactStepProps> = ({ form }) => {
+  const { t } = useI18n();
+  return (
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div className="sm:col-span-2">
       <FieldLabel label="Nama Pengunjung *" hint="Nama lengkap pengunjung/penanggung jawab rombongan sesuai identitas." htmlFor="create-visitor-name" />
-      <input id="create-visitor-name" value={form.visitorName} onChange={e => form.setVisitorName(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder="Nama lengkap" data-autofocus />
+      <input id="create-visitor-name" value={form.visitorName} onChange={e => form.setVisitorName(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder={String(t('admin.a11y.visitorNamePlaceholder'))} data-autofocus />
       {form.errors.visitorName && <p className="mt-1 text-xs text-red-600">{form.errors.visitorName}</p>}
     </div>
     <div>
       <FieldLabel label="Email *" hint="Alamat email aktif untuk konfirmasi dan notifikasi reservasi." htmlFor="create-email" />
-      <input id="create-email" type="email" value={form.email} onChange={e => form.setEmail(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder="nama@email.com" />
+      <input id="create-email" type="email" value={form.email} onChange={e => form.setEmail(e.target.value)} className={CREATE_BOOKING_INPUT_CLASS} placeholder={String(t('admin.a11y.emailPlaceholder'))} />
       {form.errors.email && <p className="mt-1 text-xs text-red-600">{form.errors.email}</p>}
     </div>
     <div>
@@ -33,4 +36,5 @@ export const ContactStep: React.FC<ContactStepProps> = ({ form }) => (
       {form.errors.organization && <p className="mt-1 text-xs text-red-600">{form.errors.organization}</p>}
     </div>
   </div>
-);
+  );
+};

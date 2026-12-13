@@ -17,6 +17,8 @@ import {
   RECORD_META_CLASS,
   RECORD_TITLE_CLASS,
 } from '@/src/components/admin/config/shared/recordCardStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface DateSpecificSlotBlocksPanelProps {
   localConfig: SystemConfig;
@@ -37,7 +39,10 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
   localConfig, dateSpecificBlockers, slotDate, setSlotDate, slotStart, setSlotStart, slotEnd, setSlotEnd,
   slotReason, setSlotReason, slotError, pendingDeleteSlotId, setPendingDeleteSlotId,
   slotDateId, slotStartId, slotEndId, slotReasonId, timeOptions, onAdd, onRemove
-}) => (
+}) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
@@ -83,14 +88,14 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
       <button type="button" onClick={onAdd} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto">
         <Plus className="h-4 w-4" aria-hidden="true" /> Tambah Blokir Waktu
       </button>
-      {slotError ? <p className={CONFIG_ERROR_CLASS} role="status">{slotError}</p> : null}
+      {slotError ? <p className={CONFIG_ERROR_CLASS} role="status">{tr(slotError)}</p> : null}
     </div>
 
     <div>
       <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Blokir Waktu Tanggal Tertentu</p>
       <div className={RECORD_LIST_CLASS}>
         {dateSpecificBlockers.length === 0 ? (
-          <p className={RECORD_EMPTY_BOX_CLASS}>Belum ada blokir waktu untuk tanggal tertentu.</p>
+          <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada blokir waktu untuk tanggal tertentu.')}</p>
         ) : dateSpecificBlockers
           .slice()
           .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
@@ -131,4 +136,5 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
       );
     })()}
   </>
-);
+  );
+};

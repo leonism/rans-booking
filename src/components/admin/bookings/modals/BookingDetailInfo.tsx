@@ -3,6 +3,7 @@ import { Mail, Phone } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { resolvePurposeLabel } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTimeRange, formatWhatsappDisplay, toWhatsAppNumber, normalizeTimezone } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface BookingDetailInfoProps {
   booking: Booking;
@@ -10,6 +11,7 @@ interface BookingDetailInfoProps {
 }
 
 export const BookingDetailInfo: React.FC<BookingDetailInfoProps> = ({ booking, config }) => {
+  const { t } = useI18n();
   const waNumber = toWhatsAppNumber(String(booking.whatsapp || ''));
   const waLink = waNumber ? `https://wa.me/${waNumber}` : null;
 
@@ -36,7 +38,7 @@ export const BookingDetailInfo: React.FC<BookingDetailInfoProps> = ({ booking, c
         <div>
           <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">WhatsApp</span>
           {waLink ? (
-            <a href={waLink} target="_blank" rel="noreferrer" title="Buka WhatsApp" className="mt-0.5 inline-flex items-center gap-1.5 font-mono font-medium text-emerald-700 hover:underline">
+            <a href={waLink} target="_blank" rel="noreferrer" title={String(t('admin.a11y.openWhatsapp'))} className="mt-0.5 inline-flex items-center gap-1.5 font-mono font-medium text-emerald-700 hover:underline">
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               {formatWhatsappDisplay(booking.whatsapp)}
             </a>

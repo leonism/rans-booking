@@ -4,6 +4,8 @@ import type { Booking, SystemConfig } from '@/src/types/booking';
 import { getDailyCapacity } from '@/src/data/mockDatabase';
 import { todayString } from '@/src/utils/date';
 import { CALENDAR_WEEKDAYS, MONTH_NAMES } from '@/src/components/admin/constants';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CalendarGridProps {
   config: SystemConfig;
@@ -64,6 +66,11 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onNextMonth,
   onToday
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  // Month and weekday labels follow the admin language; constants stay the ID fallback.
+  const monthNames = (t('admin.calendar.monthsShort') as string[] | undefined) ?? MONTH_NAMES;
+  const weekdayNames = (t('admin.calendar.weekdaysShort') as string[] | undefined) ?? CALENDAR_WEEKDAYS;
   const todayStr = todayString();
   const monthPrefix = `${calYear}-${(calMonth + 1).toString().padStart(2, '0')}`;
   const now = new Date();
@@ -130,7 +137,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           type="button"
           onClick={() => onSelectDate(dateStr)}
           aria-pressed={isSelected}
-          aria-label={`${day} ${MONTH_NAMES[calMonth]} ${calYear}${isToday ? ', hari ini' : ''}, ${ariaOccupancy}${dayCapacity.isBlocked ? ', diblokir' : ''}`}
+          aria-label={`${day} ${monthNames[calMonth]} ${calYear}${isToday ? `, ${t('admin.a11y.today')}` : ''}, ${ariaOccupancy}${dayCapacity.isBlocked ? `, ${t('admin.a11y.blocked')}` : ''}`}
           className={`flex h-12 flex-col justify-between rounded-lg border p-1 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 sm:h-16 sm:rounded-xl sm:p-2 md:h-[4.5rem] lg:h-20 ${tone.cell} ${
             isSelected
               ? 'border-brand-primary ring-2 ring-brand-primary/30'
@@ -148,7 +155,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
               {day}
             </span>
             {dayCapacity.isBlocked && (
-              <span className="text-[length:var(--text-10)] font-semibold leading-none text-red-600" title="Tanggal diblokir" aria-hidden="true">
+              <span className="text-[length:var(--text-10)] font-semibold leading-none text-red-600" title={String(t('admin.a11y.addBlockedDate'))} aria-hidden="true">
                 ●
               </span>
             )}
@@ -185,27 +192,25 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
         <div className="min-w-0">
           <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-            {MONTH_NAMES[calMonth]} {calYear}
+            {monthNames[calMonth]} {calYear}
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             <span className="font-semibold tabular-nums text-slate-700">{monthStats.visitors}</span>{' '}
             tamu · {monthStats.visits} {isPastMonth ? 'tercatat' : 'disetujui'}
             {!isPastMonth && monthStats.pending > 0 && ` · ${monthStats.pending} menunggu`}
           </p>
-          <p className="mt-0.5 text-[length:var(--text-11)] text-slate-500 sm:hidden">Riwayat = tamu tercatat / kuota</p>
+          <p className="mt-0.5 text-[length:var(--text-11)] text-slate-500 sm:hidden">{String(t('admin.a11y.gridCapacityHint'))}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={onToday}
             className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50"
-          >
-            Hari ini
-          </button>
+          >{tr('Hari ini')}</button>
           <button
             type="button"
             onClick={onPrevMonth}
-            aria-label="Bulan sebelumnya"
+            aria-label={String(t('admin.a11y.prevMonth'))}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:scale-95"
           >
             <ChevronLeft className="h-4 w-4 text-slate-600" />
@@ -213,7 +218,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <button
             type="button"
             onClick={onNextMonth}
-            aria-label="Bulan berikutnya"
+            aria-label={String(t('admin.a11y.nextMonth'))}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:scale-95"
           >
             <ChevronRight className="h-4 w-4 text-slate-600" />
@@ -223,7 +228,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
       {/* Weekday Names */}
       <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[length:var(--text-11)] font-medium text-slate-500 sm:mb-2 sm:gap-1.5 sm:text-xs">
-        {CALENDAR_WEEKDAYS.map(day => (
+        {weekdayNames.map(day => (
           <span key={day}>{day}</span>
         ))}
       </div>
@@ -250,9 +255,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           Diblokir
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold leading-none text-white">N</span>
-          Hari ini
-        </span>
+          <span className="rounded bg-brand-primary px-1 py-px text-[length:var(--text-10)] font-semibold leading-none text-white">N</span>{tr('Hari ini')}</span>
       </div>
     </div>
   );

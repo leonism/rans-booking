@@ -505,6 +505,18 @@ export interface AdminSessionUser {
   roleName: string;
   status?: 'active' | 'suspended';
   permissions: string[];
+  avatarUrl?: string;
+  preferences?: {
+    language?: 'id' | 'en';
+    theme?: 'light' | 'dark' | 'system';
+    notifications?: {
+      emailNewBooking?: boolean;
+      emailBookingApproved?: boolean;
+      emailBookingCancelled?: boolean;
+      emailBookingReminder?: boolean;
+      emailDailyDigest?: boolean;
+    };
+  };
 }
 
 export interface AdminSession {
