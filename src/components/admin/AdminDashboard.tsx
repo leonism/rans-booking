@@ -228,7 +228,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     <div className={`mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8 ${activeTab === 'bookings' ? 'pt-[17px]' : 'pt-[17px] md:pt-5'}`}>
       <div className="space-y-4 sm:space-y-5">
         {showMobileHeader ? (
-          <div className="md:hidden">
+          <AdminHeader
+            contactEmail={config.contactEmail}
+            loggedInEmail={sessionUser?.email}
+            loggedInName={sessionUser?.displayName}
+            loggedInRole={sessionUser?.roleName}
+            dataMode={dataMode}
+            lastSyncedAt={lastSyncedAt}
+            isLoading={!adminDataReady}
+            syncError={syncError}
+            mobileTitle={mobileTitle}
+            mobileSubtitle={undefined}
+            mobileIcon={mobileIcon}
+          />
+        ) : (
+          <div className="hidden md:block">
             <AdminHeader
               contactEmail={config.contactEmail}
               loggedInEmail={sessionUser?.email}
@@ -238,12 +252,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
               syncError={syncError}
-              mobileTitle={mobileTitle}
-              mobileSubtitle={undefined}
-              mobileIcon={mobileIcon}
             />
           </div>
-        ) : null}
+        )}
 
 
 

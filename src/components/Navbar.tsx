@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Calendar, CalendarCheck, HelpCircle, History, Home, LogOut, MapPin, Moon, Search, Settings, Shield, SlidersHorizontal, Sun, User, UserRound } from 'lucide-react';
+import { Calendar, HelpCircle, LogOut, MapPin, Moon, Search, Sun, User } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useTheme } from '@/src/components/theme-provider';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tabs } from '@/src/components/ui/Tabs';
-import type { AdminTabId } from '@/src/components/admin/types';
 
 interface NavbarProps {
   activeView: 'public' | 'admin';
@@ -18,19 +17,8 @@ interface NavbarProps {
   isAuthenticated?: boolean;
   isLoading?: boolean;
   sessionUser?: { displayName?: string; email?: string; avatarUrl?: string; username?: string } | null;
-  allowedAdminTabs?: AdminTabId[];
 }
 
-const ADMIN_TAB_DEFS: Array<{ id: AdminTabId; labelKey: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'bookings', labelKey: 'admin.nav.bookings', icon: Home },
-  { id: 'calendar', labelKey: 'admin.nav.calendar', icon: CalendarCheck },
-  { id: 'reservation', labelKey: 'admin.nav.reservation', icon: SlidersHorizontal },
-  { id: 'notifications', labelKey: 'admin.nav.notifications', icon: Bell },
-  { id: 'logs', labelKey: 'admin.nav.logs', icon: History },
-  { id: 'access', labelKey: 'admin.nav.access', icon: Shield },
-  { id: 'settings', labelKey: 'admin.nav.settings', icon: Settings },
-  { id: 'profile', labelKey: 'admin.nav.profile', icon: UserRound },
-];
 
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -43,17 +31,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   isAuthenticated = false,
   isLoading = false,
   sessionUser = null,
-  allowedAdminTabs,
 }) => {
   const { language, setLanguage, t } = useI18n();
   const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [adminActiveTab, setAdminActiveTab] = useState<AdminTabId>(() => {
-    if (typeof window === 'undefined') return 'bookings';
-    const tab = new URLSearchParams(window.location.search).get('tab') as AdminTabId | null;
-    const allowed: AdminTabId[] = ['bookings', 'calendar', 'reservation', 'notifications', 'logs', 'access', 'settings', 'profile'];
-    return tab && allowed.includes(tab) ? tab : 'bookings';
-  });
   const menuRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
@@ -66,29 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('mousedown', onDoc);
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const tab = (event as CustomEvent<string>).detail as AdminTabId;
-      const allowed: AdminTabId[] = ['bookings', 'calendar', 'reservation', 'notifications', 'logs', 'access', 'settings', 'profile'];
-      if (allowed.includes(tab)) setAdminActiveTab(tab);
-    };
-    window.addEventListener('rans:open-admin-tab', handler as EventListener);
-    return () => window.removeEventListener('rans:open-admin-tab', handler as EventListener);
-  }, []);
 
   const avatarInitial = ((sessionUser?.displayName || sessionUser?.username || sessionUser?.email || 'A').trim()[0] || 'A').toUpperCase();
 
 
-  const visibleAdminTabs = (allowedAdminTabs ? ADMIN_TAB_DEFS.filter(t => allowedAdminTabs.includes(t.id)) : ADMIN_TAB_DEFS);
-  const selectAdminTab = (tab: AdminTabId) => {
-    setAdminActiveTab(tab);
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', tab);
-      window.history.replaceState(null, '', url.toString());
-    } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent('rans:open-admin-tab', { detail: tab }));
-  };
 
   // Refined admin action buttons: icon-only on mobile, text+icon on desktop
   const adminActionClasses = [
@@ -181,30 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )
           )}
 
-          {activeView === 'admin' && isAuthenticated && (
-            <nav className="hidden min-w-0 flex-1 items-center justify-end md:flex" aria-label={String(t('admin.a11y.adminNav'))}>
-              <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none">
-                {visibleAdminTabs.filter((tab) => tab.id !== 'profile').map((tab) => {
-                  const active = adminActiveTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => selectAdminTab(tab.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${
-                        active
-                          ? 'bg-brand-light/70 text-brand-dark dark:bg-rose-500/15 dark:text-rose-100 dark:ring-1 dark:ring-rose-400/20'
-                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
-                      }`}
-                    >
-                      <span>{String(t(tab.labelKey))}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-          )}
+
 
           {/* Zone 3: Action Area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

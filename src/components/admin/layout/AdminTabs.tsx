@@ -151,8 +151,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   return (
     <>
-      {/* Desktop: top tab strip moved to Navbar */}
-      <div className="mb-4 hidden sm:mb-5">
+      {/* Desktop: top tab strip */}
+      <div className="mb-4 hidden md:block sm:mb-5">
         {isLoading ? (
           <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label={String(t('admin.a11y.adminNavLoading'))}>
             <div className="flex min-w-max flex-nowrap items-center gap-2">
