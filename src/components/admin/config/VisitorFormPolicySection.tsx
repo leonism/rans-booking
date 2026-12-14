@@ -49,7 +49,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Kebijakan Formulir Kunjungan</h3>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{tr('Kebijakan Formulir Kunjungan')}</h3>
             <InlineInfo
               label="Kebijakan Formulir Kunjungan"
               hint="Mengatur field organisasi/catatan donasi dan pencegahan duplikasi pada formulir reservasi publik. Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."
@@ -64,7 +64,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls={contentId}
-              aria-label={open ? 'Sembunyikan Kebijakan Formulir Kunjungan' : 'Tampilkan Kebijakan Formulir Kunjungan'}
+              aria-label={tr(open ? 'Sembunyikan Kebijakan Formulir Kunjungan' : 'Tampilkan Kebijakan Formulir Kunjungan')}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
             >
               <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -75,12 +75,8 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
       </div>
 
       {open ? (
-        <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kewajiban Field Publik</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan apakah field organisasi dan catatan/donasi ditampilkan, wajib, atau disembunyikan.')}</p>
-            </div>
+        <div id={contentId} className="space-y-5 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <LabelHint
@@ -120,7 +116,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
             <div className="flex items-center justify-between gap-4">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <span>Cegah pengajuan reservasi ganda (publik)</span>
+                  <span>{tr('Cegah pengajuan reservasi ganda (publik)')}</span>
                   <InlineInfo label="Cegah pengajuan reservasi ganda" hint="Menolak reservasi publik baru yang masih aktif (pending/approved) sesuai cakupan duplikasi yang dipilih." />
                 </span>
                 <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Menolak reservasi publik baru yang masih aktif sesuai cakupan deteksi duplikasi.')}</span>

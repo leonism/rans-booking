@@ -39,7 +39,7 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
         <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">
-              Hari Acara Khusus
+              {tr('Hari Acara Khusus')}
             </span>
             <span className="font-semibold">{form.selectedEventDay.title}</span>
             {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (

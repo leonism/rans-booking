@@ -48,7 +48,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
     <div className="space-y-4">
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
         <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan Default</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Pengaturan Default')}</p>
           <p className="mt-0.5 text-xs text-slate-500">{tr('Nilai ini menjadi dasar pembuatan slot dan dapat dioverride per hari.')}</p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">

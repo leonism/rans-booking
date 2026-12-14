@@ -102,16 +102,16 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
       </form>
 
       {vm.lookupStatus === 'slow' && !vm.error && (
-        <ViewStatePanel kind="slow" title="Masih mencari reservasi..." description="Koneksi tampak lambat. Mohon tunggu sebentar." compact />
+        <ViewStatePanel kind="slow" title={t('manage.slowTitle')} description={t('manage.slowDesc')} compact />
       )}
       {vm.lookupStatus === 'offline' && (
-        <ViewStatePanel kind="offline" title="Tidak ada koneksi internet" description={vm.error || 'Periksa koneksi lalu coba lagi.'} compact />
+        <ViewStatePanel kind="offline" title={t('manage.offlineTitle')} description={vm.error || t('manage.offlineDesc')} compact />
       )}
       {vm.lookupStatus === 'not_found' && (
-        <ViewStatePanel kind="no_results" title="Reservasi tidak ditemukan" description={vm.error || 'Periksa kode reservasi dan kode konfirmasi, lalu coba lagi.'} compact />
+        <ViewStatePanel kind="no_results" title={t('manage.notFoundTitle')} description={vm.error || t('manage.notFoundDesc')} compact />
       )}
       {vm.lookupStatus === 'error' && (
-        <ViewStatePanel kind="error" title="Gagal memuat reservasi" description={vm.error || 'Terjadi kesalahan. Coba lagi.'} actionLabel="Coba lagi" onAction={() => { const fake = { preventDefault() {} } as React.FormEvent; void vm.handleLookup(fake); }} compact />
+        <ViewStatePanel kind="error" title={t('manage.errorTitle')} description={vm.error || t('manage.errorDesc')} actionLabel={t('manage.retry')} onAction={() => { const fake = { preventDefault() {} } as React.FormEvent; void vm.handleLookup(fake); }} compact />
       )}
       {vm.error && !['offline', 'not_found', 'error'].includes(vm.lookupStatus) && (
         <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200/70">

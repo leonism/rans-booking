@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 import { ChevronDown, MessageSquare } from 'lucide-react';
 
 interface BookingNotesProps {
@@ -14,6 +15,7 @@ interface BookingNotesProps {
  * preserved; only the preview is clamped to 2 lines. Hidden when empty.
  */
 export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = false }) => {
+  const tr = useAdminGlossary();
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
 
@@ -27,7 +29,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
       <div className="flex items-center justify-between gap-2">
         <span className={`flex min-w-0 items-center gap-1.5 font-semibold uppercase tracking-[length:var(--tracking-caps)] text-slate-500 ${compact ? 'text-[length:var(--text-11)]' : 'text-[length:var(--text-12)]'}`}>
           <MessageSquare className={compact ? 'h-3.5 w-3.5 shrink-0' : 'h-4 w-4 shrink-0'} aria-hidden="true" />
-          <span className="truncate">Catatan / Donasi</span>
+          <span className="truncate">{tr('Catatan / Donasi')}</span>
         </span>
         {needsToggle && (
           <button
@@ -35,7 +37,7 @@ export const BookingNotes: React.FC<BookingNotesProps> = ({ note, compact = fals
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
             aria-controls={contentId}
-            aria-label={expanded ? 'Sembunyikan catatan' : 'Selengkapnya catatan'}
+            aria-label={tr(expanded ? 'Sembunyikan catatan' : 'Selengkapnya catatan')}
             className={[
               '-my-1 -mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500',
               'transition-[color,background-color,transform] duration-150 hover:bg-slate-200/70',

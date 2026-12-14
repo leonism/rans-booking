@@ -705,7 +705,7 @@ function getAdminUsersSheet_() {
   return getOrCreateSheet_(ADMIN_USERS_SHEET_NAME, [
     "User ID", "Google Subject ID", "Email", "Display Name", "Username",
     "Role ID", "Account Status", "Created At", "Created By", "Updated At", "Updated By",
-    "Last Login At", "Last Login IP", "Notes"
+    "Last Login At", "Last Login IP", "Notes", "Avatar URL"
   ]);
 }
 
@@ -1148,7 +1148,8 @@ function getAdminUsers_() {
       updatedBy: String(row[10] || ""),
       lastLoginAt: toIsoString_(row[11]),
       lastLoginIp: String(row[12] || "").trim(),
-      notes: String(row[13] || "").trim()
+      notes: String(row[13] || "").trim(),
+      avatarUrl: String(row[14] || "").trim()
     });
   }
   try { CacheService.getScriptCache().put(RBAC_USERS_CACHE_KEY_, JSON.stringify(users), RBAC_CACHE_TTL_SEC_); } catch (e) {}
@@ -1202,7 +1203,8 @@ function writeAdminUserRow_(user) {
     user.updatedBy || "",
     user.lastLoginAt || "",
     user.lastLoginIp || "",
-    user.notes || ""
+    user.notes || "",
+    user.avatarUrl || ""
   ];
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0] || "").trim() === String(user.id)) {
@@ -1568,6 +1570,7 @@ function doPost(e) {
     if (action === "get_admin_data") return handleGetAdminData_(payload);
     if (action === "get_logs") return handleGetLogs_(payload);
     if (action === "list_admin_users") return handleListAdminUsers_(payload);
+    if (action === "upload_profile_avatar") return handleUploadProfileAvatar_(payload);
     if (action === "create_admin_user") return handleCreateAdminUser_(payload);
     if (action === "update_admin_user") return handleUpdateAdminUser_(payload);
     if (action === "delete_admin_user") return handleDeleteAdminUser_(payload);
@@ -1820,6 +1823,7 @@ function safeUserPublic_(user, role) {
     lastLoginAt: user.lastLoginAt || "",
     lastLoginIp: user.lastLoginIp || "",
     notes: user.notes || "",
+    avatarUrl: user.avatarUrl || "",
     permissions: role && Array.isArray(role.permissions) ? role.permissions : []
   };
 }
@@ -2061,6 +2065,50 @@ function handleDeleteAdminUser_(payload) {
     previousValue: { email: user.email, roleId: user.roleId, status: user.status }
   });
   return jsonResponse_({ success: true });
+}
+
+function handleUploadProfileAvatar_(payload) {
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type !== "user") return forbidden_("Sesi ini tidak dapat mengunggah avatar.");
+  var user = findAdminUserById_(session.userId);
+  if (!user || user.status !== "active") return authRequired_("Sesi tidak valid atau akun dinonaktifkan.");
+
+  var mimeType = String(payload.mimeType || "").trim().toLowerCase();
+  var dataBase64 = String(payload.dataBase64 || "").trim();
+  var allowed = { "image/png": ".png", "image/jpeg": ".jpg", "image/jpg": ".jpg", "image/webp": ".webp" };
+  if (!allowed[mimeType]) return jsonResponse_({ success: false, error: "Format avatar tidak didukung." });
+  if (!dataBase64) return jsonResponse_({ success: false, error: "Data avatar kosong." });
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(dataBase64);
+  } catch (e) {
+    return jsonResponse_({ success: false, error: "Data avatar tidak valid." });
+  }
+  if (!bytes || !bytes.length) return jsonResponse_({ success: false, error: "Data avatar kosong." });
+  if (bytes.length > 1.5 * 1024 * 1024) return jsonResponse_({ success: false, error: "Ukuran avatar maksimal 1,5 MB." });
+
+  // Avatars are stored inline as data URLs: DriveApp needs a scope this
+  // project does not request, and a sheet cell holds up to 50k characters.
+  var url = "data:" + mimeType + ";base64," + dataBase64;
+  if (url.length > 48000) return jsonResponse_({ success: false, error: "Ukuran avatar terlalu besar. Coba gambar lain." });
+  user.avatarUrl = url;
+  user.updatedAt = new Date().toISOString();
+  user.updatedBy = user.email || user.displayName || "Admin";
+  writeAdminUserRow_(user);
+  if (typeof refreshUserSessionProfiles_ === "function") {
+    // keep session cache fresh; avatar is not stored in session but user payload is returned
+  }
+
+  var role = getRoleById_(user.roleId);
+  appendLog_("USER_AVATAR_UPDATED", user.displayName || user.email || "Admin", "Updated profile avatar for " + (user.email || user.id), "", "success", {
+    targetType: "user",
+    targetId: user.id,
+    outcome: "success"
+  });
+  return jsonResponse_({ success: true, url: url, user: safeUserPublic_(user, role) });
 }
 
 function handleListRoles_(payload) {

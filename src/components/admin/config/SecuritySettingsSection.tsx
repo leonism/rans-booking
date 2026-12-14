@@ -35,7 +35,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sesi Admin</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Sesi Admin')}</p>
               <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
@@ -95,7 +95,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>Log Aktivitas</strong>.
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>{tr('Log Aktivitas')}</strong>.
           </div>
         </div>
       </SectionCard>

@@ -110,7 +110,6 @@ export default function App() {
         setActiveView={app.handleNavigate}
         onOpenGuidelines={() => app.setIsGuidelinesOpen(true)}
         onOpenLocation={() => app.setIsLocationOpen(true)}
-        pendingCount={app.pendingCount}
         onRefresh={app.isAuthenticated ? app.refreshAdmin : undefined}
         onLogout={app.isAuthenticated ? app.handleAdminLogout : undefined}
         isAuthenticated={app.isAuthenticated}
@@ -118,6 +117,20 @@ export default function App() {
           (app.activeView === 'public' && !app.publicDataReady) ||
           (app.activeView === 'admin' && app.isAuthenticated && !app.adminDataReady)
         }
+        sessionUser={app.sessionUser}
+        allowedAdminTabs={(() => {
+          const can = (p: string) => (typeof app.hasPermission === 'function' ? app.hasPermission(p) : true);
+          const tabs: any[] = [];
+          if (can('bookings.view')) tabs.push('bookings');
+          if (can('calendar.view')) tabs.push('calendar');
+          if (can('config.view')) tabs.push('reservation');
+          if (can('config.view') || can('emails.view')) tabs.push('notifications');
+          if (can('audit.view')) tabs.push('logs');
+          if (can('users.view') || can('roles.view')) tabs.push('access');
+          if (can('config.view')) tabs.push('settings');
+          tabs.push('profile');
+          return tabs;
+        })()}
       />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">

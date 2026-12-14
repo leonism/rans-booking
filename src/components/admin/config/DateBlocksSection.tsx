@@ -34,7 +34,7 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tanggal Libur & Pengecualian</h3>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{tr('Tanggal Libur & Pengecualian')}</h3>
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{localConfig.blockedDates.length}</span>
             <InlineInfo label="Tanggal Libur & Pengecualian" hint="Blokir tanggal tertentu (libur, acara internal, renovasi) agar tidak bisa dipesan pengunjung. Anda juga bisa memblokir jam tertentu pada tanggal tertentu." />
           </div>
@@ -46,7 +46,7 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              aria-label={open ? 'Sembunyikan Tanggal Libur & Pengecualian' : 'Tampilkan Tanggal Libur & Pengecualian'}
+              aria-label={tr(open ? 'Sembunyikan Tanggal Libur & Pengecualian' : 'Tampilkan Tanggal Libur & Pengecualian')}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
             >
               <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -61,10 +61,10 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
             <div className="flex items-center justify-between gap-4">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <span>Aktifkan Tanggal Libur &amp; Pengecualian</span>
+                  <span>{tr('Aktifkan Tanggal Libur & Pengecualian')}</span>
                   <InlineInfo label="Aktifkan Tanggal Libur & Pengecualian" hint="Jika nonaktif, blokir tanggal penuh dan blokir jam pada tanggal tertentu diabaikan." />
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan tanggal libur &amp; pengecualian.</span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan tanggal libur & pengecualian.')}</span>
               </span>
               <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, blockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateBlockedDates'))} />
             </div>

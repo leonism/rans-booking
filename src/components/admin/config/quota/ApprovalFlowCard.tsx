@@ -25,7 +25,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
         <div className="mb-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Persetujuan</p>
-          <p className="mt-0.5 text-xs text-slate-500">Pilih bagaimana reservasi baru diproses setelah dikirim.</p>
+          <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih bagaimana reservasi baru diproses setelah dikirim.')}</p>
         </div>
         <LabelHint
           label="Alur Persetujuan Reservasi"
@@ -42,7 +42,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Persetujuan Manual</span>
+              <span>{tr('Persetujuan Manual')}</span>
               <InlineInfo label="Persetujuan Manual" hint="Setiap reservasi baru berstatus menunggu dan harus disetujui/ditolak oleh admin." />
             </span>
             <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Admin harus klik Setujui')}</span>
@@ -57,7 +57,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Konfirmasi Otomatis</span>
+              <span>{tr('Konfirmasi Otomatis')}</span>
               <InlineInfo label="Konfirmasi Otomatis" hint="Reservasi langsung disetujui secara otomatis selama slot/kuota dan aturan lainnya terpenuhi." />
             </span>
             <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Langsung approved jika kuota ada')}</span>
@@ -67,12 +67,12 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
 
       <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
         <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perubahan Jadwal</p>
-          <p className="mt-0.5 text-xs text-slate-500">Tentukan kapan admin boleh mengubah jadwal reservasi.</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Perubahan Jadwal')}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan kapan admin boleh mengubah jadwal reservasi.')}</p>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
               setLocalConfig((prev) => ({ ...prev, allowPendingScheduleEdit: !prev.allowPendingScheduleEdit }));
@@ -80,7 +80,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
           >
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Izin Ubah Jadwal saat Pending</span>
+                <span>{tr('Izin Ubah Jadwal saat Pending')}</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Pending" hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi berstatus Menunggu. Pendaftar menerima email perubahan jadwal jika jadwal benar-benar berubah." />
               </span>
               <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Menunggu.')}</span>
@@ -88,12 +88,12 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             <Switch
               checked={!!localConfig.allowPendingScheduleEdit}
               onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, allowPendingScheduleEdit: checked }))}
-              aria-label="Izinkan edit jadwal reservasi menunggu"
+              aria-label={tr('Izinkan edit jadwal reservasi menunggu')}
             />
           </div>
 
           <div
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
               setLocalConfig((prev) => ({ ...prev, allowApprovedScheduleEdit: !prev.allowApprovedScheduleEdit }));
@@ -101,7 +101,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
           >
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Izin Ubah Jadwal saat Disetujui</span>
+                <span>{tr('Izin Ubah Jadwal saat Disetujui')}</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Disetujui" hint="Jika aktif, admin dapat mengubah jadwal reservasi Disetujui. Pendaftar menerima email perubahan jadwal, dan event Google Calendar diperbarui jika sinkron aktif." />
               </span>
               <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Disetujui.')}</span>
@@ -109,7 +109,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             <Switch
               checked={!!localConfig.allowApprovedScheduleEdit}
               onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, allowApprovedScheduleEdit: checked }))}
-              aria-label="Izinkan edit jadwal reservasi disetujui"
+              aria-label={tr('Izinkan edit jadwal reservasi disetujui')}
             />
           </div>
         </div>

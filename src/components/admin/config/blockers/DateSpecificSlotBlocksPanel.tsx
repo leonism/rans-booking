@@ -46,7 +46,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Blokir Waktu Tertentu</span>
+        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Blokir Waktu Tertentu')}</span>
         <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -56,7 +56,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
         </div>
         <div>
           <LabelHint htmlFor={slotReasonId} label="Alasan (opsional)" hint="Contoh: Meeting internal, maintenance ruangan." />
-          <input id={slotReasonId} type="text" value={slotReason} onChange={(e) => setSlotReason(e.target.value)} placeholder="Contoh: Agenda internal" className={CONFIG_INPUT_CLASS} />
+          <input id={slotReasonId} type="text" value={slotReason} onChange={(e) => setSlotReason(e.target.value)} placeholder={tr('Contoh: Agenda internal')} className={CONFIG_INPUT_CLASS} />
         </div>
         <div>
           <LabelHint htmlFor={slotStartId} label="Mulai" hint="Jam mulai blokir (sesuai interval & jam operasional)." />
@@ -65,7 +65,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
             value={slotStart}
             onChange={(e) => setSlotStart(e.target.value)}
           >
-            <NativeSelectOption value="">Pilih...</NativeSelectOption>
+            <NativeSelectOption value="">{tr('Pilih...')}</NativeSelectOption>
             {timeOptions.map((t) => (
               <NativeSelectOption key={`start-${t}`} value={t}>{t}</NativeSelectOption>
             ))}
@@ -78,7 +78,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
             value={slotEnd}
             onChange={(e) => setSlotEnd(e.target.value)}
           >
-            <NativeSelectOption value="">Pilih...</NativeSelectOption>
+            <NativeSelectOption value="">{tr('Pilih...')}</NativeSelectOption>
             {timeOptions.map((t) => (
               <NativeSelectOption key={`end-${t}`} value={t}>{t}</NativeSelectOption>
             ))}
@@ -92,7 +92,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
     </div>
 
     <div>
-      <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Blokir Waktu Tanggal Tertentu</p>
+      <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">{tr('Daftar Blokir Waktu Tanggal Tertentu')}</p>
       <div className={RECORD_LIST_CLASS}>
         {dateSpecificBlockers.length === 0 ? (
           <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada blokir waktu untuk tanggal tertentu.')}</p>
@@ -127,7 +127,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
       return (
         <ConfirmDialog
           title="Hapus Blokir Waktu"
-          description={<>Hapus blokir waktu <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong> pukul <strong>{target.startTime} - {target.endTime}</strong>?</>}
+          description={<>{tr('Hapus blokir waktu')} <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong> pukul <strong>{target.startTime} - {target.endTime}</strong>?</>}
           confirmLabel="Hapus"
           tone="danger"
           onCancel={() => setPendingDeleteSlotId(null)}

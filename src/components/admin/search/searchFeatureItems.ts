@@ -258,7 +258,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'public-whatsapp',
-    subtab: 'public',
+    subtab: 'public-whatsapp',
     title: 'Judul & Pesan WhatsApp',
     description: 'Hero title/subtitle dan template share WhatsApp.',
     keywords: [
@@ -267,7 +267,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'public-links',
-    subtab: 'public',
+    subtab: 'profile-contact',
     title: 'Tautan & Informasi Kontak Publik',
     description: 'Peta, donasi, jam kontak, dan URL booking.',
     keywords: [

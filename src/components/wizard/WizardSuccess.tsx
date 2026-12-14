@@ -162,7 +162,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
             href={generateGoogleCalendarUrl(booking, config, t)}
             target="_blank"
             rel="noreferrer"
-            title={t('wizard.saveCalendar')}
+            title={t('wizard.saveGoogleCalendar')}
             className="w-full py-2.5 px-4 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs flex items-center justify-center gap-2 transition-colors"
           >
             <CalendarPlus className="w-4 h-4 text-blue-600" />
@@ -183,7 +183,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               href={getWhatsAppShareUrl(booking, config, t)}
               target="_blank"
               rel="noreferrer"
-              title={t('wizard.shareWhatsapp')}
+              title={t('wizard.sendProofWhatsapp')}
               className="w-full py-2.5 px-3 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
             >
               <Share2 className="w-4 h-4 text-emerald-600" />

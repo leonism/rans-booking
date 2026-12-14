@@ -14,6 +14,8 @@ interface CalendarWeekViewProps {
   onPrevWeek: () => void;
   onNextWeek: () => void;
   onToday: () => void;
+  viewMode?: 'month' | 'week' | 'agenda';
+  onViewModeChange?: (mode: 'month' | 'week' | 'agenda') => void;
 }
 
 function toDateStr(d: Date): string {
@@ -56,7 +58,9 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   onSelectDate,
   onPrevWeek,
   onNextWeek,
-  onToday
+  onToday,
+  viewMode,
+  onViewModeChange
 }) => {
   const { t } = useI18n();
   const today = todayString();
@@ -80,22 +84,45 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
-      <div className="mb-3 flex items-start justify-between gap-2 sm:mb-4">
+    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
+      <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
-          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">{String(t('admin.a11y.weekly'))}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">{String(t('admin.a11y.weekly'))}</h2>
+            <div className="flex shrink-0 items-center gap-1 sm:hidden">
+              <button type="button" onClick={onPrevWeek} aria-label={String(t('admin.a11y.prevWeek'))} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
+              <button type="button" onClick={onNextWeek} aria-label={String(t('admin.a11y.nextWeek'))} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
+            </div>
+          </div>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">
             {weekStart ? formatDisplayDate(weekStart, config.dateFormat) : ''} – {weekEnd ? formatDisplayDate(weekEnd, config.dateFormat) : ''}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <button type="button" onClick={onToday} className="inline-flex h-9 items-center rounded-xl bg-white px-2.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">{String(t('admin.a11y.today'))}</button>
-          <button type="button" onClick={onPrevWeek} aria-label={String(t('admin.a11y.prevWeek'))} className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
-          <button type="button" onClick={onNextWeek} aria-label={String(t('admin.a11y.nextWeek'))} className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
+        <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:justify-end">
+          {onViewModeChange && viewMode && (
+            <div className="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1" role="tablist" aria-label={String(t('admin.calendar.viewMonth'))}>
+              {([
+                { id: 'month', label: String(t('admin.calendar.viewMonth')) },
+                { id: 'week', label: String(t('admin.calendar.viewWeek')) },
+                { id: 'today', label: String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today')), action: onToday },
+                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')) },
+              ] as const).map((item) => (
+                <button key={item.id} type="button" role={item.id === 'today' ? undefined : 'tab'} aria-selected={item.id === 'today' ? undefined : viewMode === item.id} onClick={() => item.id === 'today' ? onToday() : onViewModeChange(item.id as 'month' | 'week' | 'agenda')}
+                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {!(onViewModeChange && viewMode) && (
+            <button type="button" onClick={onToday} className="inline-flex h-8 items-center rounded-xl bg-white px-2 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:h-9 sm:px-2.5 sm:text-xs">{String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today'))}</button>
+          )}
+          <button type="button" onClick={onPrevWeek} aria-label={String(t('admin.a11y.prevWeek'))} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:inline-flex sm:h-9 sm:w-9"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
+          <button type="button" onClick={onNextWeek} aria-label={String(t('admin.a11y.nextWeek'))} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:inline-flex sm:h-9 sm:w-9"><ChevronRight className="h-4 w-4 text-slate-600" /></button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {days.map(({ dateStr, date, capacity, upcomingCount, upcoming }) => {
           const isToday = dateStr === today;
           const isSelected = dateStr === selectedDate;

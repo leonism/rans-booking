@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import type { AdminDashboardProps } from '@/src/components/admin/types';
-import { Database, History, Mail, Settings, Shield, UserRound } from 'lucide-react';
+import { CalendarDays, Database, History, Mail, Settings, Shield, UserRound } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
 import { AdminHeader } from '@/src/components/admin/layout/AdminHeader';
 import { SyncErrorBanner } from '@/src/components/admin/layout/SyncErrorBanner';
@@ -26,20 +26,134 @@ const AccessTab = lazy(() => import('@/src/components/admin/access/AccessTab').t
 const ProfileTab = lazy(() => import('@/src/components/admin/profile/ProfileTab').then((m) => ({ default: m.ProfileTab })));
 const GlobalSearchPalette = lazy(() => import('@/src/components/admin/search/GlobalSearchPalette').then((m) => ({ default: m.GlobalSearchPalette })));
 
-function TabFallback() {
+function TabFallback({ tab }: { tab?: string }) {
   const { t } = useI18n();
-  const tr = useAdminGlossary();
+  const box = "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5";
+  const line = (w: string, h = "h-4") => <Skeleton className={`${h} ${w}`} />;
   return (
     <div className="space-y-4" aria-busy="true" aria-label={String(t('admin.a11y.loadingTab'))}>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="mt-3 h-4 w-72 max-w-full" />
-        <Skeleton className="mt-6 h-40 w-full rounded-xl" />
-      </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <Skeleton className="h-5 w-32" />
-        <Skeleton className="mt-4 h-24 w-full rounded-xl" />
-      </div>
+      {tab === 'bookings' && (
+        <>
+          <div className={box}>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="mt-3 h-4 w-72 max-w-full" />
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+            </div>
+          </div>
+          <div className={box}>
+            <div className="flex items-center justify-between gap-3">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-10 w-28 rounded-xl" />
+            </div>
+            <div className="mt-4 space-y-3">
+              {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
+            </div>
+          </div>
+        </>
+      )}
+      {tab === 'calendar' && (
+        <div className={box}>
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-10 w-32 rounded-xl" />
+          </div>
+          <div className="mt-4 grid grid-cols-7 gap-2">
+            {Array.from({ length: 35 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-lg sm:h-20" />)}
+          </div>
+        </div>
+      )}
+      {(tab === 'reservation' || tab === 'notifications' || tab === 'settings') && (
+        <div className={box}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-24 rounded-xl" />
+              <Skeleton className="h-10 w-24 rounded-xl" />
+            </div>
+          </div>
+          <Skeleton className="mt-4 h-10 w-full max-w-xl rounded-xl" />
+          <div className="mt-5 space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-xl border border-slate-200/70 p-4">
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="mt-2 h-3 w-72 max-w-full" />
+                <Skeleton className="mt-4 h-20 w-full rounded-lg" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {tab === 'logs' && (
+        <div className={box}>
+          <Skeleton className="h-6 w-36" />
+          <Skeleton className="mt-2 h-4 w-72 max-w-full" />
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded-xl" />)}
+          </div>
+          <div className="mt-4 space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
+          </div>
+        </div>
+      )}
+      {tab === 'access' && (
+        <div className={box}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-4 w-72 max-w-full" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-24 rounded-xl" />
+              <Skeleton className="h-10 w-24 rounded-xl" />
+            </div>
+          </div>
+          <Skeleton className="mt-4 h-10 w-56 rounded-xl" />
+          <div className="mt-5 space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+          </div>
+        </div>
+      )}
+      {tab === 'profile' && (
+        <div className={box}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-24 rounded-xl" />
+              <Skeleton className="h-10 w-24 rounded-xl" />
+            </div>
+          </div>
+          <div className="mt-6 flex items-center gap-4">
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-3 w-56 max-w-full" />
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}
+          </div>
+        </div>
+      )}
+      {!['bookings','calendar','reservation','notifications','settings','logs','access','profile'].includes(tab || '') && (
+        <>
+          <div className={box}>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="mt-3 h-4 w-72 max-w-full" />
+            <Skeleton className="mt-6 h-40 w-full rounded-xl" />
+          </div>
+          <div className={box}>
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="mt-4 h-24 w-full rounded-xl" />
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -61,26 +175,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const { pendingCount, registrationTrend, upcomingLoad, statusBreakdown, purposeBreakdown } = useAdminKpis(bookings, config);
   const shell = useAdminDashboardShell({ config, bookings, hasPermission, adminRole, onRefresh, onLogout, state });
   const isOnline = useOnlineStatus();
-
-  if (!isAuthenticated) {
-    return (
-      <AdminLoginScreen
-        webhookUrl={config.googleSheetWebhookUrl || ''}
-        dataMode={dataMode}
-        syncError={syncError}
-        googleClientId={config.googleOAuthClientId}
-        onGoogleLogin={onGoogleLogin || (async () => ({ ok: false, message: 'Google login belum tersedia.' }))}
-        onSetWebhookUrl={onSetWebhookUrl}
-      />
-    );
-  }
-
   const { t } = useI18n();
   const tr = useAdminGlossary();
   const { activeTab, setActiveTab } = state;
   const { can, allowedTabs, canCreateBooking, isReadOnly, globalSearch, shortcuts } = shell;
 
-  const showMobileHeader = ['bookings', 'logs', 'reservation', 'notifications', 'settings', 'access', 'profile'].includes(activeTab);
+  useEffect(() => {
+    const onOpenSearch = () => globalSearch.openPalette();
+    window.addEventListener('rans:open-admin-search', onOpenSearch);
+    return () => window.removeEventListener('rans:open-admin-search', onOpenSearch);
+  }, [globalSearch]);
+
+  const showMobileHeader = ['bookings', 'calendar', 'logs', 'reservation', 'notifications', 'settings', 'access', 'profile'].includes(activeTab);
   const moduleTitle =
     activeTab === 'bookings' ? String(t('admin.nav.bookings'))
     : activeTab === 'calendar' ? String(t('admin.nav.calendar'))
@@ -94,9 +200,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   useEffect(() => {
     document.title = `${moduleTitle} | RAnS Admin`;
   }, [moduleTitle]);
+
+  if (!isAuthenticated) {
+    return (
+      <AdminLoginScreen
+        webhookUrl={config.googleSheetWebhookUrl || ''}
+        dataMode={dataMode}
+        syncError={syncError}
+        googleClientId={config.googleOAuthClientId}
+        onGoogleLogin={onGoogleLogin || (async () => ({ ok: false, message: 'Google login belum tersedia.' }))}
+        onSetWebhookUrl={onSetWebhookUrl}
+      />
+    );
+  }
   const mobileTitle = activeTab === 'bookings' ? undefined : moduleTitle;
   const mobileIcon =
-    activeTab === 'logs' ? <History className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+    activeTab === 'calendar' ? <CalendarDays className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
+    : activeTab === 'logs' ? <History className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
     : activeTab === 'reservation' ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
     : activeTab === 'notifications' ? <Mail className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
     : activeTab === 'settings' ? <Settings className="h-5 w-5 shrink-0 text-brand-dark" aria-hidden="true" />
@@ -105,24 +225,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     : undefined;
 
   return (
-    <div className={`mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8 ${activeTab === 'bookings' ? 'pt-4' : 'pt-2 md:pt-5'}`}>
+    <div className={`mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8 ${activeTab === 'bookings' ? 'pt-[17px]' : 'pt-[17px] md:pt-5'}`}>
       <div className="space-y-4 sm:space-y-5">
         {showMobileHeader ? (
-          <AdminHeader
-            contactEmail={config.contactEmail}
-            loggedInEmail={sessionUser?.email}
-            loggedInName={sessionUser?.displayName}
-            loggedInRole={sessionUser?.roleName}
-            dataMode={dataMode}
-            lastSyncedAt={lastSyncedAt}
-            isLoading={!adminDataReady}
-            syncError={syncError}
-            mobileTitle={mobileTitle}
-            mobileSubtitle={undefined}
-            mobileIcon={mobileIcon}
-          />
-        ) : (
-          <div className="hidden md:block">
+          <div className="md:hidden">
             <AdminHeader
               contactEmail={config.contactEmail}
               loggedInEmail={sessionUser?.email}
@@ -132,9 +238,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
               syncError={syncError}
+              mobileTitle={mobileTitle}
+              mobileSubtitle={undefined}
+              mobileIcon={mobileIcon}
             />
           </div>
-        )}
+        ) : null}
+
+
 
         {!isOnline && (
           <div role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 sm:text-[length:var(--text-13)]">
@@ -196,7 +307,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="min-h-0">
-          <Suspense fallback={<TabFallback />}>
+          <Suspense fallback={<TabFallback tab={activeTab} />}>
             {activeTab === 'bookings' && (
               <BookingsTab
                 config={config}

@@ -29,7 +29,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan layanan mandiri publik</span>
+                <span>{tr('Aktifkan layanan mandiri publik')}</span>
                 <InlineInfo
                   label="Layanan Mandiri Publik"
                   hint="Jika aktif, pengunjung dapat mengecek/membatalkan/mengubah jadwal reservasi sendiri menggunakan ID reservasi + kode konfirmasi."
@@ -48,7 +48,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                   } as SystemConfig['approvalWorkflow']
                 }))
               }
-              aria-label="Aktifkan layanan mandiri publik"
+              aria-label={tr('Aktifkan layanan mandiri publik')}
             />
           </div>
         </div>
@@ -62,7 +62,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
             <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                  <span>Izinkan pembatalan publik</span>
+                  <span>{tr('Izinkan pembatalan publik')}</span>
                   <InlineInfo label="Izinkan pembatalan publik" hint="Jika aktif, pengunjung dapat membatalkan reservasi sendiri selama kebijakan status mengizinkan. Berlaku hanya saat layanan mandiri publik aktif." />
                 </span>
                 <span className="block text-xs leading-snug text-slate-500">{tr('Pengunjung dapat membatalkan reservasi sendiri.')}</span>
@@ -78,14 +78,14 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                     } as SystemConfig['approvalWorkflow']
                   }))
                 }
-                aria-label="Izinkan pembatalan publik"
+                aria-label={tr('Izinkan pembatalan publik')}
                 disabled={!workflow?.publicSelfServiceEnabled}
               />
             </div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                  <span>Izinkan ubah jadwal publik</span>
+                  <span>{tr('Izinkan ubah jadwal publik')}</span>
                   <InlineInfo label="Izinkan ubah jadwal publik" hint="Jika aktif, pengunjung dapat mengubah jadwal sendiri ke slot yang tersedia. Validasi kapasitas, lead time, dan aturan publik tetap berlaku." />
                 </span>
                 <span className="block text-xs leading-snug text-slate-500">{tr('Pengunjung dapat memindahkan jadwal ke slot tersedia.')}</span>
@@ -101,7 +101,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                     } as SystemConfig['approvalWorkflow']
                   }))
                 }
-                aria-label="Izinkan ubah jadwal publik"
+                aria-label={tr('Izinkan ubah jadwal publik')}
                 disabled={!workflow?.publicSelfServiceEnabled}
               />
             </div>

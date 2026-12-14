@@ -6,7 +6,7 @@ import { PostHogErrorBoundary, PostHogProvider } from '@posthog/react';
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { logger } from '@/src/lib/logger';
 import App from '@/src/App.tsx';
-import { LanguageProvider } from '@/src/i18n/LanguageContext.tsx';
+import { LanguageProvider } from '@/src/i18n/LanguageContext';
 import '@/src/index.css';
 
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
@@ -51,7 +51,7 @@ logger.emit({
 });
 
 createRoot(document.getElementById('root')!).render(
-  <Sentry.ErrorBoundary fallback={<p>Terjadi kesalahan. Silakan muat ulang halaman.</p>}>
+  <Sentry.ErrorBoundary fallback={<p>Terjadi kesalahan. Silakan muat ulang halaman. / Something went wrong. Please reload the page.</p>}>
     <PostHogProvider client={posthog}>
       <PostHogErrorBoundary>
         <LanguageProvider>

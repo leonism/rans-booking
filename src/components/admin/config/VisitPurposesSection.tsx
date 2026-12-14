@@ -36,7 +36,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
       <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">Tujuan Utama Kunjungan</h3>
+            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{tr('Tujuan Utama Kunjungan')}</h3>
             <InlineInfo
               label="Tujuan Utama Kunjungan"
               hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
@@ -52,7 +52,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-controls={contentId}
-                aria-label={open ? 'Sembunyikan Tujuan Utama Kunjungan' : 'Tampilkan Tujuan Utama Kunjungan'}
+                aria-label={tr(open ? 'Sembunyikan Tujuan Utama Kunjungan' : 'Tampilkan Tujuan Utama Kunjungan')}
                 className={[
                   'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
                   'transition-colors hover:bg-slate-50 hover:text-slate-700',
@@ -69,11 +69,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
 
       {open ? (
         <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Daftar Tujuan Kunjungan</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Kelola label, deskripsi, batas pengunjung, dan aturan per tujuan. Perubahan diterapkan setelah konfigurasi disimpan.')}</p>
-            </div>
+          <div>
           <div className="space-y-2.5">
             {purposes.map((purpose, index) => {
               const collapsed = vm.collapsedIds.has(purpose.id);
@@ -100,7 +96,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                 >
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-start">
                     <div className="sm:pt-5">
-                      <label className={`${CONFIG_LABEL_CLASS} sm:hidden`}>Urutan</label>
+                      <label className={`${CONFIG_LABEL_CLASS} sm:hidden`}>{tr('Urutan')}</label>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -164,7 +160,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     </div>
                     <div className="min-w-0">
                       <label className={CONFIG_LABEL_CLASS}>
-                        Deskripsi (opsional)
+                        {tr('Deskripsi (opsional)')}
                       </label>
                       <input
                         type="text"
@@ -194,7 +190,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             <ChevronDown className={`h-4 w-4 transition-transform ${collapsed ? '' : 'rotate-180'}`} aria-hidden="true" />
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent showArrow>{collapsed ? 'Tampilkan detail' : 'Sembunyikan detail'}</TooltipContent>
+                        <TooltipContent showArrow>{tr(collapsed ? 'Tampilkan detail' : 'Sembunyikan detail')}</TooltipContent>
                       </Tooltip>
                       <Tooltip placement="top">
                         <TooltipTrigger>
@@ -212,7 +208,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             <span>{isPublished ? 'Published' : 'Unpublished'}</span>
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent showArrow>{isPublished ? 'Status: Published. Klik untuk unpublish (sembunyikan dari form publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di form publik).'}</TooltipContent>
+                        <TooltipContent showArrow>{tr(isPublished ? 'Status: Published. Klik untuk unpublish (sembunyikan dari form publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di form publik).')}</TooltipContent>
                       </Tooltip>
                       <button
                         type="button"
@@ -230,7 +226,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                   {!collapsed && (
                     <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
-                        <label className={CONFIG_LABEL_CLASS}>Min. Pengunjung</label>
+                        <label className={CONFIG_LABEL_CLASS}>{tr('Min. Pengunjung')}</label>
                         <input
                           type="number"
                           min={1}
@@ -246,7 +242,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       </div>
                       <div>
                         <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>Maks. Pengunjung</span>
+                          <span>{tr('Maks. Pengunjung')}</span>
                           <InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." />
                         </label>
                         <input
@@ -264,7 +260,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       </div>
                       <div className="sm:col-span-2 lg:col-span-2">
                         <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>Mode Persetujuan Tujuan</span>
+                          <span>{tr('Mode Persetujuan Tujuan')}</span>
                           <InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." />
                         </label>
                         <NativeSelect
@@ -276,7 +272,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           className={CONFIG_SELECT_ALIGN_CLASS}
                         >
                           <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
-                          <NativeSelectOption value="manual">Manual (wajib disetujui admin)</NativeSelectOption>
+                          <NativeSelectOption value="manual">{tr('Manual (wajib disetujui admin)')}</NativeSelectOption>
                           <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
                         </NativeSelect>
                         <p className={CONFIG_HELP_CLASS}>{tr('Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.')}</p>
@@ -289,7 +285,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           onChange={(e) => vm.handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
                           className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                         />
-                        <span className="inline-flex items-center gap-1.5"><span>Wajib isi organisasi/komunitas</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
+                        <span className="inline-flex items-center gap-1.5"><span>{tr('Wajib isi organisasi/komunitas')}</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
                       </label>
                       <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
                         <input
@@ -298,12 +294,12 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           onChange={(e) => vm.handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
                           className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
                         />
-                        <span className="inline-flex items-center gap-1.5"><span>Wajib isi catatan/donasi</span><InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." /></span>
+                        <span className="inline-flex items-center gap-1.5"><span>{tr('Wajib isi catatan/donasi')}</span><InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." /></span>
                       </label>
 
                       <div className="sm:col-span-2 lg:col-span-4">
                         <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>Instruksi khusus tujuan (opsional)</span>
+                          <span>{tr('Instruksi khusus tujuan (opsional)')}</span>
                           <InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." />
                         </label>
                         <textarea
@@ -332,10 +328,10 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Tambah</span>
+                  <span>{tr('Tambah')}</span>
                 </button>
               </TooltipTrigger>
-              <TooltipContent showArrow>Tambah tujuan kunjungan</TooltipContent>
+              <TooltipContent showArrow>{tr('Tambah tujuan kunjungan')}</TooltipContent>
             </Tooltip>
           </div>
         </div>
@@ -346,7 +342,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           title={String(t('admin.a11y.deleteVisitPurpose'))}
           description={
             <>
-              Hapus tujuan <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>{tr('? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi. Reservasi lama tetap terbaca berdasarkan ID tujuan yang tersimpan.')}</>
+              {tr('Hapus tujuan')} <strong>{confirmRemoveTarget.label || confirmRemoveTarget.id}</strong>{tr('? Perubahan diterapkan ke draf konfigurasi dan baru tersimpan saat Anda menyimpan konfigurasi. Reservasi lama tetap terbaca berdasarkan ID tujuan yang tersimpan.')}</>
           }
           confirmLabel="Hapus Tujuan"
           tone="danger"

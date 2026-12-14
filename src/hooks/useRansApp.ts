@@ -253,6 +253,11 @@ export function useRansApp() {
     setSyncError
   });
 
+  const handleLogoutToLogin = () => {
+    handleAdminLogout();
+    view.handleNavigate('admin');
+  };
+
   const { handleSetWebhookUrl, handleUpdateConfig } = useConfigActions({
     configRef,
     session,
@@ -359,7 +364,7 @@ export function useRansApp() {
     fetchActivityLogs,
     handleAdminLogin,
     handleAdminGoogleLogin,
-    handleAdminLogout,
+    handleAdminLogout: handleLogoutToLogin,
     handleSetWebhookUrl,
     handleUpdateConfig,
     handleUpdateBookingStatus,

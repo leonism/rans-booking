@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 import { Plus, Trash2 } from 'lucide-react';
 import type { SystemConfig } from '@/src/types/booking';
 import { ConfirmDialog } from '@/src/components/admin/shared/ConfirmDialog';
@@ -22,6 +23,7 @@ interface TimeSlotBlockersSectionProps {
 
 export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
   const { t } = useI18n();
+  const tr = useAdminGlossary();
   const vm = useTimeSlotBlockers({ localConfig, setLocalConfig });
   const timeOptions = buildConfigTimeOptions(localConfig);
   const enabled = localConfig.timeSlotBlockersEnabled !== false;
@@ -40,10 +42,10 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan Waktu Istirahat</span>
-                <InlineInfo label="Aktifkan Waktu Istirahat" hint="Jika nonaktif, semua waktu istirahat harian diabaikan dan slot kembali bisa dipesan." />
+                <span>{tr('Aktifkan Waktu Istirahat')}</span>
+                <InlineInfo label={tr('Aktifkan Waktu Istirahat')} hint={tr('Jika nonaktif, semua waktu istirahat harian diabaikan dan slot kembali bisa dipesan.')} />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan waktu istirahat harian.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan waktu istirahat harian.')}</span>
             </span>
             <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, timeSlotBlockersEnabled: checked }))} aria-label={String(t('admin.a11y.activateTimeBlocker'))} />
           </div>
@@ -52,7 +54,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
         <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
             <div className="mb-3 flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Waktu Istirahat</span>
+              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Waktu Istirahat')}</span>
               <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_9rem_9rem_auto] sm:items-end">
@@ -67,7 +69,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                 </NativeSelect>
               </div>
               <div className="min-w-0">
-                <LabelHint htmlFor={vm.endId} label="Selesai" hint="Jam selesai waktu istirahat." />
+                <LabelHint htmlFor={vm.endId} label={tr('Selesai')} hint={tr('Jam selesai waktu istirahat.')} />
                 <NativeSelect id={vm.endId} value={vm.endTime} onChange={(e) => vm.setEndTime(e.target.value)} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
                   {timeOptions.map((t) => <NativeSelectOption key={`be-${t}`} value={t}>{t}</NativeSelectOption>)}
                 </NativeSelect>
@@ -77,26 +79,26 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                 onClick={vm.addBlocker}
                 className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" /> Tambah
+                <Plus className="h-4 w-4" aria-hidden="true" /> {tr('Tambah')}
               </button>
             </div>
             {vm.error ? <p className={`mt-3 ${CONFIG_ERROR_CLASS}`} role="status">{vm.error}</p> : null}
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Waktu Istirahat Aktif</p>
+            <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">{tr('Waktu Istirahat Aktif')}</p>
             <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white">
               <table className="w-full min-w-[420px] text-left text-sm">
                 <thead className="bg-slate-50 text-[length:var(--text-11)] uppercase tracking-[length:var(--tracking-label)] text-slate-500">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">Label</th>
-                    <th className="px-4 py-2.5 font-medium">Waktu</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Aksi</th>
+                    <th className="px-4 py-2.5 font-medium">{tr('Label')}</th>
+                    <th className="px-4 py-2.5 font-medium">{tr('Waktu')}</th>
+                    <th className="px-4 py-2.5 text-right font-medium">{tr('Aksi')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80">
                   {vm.safeTimeSlotBlockers.map((b) => (
-                    <tr key={b.id} className="transition-colors hover:bg-slate-50/70">
+                    <tr key={b.id} className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
                       <td className="px-4 py-2.5 font-medium text-slate-800">{b.label}</td>
                       <td className="px-4 py-2.5 tabular-nums text-slate-600">{b.startTime} - {b.endTime}</td>
                       <td className="px-4 py-2.5 text-right">
@@ -118,7 +120,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
           return (
             <ConfirmDialog
               title={String(t('admin.a11y.deleteTimeBlocker'))}
-              description={<>Hapus waktu istirahat <strong>{target.label}</strong> ({target.startTime} - {target.endTime})?</>}
+              description={<>{tr('Hapus waktu istirahat')} <strong>{target.label}</strong> ({target.startTime} - {target.endTime})?</>}
               confirmLabel="Hapus"
               tone="danger"
               onCancel={() => vm.setPendingDeleteId(null)}

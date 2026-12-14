@@ -64,10 +64,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan Pola Tanggal Berulang</span>
+                <span>{tr('Aktifkan Pola Tanggal Berulang')}</span>
                 <InlineInfo label="Aktifkan Pola Tanggal Berulang" hint="Jika nonaktif, semua aturan pola tanggal berulang diabaikan dan tidak memblokir tanggal." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.')}</span>
             </span>
             <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateRecurring'))} />
           </div>
@@ -76,20 +76,20 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
         <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
           <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
             <div className="mb-3 flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Aturan</span>
+              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Aturan')}</span>
               <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="min-w-0">
                 <LabelHint htmlFor={vm.patternTypeId} label="Jenis Pola" hint="Pilih pola tanggal tertentu setiap bulan atau pola minggu + hari." />
                 <NativeSelect id={vm.patternTypeId} value={vm.patternType} onChange={(e) => { vm.setPatternType(e.target.value as 'day_of_month' | 'nth_weekday'); vm.setError(''); }} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
-                  <NativeSelectOption value="day_of_month">Tanggal tertentu setiap bulan</NativeSelectOption>
-                  <NativeSelectOption value="nth_weekday">Pola minggu + hari</NativeSelectOption>
+                  <NativeSelectOption value="day_of_month">{tr('Tanggal tertentu setiap bulan')}</NativeSelectOption>
+                  <NativeSelectOption value="nth_weekday">{tr('Pola minggu + hari')}</NativeSelectOption>
                 </NativeSelect>
               </div>
               <div className="min-w-0">
                 <LabelHint htmlFor={vm.reasonId} label="Alasan" hint="Keterangan singkat aturan berulang." />
-                <input id={vm.reasonId} type="text" value={vm.reason} onChange={(e) => vm.setReason(e.target.value)} placeholder="Contoh: Rapat bulanan" className={CONFIG_INPUT_CLASS} />
+                <input id={vm.reasonId} type="text" value={vm.reason} onChange={(e) => vm.setReason(e.target.value)} placeholder={tr('Contoh: Rapat bulanan')} className={CONFIG_INPUT_CLASS} />
               </div>
 
               {vm.patternType === 'day_of_month' ? (
@@ -148,7 +148,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           {vm.error ? <p className={CONFIG_ERROR_CLASS} role="status">{vm.error}</p> : null}
 
           <div>
-            <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Aturan Aktif</p>
+            <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">{tr('Aturan Aktif')}</p>
             {vm.rules.length === 0 ? (
               <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada aturan berulang. Tambahkan pola di atas untuk memblokir tanggal secara otomatis.')}</p>
             ) : (
@@ -182,7 +182,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
           return (
             <ConfirmDialog
               title={String(t('admin.a11y.deleteRecurringRule'))}
-              description={<>Hapus aturan <strong>{target.reason}</strong>{tr('? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).')}</>}
+              description={<>{tr('Hapus aturan')} <strong>{target.reason}</strong>{tr('? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).')}</>}
               confirmLabel="Hapus"
               tone="danger"
               onCancel={() => vm.setPendingDeleteId(null)}

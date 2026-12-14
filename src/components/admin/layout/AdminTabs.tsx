@@ -135,7 +135,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
   const moreTabs = visibleTabs.filter(
-    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar'
+    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'profile'
   );
 
   const mobileNavItemBase = [
@@ -151,8 +151,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   return (
     <>
-      {/* Desktop: top tab strip */}
-      <div className="mb-4 hidden md:block sm:mb-5">
+      {/* Desktop: top tab strip moved to Navbar */}
+      <div className="mb-4 hidden sm:mb-5">
         {isLoading ? (
           <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label={String(t('admin.a11y.adminNavLoading'))}>
             <div className="flex min-w-max flex-nowrap items-center gap-2">
@@ -178,8 +178,8 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                       id={tab.id}
                       className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
                         isActive
-                          ? 'text-brand-dark dark:text-rose-100'
-                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                          ? 'text-brand-dark dark:text-rose-100!'
+                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400! dark:hover:bg-slate-800/70 dark:hover:text-slate-100!'
                       }`}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
@@ -261,21 +261,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                         </button>
                       );
                     })}
-                    {onLogout && (
-                      <button
-                        type="button"
-                        tabIndex={moreOpen && !moreClosing ? 0 : -1}
-                        onClick={() => {
-                          onLogout();
-                        }}
-                        className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200`}
-                      >
-                        <span className="relative inline-flex h-8 w-11 items-center justify-center rounded-full">
-                          <LogOut className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className="max-w-full truncate px-0">{String(t('admin.nav.logout'))}</span>
-                      </button>
-                    )}
+                    {null}
                   </div>
                 </div>
               </div>

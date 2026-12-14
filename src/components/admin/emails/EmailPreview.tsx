@@ -63,7 +63,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 sm:text-[length:var(--text-13)]">
           <Sparkles className="h-3.5 w-3.5 text-brand-dark" />
-          <span>Pratinjau Email (Live)</span>
+          <span>{tr('Pratinjau Email (Live)')}</span>
         </span>
         <span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Render HTML &amp; CSS</span>
       </div>
@@ -72,7 +72,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
         {/* Email Header Simulation */}
         <div className="space-y-1.5 rounded-xl bg-white p-3 text-xs ring-1 ring-slate-100 sm:text-[length:var(--text-13)]">
           <div className="flex items-center gap-2">
-            <span className="w-14 shrink-0 font-medium text-slate-500">Dari</span>
+            <span className="w-14 shrink-0 font-medium text-slate-500">{tr('Dari')}</span>
             <span className="truncate text-slate-800">Rumah Anak Surga Semarang &lt;{contactEmail || '—'}&gt;</span>
           </div>
           <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 </Tooltip>
               </div>
               <p className="text-[length:var(--text-11)] text-slate-500">
-                Kirim ke <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong>{tr('dan anda dapat menambahkan email lainnya')}</p>
+                {tr('Kirim ke')} <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong>{tr('dan anda dapat menambahkan email lainnya')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -119,7 +119,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 value={recipientDraft}
                 onChange={(e) => setRecipientDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addRecipient(); } }}
-                placeholder="admin@contoh.org"
+                placeholder={tr('admin@contoh.org')}
                 className="h-10 min-w-0 flex-1 basis-[12rem] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
               />
               <button
@@ -127,7 +127,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 onClick={addRecipient}
                 className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Tambah
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> {tr('Tambah')}
               </button>
               <Tooltip>
                 <TooltipTrigger>

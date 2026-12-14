@@ -10,6 +10,7 @@ import { BookingDetailInfo } from '@/src/components/admin/bookings/modals/Bookin
 import { BookingDetailCalendar } from '@/src/components/admin/bookings/modals/BookingDetailCalendar';
 import { BookingDetailFooter } from '@/src/components/admin/bookings/modals/BookingDetailFooter';
 import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface BookingDetailModalProps {
   booking: Booking;
@@ -28,6 +29,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   booking, config, isBusy = false, onApprove, onComplete, onCancel, onDecline, onMarkNoShow, onSyncCalendar, onClose
 }) => {
   const { t } = useI18n();
+  const tr = useAdminGlossary();
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncMessage, setSyncMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [desktopClosing, setDesktopClosing] = useState(false);
@@ -61,11 +63,11 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
       <div className="min-w-0">
         {isMobile ? (
-          <DrawerTitle id="booking-detail-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">Rincian Reservasi</DrawerTitle>
+          <DrawerTitle id="booking-detail-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">{tr('Rincian Reservasi')}</DrawerTitle>
         ) : (
-          <h2 id="booking-detail-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">Rincian Reservasi</h2>
+          <h2 id="booking-detail-title" className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">{tr('Rincian Reservasi')}</h2>
         )}
-        {isMobile ? <DrawerDescription className="sr-only">Detail reservasi pengunjung</DrawerDescription> : <p className="sr-only">Detail reservasi pengunjung</p>}
+        {isMobile ? <DrawerDescription className="sr-only">{tr('Detail reservasi pengunjung')}</DrawerDescription> : <p className="sr-only">{tr('Detail reservasi pengunjung')}</p>}
         <div className="mt-0.5 flex items-center gap-1">
           <p className="font-mono text-xs font-medium text-brand-dark">{booking.id}</p>
           <span className="hidden lg:inline-flex"><CopyBookingIdButton value={booking.id} className="h-5 w-5" iconClassName="h-3 w-3" /></span>

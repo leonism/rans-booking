@@ -50,7 +50,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
 }) => {
   const { t } = useI18n();
   const containerClass = [
-    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5',
+    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-4 sm:gap-4 sm:p-5',
     'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
     'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
     'md:landscape:max-h-none md:landscape:overflow-visible',
@@ -85,7 +85,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   return (
     <div className={containerClass}>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch ipad-mini-portrait:flex-col ipad-mini-portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
-        <div className="min-w-0">
+        <div className="min-w-0 -mx-4 border-b border-slate-200/70 px-4 pb-3 sm:-mx-5 sm:px-5 md:mx-0 md:border-0 md:px-0 md:pb-0 dark:border-slate-700/70">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
             <span>{String(t('admin.nav.bookings'))}</span>

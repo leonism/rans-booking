@@ -22,7 +22,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => {
       {form.selectedEventDay ? (
         <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800 ring-1 ring-emerald-200/70">
           <span className="inline-flex items-center rounded-full bg-brand-primary px-2 py-0.5 text-[length:var(--text-10)] font-semibold uppercase tracking-wide text-white">
-            Hari Acara Khusus
+            {tr('Hari Acara Khusus')}
           </span>
           <span className="font-medium">{form.selectedEventDay.title}</span>
           {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (
@@ -71,7 +71,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => {
       )}
       {form.selectedSlot?.warning && (
         <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          <span className="font-medium">Peringatan override:</span> {form.selectedSlot.warning}
+          <span className="font-medium">{tr('Peringatan override:')}</span> {form.selectedSlot.warning}
         </div>
       )}
       {form.errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{form.errors.selectedSlot}</p>}

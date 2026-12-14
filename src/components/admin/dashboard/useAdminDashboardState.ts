@@ -18,6 +18,13 @@ function loadBookingPrefs(): BookingPrefs {
   }
 }
 
+function initialTabFromUrl(): AdminTabId {
+  if (typeof window === 'undefined') return 'bookings';
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  const allowed: AdminTabId[] = ['bookings', 'calendar', 'reservation', 'notifications', 'logs', 'access', 'settings', 'profile'];
+  return allowed.includes(tab as AdminTabId) ? (tab as AdminTabId) : 'bookings';
+}
+
 interface UseAdminDashboardStateArgs {
   config: SystemConfig;
   onCreateBooking: (data: NewBookingInput) => Promise<SubmitBookingResult>;
@@ -35,7 +42,26 @@ export function useAdminDashboardState({
 }: UseAdminDashboardStateArgs) {
   const initialPrefs = loadBookingPrefs();
 
-  const [activeTab, setActiveTab] = useState<AdminTabId>('bookings');
+  const [activeTab, setActiveTab] = useState<AdminTabId>(initialTabFromUrl);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const tab = (event as CustomEvent<string>).detail;
+      const allowed: AdminTabId[] = ['bookings', 'calendar', 'reservation', 'notifications', 'logs', 'access', 'settings', 'profile'];
+      if (allowed.includes(tab as AdminTabId)) {
+        setActiveTab(tab as AdminTabId);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tab);
+          window.history.replaceState(null, '', url.toString());
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('rans:open-admin-tab', handler as EventListener);
+    return () => window.removeEventListener('rans:open-admin-tab', handler as EventListener);
+  }, []);
   const [searchQuery, setSearchQuery] = useState<string>(initialPrefs.searchQuery ?? '');
   const [statusFilter, setStatusFilter] = useState<string>(initialPrefs.statusFilter ?? 'all');
   const [bookingSortBy, setBookingSortBy] = useState<BookingSortId>(

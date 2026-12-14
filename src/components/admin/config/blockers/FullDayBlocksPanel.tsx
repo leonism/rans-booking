@@ -46,7 +46,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
   <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tambah Libur Sehari Penuh</span>
+        <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Libur Sehari Penuh')}</span>
         <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -56,7 +56,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
         </div>
         <div className="min-w-0 flex-1">
           <LabelHint htmlFor={newReasonId} label="Alasan" hint="Contoh: Libur Nasional, Renovasi, Agenda Internal." />
-          <input id={newReasonId} type="text" value={newReason} onChange={(e) => setNewReason(e.target.value)} placeholder="Contoh: Libur Nasional" className={CONFIG_INPUT_CLASS} />
+          <input id={newReasonId} type="text" value={newReason} onChange={(e) => setNewReason(e.target.value)} placeholder={tr('Contoh: Libur Nasional')} className={CONFIG_INPUT_CLASS} />
         </div>
         <button
           type="button"
@@ -73,10 +73,10 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
     </div>
 
     <div>
-      <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">Daftar Tanggal Libur</p>
+      <p className="mb-2 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">{tr('Daftar Tanggal Libur')}</p>
       <div className={RECORD_LIST_CLASS}>
         {localConfig.blockedDates.length === 0 ? (
-          <p className={RECORD_EMPTY_BOX_CLASS}>Belum ada tanggal libur khusus.</p>
+          <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada tanggal libur khusus.')}</p>
         ) : localConfig.blockedDates.map((bd: BlockedDate) => {
           const dateLabel = formatDisplayDate(bd.date, localConfig.dateFormat);
           return (
@@ -102,7 +102,7 @@ export const FullDayBlocksPanel: React.FC<FullDayBlocksPanelProps> = ({
     {pendingDeleteId && (() => {
       const target = localConfig.blockedDates.find((bd) => bd.id === pendingDeleteId);
       if (!target) return null;
-      return <ConfirmDialog title="Hapus Tanggal Libur" description={<>Hapus blokir <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong>{tr('? Tanggal ini akan kembali tersedia untuk pemesanan.')}</>} confirmLabel="Hapus" tone="danger" onCancel={() => setPendingDeleteId(null)} onConfirm={() => onRemove(target.id)} />;
+      return <ConfirmDialog title="Hapus Tanggal Libur" description={<>{tr('Hapus blokir')} <strong>{formatDisplayDate(target.date, localConfig.dateFormat)}</strong>{tr('? Tanggal ini akan kembali tersedia untuk pemesanan.')}</>} confirmLabel="Hapus" tone="danger" onCancel={() => setPendingDeleteId(null)} onConfirm={() => onRemove(target.id)} />;
     })()}
   </>
   );

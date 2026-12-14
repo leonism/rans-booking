@@ -291,7 +291,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
             className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 sm:flex-none sm:text-[length:var(--text-13)]"
           >
             <Copy className="h-4 w-4" />
-            <span>Salin Teks</span>
+            <span>{tr('Salin Teks')}</span>
           </button>
         </div>
       </div>

@@ -45,7 +45,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
               onCheckedChange={(checked) =>
                 updatePolicies({ blockedSlotOverride: { ...blocked, enabled: checked } })
               }
-              aria-label="Izinkan reservasi pada waktu blokir slot"
+              aria-label={tr('Izinkan reservasi pada waktu blokir slot')}
             />
           </div>
         </div>
@@ -74,17 +74,17 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                     })
                   }
                 >
-                  <NativeSelectOption value="none">Tidak ada</NativeSelectOption>
+                  <NativeSelectOption value="none">{tr('Tidak ada')}</NativeSelectOption>
                   <NativeSelectOption value="public">Publik saja</NativeSelectOption>
-                  <NativeSelectOption value="admin">Admin (/buna) saja</NativeSelectOption>
-                  <NativeSelectOption value="both">Publik &amp; Admin</NativeSelectOption>
+                  <NativeSelectOption value="admin">{tr('Admin (/buna) saja')}</NativeSelectOption>
+                  <NativeSelectOption value="both">{tr('Publik & Admin')}</NativeSelectOption>
                 </NativeSelect>
                 <p className={CONFIG_HELP_CLASS}>{tr('Hanya berlaku jika override waktu blokir aktif.')}</p>
               </div>
 
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                  <span>Peringatan slot waktu blokir</span>
+                  <span>{tr('Peringatan slot waktu blokir')}</span>
                   <InlineInfo
                     label="Peringatan slot waktu blokir"
                     hint="Saat slot waktu blokir dapat dipilih karena override, peringatan kontekstual selalu ditampilkan agar pengguna/admin tetap mengetahui kondisinya."
@@ -99,8 +99,8 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
 
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perilaku Kuota Saat Override</p>
-              <p className="mt-0.5 text-xs text-slate-500">Pilih apakah kuota tetap ditegakkan saat slot blokir dioverride.</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Perilaku Kuota Saat Override')}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih apakah kuota tetap ditegakkan saat slot blokir dioverride.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div
@@ -113,16 +113,16 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                    <span>Tetap terapkan kuota per slot</span>
+                    <span>{tr('Tetap terapkan kuota per slot')}</span>
                     <InlineInfo label="Kuota per slot saat override waktu blokir" hint="Jika nonaktif (default), pemeriksaan kuota per slot diabaikan saat reservasi dibuat pada slot waktu blokir yang dioverride. Jika aktif, kuota per slot tetap diperiksa." />
                   </span>
-                  <span className="block text-xs leading-snug text-slate-500">Kuota per slot tetap diperiksa saat override.</span>
+                  <span className="block text-xs leading-snug text-slate-500">{tr('Kuota per slot tetap diperiksa saat override.')}</span>
                 </span>
                 <Switch
                   checked={!!blocked.enforceSlotCapacity}
                   disabled={!blocked.enabled}
                   onCheckedChange={(checked) => updatePolicies({ blockedSlotOverride: { ...blocked, enforceSlotCapacity: checked } })}
-                  aria-label="Tetap terapkan kuota per slot saat override waktu blokir"
+                  aria-label={tr('Tetap terapkan kuota per slot saat override waktu blokir')}
                 />
               </div>
 
@@ -136,16 +136,16 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                    <span>Tetap terapkan kuota harian</span>
+                    <span>{tr('Tetap terapkan kuota harian')}</span>
                     <InlineInfo label="Kuota harian saat override waktu blokir" hint="Jika nonaktif (default), pemeriksaan kuota harian diabaikan saat reservasi dibuat pada slot waktu blokir yang dioverride. Jika aktif, kuota harian tetap diperiksa." />
                   </span>
-                  <span className="block text-xs leading-snug text-slate-500">Kuota harian tetap diperiksa saat override.</span>
+                  <span className="block text-xs leading-snug text-slate-500">{tr('Kuota harian tetap diperiksa saat override.')}</span>
                 </span>
                 <Switch
                   checked={!!blocked.enforceDailyCapacity}
                   disabled={!blocked.enabled}
                   onCheckedChange={(checked) => updatePolicies({ blockedSlotOverride: { ...blocked, enforceDailyCapacity: checked } })}
-                  aria-label="Tetap terapkan kuota harian saat override waktu blokir"
+                  aria-label={tr('Tetap terapkan kuota harian saat override waktu blokir')}
                 />
               </div>
             </div>

@@ -41,13 +41,13 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Penyelesaian Manual</span>
+              <span>{tr('Penyelesaian Manual')}</span>
               <InlineInfo
                 label="Penyelesaian Manual"
                 hint="Admin harus mengubah status menjadi Selesai dari antarmuka. Email ucapan terima kasih dikirim saat status diubah menjadi Selesai (jika eligible)."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin klik Selesai, lalu email terima kasih dikirim</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Admin klik Selesai, lalu email terima kasih dikirim')}</span>
           </button>
           <button
             type="button"
@@ -59,18 +59,18 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Penyelesaian Otomatis</span>
+              <span>{tr('Penyelesaian Otomatis')}</span>
               <InlineInfo
                 label="Penyelesaian Otomatis"
                 hint="Reservasi berstatus Disetujui otomatis menjadi Selesai setelah waktu kunjungan berakhir ditambah jeda 'Terima Kasih Setelah (Jam)'. Email ucapan terima kasih dikirim saat itu."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Otomatis setelah kunjungan + jeda terima kasih</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Otomatis setelah kunjungan + jeda terima kasih')}</span>
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
+      <div className="rounded-xl bg-white p-3 text-xs leading-snug text-slate-600 ring-1 ring-slate-200/70 sm:p-4">
         {tr('Only bookings ')}<span className="font-medium text-slate-700">{tr('Disetujui')}</span>{tr('that can be completed automatically. Bookings ')}<span className="font-medium text-slate-700">{tr('Menunggu')}</span>, <span className="font-medium text-slate-700">{tr('Ditolak')}</span>{tr(', or ')}<span className="font-medium text-slate-700">{tr('Dibatalkan')}</span>{tr('will not change. Admins can still mark Completed earlier in any mode. The auto delay and thank-you email policy are set in ')}<span className="font-medium text-slate-700">{tr('Notifikasi & Otomasi')}</span>.
       </div>
     </div>

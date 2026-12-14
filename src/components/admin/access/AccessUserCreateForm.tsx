@@ -1,4 +1,5 @@
 import React from 'react';
+import { RefreshCw } from 'lucide-react';
 import type { AdminSession } from '@/src/types/booking';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { AdminField } from '@/src/components/admin/shared/AdminField';
@@ -9,13 +10,26 @@ import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 interface Props { session: AdminSession | null; model: AccessTabModel }
 export const AccessUserCreateForm: React.FC<Props> = ({ model }) => {
   const tr = useAdminGlossary();
-  const { canCreateUsers, userForm, setUserForm, resetUserForm, savingUser, roleOptions, handleCreateUser } = model;
+  const { canCreateUsers, userForm, setUserForm, resetUserForm, savingUser, roleOptions, handleCreateUser, loading, load } = model;
   if (!canCreateUsers) return null;
   return (
         <form id="access-user-form" onSubmit={handleCreateUser} className="space-y-4 rounded-card border border-slate-200/80 bg-white p-4 shadow-surface sm:p-5">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">{tr('Tambah akun admin')}</h3>
-            <p className="text-sm text-slate-500">{tr('Daftarkan akun baru dan tentukan peran awalnya.')}</p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold text-slate-900">{tr('Tambah akun admin')}</h3>
+              <p className="text-sm text-slate-500">{tr('Daftarkan akun baru dan tentukan peran awalnya.')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void load()}
+              disabled={loading}
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60"
+              aria-label={tr('Segarkan')}
+              title={tr('Segarkan')}
+            >
+              <RefreshCw className={`h-4 w-4 shrink-0 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span className="hidden sm:inline">{tr('Segarkan')}</span>
+            </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <AdminField

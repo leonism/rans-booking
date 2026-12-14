@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
 import { actionLabel, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
 import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface ActivityLogDetailModalProps {
   log: ActivityLogEntry;
@@ -11,13 +12,14 @@ interface ActivityLogDetailModalProps {
 
 export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ log, onClose }) => {
   const { t } = useI18n();
+  const tr = useAdminGlossary();
   const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
   return (
     <div
       className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Detail log aktivitas"
+      aria-label={tr('Detail log aktivitas')}
       onClick={onClose}
     >
       <div

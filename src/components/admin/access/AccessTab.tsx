@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Loader2, RefreshCw, RotateCcw, Save, Shield } from 'lucide-react';
+import { CheckCircle2, Loader2, RotateCcw, Save, Shield } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import type { AccessApi } from '@/src/types/rbac';
 import type { AdminSession, AdminSessionUser, DataMode } from '@/src/types/booking';
@@ -65,17 +65,6 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Kelola akun admin Google, peran, dan izin. Perubahan peran/suspensi mencabut sesi aktif.')}</p>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-          <button
-            type="button"
-            onClick={() => void model.load()}
-            disabled={model.loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-[length:var(--text-13)]"
-            aria-label={tr('Segarkan')}
-            title={tr('Segarkan')}
-          >
-            <RefreshCw className={`h-4 w-4 shrink-0 ${model.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span className="hidden sm:inline">{tr('Segarkan')}</span>
-          </button>
           {resolvedSubTab === 'users' && model.canCreateUsers && (
             <>
               <button type="button" onClick={model.resetUserForm} disabled={model.savingUser || !(model.userForm.email || model.userForm.displayName || model.userForm.username)} className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150 hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-[11.75rem] sm:flex-none sm:text-[length:var(--text-13)] motion-reduce:transition-none motion-reduce:active:scale-100">
@@ -130,9 +119,9 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
         <div className="rounded-2xl border border-slate-200 bg-white shadow-surface">
           <ViewStatePanel
             kind={offline ? 'offline' : 'error'}
-            title={offline ? String(t('admin.dashboard.loadOfflineTitle')) : tr('Gagal memuat data akses')}
-            description={offline ? String(t('admin.dashboard.loadOfflineDesc')) : notice?.message}
-            actionLabel={String(t('admin.dashboard.retry'))}
+            title={offline ? String(t('admin.bookings.loadOfflineTitle')) : tr('Gagal memuat data akses')}
+            description={offline ? String(t('admin.bookings.loadOfflineDesc')) : notice?.message}
+            actionLabel={String(t('admin.bookings.retry'))}
             onAction={() => void model.load()}
           />
         </div>
@@ -163,16 +152,16 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       )}
 
       {suspendTarget && (
-        <ConfirmDialog title={String(t('admin.a11y.disableAdminAccount'))} description={`Akun ${suspendTarget.email} akan dinonaktifkan dan sesi aktifnya dapat dicabut oleh sistem. Anda dapat mengaktifkannya kembali.`} confirmLabel="Nonaktifkan" onCancel={() => setSuspendTarget(null)} onConfirm={() => void handleConfirmSuspend()} />
+        <ConfirmDialog title={String(t('admin.a11y.disableAdminAccount'))} description={String(t('admin.a11y.disableAccountDesc', { email: suspendTarget.email }))} confirmLabel={String(t('admin.access.disable'))} onCancel={() => setSuspendTarget(null)} onConfirm={() => void handleConfirmSuspend()} />
       )}
       {revokeTarget && (
-        <ConfirmDialog title={String(t('admin.a11y.revokeAdminSession'))} description={`Semua sesi aktif untuk ${revokeTarget.email} akan dicabut. Pengguna harus login kembali.`} confirmLabel="Cabut sesi" onCancel={() => setRevokeTarget(null)} onConfirm={() => void handleConfirmRevokeSessions()} />
+        <ConfirmDialog title={String(t('admin.a11y.revokeAdminSession'))} description={String(t('admin.a11y.revokeSessionDesc', { email: revokeTarget.email }))} confirmLabel={String(t('admin.access.revokeSessions'))} onCancel={() => setRevokeTarget(null)} onConfirm={() => void handleConfirmRevokeSessions()} />
       )}
       {deleteTarget && (
-        <ConfirmDialog title={String(t('admin.a11y.deleteAdminAccount'))} description={`Akun ${deleteTarget.email} akan dihapus dan sesi aktifnya dicabut. Tindakan ini tidak dapat sepenuhnya diurungkan seperti sebelumnya.`} confirmLabel="Hapus akun" onCancel={() => setDeleteTarget(null)} onConfirm={() => void handleDeleteUser()} />
+        <ConfirmDialog title={String(t('admin.a11y.deleteAdminAccount'))} description={String(t('admin.a11y.deleteAccountDesc', { email: deleteTarget.email }))} confirmLabel={String(t('admin.access.removeAccount'))} onCancel={() => setDeleteTarget(null)} onConfirm={() => void handleDeleteUser()} />
       )}
       {roleDeleteTarget && (
-        <ConfirmDialog title={String(t('admin.a11y.deleteRole'))} description={`Role ${roleDeleteTarget.name} akan dihapus. Role yang masih dipakai akun tidak dapat dihapus; pindahkan akun tersebut ke role lain terlebih dahulu.`} confirmLabel="Hapus role" onCancel={() => setRoleDeleteTarget(null)} onConfirm={() => void handleDeleteRole()} />
+        <ConfirmDialog title={String(t('admin.a11y.deleteRole'))} description={String(t('admin.a11y.deleteRoleDesc', { name: roleDeleteTarget.name }))} confirmLabel={String(t('admin.access.removeRole'))} onCancel={() => setRoleDeleteTarget(null)} onConfirm={() => void handleDeleteRole()} />
       )}
     </div>
   );

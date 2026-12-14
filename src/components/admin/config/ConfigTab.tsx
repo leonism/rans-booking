@@ -8,6 +8,7 @@ import { BlockedDatesSection } from '@/src/components/admin/config/BlockedDatesS
 import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
 import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
 import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
+import { ProfileContactSection } from '@/src/components/admin/config/ProfileContactSection';
 import { QuotaLimitsSection } from '@/src/components/admin/config/QuotaLimitsSection';
 import { ReservationFlowSection } from '@/src/components/admin/config/ReservationFlowSection';
 import { ReservationAutomationSection } from '@/src/components/admin/config/ReservationAutomationSection';
@@ -17,6 +18,7 @@ import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
 import { Tabs } from '@/src/components/ui/Tabs';
 import { getConfigSubTabs, type ConfigScope, type ConfigSubTab, useConfigTab } from '@/src/components/admin/config/useConfigTab';
 import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 export type { ConfigSubTab } from '@/src/components/admin/config/useConfigTab';
 
@@ -46,6 +48,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
   requestedSubTab = null, onRequestedSubTabHandled, scope = 'all', title, subtitle
 }) => {
   const { t } = useI18n();
+  const tr = useAdminGlossary();
   const tabs = getConfigSubTabs(scope);
   const { saveState, activeSubTab, setActiveSubTab, handleSaveConfig, resetSaveState } = useConfigTab({
     localConfig, setLocalConfig, onUpdateConfig, requestedSubTab, onRequestedSubTabHandled,
@@ -61,7 +64,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
 
   if (isLoading) {
     return (
-      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat konfigurasi">
+      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label={tr('Memuat konfigurasi')}>
         <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-2">
@@ -82,8 +85,6 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
       </div>
     );
   }
-
-  const activeMeta = tabs.find(tab => tab.id === activeSubTab);
 
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
@@ -106,7 +107,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             type="button"
             onClick={handleCancel}
             disabled={readOnly || saveState === 'saving' || !hasUnsavedChanges}
-            title={readOnly ? 'Akun hanya-baca tidak dapat mengubah konfigurasi.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan'}
+            title={tr(readOnly ? 'Akun hanya-baca tidak dapat mengubah konfigurasi.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan')}
             className={[
               'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5',
               'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
@@ -123,7 +124,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
             onClick={() => void handleSaveConfig()}
             disabled={saveState === 'saving' || readOnly}
             aria-busy={saveState === 'saving' || saveState === 'slow' || undefined}
-            title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan konfigurasi.' : undefined}
+            title={readOnly ? tr('Akun hanya-baca tidak dapat menyimpan konfigurasi.') : undefined}
             className={[
               'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5',
               'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
@@ -142,7 +143,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {saveState === 'success' && (
           <div role="status" className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>{String(t(dataMode === 'webhook' ? 'admin.config.savedWebhook' : dataMode === 'api' ? 'admin.config.savedApi' : 'admin.config.savedLocal'))}</span>
+            <span>{String(t(dataMode === 'webhook' ? 'admin.common.savedWebhook' : dataMode === 'api' ? 'admin.common.savedApi' : 'admin.common.savedLocal'))}</span>
           </div>
         )}
         {saveState === 'slow' && (
@@ -152,12 +153,12 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         )}
         {saveState === 'offline' && (
           <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200/70">
-            {String(t('admin.config.offline'))}
+            {String(t('admin.common.offline'))}
           </div>
         )}
         {saveState === 'error' && (
           <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">
-            {String(t('admin.config.saveError'))}
+            {String(t('admin.common.saveError'))}
           </div>
         )}
       </div>
@@ -171,7 +172,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           >
             {tabs.map(tab => {
               const isActive = activeSubTab === tab.id;
-              const labelKeyMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.security', 'special-events': 'admin.config.subtabs.specialEvents', 'blocked-dates': 'admin.config.subtabs.blockedDates', 'reservation-automation': 'admin.config.subtabs.reservationAutomation', 'admin-notifications': 'admin.config.subtabs.adminNotifications', 'calendar-settings': 'admin.config.subtabs.calendarSettings' };
+              const labelKeyMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.security', 'special-events': 'admin.config.subtabs.specialEvents', 'blocked-dates': 'admin.config.subtabs.blockedDates', 'reservation-automation': 'admin.config.subtabs.reservationAutomation', 'admin-notifications': 'admin.config.subtabs.adminNotifications', 'calendar-settings': 'admin.config.subtabs.calendarSettings', 'public-whatsapp': 'admin.config.subtabs.publicWhatsapp', 'profile-contact': 'admin.config.subtabs.profileContact' };
               const labelKey = labelKeyMap[tab.id] || `admin.config.subtabs.${tab.id}`;
               return (
                 <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
@@ -183,7 +184,6 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         </Tabs.ListContainer>
       </Tabs>
 
-      {activeMeta && (() => { const kMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.securityDesc', 'special-events': 'admin.config.subtabs.specialEventsDesc', 'blocked-dates': 'admin.config.subtabs.blockedDatesDesc', 'reservation-automation': 'admin.config.subtabs.reservationAutomationDesc', 'admin-notifications': 'admin.config.subtabs.adminNotificationsDesc', 'calendar-settings': 'admin.config.subtabs.calendarSettingsDesc' }; const k = kMap[activeMeta.id] || `admin.config.subtabs.${activeMeta.id}Desc`; return <p className="-mt-1 text-xs leading-snug text-slate-500">{String(t(k))}</p>; })()}
 
       <div key={activeSubTab} className="animate-enter pt-1">
         {activeSubTab === 'availability' && <AvailabilitySection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
@@ -198,7 +198,14 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {activeSubTab === 'automation' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="automation" />}
         {activeSubTab === 'calendar-settings' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="calendar" />}
         {activeSubTab === 'emails' && <EmailsTab embedded localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={hasUnsavedChanges} dataMode={dataMode} readOnly={readOnly} canSendTest={canSendTestEmail} />}
-        {activeSubTab === 'public' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'public' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="public" />}
+        {activeSubTab === 'public-whatsapp' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="whatsapp" />}
+        {activeSubTab === 'profile-contact' && (
+          <div className="space-y-4 sm:space-y-5">
+            <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="links" />
+            <ProfileContactSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
+          </div>
+        )}
         {activeSubTab === 'security-display' && <SecurityDisplaySection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'sheets' && <SheetsTab localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} hasUnsavedChanges={hasUnsavedChanges} isLoading={isLoading} readOnly={readOnly} />}
       </div>

@@ -36,7 +36,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
           <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Kirim pengingat kunjungan</span>
+                <span>{tr('Kirim pengingat kunjungan')}</span>
                 <InlineInfo label="Kirim pengingat kunjungan" hint="Mengaktifkan pengiriman pengingat sebelum kunjungan. Efektif hanya jika: (1) Pengingat Sebelum (Jam) > 0, (2) event Pengingat kunjungan di Notifikasi Pengunjung aktif, dan (3) otomasi harian GAS berjalan pada mode webhook." />
               </span>
               <span className="block text-xs leading-snug text-slate-500">{tr('Memerlukan lead time > 0 dan event pengingat pengunjung aktif.')}</span>
@@ -55,13 +55,13 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                   return { ...prev, reminderLeadHours: nextLead, automationSettings: nextAuto };
                 });
               }}
-              aria-label="Kirim pengingat kunjungan"
+              aria-label={tr('Kirim pengingat kunjungan')}
             />
           </label>
           <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Kirim email ucapan terima kasih</span>
+                <span>{tr('Kirim email ucapan terima kasih')}</span>
                 <InlineInfo label="Kirim ucapan email terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
               </span>
               <span className="block text-xs leading-snug text-slate-500">{tr('Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.')}</span>
@@ -69,7 +69,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
             <Switch
               checked={automationSettings.thankYouEnabled}
               onCheckedChange={(checked) => updateAutomation({ thankYouEnabled: checked })}
-              aria-label="Kirim ucapan terima kasih"
+              aria-label={tr('Kirim ucapan terima kasih')}
             />
           </label>
         </div>
@@ -98,7 +98,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
         </div>
         <div className="mt-4 border-t border-slate-200/80 pt-4">
           <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Pengaturan waktu')}</p>
             <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan waktu pengingat dan jeda penyelesaian otomatis.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">

@@ -1,8 +1,6 @@
 import React from 'react';
 import { useI18n } from '@/src/i18n/LanguageContext';
-import { CalendarDays, CalendarRange, ListOrdered } from 'lucide-react';
 import type { Booking, BookingStatus, DataMode, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
-import { useNetworkHealth, type NetworkHealth } from '@/src/hooks/useNetworkHealth';
 import { todayString } from '@/src/utils/date';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { CalendarGrid } from '@/src/components/admin/calendar/CalendarGrid';
@@ -15,7 +13,6 @@ import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { CalendarWeekView } from '@/src/components/admin/calendar/CalendarWeekView';
 import { CalendarAgendaView } from '@/src/components/admin/calendar/CalendarAgendaView';
 import { useCalendarTab, type CalendarViewMode } from '@/src/components/admin/calendar/useCalendarTab';
-import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CalendarTabProps {
   config: SystemConfig;
@@ -31,66 +28,16 @@ interface CalendarTabProps {
   syncError?: string;
 }
 
-const NETWORK_HEALTH_CLASS: Record<NetworkHealth, { outer: string; inner: string; label: string }> = {
-  good: { outer: 'bg-emerald-500/30', inner: 'bg-emerald-500', label: 'Koneksi stabil' },
-  warning: { outer: 'bg-amber-500/30', inner: 'bg-amber-500', label: 'Koneksi kurang stabil' },
-  bad: { outer: 'bg-red-500/30', inner: 'bg-red-500', label: 'Koneksi terputus' }
-};
-
 export const CalendarTab: React.FC<CalendarTabProps> = ({
   config, bookings, isLoading = false, onUpdateConfig, onUpdateBookingStatus, onUpdateBookingSchedule, onSyncBookingCalendar,
   readOnly = false, dataMode = null, lastSyncedAt = null
 }) => {
-  const gl = useAdminGlossary();
   const { t: tr } = useI18n();
-  const networkHealth = useNetworkHealth();
   const vm = useCalendarTab({ bookings, onUpdateBookingStatus, onUpdateBookingSchedule });
-
-  const viewModes: { id: CalendarViewMode; label: string; icon: React.ElementType }[] = [
-    { id: 'month', label: String(tr('admin.calendar.viewMonth')), icon: CalendarDays },
-    { id: 'week', label: String(tr('admin.calendar.viewWeek')), icon: CalendarRange },
-    { id: 'agenda', label: String(tr('admin.calendar.viewAgenda')), icon: ListOrdered }
-  ];
 
   return (
     <div className="space-y-3 sm:space-y-6">
-      <div className="space-y-3 rounded-2xl border-0 bg-transparent px-0 pb-4 pt-0 shadow-none sm:space-y-4 sm:pb-5 md:border md:border-slate-200/90 md:bg-white md:p-6 md:shadow-surface">
-        <div ref={vm.headingRef} className="scroll-mt-4 flex flex-col gap-3 pb-2 sm:flex-row sm:items-start sm:justify-between sm:pb-4">
-          <div>
-            <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
-              <CalendarDays className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>{String(tr('admin.nav.calendar'))}</span>
-            </h2>
-            <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)] md:block">{gl('Pantau kepadatan harian, tanggal libur, dan rincian tamu terjadwal.')}</p>
-            {(dataMode || lastSyncedAt) && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs md:hidden">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm">
-                  <span className="relative flex h-2 w-2 shrink-0" role="img" aria-label={NETWORK_HEALTH_CLASS[networkHealth].label} title={NETWORK_HEALTH_CLASS[networkHealth].label}>
-                    <span className={`absolute inline-flex h-full w-full rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].outer}`} />
-                    <span className={`relative inline-flex h-2 w-2 rounded-full ${NETWORK_HEALTH_CLASS[networkHealth].inner}`} />
-                  </span>
-                  {lastSyncedAt
-                    ? `Sinkron ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSyncedAt)).replace(/(\d{1,2})\.(\d{2})$/, '$1:$2')}`
-                    : 'Sinkron -'}
-                </span>
-              </div>
-            )}
-          </div>
-          <div className="inline-flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Mode tampilan kalender">
-            {viewModes.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id} type="button" role="tab" aria-selected={vm.viewMode === id} onClick={() => vm.setViewMode(id)}
-                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none sm:text-[length:var(--text-13)] ${
-                  vm.viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
+      <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-[#0F172A] dark:lg:ring-slate-800">
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label={String(tr('admin.a11y.loadingCalendar'))}>
             <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2 lg:row-start-1">
@@ -130,6 +77,8 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                     onPrevMonth={vm.handlePrevMonth}
                     onNextMonth={vm.handleNextMonth}
                     onToday={vm.handleToday}
+                    viewMode={vm.viewMode}
+                    onViewModeChange={vm.setViewMode}
                   />
                 )}
                 {vm.viewMode === 'week' && (
@@ -142,6 +91,8 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                     onPrevWeek={() => vm.shiftSelectedDate(-7)}
                     onNextWeek={() => vm.shiftSelectedDate(7)}
                     onToday={vm.handleToday}
+                    viewMode={vm.viewMode}
+                    onViewModeChange={vm.setViewMode}
                   />
                 )}
                 {vm.viewMode === 'agenda' && (
@@ -158,6 +109,8 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
                     onMarkNoShow={vm.handleMarkNoShow}
                     pendingBookingId={vm.pendingBookingId}
                     pendingAction={vm.pendingAction}
+                    viewMode={vm.viewMode}
+                    onViewModeChange={vm.setViewMode}
                   />
                 )}
               </div>

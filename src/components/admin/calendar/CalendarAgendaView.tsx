@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
+import { useI18n } from '@/src/i18n/LanguageContext';
 import { CalendarX2 } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, todayString } from '@/src/utils/date';
@@ -17,6 +19,8 @@ interface CalendarAgendaViewProps {
   onMarkNoShow?: (id: string) => void;
   pendingBookingId?: string | null;
   pendingAction?: BookingStatus | null;
+  viewMode?: 'month' | 'week' | 'agenda';
+  onViewModeChange?: (mode: 'month' | 'week' | 'agenda') => void;
 }
 
 type RangeKey = 'today' | 'tomorrow' | '7d' | '30d';
@@ -42,8 +46,12 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   onEdit,
   onMarkNoShow,
   pendingBookingId = null,
-  pendingAction = null
+  pendingAction = null,
+  viewMode,
+  onViewModeChange
 }) => {
+  const tr = useAdminGlossary();
+  const { t } = useI18n();
   const today = todayString();
   const [range, setRange] = useState<RangeKey>('7d');
 
@@ -79,32 +87,48 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   ];
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5">
+    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
       <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">Agenda</h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">Kunjungan mendatang dikelompokkan berdasarkan tanggal.</p>
+          <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">{tr('Agenda')}</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-[length:var(--text-13)]">{tr('Kunjungan mendatang dikelompokkan berdasarkan tanggal.')}</p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {ranges.map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              onClick={() => setRange(r.key)}
-              className={`inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-medium transition-colors ${
-                range === r.key ? 'bg-brand-primary text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          {onViewModeChange && viewMode && (
+            <div className="inline-flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label={String(t('admin.calendar.modeSwitch'))}>
+              {([
+                { id: 'month', label: String(t('admin.calendar.viewMonth')) },
+                { id: 'week', label: String(t('admin.calendar.viewWeek')) },
+                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')) },
+              ] as const).map(({ id, label }) => (
+                <button key={id} type="button" role="tab" aria-selected={viewMode === id} onClick={() => onViewModeChange(id)}
+                  className={`inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none ${viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex w-full flex-wrap gap-1.5 sm:w-auto">
+            {ranges.map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                onClick={() => setRange(r.key)}
+                className={`inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-medium transition-colors ${
+                  range === r.key ? 'bg-brand-primary text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {grouped.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-8 text-center">
           <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-700">Tidak ada agenda</p>
+          <p className="text-sm font-medium text-slate-700">{tr('Tidak ada agenda')}</p>
           <p className="mt-0.5 text-xs text-slate-500">Belum ada reservasi pada rentang {label.toLowerCase()}.</p>
         </div>
       ) : (

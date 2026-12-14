@@ -48,7 +48,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
             {users.length === 0 ? (
               <div className="rounded-card border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
                 <Users className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
-                <p className="text-sm text-slate-500">Belum ada akun admin.</p>
+                <p className="text-sm text-slate-500">{tr('Belum ada akun admin.')}</p>
               </div>
             ) : (
               users.map((user) => {
@@ -99,7 +99,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                             </label>
                             <label className="text-2xs font-medium text-slate-600">
                               <span className="inline-flex items-center gap-1">
-                                Username
+                                {tr('Username')}
                                 <Tooltip>
                                   <TooltipTrigger>
                                     <button type="button" className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label={String(t('admin.a11y.infoUsername'))}><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
@@ -133,7 +133,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                           </span>
                           <span className="inline-flex items-center gap-1 text-2xs text-slate-500">
                             <Clock className="h-3 w-3" aria-hidden="true" />
-                            <span>Login: {formatDate(user.lastLoginAt)}</span>
+                            <span>{String(t('admin.access.lastLogin'))}: {formatDate(user.lastLoginAt)}</span>
                           </span>
                         </div>
                       </div>
@@ -165,10 +165,10 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                       {isSelf && editingProfileId === user.id && (
                         <>
                           <Button size="sm" loading={savingProfile} onClick={() => void handleSaveOwnProfile(user)}>
-                            Simpan
+                            {tr('Simpan')}
                           </Button>
                           <Button size="sm" variant="outline" disabled={savingProfile} onClick={cancelEditOwnProfile}>
-                            Batal
+                            {tr('Batal')}
                           </Button>
                         </>
                       )}

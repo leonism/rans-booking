@@ -70,7 +70,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan auto-approve kondisional</span>
+                <span>{tr('Aktifkan auto-approve kondisional')}</span>
                 <InlineInfo
                   label="Auto-approve Kondisional"
                   hint="Jika aktif, reservasi yang memenuhi semua syarat yang dipilih akan langsung disetujui saat dibuat (termasuk saat mode dasar manual), selama validasi kapasitas/slot terpenuhi."
@@ -81,7 +81,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
             <Switch
               checked={cond.enabled}
               onCheckedChange={(checked) => updateWorkflow({ autoApproveConditions: { ...cond, enabled: checked } })}
-              aria-label="Aktifkan auto-approve kondisional"
+              aria-label={tr('Aktifkan auto-approve kondisional')}
             />
           </div>
         </div>
@@ -114,7 +114,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                 }}
                 disabled={!cond.enabled}
                 className={CONFIG_INPUT_CLASS}
-                placeholder="Tidak dibatasi"
+                placeholder={tr('Tidak dibatasi')}
               />
             </div>
 

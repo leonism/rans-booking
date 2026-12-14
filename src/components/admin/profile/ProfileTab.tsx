@@ -32,6 +32,32 @@ const NOTIF_ITEMS: Array<{ key: keyof NonNullable<UserPreferences['notifications
   { key: 'emailDailyDigest', labelKey: 'admin.profile.notif.digest', descKey: 'admin.profile.notif.digestDesc' },
 ];
 
+/**
+ * Downscale an avatar to a JPEG data URL small enough for a 50k-char Sheets cell.
+ * Returns base64 payload without the `data:` prefix.
+ */
+async function toAvatarBase64(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    for (const size of [320, 256, 192]) {
+      const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Avatar compression unavailable.');
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.7, 0.6]) {
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        if (dataUrl.length <= 45000) return dataUrl.split(',')[1];
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error('Avatar too large.');
+}
+
 function defaultPrefs(p?: UserPreferences | null): Required<Pick<UserPreferences, 'language' | 'theme'>> & { notifications: Required<NonNullable<UserPreferences['notifications']>> } {
   const n = p?.notifications || {};
   return {
@@ -69,19 +95,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const draftKey = `rans_profile_draft:${user?.id || 'anon'}`;
-  const readDraft = () => {
+  const savedKey = `rans_profile_saved:${user?.id || 'anon'}`;
+  const readJson = (key: string) => {
     try {
-      const raw = localStorage.getItem(draftKey);
+      const raw = localStorage.getItem(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return parsed && typeof parsed === 'object' ? parsed as any : null;
     } catch { return null; }
   };
-  const initialDraft = readDraft();
+  const initialDraft = readJson(draftKey);
+  const savedHint = readJson(savedKey);
 
   const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
-  const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || ''));
-  const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || ''));
+  const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || savedHint?.displayName || ''));
+  const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || savedHint?.username || ''));
   const [avatarUrl, setAvatarUrl] = useState(typeof initialDraft?.avatarUrl === 'string' ? initialDraft.avatarUrl : (user?.avatarUrl || ''));
   const [prefs, setPrefs] = useState(() => initialDraft?.prefs ? defaultPrefs(initialDraft.prefs) : defaultPrefs(user?.preferences));
   const [saving, setSaving] = useState(false);
@@ -91,11 +119,24 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
 
   // Baseline is state, not a memo: the server may normalise values on save, and a
   // stale baseline would report phantom unsaved changes.
-  const [baseline, setBaseline] = useState(() => buildBaseline(user));
+  const [baseline, setBaseline] = useState(() => {
+    const b = buildBaseline(user);
+    if (!b.username && savedHint?.username) b.username = String(savedHint.username).trim();
+    if (!b.displayName && savedHint?.displayName) b.displayName = String(savedHint.displayName).trim();
+    return b;
+  });
   const baselineRef = useRef(baseline);
   baselineRef.current = baseline;
   const draftRef = useRef({ displayName, username, avatarUrl, prefs });
   draftRef.current = { displayName, username, avatarUrl, prefs };
+
+  useEffect(() => {
+    try {
+      if (baseline.username || baseline.displayName) {
+        localStorage.setItem(savedKey, JSON.stringify({ username: baseline.username, displayName: baseline.displayName }));
+      }
+    } catch { /* ignore */ }
+  }, [savedKey, baseline.username, baseline.displayName]);
 
   useEffect(() => {
     const next = buildBaseline(user);
@@ -205,13 +246,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
     if (file.size > 1.5 * 1024 * 1024) { setNotice({ tone: 'error', message: String(t('admin.profile.avatarSize')) }); return; }
     setUploading(true); setNotice(null);
     try {
-      const dataBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => { const res = String(reader.result || ''); resolve(res.includes(',') ? res.split(',')[1] : res); };
-        reader.onerror = () => reject(new Error('Failed to read file.'));
-        reader.readAsDataURL(file);
-      });
-      const res = await accessApi.uploadAvatar?.(file.name, file.type, dataBase64);
+      const dataBase64 = await toAvatarBase64(file);
+      const res = await accessApi.uploadAvatar?.(file.name, 'image/jpeg', dataBase64);
       const url = String(res?.url || '');
       if (!url) throw new Error('Avatar URL missing.');
       setAvatarUrl(url);

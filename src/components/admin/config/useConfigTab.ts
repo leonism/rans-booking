@@ -11,7 +11,7 @@ import {
 } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
 
-export type ConfigSubTab = 'availability' | 'special-events' | 'blocked-dates' | 'reservation' | 'reservation-automation' | 'quota' | 'identity' | 'notifications' | 'admin-notifications' | 'automation' | 'calendar-settings' | 'emails' | 'public' | 'security-display' | 'sheets';
+export type ConfigSubTab = 'availability' | 'special-events' | 'blocked-dates' | 'reservation' | 'reservation-automation' | 'quota' | 'identity' | 'notifications' | 'admin-notifications' | 'automation' | 'calendar-settings' | 'emails' | 'public' | 'public-whatsapp' | 'profile-contact' | 'security-display' | 'sheets';
 export type ConfigScope = 'all' | 'reservation' | 'notifications' | 'settings';
 
 export const CONFIG_SUBTABS: { id: ConfigSubTab; label: string; description: string }[] = [
@@ -27,6 +27,8 @@ export const CONFIG_SUBTABS: { id: ConfigSubTab; label: string; description: str
   { id: 'calendar-settings', label: 'Pengaturan Kalender', description: 'Sinkronisasi dan detail acara Google Calendar' },
   { id: 'emails', label: 'Template Email Notifikasi', description: 'Template email untuk pending, persetujuan, penolakan, perubahan jadwal, dan ucapan terima kasih' },
   { id: 'public', label: 'Konten Publik', description: 'Banner, pesan sukses, tautan, dan konten informasi publik' },
+  { id: 'public-whatsapp', label: 'Judul & Pesan WhatsApp', description: 'Template judul dan pesan WhatsApp publik' },
+  { id: 'profile-contact', label: 'Profil', description: 'Tautan publik dan profil kontak organisasi' },
   { id: 'security-display', label: 'Keamanan & Tampilan', description: 'Sesi admin, persetujuan/retensi, serta format tanggal dan jam' },
   { id: 'sheets', label: 'Google Sheets & Script', description: 'Spreadsheet, webhook Apps Script, dan koneksi integrasi data' }
 ];
@@ -35,7 +37,7 @@ export const CONFIG_SCOPE_TABS: Record<ConfigScope, ConfigSubTab[]> = {
   all: CONFIG_SUBTABS.map((t) => t.id),
   reservation: ['availability', 'special-events', 'blocked-dates', 'reservation', 'reservation-automation', 'quota', 'identity'],
   notifications: ['notifications', 'admin-notifications', 'automation', 'calendar-settings', 'emails'],
-  settings: ['public', 'security-display', 'sheets'],
+  settings: ['public', 'public-whatsapp', 'profile-contact', 'security-display', 'sheets'],
 };
 
 export function getConfigSubTabs(scope: ConfigScope = 'all') {

@@ -56,21 +56,21 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
           {isMobile ? (
             <DrawerTitle id="create-booking-title" className="flex items-center gap-2 text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
               <CalendarPlus className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Tambah Reservasi Manual</span>
+              <span>{String(t('admin.bookings.createTitle'))}</span>
             </DrawerTitle>
           ) : (
             <h2 id="create-booking-title" className="flex items-center gap-2 text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
               <CalendarPlus className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-              <span>Tambah Reservasi Manual</span>
+              <span>{String(t('admin.bookings.createTitle'))}</span>
             </h2>
           )}
           {isMobile ? (
             <DrawerDescription className="mt-1 text-sm leading-snug text-slate-500">
-              Daftarkan kunjungan atas permintaan pengunjung. Notifikasi mengikuti pengaturan sistem.
+              {String(t('admin.bookings.createDesc'))}
             </DrawerDescription>
           ) : (
             <p className="mt-1 text-sm leading-snug text-slate-500">
-              Daftarkan kunjungan atas permintaan pengunjung. Notifikasi mengikuti pengaturan sistem.
+              {String(t('admin.bookings.createDesc'))}
             </p>
           )}
         </div>
@@ -89,7 +89,13 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
       <div className="mt-3">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="font-medium text-slate-700">
-            Langkah {step + 1} dari {CREATE_BOOKING_STEPS.length}: {CREATE_BOOKING_STEPS[step].title}
+            {String(
+              t('admin.bookings.createStep', {
+                current: step + 1,
+                total: CREATE_BOOKING_STEPS.length,
+                title: String(t(CREATE_BOOKING_STEPS[step].labelKey)),
+              })
+            )}
           </span>
           <span className="text-slate-500">{Math.round(((step + 1) / CREATE_BOOKING_STEPS.length) * 100)}%</span>
         </div>
@@ -130,11 +136,11 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
           className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50"
         >
           {step === 0 ? (
-            <span>Batal</span>
+            <span>{String(t('admin.common.cancel'))}</span>
           ) : (
             <>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Kembali</span>
+              <span>{String(t('admin.bookings.back'))}</span>
             </>
           )}
         </button>
@@ -146,16 +152,16 @@ export const CreateBookingModal: React.FC<CreateBookingModalProps> = ({
           {form.isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Menyimpan...</span>
+              <span>{String(t('admin.bookings.submitting'))}</span>
             </>
           ) : form.isLastStep ? (
             <>
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Simpan Reservasi</span>
+              <span>{String(t('admin.bookings.saveBooking'))}</span>
             </>
           ) : (
             <>
-              <span>Selanjutnya</span>
+              <span>{String(t('admin.common.next'))}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </>
           )}

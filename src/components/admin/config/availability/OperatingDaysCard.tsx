@@ -13,14 +13,8 @@ interface OperatingDaysCardProps {
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-const DAY_FULL_LABELS: Record<number, string> = {
-  0: 'Minggu',
-  1: 'Senin',
-  2: 'Selasa',
-  3: 'Rabu',
-  4: 'Kamis',
-  5: 'Jumat',
-  6: 'Sabtu'
+const DAY_FULL_KEYS: Record<number, string> = {
+  0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu'
 };
 
 function normalizeHHmmLocal(value: unknown): string {
@@ -126,12 +120,12 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hari Buka</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Hari Buka')}</p>
             <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.')}</p>
           </div>
           <div className="flex items-center gap-1.5 mb-2">
-            <p className="text-xs font-medium text-slate-700">Hari buka kunjungan</p>
-            <InlineInfo label="Hari buka kunjungan" hint="Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru." />
+            <p className="text-xs font-medium text-slate-700">{tr('Hari buka kunjungan')}</p>
+            <InlineInfo label={tr('Hari buka kunjungan')} hint={tr('Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru.')} />
           </div>
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {OPERATING_DAY_OPTIONS.map((day) => {
@@ -157,7 +151,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jam Khusus per Hari</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Jam Khusus per Hari')}</p>
               <p className="mt-0.5 text-xs text-slate-500">
                 Default: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa jam khusus mengikuti default.
               </p>
@@ -183,15 +177,15 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                   <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
                     <div className="grid gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900">{DAY_FULL_LABELS[day.id]}</p>
+                        <p className="text-sm font-semibold text-slate-900">{tr(DAY_FULL_KEYS[day.id] ?? '')}</p>
                         <p className="text-xs text-slate-500">
-                          {isCustom ? 'Jam khusus untuk hari ini' : 'Mengikuti jam default'}
+                          {isCustom ? tr('Jam khusus untuk hari ini') : tr('Mengikuti jam default')}
                         </p>
                       </div>
                       <div className="min-w-0">
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                           <div>
-                            <label className={CONFIG_LABEL_CLASS}>Jam buka</label>
+                            <label className={CONFIG_LABEL_CLASS}>{tr('Jam buka')}</label>
                             <input
                               type="time"
                               value={normalizeHHmmLocal(effectiveStart) || effectiveStart}
@@ -200,7 +194,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                             />
                           </div>
                           <div>
-                            <label className={CONFIG_LABEL_CLASS}>Jam selesai</label>
+                            <label className={CONFIG_LABEL_CLASS}>{tr('Jam selesai')}</label>
                             <input
                               type="time"
                               value={normalizeHHmmLocal(effectiveEnd) || effectiveEnd}

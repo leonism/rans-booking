@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Save, X } from 'lucide-react';
+import { Save, X } from 'lucide-react';
 import { canDeleteRole } from '@/src/utils/rbac';
 import { Button } from '@/src/components/ui/button';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -28,15 +28,6 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
   return (
     <div className="space-y-4 font-jakarta">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[length:var(--text-12)] leading-[1.4] text-slate-500">{tr('Atur paket izin untuk setiap peran dan kendalikan akses fitur admin.')}</p>
-        <Tooltip>
-          <TooltipTrigger>
-            <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary" aria-label={String(t('admin.a11y.infoRolePermissions'))}>
-              <Info className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-[var(--size-tooltip-lg-max)] text-left">{String(t('admin.a11y.rolesInfo'))}</TooltipContent>
-        </Tooltip>
         {!canEditRoles && !canCreateRoles && !canDeleteRoles && !canAssignPermissions && (
           <Tooltip>
             <TooltipTrigger>

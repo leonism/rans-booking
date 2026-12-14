@@ -91,7 +91,7 @@ export function useAdminDashboardShell({ config, bookings, hasPermission, adminR
       const tabBySub: Record<string, AdminTabId> = {
         availability: 'reservation', reservation: 'reservation', quota: 'reservation', identity: 'reservation',
         notifications: 'notifications', emails: 'notifications',
-        public: 'settings', 'security-display': 'settings', sheets: 'settings',
+        public: 'settings', 'public-whatsapp': 'settings', 'profile-contact': 'settings', 'security-display': 'settings', sheets: 'settings',
       };
       state.setActiveTab(tabBySub[item.target.subtab] || 'settings');
       setRequestedConfigSubTab(item.target.subtab);

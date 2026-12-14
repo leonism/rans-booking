@@ -172,7 +172,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 
       {purposeInstructions ? (
         <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-900">
-          <p className="font-semibold mb-0.5">Catatan tujuan kunjungan</p>
+          <p className="font-semibold mb-0.5">{t('manage.notesLabel')}</p>
           <p className="leading-relaxed whitespace-pre-wrap">{purposeInstructions}</p>
         </div>
       ) : null}
@@ -194,7 +194,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               type="button"
               onClick={() => onVisitorCountChange(Math.max(minVisitors, visitorCount - 1))}
               className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
-              aria-label="Kurangi jumlah pengunjung"
+              aria-label={t('manage.decreaseVisitors')}
             >
               -
             </button>
@@ -203,7 +203,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
               type="button"
               onClick={() => onVisitorCountChange(Math.min(effectiveMax, visitorCount + 1))}
               className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
-              aria-label="Tambah jumlah pengunjung"
+              aria-label={t('manage.increaseVisitors')}
             >
               +
             </button>

@@ -36,7 +36,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
           <Switch
             checked={notificationSettings.visitorEnabled}
             onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
-            aria-label="Aktifkan email ke pengunjung"
+            aria-label={tr('Aktifkan email ke pengunjung')}
           />
         </div>
       </div>

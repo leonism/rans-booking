@@ -41,11 +41,11 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Akun</th>
+              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{tr('Akun')}</th>
               <th className={TH_CLASS}><HeaderTip label="Role" tip="Peran menentukan izin yang dimiliki akun." /></th>
               <th className={TH_CLASS}><HeaderTip label="Status" tip="Aktif bisa login; Suspended diblokir sampai diaktifkan kembali." /></th>
-              <th className={TH_CLASS}><HeaderTip label="Login terakhir" tip="Waktu terakhir akun berhasil login dengan Google." /></th>
-              <th className={TH_CLASS}>Aksi</th>
+              <th className={TH_CLASS}><HeaderTip label={String(t('admin.access.lastLogin'))} tip={String(t('admin.access.lastLoginTip'))} /></th>
+              <th className={TH_CLASS}>{tr('Aksi')}</th>
             </tr>
           </thead>
           <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80 text-slate-700 animate-enter motion-reduce:animate-none">
@@ -73,7 +73,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                 </tr>
               ))
             ) : users.length === 0 ? (
-              <tr><td className="px-3 py-8 text-center text-slate-500" colSpan={5}>Belum ada akun admin.</td></tr>
+              <tr><td className="px-3 py-8 text-center text-slate-500" colSpan={5}>{tr('Belum ada akun admin.')}</td></tr>
             ) : (
               users.map((user) => {
                 const isSelf = session?.user?.id === user.id;
@@ -127,7 +127,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                               </label>
                               <label className="text-2xs font-medium text-slate-600">
                                 <span className="inline-flex items-center gap-1">
-                                  Username
+                                  {tr('Username')}
                                   <Tooltip>
                                     <TooltipTrigger>
                                       <button
@@ -200,10 +200,10 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                         {isSelf && editingProfileId === user.id && (
                           <>
                             <Button size="sm" loading={savingProfile} onClick={() => void handleSaveOwnProfile(user)}>
-                              Simpan
+                              {tr('Simpan')}
                             </Button>
                             <Button size="sm" variant="outline" disabled={savingProfile} onClick={cancelEditOwnProfile}>
-                              Batal
+                              {tr('Batal')}
                             </Button>
                           </>
                         )}

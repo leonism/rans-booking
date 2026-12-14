@@ -46,7 +46,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         <div className="space-y-4">
           <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
             <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan Format</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Pengaturan Format')}</p>
               <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}</p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
@@ -115,7 +115,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">{tr('Tanggal hari ini:')}<span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>
               <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">
-                Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
+                {tr('Contoh sesi:')} <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
               </p>
             </div>
             <p className="mt-2 text-[length:var(--text-11)] leading-snug text-slate-500">{tr('Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.')}</p>

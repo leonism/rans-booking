@@ -51,7 +51,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
             <Switch
               checked={notificationSettings.adminEnabled}
               onCheckedChange={(checked) => updateNotification({ adminEnabled: checked })}
-              aria-label="Aktifkan email ke admin"
+              aria-label={tr('Aktifkan email ke admin')}
             />
           </div>
         </div>
@@ -136,7 +136,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 type="email"
                 value={recipientDraft}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRecipientDraft(e.target.value)}
-                placeholder="admin@contoh.org"
+                placeholder={tr('admin@contoh.org')}
                 className={`${CONFIG_CONTROL_CLASS} min-w-0 flex-1`}
               />
               <button
@@ -144,7 +144,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 onClick={addRecipient}
                 className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark"
               >
-                <Plus className="h-3.5 w-3.5" /> Tambah
+                <Plus className="h-3.5 w-3.5" /> {tr('Tambah')}
               </button>
             </div>
             {notificationSettings.adminRecipients.length > 0 ? (

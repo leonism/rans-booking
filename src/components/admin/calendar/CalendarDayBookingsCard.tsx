@@ -4,6 +4,7 @@ import { getDailyCapacity } from '@/src/data/mockDatabase';
 import { ScrollShadow } from '@/src/components/ui/scroll-shadow';
 import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
 import type { CalendarDayDetailProps } from '@/src/components/admin/calendar/calendarDayDetailShared';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   selectedDate,
@@ -20,17 +21,18 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   pendingBookingId = null,
   pendingAction = null
 }) => {
+  const tr = useAdminGlossary();
   if (!selectedDate) return null;
 
   const dayBookings = bookings.filter(b => b.visitDate === selectedDate);
   const capacity = getDailyCapacity(selectedDate, config, bookings);
 
   return (
-    <div className={`rounded-none border-0 bg-transparent px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
+    <div className={`rounded-none border-0 bg-transparent max-md:dark:!bg-[#0F172A] px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-2 px-4 sm:px-5 md:px-0">
         <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
           <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-          <span>Daftar Reservasi</span>
+          <span>{tr('Daftar Reservasi')}</span>
         </h2>
         {dayBookings.length > 0 && (
           <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-white">
@@ -41,7 +43,7 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
       {dayBookings.length === 0 ? (
         <div className="mx-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/30 px-4 py-6 text-center sm:mx-5 md:mx-0">
           <CalendarX2 className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-700">Belum ada reservasi</p>
+          <p className="text-sm font-medium text-slate-700">{tr('Belum ada reservasi')}</p>
           <p className="mt-0.5 text-xs text-slate-500">
             {capacity.isClosedDay
               ? 'Tanggal ini tidak menerima kunjungan.'

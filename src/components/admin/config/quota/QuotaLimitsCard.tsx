@@ -88,7 +88,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
       <div className="space-y-4">
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Batas Waktu Pemesanan</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Batas Waktu Pemesanan')}</p>
             <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
@@ -116,7 +116,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               </NativeSelect>
             </div>
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updatePolicies({ leadTimeOverride: { allowAdmin: !policies.leadTimeOverride.allowAdmin } });
@@ -124,18 +124,18 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
             >
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                  <span>Pengecualian admin: lewati batas minimal waktu</span>
+                  <span>{tr('Pengecualian admin: lewati batas minimal waktu')}</span>
                   <InlineInfo
                     label="Pengecualian batas minimal waktu pemesanan"
                     hint="Jika aktif, admin terautentikasi (/buna) dapat membuat/mengubah reservasi meski kurang dari batas minimal waktu. Peringatan akan ditampilkan saat override digunakan."
                   />
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">Izinkan admin (/buna) melewati batas minimal waktu pemesanan.</span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Izinkan admin (/buna) melewati batas minimal waktu pemesanan.')}</span>
               </span>
               <Switch
                 checked={!!policies.leadTimeOverride.allowAdmin}
                 onCheckedChange={(checked) => updatePolicies({ leadTimeOverride: { allowAdmin: checked } })}
-                aria-label="Izinkan admin melewati batas minimal waktu pemesanan"
+                aria-label={tr('Izinkan admin melewati batas minimal waktu pemesanan')}
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
 
         <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
           <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kuota Pengunjung</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Kuota Pengunjung')}</p>
             <p className="mt-0.5 text-xs text-slate-500">{tr('Atur kapasitas per slot dan per hari, beserta pengecualian admin.')}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
@@ -195,7 +195,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 <p className="mt-1.5 text-xs text-slate-500">{tr('Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.')}</p>
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ slotCapacityOverride: { allowAdmin: !policies.slotCapacityOverride.allowAdmin } });
@@ -203,18 +203,18 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                    <span>Pengecualian admin: lewati kuota per slot</span>
+                    <span>{tr('Pengecualian admin: lewati kuota per slot')}</span>
                     <InlineInfo
                       label="Pengecualian kuota per slot"
                       hint="Jika aktif, admin terautentikasi (/buna) dapat melebihi batas jumlah pengunjung pada satu slot. Peringatan akan ditampilkan saat override digunakan."
                     />
                   </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">Izinkan admin (/buna) melewati kuota per slot.</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Izinkan admin (/buna) melewati kuota per slot.')}</span>
                 </span>
                 <Switch
                   checked={!!policies.slotCapacityOverride.allowAdmin}
                   onCheckedChange={(checked) => updatePolicies({ slotCapacityOverride: { allowAdmin: checked } })}
-                  aria-label="Izinkan admin melewati kuota per slot"
+                  aria-label={tr('Izinkan admin melewati kuota per slot')}
                 />
               </div>
             </div>
@@ -242,7 +242,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 )}
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ dailyCapacityOverride: { allowAdmin: !policies.dailyCapacityOverride.allowAdmin } });
@@ -250,18 +250,18 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                    <span>Pengecualian admin: lewati kuota harian</span>
+                    <span>{tr('Pengecualian admin: lewati kuota harian')}</span>
                     <InlineInfo
                       label="Pengecualian kuota harian"
                       hint="Jika aktif, admin terautentikasi (/buna) dapat melebihi batas total pengunjung dalam satu hari. Peringatan akan ditampilkan saat override digunakan."
                     />
                   </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">Izinkan admin (/buna) melewati kuota harian.</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Izinkan admin (/buna) melewati kuota harian.')}</span>
                 </span>
                 <Switch
                   checked={!!policies.dailyCapacityOverride.allowAdmin}
                   onCheckedChange={(checked) => updatePolicies({ dailyCapacityOverride: { allowAdmin: checked } })}
-                  aria-label="Izinkan admin melewati kuota harian"
+                  aria-label={tr('Izinkan admin melewati kuota harian')}
                 />
               </div>
             </div>

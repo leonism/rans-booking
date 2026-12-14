@@ -37,7 +37,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
         <div className="flex items-center justify-between gap-4">
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-              <span>Aktifkan sinkronisasi kalender</span>
+              <span>{tr('Aktifkan sinkronisasi kalender')}</span>
               <InlineInfo
                 label="Aktifkan sinkronisasi kalender"
                 hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual."
@@ -45,7 +45,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
             </span>
             <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
           </span>
-          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
+          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Aktifkan sinkronisasi kalender')} />
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 type="text"
                 value={calendarSettings.calendarId || ''}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
-                placeholder="contoh: abc123@group.calendar.google.com"
+                placeholder={tr('contoh: abc123@group.calendar.google.com')}
                 className={`${CONFIG_CONTROL_CLASS} min-w-0 flex-1`}
               />
               <button
