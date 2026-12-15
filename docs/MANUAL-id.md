@@ -136,6 +136,7 @@ Di **Akses & Peran → Akun Admin**, pengguna dapat mengedit **profil sendiri**:
 
 - **Nama tampilan** (*Display Name*)
 - **Username**
+- **Foto profil** (unggah avatar)
 
 Aturan username:
 

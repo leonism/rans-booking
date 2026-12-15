@@ -41,15 +41,15 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         id="display-format"
         title={String(t('admin.configSections.formatTitle'))}
         description={String(t('admin.configSections.formatDesc'))}
-        defaultOpen={false}
+        defaultOpen
       >
         <div className="space-y-4">
-          <SectionGroup helper={tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}>
+          <SectionGroup>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Tampilan Tanggal"
-                  hint="Data tanggal tetap disimpan sebagai YYYY-MM-DD."
+                  label="Format Tanggal"
+                  hint="Cara tanggal ditampilkan di tabel, kalender, dan detail. Data tetap disimpan sebagai YYYY-MM-DD."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={dateFormat}
@@ -67,8 +67,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
 
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Tampilan Jam"
-                  hint="Data waktu tetap disimpan sebagai HH:mm."
+                  label="Format Jam"
+                  hint="Pilih 24 jam atau 12 jam (AM/PM). Data tetap disimpan sebagai HH:mm."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timeFormat}
@@ -87,7 +87,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               <div className="min-w-0">
                 <LabelHint
                   label="Zona Waktu"
-                  hint="Label zona waktu yang ditampilkan pada jam/sesi di UI, email, dan ekspor. Data waktu tetap disimpan sebagai HH:mm. Default WIB (GMT+7)."
+                  hint="Acuan zona waktu untuk jam/sesi di UI, email, dan ekspor. Default WIB (GMT+7)."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timezone}

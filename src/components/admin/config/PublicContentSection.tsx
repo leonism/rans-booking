@@ -85,23 +85,21 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
 
       {mode === 'whatsapp' && <SectionCard id="public-whatsapp" title={String(t('admin.configSections.publicWhatsappTitle'))} description={String(t('admin.configSections.publicWhatsappDesc'))} defaultOpen>
         <div className="space-y-4">
-          <SectionGroup label="Hero Halaman Publik" helper="Sesuaikan judul dan subjudul utama di halaman reservasi.">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-              <div>
-                <LabelHint label="Judul hero publik (opsional)" hint="Menggantikan judul bawaan pada halaman wizard. Kosongkan untuk memakai teks bawaan." />
-                <input type="text" value={publicContent.heroTitle} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ heroTitle: e.target.value })} placeholder={tr('Contoh: Mari Berbagi Kasih di Rumah Anak Surga')} className={CONFIG_INPUT_CLASS} />
-              </div>
-              <div>
-                <LabelHint label="Subjudul hero publik (opsional)" hint="Penjelasan singkat di bawah judul hero. Kosongkan untuk memakai teks bawaan." />
-                <textarea value={publicContent.heroSubtitle} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ heroSubtitle: e.target.value })} className={CONFIG_TEXTAREA_SHORT_CLASS} />
-              </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+            <div>
+              <LabelHint label="Judul hero publik (opsional)" hint="Menggantikan judul bawaan pada halaman reservasi. Kosongkan untuk memakai teks bawaan." />
+              <input type="text" value={publicContent.heroTitle} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ heroTitle: e.target.value })} placeholder={tr('Contoh: Mari Berbagi Kasih di Rumah Anak Surga')} className={CONFIG_INPUT_CLASS} />
             </div>
-          </SectionGroup>
+            <div>
+              <LabelHint label="Subjudul hero publik (opsional)" hint="Penjelasan singkat di bawah judul hero. Kosongkan untuk memakai teks bawaan." />
+              <textarea value={publicContent.heroSubtitle} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => update({ heroSubtitle: e.target.value })} className={CONFIG_TEXTAREA_SHORT_CLASS} />
+            </div>
+          </div>
 
-          <SectionGroup label="Template WhatsApp" helper="Pesan yang terisi otomatis saat pengunjung menekan tombol WhatsApp di layar sukses.">
+          <div className="border-t border-slate-100 pt-4 dark:border-slate-700/70">
             <LabelHint
               label="Template pesan WhatsApp (opsional)"
-              hint="Pesan yang sudah terisi saat pengunjung membagikan bukti reservasi. Token: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}."
+              hint="Pesan yang sudah terisi saat pengunjung membagikan bukti reservasi. Kosongkan untuk memakai template bawaan. Token: {{bookingId}}, {{visitorName}}, {{visitDate}}, {{timeSlot}}, {{visitorCount}}, {{purpose}}, {{orgName}}, {{orgPhone}}."
             />
             <textarea
               value={publicContent.whatsappShareTemplate}
@@ -109,8 +107,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               placeholder={tr('Halo {{orgName}}, saya ingin mengonfirmasi reservasi {{bookingId}}...')}
               className={CONFIG_TEXTAREA_LONG_CLASS}
             />
-            <p className="mt-2 text-xs text-slate-500">{tr('Kosongkan untuk memakai template bawaan. Token akan diganti otomatis saat pesan dibuat.')}</p>
-          </SectionGroup>
+          </div>
         </div>
       </SectionCard>}
 

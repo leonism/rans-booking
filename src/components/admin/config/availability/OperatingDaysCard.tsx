@@ -12,6 +12,7 @@ import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 interface OperatingDaysCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  defaultOpen?: boolean;
 }
 
 const DAY_FULL_KEYS: Record<number, string> = {
@@ -37,7 +38,7 @@ function toMinutes(t: string) {
   return Number(m[1]) * 60 + Number(m[2]);
 }
 
-export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
+export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
   const { t, language } = useI18n();
   const tr = useAdminGlossary();
   const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
@@ -120,7 +121,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
       title={String(t('admin.configSections.operatingDaysTitle'))}
       description={String(t('admin.configSections.operatingDaysDesc'))}
       hint="Hari yang tidak aktif tertutup untuk kunjungan publik. Jika jam per hari tidak diisi khusus, sistem memakai jam operasional default."
-      defaultOpen={false}
+      defaultOpen={defaultOpen}
     >
       <div className="space-y-4">
         <div className="space-y-3">
@@ -149,14 +150,17 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
           </div>
         </div>
 
-        <SectionGroup label="Jam Khusus per Hari" helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}>
-          <div className="flex justify-end">
+        <SectionGroup
+          label="Jam Khusus per Hari"
+          helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}
+          action={
             <button
               type="button"
               onClick={applyGlobalToAllOpenDays}
               className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >{tr('Reset semua ke jam default')}</button>
-          </div>
+          }
+        >
 
           {safeDays.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">{tr('Pilih minimal satu hari operasional untuk mengatur jam per hari.')}</div>

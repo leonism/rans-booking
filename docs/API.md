@@ -293,6 +293,7 @@ Webhook `GET /exec` availability and local `/api/slots` include slot availabilit
 | `list_admin_users` | `users.view` | List admin users |
 | `create_admin_user` | `users.create` | Create admin user |
 | `update_admin_user` | auth required; `users.edit` for other users, self can edit own `displayName`/`username`, `users.suspend` for status, `users.assign_roles` for role | Update user profile/status/role. Username: required, 3–32, `[A-Za-z0-9._-]`, unique case-insensitive. |
+| `upload_profile_avatar` | authenticated user session | Upload own profile avatar (`fileName`, `mimeType`, `dataBase64`); stores avatar in Drive and returns resolved avatar URL + updated user. |
 | `delete_admin_user` | `users.delete` | Delete user (guards last Super Admin/self) |
 | `list_roles` | `roles.view` | List roles |
 | `upsert_role` | `roles.create`/`roles.edit` + `roles.assign_permissions` | Create or update role |

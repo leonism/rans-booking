@@ -5,8 +5,44 @@ const CONFIG_SUBTABS: Array<{ id: ConfigSubTabId; label: string; description: st
   {
     id: 'availability',
     label: 'Ketersediaan',
-    description: 'Jadwal, slot, hari operasional, dan tanggal tutup',
-    keywords: ['availability', 'schedule', 'jadwal', 'slot', 'jam operasional', 'operating hours', 'blocked date', 'tanggal tutup']
+    description: 'Interval slot dan jam operasional default',
+    keywords: ['availability', 'schedule', 'jadwal', 'slot', 'jam operasional', 'operating hours']
+  },
+  {
+    id: 'operating-days',
+    label: 'Hari/Jam Operasional',
+    description: 'Hari buka dan jam khusus per hari',
+    keywords: ['operating days', 'hari operasional', 'jam khusus', 'per day hours']
+  },
+  {
+    id: 'time-blockers',
+    label: 'Jam Istirahat',
+    description: 'Rentang waktu istirahat yang selalu diblokir setiap hari buka',
+    keywords: ['break', 'istirahat', 'time blocker', 'waktu blokir']
+  },
+  {
+    id: 'special-events',
+    label: 'Acara Khusus',
+    description: 'Tanggal acara khusus, penutup slot, dan tujuan kunjungan terkait',
+    keywords: ['special event', 'acara khusus', 'event day']
+  },
+  {
+    id: 'blocked-dates',
+    label: 'Tanggal Libur & Pengecualian',
+    description: 'Hari libur dan jam diblokir per tanggal',
+    keywords: ['blocked dates', 'tanggal libur', 'pengecualian', 'blocked time slots']
+  },
+  {
+    id: 'recurring-blocked-dates',
+    label: 'Pola Tanggal Berulang',
+    description: 'Aturan libur berulang otomatis',
+    keywords: ['recurring', 'berulang', 'pola tanggal', 'bulanan']
+  },
+  {
+    id: 'blocked-slot-policy',
+    label: 'Kebijakan Waktu Blokir',
+    description: 'Aturan override untuk slot yang masuk waktu blokir',
+    keywords: ['blocked slot policy', 'override', 'kebijakan waktu blokir']
   },
   {
     id: 'reservation',
@@ -23,8 +59,26 @@ const CONFIG_SUBTABS: Array<{ id: ConfigSubTabId; label: string; description: st
   {
     id: 'identity',
     label: 'Formulir',
-    description: 'Profil organisasi, kontak, dan tujuan kunjungan',
-    keywords: ['form', 'identity', 'identitas', 'formulir', 'contact', 'kontak', 'purpose', 'tujuan kunjungan', 'organization', 'profil']
+    description: 'Pilihan tujuan kunjungan',
+    keywords: ['form', 'identity', 'identitas', 'formulir', 'purpose', 'tujuan kunjungan']
+  },
+  {
+    id: 'form-policy',
+    label: 'Kebijakan Formulir',
+    description: 'Kewajiban field dan pencegahan reservasi ganda',
+    keywords: ['form policy', 'kebijakan formulir', 'duplikasi', 'duplicate', 'wajib', 'required field']
+  },
+  {
+    id: 'public-links',
+    label: 'Tautan & Kontak Publik',
+    description: 'Peta, donasi, jam respons, dan URL booking publik',
+    keywords: ['links', 'tautan', 'map', 'peta', 'donation', 'donasi', 'booking url', 'jam kontak']
+  },
+  {
+    id: 'display-format',
+    label: 'Format Tampilan',
+    description: 'Format tanggal, jam, dan zona waktu',
+    keywords: ['format', 'tanggal', 'jam', 'timezone', 'zona waktu', 'display']
   },
   {
     id: 'notifications',
@@ -71,8 +125,8 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'operating-days',
-    subtab: 'availability',
-    title: 'Hari & Jam Operasional per Hari',
+    subtab: 'operating-days',
+    title: 'Hari/Jam Operasional',
     description: 'Hari buka dan jam operasional khusus per hari.',
     keywords: [
       'operating days', 'hari operasional', 'per day hours', 'jam khusus', 'weekday', 'weekend'
@@ -80,7 +134,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'time-slot-blockers',
-    subtab: 'availability',
+    subtab: 'time-blockers',
     title: 'Waktu Blokir',
     description: 'Blokir rentang waktu tertentu dalam jam operasional.',
     keywords: [
@@ -89,7 +143,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'blocked-slot-policy',
-    subtab: 'blocked-dates',
+    subtab: 'blocked-slot-policy',
     title: 'Kebijakan Waktu Blokir',
     description: 'Aturan override untuk slot yang tumpang tindih dengan waktu blokir.',
     keywords: [
@@ -109,7 +163,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'recurring-blocked-dates',
-    subtab: 'blocked-dates',
+    subtab: 'recurring-blocked-dates',
     title: 'Pola Penutupan Berulang',
     description: 'Aturan penutupan berulang berdasarkan hari/bulan.',
     keywords: [
@@ -183,7 +237,7 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'profile-contact',
-    subtab: 'identity',
+    subtab: 'profile-contact',
     title: 'Profil & Kontak',
     description: 'Informasi organisasi, alamat, telepon, dan email.',
     keywords: [
@@ -202,8 +256,8 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   },
   {
     id: 'visitor-form-policy',
-    subtab: 'identity',
-    title: 'Kebijakan Formulir Pengunjung',
+    subtab: 'form-policy',
+    title: 'Kebijakan Formulir',
     description: 'Atur field wajib/opsional/tersembunyi dan duplikasi.',
     keywords: [
       'visitor form', 'form policy', 'kebijakan formulir', 'required field', 'duplicate submission'
@@ -259,19 +313,19 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
   {
     id: 'public-whatsapp',
     subtab: 'public-whatsapp',
-    title: 'Judul & Pesan WhatsApp',
-    description: 'Hero title/subtitle dan template share WhatsApp.',
+    title: 'WhatsApp',
+    description: 'Template pesan WhatsApp yang dibagikan ke pengunjung.',
     keywords: [
-      'whatsapp template', 'pesan whatsapp', 'hero title', 'judul hero', 'share'
+      'whatsapp template', 'pesan whatsapp', 'share', 'wa'
     ]
   },
   {
     id: 'public-links',
-    subtab: 'profile-contact',
-    title: 'Tautan & Informasi Kontak Publik',
-    description: 'Peta, donasi, jam kontak, dan URL booking.',
+    subtab: 'public-links',
+    title: 'Tautan & Kontak Publik',
+    description: 'Peta, donasi, jam respons, dan URL booking.',
     keywords: [
-      'map url', 'donation link', 'tautan', 'contact hours', 'booking url'
+      'map url', 'donation link', 'tautan', 'contact hours', 'booking url', 'jam respons'
     ]
   },
   {
@@ -287,18 +341,18 @@ const CONFIG_SECTIONS: Array<{ id: string; subtab: ConfigSubTabId; title: string
     id: 'security-session',
     subtab: 'security-display',
     title: 'Sesi & Persetujuan',
-    description: 'Sesi admin, versi consent, dan retensi audit.',
+    description: 'Durasi sesi admin, versi consent, dan retensi audit log.',
     keywords: [
       'session', 'sesi', 'consent', 'persetujuan', 'audit retention', 'retensi log'
     ]
   },
   {
     id: 'display-format',
-    subtab: 'security-display',
+    subtab: 'display-format',
     title: 'Format Tampilan',
-    description: 'Format tanggal dan jam tampilan.',
+    description: 'Format tanggal, jam, dan zona waktu.',
     keywords: [
-      'date format', 'time format', 'format tanggal', 'format jam', 'display format'
+      'date format', 'time format', 'format tanggal', 'format jam', 'display format', 'timezone', 'zona waktu'
     ]
   }
 ];

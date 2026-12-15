@@ -87,7 +87,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
       defaultOpen
     >
       <div className="space-y-4">
-        <SectionGroup label={tr('Batas Waktu Pemesanan')} helper={tr('Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.')}>
+        <SectionGroup>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div className="min-w-0">
               <LabelHint

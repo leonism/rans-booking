@@ -42,7 +42,7 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
     id="operating-hours"
     title={String(t('admin.configSections.operatingHoursTitle'))}
     description={String(t('admin.configSections.operatingHoursDesc'))}
-    hint="Jam default digunakan ketika hari tersebut tidak memiliki jam khusus. Atur jam khusus per hari di bagian Hari & Jam Operasional per Hari."
+    hint="Jam default digunakan ketika hari tersebut tidak memiliki jam khusus. Atur jam khusus per hari di bagian Hari/Jam Operasional."
     defaultOpen
   >
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">

@@ -146,8 +146,8 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
         <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>{tr('Aktifkan Hari Acara Khusus')}</span>
-                <InlineInfo label="Aktifkan Hari Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
+                <span>{tr('Aktifkan Acara Khusus')}</span>
+                <InlineInfo label="Aktifkan Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
               </span>
             </span>
             <Switch
@@ -178,7 +178,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
             <label htmlFor="special-event-title" className={CONFIG_LABEL_CLASS}>{tr('Nama acara')}</label>
             <input id="special-event-title" type="text" value={String(draft.title || '')} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} placeholder={String(t('admin.a11y.eventTitlePlaceholder'))} className={CONFIG_INPUT_CLASS} />
           </div>
-          <div className="min-w-0 sm:col-span-2">
+          <div className="min-w-0">
             <label htmlFor="special-event-coverage" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
               <span>{tr('Cakupan acara')}</span>
               <InlineInfo label="Cakupan acara" hint="Sepenuh hari: kunjungan biasa ditutup seharian. Periode waktu: hanya jam acara yang dikhususkan, di luar itu kunjungan biasa tetap bisa." />
@@ -192,6 +192,22 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
             >
               <NativeSelectOption value="full_day">{tr('Sepenuh hari (blokir kunjungan biasa seharian)')}</NativeSelectOption>
               <NativeSelectOption value="time_window">{tr('Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)')}</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="special-event-purpose" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
+              <span>{tr('Tujuan kunjungan acara')}</span>
+              <InlineInfo label="Tujuan kunjungan acara" hint="Tujuan kunjungan yang diizinkan/dikhususkan untuk acara ini. Pilih dari tujuan kunjungan yang sudah dipublikasikan." />
+            </label>
+            <NativeSelect
+              id="special-event-purpose"
+              value={String(draft.purposeId || '')}
+              onChange={(e) => setDraft((d) => ({ ...d, purposeId: e.target.value }))}
+              wrapperClassName="w-full"
+              className={CONFIG_SELECT_ALIGN_CLASS}
+            >
+              <NativeSelectOption value="">{tr('Pilih tujuan...')}</NativeSelectOption>
+              {purposes.map((p) => <NativeSelectOption key={p.id} value={p.id}>{p.label}</NativeSelectOption>)}
             </NativeSelect>
           </div>
           {draft.coverage === 'time_window' && (
@@ -212,38 +228,22 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               </div>
             </>
           )}
-          <div className="min-w-0 sm:col-span-2">
-            <label htmlFor="special-event-purpose" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
-              <span>{tr('Tujuan kunjungan acara')}</span>
-              <InlineInfo label="Tujuan kunjungan acara" hint="Tujuan kunjungan yang diizinkan/dikhususkan untuk acara ini. Pilih dari tujuan kunjungan yang sudah dipublikasikan." />
-            </label>
-            <NativeSelect
-              id="special-event-purpose"
-              value={String(draft.purposeId || '')}
-              onChange={(e) => setDraft((d) => ({ ...d, purposeId: e.target.value }))}
-              wrapperClassName="w-full"
-              className={CONFIG_SELECT_ALIGN_CLASS}
-            >
-              <NativeSelectOption value="">{tr('Pilih tujuan...')}</NativeSelectOption>
-              {purposes.map((p) => <NativeSelectOption key={p.id} value={p.id}>{p.label}</NativeSelectOption>)}
-            </NativeSelect>
-          </div>
-          <div className="min-w-0 sm:col-span-2">
+          <div className="min-w-0">
             <label htmlFor="special-event-description" className={CONFIG_LABEL_CLASS}>{tr('Deskripsi (opsional)')}</label>
             <input id="special-event-description" type="text" value={String(draft.description || '')} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder={String(t('admin.a11y.eventDescPlaceholder'))} className={CONFIG_INPUT_CLASS} />
           </div>
+          <div className="flex min-w-0 items-end gap-2">
+            <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <CalendarPlus className="h-4 w-4" /> {editingId ? tr('Simpan') : tr('Tambah Hari Acara')}
+            </button>
+            {editingId && (
+              <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <X className="h-4 w-4" /> {tr('Batal')}
+              </button>
+            )}
+          </div>
         </div>
         {error && <p className={CONFIG_ERROR_CLASS} role="status">{error}</p>}
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-            <CalendarPlus className="h-4 w-4" /> {editingId ? tr('Simpan') : tr('Tambah Hari Acara')}
-          </button>
-          {editingId && (
-            <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-              <X className="h-4 w-4" /> {tr('Batal')}
-            </button>
-          )}
-        </div>
 
         <div className={RECORD_LIST_CLASS}>
           {events.length === 0 ? (

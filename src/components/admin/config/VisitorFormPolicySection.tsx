@@ -44,7 +44,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
 
   return (
     <SectionCard
-      title="Kebijakan Formulir Kunjungan"
+      title="Kebijakan Formulir"
       description="Pengaturan formulir reservasi publik."
       hint="Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."
       defaultOpen={defaultOpen}

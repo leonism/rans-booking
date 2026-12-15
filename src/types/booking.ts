@@ -428,7 +428,7 @@ export interface SystemConfig {
   recurringBlockedDatesEnabled?: boolean;
   /** Recurring closure rules (e.g. every 1st Monday, every 25th of month). */
   recurringBlockedDates?: RecurringBlockedDate[];
-  /** Master toggle for special event days (Hari Acara Khusus). Defaults to true. */
+  /** Master toggle for special event days (Acara Khusus). Defaults to true. */
   specialEventDaysEnabled?: boolean;
   /** Event-only days: closed for normal purposes, open for a linked festive purpose. */
   specialEventDays?: SpecialEventDay[];

@@ -28,8 +28,8 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
               <Tabs.Tab
                 key={tpl.id}
                 id={tpl.id}
-                className={`min-w-[10.5rem] flex-1 rounded-xl border p-3 text-left transition-colors sm:min-w-0 ${
-                  isSelected ? 'border-transparent dark:text-slate-100' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:bg-slate-800/60'
+                className={`min-w-[10.5rem] flex-1 rounded-xl border border-b-2 p-3 text-left transition-colors sm:min-w-0 ${
+                  isSelected ? 'border-transparent border-b-brand-primary/40 dark:text-slate-100 dark:border-b-rose-300/40' : 'border-slate-200 border-b-slate-300 bg-slate-50/70 hover:bg-slate-100 dark:border-slate-700 dark:border-b-slate-500 dark:bg-slate-900/40 dark:hover:bg-slate-800/60'
                 }`}
               >
                 <span className={`block text-sm font-semibold leading-snug ${isSelected ? 'text-brand-dark' : 'text-slate-900'}`}>

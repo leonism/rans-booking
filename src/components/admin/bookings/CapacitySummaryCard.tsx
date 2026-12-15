@@ -192,7 +192,7 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
   const sectionClass =
     variant === 'mobile'
       ? [
-          'rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 lg:hidden',
+          'rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg lg:hidden',
           'ipad-air-13-portrait:block! ipad-pro-13-portrait:block!',
           'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
           'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',

@@ -34,17 +34,18 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
     defaultOpen
   >
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-3 dark:border-slate-700/80 dark:bg-slate-800/40">
           <span className="min-w-0">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-              <span>{tr('Aktifkan sinkronisasi kalender')}</span>
+            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+              <span>{tr('Sinkronkan ke Google Calendar')}</span>
               <InlineInfo
-                label="Aktifkan sinkronisasi kalender"
-                hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual."
+                label="Sinkronkan ke Google Calendar"
+                hint="Membuat/memperbarui event saat reservasi disetujui/dijadwal ulang, dan menghapus event saat ditolak/dibatalkan/no-show. Mode webhook GAS saja."
               />
             </span>
+            <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{tr('Otomatis di mode webhook Google Apps Script.')}</span>
           </span>
-          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Aktifkan sinkronisasi kalender')} />
+          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Sinkronkan ke Google Calendar')} />
       </div>
 
       <SectionGroup helper={tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')} className="space-y-3">

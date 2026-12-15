@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/candidate.json",
+    "sha256": "421a5ae70175167dd795a311825c9567febfd95ea630c58954cc74008d253149",
+    "bytes": 7676
+  },
+  "artifact": {
+    "path": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.html",
+    "sha256": "0fe0d01f8f2ddb789968f9b793cb669706f4d58698b11ffdcd65e0fa82788e24",
+    "bytes": 942867
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.finalize.json",
+    "summaryReceipt": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "aa2bc23825928f4424958d80b220c77e67a7e630",
+    "count": 16
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-15T06:45:55.319Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 61048,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -20,48 +20,48 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
   <SectionCard
     id="visitor-notifications"
     title="Notifikasi Pengunjung"
-    description="Atur kanal/event email yang dikirim ke pengunjung."
+    description="Pilih email apa saja yang dikirim ke pengunjung."
+    hint="Saklar utama mematikan semua email pengunjung. Event di bawah bisa diatur satu per satu."
     defaultOpen
   >
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-          <span className="min-w-0">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-              <span>{tr('Aktifkan email ke pengunjung')}</span>
-              <InlineInfo label="Aktifkan email ke pengunjung" hint="Saklar utama untuk semua email transaksi ke pengunjung. Jika dimatikan, tidak ada email pengunjung yang dikirim meskipun event individual aktif. Gunakan saat maintenance komunikasi atau saat channel email belum siap." />
-            </span>
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-3 dark:border-slate-700/80 dark:bg-slate-800/40">
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+            <span>{tr('Kirim email ke pengunjung')}</span>
+            <InlineInfo label="Kirim email ke pengunjung" hint="Saklar utama untuk semua email pengunjung. Jika mati, tidak ada email pengunjung yang dikirim." />
           </span>
-          <Switch
-            checked={notificationSettings.visitorEnabled}
-            onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
-            aria-label={tr('Aktifkan email ke pengunjung')}
-          />
+          <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{tr('Matikan untuk menghentikan semua email pengunjung.')}</span>
+        </span>
+        <Switch
+          checked={notificationSettings.visitorEnabled}
+          onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
+          aria-label={tr('Kirim email ke pengunjung')}
+        />
       </div>
 
-      <SectionGroup label="Event notifikasi" helper={tr('Pilih email transaksi yang perlu dikirim ke pengunjung.')}>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {visitorEventLabels.map((item) => (
-            <label key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5">
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                  <span>{tr(item.label)}</span>
-                  <InlineInfo label={item.label} hint={item.hint} />
-                </span>
-                <span className="block text-xs leading-snug text-slate-500">{tr(item.desc)}</span>
+      <SectionGroup label={tr('Jenis email pengunjung')} helper={tr('Aktifkan hanya notifikasi yang memang perlu diterima pengunjung.')}>
+      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        {visitorEventLabels.map((item) => (
+          <div key={item.key} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+            <span className="min-w-0 pr-3">
+              <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                <span>{tr(item.label)}</span>
+                <InlineInfo label={item.label} hint={item.hint} />
               </span>
-              <Switch
-                checked={notificationSettings.visitorEvents[item.key] !== false}
-                onCheckedChange={(checked) =>
-                  updateNotification({
-                    visitorEvents: { ...notificationSettings.visitorEvents, [item.key]: checked }
-                  })
-                }
-                aria-label={tr(item.label)}
-                disabled={!notificationSettings.visitorEnabled}
-              />
-            </label>
-          ))}
-        </div>
+              <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{tr(item.desc)}</span>
+            </span>
+            <Switch
+              checked={notificationSettings.visitorEvents[item.key] !== false}
+              onCheckedChange={(checked) => updateNotification({
+                visitorEvents: { ...notificationSettings.visitorEvents, [item.key]: checked }
+              })}
+              disabled={!notificationSettings.visitorEnabled}
+              aria-label={tr(item.label)}
+            />
+          </div>
+        ))}
+      </div>
       </SectionGroup>
     </div>
   </SectionCard>

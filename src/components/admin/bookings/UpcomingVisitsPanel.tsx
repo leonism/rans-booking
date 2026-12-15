@@ -50,8 +50,8 @@ export const UpcomingVisitsPanel: React.FC<UpcomingVisitsPanelProps> = ({
     'md:portrait:max-h-none md:portrait:h-full ipad-mini-portrait:max-h-none ipad-mini-portrait:h-full',
     'md:landscape:h-[var(--size-bookings-panel-h)] md:landscape:max-h-[var(--size-bookings-panel-h)] md:landscape:overflow-hidden',
     isEmpty
-      ? 'rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900'
-      : 'rounded-2xl border border-slate-200/70 border-b border-b-slate-200/90 bg-white/85 max-md:dark:!bg-slate-900 shadow-surface md:rounded-2xl md:border-slate-200/90 md:border-b md:bg-white md:shadow-none',
+      ? 'rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg'
+      : 'rounded-2xl border border-slate-200/70 border-b border-b-slate-200/90 bg-white/85 mobile-dark-main-bg shadow-surface md:rounded-2xl md:border-slate-200/90 md:border-b md:bg-white md:shadow-none',
     className,
   ].join(' ').trim();
 

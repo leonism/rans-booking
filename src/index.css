@@ -1120,6 +1120,9 @@
 .dark .bg-white\/70 { background-color: rgb(30 41 59 / 0.70) !important; }
 .dark .bg-white\/60 { background-color: rgb(30 41 59 / 0.60) !important; }
 .dark .bg-white\/50 { background-color: rgb(30 41 59 / 0.50) !important; }
+@media (max-width: 767px) {
+  .dark .mobile-dark-main-bg { background-color: var(--app-bg) !important; }
+}
 .dark .bg-slate-50 { background-color: var(--app-bg) !important; }
 .dark .bg-slate-50\/80 { background-color: rgb(15 23 42 / 0.80) !important; }
 .dark .bg-slate-50\/70 { background-color: rgb(15 23 42 / 0.70) !important; }

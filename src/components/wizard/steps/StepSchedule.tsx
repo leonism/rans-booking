@@ -73,7 +73,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
+                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">Acara Khusus</span>
                   {isTimeWindow ? <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-amber-800 ring-1 ring-amber-200">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span> : null}
                   {purposeLabel ? <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-brand-dark ring-1 ring-brand-primary/15">{purposeLabel}</span> : null}
                 </div>

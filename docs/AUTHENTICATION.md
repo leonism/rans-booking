@@ -236,7 +236,7 @@ mindmap
 - Users cannot self-delete through the admin UI/API.
 - Role deletion is blocked for protected roles and roles assigned to users.
 - Permission/role/status changes revoke affected active sessions for immediate effect.
-- **Self-profile edit:** an authenticated user may update their own `displayName` and `username` through the existing user-update path (`update_admin_user` / `PATCH /api/admin/users/:id`) even without `users.edit`. Role/status/other-user edits still require the corresponding permissions. Username rules: required, 3–32 chars, `[A-Za-z0-9._-]`, no spaces, case-insensitive unique. Profile-only edits refresh session snapshots; role/status changes revoke sessions.
+- **Self-profile edit:** an authenticated user may update their own `displayName`, `username`, and avatar through the existing user-update/avatar path (`update_admin_user` / `PATCH /api/admin/users/:id`, `upload_profile_avatar` / profile avatar API) even without `users.edit`. Role/status/other-user edits still require the corresponding permissions. Username rules: required, 3–32 chars, `[A-Za-z0-9._-]`, no spaces, case-insensitive unique. Avatar uploads are stored as Drive-backed avatar files (private, resolved server-side) and shown in the admin profile/navbar account UI. Profile-only edits refresh session snapshots; role/status changes revoke sessions.
 
 ## 5. Audit Trail
 

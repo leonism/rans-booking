@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { useVisitPurposesSection } from '@/src/components/admin/config/useVisitPurposesSection';
-import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_SELECT_ALIGN_CLASS, CONFIG_HELP_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_SELECT_ALIGN_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { RECORD_ICON_ACTION_CLASS as ACTION_BTN } from '@/src/components/admin/config/shared/recordCardStyles';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
@@ -36,11 +36,11 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
     <SectionCard
       title="Tujuan Utama Kunjungan"
       description="Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca."
+      hint="Tujuan aktif tampil di form publik. Batas pengunjung dan field wajib per tujuan menimpa pengaturan umum."
       defaultOpen={defaultOpen}
     >
-        <div className="space-y-4">
-          <div>
-          <div className="space-y-2.5">
+        <div className="space-y-0">
+          <div className="divide-y divide-slate-200/80 dark:divide-slate-700/80">
             {purposes.map((purpose, index) => {
               const collapsed = vm.collapsedIds.has(purpose.id);
               const isPublished = purpose.isPublished !== false;
@@ -60,94 +60,174 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                     setDragIndex(null);
                     setDragOverIndex(null);
                   }}
-                  className={`rounded-xl border bg-white p-3 transition-[border-color,box-shadow,opacity] ${
-                    isPublished ? 'border-slate-200' : 'border-amber-200/80 bg-amber-50/20'
-                  } ${dragIndex === index ? 'opacity-60' : ''} ${dragOverIndex === index && dragIndex !== index ? 'ring-2 ring-brand-primary/30' : ''}`}
+                  className={`py-4 first:pt-0 last:pb-0 transition-[background-color,opacity] ${
+                    dragIndex === index ? 'opacity-55' : ''
+                  } ${dragOverIndex === index && dragIndex !== index ? 'bg-brand-primary/[0.03]' : ''}`}
                 >
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-start">
-                    <div className="sm:pt-5">
-                      <label className={`${CONFIG_LABEL_CLASS} sm:hidden`}>{tr('Urutan')}</label>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          draggable
-                          onDragStart={(e) => {
-                            setDragIndex(index);
-                            e.dataTransfer.effectAllowed = 'move';
-                            e.dataTransfer.setData('text/plain', String(index));
-                          }}
-                          onDragEnd={() => {
-                            setDragIndex(null);
-                            setDragOverIndex(null);
-                          }}
-                          className={[
-                            'inline-flex h-10 w-10 cursor-grab items-center justify-center rounded-xl border border-slate-200',
-                            'bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700',
-                            'active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
-                          ].join(' ')}
-                          aria-label={`Geser urutan tujuan ${purpose.label || purpose.id}`}
-                          title={String(t('admin.a11y.dragReorderItem'))}
-                          onClick={(e) => e.preventDefault()}
-                        >
-                          <GripVertical className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <input
-                          type="number"
-                          min={0}
-                          max={Math.max(0, purposes.length - 1)}
-                          value={index}
-                          onChange={(e) => {
-                            const next = Math.max(0, Math.min(purposes.length - 1, Math.floor(Number(e.target.value) || 0)));
-                            if (next !== index) vm.movePurpose(index, next);
-                          }}
-                          className={`${CONFIG_CONTROL_CLASS} w-16 text-center font-semibold`}
-                          aria-label={`Urutan tujuan ${purpose.label || purpose.id} (0 = pertama)`}
-                          title={String(t('admin.a11y.displayOrder'))}
-                        />
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <button
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        setDragIndex(index);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(index));
+                      }}
+                      onDragEnd={() => {
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      className="mt-6 inline-flex h-9 w-9 shrink-0 cursor-grab items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                      aria-label={`Geser urutan tujuan ${purpose.label || purpose.id}`}
+                      title={String(t('admin.a11y.dragReorderItem'))}
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      <GripVertical className="h-4 w-4" aria-hidden="true" />
+                    </button>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0">
+                          <div className="mb-1 flex items-center gap-2">
+                            <label className="block text-xs font-medium text-slate-700">{tr('Label Tujuan')}</label>
+                            {!isPublished && (
+                              <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[length:var(--text-10)] font-semibold text-amber-800 ring-1 ring-amber-200/70">
+                                {tr('Draft')}
+                              </span>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            value={purpose.label}
+                            onChange={(e) => vm.handleChange(index, { label: e.target.value })}
+                            className={CONFIG_INPUT_CLASS}
+                            placeholder={String(t('admin.a11y.purposeLabelPlaceholder'))}
+                          />
+                          <p className="mt-1 text-[length:var(--text-11)] leading-snug text-slate-400">
+                            ID <span className="font-mono text-slate-500">{purpose.id}</span>
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <label className={CONFIG_LABEL_CLASS}>{tr('Deskripsi (opsional)')}</label>
+                          <input
+                            type="text"
+                            value={purpose.description || ''}
+                            onChange={(e) => vm.handleChange(index, { description: e.target.value })}
+                            className={`h-10 w-full rounded-xl border bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 sm:text-[length:var(--text-13)] ${
+                              (purpose.description || '').trim().length > 0 && (purpose.description || '').trim().length < 10
+                                ? 'border-amber-300 focus:border-amber-400 focus:ring-amber-200/50'
+                                : 'border-slate-200 focus:border-brand-primary focus:ring-brand-primary/15'
+                            }`}
+                            placeholder={String(t('admin.a11y.purposeDescPlaceholder'))}
+                          />
+                          {(purpose.description || '').trim().length > 0 && (purpose.description || '').trim().length < 10 && (
+                            <p className="mt-1 text-[length:var(--text-11)] text-amber-700">{tr('Deskripsi minimal 10 karakter agar kartu tujuan tampil informatif di sisi publik.')}</p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="mb-1 flex items-center gap-2">
-                        <label className="block text-xs font-medium text-slate-700">
-                          Label Tujuan
-                        </label>
-                        {!isPublished && (
-                          <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[length:var(--text-10)] font-semibold text-amber-800 ring-1 ring-amber-200/70">
-                            Unpublished
-                          </span>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        value={purpose.label}
-                        onChange={(e) => vm.handleChange(index, { label: e.target.value })}
-                        className={CONFIG_INPUT_CLASS}
-                        placeholder={String(t('admin.a11y.purposeLabelPlaceholder'))}
-                      />
-                      <p className={CONFIG_HELP_CLASS}>
-                        ID: <span className="font-mono text-slate-700">{purpose.id}</span>
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <label className={CONFIG_LABEL_CLASS}>
-                        {tr('Deskripsi (opsional)')}
-                      </label>
-                      <input
-                        type="text"
-                        value={purpose.description || ''}
-                        onChange={(e) => vm.handleChange(index, { description: e.target.value })}
-                        className={`h-10 w-full rounded-xl border bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 sm:text-[length:var(--text-13)] ${
-                          (purpose.description || '').trim().length > 0 && (purpose.description || '').trim().length < 10
-                            ? 'border-amber-300 focus:border-amber-400 focus:ring-amber-200/50'
-                            : 'border-slate-200 focus:border-brand-primary focus:ring-brand-primary/15'
-                        }`}
-                        placeholder={String(t('admin.a11y.purposeDescPlaceholder'))}
-                      />
-                      {(purpose.description || '').trim().length > 0 && (purpose.description || '').trim().length < 10 && (
-                        <p className="mt-1 text-[length:var(--text-11)] text-amber-700">{tr('Deskripsi minimal 10 karakter agar kartu tujuan tampil informatif di sisi publik.')}</p>
+
+                      {!collapsed && (
+                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                          <div>
+                            <label className={CONFIG_LABEL_CLASS}>{tr('Min. Pengunjung')}</label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={1000}
+                              value={purpose.minVisitors ?? ''}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                              }}
+                              className={CONFIG_INPUT_CLASS}
+                              placeholder={String(t('admin.a11y.optionalPlaceholder'))}
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                              <span>{tr('Maks. Pengunjung')}</span>
+                              <InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." />
+                            </label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={1000}
+                              value={purpose.maxVisitors ?? ''}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
+                              }}
+                              className={CONFIG_INPUT_CLASS}
+                              placeholder={String(t('admin.a11y.optionalPlaceholder'))}
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                              <span>{tr('Mode Persetujuan Tujuan')}</span>
+                              <InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." />
+                            </label>
+                            <NativeSelect
+                              value={purpose.approvalMode || 'inherit'}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                vm.handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
+                              }}
+                              className={CONFIG_SELECT_ALIGN_CLASS}
+                            >
+                              <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
+                              <NativeSelectOption value="manual">{tr('Manual (wajib disetujui admin)')}</NativeSelectOption>
+                              <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
+                            </NativeSelect>
+                          </div>
+
+                          <div className="sm:col-span-2 lg:col-span-4">
+                            <p className="mb-2 text-xs font-medium text-slate-700">{tr('Field wajib untuk tujuan ini')}</p>
+                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2">
+                              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+                                <input
+                                  type="checkbox"
+                                  checked={purpose.requiresOrganization === true}
+                                  onChange={(e) => vm.handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
+                                  className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
+                                />
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span>{tr('Wajib isi organisasi/komunitas')}</span>
+                                  <InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." />
+                                </span>
+                              </label>
+                              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+                                <input
+                                  type="checkbox"
+                                  checked={purpose.requiresDonationNotes === true}
+                                  onChange={(e) => vm.handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
+                                  className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
+                                />
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span>{tr('Wajib isi catatan/donasi')}</span>
+                                  <InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." />
+                                </span>
+                              </label>
+                            </div>
+                          </div>
+
+                          <div className="sm:col-span-2 lg:col-span-4">
+                            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                              <span>{tr('Instruksi khusus tujuan (opsional)')}</span>
+                              <InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." />
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={purpose.extraInstructions || ''}
+                              onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
+                              className={CONFIG_TEXTAREA_CLASS}
+                              placeholder={String(t('admin.a11y.purposeInstructionsPlaceholder'))}
+                            />
+                          </div>
+                        </div>
                       )}
                     </div>
-                    <div className="flex items-end gap-1.5 sm:pt-5">
+
+                    <div className="mt-6 flex shrink-0 items-center gap-1">
                       <Tooltip placement="top">
                         <TooltipTrigger>
                           <button
@@ -168,14 +248,14 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                             type="button"
                             onClick={() => vm.togglePublished(index)}
                             aria-label={isPublished ? `Unpublish tujuan ${purpose.label || purpose.id}` : `Publish tujuan ${purpose.label || purpose.id}`}
-                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
+                            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${
                               isPublished
                                 ? 'border-brand-primary bg-brand-primary text-white hover:bg-brand-dark'
-                                : 'border-brand-dark bg-brand-dark text-white hover:bg-brand-primary'
+                                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                             }`}
                           >
-                            {isPublished ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Ban className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                            <span>{isPublished ? 'Published' : 'Unpublished'}</span>
+                            {isPublished ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                            <span className="hidden sm:inline">{isPublished ? 'Publik' : 'Draft'}</span>
                           </button>
                         </TooltipTrigger>
                         <TooltipContent showArrow>{tr(isPublished ? 'Status: Published. Klik untuk unpublish (sembunyikan dari form publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di form publik).')}</TooltipContent>
@@ -192,113 +272,21 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                       </button>
                     </div>
                   </div>
-
-                  {!collapsed && (
-                    <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <div>
-                        <label className={CONFIG_LABEL_CLASS}>{tr('Min. Pengunjung')}</label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={1000}
-                          value={purpose.minVisitors ?? ''}
-                          onChange={(e) => {
-                            const v = e.target.value;
-                            vm.handleChange(index, { minVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
-                          }}
-                          className={CONFIG_INPUT_CLASS}
-                          placeholder={String(t('admin.a11y.optionalPlaceholder'))}
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>{tr('Maks. Pengunjung')}</span>
-                          <InlineInfo label="Maks. Pengunjung" hint="Batas maksimum jumlah pengunjung untuk tujuan ini. Kosongkan jika tidak ada batas maksimum khusus." />
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={1000}
-                          value={purpose.maxVisitors ?? ''}
-                          onChange={(e) => {
-                            const v = e.target.value;
-                            vm.handleChange(index, { maxVisitors: v === '' ? undefined : Math.max(1, Math.floor(Number(v) || 1)) });
-                          }}
-                          className={CONFIG_INPUT_CLASS}
-                          placeholder={String(t('admin.a11y.optionalPlaceholder'))}
-                        />
-                      </div>
-                      <div className="sm:col-span-2 lg:col-span-2">
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>{tr('Mode Persetujuan Tujuan')}</span>
-                          <InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." />
-                        </label>
-                        <NativeSelect
-                          value={purpose.approvalMode || 'inherit'}
-                          onChange={(e) => {
-                            const v = e.target.value;
-                            vm.handleChange(index, { approvalMode: v === 'manual' || v === 'auto_confirm' ? v : undefined });
-                          }}
-                          className={CONFIG_SELECT_ALIGN_CLASS}
-                        >
-                          <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
-                          <NativeSelectOption value="manual">{tr('Manual (wajib disetujui admin)')}</NativeSelectOption>
-                          <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
-                        </NativeSelect>
-                        <p className={CONFIG_HELP_CLASS}>{tr('Aturan auto-approve kondisional global (jika aktif dan cocok) tetap dapat menyetujui reservasi secara otomatis.')}</p>
-                      </div>
-
-                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
-                        <input
-                          type="checkbox"
-                          checked={purpose.requiresOrganization === true}
-                          onChange={(e) => vm.handleChange(index, { requiresOrganization: e.target.checked ? true : undefined })}
-                          className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
-                        />
-                        <span className="inline-flex items-center gap-1.5"><span>{tr('Wajib isi organisasi/komunitas')}</span><InlineInfo label="Wajib isi organisasi/komunitas" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field organisasi/komunitas." /></span>
-                      </label>
-                      <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 sm:col-span-1 lg:col-span-2">
-                        <input
-                          type="checkbox"
-                          checked={purpose.requiresDonationNotes === true}
-                          onChange={(e) => vm.handleChange(index, { requiresDonationNotes: e.target.checked ? true : undefined })}
-                          className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary/30"
-                        />
-                        <span className="inline-flex items-center gap-1.5"><span>{tr('Wajib isi catatan/donasi')}</span><InlineInfo label="Wajib isi catatan/donasi" hint="Jika aktif, pengunjung yang memilih tujuan ini harus mengisi field catatan/donasi." /></span>
-                      </label>
-
-                      <div className="sm:col-span-2 lg:col-span-4">
-                        <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                          <span>{tr('Instruksi khusus tujuan (opsional)')}</span>
-                          <InlineInfo label="Instruksi khusus tujuan" hint="Teks bantuan tambahan yang ditampilkan ke pengunjung saat memilih tujuan ini." />
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={purpose.extraInstructions || ''}
-                          onChange={(e) => vm.handleChange(index, { extraInstructions: e.target.value || undefined })}
-                          className={CONFIG_TEXTAREA_CLASS}
-                          placeholder={String(t('admin.a11y.purposeInstructionsPlaceholder'))}
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
               );
             })}
           </div>
 
-          <p className="mt-3 text-xs leading-snug text-slate-500">{tr('Batas pengunjung per tujuan akan divalidasi di form publik, form admin, server lokal, dan Google Apps Script. Field wajib per tujuan menimpa kebijakan umum form jika diaktifkan.')}</p>
-          </div>
-          <div className="flex justify-end">
+          <div className="mt-4 flex justify-end border-t border-slate-200/80 pt-4 dark:border-slate-700/80">
             <Tooltip placement="top">
               <TooltipTrigger>
                 <button
                   type="button"
                   onClick={vm.handleAdd}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>{tr('Tambah')}</span>
+                  <span>{tr('Tambah tujuan')}</span>
                 </button>
               </TooltipTrigger>
               <TooltipContent showArrow>{tr('Tambah tujuan kunjungan')}</TooltipContent>

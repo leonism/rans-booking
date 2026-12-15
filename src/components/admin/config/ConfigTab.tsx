@@ -2,17 +2,24 @@ import React from 'react';
 import { Check, CheckCircle2, Loader2, RotateCcw, Save, Settings } from 'lucide-react';
 import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
-import { AvailabilitySection } from '@/src/components/admin/config/AvailabilitySection';
+import { OperatingHoursCard } from '@/src/components/admin/config/availability/OperatingHoursCard';
+import { OperatingDaysCard } from '@/src/components/admin/config/availability/OperatingDaysCard';
+import { TimeSlotBlockersSection } from '@/src/components/admin/config/TimeSlotBlockersSection';
 import { SpecialEventDaysSection } from '@/src/components/admin/config/SpecialEventDaysSection';
 import { BlockedDatesSection } from '@/src/components/admin/config/BlockedDatesSection';
+import { RecurringBlockedDatesSection } from '@/src/components/admin/config/RecurringBlockedDatesSection';
+import { BlockedSlotPolicyCard } from '@/src/components/admin/config/availability/BlockedSlotPolicyCard';
+import { normalizeOperationPolicies } from '@/src/data/mockDatabase';
 import { EmailNotificationsSection } from '@/src/components/admin/config/EmailNotificationsSection';
-import { IdentityFormSection } from '@/src/components/admin/config/IdentityFormSection';
+import { VisitPurposesSection } from '@/src/components/admin/config/VisitPurposesSection';
+import { VisitorFormPolicySection } from '@/src/components/admin/config/VisitorFormPolicySection';
 import { PublicContentSection } from '@/src/components/admin/config/PublicContentSection';
 import { ProfileContactSection } from '@/src/components/admin/config/ProfileContactSection';
 import { QuotaLimitsSection } from '@/src/components/admin/config/QuotaLimitsSection';
 import { ReservationFlowSection } from '@/src/components/admin/config/ReservationFlowSection';
 import { ReservationAutomationSection } from '@/src/components/admin/config/ReservationAutomationSection';
-import { SecurityDisplaySection } from '@/src/components/admin/config/SecurityDisplaySection';
+import { SecuritySettingsSection } from '@/src/components/admin/config/SecuritySettingsSection';
+import { FormatSection } from '@/src/components/admin/config/FormatSection';
 import { SheetsTab } from '@/src/components/admin/sheets/SheetsTab';
 import { EmailsTab } from '@/src/components/admin/emails/EmailsTab';
 import { Tabs } from '@/src/components/ui/Tabs';
@@ -163,6 +170,16 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         )}
       </div>
 
+      {(() => {
+        const dateSpecificBlockedSlots = (localConfig.dateSpecificTimeSlotBlockers || []).length;
+        const tabCounts: Partial<Record<ConfigSubTab, number>> = {
+          'time-blockers': (localConfig.timeSlotBlockers || []).length,
+          'special-events': (localConfig.specialEventDays || []).length,
+          'blocked-dates': (localConfig.blockedDates || []).length + dateSpecificBlockedSlots,
+          'recurring-blocked-dates': (localConfig.recurringBlockedDates || []).length,
+          identity: (localConfig.visitPurposes || []).length,
+        };
+        return (
       <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
@@ -172,27 +189,53 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           >
             {tabs.map(tab => {
               const isActive = activeSubTab === tab.id;
-              const labelKeyMap: Record<string, string> = { 'security-display': 'admin.config.subtabs.security', 'special-events': 'admin.config.subtabs.specialEvents', 'blocked-dates': 'admin.config.subtabs.blockedDates', 'reservation-automation': 'admin.config.subtabs.reservationAutomation', 'admin-notifications': 'admin.config.subtabs.adminNotifications', 'calendar-settings': 'admin.config.subtabs.calendarSettings', 'public-whatsapp': 'admin.config.subtabs.publicWhatsapp', 'profile-contact': 'admin.config.subtabs.profileContact' };
+              const labelKeyMap: Record<string, string> = { 'operating-days': 'admin.config.subtabs.operatingDays', 'time-blockers': 'admin.config.subtabs.timeBlockers', 'form-policy': 'admin.config.subtabs.formPolicy', 'security-display': 'admin.config.subtabs.security', 'display-format': 'admin.config.subtabs.displayFormat', 'special-events': 'admin.config.subtabs.specialEvents', 'blocked-dates': 'admin.config.subtabs.blockedDates', 'recurring-blocked-dates': 'admin.config.subtabs.recurringBlockedDates', 'blocked-slot-policy': 'admin.config.subtabs.blockedSlotPolicy', 'reservation-automation': 'admin.config.subtabs.reservationAutomation', 'admin-notifications': 'admin.config.subtabs.adminNotifications', 'calendar-settings': 'admin.config.subtabs.calendarSettings', 'public-whatsapp': 'admin.config.subtabs.publicWhatsapp', 'public-links': 'admin.config.subtabs.publicLinks', 'profile-contact': 'admin.config.subtabs.profileContact' };
               const labelKey = labelKeyMap[tab.id] || `admin.config.subtabs.${tab.id}`;
+              const count = tabCounts[tab.id];
               return (
-                <Tabs.Tab key={tab.id} id={tab.id} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
-                  {String(t(labelKey))}
+                <Tabs.Tab key={tab.id} id={tab.id} className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-[length:var(--text-13)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
+                  <span>{String(t(labelKey))}</span>
+                  {typeof count === 'number' && count > 0 ? (
+                    <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums ${isActive ? 'bg-brand-primary text-white' : 'bg-slate-200 text-slate-600'}`}>{count}</span>
+                  ) : null}
                 </Tabs.Tab>
               );
             })}
           </Tabs.List>
         </Tabs.ListContainer>
       </Tabs>
+        );
+      })()}
 
 
       <div key={activeSubTab} className="animate-enter pt-1">
-        {activeSubTab === 'availability' && <AvailabilitySection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
+        {activeSubTab === 'availability' && <div className="space-y-4 sm:space-y-5"><OperatingHoursCard localConfig={localConfig} setLocalConfig={setLocalConfig} /></div>}
+        {activeSubTab === 'operating-days' && <div className="space-y-4 sm:space-y-5"><OperatingDaysCard localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen /></div>}
+        {activeSubTab === 'time-blockers' && <div className="space-y-4 sm:space-y-5"><TimeSlotBlockersSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen /></div>}
         {activeSubTab === 'special-events' && <SpecialEventDaysSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen />}
         {activeSubTab === 'blocked-dates' && <BlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} />}
+        {activeSubTab === 'recurring-blocked-dates' && <div className="space-y-4 sm:space-y-5"><RecurringBlockedDatesSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen /></div>}
+        {activeSubTab === 'blocked-slot-policy' && <div className="space-y-4 sm:space-y-5"><BlockedSlotPolicyCard policies={normalizeOperationPolicies(localConfig.operationPolicies)} defaultOpen updatePolicies={(patch) => {
+          setLocalConfig((prev) => {
+            const current = normalizeOperationPolicies(prev.operationPolicies);
+            return {
+              ...prev,
+              operationPolicies: {
+                ...current,
+                ...patch,
+                blockedSlotOverride: { ...current.blockedSlotOverride, ...(patch.blockedSlotOverride || {}) },
+                leadTimeOverride: { ...current.leadTimeOverride, ...(patch.leadTimeOverride || {}) },
+                slotCapacityOverride: { ...current.slotCapacityOverride, ...(patch.slotCapacityOverride || {}) },
+                dailyCapacityOverride: { ...current.dailyCapacityOverride, ...(patch.dailyCapacityOverride || {}) },
+              },
+            };
+          });
+        }} /></div>}
         {activeSubTab === 'reservation' && <ReservationFlowSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'reservation-automation' && <ReservationAutomationSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'quota' && <QuotaLimitsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
-        {activeSubTab === 'identity' && <IdentityFormSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'identity' && <div className="space-y-4 sm:space-y-5"><VisitPurposesSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen /></div>}
+        {activeSubTab === 'form-policy' && <div className="space-y-4 sm:space-y-5"><VisitorFormPolicySection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen /></div>}
         {activeSubTab === 'notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="visitor" />}
         {activeSubTab === 'admin-notifications' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="admin" />}
         {activeSubTab === 'automation' && <EmailNotificationsSection localConfig={localConfig} setLocalConfig={setLocalConfig} onTestCalendarConnection={onTestCalendarConnection} mode="automation" />}
@@ -200,13 +243,10 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
         {activeSubTab === 'emails' && <EmailsTab embedded localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} onSendTestEmail={onSendTestEmail} hasUnsavedChanges={hasUnsavedChanges} dataMode={dataMode} readOnly={readOnly} canSendTest={canSendTestEmail} />}
         {activeSubTab === 'public' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="public" />}
         {activeSubTab === 'public-whatsapp' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="whatsapp" />}
-        {activeSubTab === 'profile-contact' && (
-          <div className="space-y-4 sm:space-y-5">
-            <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="links" />
-            <ProfileContactSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen={false} />
-          </div>
-        )}
-        {activeSubTab === 'security-display' && <SecurityDisplaySection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'public-links' && <PublicContentSection localConfig={localConfig} setLocalConfig={setLocalConfig} mode="links" />}
+        {activeSubTab === 'profile-contact' && <ProfileContactSection localConfig={localConfig} setLocalConfig={setLocalConfig} defaultOpen />}
+        {activeSubTab === 'security-display' && <SecuritySettingsSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
+        {activeSubTab === 'display-format' && <FormatSection localConfig={localConfig} setLocalConfig={setLocalConfig} />}
         {activeSubTab === 'sheets' && <SheetsTab localConfig={localConfig} setLocalConfig={setLocalConfig} onUpdateConfig={onUpdateConfig} hasUnsavedChanges={hasUnsavedChanges} isLoading={isLoading} readOnly={readOnly} />}
       </div>
     </div>

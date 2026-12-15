@@ -18,10 +18,10 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
     id="completion-mode"
     title="Penyelesaian Reservasi"
     description="Tentukan kapan reservasi yang disetujui berubah menjadi Selesai dan kapan ucapan terima kasih dikirim."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
-      <SectionGroup helper="Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.">
+      <SectionGroup>
         <LabelHint
           label="Mode Penyelesaian Kunjungan"
           hint="Manual: admin menandai Selesai. Otomatis: reservasi disetujui berubah menjadi Selesai setelah waktu kunjungan berakhir + jeda terima kasih."

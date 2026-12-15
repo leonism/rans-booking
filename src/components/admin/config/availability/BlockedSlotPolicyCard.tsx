@@ -13,9 +13,10 @@ import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 interface BlockedSlotPolicyCardProps {
   policies: OperationPolicies;
   updatePolicies: (patch: Partial<OperationPolicies>) => void;
+  defaultOpen?: boolean;
 }
 
-export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ policies, updatePolicies }) => {
+export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ policies, updatePolicies, defaultOpen = false }) => {
   const { t } = useI18n();
   const tr = useAdminGlossary();
   const blocked = policies.blockedSlotOverride;
@@ -26,7 +27,7 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
       title={String(t('admin.configSections.blockedSlotPolicyTitle'))}
       description={String(t('admin.configSections.blockedSlotPolicyDesc'))}
       hint="Pengecualian untuk waktu blokir slot. Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride."
-      defaultOpen={false}
+      defaultOpen={defaultOpen}
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">

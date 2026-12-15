@@ -33,6 +33,7 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
       id="blockers-dates"
       title="Tanggal Libur & Pengecualian"
       description="Blokir tanggal penuh atau jam tertentu pada tanggal spesifik."
+      hint="Tanggal yang sudah diblokir sehari penuh tidak bisa dipakai sebagai blokir jam, dan sebaliknya."
       defaultOpen={defaultOpen}
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{localConfig.blockedDates.length}</span>}
     >
@@ -47,22 +48,21 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
           <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, blockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateBlockedDates'))} />
         </div>
 
-        <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
-          <FullDayBlocksPanel
-            localConfig={localConfig}
-            newDate={vm.newDate} setNewDate={vm.setNewDate}
-            newReason={vm.newReason} setNewReason={vm.setNewReason}
-            blockedDateError={vm.blockedDateError} setBlockedDateError={vm.setBlockedDateError}
-            isSavingBlockedDate={vm.isSavingBlockedDate}
-            pendingDeleteId={vm.pendingDeleteId} setPendingDeleteId={vm.setPendingDeleteId}
-            newDateId={vm.newDateId} newReasonId={vm.newReasonId}
-            onAdd={() => void vm.addBlockedDate()} onRemove={(id) => void vm.removeBlockedDate(id)}
-          />
+        <fieldset disabled={!enabled} className="space-y-0 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
+          <SectionGroup label={tr('Libur Sehari Penuh')} helper={tr('Tutup satu tanggal penuh agar tidak bisa dipesan.')}>
+            <FullDayBlocksPanel
+              localConfig={localConfig}
+              newDate={vm.newDate} setNewDate={vm.setNewDate}
+              newReason={vm.newReason} setNewReason={vm.setNewReason}
+              blockedDateError={vm.blockedDateError} setBlockedDateError={vm.setBlockedDateError}
+              isSavingBlockedDate={vm.isSavingBlockedDate}
+              pendingDeleteId={vm.pendingDeleteId} setPendingDeleteId={vm.setPendingDeleteId}
+              newDateId={vm.newDateId} newReasonId={vm.newReasonId}
+              onAdd={() => void vm.addBlockedDate()} onRemove={(id) => void vm.removeBlockedDate(id)}
+            />
+          </SectionGroup>
 
-          <SectionGroup
-            label="Blokir Waktu pada Tanggal Tertentu"
-            helper="Blokir jam tertentu hanya untuk tanggal tertentu (bukan libur sehari penuh)."
-          >
+          <SectionGroup label={tr('Blokir Jam Tertentu')} helper={tr('Blokir sebagian jam pada tanggal tertentu, tanpa menutup sehari penuh.')}>
             <DateSpecificSlotBlocksPanel
               localConfig={localConfig} dateSpecificBlockers={vm.dateSpecificBlockers}
               slotDate={vm.slotDate} setSlotDate={vm.setSlotDate}

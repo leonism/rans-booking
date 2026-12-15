@@ -18,10 +18,12 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
   <SectionCard
     id="approval-flow"
     title="Alur Persetujuan & Perubahan Jadwal"
+    description="Pilih bagaimana reservasi baru diproses setelah dikirim."
+    hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: langsung disetujui bila kuota dan aturan terpenuhi. Izin ubah jadwal diatur per status."
     defaultOpen
   >
     <div className="space-y-4">
-      <SectionGroup helper="Pilih bagaimana reservasi baru diproses setelah dikirim.">
+      <SectionGroup>
         <LabelHint
           label="Alur Persetujuan Reservasi"
           hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota/slot dan aturan lainnya terpenuhi."

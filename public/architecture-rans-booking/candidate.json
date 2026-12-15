@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RAnS Booking Runtime Architecture",
+    "output": ".archify/architecture-rans-booking-20261215-134439/rans-booking-runtime.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/leonism/rans-booking.git",
+      "revision": "aa2bc23825928f4424958d80b220c77e67a7e630"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user-browser",
+      "type": "external",
+      "label": "Visitor / Admin Browser",
+      "sublabel": "Public booking flow + admin dashboard"
+    },
+    {
+      "id": "react-spa",
+      "type": "frontend",
+      "label": "RAnS React SPA",
+      "sublabel": "App shell, BookingWizard, AdminDashboard, useRansApp",
+      "sources": [
+        {
+          "path": "src/App.tsx",
+          "line": 1,
+          "end_line": 17
+        },
+        {
+          "path": "src/hooks/useRansApp.ts",
+          "line": 1,
+          "end_line": 45
+        },
+        {
+          "path": "src/hooks/rans/useAdminSync.ts",
+          "line": 33,
+          "end_line": 88
+        }
+      ]
+    },
+    {
+      "id": "express-server",
+      "type": "backend",
+      "label": "Express App Server",
+      "sublabel": "Serves SPA/docs and registers /api routes",
+      "sources": [
+        {
+          "path": "server.ts",
+          "line": 16,
+          "end_line": 48
+        },
+        {
+          "path": "server.ts",
+          "line": 65,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "id": "gas-webhook",
+      "type": "backend",
+      "label": "Apps Script Webhook",
+      "sublabel": "doGet/doPost actions, auth/RBAC, booking logic",
+      "sources": [
+        {
+          "path": "src/utils/gas/20-http-routes.gs",
+          "line": 1,
+          "end_line": 22
+        },
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 712,
+          "end_line": 760
+        },
+        {
+          "path": "scripts/build-apps-script.ts",
+          "line": 1,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "sheets-db",
+      "type": "database",
+      "label": "Google Sheets",
+      "sublabel": "Bookings, config, users, sessions, logs",
+      "sources": [
+        {
+          "path": "src/utils/gas/10-setup-and-sheets.gs",
+          "line": 3,
+          "end_line": 57
+        },
+        {
+          "path": "src/utils/gas/10-setup-and-sheets.gs",
+          "line": 66,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "drive-store",
+      "type": "cloud",
+      "label": "Google Drive Avatars",
+      "sublabel": "RAnS Booking/avatars file storage",
+      "sources": [
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 670,
+          "end_line": 710
+        }
+      ]
+    },
+    {
+      "id": "google-identity",
+      "type": "security",
+      "label": "Google Identity",
+      "sublabel": "OAuth ID token verification",
+      "sources": [
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 640,
+          "end_line": 668
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "type": "external",
+      "label": "Sentry + PostHog",
+      "sublabel": "Server telemetry and error capture",
+      "sources": [
+        {
+          "path": "server.ts",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "server.ts",
+          "line": 50,
+          "end_line": 61
+        },
+        {
+          "path": "server.ts",
+          "line": 85,
+          "end_line": 87
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Google Workspace runtime",
+      "wraps": [
+        "gas-webhook",
+        "sheets-db",
+        "drive-store"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "RAnS server origin",
+      "wraps": [
+        "express-server"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-to-spa",
+      "from": "user-browser",
+      "to": "react-spa",
+      "label": "uses booking/admin UI",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-to-gas",
+      "from": "react-spa",
+      "to": "gas-webhook",
+      "label": "POST webhook action (get_admin_data)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gas-to-sheets",
+      "from": "gas-webhook",
+      "to": "sheets-db",
+      "label": "read/write sheet rows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-to-express",
+      "from": "react-spa",
+      "to": "express-server",
+      "label": "load SPA/docs or /api (API mode)",
+      "variant": "dashed"
+    },
+    {
+      "id": "gas-to-drive",
+      "from": "gas-webhook",
+      "to": "drive-store",
+      "label": "store/resolve avatar file",
+      "variant": "dashed"
+    },
+    {
+      "id": "gas-to-google-identity",
+      "from": "gas-webhook",
+      "to": "google-identity",
+      "label": "verify Google ID token",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Primary path",
+      "items": [
+        "Admin sync uses webhook mode: SPA calls callWebhook action get_admin_data",
+        "Apps Script returns config/bookings after reading Google Sheets"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Runtime modes",
+      "items": [
+        "SPA can also use local Express /api routes or local demo storage",
+        "Express serves Vite dev middleware or built dist and /docs static site"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Supporting details",
+      "items": [
+        "scripts/build-apps-script.ts concatenates src/utils/gas modules into Code.gs",
+        "Sentry/PostHog are wired in server startup; frontend also has observability deps"
+      ]
+    }
+  ]
+}

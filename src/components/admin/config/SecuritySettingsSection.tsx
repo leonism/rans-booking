@@ -86,8 +86,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
             </div>
           </SectionGroup>
 
-          <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>{tr('Log Aktivitas')}</strong>.
-          </p>
+          <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')} <strong>{tr('Log Aktivitas')}</strong>.</p>
         </div>
       </SectionCard>
     </div>

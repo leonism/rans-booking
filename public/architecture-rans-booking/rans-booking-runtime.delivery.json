@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "0c331c4d-c7e6-4abe-855f-2079005663a4",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/architecture-rans-booking-20261215-134439/candidate.json",
+  "output": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/architecture-rans-booking-20261215-134439/rans-booking-runtime.html",
+  "specification": {
+    "sha256": "3431380c80b3cfbbc5886ab73c3bfb991b11941f23f5cceaf983980547414b5e",
+    "bytes": 5795
+  },
+  "artifact": {
+    "sha256": "35dc26c76a8a171846596b00522e704b3c30b1b05a649021f88600fe589d46ca",
+    "bytes": 953236
+  }
+}

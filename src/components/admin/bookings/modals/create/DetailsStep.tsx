@@ -39,7 +39,7 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
         <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">
-              {tr('Hari Acara Khusus')}
+              {tr('Acara Khusus')}
             </span>
             <span className="font-semibold">{form.selectedEventDay.title}</span>
             {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (
@@ -74,7 +74,7 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
       <div className="sm:col-span-2">
         <FieldLabel
           label="Tujuan Kunjungan *"
-          hint={form.isPurposeLocked ? 'Tujuan dikunci karena tanggal yang dipilih adalah Hari Acara Khusus.' : 'Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai.'}
+          hint={form.isPurposeLocked ? 'Tujuan dikunci karena tanggal yang dipilih adalah Acara Khusus.' : 'Pilih tujuan utama kunjungan agar pengurus dapat menyiapkan kebutuhan yang sesuai.'}
           htmlFor="create-purpose"
         />
         <NativeSelect
@@ -91,7 +91,7 @@ export const DetailsStep: React.FC<DetailsStepProps> = ({ form, config }) => {
           ))}
         </NativeSelect>
         {form.isPurposeLocked ? (
-          <p className="mt-1 text-xs text-emerald-700">{tr('Tujuan ini mengikuti pengaturan Hari Acara Khusus dan tidak dapat diubah.')}</p>
+          <p className="mt-1 text-xs text-emerald-700">{tr('Tujuan ini mengikuti pengaturan Acara Khusus dan tidak dapat diubah.')}</p>
         ) : null}
         {form.selectedPurpose?.extraInstructions ? (
           <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs text-blue-900 whitespace-pre-wrap">
