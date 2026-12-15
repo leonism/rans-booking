@@ -110,7 +110,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
   const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || savedHint?.displayName || ''));
   const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || savedHint?.username || ''));
-  const [avatarUrl, setAvatarUrl] = useState(typeof initialDraft?.avatarUrl === 'string' ? initialDraft.avatarUrl : (user?.avatarUrl || ''));
+  const [avatarUrl, setAvatarUrl] = useState(
+    typeof initialDraft?.avatarUrl === 'string' && initialDraft.avatarUrl
+      ? initialDraft.avatarUrl
+      : (user?.avatarUrl || '')
+  );
   const [prefs, setPrefs] = useState(() => initialDraft?.prefs ? defaultPrefs(initialDraft.prefs) : defaultPrefs(user?.preferences));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -167,7 +171,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
     if (next.username || !b.username) {
       setUsername(user?.username || '');
     }
-    setAvatarUrl(user?.avatarUrl || '');
+    // Don't wipe a local avatar when server payload omits/fails to resolve it.
+    if ((user?.avatarUrl || '') || !d.avatarUrl) {
+      setAvatarUrl(user?.avatarUrl || '');
+    }
     setPrefs(next.prefs);
     setBaseline(nextBaseline);
     setSaveState('idle');
@@ -180,7 +187,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
 
   useEffect(() => {
     try {
-      if (dirty) {
+      if (dirty || avatarUrl) {
         localStorage.setItem(draftKey, JSON.stringify({ activeSubTab, displayName, username, avatarUrl, prefs }));
       } else {
         localStorage.removeItem(draftKey);

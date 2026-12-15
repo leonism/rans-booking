@@ -498,6 +498,11 @@ function handleGetAuthMe_(payload) {
 }
 
 function safeUserPublic_(user, role) {
+  var rawAvatar = user.avatarUrl || "";
+  var avatarUrl = rawAvatar;
+  if (typeof resolveAvatarUrlForResponse_ === "function") {
+    avatarUrl = resolveAvatarUrlForResponse_(rawAvatar);
+  }
   return {
     id: user.id,
     googleSubjectId: user.googleSubjectId || "",
@@ -514,7 +519,7 @@ function safeUserPublic_(user, role) {
     lastLoginAt: user.lastLoginAt || "",
     lastLoginIp: user.lastLoginIp || "",
     notes: user.notes || "",
-    avatarUrl: user.avatarUrl || "",
+    avatarUrl: avatarUrl || "",
     permissions: role && Array.isArray(role.permissions) ? role.permissions : []
   };
 }
