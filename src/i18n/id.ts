@@ -417,6 +417,7 @@ export const id = {
       more: 'Menu lainnya',
       search: 'Cari',
       logout: 'Keluar',
+      account: 'Akun',
       open: 'Buka menu lainnya',
       close: 'Tutup menu lainnya',
       create: 'Buat reservasi baru',

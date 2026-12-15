@@ -417,6 +417,7 @@ export const en = {
       more: 'More menu',
       search: 'Search',
       logout: 'Log out',
+      account: 'Account',
       open: 'Open more menu',
       close: 'Close more menu',
       create: 'Create new booking',

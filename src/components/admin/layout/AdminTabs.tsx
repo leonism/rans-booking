@@ -135,8 +135,14 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   const visibleTabs = allowedTabs ? TABS.filter((tab) => allowedTabs.includes(tab.id)) : TABS;
   const moreTabs = visibleTabs.filter(
-    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'profile'
+    (tab) => tab.id !== 'bookings' && tab.id !== 'calendar' && tab.id !== 'profile' && tab.id !== 'notifications'
   );
+  const settingsIdx = moreTabs.findIndex((tab) => tab.id === 'settings');
+  const profileTab = visibleTabs.find((tab) => tab.id === 'profile');
+  if (profileTab) {
+    const insertAt = settingsIdx >= 0 ? settingsIdx + 1 : moreTabs.length;
+    moreTabs.splice(insertAt, 0, profileTab);
+  }
 
   const mobileNavItemBase = [
     'relative flex min-h-[54px] min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1',
@@ -163,11 +169,11 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
           </div>
         ) : (
           <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
-            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0.5 dark:border-slate-700/80">
+            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0 dark:border-slate-700/80">
               <Tabs.List
                 aria-label={String(t('admin.a11y.adminNav'))}
-                className="flex min-w-max flex-nowrap items-center gap-1"
-                indicatorClassName="rounded-xl bg-brand-light/70 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20"
+                className="flex min-w-max flex-nowrap items-end gap-1"
+                indicatorClassName="rounded-t-xl rounded-b-none bg-brand-light/70 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20"
               >
                 {visibleTabs.map(tab => {
                   const Icon = tab.icon;
@@ -176,7 +182,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     <Tabs.Tab
                       key={tab.id}
                       id={tab.id}
-                      className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
+                      className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-t-xl rounded-b-none px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
                         isActive
                           ? 'text-brand-dark dark:text-rose-100!'
                           : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400! dark:hover:bg-slate-800/70 dark:hover:text-slate-100!'

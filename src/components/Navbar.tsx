@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, HelpCircle, LogOut, MapPin, Moon, Search, Sun, User } from 'lucide-react';
+import { Calendar, HelpCircle, LogOut, MapPin, Moon, RefreshCw, Sun, User } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useTheme } from '@/src/components/theme-provider';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -35,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { language, setLanguage, t } = useI18n();
   const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const menuRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
@@ -49,6 +50,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
 
   const avatarInitial = ((sessionUser?.displayName || sessionUser?.username || sessionUser?.email || 'A').trim()[0] || 'A').toUpperCase();
+
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
 
 
@@ -71,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={
         activeView === 'admin'
-          ? `relative z-40 bg-transparent md:sticky md:top-0 md:border-b md:border-slate-200/70 md:bg-white/96 md:shadow-navbar md:backdrop-blur-md md:dark:border-slate-800 md:dark:bg-[#0F172A]/95 ${visibilityClass}`
+          ? `relative z-40 bg-transparent md:sticky md:top-0 md:border-b md:border-slate-200/70 md:bg-white/96 md:shadow-navbar md:backdrop-blur-md dark:md:border-slate-800 dark:md:bg-slate-900/95 ${visibilityClass}`
           : `sticky top-0 z-40 border-b border-slate-200/70 bg-white/96 shadow-navbar backdrop-blur-md ${visibilityClass}`
       }
     >
@@ -93,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title={t('navbar.homeTitle')}
             >
               <img
-                src="/assets/img/rumahanaksurga.png"
+                src="/assets/img/rans-logo.png"
                 alt={t('navbar.brandName')}
                 className="h-[3.25rem] w-[3.25rem] sm:h-14 sm:w-14 md:h-16 md:w-16 object-contain rounded-lg sm:rounded-xl bg-transparent group-hover:scale-105 transition-transform p-0.5"
               />
@@ -158,25 +169,41 @@ export const Navbar: React.FC<NavbarProps> = ({
 
 
 
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('rans:open-admin-search'))}
-                    aria-label={String(t('admin.nav.search'))}
-                    title={String(t('admin.nav.search'))}
-                    className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-brand-primary bg-white text-brand-dark transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-rose-400 dark:bg-slate-900 dark:text-rose-100 dark:hover:bg-slate-800 md:inline-flex md:h-9 md:w-9 md:border md:border-slate-200 md:bg-slate-100 md:text-slate-700 md:dark:border-slate-700 md:dark:bg-slate-800 md:dark:text-slate-100"
-                  >
-                    <Search className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  {onRefresh && (
+                    <button
+                      type="button"
+                      onClick={handleRefresh}
+                      disabled={isRefreshing}
+                      title={String(t('admin.common.refresh'))}
+                      aria-label={String(t('admin.common.refresh'))}
+                      className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                    >
+                      <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+                      <span>{String(t('admin.common.refresh'))}</span>
+                    </button>
+                  )}
 
-                  {/* Avatar + menu */}
+                  {/* Account menu (desktop trigger + mobile avatar trigger) */}
                   <div className="relative" ref={menuRef}>
                     <button
                       type="button"
                       onClick={() => setMobileMenuOpen((v) => !v)}
                       aria-haspopup="menu"
                       aria-expanded={mobileMenuOpen}
+                      aria-label={String(t('admin.nav.account'))}
+                      title={String(t('admin.nav.account'))}
+                      className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                    >
+                      <User className="h-4 w-4" aria-hidden="true" />
+                      <span>{String(t('admin.nav.account'))}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen((v) => !v)}
+                      aria-haspopup="menu"
+                      aria-expanded={mobileMenuOpen}
                       aria-label={sessionUser?.displayName || sessionUser?.email || 'User menu'}
-                      className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-brand-primary bg-white text-brand-dark ring-0 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-rose-400 dark:bg-slate-900 dark:text-rose-100 dark:hover:bg-slate-800 md:h-9 md:w-9 md:border md:border-slate-200 md:bg-slate-100 md:text-slate-700 md:dark:border-slate-700 md:dark:bg-slate-800 md:dark:text-slate-100"
+                      className="hidden h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-brand-primary bg-white text-brand-dark ring-0 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-rose-400 dark:bg-slate-900 dark:text-rose-100 dark:hover:bg-slate-800"
                     >
                       {sessionUser?.avatarUrl ? (
                         <img src={sessionUser.avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -206,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div className="my-1 h-px bg-slate-200 dark:bg-slate-700" />
 
                         <div className="px-2 py-2">
-                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('admin.profile.appearance'))}</p>
+                          <p className="mb-2 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('admin.profile.appearance'))}</p>
                           <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                             <button type="button" onClick={() => setTheme('light')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md ${theme === 'light' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'}`} aria-label="Light mode" title="Light">
                               <Sun className="h-4 w-4" />
@@ -218,7 +245,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </div>
 
                         <div className="px-2 py-2">
-                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('common.language'))}</p>
+                          <p className="mb-2 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('common.language'))}</p>
                           <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
                             <button type="button" onClick={() => setLanguage('id')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'id' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>ID</button>
                             <button type="button" onClick={() => setLanguage('en')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'en' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>EN</button>
