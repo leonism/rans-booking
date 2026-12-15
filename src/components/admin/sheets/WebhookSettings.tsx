@@ -5,6 +5,7 @@ import type { TestStatus } from '@/src/components/admin/types';
 import { pingAppsScript } from '@/src/components/admin/utils/pingAppsScript';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface WebhookSettingsProps {
   localConfig: SystemConfig;
@@ -21,6 +22,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
   onUpdateConfig,
   readOnly = false
 }) => {
+  const tr = useAdminGlossary();
   const [webhookTestStatus, setWebhookTestStatus] = useState<TestStatus>({ testing: false });
   const [saveState, setSaveState] = useState<SaveState>({ state: 'idle' });
 
@@ -45,12 +47,12 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
         ? {
             state: 'success',
             message:
-              'URL webhook disimpan. Gunakan "Uji Koneksi" untuk memastikan deployment aktif menjalankan versi Apps Script terbaru.'
+              tr('URL webhook disimpan. Gunakan "Uji Koneksi" untuk memastikan deployment aktif menjalankan versi Apps Script terbaru.')
           }
         : {
             state: 'error',
             message:
-              'URL webhook gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.'
+              tr('URL webhook gagal disimpan. Periksa pesan galat di bagian atas, lalu coba lagi.')
           }
     );
   };
@@ -91,7 +93,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
           type="button"
           onClick={handleSaveWebhook}
           disabled={isSaving || webhookTestStatus.testing || readOnly}
-          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan URL webhook.' : undefined}
+          title={readOnly ? tr('Akun hanya-baca tidak dapat menyimpan URL webhook.') : undefined}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? (
@@ -101,7 +103,7 @@ export const WebhookSettings: React.FC<WebhookSettingsProps> = ({
           ) : (
             <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{isSaving ? 'Menyimpan…' : 'Simpan URL'}</span>
+          <span>{isSaving ? tr('Menyimpan…') : tr('Simpan URL')}</span>
         </button>
       </div>
 

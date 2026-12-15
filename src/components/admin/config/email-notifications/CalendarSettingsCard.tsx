@@ -3,6 +3,7 @@ import { CheckCircle2, Info, Loader2, PlugZap } from 'lucide-react';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { Switch } from '@/src/components/ui/switch';
 import type { SystemConfig } from '@/src/types/booking';
 import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
@@ -33,8 +34,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
     defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
               <span>{tr('Aktifkan sinkronisasi kalender')}</span>
@@ -46,14 +46,9 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
             <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
           </span>
           <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Aktifkan sinkronisasi kalender')} />
-        </div>
       </div>
 
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3 sm:p-4">
-        <div className="mb-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Detail kalender</p>
-          <p className="mt-0.5 text-xs text-slate-500">{tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')}</p>
-        </div>
+      <SectionGroup label="Detail kalender" helper={tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')} className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <LabelHint
@@ -141,7 +136,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
           />
           <p className="mt-2 text-xs text-slate-500">{tr('Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.')}</p>
         </div>
-      </div>
+      </SectionGroup>
     </div>
   </SectionCard>
   );

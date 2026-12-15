@@ -17,6 +17,8 @@ interface SectionCardProps {
 
 /**
  * Collapsible settings card used by the configuration subtabs.
+ * One white card per section, fields directly on the card body (same shape as
+ * the "Akses & Peran" forms), so a section is never a card inside a card.
  */
 export const SectionCard: React.FC<SectionCardProps> = ({
   id,
@@ -33,16 +35,20 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   const contentId = useId();
 
   return (
-    <section id={id} data-config-section={id} className="scroll-mt-24 rounded-xl border border-slate-200/80 bg-slate-50/40 dark:border-slate-700/80 dark:bg-slate-900/50">
-      <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
-        <div className="min-w-0 flex-1">
+    <section
+      id={id}
+      data-config-section={id}
+      className="scroll-mt-24 rounded-card border border-slate-200/80 bg-white p-4 shadow-surface sm:p-5 dark:border-slate-700/80 dark:bg-slate-900"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{tr(title)}</h3>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{tr(title)}</h3>
             {badge}
             {hint ? <InlineInfo label={title} hint={hint} /> : null}
           </div>
           {description ? (
-            <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr(description)}</p>
+            <p className="mt-0.5 text-sm leading-snug text-slate-500 dark:text-slate-400">{tr(description)}</p>
           ) : null}
         </div>
         <Tooltip placement="top">
@@ -62,7 +68,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({
         </Tooltip>
       </div>
       {open ? (
-        <div id={contentId} className="space-y-4 px-4 pb-4 sm:space-y-5 sm:px-5 sm:pb-5">
+        <div id={contentId} className="mt-4 space-y-4">
           {children}
         </div>
       ) : null}

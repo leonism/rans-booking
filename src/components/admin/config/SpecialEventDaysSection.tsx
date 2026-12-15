@@ -89,16 +89,16 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
     const startTime = String(draft.startTime || '').trim();
     const endTime = String(draft.endTime || '').trim();
     const hasValidWindow = /^\d{2}:\d{2}$/.test(startTime) && /^\d{2}:\d{2}$/.test(endTime) && startTime < endTime;
-    if (!date) return setError('Tanggal acara wajib diisi.');
-    if (!title) return setError('Nama acara wajib diisi.');
-    if (!purposeId) return setError('Tujuan kunjungan acara wajib dipilih.');
-    if (coverage === 'time_window' && !hasValidWindow) return setError('Periode waktu acara wajib diisi (jam mulai < jam selesai).');
-    if (events.some((e) => e.date === date && e.id !== editingId)) return setError('Sudah ada acara khusus pada tanggal tersebut.');
-    if ((localConfig.blockedDates || []).some((bd) => bd.date === date)) return setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.');
+    if (!date) return setError(tr('Tanggal acara wajib diisi.'));
+    if (!title) return setError(tr('Nama acara wajib diisi.'));
+    if (!purposeId) return setError(tr('Tujuan kunjungan acara wajib dipilih.'));
+    if (coverage === 'time_window' && !hasValidWindow) return setError(tr('Periode waktu acara wajib diisi (jam mulai < jam selesai).'));
+    if (events.some((e) => e.date === date && e.id !== editingId)) return setError(tr('Sudah ada acara khusus pada tanggal tersebut.'));
+    if ((localConfig.blockedDates || []).some((bd) => bd.date === date)) return setError(tr('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.'));
     const recurringMatch = findRecurringBlockedDate(date, localConfig.recurringBlockedDates);
     if (recurringMatch) return setError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`);
     const dateSpecificBlockers = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
-    if (coverage === 'full_day' && dateSpecificBlockers.some((b) => b.date === date)) return setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.');
+    if (coverage === 'full_day' && dateSpecificBlockers.some((b) => b.date === date)) return setError(tr('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'));
 
     const base: Partial<SpecialEventDay> & Pick<SpecialEventDay, 'date' | 'title' | 'purposeId' | 'isPublished' | 'coverage'> = {
       date,
@@ -143,8 +143,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{events.length}</span>}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
                 <span>{tr('Aktifkan Hari Acara Khusus')}</span>
@@ -157,7 +156,6 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, specialEventDaysEnabled: checked }))}
               aria-label={String(t('admin.a11y.activateSpecialDays'))}
             />
-          </div>
         </div>
 
         <fieldset disabled={!enabled} className="space-y-4 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
@@ -168,12 +166,12 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               const v = e.target.value;
               setDraft((d) => ({ ...d, date: v }));
               if (!v) { setError(''); return; }
-              if ((localConfig.blockedDates || []).some((bd) => bd.date === v)) { setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.'); return; }
+              if ((localConfig.blockedDates || []).some((bd) => bd.date === v)) { setError(tr('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.')); return; }
               const rm = findRecurringBlockedDate(v, localConfig.recurringBlockedDates);
               if (rm) { setError(`Tanggal ini sudah tertutup oleh pola berulang: "${rm.reason}".`); return; }
-              if (events.some((ev) => ev.date === v && ev.id !== editingId)) { setError('Sudah ada acara khusus pada tanggal tersebut.'); return; }
+              if (events.some((ev) => ev.date === v && ev.id !== editingId)) { setError(tr('Sudah ada acara khusus pada tanggal tersebut.')); return; }
               const ds = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
-              if ((draft.coverage === 'full_day' || !draft.coverage) && ds.some((b) => b.date === v)) { setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'); return; }
+              if ((draft.coverage === 'full_day' || !draft.coverage) && ds.some((b) => b.date === v)) { setError(tr('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.')); return; }
               setError('');
             }} className={CONFIG_INPUT_CLASS} />
           </div>
@@ -239,7 +237,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
         {error && <p className={CONFIG_ERROR_CLASS} role="status">{error}</p>}
         <div className="flex items-center gap-2">
           <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-            <CalendarPlus className="h-4 w-4" /> {editingId ? 'Simpan' : 'Tambah Hari Acara'}
+            <CalendarPlus className="h-4 w-4" /> {editingId ? tr('Simpan') : tr('Tambah Hari Acara')}
           </button>
           {editingId && (
             <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -264,7 +262,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                         {ev.isPublished !== false ? 'Publik' : 'Draft'}
                       </span>
                       <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-medium ${ev.coverage === 'time_window' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>
-                        {ev.coverage === 'time_window' ? 'Periode waktu' : 'Sepenuh hari'}
+                        {ev.coverage === 'time_window' ? tr('Periode waktu') : tr('Sepenuh hari')}
                       </span>
                     </div>
                     <p className={RECORD_META_CLASS}>

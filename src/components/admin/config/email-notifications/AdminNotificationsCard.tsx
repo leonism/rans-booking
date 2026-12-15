@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
 import { adminEventLabels } from '@/src/components/admin/config/email-notifications/constants';
@@ -39,8 +40,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
       defaultOpen
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
                 <span>{tr('Aktifkan email ke admin')}</span>
@@ -53,15 +53,10 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
               onCheckedChange={(checked) => updateNotification({ adminEnabled: checked })}
               aria-label={tr('Aktifkan email ke admin')}
             />
-          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Event notifikasi</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih notifikasi operasional yang perlu dikirim ke tim pengurus.')}</p>
-            </div>
+          <SectionGroup label="Event notifikasi" helper={tr('Pilih notifikasi operasional yang perlu dikirim ke tim pengurus.')}>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {adminEventLabels.map((item) => {
                 const isSla = item.key === 'pendingSla';
@@ -111,7 +106,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                           >
                             {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
                               <NativeSelectOption key={h} value={h}>
-                                {h === 0 ? '0 Jam (nonaktif)' : `${h} jam`}
+                                {h === 0 ? tr('0 Jam (nonaktif)') : `${h} jam`}
                               </NativeSelectOption>
                             ))}
                           </NativeSelect>
@@ -123,13 +118,9 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 );
               })}
             </div>
-          </div>
+          </SectionGroup>
 
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Penerima</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Tambahkan koordinator lain yang perlu menerima notifikasi admin.')}</p>
-            </div>
+          <SectionGroup label="Penerima" helper={tr('Tambahkan koordinator lain yang perlu menerima notifikasi admin.')}>
             <LabelHint label="Penerima admin tambahan" hint="Email kontak utama organisasi (dari Konten Publik > Profil & Kontak) selalu menerima notifikasi admin. Tambahkan alamat lain di sini untuk koordinator/pengurus tambahan. Maks. 20 penerima; duplikat otomatis diabaikan." />
             <div className="flex gap-2">
               <input
@@ -168,7 +159,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 Belum ada penerima tambahan. Email kontak utama tetap dipakai.
               </div>
             )}
-          </div>
+          </SectionGroup>
         </div>
       </div>
     </SectionCard>

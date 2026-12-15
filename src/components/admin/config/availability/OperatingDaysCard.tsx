@@ -4,6 +4,7 @@ import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data
 import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
@@ -15,6 +16,10 @@ interface OperatingDaysCardProps {
 
 const DAY_FULL_KEYS: Record<number, string> = {
   0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu'
+};
+
+const DAY_SHORT_EN: Record<number, string> = {
+  0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat'
 };
 
 function normalizeHHmmLocal(value: unknown): string {
@@ -33,7 +38,7 @@ function toMinutes(t: string) {
 }
 
 export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const tr = useAdminGlossary();
   const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
   const safeDays = normalizeOperatingDays(localConfig.operatingDays);
@@ -61,7 +66,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
     const sMin = toMinutes(nextStart);
     const eMin = toMinutes(nextEnd);
     if (Number.isFinite(sMin) && Number.isFinite(eMin) && eMin <= sMin) {
-      setDayErrors((prev) => ({ ...prev, [dayId]: `Jam selesai harus lebih lambat dari jam buka (${nextStart}–${nextEnd}).` }));
+      setDayErrors((prev) => ({ ...prev, [dayId]: `${nextStart}–${nextEnd}` }));
       setLocalConfig((prev) => {
         const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
         const prevCurrent = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
@@ -118,11 +123,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Hari Buka')}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.')}</p>
-          </div>
+        <SectionGroup label="Hari Buka" helper="Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.">
           <div className="flex items-center gap-1.5 mb-2">
             <p className="text-xs font-medium text-slate-700">{tr('Hari buka kunjungan')}</p>
             <InlineInfo label={tr('Hari buka kunjungan')} hint={tr('Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru.')} />
@@ -141,21 +142,15 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {day.label}
+                  {language === 'en' ? DAY_SHORT_EN[day.id] : day.label}
                 </button>
               );
             })}
           </div>
-        </div>
+        </SectionGroup>
 
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Jam Khusus per Hari')}</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Default: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa jam khusus mengikuti default.
-              </p>
-            </div>
+        <SectionGroup label="Jam Khusus per Hari" helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}>
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={applyGlobalToAllOpenDays}
@@ -174,7 +169,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                 const effectiveEnd = custom?.end || globalEnd;
                 const isCustom = Boolean(custom);
                 return (
-                  <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
+                  <div key={day.id} className="rounded-xl border border-slate-200/80 p-3">
                     <div className="grid gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900">{tr(DAY_FULL_KEYS[day.id] ?? '')}</p>
@@ -214,7 +209,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                           </div>
                         </div>
                         {dayErrors[day.id] ? (
-                          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
+                          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{String(t('admin.config.endBeforeStart', { range: dayErrors[day.id] }))}</p>
                         ) : null}
                         {!isCustom ? (
                           <p className="mt-2 text-center text-xs text-slate-500">{tr('Ubah jam di atas untuk membuat jadwal khusus hari ini.')}</p>
@@ -226,7 +221,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
               })}
             </div>
           )}
-        </div>
+        </SectionGroup>
       </div>
     </SectionCard>
   );

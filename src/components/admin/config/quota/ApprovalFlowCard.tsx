@@ -4,6 +4,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface ApprovalFlowCardProps {
@@ -22,11 +23,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
     defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Persetujuan</p>
-          <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih bagaimana reservasi baru diproses setelah dikirim.')}</p>
-        </div>
+      <SectionGroup label="Mode Persetujuan" helper="Pilih bagaimana reservasi baru diproses setelah dikirim.">
         <LabelHint
           label="Alur Persetujuan Reservasi"
           hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota/slot dan aturan lainnya terpenuhi."
@@ -63,16 +60,12 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Langsung approved jika kuota ada')}</span>
           </button>
         </div>
-      </div>
+      </SectionGroup>
 
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Perubahan Jadwal')}</p>
-          <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan kapan admin boleh mengubah jadwal reservasi.')}</p>
-        </div>
+      <SectionGroup label="Perubahan Jadwal" helper="Tentukan kapan admin boleh mengubah jadwal reservasi.">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
               setLocalConfig((prev) => ({ ...prev, allowPendingScheduleEdit: !prev.allowPendingScheduleEdit }));
@@ -93,7 +86,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
           </div>
 
           <div
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
               setLocalConfig((prev) => ({ ...prev, allowApprovedScheduleEdit: !prev.allowApprovedScheduleEdit }));
@@ -113,7 +106,7 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
             />
           </div>
         </div>
-      </div>
+      </SectionGroup>
     </div>
   </SectionCard>
   );

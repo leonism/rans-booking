@@ -44,7 +44,7 @@ export const DateSpecificSlotBlocksPanel: React.FC<DateSpecificSlotBlocksPanelPr
   const tr = useAdminGlossary();
   return (
   <>
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Blokir Waktu Tertentu')}</span>
         <span className="hidden h-px flex-1 bg-slate-100 sm:block" />

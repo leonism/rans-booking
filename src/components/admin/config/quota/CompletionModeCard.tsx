@@ -3,6 +3,7 @@ import type { SystemConfig } from '@/src/types/booking';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CompletionModeCardProps {
@@ -21,11 +22,7 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
     defaultOpen={false}
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Penyelesaian</p>
-          <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.')}</p>
-        </div>
+      <SectionGroup label="Mode Penyelesaian" helper="Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.">
         <LabelHint
           label="Mode Penyelesaian Kunjungan"
           hint="Manual: admin menandai Selesai. Otomatis: reservasi disetujui berubah menjadi Selesai setelah waktu kunjungan berakhir + jeda terima kasih."
@@ -68,11 +65,11 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
             <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Otomatis setelah kunjungan + jeda terima kasih')}</span>
           </button>
         </div>
-      </div>
+      </SectionGroup>
 
-      <div className="rounded-xl bg-white p-3 text-xs leading-snug text-slate-600 ring-1 ring-slate-200/70 sm:p-4">
+      <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">
         {tr('Only bookings ')}<span className="font-medium text-slate-700">{tr('Disetujui')}</span>{tr('that can be completed automatically. Bookings ')}<span className="font-medium text-slate-700">{tr('Menunggu')}</span>, <span className="font-medium text-slate-700">{tr('Ditolak')}</span>{tr(', or ')}<span className="font-medium text-slate-700">{tr('Dibatalkan')}</span>{tr('will not change. Admins can still mark Completed earlier in any mode. The auto delay and thank-you email policy are set in ')}<span className="font-medium text-slate-700">{tr('Notifikasi & Otomasi')}</span>.
-      </div>
+      </p>
     </div>
   </SectionCard>
   );

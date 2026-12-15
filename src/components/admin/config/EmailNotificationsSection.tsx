@@ -5,6 +5,7 @@ import { VisitorNotificationsCard } from '@/src/components/admin/config/email-no
 import { AutomationBehaviorCard } from '@/src/components/admin/config/email-notifications/AutomationBehaviorCard';
 import { AdminNotificationsCard } from '@/src/components/admin/config/email-notifications/AdminNotificationsCard';
 import { CalendarSettingsCard } from '@/src/components/admin/config/email-notifications/CalendarSettingsCard';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type NotifMode = 'visitor' | 'admin' | 'automation' | 'calendar';
 
@@ -21,6 +22,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
   onTestCalendarConnection,
   mode = 'visitor',
 }) => {
+  const tr = useAdminGlossary();
   const notificationSettings = useMemo(
     () => normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
     [localConfig.notificationSettings, localConfig.emailNotificationVisitor, localConfig.emailNotificationAdmin]
@@ -69,7 +71,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       setCalendarTest({
         testing: false,
         ok: false,
-        message: 'Tes koneksi kalender tersedia saat admin terhubung ke Google Apps Script webhook.',
+        message: tr('Tes koneksi kalender tersedia saat admin terhubung ke Google Apps Script webhook.'),
       });
       return;
     }

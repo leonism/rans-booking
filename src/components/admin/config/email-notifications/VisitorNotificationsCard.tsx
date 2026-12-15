@@ -1,6 +1,7 @@
 import React from 'react';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { Switch } from '@/src/components/ui/switch';
 import { visitorEventLabels } from '@/src/components/admin/config/email-notifications/constants';
 import type { SystemConfig } from '@/src/types/booking';
@@ -24,8 +25,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
     defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
               <span>{tr('Aktifkan email ke pengunjung')}</span>
@@ -38,17 +38,12 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
             onCheckedChange={(checked) => updateNotification({ visitorEnabled: checked })}
             aria-label={tr('Aktifkan email ke pengunjung')}
           />
-        </div>
       </div>
 
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Event notifikasi</p>
-          <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih email transaksi yang perlu dikirim ke pengunjung.')}</p>
-        </div>
+      <SectionGroup label="Event notifikasi" helper={tr('Pilih email transaksi yang perlu dikirim ke pengunjung.')}>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {visitorEventLabels.map((item) => (
-            <label key={item.key} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <label key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>{tr(item.label)}</span>
@@ -69,7 +64,7 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
             </label>
           ))}
         </div>
-      </div>
+      </SectionGroup>
     </div>
   </SectionCard>
   );

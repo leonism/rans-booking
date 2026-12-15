@@ -6,6 +6,7 @@ import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
 import { useVisitPurposesSection } from '@/src/components/admin/config/useVisitPurposesSection';
 import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS, CONFIG_TEXTAREA_CLASS, CONFIG_SELECT_ALIGN_CLASS, CONFIG_HELP_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { RECORD_ICON_ACTION_CLASS as ACTION_BTN } from '@/src/components/admin/config/shared/recordCardStyles';
@@ -26,49 +27,19 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
   const { t } = useI18n();
   const tr = useAdminGlossary();
   const vm = useVisitPurposesSection({ localConfig, setLocalConfig, defaultOpen });
-  const { open, setOpen, contentId, purposes, confirmRemoveIndex } = vm;
+  const { purposes, confirmRemoveIndex } = vm;
   const confirmRemoveTarget = confirmRemoveIndex !== null ? purposes[confirmRemoveIndex] ?? null : null;
   const [dragIndex, setDragIndex] = React.useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = React.useState<number | null>(null);
 
   return (
-    <section className="rounded-xl border border-slate-200/80 bg-slate-50/40">
-      <div className="flex items-start gap-2 p-4 sm:p-5 sm:pb-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 sm:text-[length:var(--text-15)]">{tr('Tujuan Utama Kunjungan')}</h3>
-            <InlineInfo
-              label="Tujuan Utama Kunjungan"
-              hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
-            />
-          </div>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca.')}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Tooltip placement="top">
-            <TooltipTrigger>
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                aria-controls={contentId}
-                aria-label={tr(open ? 'Sembunyikan Tujuan Utama Kunjungan' : 'Tampilkan Tujuan Utama Kunjungan')}
-                className={[
-                  'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
-                  'transition-colors hover:bg-slate-50 hover:text-slate-700',
-                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary',
-                ].join(' ')}
-              >
-                <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent showArrow>{String(t(open ? 'admin.common.hideSection' : 'admin.common.showSection'))}</TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-
-      {open ? (
-        <div id={contentId} className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+    <SectionCard
+      title="Tujuan Utama Kunjungan"
+      description="Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca."
+      hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
+      defaultOpen={defaultOpen}
+    >
+        <div className="space-y-4">
           <div>
           <div className="space-y-2.5">
             {purposes.map((purpose, index) => {
@@ -216,7 +187,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                         disabled={purposes.length <= 1}
                         className={ACTION_BTN}
                         aria-label={`Hapus tujuan ${purpose.label || purpose.id}`}
-                        title={purposes.length <= 1 ? 'Minimal satu tujuan harus tersedia' : 'Hapus tujuan'}
+                        title={purposes.length <= 1 ? tr('Minimal satu tujuan harus tersedia') : tr('Hapus tujuan')}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -335,7 +306,6 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
             </Tooltip>
           </div>
         </div>
-      ) : null}
 
       {confirmRemoveTarget && confirmRemoveIndex !== null && (
         <ConfirmDialog
@@ -361,6 +331,6 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
           onDismiss={vm.dismissUndoAction}
         />
       )}
-    </section>
+    </SectionCard>
   );
 };

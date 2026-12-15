@@ -8,6 +8,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { CONFIG_ERROR_CLASS, CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import {
   RECORD_ACTIONS_CLASS,
@@ -30,18 +31,18 @@ interface RecurringBlockedDatesSectionProps {
   defaultOpen?: boolean;
 }
 
-function formatRuleSummary(rule: RecurringBlockedDate): string {
+function formatRuleSummary(rule: RecurringBlockedDate, tr: (text: string) => string): string {
   const monthText = !rule.months || rule.months.length === 0 || rule.months.length === 12
-    ? 'setiap bulan'
-    : `bulan ${rule.months.map((m) => MONTH_OPTIONS.find((o) => o.value === m)?.label || m).join(', ')}`;
-  if (rule.type === 'day_of_month') return `Setiap tanggal ${rule.day}, ${monthText}`;
+    ? tr('setiap bulan')
+    : `${tr('bulan')} ${rule.months.map((m) => MONTH_OPTIONS.find((o) => o.value === m)?.label || m).join(', ')}`;
+  if (rule.type === 'day_of_month') return `${tr('Setiap tanggal')} ${rule.day}, ${monthText}`;
   const nthLabel = NTH_OPTIONS.find((o) => o.value === rule.nth)?.label || String(rule.nth);
   const weekdayLabel = WEEKDAY_OPTIONS.find((o) => o.value === rule.weekday)?.label || String(rule.weekday);
   return `${nthLabel} ${weekdayLabel}, ${monthText}`;
 }
 
-function ruleTypeLabel(rule: RecurringBlockedDate): string {
-  return rule.type === 'day_of_month' ? 'Tanggal Bulanan' : 'Pola Mingguan';
+function ruleTypeLabel(rule: RecurringBlockedDate, tr: (text: string) => string): string {
+  return rule.type === 'day_of_month' ? tr('Tanggal Bulanan') : tr('Pola Mingguan');
 }
 
 export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSectionProps> = ({ localConfig, setLocalConfig, defaultOpen = true }) => {
@@ -60,8 +61,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
       defaultOpen={defaultOpen}
     >
       <div className="space-y-5">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
                 <span>{tr('Aktifkan Pola Tanggal Berulang')}</span>
@@ -70,15 +70,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.')}</span>
             </span>
             <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateRecurring'))} />
-          </div>
         </div>
 
         <fieldset disabled={!enabled} className="space-y-5 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
-          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tambah Aturan')}</span>
-              <span className="hidden h-px flex-1 bg-slate-100 sm:block" />
-            </div>
+          <SectionGroup label={tr('Tambah Aturan')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="min-w-0">
                 <LabelHint htmlFor={vm.patternTypeId} label="Jenis Pola" hint="Pilih pola tanggal tertentu setiap bulan atau pola minggu + hari." />
@@ -134,7 +129,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                 })}
               </div>
             </div>
-          </div>
+          </SectionGroup>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -158,10 +153,10 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                     <div className={RECORD_CARD_ROW_CLASS}>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-11)] font-medium text-slate-600">{ruleTypeLabel(rule)}</span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-11)] font-medium text-slate-600">{ruleTypeLabel(rule, tr)}</span>
                           <p className={RECORD_TITLE_CLASS}>{rule.reason}</p>
                         </div>
-                        <p className={RECORD_META_CLASS}>{formatRuleSummary(rule)}</p>
+                        <p className={RECORD_META_CLASS}>{formatRuleSummary(rule, tr)}</p>
                       </div>
                       <div className={RECORD_ACTIONS_CLASS}>
                         <button type="button" onClick={() => vm.setPendingDeleteId(rule.id)} aria-label={`Hapus aturan ${rule.reason}`} title={String(t('admin.a11y.deleteRecurringRule'))} className={RECORD_ICON_ACTION_CLASS}>

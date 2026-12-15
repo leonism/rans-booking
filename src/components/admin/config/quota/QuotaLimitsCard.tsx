@@ -6,6 +6,7 @@ import { Switch } from '@/src/components/ui/switch';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { CONFIG_INPUT_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
@@ -86,11 +87,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
       defaultOpen
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Batas Waktu Pemesanan')}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.')}</p>
-          </div>
+        <SectionGroup label={tr('Batas Waktu Pemesanan')} helper={tr('Kontrol seberapa dekat ke waktu kunjungan reservasi masih dapat dibuat.')}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div className="min-w-0">
               <LabelHint
@@ -110,13 +107,13 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                   .sort((a, b) => a - b)
                   .map((hours) => (
                     <NativeSelectOption key={hours} value={hours}>
-                      {hours === 0 ? '0 Jam (tanpa batas minimal)' : `${hours} Jam`}
+                      {hours === 0 ? tr('0 Jam (tanpa batas minimal)') : `${hours} Jam`}
                     </NativeSelectOption>
                   ))}
               </NativeSelect>
             </div>
             <div
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5 transition-colors hover:bg-slate-50"
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                 updatePolicies({ leadTimeOverride: { allowAdmin: !policies.leadTimeOverride.allowAdmin } });
@@ -139,13 +136,9 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               />
             </div>
           </div>
-        </div>
+        </SectionGroup>
 
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Kuota Pengunjung')}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{tr('Atur kapasitas per slot dan per hari, beserta pengecualian admin.')}</p>
-          </div>
+        <SectionGroup label={tr('Kuota Pengunjung')} helper={tr('Atur kapasitas per slot dan per hari, beserta pengecualian admin.')}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div className="space-y-3">
               <div>
@@ -195,7 +188,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 <p className="mt-1.5 text-xs text-slate-500">{tr('Batas maksimal tamu yang dapat dipesan dalam satu slot waktu kunjungan.')}</p>
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ slotCapacityOverride: { allowAdmin: !policies.slotCapacityOverride.allowAdmin } });
@@ -242,7 +235,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                 )}
               </div>
               <div
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70 transition-colors hover:bg-slate-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5 transition-colors hover:bg-slate-50"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button[role="switch"]')) return;
                   updatePolicies({ dailyCapacityOverride: { allowAdmin: !policies.dailyCapacityOverride.allowAdmin } });
@@ -266,9 +259,9 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </SectionGroup>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.')}</div>
+        <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">{tr('Tanggal diblokir, hari non-operasional, dan slot yang sudah lewat tetap tidak dapat dioverride.')}</p>
       </div>
     </SectionCard>
   );

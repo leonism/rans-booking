@@ -229,7 +229,7 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
           />
         </div>
       ) : (
-        <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
             <span className="flex items-center gap-1.5 font-medium text-slate-700 sm:text-[length:var(--text-13)]">
               <span>Editor Visual</span>

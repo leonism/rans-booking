@@ -2,6 +2,7 @@ import React from 'react';
 import type { SystemConfig } from '@/src/types/booking';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { Switch } from '@/src/components/ui/switch';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
@@ -25,8 +26,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
                 <span>{tr('Aktifkan layanan mandiri publik')}</span>
@@ -50,16 +50,11 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
               }
               aria-label={tr('Aktifkan layanan mandiri publik')}
             />
-          </div>
         </div>
 
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Izin Aksi Publik</p>
-            <p className="mt-0.5 text-xs text-slate-500">{tr('Tentukan aksi apa saja yang boleh dilakukan pengunjung saat self-service aktif.')}</p>
-          </div>
+        <SectionGroup label="Izin Aksi Publik" helper="Tentukan aksi apa saja yang boleh dilakukan pengunjung saat self-service aktif.">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>{tr('Izinkan pembatalan publik')}</span>
@@ -82,7 +77,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                 disabled={!workflow?.publicSelfServiceEnabled}
               />
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
                   <span>{tr('Izinkan ubah jadwal publik')}</span>
@@ -106,7 +101,7 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
               />
             </div>
           </div>
-        </div>
+        </SectionGroup>
       </div>
     </SectionCard>
   );

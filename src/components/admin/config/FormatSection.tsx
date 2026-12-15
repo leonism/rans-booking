@@ -4,6 +4,7 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -44,11 +45,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         defaultOpen={false}
       >
         <div className="space-y-4">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Pengaturan Format')}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}</p>
-            </div>
+          <SectionGroup label={tr('Pengaturan Format')} helper={tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
@@ -107,10 +104,9 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                 </NativeSelect>
               </div>
             </div>
-          </div>
+          </SectionGroup>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pratinjau</p>
+          <SectionGroup label="Pratinjau">
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">{tr('Tanggal hari ini:')}<span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>
@@ -119,7 +115,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               </p>
             </div>
             <p className="mt-2 text-[length:var(--text-11)] leading-snug text-slate-500">{tr('Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.')}</p>
-          </div>
+          </SectionGroup>
         </div>
       </SectionCard>
     </div>

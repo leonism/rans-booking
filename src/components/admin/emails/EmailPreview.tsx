@@ -48,14 +48,14 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
   const handleSendTest = async () => {
     if (!contactEmail) {
       setSendState('error');
-      setSendMessage('Email Pengurus belum diatur di konfigurasi.');
+      setSendMessage(tr('Email Pengurus belum diatur di konfigurasi.'));
       return;
     }
     setSendState('sending');
     setSendMessage('');
     const result = await onSendTestEmail(subject, body, selectedAdditional);
     setSendState(result.ok ? 'success' : 'error');
-    setSendMessage(result.message || (result.ok ? 'Email uji coba berhasil dikirim.' : 'Gagal mengirim email uji coba.'));
+    setSendMessage(result.message || (result.ok ? tr('Email uji coba berhasil dikirim.') : tr('Gagal mengirim email uji coba.')));
   };
 
   return (
@@ -68,7 +68,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
         <span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Render HTML &amp; CSS</span>
       </div>
 
-      <div className="space-y-3 rounded-2xl bg-slate-50/60 p-3 ring-1 ring-slate-200/70 sm:p-4">
+      <div className="space-y-3">
         {/* Email Header Simulation */}
         <div className="space-y-1.5 rounded-xl bg-white p-3 text-xs ring-1 ring-slate-100 sm:text-[length:var(--text-13)]">
           <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                 </Tooltip>
               </div>
               <p className="text-[length:var(--text-11)] text-slate-500">
-                {tr('Kirim ke')} <strong className="font-medium text-slate-600">{contactEmail || 'Email Pengurus (belum diatur)'}</strong>{tr('dan anda dapat menambahkan email lainnya')}</p>
+                {tr('Kirim ke')} <strong className="font-medium text-slate-600">{contactEmail || tr('Email Pengurus (belum diatur)')}</strong>{tr('dan anda dapat menambahkan email lainnya')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -145,16 +145,16 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
                       ) : (
                         <Send className="h-4 w-4" aria-hidden="true" />
                       )}
-                      <span>{sendState === 'sending' ? 'Mengirim…' : 'Kirim'}</span>
+                      <span>{sendState === 'sending' ? tr('Mengirim…') : tr('Kirim')}</span>
                     </button>
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>
                   {!canSendTest
-                    ? 'Anda tidak memiliki izin mengirim email uji.'
+                    ? tr('Anda tidak memiliki izin mengirim email uji.')
                     : contactEmail
                       ? `Kirim uji coba ke ${contactEmail}${selectedAdditional.length > 0 ? ` + ${selectedAdditional.length} penerima tambahan` : ''}`
-                      : 'Email Pengurus belum diatur'}
+                      : tr('Email Pengurus belum diatur')}
                 </TooltipContent>
               </Tooltip>
             </div>

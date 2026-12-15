@@ -3,6 +3,7 @@ import type { SystemConfig } from '@/src/types/booking';
 import { normalizeSecuritySettings } from '@/src/data/mockDatabase';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { CONFIG_INPUT_CLASS, CONFIG_HELP_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
@@ -33,11 +34,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
         defaultOpen
       >
         <div className="space-y-4">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Sesi Admin')}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.')}</p>
-            </div>
+          <SectionGroup label={tr('Sesi Admin')} helper={tr('Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint
@@ -55,13 +52,9 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
                 <p className={CONFIG_HELP_CLASS}>{tr('Sesi yang sudah ada tetap berlaku sampai TTL-nya berakhir.')}</p>
               </div>
             </div>
-          </div>
+          </SectionGroup>
 
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Consent & Retensi Audit</p>
-              <p className="mt-0.5 text-xs text-slate-500">{tr('Kelola versi persetujuan reservasi dan kebijakan penyimpanan log.')}</p>
-            </div>
+          <SectionGroup label="Consent & Retensi Audit" helper={tr('Kelola versi persetujuan reservasi dan kebijakan penyimpanan log.')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint
@@ -93,10 +86,10 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
                 <p className={CONFIG_HELP_CLASS}>0 = simpan selamanya. Pembersihan dijalankan oleh otomasi harian.</p>
               </div>
             </div>
-          </div>
+          </SectionGroup>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>{tr('Log Aktivitas')}</strong>.
-          </div>
+          <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">{tr('Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab')}<strong>{tr('Log Aktivitas')}</strong>.
+          </p>
         </div>
       </SectionCard>
     </div>

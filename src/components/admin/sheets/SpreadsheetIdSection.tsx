@@ -37,7 +37,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
   };
 
   return (
-    <div className="space-y-3 rounded-xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
+    <div className="space-y-3">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <LabelHint
@@ -73,7 +73,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
           type="button"
           onClick={handleSaveSheetId}
           disabled={saveState === 'saving' || readOnly}
-          title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan Spreadsheet ID.' : undefined}
+          title={readOnly ? tr('Akun hanya-baca tidak dapat menyimpan Spreadsheet ID.') : undefined}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveState === 'saving' ? (
@@ -83,7 +83,7 @@ export const SpreadsheetIdSection: React.FC<SpreadsheetIdSectionProps> = ({
           ) : (
             <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{saveState === 'saving' ? 'Menyimpan…' : 'Simpan ID'}</span>
+          <span>{saveState === 'saving' ? tr('Menyimpan…') : tr('Simpan ID')}</span>
         </button>
       </div>
       {saveState === 'error' && (
