@@ -194,7 +194,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                       title={String(t('admin.nav.account'))}
                       className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-slate-100"
                     >
-                      <User className="h-4 w-4" aria-hidden="true" />
+                      {sessionUser?.avatarUrl ? (
+                        <img src={sessionUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-600" aria-hidden="true" />
+                      ) : (
+                        <User className="h-4 w-4" aria-hidden="true" />
+                      )}
                       <span>{String(t('admin.nav.account'))}</span>
                     </button>
                     <button
@@ -203,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       aria-haspopup="menu"
                       aria-expanded={mobileMenuOpen}
                       aria-label={sessionUser?.displayName || sessionUser?.email || 'User menu'}
-                      className="hidden h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-brand-primary bg-white text-brand-dark ring-0 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:border-rose-400 dark:bg-slate-900 dark:text-rose-100 dark:hover:bg-slate-800"
+                      className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-brand-primary bg-white text-brand-dark ring-0 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:hidden dark:border-brand-primary dark:bg-slate-900 dark:text-rose-100 dark:hover:bg-slate-800"
                     >
                       {sessionUser?.avatarUrl ? (
                         <img src={sessionUser.avatarUrl} alt="" className="h-full w-full object-cover" />

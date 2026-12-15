@@ -96,6 +96,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
 
   const draftKey = `rans_profile_draft:${user?.id || 'anon'}`;
   const savedKey = `rans_profile_saved:${user?.id || 'anon'}`;
+  const avatarCacheKey = `rans_profile_avatar:${user?.id || 'anon'}`;
   const readJson = (key: string) => {
     try {
       const raw = localStorage.getItem(key);
@@ -104,8 +105,26 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
       return parsed && typeof parsed === 'object' ? parsed as any : null;
     } catch { return null; }
   };
-  const initialDraft = readJson(draftKey);
+  const readAvatarCache = () => {
+    try { return localStorage.getItem(avatarCacheKey) || ''; } catch { return ''; }
+  };
+  const initialDraftRaw = readJson(draftKey);
   const savedHint = readJson(savedKey);
+  // Drop stale drafts (e.g. avatar-only saves from older builds) that carry no real edits.
+  const initialDraft = (() => {
+    if (!initialDraftRaw) return null;
+    const b = buildBaseline(user);
+    if (!b.username && savedHint?.username) b.username = String(savedHint.username).trim();
+    if (!b.displayName && savedHint?.displayName) b.displayName = String(savedHint.displayName).trim();
+    const draftDirty = (typeof initialDraftRaw.displayName === 'string' ? initialDraftRaw.displayName : b.displayName).trim() !== b.displayName
+      || (typeof initialDraftRaw.username === 'string' ? initialDraftRaw.username : b.username).trim() !== b.username
+      || JSON.stringify(defaultPrefs(initialDraftRaw.prefs ?? user?.preferences)) !== JSON.stringify(b.prefs);
+    if (!draftDirty) {
+      try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+      return null;
+    }
+    return initialDraftRaw;
+  })();
 
   const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
   const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || savedHint?.displayName || ''));
@@ -113,7 +132,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const [avatarUrl, setAvatarUrl] = useState(
     typeof initialDraft?.avatarUrl === 'string' && initialDraft.avatarUrl
       ? initialDraft.avatarUrl
-      : (user?.avatarUrl || '')
+      : (user?.avatarUrl || readAvatarCache() || '')
   );
   const [prefs, setPrefs] = useState(() => initialDraft?.prefs ? defaultPrefs(initialDraft.prefs) : defaultPrefs(user?.preferences));
   const [saving, setSaving] = useState(false);
@@ -141,6 +160,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
       }
     } catch { /* ignore */ }
   }, [savedKey, baseline.username, baseline.displayName]);
+
+  useEffect(() => {
+    try {
+      if (avatarUrl) localStorage.setItem(avatarCacheKey, avatarUrl);
+    } catch { /* ignore */ }
+  }, [avatarCacheKey, avatarUrl]);
 
   useEffect(() => {
     const next = buildBaseline(user);
@@ -187,7 +212,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
 
   useEffect(() => {
     try {
-      if (dirty || avatarUrl) {
+      if (dirty) {
         localStorage.setItem(draftKey, JSON.stringify({ activeSubTab, displayName, username, avatarUrl, prefs }));
       } else {
         localStorage.removeItem(draftKey);
@@ -259,11 +284,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
       if (!url) throw new Error('Avatar URL missing.');
       setAvatarUrl(url);
       if (res?.user) {
+        const serverPrefs = res.user.preferences as UserPreferences | undefined;
+        const nextPrefs = serverPrefs && Object.keys(serverPrefs).length > 0 ? defaultPrefs(serverPrefs) : prefs;
         onProfileUpdated?.({
           id: res.user.id, email: res.user.email, displayName: res.user.displayName, username: res.user.username,
           roleId: res.user.roleId, roleName: res.user.roleName || user.roleName || '', status: res.user.status,
           permissions: Array.isArray(res.user.permissions) ? res.user.permissions : (user.permissions || []),
-          avatarUrl: res.user.avatarUrl || url, preferences: (res.user.preferences as any) ?? prefs,
+          avatarUrl: res.user.avatarUrl || url, preferences: nextPrefs,
         });
       } else {
         onProfileUpdated?.({ ...user, avatarUrl: url } as any);

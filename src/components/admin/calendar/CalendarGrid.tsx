@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarCheck2, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { getDailyCapacity } from '@/src/data/mockDatabase';
 import { todayString } from '@/src/utils/date';
@@ -214,24 +214,37 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         </div>
         <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:justify-end">
           {onViewModeChange && viewMode && (
-            <div className="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1" role="tablist" aria-label={String(t('admin.calendar.viewMonth'))}>
-              {([
-                { id: 'month', label: String(t('admin.calendar.viewMonth')) },
-                { id: 'week', label: String(t('admin.calendar.viewWeek')) },
-                { id: 'today', label: String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today')), action: onToday },
-                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')) },
-              ] as const).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role={item.id === 'today' ? undefined : 'tab'}
-                  aria-selected={item.id === 'today' ? undefined : viewMode === item.id}
-                  onClick={() => item.id === 'today' ? onToday() : onViewModeChange(item.id as 'month' | 'week' | 'agenda')}
-                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="inline-flex items-center gap-1">
+              <div className="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1" role="tablist" aria-label={String(t('admin.calendar.viewMonth'))}>
+                {([
+                  { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
+                  { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
+                  { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
+                ] as const).map((item) => {
+                  const Icon = item.Icon;
+                  return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === item.id}
+                    onClick={() => onViewModeChange(item.id)}
+                    className={`inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={onToday}
+                className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-1.5 text-[length:var(--text-11)] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs"
+              >
+                <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today'))}</span>
+              </button>
             </div>
           )}
           <button type="button" onClick={onPrevMonth} aria-label={String(t('admin.a11y.prevMonth'))} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:scale-95 sm:inline-flex sm:h-9 sm:w-9"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>

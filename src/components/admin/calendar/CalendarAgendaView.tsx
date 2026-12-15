@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 import { useI18n } from '@/src/i18n/LanguageContext';
-import { CalendarX2 } from 'lucide-react';
+import { CalendarDays, CalendarRange, CalendarX2, List } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, todayString } from '@/src/utils/date';
 import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
@@ -97,13 +97,14 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
           {onViewModeChange && viewMode && (
             <div className="inline-flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label={String(t('admin.calendar.modeSwitch'))}>
               {([
-                { id: 'month', label: String(t('admin.calendar.viewMonth')) },
-                { id: 'week', label: String(t('admin.calendar.viewWeek')) },
-                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')) },
-              ] as const).map(({ id, label }) => (
+                { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
+                { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
+                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
+              ] as const).map(({ id, label, Icon }) => (
                 <button key={id} type="button" role="tab" aria-selected={viewMode === id} onClick={() => onViewModeChange(id)}
-                  className={`inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none ${viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
-                  {label}
+                  className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none ${viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
