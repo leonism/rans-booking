@@ -123,7 +123,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <SectionGroup label="Hari Buka" helper="Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.">
+        <div className="space-y-3">
           <div className="flex items-center gap-1.5 mb-2">
             <p className="text-xs font-medium text-slate-700">{tr('Hari buka kunjungan')}</p>
             <InlineInfo label={tr('Hari buka kunjungan')} hint={tr('Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru.')} />
@@ -147,7 +147,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
               );
             })}
           </div>
-        </SectionGroup>
+        </div>
 
         <SectionGroup label="Jam Khusus per Hari" helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}>
           <div className="flex justify-end">

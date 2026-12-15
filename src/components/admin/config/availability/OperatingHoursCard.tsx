@@ -108,7 +108,6 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
       </div>
     </div>
     {timeError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200/70">{String(t('admin.config.endBeforeStart', { range: timeError }))}</p>}
-    <p className="text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Interval slot menentukan opsi waktu yang ditampilkan di formulir booking publik.')}</p>
   </SectionCard>
   );
 };
