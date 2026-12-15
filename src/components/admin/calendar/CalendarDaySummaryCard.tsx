@@ -35,7 +35,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
 
   if (!selectedDate || !capacity) {
     return (
-      <div className={`rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-4 sm:p-5 ${className}`}>
+      <div className={`rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-4 sm:p-5 ${className}`}>
         <h3 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
           <FileText className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
           <span>{String(t('admin.a11y.dailyDetail'))}</span>
@@ -89,7 +89,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-4 sm:p-5 ${className}`}>
+    <div className={`rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-4 sm:p-5 ${className}`}>
       <div className="flex items-start justify-between gap-2 border-b border-slate-200/80 pb-3 dark:border-slate-700">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">

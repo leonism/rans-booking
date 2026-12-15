@@ -84,7 +84,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   const maxVisitors = Number(config.maxVisitorsPerDay) || 25;
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
+    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
       <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2">
@@ -108,14 +108,14 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                 { id: 'agenda', label: String(t('admin.calendar.viewAgenda')) },
               ] as const).map((item) => (
                 <button key={item.id} type="button" role={item.id === 'today' ? undefined : 'tab'} aria-selected={item.id === 'today' ? undefined : viewMode === item.id} onClick={() => item.id === 'today' ? onToday() : onViewModeChange(item.id as 'month' | 'week' | 'agenda')}
-                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
+                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
                   {item.label}
                 </button>
               ))}
             </div>
           )}
           {!(onViewModeChange && viewMode) && (
-            <button type="button" onClick={onToday} className="inline-flex h-8 items-center rounded-xl bg-white px-2 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:h-9 sm:px-2.5 sm:text-xs">{String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today'))}</button>
+            <button type="button" onClick={onToday} className="inline-flex h-8 items-center rounded-xl bg-white px-2 text-[length:var(--text-11)] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:h-9 sm:px-2.5 sm:text-xs">{String(t('admin.calendar.today')) === 'admin.calendar.today' ? String(t('admin.a11y.today')) : String(t('admin.calendar.today'))}</button>
           )}
           <button type="button" onClick={onPrevWeek} aria-label={String(t('admin.a11y.prevWeek'))} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:inline-flex sm:h-9 sm:w-9"><ChevronLeft className="h-4 w-4 text-slate-600" /></button>
           <button type="button" onClick={onNextWeek} aria-label={String(t('admin.a11y.nextWeek'))} className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 transition-colors hover:bg-slate-50 sm:inline-flex sm:h-9 sm:w-9"><ChevronRight className="h-4 w-4 text-slate-600" /></button>

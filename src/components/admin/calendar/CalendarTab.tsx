@@ -37,7 +37,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
 
   return (
     <div className="space-y-3 sm:space-y-6">
-      <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-[#0F172A] dark:lg:ring-slate-800">
+      <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-slate-900 dark:lg:ring-slate-800">
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label={String(tr('admin.a11y.loadingCalendar'))}>
             <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2 lg:row-start-1">

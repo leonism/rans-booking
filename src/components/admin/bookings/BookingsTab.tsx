@@ -120,8 +120,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   return (
     <>
-      <div className="space-y-4 sm:space-y-6 dark:bg-[#0F172A]">
-        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-[#0F172A] dark:lg:ring-slate-800">
+      <div className="space-y-4 sm:space-y-6 dark:bg-slate-900">
+        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-slate-900 dark:lg:ring-slate-800">
           {/* Tablet vertical orientation: pair capacity + daftar reservasi toolbar */}
           <div
             className={[

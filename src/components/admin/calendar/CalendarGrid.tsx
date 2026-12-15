@@ -191,7 +191,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   ] as const;
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-[#0F172A] p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
+    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
       {/* Calendar Month Header */}
       <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
@@ -227,7 +227,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                   role={item.id === 'today' ? undefined : 'tab'}
                   aria-selected={item.id === 'today' ? undefined : viewMode === item.id}
                   onClick={() => item.id === 'today' ? onToday() : onViewModeChange(item.id as 'month' | 'week' | 'agenda')}
-                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}
+                  className={`inline-flex min-h-8 items-center justify-center rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${item.id !== 'today' && viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   {item.label}
                 </button>

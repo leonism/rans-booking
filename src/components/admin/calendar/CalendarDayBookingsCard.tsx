@@ -28,7 +28,7 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
   const capacity = getDailyCapacity(selectedDate, config, bookings);
 
   return (
-    <div className={`rounded-none border-0 bg-transparent max-md:dark:!bg-[#0F172A] px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
+    <div className={`rounded-none border-0 bg-transparent max-md:dark:!bg-slate-900 px-0 py-4 sm:py-5 md:rounded-2xl md:border md:border-slate-200/90 md:bg-white md:p-5 ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-2 px-4 sm:px-5 md:px-0">
         <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
           <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
