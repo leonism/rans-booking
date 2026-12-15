@@ -18,11 +18,10 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
     id="completion-mode"
     title="Penyelesaian Reservasi"
     description="Tentukan kapan reservasi yang disetujui berubah menjadi Selesai dan kapan ucapan terima kasih dikirim."
-    hint="Pengaturan penyelesaian kunjungan disetujui. Reservasi pending/ditolak/dibatalkan tidak akan diselesaikan otomatis."
     defaultOpen={false}
   >
     <div className="space-y-4">
-      <SectionGroup label="Mode Penyelesaian" helper="Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.">
+      <SectionGroup helper="Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.">
         <LabelHint
           label="Mode Penyelesaian Kunjungan"
           hint="Manual: admin menandai Selesai. Otomatis: reservasi disetujui berubah menjadi Selesai setelah waktu kunjungan berakhir + jeda terima kasih."
@@ -68,7 +67,7 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
       </SectionGroup>
 
       <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">
-        {tr('Only bookings ')}<span className="font-medium text-slate-700">{tr('Disetujui')}</span>{tr('that can be completed automatically. Bookings ')}<span className="font-medium text-slate-700">{tr('Menunggu')}</span>, <span className="font-medium text-slate-700">{tr('Ditolak')}</span>{tr(', or ')}<span className="font-medium text-slate-700">{tr('Dibatalkan')}</span>{tr('will not change. Admins can still mark Completed earlier in any mode. The auto delay and thank-you email policy are set in ')}<span className="font-medium text-slate-700">{tr('Notifikasi & Otomasi')}</span>.
+        {tr('Hanya reservasi Disetujui yang dapat diselesaikan otomatis. Reservasi Menunggu, Ditolak, atau Dibatalkan tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun. Jeda otomatis dan kebijakan email terima kasih diatur di bagian Otomasi.')}
       </p>
     </div>
   </SectionCard>

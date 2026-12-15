@@ -85,7 +85,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
             />
         </div>
 
-        <SectionGroup label="Syarat Auto-approve" helper="Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi." className={cond.enabled ? '' : 'opacity-60'}>
+        <SectionGroup helper="Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi." className={cond.enabled ? '' : 'opacity-60'}>
           <div className="space-y-4">
             <div className="max-w-xs">
               <LabelHint

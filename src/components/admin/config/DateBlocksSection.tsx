@@ -33,7 +33,6 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
       id="blockers-dates"
       title="Tanggal Libur & Pengecualian"
       description="Blokir tanggal penuh atau jam tertentu pada tanggal spesifik."
-      hint="Blokir tanggal tertentu (libur, acara internal, renovasi) agar tidak bisa dipesan pengunjung. Anda juga bisa memblokir jam tertentu pada tanggal tertentu."
       defaultOpen={defaultOpen}
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{localConfig.blockedDates.length}</span>}
     >
@@ -44,7 +43,6 @@ export const DateBlocksSection: React.FC<DateBlocksSectionProps> = ({
               <span>{tr('Aktifkan Tanggal Libur & Pengecualian')}</span>
               <InlineInfo label="Aktifkan Tanggal Libur & Pengecualian" hint="Jika nonaktif, blokir tanggal penuh dan blokir jam pada tanggal tertentu diabaikan." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan tanggal libur & pengecualian.')}</span>
           </span>
           <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, blockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateBlockedDates'))} />
         </div>

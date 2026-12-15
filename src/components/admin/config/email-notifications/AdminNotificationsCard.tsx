@@ -46,7 +46,6 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                 <span>{tr('Aktifkan email ke admin')}</span>
                 <InlineInfo label="Aktifkan email ke admin" hint="Saklar utama untuk notifikasi operasional ke pengurus. Jika dimatikan, alert reservasi baru/SLA/ringkasan harian tidak dikirim. Email kontak utama dan penerima tambahan tetap tersimpan untuk digunakan saat diaktifkan kembali." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Master toggle untuk semua notifikasi admin.')}</span>
             </span>
             <Switch
               checked={notificationSettings.adminEnabled}

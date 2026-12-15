@@ -67,7 +67,6 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
                 <span>{tr('Aktifkan Pola Tanggal Berulang')}</span>
                 <InlineInfo label="Aktifkan Pola Tanggal Berulang" hint="Jika nonaktif, semua aturan pola tanggal berulang diabaikan dan tidak memblokir tanggal." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan pola tanggal berulang.')}</span>
             </span>
             <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, recurringBlockedDatesEnabled: checked }))} aria-label={String(t('admin.a11y.activateRecurring'))} />
         </div>

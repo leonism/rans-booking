@@ -43,12 +43,11 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
           </span>
           <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Aktifkan sinkronisasi kalender')} />
       </div>
 
-      <SectionGroup label="Detail kalender" helper={tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')} className="space-y-3">
+      <SectionGroup helper={tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')} className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <LabelHint

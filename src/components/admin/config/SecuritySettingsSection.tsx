@@ -30,7 +30,6 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
         id="security-session"
         title={String(t('admin.a11y.sessionAndConsent'))}
         description={String(t('admin.configSections.securityDesc'))}
-        hint="Pengaturan keamanan dasar dan tata kelola data. Perubahan sesi berlaku untuk sesi admin baru setelah disimpan."
         defaultOpen
       >
         <div className="space-y-4">
@@ -39,7 +38,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
               <div>
                 <LabelHint
                   label="Batas waktu sesi admin (jam)"
-                  hint="Durasi sesi portal admin setelah autentikasi Google Sign-In (1–168 jam). Google memverifikasi identitas saat login; pengaturan ini menentukan berapa lama sesi portal admin tetap aktif. Berlaku untuk sesi baru setelah konfigurasi disimpan; mode webhook/GAS dan Express mengikuti nilai ini."
+                  hint="Google memverifikasi identitas saat login; pengaturan ini menentukan berapa lama sesi portal admin tetap aktif."
                 />
                 <input
                   type="number"
@@ -49,7 +48,6 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ sessionTimeoutHours: Number(e.target.value) || 6 })}
                   className={CONFIG_INPUT_CLASS}
                 />
-                <p className={CONFIG_HELP_CLASS}>{tr('Sesi yang sudah ada tetap berlaku sampai TTL-nya berakhir.')}</p>
               </div>
             </div>
           </SectionGroup>

@@ -21,7 +21,6 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
     id="visitor-notifications"
     title="Notifikasi Pengunjung"
     description="Atur kanal/event email yang dikirim ke pengunjung."
-    hint="Master toggle dan toggle per event untuk email pengunjung."
     defaultOpen
   >
     <div className="space-y-4">
@@ -31,7 +30,6 @@ export const VisitorNotificationsCard: React.FC<VisitorNotificationsCardProps> =
               <span>{tr('Aktifkan email ke pengunjung')}</span>
               <InlineInfo label="Aktifkan email ke pengunjung" hint="Saklar utama untuk semua email transaksi ke pengunjung. Jika dimatikan, tidak ada email pengunjung yang dikirim meskipun event individual aktif. Gunakan saat maintenance komunikasi atau saat channel email belum siap." />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Master toggle untuk semua email pengunjung.')}</span>
           </span>
           <Switch
             checked={notificationSettings.visitorEnabled}

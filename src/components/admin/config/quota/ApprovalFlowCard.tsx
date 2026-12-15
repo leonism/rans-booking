@@ -18,12 +18,10 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
   <SectionCard
     id="approval-flow"
     title="Alur Persetujuan & Perubahan Jadwal"
-    description="Tentukan cara reservasi disetujui dan apakah jadwal dapat diubah."
-    hint="Pengaturan alur persetujuan reservasi dan izin ubah jadwal untuk reservasi pending/disetujui."
     defaultOpen
   >
     <div className="space-y-4">
-      <SectionGroup label="Mode Persetujuan" helper="Pilih bagaimana reservasi baru diproses setelah dikirim.">
+      <SectionGroup helper="Pilih bagaimana reservasi baru diproses setelah dikirim.">
         <LabelHint
           label="Alur Persetujuan Reservasi"
           hint="Manual: setiap reservasi menunggu persetujuan admin. Otomatis: reservasi langsung disetujui jika kuota/slot dan aturan lainnya terpenuhi."
@@ -76,7 +74,6 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
                 <span>{tr('Izin Ubah Jadwal saat Pending')}</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Pending" hint="Jika aktif, admin dapat mengubah tanggal dan jam reservasi berstatus Menunggu. Pendaftar menerima email perubahan jadwal jika jadwal benar-benar berubah." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Menunggu.')}</span>
             </span>
             <Switch
               checked={!!localConfig.allowPendingScheduleEdit}
@@ -97,7 +94,6 @@ export const ApprovalFlowCard: React.FC<ApprovalFlowCardProps> = ({ localConfig,
                 <span>{tr('Izin Ubah Jadwal saat Disetujui')}</span>
                 <InlineInfo label="Izin Ubah Jadwal saat Disetujui" hint="Jika aktif, admin dapat mengubah jadwal reservasi Disetujui. Pendaftar menerima email perubahan jadwal, dan event Google Calendar diperbarui jika sinkron aktif." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">{tr('Admin dapat mengubah jadwal booking Disetujui.')}</span>
             </span>
             <Switch
               checked={!!localConfig.allowApprovedScheduleEdit}

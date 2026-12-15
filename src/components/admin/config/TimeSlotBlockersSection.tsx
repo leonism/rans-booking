@@ -34,7 +34,6 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       id="config-time-slot-blockers"
       title={String(t('admin.configSections.timeBlockersTitle'))}
       description={String(t('admin.configSections.timeBlockersDesc'))}
-      hint="Waktu istirahat harian adalah jam-jam yang selalu diblokir setiap hari buka (misalnya istirahat siang). Slot pada rentang ini tidak bisa dipesan."
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.safeTimeSlotBlockers.length}</span>}
       defaultOpen={defaultOpen}
     >
@@ -45,7 +44,6 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
                 <span>{tr('Aktifkan Waktu Istirahat')}</span>
                 <InlineInfo label={tr('Aktifkan Waktu Istirahat')} hint={tr('Jika nonaktif, semua waktu istirahat harian diabaikan dan slot kembali bisa dipesan.')} />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan waktu istirahat harian.')}</span>
             </span>
             <Switch checked={enabled} onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, timeSlotBlockersEnabled: checked }))} aria-label={String(t('admin.a11y.activateTimeBlocker'))} />
         </div>

@@ -45,8 +45,8 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
   return (
     <SectionCard
       title="Kebijakan Formulir Kunjungan"
-      description="Atur kewajiban field dan pencegahan reservasi ganda untuk form publik."
-      hint="Mengatur field organisasi/catatan donasi dan pencegahan duplikasi pada formulir reservasi publik. Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."
+      description="Pengaturan formulir reservasi publik."
+      hint="Tujuan kunjungan tertentu dapat tetap mewajibkan field meskipun diatur opsional/tersembunyi secara umum."
       defaultOpen={defaultOpen}
     >
       <div className="space-y-5">
@@ -65,7 +65,6 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                   <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                 ))}
               </NativeSelect>
-              <p className={CONFIG_HELP_CLASS}>{tr('Jika tujuan kunjungan tertentu mewajibkan organisasi, field tetap wajib untuk tujuan tersebut.')}</p>
             </div>
 
             <div>
@@ -81,7 +80,6 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                   <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
                 ))}
               </NativeSelect>
-              <p className={CONFIG_HELP_CLASS}>{tr('Jika tujuan kunjungan tertentu mewajibkan catatan/donasi, field tetap wajib untuk tujuan tersebut.')}</p>
             </div>
           </div>
         </SectionGroup>
@@ -93,7 +91,6 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                 <span>{tr('Cegah pengajuan reservasi ganda (publik)')}</span>
                 <InlineInfo label="Cegah pengajuan reservasi ganda" hint="Menolak reservasi publik baru yang masih aktif (pending/approved) sesuai cakupan duplikasi yang dipilih." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Menolak reservasi publik baru yang masih aktif sesuai cakupan deteksi duplikasi.')}</span>
             </span>
             <Switch
               checked={policy.preventDuplicateSubmissions}

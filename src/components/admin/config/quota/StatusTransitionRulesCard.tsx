@@ -41,11 +41,10 @@ export const StatusTransitionRulesCard: React.FC<StatusTransitionRulesCardProps>
       id="status-transition-rules"
       title="Aturan Transisi Status"
       description="Aturan alasan wajib dan batas pembatalan saat status reservasi berubah."
-      hint="Kebijakan status: alasan wajib saat tolak/batalkan, dan apakah reservasi yang sudah disetujui boleh dibatalkan."
       defaultOpen
     >
       <div className="space-y-4">
-        <SectionGroup label={tr('Kebijakan Status')} helper={tr('Terapkan aturan audit dan batasan saat admin mengubah status reservasi.')}>
+        <SectionGroup helper={tr('Terapkan aturan audit dan batasan saat admin mengubah status reservasi.')}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div
               className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5"

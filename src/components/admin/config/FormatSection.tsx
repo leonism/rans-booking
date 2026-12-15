@@ -41,16 +41,15 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
         id="display-format"
         title={String(t('admin.configSections.formatTitle'))}
         description={String(t('admin.configSections.formatDesc'))}
-        hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."
         defaultOpen={false}
       >
         <div className="space-y-4">
-          <SectionGroup label={tr('Pengaturan Format')} helper={tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}>
+          <SectionGroup helper={tr('Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
                   label="Format Tampilan Tanggal"
-                  hint="Mengubah cara tanggal ditampilkan di aplikasi. Data tanggal tetap disimpan sebagai YYYY-MM-DD."
+                  hint="Data tanggal tetap disimpan sebagai YYYY-MM-DD."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={dateFormat}
@@ -69,7 +68,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               <div className="min-w-0">
                 <LabelHint
                   label="Format Tampilan Jam"
-                  hint="Mengubah cara jam ditampilkan (24 jam atau 12 jam). Data waktu tetap disimpan sebagai HH:mm."
+                  hint="Data waktu tetap disimpan sebagai HH:mm."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timeFormat}

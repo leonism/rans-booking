@@ -38,12 +38,11 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
                   <span>{tr('Tampilkan banner informasi/maintenance')}</span>
                   <InlineInfo label="Tampilkan banner informasi/maintenance" hint="Tampilkan banner pengumuman di bagian atas halaman publik. Gunakan untuk libur operasional, maintenance, atau informasi penting lainnya." />
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Banner muncul di bagian atas halaman publik.')}</span>
               </span>
               <Switch checked={publicContent.maintenanceBannerEnabled} onCheckedChange={(checked) => update({ maintenanceBannerEnabled: checked })} aria-label={String(t('admin.a11y.showMaintenanceBanner'))} />
           </div>
 
-          <SectionGroup label="Pesan Publik" helper="Atur pesan banner dan pesan sukses reservasi.">
+          <SectionGroup helper="Atur pesan banner dan pesan sukses reservasi.">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint label="Pesan banner" hint="Teks singkat untuk pengumuman atau informasi operasional. Ditampilkan saat banner diaktifkan." />

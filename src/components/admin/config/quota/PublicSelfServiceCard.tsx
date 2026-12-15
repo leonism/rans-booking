@@ -22,7 +22,6 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
       id="public-self-service"
       title="Layanan Mandiri Publik"
       description="Izinkan pengunjung mengelola reservasi sendiri dengan ID reservasi dan kode konfirmasi."
-      hint="Kontrol layanan mandiri publik: cek, batalkan, atau ubah jadwal reservasi oleh pengunjung."
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -35,7 +34,6 @@ export const PublicSelfServiceCard: React.FC<PublicSelfServiceCardProps> = ({
                   hint="Jika aktif, pengunjung dapat mengecek/membatalkan/mengubah jadwal reservasi sendiri menggunakan ID reservasi + kode konfirmasi."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Pengunjung dapat mengelola reservasi sendiri dengan kode konfirmasi.')}</span>
             </span>
             <Switch
               checked={!!workflow?.publicSelfServiceEnabled}

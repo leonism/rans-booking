@@ -22,7 +22,6 @@ export const ProfileContactSection: React.FC<ProfileContactSectionProps> = ({
       id="profile-contact"
       title={String(t('admin.configSections.profileContactTitle'))}
       description={String(t('admin.configSections.profileContactDesc'))}
-      hint="Identitas panti/yayasan serta kontak (WhatsApp dan email pengurus) yang digunakan dalam informasi dan notifikasi."
       defaultOpen={defaultOpen}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">

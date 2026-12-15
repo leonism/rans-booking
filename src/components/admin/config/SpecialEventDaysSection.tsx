@@ -149,7 +149,6 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                 <span>{tr('Aktifkan Hari Acara Khusus')}</span>
                 <InlineInfo label="Aktifkan Hari Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Aktifkan/nonaktifkan seluruh aturan hari acara khusus.')}</span>
             </span>
             <Switch
               checked={enabled}

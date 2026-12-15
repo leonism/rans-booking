@@ -36,7 +36,6 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
     <SectionCard
       title="Tujuan Utama Kunjungan"
       description="Atur pilihan tujuan, batas pengunjung, dan kebijakan field per tujuan. ID tujuan dipertahankan agar data reservasi lama tetap terbaca."
-      hint="Daftar tujuan yang dapat dipilih pengunjung pada formulir reservasi publik dan reservasi manual admin. Anda juga dapat mengatur batas jumlah pengunjung, field wajib, dan instruksi per tujuan."
       defaultOpen={defaultOpen}
     >
         <div className="space-y-4">
