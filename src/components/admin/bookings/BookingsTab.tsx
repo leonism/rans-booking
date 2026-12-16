@@ -174,13 +174,14 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                       emptyKind={bookings.length > 0 ? 'no_results' : 'empty'}
                     />
                     {view.filteredBookings.length > 0 && (
-                      <div className="px-4 pb-4">
+                      <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-200/70 dark:border-slate-700/70">
                         <Pagination
                           page={view.page}
                           totalPages={view.totalPages}
                           onPageChange={view.handlePageChange}
                           totalItems={view.filteredBookings.length}
                           pageSize={BOOKINGS_PAGE_SIZE}
+                          className="[border-top-width:0]"
                         />
                       </div>
                     )}

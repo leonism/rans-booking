@@ -216,8 +216,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                       )}
                     </button>
 
-                    {mobileMenuOpen && (
-                      <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                    <div
+                      role="menu"
+                      aria-hidden={!mobileMenuOpen}
+                      inert={!mobileMenuOpen}
+                      className={`absolute right-0 top-full z-50 mt-2 grid w-56 origin-top rounded-xl shadow-lg transition-[grid-template-rows,opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                        mobileMenuOpen
+                          ? 'grid-rows-[1fr] translate-y-0 opacity-100'
+                          : 'pointer-events-none grid-rows-[0fr] -translate-y-2 opacity-0'
+                      }`}
+                    >
+                      <div className="min-h-0 overflow-hidden rounded-xl">
+                        <div className="rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
                         <div className="px-2 py-2">
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{sessionUser?.displayName || sessionUser?.username || 'Admin'}</p>
                           {sessionUser?.email && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{sessionUser.email}</p>}
@@ -238,22 +248,68 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                         <div className="px-2 py-2">
                           <p className="mb-2 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('admin.profile.appearance'))}</p>
-                          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-                            <button type="button" onClick={() => setTheme('light')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md ${theme === 'light' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'}`} aria-label="Light mode" title="Light">
-                              <Sun className="h-4 w-4" />
-                            </button>
-                            <button type="button" onClick={() => setTheme('dark')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md ${theme === 'dark' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'}`} aria-label="Dark mode" title="Dark">
-                              <Moon className="h-4 w-4" />
-                            </button>
-                          </div>
+                          <Tabs
+                            selectedKey={theme}
+                            onSelectionChange={(key) => setTheme(key as 'light' | 'dark')}
+                            followHover
+                            idPrefix="menu-"
+                            className="block w-full"
+                          >
+                            <Tabs.ListContainer className="w-full rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                              <Tabs.List
+                                aria-label={String(t('admin.profile.appearance'))}
+                                className="flex items-center gap-0 rounded-lg"
+                                indicatorClassName="rounded-md bg-white shadow-sm dark:bg-slate-700"
+                              >
+                                <Tabs.Tab
+                                  id="light"
+                                  className={`inline-flex h-8 flex-1 items-center justify-center rounded-md ${theme === 'light' ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                                >
+                                  <Sun className="h-4 w-4" aria-hidden="true" />
+                                  <span className="sr-only">Light</span>
+                                </Tabs.Tab>
+                                <Tabs.Tab
+                                  id="dark"
+                                  className={`inline-flex h-8 flex-1 items-center justify-center rounded-md ${theme === 'dark' ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                                >
+                                  <Moon className="h-4 w-4" aria-hidden="true" />
+                                  <span className="sr-only">Dark</span>
+                                </Tabs.Tab>
+                              </Tabs.List>
+                            </Tabs.ListContainer>
+                          </Tabs>
                         </div>
 
                         <div className="px-2 py-2">
                           <p className="mb-2 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{String(t('common.language'))}</p>
-                          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-                            <button type="button" onClick={() => setLanguage('id')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'id' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>ID</button>
-                            <button type="button" onClick={() => setLanguage('en')} className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'en' ? 'bg-white text-brand-dark shadow-sm dark:bg-slate-700 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>EN</button>
-                          </div>
+                          <Tabs
+                            selectedKey={language}
+                            onSelectionChange={(key) => setLanguage(key as 'id' | 'en')}
+                            followHover
+                            idPrefix="menu-"
+                            className="block w-full"
+                          >
+                            <Tabs.ListContainer className="w-full rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                              <Tabs.List
+                                aria-label={String(t('common.language'))}
+                                className="flex items-center gap-0 rounded-lg"
+                                indicatorClassName="rounded-md bg-white shadow-sm dark:bg-slate-700"
+                              >
+                                <Tabs.Tab
+                                  id="id"
+                                  className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'id' ? 'text-brand-dark dark:text-slate-100' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                                >
+                                  ID
+                                </Tabs.Tab>
+                                <Tabs.Tab
+                                  id="en"
+                                  className={`inline-flex h-8 flex-1 items-center justify-center rounded-md text-xs font-semibold ${language === 'en' ? 'text-brand-dark dark:text-slate-100' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}
+                                >
+                                  EN
+                                </Tabs.Tab>
+                              </Tabs.List>
+                            </Tabs.ListContainer>
+                          </Tabs>
                         </div>
 
                         {onLogout && (
@@ -270,8 +326,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             </button>
                           </>
                         )}
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </>
               )
