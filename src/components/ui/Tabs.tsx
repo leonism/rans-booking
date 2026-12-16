@@ -309,7 +309,7 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
     >
       {showIndicator && orientation === 'horizontal' && (
         <span
-          className={`tabs__indicator absolute pointer-events-none ${indicatorClassName}`}
+          className={`tabs__indicator absolute pointer-events-none motion-reduce:![transition:none] ${indicatorClassName}`}
           aria-hidden="true"
           style={{
             left: indicator.left,
@@ -317,7 +317,7 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
             width: indicator.width,
             height: indicator.height,
             opacity: indicator.ready ? 'var(--motion-opacity-1)' : 'var(--motion-opacity-0)',
-            transition: 'left var(--duration-220) var(--ease-expo), top var(--duration-220) var(--ease-expo), width var(--duration-220) var(--ease-expo), height var(--duration-220) var(--ease-expo), opacity var(--duration-120) ease-out'
+            transition: 'left 150ms ease-out, top 150ms ease-out, width 150ms ease-out, height 150ms ease-out, opacity 120ms ease-out'
           }}
         />
       )}

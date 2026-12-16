@@ -158,7 +158,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               });
 
               return (
-                <tr key={b.id} className="group transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
+                <tr key={b.id} className="group transition-colors duration-150 hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
                   <td className="px-3 py-3.5 align-top">
                     <div className="flex items-center gap-1.5">
                       <span className="max-w-[11rem] truncate rounded-md bg-brand-primary px-1.5 py-0.5 font-mono text-[length:var(--text-10)] font-medium tracking-tight text-white">

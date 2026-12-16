@@ -31,7 +31,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center text-slate-500 transition-[color,background-color,transform] duration-150 active:scale-95 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 motion-reduce:transition-none',
+        'inline-flex shrink-0 items-center justify-center text-slate-500 transition-[color,background-color,transform] duration-100 ease-out hover:scale-[1.02] active:scale-[0.98] hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
         SIZES[size],
         className
       )}

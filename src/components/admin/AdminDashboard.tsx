@@ -327,6 +327,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="min-h-0">
           <Suspense fallback={<TabFallback tab={activeTab} />}>
+            <div key={activeTab} className="animate-[fade_var(--duration-120)_ease-out_both] motion-reduce:animate-none">
             {activeTab === 'bookings' && (
               <BookingsTab
                 config={config}
@@ -481,6 +482,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onRequestedSubTabHandled={() => shell.setRequestedConfigSubTab(null)}
               />
             )}
+            </div>
           </Suspense>
         </div>
       </div>

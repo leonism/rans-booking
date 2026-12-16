@@ -532,6 +532,7 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - Touch targets >= 44px on touch surfaces.
 - Respect `prefers-reduced-motion: reduce`.
 - Use `useDialogA11y`/`useAnimatedDialog` for dialogs.
+- Micro-interactions: transform/opacity only (no layout-shift motion). Reuse existing tokens/keyframes (`animate-fade/pop/toast-enter`, duration/ease tokens). Buttons/controls: 100ms hover/press feedback; tab indicators slide 150ms ease-out; tab content uses subtle fade on switch. Disable non-essential motion under `prefers-reduced-motion`.
 
 ### 8.3 Key Files
 
@@ -558,5 +559,6 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - 2026-12-01: Limited the brand gradient to approved primary CTA/success moments and a deck's cover or closing slide; added the slide-deck row to §7.1.
 - 2026-12-02: Tokenized recurring hardcoded styling (text-10/11, bookings panel height, card hover shadow, tracking label/caps) into `src/index.css`; formatted special-event/admin schedule dates with configured display format.
 - 2026-12-16: Synced §8.1 token reference with current `src/index.css` (chart palette, full type scale, size/z/scale/delay tokens, motion primitives, dark-theme tokens/mapping, typeset token groups, custom variants/utilities).
+- 2026-12-16: Documented micro-interaction rules (transform/opacity only, reduced-motion safe). Admin/Docs: tab indicator hover-follow slide (`Tabs` `followHover`), tab-content fade, button hover/press feedback, table-row hover transition, dialog pop/fade, toast enter, docs sidebar/copy/anchor/page-fade transitions.
 
 ---

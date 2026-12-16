@@ -32,11 +32,24 @@ const HeroBrand = {
   },
 };
 
+const CopyRevert = {
+  setup() {
+    onMounted(() => {
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest?.('button.copy');
+        if (!btn) return;
+        window.setTimeout(() => btn.classList.remove('copied'), 1500);
+      }, { capture: true });
+    });
+    return () => null;
+  },
+};
+
 export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      'layout-top': () => [h(ReadingProgress), h(HeroBrand), h(KeyboardShortcuts)],
+      'layout-top': () => [h(ReadingProgress), h(HeroBrand), h(KeyboardShortcuts), h(CopyRevert)],
       'nav-bar-content-after': () => h(ModeToggle),
       'doc-before': () => h(DocTop),
       'aside-outline-before': () => h(TocToggle),

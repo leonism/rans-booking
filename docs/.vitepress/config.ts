@@ -185,6 +185,7 @@ export default withMermaid(defineConfig({
     },
   },
   head: [
+    ['meta', { name: 'google-site-verification', content: '4gfaIH2OWHM7myPC6DUCLQOn3pWbrHMRoa6SEBQPpd0' }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${SITE}/assets/img/favicon-16x16.png` }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${SITE}/assets/img/favicon-32x32.png` }],
     ['link', { rel: 'icon', href: `${SITE}/assets/img/favicon.ico`, sizes: 'any' }],
