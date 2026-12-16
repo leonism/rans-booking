@@ -18,7 +18,7 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 | Public booking wizard | `/` |
 | Admin portal ("Portal Pengurus / Buna") | `/buna/` |
 | Durable backend | Google Sheets + Google Apps Script |
-| Optional self-hosted backend | Express (`server.ts`) |
+| Optional self-hosted backend | Express 5 (`server.ts`) |
 
 Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
@@ -94,7 +94,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 
 - **Google Sign-In + RBAC**: no app passwords; backend-enforced permissions. Default roles: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
 - **7 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
-- **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. Users can edit their own **Nama tampilan** and **Username** (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
+- **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. Users can edit their own **Nama tampilan**, **Username**, and profile avatar (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
 - **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
 - **Calendar & capacity**: Bulan/Minggu/Agenda, capacity thresholds, slot breakdown, block/unblock full dates, historical occupancy for past open days.
 - **Global search / command palette** (`Ctrl/⌘+K`, `/`, `F`): bookings, navigation, quick actions; bilingual keywords and filters (`status:`, `email:`, `wa:`, `name:`, `id:`). Includes Akses & Peran/Akun Admin/Peran & Izin.
@@ -182,7 +182,7 @@ RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets
 | **UI extras** | [Vaul](https://vaul.emilkowal.ski/), [Embla Carousel](https://www.embla-carousel.com/), [canvas-confetti](https://github.com/catdad/canvas-confetti) | Drawer/sheet primitives, touch carousel, and the configurable thank-you celebration. |
 | **Observability** | [Sentry](https://sentry.io/) (frontend + Express), [PostHog](https://posthog.com/) (events, errors, source maps, OTLP logs), [OpenTelemetry](https://opentelemetry.io/) logs | `instrument.ts` initialises Node Sentry; `src/main.tsx` initialises browser Sentry/PostHog; `src/lib/logger.ts` ships OTLP logs. All are env-gated and no-op when unconfigured. |
 | **Auth (admin)** | [Google Identity Services](https://developers.google.com/identity/gsi/web) + backend RBAC | Frontend gets GIS credential; Apps Script/Express verify ID token and enforce sessions/permissions. |
-| **Local/self-hosted server** | [Express 4](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
+| **Local/self-hosted server** | [Express 5](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
 | **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) for bookings, config, RBAC, audit logs, email, and calendar automation. |
 | **Data/storage** | Google Sheets, `localStorage`/`sessionStorage`, in-memory | Sheets are durable production storage; browser-local is demo fallback; Express local API is in-memory. |
 | **External Google services** | Gmail / MailApp, Google Calendar, Sheets API via Apps Script | Transactional emails, calendar sync, and durable spreadsheet persistence. |
@@ -222,7 +222,7 @@ Browser (React 19 + Vite)
 | `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from the data layer into the GAS template/modules. |
 | `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for manual copy-paste into the Apps Script editor. |
 | `scripts/build-apps-script.ts` | Concatenates GAS modules and renders `Code.gs` (`npm run build:gas`). |
-| `server.ts` | Thin Express entrypoint (Vite middleware in dev, static SPA in prod). |
+| `server.ts` | Thin Express 5 entrypoint (Vite middleware in dev, static SPA in prod). |
 | `server/*` | Local/self-hosted API implementation: state, auth, validation, and route modules. |
 | `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs tests. Never deploys. |
 

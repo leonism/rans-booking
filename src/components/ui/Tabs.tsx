@@ -14,6 +14,10 @@ interface TabsContextValue {
   registerTab: (id: string, el: HTMLElement | null) => void;
   listRef: React.RefObject<HTMLDivElement | null>;
   tabVersion: number;
+  followHover: boolean;
+  hoveredKey?: string;
+  setHoveredKey: (key: string | undefined) => void;
+  idPrefix: string;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -33,6 +37,10 @@ interface TabsProps {
   selectedKey?: string;
   defaultSelectedKey?: string;
   onSelectionChange?: (key: string) => void;
+  /** Move the indicator to the hovered tab, then back to the selected one on leave. */
+  followHover?: boolean;
+  /** Prefix for generated DOM ids when two tab sets share selection keys. */
+  idPrefix?: string;
 }
 
 interface TabsListContainerProps {
@@ -78,9 +86,12 @@ const TabsRoot: React.FC<TabsProps> = ({
   align = 'center',
   selectedKey,
   defaultSelectedKey,
-  onSelectionChange
+  onSelectionChange,
+  followHover = false,
+  idPrefix = ''
 }) => {
   const [internalKey, setInternalKey] = useState<string | undefined>(defaultSelectedKey);
+  const [hoveredKey, setHoveredKey] = useState<string | undefined>(undefined);
   const [tabVersion, setTabVersion] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
   const tabsMapRef = useRef<Map<string, HTMLElement>>(new Map());
@@ -114,8 +125,12 @@ const TabsRoot: React.FC<TabsProps> = ({
     align,
     registerTab,
     listRef,
-    tabVersion
-  }), [currentKey, handleSelect, variant, orientation, align, registerTab, tabVersion]);
+    tabVersion,
+    followHover,
+    hoveredKey,
+    setHoveredKey,
+    idPrefix
+  }), [currentKey, handleSelect, variant, orientation, align, registerTab, tabVersion, followHover, hoveredKey, idPrefix]);
 
   return (
     <TabsContext.Provider value={ctx}>
@@ -205,7 +220,8 @@ const ListContainer: React.FC<TabsListContainerProps> = ({ children, className =
 };
 
 const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClassName = '', showIndicator = true, style, ...props }) => {
-  const { orientation, selectedKey, listRef, tabVersion } = useTabsContext('Tabs.List');
+  const { orientation, selectedKey, listRef, tabVersion, followHover, hoveredKey, setHoveredKey, idPrefix } = useTabsContext('Tabs.List');
+  const activeKey = followHover && hoveredKey ? hoveredKey : selectedKey;
   const localRef = useRef<HTMLDivElement | null>(null);
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number; ready: boolean }>({
     left: 0, top: 0, width: 0, height: 0, ready: false
@@ -221,11 +237,11 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
     if (!listEl || !showIndicator || orientation !== 'horizontal') return;
 
     const update = () => {
-      if (!selectedKey) {
+      if (!activeKey) {
         setIndicator(prev => ({ ...prev, ready: false }));
         return;
       }
-      const tabEl = listEl.querySelector<HTMLElement>(`[role="tab"][id="tab-${CSS.escape(selectedKey)}"]`);
+      const tabEl = listEl.querySelector<HTMLElement>(`[role="tab"][id="${CSS.escape(`tab-${idPrefix}${activeKey}`)}"]`);
       if (!tabEl) {
         setIndicator(prev => ({ ...prev, ready: false }));
         return;
@@ -249,13 +265,13 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
       ro.disconnect();
       window.removeEventListener('resize', update);
     };
-  }, [selectedKey, tabVersion, showIndicator, orientation, children]);
+  }, [activeKey, tabVersion, showIndicator, orientation, children, idPrefix]);
 
   useLayoutEffect(() => {
     const listEl = localRef.current;
     if (!listEl || orientation !== 'horizontal' || !selectedKey) return;
 
-    const tabEl = listEl.querySelector<HTMLElement>(`[role="tab"][id="tab-${CSS.escape(selectedKey)}"]`);
+    const tabEl = listEl.querySelector<HTMLElement>(`[role="tab"][id="${CSS.escape(`tab-${idPrefix}${selectedKey}`)}"]`);
     if (!tabEl) return;
 
     const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -279,7 +295,7 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
         : scrollContainer.scrollLeft + (tabRect.right - containerRect.right) + padding;
 
     scrollContainer.scrollTo({ left: Math.max(0, targetLeft), behavior });
-  }, [selectedKey, tabVersion, orientation, children]);
+  }, [selectedKey, tabVersion, orientation, children, idPrefix]);
 
   return (
     <div
@@ -288,11 +304,12 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
       aria-orientation={orientation}
       className={`tabs__list relative ${className}`}
       style={style}
+      onPointerLeave={followHover ? () => setHoveredKey(undefined) : undefined}
       {...props}
     >
       {showIndicator && orientation === 'horizontal' && (
         <span
-          className={`tabs__indicator absolute pointer-events-none ${indicatorClassName}`}
+          className={`tabs__indicator absolute pointer-events-none motion-reduce:![transition:none] ${indicatorClassName}`}
           aria-hidden="true"
           style={{
             left: indicator.left,
@@ -300,7 +317,7 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
             width: indicator.width,
             height: indicator.height,
             opacity: indicator.ready ? 'var(--motion-opacity-1)' : 'var(--motion-opacity-0)',
-            transition: 'left var(--duration-220) var(--ease-expo), top var(--duration-220) var(--ease-expo), width var(--duration-220) var(--ease-expo), height var(--duration-220) var(--ease-expo), opacity var(--duration-120) ease-out'
+            transition: 'left 150ms ease-out, top 150ms ease-out, width 150ms ease-out, height 150ms ease-out, opacity 120ms ease-out'
           }}
         />
       )}
@@ -310,7 +327,7 @@ const List: React.FC<TabsListProps> = ({ children, className = '', indicatorClas
 };
 
 const Tab: React.FC<TabsTabProps> = ({ id, children, className = '', isDisabled, onClick, ...props }) => {
-  const { selectedKey, onSelectionChange, registerTab } = useTabsContext('Tabs.Tab');
+  const { selectedKey, onSelectionChange, registerTab, followHover, setHoveredKey, idPrefix } = useTabsContext('Tabs.Tab');
   const isSelected = selectedKey === id;
 
   const refCallback = useCallback((el: HTMLButtonElement | null) => {
@@ -322,9 +339,9 @@ const Tab: React.FC<TabsTabProps> = ({ id, children, className = '', isDisabled,
       ref={refCallback}
       type="button"
       role="tab"
-      id={`tab-${id}`}
+      id={`tab-${idPrefix}${id}`}
       aria-selected={isSelected}
-      aria-controls={`panel-${id}`}
+      aria-controls={`panel-${idPrefix}${id}`}
       data-selected={isSelected ? 'true' : 'false'}
       disabled={isDisabled}
       className={`tabs__tab relative z-[var(--z-above)] ${isSelected ? 'is-selected' : ''} ${className}`}
@@ -332,6 +349,7 @@ const Tab: React.FC<TabsTabProps> = ({ id, children, className = '', isDisabled,
         if (!isDisabled) onSelectionChange?.(id);
         onClick?.(e);
       }}
+      onPointerEnter={followHover && !isDisabled ? () => setHoveredKey(id) : undefined}
       {...props}
     >
       {children}
@@ -340,14 +358,14 @@ const Tab: React.FC<TabsTabProps> = ({ id, children, className = '', isDisabled,
 };
 
 const Panel: React.FC<TabsPanelProps> = ({ id, children, className = '', ...props }) => {
-  const { selectedKey } = useTabsContext('Tabs.Panel');
+  const { selectedKey, idPrefix } = useTabsContext('Tabs.Panel');
   const isSelected = selectedKey === id;
   if (!isSelected) return null;
   return (
     <div
       role="tabpanel"
-      id={`panel-${id}`}
-      aria-labelledby={`tab-${id}`}
+      id={`panel-${idPrefix}${id}`}
+      aria-labelledby={`tab-${idPrefix}${id}`}
       className={`tabs__panel ${className}`}
       {...props}
     >

@@ -15,6 +15,7 @@ import { UndoToast } from '@/src/components/admin/shared/UndoToast';
 import { DeclineBookingModal } from '@/src/components/admin/bookings/modals/DeclineBookingModal';
 import { EditBookingScheduleModal } from '@/src/components/admin/bookings/modals/EditBookingScheduleModal';
 import { downloadBookingsCsv } from '@/src/components/admin/bookings/bookingsExport';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface BookingsTabProps {
   config: SystemConfig;
@@ -61,6 +62,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   canReschedule = true,
   canExport = true
 }) => {
+  const { t } = useI18n();
   const view = useBookingsView({
     config,
     bookings,
@@ -118,8 +120,8 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
   return (
     <>
-      <div className="space-y-4 sm:space-y-6">
-        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70">
+      <div className="space-y-4 sm:space-y-6 dark:bg-slate-900">
+        <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-slate-900 dark:lg:ring-slate-800">
           {/* Tablet vertical orientation: pair capacity + daftar reservasi toolbar */}
           <div
             className={[
@@ -172,13 +174,14 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                       emptyKind={bookings.length > 0 ? 'no_results' : 'empty'}
                     />
                     {view.filteredBookings.length > 0 && (
-                      <div className="px-4 pb-4">
+                      <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-200/70 dark:border-slate-700/70">
                         <Pagination
                           page={view.page}
                           totalPages={view.totalPages}
                           onPageChange={view.handlePageChange}
                           totalItems={view.filteredBookings.length}
                           pageSize={BOOKINGS_PAGE_SIZE}
+                          className="[border-top-width:0]"
                         />
                       </div>
                     )}
@@ -252,7 +255,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
                 pendingBookingId={view.pendingBookingId}
                 pendingAction={view.pendingAction}
                 isLoading={isLoading}
-                className="hidden md:flex md:portrait:h-full md:landscape:h-[var(--size-bookings-panel-h)]"
+                className="flex md:portrait:h-full md:landscape:h-[var(--size-bookings-panel-h)]"
               />
             </div>
           </div>
@@ -276,9 +279,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
       {approveTarget && (
         <ConfirmDialog
-          title="Setujui Kunjungan"
-          description={<>Setujui reservasi <strong>{approveTarget.visitorName || approveTarget.id}</strong>?</>}
-          confirmLabel="Setujui Kunjungan"
+          title={String(t('admin.a11y.approveVisit'))}
+          description={<>{String(t('admin.a11y.approveDesc'))} <strong>{approveTarget.visitorName || approveTarget.id}</strong>?</>}
+          confirmLabel={String(t('admin.a11y.approveVisit'))}
           tone="default"
           busy={view.pendingBookingId === approveTarget.id}
           onCancel={() => view.setApproveTargetId(null)}
@@ -296,13 +299,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
       {noShowTarget && (
         <ConfirmDialog
-          title="Tandai Tidak Hadir"
+          title={String(t('admin.a11y.markNoShow'))}
           description={
             <>
-              Tandai reservasi <strong>{noShowTarget.visitorName || noShowTarget.id}</strong> sebagai tidak hadir?
+              {String(t('admin.a11y.noShowDesc'))} <strong>{noShowTarget.visitorName || noShowTarget.id}</strong> {String(t('admin.a11y.noShowDescTail'))}
             </>
           }
-          confirmLabel="Tandai Tidak Hadir"
+          confirmLabel={String(t('admin.a11y.markNoShow'))}
           tone="default"
           busy={view.pendingBookingId === noShowTarget.id}
           onCancel={() => view.setNoShowTargetId(null)}
@@ -312,13 +315,13 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
       {cancelTarget && (
         <ConfirmDialog
-          title="Batalkan Kunjungan"
+          title={String(t('admin.a11y.cancelVisit'))}
           description={
             <>
-              Batalkan kunjungan <strong>{cancelTarget.visitorName || cancelTarget.id}</strong>? Slot akan tersedia kembali.
+              {String(t('admin.a11y.cancelDesc'))} <strong>{cancelTarget.visitorName || cancelTarget.id}</strong> {String(t('admin.a11y.cancelDescTail'))}
             </>
           }
-          confirmLabel="Batalkan Kunjungan"
+          confirmLabel={String(t('admin.a11y.cancelVisit'))}
           tone="default"
           busy={view.pendingBookingId === cancelTarget.id}
           onCancel={() => view.setCancelTargetId(null)}
@@ -328,9 +331,9 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
 
       {completeTarget && (
         <ConfirmDialog
-          title="Tandai Selesai Hadir"
-          description="Tandai kunjungan sudah selesai? Waktu kunjungan belum terlampaui & kadaluarsa."
-          confirmLabel="Tandai Selesai"
+          title={String(t('admin.a11y.completeVisit'))}
+          description={String(t('admin.a11y.completeVisitDesc'))}
+          confirmLabel={String(t('admin.a11y.completeVisit'))}
           tone="default"
           busy={view.pendingBookingId === completeTarget.id}
           onCancel={() => view.setCompleteTargetId(null)}

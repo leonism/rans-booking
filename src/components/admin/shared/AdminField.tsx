@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { cn } from '@/src/lib/utils';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 import { CONFIG_ERROR_CLASS, CONFIG_HELP_CLASS, CONFIG_LABEL_CLASS, CONFIG_REQUIRED_MARK_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 
 interface AdminFieldProps {
@@ -29,6 +30,7 @@ export const AdminField: React.FC<AdminFieldProps> = ({
   labelClassName,
   children,
 }) => {
+  const tr = useAdminGlossary();
   const uid = useId();
   const helpId = help ? `${uid}-help` : undefined;
   const errorId = error ? `${uid}-error` : undefined;
@@ -47,9 +49,9 @@ export const AdminField: React.FC<AdminFieldProps> = ({
   return (
     <div className={className}>
       <div className={cn(CONFIG_LABEL_CLASS, 'flex items-center gap-1.5', labelClassName)}>
-        {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
+        {htmlFor ? <label htmlFor={htmlFor}>{tr(label)}</label> : <span>{tr(label)}</span>}
         {required ? <span className={CONFIG_REQUIRED_MARK_CLASS} aria-hidden="true">*</span> : null}
-        {optional ? <span className="font-normal text-slate-500">(opsional)</span> : null}
+        {optional ? <span className="font-normal text-slate-500">{tr('(opsional)')}</span> : null}
         {hint ? <InlineInfo label={label} hint={hint} /> : null}
       </div>
       {control}

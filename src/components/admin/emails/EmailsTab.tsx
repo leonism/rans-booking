@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '@/src/i18n/LanguageContext';
 import { Check, CheckCircle2, Loader2, Mail, RotateCcw, Save } from 'lucide-react';
 import type { DataMode, SystemConfig } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -20,12 +21,16 @@ interface EmailsTabProps {
   isLoading?: boolean;
   readOnly?: boolean;
   canSendTest?: boolean;
+  /** Render only the editor body; the parent shell owns the card, header, and save controls. */
+  embedded?: boolean;
 }
 
 export const EmailsTab: React.FC<EmailsTabProps> = ({
   localConfig, setLocalConfig, onUpdateConfig, onSendTestEmail, onCancelChanges,
-  hasUnsavedChanges = false, dataMode = null, isLoading = false, readOnly = false, canSendTest = true
+  hasUnsavedChanges = false, dataMode = null, isLoading = false, readOnly = false, canSendTest = true,
+  embedded = false
 }) => {
+  const { t } = useI18n();
   const vm = useEmailsTab({ localConfig, setLocalConfig, onUpdateConfig, readOnly });
 
   const handleCancel = () => {
@@ -33,9 +38,9 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     vm.resetSaveState();
   };
 
-  if (isLoading) {
+  if (isLoading && !embedded) {
     return (
-      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Memuat template email">
+      <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label={String(t('admin.emails.loading'))}>
         <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-2"><Skeleton className="h-5 w-56" /><Skeleton className="h-3 w-72 max-w-full" /></div>
@@ -50,6 +55,64 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
     );
   }
 
+  const editor = (
+    <>
+      {embedded && (
+        <div aria-live="polite" className="space-y-2">
+          {vm.copiedEmailToast && <div role="status" className="flex animate-fade items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm font-medium text-blue-800 ring-1 ring-blue-200/70"><Check className="h-4 w-4 text-blue-600" aria-hidden="true" />{String(t('admin.emails.copied'))}</div>}
+          {vm.saveState === 'error' && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">{String(t('admin.emails.saveFailed'))}</div>}
+        </div>
+      )}
+
+      <EmailTemplateSelector selectedTemplate={vm.selectedEmailTab} onSelect={vm.setSelectedEmailTab} />
+
+      <div className="grid grid-cols-1 gap-4 pt-1 lg:grid-cols-2 lg:gap-6">
+        <EmailEditor
+          subject={vm.safeSubject}
+          body={vm.safeBody}
+          editorMode={vm.emailEditorMode}
+          previewHtml={vm.previewHtml}
+          onEditorModeChange={vm.setEmailEditorMode}
+          onSubjectChange={vm.handleUpdateSubject}
+          onBodyChange={vm.handleUpdateBody}
+          onInsertSnippet={vm.handleInsertSnippet}
+          onInsertVariable={vm.handleInsertVariable}
+          onReset={() => vm.handleResetEmailTemplate(vm.selectedEmailTab)}
+          onCopyHtml={vm.handleCopyHtml}
+          onCopyRendered={vm.handleCopyRendered}
+        />
+        <div className="hidden md:block">
+          <EmailPreview
+            config={localConfig}
+            subject={vm.safeSubject}
+            body={vm.safeBody}
+            previewHtml={vm.previewHtml}
+            onSendTestEmail={onSendTestEmail}
+            canSendTest={canSendTest && !readOnly}
+            onChangeAdditionalRecipients={readOnly ? undefined : (recipients) => setLocalConfig((prev): SystemConfig => ({ ...prev, notificationSettings: { ...prev.notificationSettings, adminRecipients: recipients } as SystemConfig['notificationSettings'] }))}
+          />
+        </div>
+      </div>
+
+      {vm.resetConfirmTemplate && (
+        <ConfirmDialog
+          title={String(t('admin.emails.resetTitle'))}
+          description={String(t('admin.emails.resetDescription'))}
+          confirmLabel={String(t('admin.emails.resetConfirm'))}
+          tone="danger"
+          busy={vm.saveState === 'saving'}
+          onCancel={() => vm.setResetConfirmTemplate(null)}
+          onConfirm={() => { const key = vm.resetConfirmTemplate; vm.setResetConfirmTemplate(null); if (key) void vm.confirmResetEmailTemplate(key); }}
+        />
+      )}
+      {vm.undoAction && <UndoToast message={vm.undoAction.message} onUndo={() => void vm.handleUndoAction()} onDismiss={vm.dismissUndoAction} disabled={vm.saveState === 'saving'} />}
+    </>
+  );
+
+  if (embedded) {
+    return <div className="space-y-4 sm:space-y-5">{editor}</div>;
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:space-y-5 md:p-6">
@@ -58,19 +121,19 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
             <div className="hidden md:block">
               <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
                 <Mail className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-                <span>Template Email Notifikasi</span>
+                <span>{String(t('admin.nav.emails'))}</span>
               </h2>
-              <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Sesuaikan email untuk pending, persetujuan, penolakan, dan ucapan terima kasih.</p>
+              <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{String(t('admin.emails.subtitle'))}</p>
             </div>
-            {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">Mode hanya-baca: template tidak dapat disimpan.</p>}
-            {!readOnly && hasUnsavedChanges && vm.saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">Ada perubahan template yang belum disimpan.</p>}
+            {readOnly && <p className="text-xs font-medium text-sky-700 md:mt-1.5">{String(t('admin.emails.readOnly'))}</p>}
+            {!readOnly && hasUnsavedChanges && vm.saveState !== 'success' && <p className="text-xs font-medium text-amber-700 md:mt-1.5">{String(t('admin.emails.unsaved'))}</p>}
           </div>
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
             <button
               type="button"
               onClick={handleCancel}
               disabled={readOnly || vm.saveState === 'saving' || !hasUnsavedChanges}
-              title={readOnly ? 'Akun hanya-baca tidak dapat mengubah template.' : !hasUnsavedChanges ? 'Tidak ada perubahan untuk dibatalkan.' : 'Batalkan perubahan yang belum disimpan'}
+              title={readOnly ? String(t('admin.emails.cancelReadOnly')) : !hasUnsavedChanges ? String(t('admin.config.cancelNothing')) : String(t('admin.emails.cancelHint'))}
               className={[
                 'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5',
                 'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
@@ -80,14 +143,14 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
               ].join(' ')}
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Batal</span>
+              <span>{String(t('admin.config.cancel'))}</span>
             </button>
             <button
               type="button"
               onClick={() => void vm.handleSaveEmailTemplates()}
               disabled={vm.saveState === 'saving' || readOnly}
               aria-busy={vm.saveState === 'saving' || undefined}
-              title={readOnly ? 'Akun hanya-baca tidak dapat menyimpan template.' : undefined}
+              title={readOnly ? String(t('admin.emails.saveReadOnly')) : undefined}
               className={[
                 'inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5',
                 'text-sm font-semibold text-white shadow-sm transition-[color,background-color,transform] duration-150',
@@ -97,7 +160,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
               ].join(' ')}
             >
               {vm.saveState === 'saving' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : vm.saveState === 'success' ? <Check className="h-4 w-4 shrink-0 animate-pop" aria-hidden="true" /> : <Save className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              <span>{vm.saveState === 'saving' ? 'Menyimpan…' : vm.saveState === 'success' ? 'Tersimpan' : 'Simpan'}</span>
+              <span>{vm.saveState === 'saving' ? String(t('admin.config.saving')) : vm.saveState === 'success' ? String(t('admin.config.saved')) : String(t('admin.config.save'))}</span>
             </button>
           </div>
         </div>
@@ -106,56 +169,15 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({
           {vm.saveState === 'success' && (
             <div role="status" className="flex animate-fade items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200/70">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span>{dataMode === 'webhook' ? 'Template email tersimpan ke Google Spreadsheet.' : dataMode === 'api' ? 'Template email tersimpan ke server lokal.' : 'Template email tersimpan secara lokal di browser ini (belum ke Google Spreadsheet).'}</span>
+              <span>{String(t(dataMode === 'webhook' ? 'admin.emails.savedWebhook' : dataMode === 'api' ? 'admin.emails.savedApi' : 'admin.emails.savedLocal'))}</span>
             </div>
           )}
-          {vm.saveState === 'error' && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">Gagal menyimpan template. Periksa koneksi, lalu coba lagi.</div>}
-          {vm.copiedEmailToast && <div role="status" className="flex animate-fade items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm font-medium text-blue-800 ring-1 ring-blue-200/70"><Check className="h-4 w-4 text-blue-600" aria-hidden="true" />Teks tersalin ke clipboard.</div>}
+          {vm.saveState === 'error' && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-200/70">{String(t('admin.emails.saveFailed'))}</div>}
+          {vm.copiedEmailToast && <div role="status" className="flex animate-fade items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm font-medium text-blue-800 ring-1 ring-blue-200/70"><Check className="h-4 w-4 text-blue-600" aria-hidden="true" />{String(t('admin.emails.copied'))}</div>}
         </div>
 
-        <EmailTemplateSelector selectedTemplate={vm.selectedEmailTab} onSelect={vm.setSelectedEmailTab} />
-
-        <div className="grid grid-cols-1 gap-4 pt-1 lg:grid-cols-2 lg:gap-6">
-          <EmailEditor
-            subject={vm.safeSubject}
-            body={vm.safeBody}
-            editorMode={vm.emailEditorMode}
-            previewHtml={vm.previewHtml}
-            onEditorModeChange={vm.setEmailEditorMode}
-            onSubjectChange={vm.handleUpdateSubject}
-            onBodyChange={vm.handleUpdateBody}
-            onInsertSnippet={vm.handleInsertSnippet}
-            onInsertVariable={vm.handleInsertVariable}
-            onReset={() => vm.handleResetEmailTemplate(vm.selectedEmailTab)}
-            onCopyHtml={vm.handleCopyHtml}
-            onCopyRendered={vm.handleCopyRendered}
-          />
-          <div className="hidden md:block">
-            <EmailPreview
-              config={localConfig}
-              subject={vm.safeSubject}
-              body={vm.safeBody}
-              previewHtml={vm.previewHtml}
-              onSendTestEmail={onSendTestEmail}
-              canSendTest={canSendTest && !readOnly}
-              onChangeAdditionalRecipients={readOnly ? undefined : (recipients) => setLocalConfig((prev): SystemConfig => ({ ...prev, notificationSettings: { ...prev.notificationSettings, adminRecipients: recipients } as SystemConfig['notificationSettings'] }))}
-            />
-          </div>
-        </div>
+        {editor}
       </div>
-
-      {vm.resetConfirmTemplate && (
-        <ConfirmDialog
-          title="Kembalikan Template ke Bawaan"
-          description="Kembalikan template ini ke bawaan dan simpan perubahan? Isi template saat ini akan diganti."
-          confirmLabel="Kembalikan & Simpan"
-          tone="danger"
-          busy={vm.saveState === 'saving'}
-          onCancel={() => vm.setResetConfirmTemplate(null)}
-          onConfirm={() => { const key = vm.resetConfirmTemplate; vm.setResetConfirmTemplate(null); if (key) void vm.confirmResetEmailTemplate(key); }}
-        />
-      )}
-      {vm.undoAction && <UndoToast message={vm.undoAction.message} onUndo={() => void vm.handleUndoAction()} onDismiss={vm.dismissUndoAction} disabled={vm.saveState === 'saving'} />}
     </div>
   );
 };

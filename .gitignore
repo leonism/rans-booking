@@ -15,6 +15,7 @@ opencode.json
 .playwright-mcp
 .opencode
 test-results/
+.archify
 
 # VitePress docs (generated)
 docs/.vitepress/dist/

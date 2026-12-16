@@ -5,9 +5,9 @@ import { findSpecialEventDay, generateTimeSlots, getDefaultVisitPurposeId, norma
 import { addDays, todayString } from '@/src/utils/date';
 
 export const CREATE_BOOKING_STEPS = [
-  { id: 'contact', title: 'Data Pengunjung' },
-  { id: 'details', title: 'Detail Kunjungan' },
-  { id: 'slot', title: 'Pilih Slot' }
+  { id: 'contact', labelKey: 'admin.bookings.stepContact' },
+  { id: 'details', labelKey: 'admin.bookings.stepDetails' },
+  { id: 'slot', labelKey: 'admin.bookings.stepSlot' }
 ] as const;
 
 export const CREATE_BOOKING_INPUT_CLASS =

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '@/src/i18n/LanguageContext';
 import { ChevronLeft, ChevronRight, Download, History, RefreshCw } from 'lucide-react';
 import type { ActivityLogQuery, ActivityLogResult } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -7,6 +8,7 @@ import { useActivityLogs } from '@/src/components/admin/logs/useActivityLogs';
 import { ActivityLogFilters } from '@/src/components/admin/logs/ActivityLogFilters';
 import { ActivityLogTable } from '@/src/components/admin/logs/ActivityLogTable';
 import { ActivityLogDetailModal } from '@/src/components/admin/logs/ActivityLogDetailModal';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface ActivityLogsTabProps {
   onFetchLogs: (query: ActivityLogQuery) => Promise<ActivityLogResult>;
@@ -15,6 +17,8 @@ interface ActivityLogsTabProps {
 }
 
 export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, canExport = true }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const model = useActivityLogs({ onFetchLogs });
   const {
     filters, setFilters, logs, total, offset, setOffset,
@@ -35,11 +39,9 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
         <div className="hidden min-w-0 md:block">
           <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <History className="h-4 w-4 text-brand-dark" aria-hidden="true" />
-            <span>Log Aktivitas</span>
+            <span>{String(t('admin.nav.logs'))}</span>
           </h2>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-            Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.
-          </p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.')}</p>
         </div>
         <div className="hidden shrink-0 items-center gap-2 md:flex">
           <button
@@ -49,7 +51,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
             className={toolbarBtnClass}
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>Segarkan</span>
+            <span>{String(t('admin.common.refresh'))}</span>
           </button>
           {canExport ? (
             <button
@@ -59,7 +61,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
               className={toolbarBtnClass}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span>{isExporting ? 'Mengekspor…' : 'Ekspor CSV'}</span>
+              <span>{isExporting ? String(t('admin.common.loading')) : String(t('admin.logs.export'))}</span>
             </button>
           ) : null}
         </div>
@@ -67,10 +69,9 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
 
       {unsupported ? (
         <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200/70">
-          <p className="font-semibold">Log aktivitas tidak tersedia pada mode lokal browser.</p>
+          <p className="font-semibold">{String(t('admin.logs.localUnavailableTitle'))}</p>
           <p className="mt-1 text-xs leading-relaxed text-amber-800">
-            Mode ini menyimpan data hanya di perangkat Anda dan tidak memiliki jejak audit server.
-            Gunakan mode webhook (Google Apps Script) atau API untuk melihat dan mengekspor log.
+            {String(t('admin.logs.localUnavailableBody'))}
           </p>
         </div>
       ) : (
@@ -81,7 +82,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
       {notice ? <div role="status" className="rounded-xl bg-sky-50 p-3 text-xs font-medium text-sky-900 ring-1 ring-sky-200/70">{notice}</div> : null}
 
       {!unsupported && isLoading ? (
-        <div className="space-y-2" aria-busy="true" aria-label="Memuat log aktivitas">
+        <div className="space-y-2" aria-busy="true" aria-label={String(t('admin.a11y.loadingActivityLog'))}>
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
       ) : null}
@@ -89,8 +90,8 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
       {!unsupported && !isLoading && !error && logs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center">
           <History className="mx-auto h-6 w-6 text-slate-400" aria-hidden="true" />
-          <p className="mt-2 text-sm font-medium text-slate-800">Belum ada log yang cocok.</p>
-          <p className="mt-1 text-xs text-slate-500">Coba ubah filter atau lakukan aktivitas admin terlebih dahulu.</p>
+          <p className="mt-2 text-sm font-medium text-slate-800">{String(t('admin.logs.emptyMatchTitle'))}</p>
+          <p className="mt-1 text-xs text-slate-500">{String(t('admin.logs.emptyMatchHint'))}</p>
         </div>
       ) : null}
 
@@ -103,10 +104,10 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
           <p className="text-xs text-slate-500">Menampilkan {pageStart}–{pageEnd} dari {total}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={!canPrev} className={pagerBtnClass}>
-              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> Sebelumnya
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> {String(t('admin.common.prev'))}
             </button>
             <button type="button" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={!canNext} className={pagerBtnClass}>
-              Berikutnya <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {String(t('admin.common.next'))} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>

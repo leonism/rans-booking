@@ -73,7 +73,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">Hari Acara Khusus</span>
+                  <span className="inline-flex items-center rounded-full bg-brand-primary px-2.5 py-1 text-[length:var(--text-11)] font-semibold uppercase tracking-wide text-white">Acara Khusus</span>
                   {isTimeWindow ? <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-amber-800 ring-1 ring-amber-200">{selectedEventDay.startTime}–{selectedEventDay.endTime}</span> : null}
                   {purposeLabel ? <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[length:var(--text-11)] font-medium text-brand-dark ring-1 ring-brand-primary/15">{purposeLabel}</span> : null}
                 </div>
@@ -152,7 +152,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
           </div>
         </div>
       ) : (
-        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3" aria-busy="true" aria-label="Memuat kapasitas tanggal">
+        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3" aria-busy="true" aria-label={t('manage.loadingCapacity')}>
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <Skeleton className="h-4 w-4 shrink-0 rounded" />
             <Skeleton className="h-3.5 w-48 max-w-full" />
@@ -169,7 +169,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
         />
 
         {!dateCapacity ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" aria-busy="true" aria-label="Memuat slot waktu">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" aria-busy="true" aria-label={t('manage.loadingSlots')}>
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
                 <div className="flex items-center justify-between gap-2">

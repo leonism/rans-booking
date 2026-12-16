@@ -220,8 +220,34 @@ export function useAdminAccess({ session, getWebhookUrl, handleAuthFailure }: Us
     [run, getWebhookUrl]
   );
 
+  const uploadAvatar = useCallback(
+    (fileName: string, mimeType: string, dataBase64: string) =>
+      run(async (active) => {
+        if (active.mode === 'webhook') {
+          const data = await callWebhook(getWebhookUrl(), {
+            action: 'upload_profile_avatar',
+            token: active.token,
+            fileName,
+            mimeType,
+            dataBase64,
+          });
+          return { url: String(data.url || ''), user: data.user as AdminUserPublic | undefined };
+        }
+        if (active.mode === 'api') {
+          const data = await fetchJson('/api/admin/profile/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeader(active.token) },
+            body: JSON.stringify({ fileName, mimeType, dataBase64 }),
+          });
+          return { url: String(data.url || ''), user: data.user as AdminUserPublic | undefined };
+        }
+        return notSupported();
+      }),
+    [run, getWebhookUrl]
+  );
+
   return useMemo(
-    () => ({ listUsers, createUser, updateUser, deleteUser, revokeSessions, listRoles, upsertRole, deleteRole }),
-    [listUsers, createUser, updateUser, deleteUser, revokeSessions, listRoles, upsertRole, deleteRole]
+    () => ({ listUsers, createUser, updateUser, deleteUser, revokeSessions, listRoles, upsertRole, deleteRole, uploadAvatar }),
+    [listUsers, createUser, updateUser, deleteUser, revokeSessions, listRoles, upsertRole, deleteRole, uploadAvatar]
   );
 }

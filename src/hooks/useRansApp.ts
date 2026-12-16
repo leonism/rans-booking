@@ -78,22 +78,33 @@ export function useRansApp() {
         ? 'owner'
         : 'viewer';
       const prevUser = previous.user;
+      const mergedUser = { ...(prevUser || {}), ...user } as NonNullable<AdminSession['user']>;
+      // Preserve known fields when a partial/stale auth payload omits them.
+      if (!mergedUser.username && prevUser?.username) mergedUser.username = prevUser.username;
+      if (!mergedUser.displayName && prevUser?.displayName) mergedUser.displayName = prevUser.displayName;
+      if (!mergedUser.avatarUrl && prevUser?.avatarUrl) mergedUser.avatarUrl = prevUser.avatarUrl;
+      if ((!mergedUser.preferences || Object.keys(mergedUser.preferences).length === 0) && prevUser?.preferences) {
+        mergedUser.preferences = prevUser.preferences;
+      }
       const sameUser =
-        prevUser?.id === user.id &&
-        prevUser?.email === user.email &&
-        prevUser?.displayName === user.displayName &&
-        prevUser?.roleId === user.roleId &&
-        prevUser?.roleName === user.roleName &&
-        prevUser?.status === user.status &&
+        prevUser?.id === mergedUser.id &&
+        prevUser?.email === mergedUser.email &&
+        prevUser?.displayName === mergedUser.displayName &&
+        prevUser?.username === mergedUser.username &&
+        prevUser?.roleId === mergedUser.roleId &&
+        prevUser?.roleName === mergedUser.roleName &&
+        prevUser?.status === mergedUser.status &&
+        prevUser?.avatarUrl === mergedUser.avatarUrl &&
+        JSON.stringify(prevUser?.preferences || null) === JSON.stringify(mergedUser.preferences || null) &&
         previous.role === nextRole &&
         Array.isArray(prevUser?.permissions) &&
-        Array.isArray(user.permissions) &&
-        prevUser.permissions.length === user.permissions.length &&
-        prevUser.permissions.every((p, i) => p === user.permissions![i]);
+        Array.isArray(mergedUser.permissions) &&
+        prevUser.permissions.length === mergedUser.permissions.length &&
+        prevUser.permissions.every((p, i) => p === mergedUser.permissions![i]);
       if (sameUser) return previous;
       const next: AdminSession = {
         ...previous,
-        user,
+        user: mergedUser,
         role: nextRole
       };
       persistSession(next);
@@ -242,6 +253,11 @@ export function useRansApp() {
     setSyncError
   });
 
+  const handleLogoutToLogin = () => {
+    handleAdminLogout();
+    view.handleNavigate('admin');
+  };
+
   const { handleSetWebhookUrl, handleUpdateConfig } = useConfigActions({
     configRef,
     session,
@@ -348,7 +364,7 @@ export function useRansApp() {
     fetchActivityLogs,
     handleAdminLogin,
     handleAdminGoogleLogin,
-    handleAdminLogout,
+    handleAdminLogout: handleLogoutToLogin,
     handleSetWebhookUrl,
     handleUpdateConfig,
     handleUpdateBookingStatus,

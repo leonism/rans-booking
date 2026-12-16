@@ -136,6 +136,7 @@ In **Access & Roles → Admin Accounts** (*Akses & Peran → Akun Admin*), users
 
 - **Display Name** (*Nama tampilan*)
 - **Username**
+- **Profile photo** (avatar upload)
 
 Username rules:
 

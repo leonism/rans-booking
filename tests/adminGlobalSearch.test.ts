@@ -43,7 +43,7 @@ test('search finds booking by name, email, whatsapp digits, and id in bilingual-
 });
 
 test('feature search supports Bahasa and English keywords', () => {
-  const features = buildFeatureItems({ adminRole: 'owner', canRefresh: true, canLogout: true, canExportCsv: true });
+  const features = buildFeatureItems({ adminRole: 'owner', canRefresh: true, canLogout: true, canExportCsv: true, tr: (text) => text });
   const byEnglish = searchAdminItems(features, 'settings');
   const byBahasa = searchAdminItems(features, 'pengaturan');
   const byCalendarEn = searchAdminItems(features, 'calendar');
@@ -56,7 +56,7 @@ test('feature search supports Bahasa and English keywords', () => {
 });
 
 test('viewer cannot use create booking action', () => {
-  const features = buildFeatureItems({ adminRole: 'viewer', canRefresh: true, canLogout: true, canExportCsv: true });
+  const features = buildFeatureItems({ adminRole: 'viewer', canRefresh: true, canLogout: true, canExportCsv: true, tr: (text) => text });
   const results = searchAdminItems(features, 'buat reservasi');
   const action = results.flatMap((g) => g.items).find((i) => i.kind === 'action' && i.actionId === 'create-booking');
   assert.ok(action);

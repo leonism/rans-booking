@@ -6,8 +6,10 @@ import { normalizeVisitPurposes } from '@/src/data/visitPurposes';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { Switch } from '@/src/components/ui/switch';
 import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface AutoApproveConditionsCardProps {
   localConfig: SystemConfig;
@@ -20,6 +22,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
   localConfig,
   setLocalConfig
 }) => {
+  const tr = useAdminGlossary();
   const workflow = normalizeApprovalWorkflow(localConfig.approvalWorkflow);
   const purposes = normalizeVisitPurposes(localConfig.visitPurposes);
   const operatingDays = normalizeOperatingDays(localConfig.operatingDays);
@@ -64,34 +67,25 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan auto-approve kondisional</span>
+                <span>{tr('Aktifkan auto-approve kondisional')}</span>
                 <InlineInfo
                   label="Auto-approve Kondisional"
                   hint="Jika aktif, reservasi yang memenuhi semua syarat yang dipilih akan langsung disetujui saat dibuat (termasuk saat mode dasar manual), selama validasi kapasitas/slot terpenuhi."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
-                Reservasi yang memenuhi syarat akan langsung disetujui.
-              </span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Reservasi yang memenuhi syarat akan langsung disetujui.')}</span>
             </span>
             <Switch
               checked={cond.enabled}
               onCheckedChange={(checked) => updateWorkflow({ autoApproveConditions: { ...cond, enabled: checked } })}
-              aria-label="Aktifkan auto-approve kondisional"
+              aria-label={tr('Aktifkan auto-approve kondisional')}
             />
-          </div>
         </div>
 
-        <div className={`rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4 ${cond.enabled ? '' : 'opacity-60'}`}>
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Syarat Auto-approve</p>
-            <p className="mt-0.5 text-xs text-slate-500">Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi.</p>
-          </div>
-
+        <SectionGroup helper="Semua syarat yang dipilih harus terpenuhi. Kosong/tidak dibatasi berarti syarat tersebut tidak membatasi." className={cond.enabled ? '' : 'opacity-60'}>
           <div className="space-y-4">
             <div className="max-w-xs">
               <LabelHint
@@ -114,7 +108,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                 }}
                 disabled={!cond.enabled}
                 className={CONFIG_INPUT_CLASS}
-                placeholder="Tidak dibatasi"
+                placeholder={tr('Tidak dibatasi')}
               />
             </div>
 
@@ -145,7 +139,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
               </div>
               <p className="mt-1.5 text-[length:var(--text-11)] leading-snug text-slate-500">
                 {(cond.allowedPurposeIds || []).length === 0
-                  ? 'Semua tujuan diperbolehkan (jika syarat lain terpenuhi).'
+                  ? tr('Semua tujuan diperbolehkan (jika syarat lain terpenuhi).')
                   : `${(cond.allowedPurposeIds || []).length} tujuan dipilih.`}
               </p>
             </div>
@@ -170,7 +164,7 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
                           ? 'border-brand-primary/40 bg-rose-50 text-brand-dark ring-1 ring-brand-primary/20'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       } ${!isOperatingDay ? 'opacity-70' : ''} disabled:cursor-not-allowed`}
-                      title={!isOperatingDay ? 'Bukan hari operasional (tetap bisa dipilih sebagai syarat)' : undefined}
+                      title={!isOperatingDay ? tr('Bukan hari operasional (tetap bisa dipilih sebagai syarat)') : undefined}
                     >
                       {DAY_LABELS[day]}
                     </button>
@@ -179,12 +173,12 @@ export const AutoApproveConditionsCard: React.FC<AutoApproveConditionsCardProps>
               </div>
               <p className="mt-1.5 text-[length:var(--text-11)] leading-snug text-slate-500">
                 {(cond.allowedDays || []).length === 0
-                  ? 'Semua hari diperbolehkan (jika syarat lain terpenuhi).'
+                  ? tr('Semua hari diperbolehkan (jika syarat lain terpenuhi).')
                   : `${(cond.allowedDays || []).length} hari dipilih.`}
               </p>
             </div>
           </div>
-        </div>
+        </SectionGroup>
       </div>
     </SectionCard>
   );

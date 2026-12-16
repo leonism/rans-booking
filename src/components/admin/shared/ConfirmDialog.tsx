@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type ConfirmDialogTone = 'danger' | 'warning' | 'default';
 
@@ -38,6 +39,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onCancel,
   children
 }) => {
+  const tr = useAdminGlossary();
   const titleId = useId();
   const descriptionId = useId();
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(
@@ -74,11 +76,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         </div>
         <div className="p-4 sm:p-6">
           <h3 id={titleId} className="text-[length:var(--text-17)] font-semibold tracking-tight text-slate-900 sm:text-lg">
-            {title}
+            {tr(title)}
           </h3>
           {description ? (
             <div id={descriptionId} className="mt-1 text-sm leading-snug text-slate-500">
-              {description}
+              {typeof description === 'string' ? tr(description) : description}
             </div>
           ) : null}
 
@@ -93,7 +95,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               disabled={busy}
               className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {cancelLabel}
+              {tr(cancelLabel)}
             </button>
             <button
               type="button"
@@ -103,7 +105,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors active:scale-[var(--scale-press-xs)] focus-visible:outline-2 focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${CONFIRM_BUTTON_CLASSES[tone]}`}
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              {confirmLabel}
+              {tr(confirmLabel)}
             </button>
           </div>
         </div>

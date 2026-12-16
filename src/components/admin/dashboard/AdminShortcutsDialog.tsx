@@ -2,8 +2,10 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { ADMIN_SHORTCUTS } from '@/src/components/admin/hooks/useAdminKeyboardShortcuts';
 import { useAnimatedDialog } from '@/src/hooks/useAnimatedDialog';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 export const AdminShortcutsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { t } = useI18n();
   const { dialogRef, mounted, closing, requestClose } = useAnimatedDialog<HTMLDivElement>(
     true,
     onClose,
@@ -23,19 +25,19 @@ export const AdminShortcutsDialog: React.FC<{ onClose: () => void }> = ({ onClos
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Pintasan keyboard"
+        aria-label={String(t('admin.a11y.shortcuts'))}
         tabIndex={-1}
         className={`w-full max-w-md rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200/80 outline-none ${closing ? 'animate-pop-out' : 'animate-pop'}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Pintasan keyboard</h2>
-            <p className="mt-0.5 text-sm text-slate-500">Aksi cepat untuk admin dashboard.</p>
+            <h2 className="text-base font-semibold text-slate-900">{String(t('admin.a11y.shortcuts'))}</h2>
+            <p className="mt-0.5 text-sm text-slate-500">{String(t('admin.a11y.shortcutsDesc'))}</p>
           </div>
           <button
             type="button"
             onClick={() => requestClose()}
-            aria-label="Tutup pintasan keyboard"
+            aria-label={String(t('admin.a11y.closeShortcuts'))}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
           >
             <X className="h-4 w-4" aria-hidden="true" />

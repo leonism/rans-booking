@@ -64,7 +64,7 @@ function getAdminUsersSheet_() {
   return getOrCreateSheet_(ADMIN_USERS_SHEET_NAME, [
     "User ID", "Google Subject ID", "Email", "Display Name", "Username",
     "Role ID", "Account Status", "Created At", "Created By", "Updated At", "Updated By",
-    "Last Login At", "Last Login IP", "Notes"
+    "Last Login At", "Last Login IP", "Notes", "Avatar URL"
   ]);
 }
 
@@ -507,7 +507,8 @@ function getAdminUsers_() {
       updatedBy: String(row[10] || ""),
       lastLoginAt: toIsoString_(row[11]),
       lastLoginIp: String(row[12] || "").trim(),
-      notes: String(row[13] || "").trim()
+      notes: String(row[13] || "").trim(),
+      avatarUrl: String(row[14] || "").trim()
     });
   }
   try { CacheService.getScriptCache().put(RBAC_USERS_CACHE_KEY_, JSON.stringify(users), RBAC_CACHE_TTL_SEC_); } catch (e) {}
@@ -561,7 +562,8 @@ function writeAdminUserRow_(user) {
     user.updatedBy || "",
     user.lastLoginAt || "",
     user.lastLoginIp || "",
-    user.notes || ""
+    user.notes || "",
+    user.avatarUrl || ""
   ];
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0] || "").trim() === String(user.id)) {
@@ -663,4 +665,111 @@ function verifyGoogleIdToken_(credential) {
     picture: String(payload.picture || "").trim(),
     hd: String(payload.hd || "").trim()
   };
+}
+
+function getOrCreateAvatarFolder_() {
+  var rootName = "RAnS Booking";
+  var childName = "avatars";
+  var roots = DriveApp.getFoldersByName(rootName);
+  var root = roots.hasNext() ? roots.next() : DriveApp.createFolder(rootName);
+  var children = root.getFoldersByName(childName);
+  return children.hasNext() ? children.next() : root.createFolder(childName);
+}
+
+function parseDriveAvatarFileId_(avatarUrl) {
+  var raw = String(avatarUrl || "").trim();
+  if (raw.indexOf("gdrive:") !== 0) return "";
+  return raw.slice("gdrive:".length).trim();
+}
+
+function resolveAvatarUrlForResponse_(avatarUrl) {
+  var raw = String(avatarUrl || "").trim();
+  if (!raw) return "";
+  if (raw.indexOf("data:") === 0) return raw;
+  var fileId = parseDriveAvatarFileId_(raw);
+  if (!fileId) return raw;
+  try {
+    var file = DriveApp.getFileById(fileId);
+    var blob = file.getBlob();
+    var mimeType = String(blob.getContentType() || "image/jpeg");
+    var bytes = blob.getBytes();
+    return "data:" + mimeType + ";base64," + Utilities.base64Encode(bytes);
+  } catch (e) {
+    return "";
+  }
+}
+
+function deleteDriveAvatarFile_(avatarUrl) {
+  var fileId = parseDriveAvatarFileId_(avatarUrl);
+  if (!fileId) return;
+  try {
+    DriveApp.getFileById(fileId).setTrashed(true);
+  } catch (e) {
+    // best effort; stale file is harmless
+  }
+}
+
+function handleUploadProfileAvatar_(payload) {
+  var token = getSessionToken_(payload);
+  var session = getSession_(token);
+  if (!session) return authRequired_();
+  if (session.type !== "user") return forbidden_("Sesi ini tidak dapat mengunggah avatar.");
+  var user = findAdminUserById_(session.userId);
+  if (!user || user.status !== "active") return authRequired_("Sesi tidak valid atau akun dinonaktifkan.");
+
+  var mimeType = String(payload.mimeType || "").trim().toLowerCase();
+  var dataBase64 = String(payload.dataBase64 || "").trim();
+  var allowed = { "image/png": ".png", "image/jpeg": ".jpg", "image/jpg": ".jpg", "image/webp": ".webp" };
+  if (!allowed[mimeType]) return jsonResponse_({ success: false, error: "Format avatar tidak didukung." });
+  if (!dataBase64) return jsonResponse_({ success: false, error: "Data avatar kosong." });
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(dataBase64);
+  } catch (e) {
+    return jsonResponse_({ success: false, error: "Data avatar tidak valid." });
+  }
+  if (!bytes || !bytes.length) return jsonResponse_({ success: false, error: "Data avatar kosong." });
+  if (bytes.length > 1.5 * 1024 * 1024) return jsonResponse_({ success: false, error: "Ukuran avatar maksimal 1,5 MB." });
+
+  var ext = allowed[mimeType];
+  var safeName = "avatar-" + String(user.id || "user").replace(/[^a-zA-Z0-9_-]/g, "") + "-" + Date.now() + ext;
+  var previousAvatarUrl = user.avatarUrl || "";
+
+  var folder;
+  try {
+    folder = getOrCreateAvatarFolder_();
+  } catch (e) {
+    var errMsg = e && e.message ? String(e.message) : String(e);
+    return jsonResponse_({ success: false, error: "Gagal akses folder Drive avatar: " + errMsg });
+  }
+
+  var file;
+  try {
+    var blob = Utilities.newBlob(bytes, mimeType, safeName);
+    file = folder.createFile(blob);
+    file.setDescription("RAnS Booking admin avatar");
+  } catch (e) {
+    var saveErr = e && e.message ? String(e.message) : String(e);
+    return jsonResponse_({ success: false, error: "Gagal menyimpan avatar ke Drive: " + saveErr });
+  }
+
+  user.avatarUrl = "gdrive:" + file.getId();
+  user.updatedAt = new Date().toISOString();
+  user.updatedBy = user.email || user.displayName || "Admin";
+  try {
+    writeAdminUserRow_(user);
+  } catch (e) {
+    deleteDriveAvatarFile_(user.avatarUrl);
+    throw e;
+  }
+  deleteDriveAvatarFile_(previousAvatarUrl);
+
+  var role = getRoleById_(user.roleId);
+  appendLog_("USER_AVATAR_UPDATED", user.displayName || user.email || "Admin", "Updated profile avatar for " + (user.email || user.id), "", "success", {
+    targetType: "user",
+    targetId: user.id,
+    outcome: "success"
+  });
+  return jsonResponse_({ success: true, url: resolveAvatarUrlForResponse_(user.avatarUrl), user: safeUserPublic_(user, role) });
 }

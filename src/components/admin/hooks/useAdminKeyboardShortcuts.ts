@@ -9,7 +9,7 @@ type ShortcutHandlers = {
   onSelectTab?: (tab: AdminTabId) => void;
 };
 
-const TABS: AdminTabId[] = ['bookings', 'calendar', 'emails', 'logs', 'access', 'config', 'sheets'];
+const TABS: AdminTabId[] = ['bookings', 'calendar', 'reservation', 'notifications', 'logs', 'access', 'settings', 'profile'];
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;

@@ -1,7 +1,9 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 export const TroubleshootingGuide: React.FC = () => {
+  const tr = useAdminGlossary();
   return (
     <div className="space-y-3 pt-2">
       <h3 className="text-[length:var(--text-11)] font-semibold uppercase tracking-[0.05em] text-slate-500 sm:text-xs">
@@ -17,14 +19,12 @@ export const TroubleshootingGuide: React.FC = () => {
           </span>
           <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-800 sm:text-[length:var(--text-13)]">
             <li>
-              <strong>Belum ditempel:</strong> salin ulang <code className="font-mono">google-apps-script/Code.gs</code> ke editor Apps Script, lalu simpan.
+              <strong>{tr('Belum ditempel:')}</strong> salin ulang <code className="font-mono">google-apps-script/Code.gs</code> ke editor Apps Script, lalu simpan.
             </li>
             <li>
-              <strong>Belum versi baru:</strong> Deploy → Manage deployments → Edit → Version: <em>New version</em> → Deploy. Menyimpan kode saja tidak mengubah URL <code className="font-mono">/exec</code> yang aktif.
-            </li>
+              <strong>{tr('Belum versi baru:')}</strong> Deploy → Manage deployments → Edit → Version: <em>New version</em>{tr('→ Deploy. Menyimpan kode saja tidak mengubah URL')}<code className="font-mono">/exec</code>{tr('yang aktif.')}</li>
             <li>
-              <strong><code className="font-mono">Code.gs</code> di repo usang:</strong> jalankan <code className="font-mono">npm run build:gas</code> lalu tempel ulang. CI menolak commit yang belum diregenerasi.
-            </li>
+              <strong><code className="font-mono">Code.gs</code>{tr('di repo usang:')}</strong> jalankan <code className="font-mono">npm run build:gas</code>{tr('lalu tempel ulang. CI menolak commit yang belum diregenerasi.')}</li>
           </ul>
         </div>
 
@@ -36,7 +36,7 @@ export const TroubleshootingGuide: React.FC = () => {
           </span>
           <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 sm:text-[length:var(--text-13)]">
             <li>
-              <strong>Simpan dulu (Ctrl/Cmd+S):</strong> setelah paste <code className="font-mono">Code.gs</code>, simpan sebelum Deploy.
+              <strong>{tr('Simpan dulu (Ctrl/Cmd+S):')}</strong> setelah paste <code className="font-mono">Code.gs</code>, simpan sebelum Deploy.
             </li>
             <li>
               <strong>Authorization:</strong> jalankan <code className="font-mono">testRun</code> → Review Permissions → Advanced → Allow.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Ban, Check, Clock, UserX, X, type LucideIcon } from 'lucide-react';
 import type { BookingStatus } from '@/src/types/booking';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface BookingStatusBadgeProps {
   status: BookingStatus;
@@ -16,43 +17,13 @@ interface StatusStyle {
   icon: LucideIcon;
 }
 
-const STATUS_STYLES: Partial<Record<BookingStatus, StatusStyle>> = {
-  pending: {
-    label: 'Menunggu',
-    classes: 'bg-amber-100 text-amber-900',
-    dot: 'bg-amber-500',
-    icon: Clock
-  },
-  approved: {
-    label: 'Disetujui',
-    classes: 'bg-emerald-100 text-emerald-900',
-    dot: 'bg-emerald-600',
-    icon: Check
-  },
-  completed: {
-    label: 'Selesai',
-    classes: 'bg-blue-100 text-blue-900',
-    dot: 'bg-blue-500',
-    icon: Check
-  },
-  declined: {
-    label: 'Ditolak',
-    classes: 'bg-slate-200 text-slate-700',
-    dot: 'bg-slate-500',
-    icon: X
-  },
-  cancelled: {
-    label: 'Dibatalkan',
-    classes: 'bg-red-100 text-red-800',
-    dot: 'bg-red-500',
-    icon: Ban
-  },
-  no_show: {
-    label: 'Tidak Hadir',
-    classes: 'bg-orange-100 text-orange-900',
-    dot: 'bg-orange-500',
-    icon: UserX
-  }
+const STATUS_STYLES: Partial<Record<BookingStatus, Omit<StatusStyle,'label'> & {labelKey:string}>> = {
+  pending: { labelKey: 'admin.status.pending', classes: 'bg-amber-100 text-amber-900', dot: 'bg-amber-500', icon: Clock },
+  approved: { labelKey: 'admin.status.approved', classes: 'bg-emerald-100 text-emerald-900', dot: 'bg-emerald-600', icon: Check },
+  completed: { labelKey: 'admin.status.completed', classes: 'bg-blue-100 text-blue-900', dot: 'bg-blue-500', icon: Check },
+  declined: { labelKey: 'admin.status.declined', classes: 'bg-slate-200 text-slate-700', dot: 'bg-slate-500', icon: X },
+  cancelled: { labelKey: 'admin.status.cancelled', classes: 'bg-red-100 text-red-800', dot: 'bg-red-500', icon: Ban },
+  no_show: { labelKey: 'admin.status.no_show', classes: 'bg-orange-100 text-orange-900', dot: 'bg-orange-500', icon: UserX }
 };
 
 function cx(...classes: Array<string | false | null | undefined>) {
@@ -68,9 +39,10 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
   size = 'sm',
   className
 }) => {
+  const { t } = useI18n();
   const style = STATUS_STYLES[status];
   if (!style) return null;
-
+  const label = String(t(style.labelKey));
   const Icon = style.icon;
 
   return (
@@ -92,7 +64,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
       >
         <Icon className={size === 'md' ? 'h-2.5 w-2.5' : 'h-2 w-2'} strokeWidth={3} />
       </span>
-      {style.label}
+      <span className={cx('truncate', size === 'md' ? 'leading-4' : 'leading-[14px]')}>{label}</span>
     </span>
   );
 };

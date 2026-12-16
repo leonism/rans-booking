@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { generateAppsScriptCode } from '@/src/utils/appsScriptTemplate';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface AppsScriptCodeBlockProps {
   googleSheetId: string;
@@ -11,6 +12,7 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
   googleSheetId,
   contactEmail
 }) => {
+  const tr = useAdminGlossary();
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
   // Copy Apps Script Code
@@ -38,7 +40,7 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary active:scale-[var(--scale-press-xs)] sm:min-h-10 sm:text-[length:var(--text-13)]"
         >
           {copiedCode ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-          <span>{copiedCode ? 'Tersalin!' : 'Salin Seluruh Kode'}</span>
+          <span>{copiedCode ? tr('Tersalin!') : tr('Salin Seluruh Kode')}</span>
         </button>
       </div>
 

@@ -25,6 +25,8 @@ import {
   RECORD_TITLE_CLASS,
 } from '@/src/components/admin/config/shared/recordCardStyles';
 import { CONFIG_ERROR_CLASS, CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS, CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props {
   localConfig: SystemConfig;
@@ -37,6 +39,8 @@ function newId(): string {
 }
 
 export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const events = useMemo(() => normalizeSpecialEventDays(localConfig.specialEventDays), [localConfig.specialEventDays]);
   const purposes = useMemo(() => normalizeVisitPurposes(localConfig.visitPurposes).filter((p) => p.isPublished !== false), [localConfig.visitPurposes]);
   const enabled = localConfig.specialEventDaysEnabled !== false;
@@ -85,16 +89,16 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
     const startTime = String(draft.startTime || '').trim();
     const endTime = String(draft.endTime || '').trim();
     const hasValidWindow = /^\d{2}:\d{2}$/.test(startTime) && /^\d{2}:\d{2}$/.test(endTime) && startTime < endTime;
-    if (!date) return setError('Tanggal acara wajib diisi.');
-    if (!title) return setError('Nama acara wajib diisi.');
-    if (!purposeId) return setError('Tujuan kunjungan acara wajib dipilih.');
-    if (coverage === 'time_window' && !hasValidWindow) return setError('Periode waktu acara wajib diisi (jam mulai < jam selesai).');
-    if (events.some((e) => e.date === date && e.id !== editingId)) return setError('Sudah ada acara khusus pada tanggal tersebut.');
-    if ((localConfig.blockedDates || []).some((bd) => bd.date === date)) return setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.');
+    if (!date) return setError(tr('Tanggal acara wajib diisi.'));
+    if (!title) return setError(tr('Nama acara wajib diisi.'));
+    if (!purposeId) return setError(tr('Tujuan kunjungan acara wajib dipilih.'));
+    if (coverage === 'time_window' && !hasValidWindow) return setError(tr('Periode waktu acara wajib diisi (jam mulai < jam selesai).'));
+    if (events.some((e) => e.date === date && e.id !== editingId)) return setError(tr('Sudah ada acara khusus pada tanggal tersebut.'));
+    if ((localConfig.blockedDates || []).some((bd) => bd.date === date)) return setError(tr('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.'));
     const recurringMatch = findRecurringBlockedDate(date, localConfig.recurringBlockedDates);
     if (recurringMatch) return setError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`);
     const dateSpecificBlockers = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
-    if (coverage === 'full_day' && dateSpecificBlockers.some((b) => b.date === date)) return setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.');
+    if (coverage === 'full_day' && dateSpecificBlockers.some((b) => b.date === date)) return setError(tr('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'));
 
     const base: Partial<SpecialEventDay> & Pick<SpecialEventDay, 'date' | 'title' | 'purposeId' | 'isPublished' | 'coverage'> = {
       date,
@@ -132,54 +136,51 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
   return (
     <SectionCard
       id="special-event-days"
-      title="Hari Acara Khusus"
-      description="Atur tanggal acara khusus: sepenuh hari (tutup kunjungan biasa) atau periode waktu tertentu (hanya blokir periode acara, di luar itu kunjungan biasa tetap bisa)."
+      title={String(t('admin.configSections.specialDaysTitle'))}
+      description={String(t('admin.configSections.specialDaysDesc'))}
       hint="Contoh: HUT RAnS, Maulid Nabi, Lebaran. Mode sepenuh hari mengunci tujuan kunjungan ke acara. Mode periode waktu hanya memblokir jam acara."
       defaultOpen={defaultOpen}
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{events.length}</span>}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                <span>Aktifkan Hari Acara Khusus</span>
-                <InlineInfo label="Aktifkan Hari Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
+                <span>{tr('Aktifkan Acara Khusus')}</span>
+                <InlineInfo label="Aktifkan Acara Khusus" hint="Jika nonaktif, semua aturan hari acara khusus diabaikan dan tanggal diperlakukan seperti hari biasa (sesuai aturan lain)." />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Aktifkan/nonaktifkan seluruh aturan hari acara khusus.</span>
             </span>
             <Switch
               checked={enabled}
               onCheckedChange={(checked) => setLocalConfig((prev) => ({ ...prev, specialEventDaysEnabled: checked }))}
-              aria-label="Aktifkan Hari Acara Khusus"
+              aria-label={String(t('admin.a11y.activateSpecialDays'))}
             />
-          </div>
         </div>
 
         <fieldset disabled={!enabled} className="space-y-4 border-0 p-0 m-0 min-w-0 disabled:opacity-60">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0">
-            <label htmlFor="special-event-date" className={CONFIG_LABEL_CLASS}>Tanggal acara</label>
+            <label htmlFor="special-event-date" className={CONFIG_LABEL_CLASS}>{tr('Tanggal acara')}</label>
             <input id="special-event-date" type="date" value={String(draft.date || '')} onChange={(e) => {
               const v = e.target.value;
               setDraft((d) => ({ ...d, date: v }));
               if (!v) { setError(''); return; }
-              if ((localConfig.blockedDates || []).some((bd) => bd.date === v)) { setError('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.'); return; }
+              if ((localConfig.blockedDates || []).some((bd) => bd.date === v)) { setError(tr('Tanggal ini sudah diblokir sebagai libur sehari penuh. Hapus tanggal libur tersebut dulu.')); return; }
               const rm = findRecurringBlockedDate(v, localConfig.recurringBlockedDates);
               if (rm) { setError(`Tanggal ini sudah tertutup oleh pola berulang: "${rm.reason}".`); return; }
-              if (events.some((ev) => ev.date === v && ev.id !== editingId)) { setError('Sudah ada acara khusus pada tanggal tersebut.'); return; }
+              if (events.some((ev) => ev.date === v && ev.id !== editingId)) { setError(tr('Sudah ada acara khusus pada tanggal tersebut.')); return; }
               const ds = normalizeDateSpecificTimeSlotBlockers((localConfig as any).dateSpecificTimeSlotBlockers);
-              if ((draft.coverage === 'full_day' || !draft.coverage) && ds.some((b) => b.date === v)) { setError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'); return; }
+              if ((draft.coverage === 'full_day' || !draft.coverage) && ds.some((b) => b.date === v)) { setError(tr('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.')); return; }
               setError('');
             }} className={CONFIG_INPUT_CLASS} />
           </div>
           <div className="min-w-0">
-            <label htmlFor="special-event-title" className={CONFIG_LABEL_CLASS}>Nama acara</label>
-            <input id="special-event-title" type="text" value={String(draft.title || '')} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} placeholder="Contoh: Maulid Nabi" className={CONFIG_INPUT_CLASS} />
+            <label htmlFor="special-event-title" className={CONFIG_LABEL_CLASS}>{tr('Nama acara')}</label>
+            <input id="special-event-title" type="text" value={String(draft.title || '')} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} placeholder={String(t('admin.a11y.eventTitlePlaceholder'))} className={CONFIG_INPUT_CLASS} />
           </div>
-          <div className="min-w-0 sm:col-span-2">
+          <div className="min-w-0">
             <label htmlFor="special-event-coverage" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
-              <span>Cakupan acara</span>
+              <span>{tr('Cakupan acara')}</span>
               <InlineInfo label="Cakupan acara" hint="Sepenuh hari: kunjungan biasa ditutup seharian. Periode waktu: hanya jam acara yang dikhususkan, di luar itu kunjungan biasa tetap bisa." />
             </label>
             <NativeSelect
@@ -189,31 +190,13 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               wrapperClassName="w-full"
               className={CONFIG_SELECT_ALIGN_CLASS}
             >
-              <NativeSelectOption value="full_day">Sepenuh hari (blokir kunjungan biasa seharian)</NativeSelectOption>
-              <NativeSelectOption value="time_window">Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)</NativeSelectOption>
+              <NativeSelectOption value="full_day">{tr('Sepenuh hari (blokir kunjungan biasa seharian)')}</NativeSelectOption>
+              <NativeSelectOption value="time_window">{tr('Periode waktu tertentu (kunjungan biasa tetap bisa di luar periode)')}</NativeSelectOption>
             </NativeSelect>
           </div>
-          {draft.coverage === 'time_window' && (
-            <>
-              <div className="min-w-0">
-                <label htmlFor="special-event-start" className={CONFIG_LABEL_CLASS}>Jam mulai acara *</label>
-                <NativeSelect id="special-event-start" value={String(draft.startTime || '')} onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
-                  <NativeSelectOption value="">Pilih...</NativeSelectOption>
-                  {timeOptions.map((t) => <NativeSelectOption key={`ev-start-${t}`} value={t}>{t}</NativeSelectOption>)}
-                </NativeSelect>
-              </div>
-              <div className="min-w-0">
-                <label htmlFor="special-event-end" className={CONFIG_LABEL_CLASS}>Jam selesai acara *</label>
-                <NativeSelect id="special-event-end" value={String(draft.endTime || '')} onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
-                  <NativeSelectOption value="">Pilih...</NativeSelectOption>
-                  {timeOptions.map((t) => <NativeSelectOption key={`ev-end-${t}`} value={t}>{t}</NativeSelectOption>)}
-                </NativeSelect>
-              </div>
-            </>
-          )}
-          <div className="min-w-0 sm:col-span-2">
+          <div className="min-w-0">
             <label htmlFor="special-event-purpose" className={`${CONFIG_LABEL_CLASS} flex items-center gap-1`}>
-              <span>Tujuan kunjungan acara</span>
+              <span>{tr('Tujuan kunjungan acara')}</span>
               <InlineInfo label="Tujuan kunjungan acara" hint="Tujuan kunjungan yang diizinkan/dikhususkan untuk acara ini. Pilih dari tujuan kunjungan yang sudah dipublikasikan." />
             </label>
             <NativeSelect
@@ -223,30 +206,48 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
               wrapperClassName="w-full"
               className={CONFIG_SELECT_ALIGN_CLASS}
             >
-              <NativeSelectOption value="">Pilih tujuan...</NativeSelectOption>
+              <NativeSelectOption value="">{tr('Pilih tujuan...')}</NativeSelectOption>
               {purposes.map((p) => <NativeSelectOption key={p.id} value={p.id}>{p.label}</NativeSelectOption>)}
             </NativeSelect>
           </div>
-          <div className="min-w-0 sm:col-span-2">
-            <label htmlFor="special-event-description" className={CONFIG_LABEL_CLASS}>Deskripsi (opsional)</label>
-            <input id="special-event-description" type="text" value={String(draft.description || '')} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder="Info singkat untuk pengunjung" className={CONFIG_INPUT_CLASS} />
+          {draft.coverage === 'time_window' && (
+            <>
+              <div className="min-w-0">
+                <label htmlFor="special-event-start" className={CONFIG_LABEL_CLASS}>{tr('Jam mulai acara *')}</label>
+                <NativeSelect id="special-event-start" value={String(draft.startTime || '')} onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
+                  <NativeSelectOption value="">{tr('Pilih...')}</NativeSelectOption>
+                  {timeOptions.map((t) => <NativeSelectOption key={`ev-start-${t}`} value={t}>{t}</NativeSelectOption>)}
+                </NativeSelect>
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="special-event-end" className={CONFIG_LABEL_CLASS}>{tr('Jam selesai acara *')}</label>
+                <NativeSelect id="special-event-end" value={String(draft.endTime || '')} onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))} wrapperClassName="w-full" className={CONFIG_SELECT_ALIGN_CLASS}>
+                  <NativeSelectOption value="">{tr('Pilih...')}</NativeSelectOption>
+                  {timeOptions.map((t) => <NativeSelectOption key={`ev-end-${t}`} value={t}>{t}</NativeSelectOption>)}
+                </NativeSelect>
+              </div>
+            </>
+          )}
+          <div className="min-w-0">
+            <label htmlFor="special-event-description" className={CONFIG_LABEL_CLASS}>{tr('Deskripsi (opsional)')}</label>
+            <input id="special-event-description" type="text" value={String(draft.description || '')} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} placeholder={String(t('admin.a11y.eventDescPlaceholder'))} className={CONFIG_INPUT_CLASS} />
+          </div>
+          <div className="flex min-w-0 items-end gap-2">
+            <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <CalendarPlus className="h-4 w-4" /> {editingId ? tr('Simpan') : tr('Tambah Hari Acara')}
+            </button>
+            {editingId && (
+              <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <X className="h-4 w-4" /> {tr('Batal')}
+              </button>
+            )}
           </div>
         </div>
         {error && <p className={CONFIG_ERROR_CLASS} role="status">{error}</p>}
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={saveEvent} className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-            <CalendarPlus className="h-4 w-4" /> {editingId ? 'Simpan' : 'Tambah Hari Acara'}
-          </button>
-          {editingId && (
-            <button type="button" onClick={resetDraft} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-              <X className="h-4 w-4" /> Batal
-            </button>
-          )}
-        </div>
 
         <div className={RECORD_LIST_CLASS}>
           {events.length === 0 ? (
-            <p className={RECORD_EMPTY_BOX_CLASS}>Belum ada hari acara khusus.</p>
+            <p className={RECORD_EMPTY_BOX_CLASS}>{tr('Belum ada hari acara khusus.')}</p>
           ) : events.map((ev) => {
             const purposeLabel = purposes.find((p) => p.id === ev.purposeId)?.label || ev.purposeId;
             const isEditing = editingId === ev.id;
@@ -260,7 +261,7 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                         {ev.isPublished !== false ? 'Publik' : 'Draft'}
                       </span>
                       <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-medium ${ev.coverage === 'time_window' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>
-                        {ev.coverage === 'time_window' ? 'Periode waktu' : 'Sepenuh hari'}
+                        {ev.coverage === 'time_window' ? tr('Periode waktu') : tr('Sepenuh hari')}
                       </span>
                     </div>
                     <p className={RECORD_META_CLASS}>
@@ -287,12 +288,12 @@ export const SpecialEventDaysSection: React.FC<Props> = ({ localConfig, setLocal
                           <span>{ev.isPublished !== false ? 'Published' : 'Unpublished'}</span>
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent showArrow>{ev.isPublished !== false ? 'Status: Published. Klik untuk unpublish (sembunyikan dari wizard publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di wizard publik).'}</TooltipContent>
+                      <TooltipContent showArrow>{tr(ev.isPublished !== false ? 'Status: Published. Klik untuk unpublish (sembunyikan dari wizard publik).' : 'Status: Unpublished. Klik untuk publish (tampilkan di wizard publik).')}</TooltipContent>
                     </Tooltip>
-                    <button type="button" onClick={() => startEdit(ev)} className={ACTION_BTN} aria-label={`Edit acara ${ev.title}`} title="Edit acara">
+                    <button type="button" onClick={() => startEdit(ev)} className={ACTION_BTN} aria-label={`${String(t('admin.a11y.editEvent'))} ${ev.title}`} title={String(t('admin.a11y.editEvent'))}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <button type="button" onClick={() => removeEvent(ev.id)} className={ACTION_BTN} aria-label={`Hapus acara ${ev.title}`} title="Hapus acara">
+                    <button type="button" onClick={() => removeEvent(ev.id)} className={ACTION_BTN} aria-label={`${String(t('admin.a11y.deleteEvent'))} ${ev.title}`} title={String(t('admin.a11y.deleteEvent'))}>
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>

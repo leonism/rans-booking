@@ -3,13 +3,16 @@ import type { SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, formatDisplayTimeRange } from '@/src/utils/date';
 import { FieldLabel } from '@/src/components/admin/bookings/modals/create/FieldLabel';
 import type { CreateBookingForm } from '@/src/components/admin/bookings/modals/create/useCreateBookingForm';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface SlotStepProps {
   form: CreateBookingForm;
   config: SystemConfig;
 }
 
-export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
+export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => {
+  const tr = useAdminGlossary();
+  return (
   <div className="space-y-4">
     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-700">
       <div className="font-medium text-slate-900">{form.visitorName || '—'}</div>
@@ -19,7 +22,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
       {form.selectedEventDay ? (
         <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800 ring-1 ring-emerald-200/70">
           <span className="inline-flex items-center rounded-full bg-brand-primary px-2 py-0.5 text-[length:var(--text-10)] font-semibold uppercase tracking-wide text-white">
-            Hari Acara Khusus
+            {tr('Acara Khusus')}
           </span>
           <span className="font-medium">{form.selectedEventDay.title}</span>
           {form.selectedEventDay.coverage === 'time_window' && form.selectedEventDay.startTime && form.selectedEventDay.endTime ? (
@@ -32,7 +35,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
     <div>
       <FieldLabel label="Pilih Slot Waktu *" hint="Pilih salah satu slot waktu yang tersedia pada tanggal kunjungan. Slot tidak tersedia berarti penuh, tutup, atau melewati batas waktu." />
       {form.slots.length === 0 ? (
-        <p className="text-sm text-slate-500">Tidak ada slot untuk tanggal ini.</p>
+        <p className="text-sm text-slate-500">{tr('Tidak ada slot untuk tanggal ini.')}</p>
       ) : (
         <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
           {form.slots.map(slot => {
@@ -68,7 +71,7 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
       )}
       {form.selectedSlot?.warning && (
         <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          <span className="font-medium">Peringatan override:</span> {form.selectedSlot.warning}
+          <span className="font-medium">{tr('Peringatan override:')}</span> {form.selectedSlot.warning}
         </div>
       )}
       {form.errors.selectedSlot && <p className="mt-1 text-xs text-red-600">{form.errors.selectedSlot}</p>}
@@ -76,4 +79,5 @@ export const SlotStep: React.FC<SlotStepProps> = ({ form, config }) => (
       {form.errors.visitorCount && <p className="mt-1 text-xs text-red-600">{form.errors.visitorCount}</p>}
     </div>
   </div>
-);
+  );
+};

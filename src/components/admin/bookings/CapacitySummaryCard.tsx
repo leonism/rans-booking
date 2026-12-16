@@ -3,6 +3,7 @@ import { ChevronDown, Users } from 'lucide-react';
 import type { Booking } from '@/src/types/booking';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface CapacityTone {
   label: string;
@@ -45,9 +46,10 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
   blockerSummary,
   onDetail
 }) => {
+  const { t } = useI18n();
   if (isLoading) {
     return (
-      <div className="space-y-3" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+      <div className="space-y-3" aria-busy="true" aria-label={String(t('admin.bookings.capacityLoading'))}>
         <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100">
           <div className="flex items-end justify-between gap-2">
             <div className="space-y-2">
@@ -73,7 +75,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
       <div className={`rounded-xl p-3 ring-1 ${todayCapacityTone.panel}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Terisi Hari Ini</span>
+            <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.bookings.capacityUsed'))}</span>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{todayVisitors}</span>
               <span className="text-sm font-medium text-slate-500">/ {maxVisitorsToday} tamu</span>
@@ -83,29 +85,29 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
             {todayCapacityTone.label}
           </span>
         </div>
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitorsToday} aria-valuenow={todayVisitors} aria-label="Keterisian kapasitas hari ini">
+        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-inset ring-slate-200/60" role="progressbar" aria-valuemin={0} aria-valuemax={maxVisitorsToday} aria-valuenow={todayVisitors} aria-label={String(t('admin.bookings.capacityProgress'))}>
           <div className={`h-full rounded-full transition-[width] duration-300 ${todayCapacityTone.bar}`} style={{ width: `${todayUsedPercent}%` }} />
         </div>
         <p className="mt-1.5 text-xs text-slate-600">
-          <span className="font-semibold text-slate-800">{todayRemaining}</span> tamu tersisa · {todayUsedPercent}% terisi
+          <span className="font-semibold text-slate-800">{todayRemaining}</span> {String(t('admin.bookings.capacityGuests'))} · {todayUsedPercent}% {String(t('admin.bookings.capacityFilled'))}
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Disetujui</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.bookings.capacityApproved'))}</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayBookingsCount}</span>
-          <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">{String(t('admin.bookings.capacityReservations'))}</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Menunggu</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.bookings.capacityPending'))}</span>
           <span className={`mt-0.5 block font-mono text-lg font-semibold tabular-nums ${todayPendingCount > 0 ? 'text-amber-700' : 'text-slate-900'}`}>{todayPendingCount}</span>
-          <span className="text-[length:var(--text-11)] text-slate-500">reservasi</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">{String(t('admin.bookings.capacityReservations'))}</span>
         </div>
         <div className="rounded-xl bg-slate-50/80 p-2.5 ring-1 ring-slate-100">
-          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Sisa Kuota</span>
+          <span className="block text-[length:var(--text-10)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{String(t('admin.bookings.capacityRemaining'))}</span>
           <span className="mt-0.5 block font-mono text-lg font-semibold tabular-nums text-slate-900">{todayRemaining}</span>
-          <span className="text-[length:var(--text-11)] text-slate-500">tamu</span>
+          <span className="text-[length:var(--text-11)] text-slate-500">{String(t('admin.bookings.capacityGuests'))}</span>
         </div>
       </div>
 
@@ -114,7 +116,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
           <div className="space-y-1">
             {currentTodayBooking ? (
               <p className="text-xs/6 text-slate-700">
-                <span className="font-medium text-emerald-700">Kunjungan sedang berjalan:</span>{' '}
+                <span className="font-medium text-emerald-700">{String(t('admin.bookings.capacityCurrent'))}</span>{' '}
                 <span className="font-mono">{currentTodayBooking.timeSlotStart || '—'}–{currentTodayBooking.timeSlotEnd || '—'}</span>
                 {currentTodayBooking.visitorName ? (
                   <>
@@ -138,7 +140,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
             ) : null}
             {nextTodayBooking ? (
               <p className="text-xs/6 text-slate-700">
-                <span className="font-medium text-slate-900">Kunjungan berikutnya hari ini:</span>{' '}
+                <span className="font-medium text-slate-900">{String(t('admin.bookings.capacityNext'))}</span>{' '}
                 <span className="font-mono">{nextTodayBooking.timeSlotStart || '—'}</span>
                 {nextTodayBooking.visitorName ? (
                   <>
@@ -162,7 +164,7 @@ const CapacityCardContent: React.FC<Omit<CapacitySummarySectionProps, 'variant' 
             ) : null}
           </div>
         ) : (
-          <p className="text-xs text-slate-600">Belum ada kunjungan disetujui terjadwal hari ini.</p>
+          <p className="text-xs text-slate-600">{String(t('admin.bookings.capacityNone'))}</p>
         )}
         <p className="text-[length:var(--text-11)] leading-snug text-slate-500">{blockerSummary}</p>
       </div>
@@ -184,12 +186,13 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
   className = '',
   ...contentProps
 }) => {
+  const { t } = useI18n();
   const isOpen = variant === 'desktop' ? true : open;
 
   const sectionClass =
     variant === 'mobile'
       ? [
-          'rounded-2xl border border-slate-200/90 bg-white lg:hidden',
+          'rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg lg:hidden',
           'ipad-air-13-portrait:block! ipad-pro-13-portrait:block!',
           'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
           'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
@@ -199,9 +202,9 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
 
   return (
     <section className={`${sectionClass} ${className}`.trim()}>
-      <div className="flex items-start gap-2 p-4 sm:p-5">
+      <div className="flex items-start gap-2 border-b border-slate-200/90 p-4 sm:p-5">
         {isLoading ? (
-          <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label="Memuat kapasitas hari ini">
+          <div className="min-w-0 flex-1 space-y-2" aria-busy="true" aria-label={String(t('admin.bookings.capacityLoading'))}>
             <Skeleton className="h-4 w-32 sm:h-[15px] sm:w-36" />
             <Skeleton className="h-3 w-52 max-w-full" />
           </div>
@@ -209,9 +212,9 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
               <Users className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-              <span>Kapasitas Hari Ini</span>
+              <span>{String(t('admin.bookings.capacityTitle'))}</span>
             </h2>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500">Ringkasan kuota kunjungan hari ini.</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-500">{String(t('admin.bookings.capacitySubtitle'))}</p>
           </div>
         )}
         {variant !== 'desktop' && (
@@ -222,7 +225,7 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
                 onClick={onToggle}
                 aria-expanded={open}
                 aria-controls={contentId}
-                aria-label={open ? 'Sembunyikan Kapasitas Hari Ini' : 'Tampilkan Kapasitas Hari Ini'}
+                aria-label={String(t(open ? 'admin.common.hideSection' : 'admin.common.showSection'))}
                 disabled={isLoading}
                 className={[
                   'hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500',
@@ -234,12 +237,12 @@ export const CapacitySummarySection: React.FC<CapacitySummarySectionProps> = ({
                 <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
             </TooltipTrigger>
-            <TooltipContent showArrow>{open ? 'Sembunyikan bagian ini' : 'Tampilkan bagian ini'}</TooltipContent>
+            <TooltipContent showArrow>{String(t(open ? 'admin.common.hideSection' : 'admin.common.showSection'))}</TooltipContent>
           </Tooltip>
         )}
       </div>
       {isOpen ? (
-        <div id={contentId} className="px-4 pb-4 sm:px-5 sm:pb-5">
+        <div id={contentId} className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5">
           <CapacityCardContent isLoading={isLoading} {...contentProps} />
         </div>
       ) : null}

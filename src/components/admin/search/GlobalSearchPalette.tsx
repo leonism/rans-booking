@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { ArrowRight, Calendar, Command, CornerDownLeft, LogOut, Plus, RefreshCw, Search, Settings, Sheet, History, Mail, Download, Keyboard } from 'lucide-react';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import type { SearchGroup, SearchItem } from '@/src/components/admin/search/searchIndex';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface GlobalSearchPaletteProps {
   open: boolean;
@@ -34,10 +35,12 @@ function itemIcon(item: SearchItem) {
     switch (item.target.tab) {
       case 'bookings': return Search;
       case 'calendar': return Calendar;
-      case 'emails': return Mail;
       case 'logs': return History;
-      case 'config': return Settings;
-      case 'sheets': return Sheet;
+      case 'reservation': return Settings;
+      case 'notifications': return Settings;
+      case 'settings': return Settings;
+      case 'access': return Settings;
+      case 'profile': return Settings;
       default: return ArrowRight;
     }
   }
@@ -65,6 +68,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
   onClose,
   onViewAllBookings
 }) => {
+  const { t } = useI18n();
   const dialogRef = useDialogA11y<HTMLDivElement>(open, onClose);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listId = useId();
@@ -104,7 +108,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Pencarian global admin"
+        aria-label={String(t('admin.a11y.searchGlobal'))}
         className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200/80 outline-none"
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -131,8 +135,8 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                 onClose();
               }
             }}
-            placeholder="Cari reservasi, halaman, atau aksi... / Search bookings, pages, actions..."
-            aria-label="Pencarian global admin"
+            placeholder={String(t('admin.search.placeholder'))}
+            aria-label={String(t('admin.a11y.searchGlobal'))}
             aria-controls={listId}
             aria-activedescendant={activeId}
             aria-autocomplete="list"
@@ -143,25 +147,25 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
           <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-2 py-1 font-mono text-[length:var(--text-11)] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Esc</kbd>
         </div>
 
-        <div id={listId} role="listbox" aria-label="Hasil pencarian" className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
+        <div id={listId} role="listbox" aria-label={String(t('admin.a11y.searchResults'))} className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
           {!hasQuery && (
             <div className="px-3 py-8 text-center">
               <div className="mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                 <Command className="h-5 w-5" aria-hidden="true" />
               </div>
-              <p className="text-sm font-medium text-slate-700">Cari apa saja di admin</p>
+              <p className="text-sm font-medium text-slate-700">{String(t('admin.search.emptyTitle'))}</p>
               <p className="mt-1 text-[clamp(11px,2.9vw,12px)] leading-relaxed text-slate-500">
-                Coba: nama tamu, email, WhatsApp, ID reservasi, "kalender", "config", "buat reservasi"
+                {String(t('admin.search.emptyTry'))}
               </p>
               <p className="mt-1 text-[clamp(10px,2.6vw,11px)] leading-relaxed text-slate-500">
-                Filter lanjutan: <code className="rounded bg-slate-100 px-1 py-0.5">leo status:selesai</code>, <code className="rounded bg-slate-100 px-1 py-0.5">email:budi</code>, <code className="rounded bg-slate-100 px-1 py-0.5">wa:0812</code>
+                {String(t('admin.search.emptyFilter'))} <code className="rounded bg-slate-100 px-1 py-0.5">leo status:selesai</code>, <code className="rounded bg-slate-100 px-1 py-0.5">email:budi</code>, <code className="rounded bg-slate-100 px-1 py-0.5">wa:0812</code>
               </p>
             </div>
           )}
 
           {hasQuery && !hasResults && (
             <div className="px-3 py-8 text-center text-sm text-slate-500">
-              Tidak ada hasil untuk "<span className="font-medium text-slate-700">{query}</span>"
+              {String(t('admin.search.noResults', { query }))}
             </div>
           )}
 
@@ -222,7 +226,7 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
                   onClick={onViewAllBookings}
                   className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-brand-dark hover:bg-brand-light/50"
                 >
-                  <span>Lihat semua hasil reservasi di tab Reservasi</span>
+                  <span>{String(t('admin.search.viewAll'))}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
@@ -231,10 +235,10 @@ export const GlobalSearchPalette: React.FC<GlobalSearchPaletteProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200/80 px-4 py-2.5 text-[length:var(--text-11)] text-slate-500">
-          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">↑↓</kbd> navigasi</span>
-          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Enter</kbd> pilih</span>
-          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Esc</kbd> tutup</span>
-          <span className="ml-auto hidden sm:inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Ctrl/⌘ K</kbd> buka</span>
+          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">↑↓</kbd> {String(t('admin.search.hintNav'))}</span>
+          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Enter</kbd> {String(t('admin.search.hintSelect'))}</span>
+          <span className="inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Esc</kbd> {String(t('admin.search.hintClose'))}</span>
+          <span className="ml-auto hidden sm:inline-flex items-center gap-1"><kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Ctrl/⌘ K</kbd> {String(t('admin.search.hintOpen'))}</span>
         </div>
       </div>
     </div>

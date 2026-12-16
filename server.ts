@@ -65,7 +65,6 @@ app.get("/debug-sentry", function mainHandler(_req, res) {
 async function startServer() {
   // Docs site (VitePress build output in public/docs). Works in dev and prod.
   const docsDir = path.join(__dirname, 'public', 'docs');
-  app.get('/docs', (_req, res) => res.redirect(301, '/docs/'));
   app.use('/docs', express.static(docsDir, { extensions: ['html'] }));
 
   if (!isProduction) {
@@ -77,7 +76,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (_req, res) => {
+    app.get('/{*splat}', (_req, res) => {
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   }

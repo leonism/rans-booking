@@ -4,6 +4,7 @@ import { STATUS_FILTER_OPTIONS } from '@/src/components/admin/constants';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tabs } from '@/src/components/ui/Tabs';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 export type BookingSortId = 'created_desc' | 'visit_asc' | 'visit_desc';
 
@@ -25,10 +26,10 @@ interface BookingToolbarProps {
   mobileList?: React.ReactNode;
 }
 
-const SORT_OPTIONS: Array<{ id: BookingSortId; label: string }> = [
-  { id: 'created_desc', label: 'Kunjungan Terbaru' },
-  { id: 'visit_asc', label: 'Kunjungan Sebelumnya' },
-  { id: 'visit_desc', label: 'Kunjungan Mendatang' }
+const SORT_OPTIONS: Array<{ id: BookingSortId; labelKey: string }> = [
+  { id: 'created_desc', labelKey: 'admin.bookings.sortNewest' },
+  { id: 'visit_asc', labelKey: 'admin.bookings.sortPast' },
+  { id: 'visit_desc', labelKey: 'admin.bookings.sortUpcoming' }
 ];
 
 export const BookingToolbar: React.FC<BookingToolbarProps> = ({
@@ -47,8 +48,9 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   onOpenGlobalSearch,
   mobileList
 }) => {
+  const { t } = useI18n();
   const containerClass = [
-    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 sm:gap-4 sm:p-5',
+    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg p-4 sm:gap-4 sm:p-5',
     'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
     'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
     'md:landscape:max-h-none md:landscape:overflow-visible',
@@ -58,7 +60,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
 
   if (isLoading) {
     return (
-      <div className={containerClass} aria-busy="true" aria-label="Memuat filter reservasi">
+      <div className={containerClass} aria-busy="true" aria-label={String(t('admin.a11y.loadingFilters'))}>
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-5 w-40" />
@@ -83,13 +85,13 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
   return (
     <div className={containerClass}>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4 md:portrait:flex-col md:portrait:items-stretch ipad-mini-portrait:flex-col ipad-mini-portrait:items-stretch md:landscape:flex-row md:landscape:items-end">
-        <div className="min-w-0">
+        <div className="min-w-0 -mx-4 border-b border-slate-200/70 px-4 pb-3 sm:-mx-5 sm:px-5 md:mx-0 md:border-0 md:px-0 md:pb-0 dark:border-slate-700/70">
           <h2 className="flex items-center gap-2 font-jakarta font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <Home className="h-4 w-4 shrink-0 text-brand-dark" aria-hidden="true" />
-            <span>Daftar Reservasi</span>
+            <span>{String(t('admin.nav.bookings'))}</span>
           </h2>
           <p className="mt-0.5 max-w-prose text-[length:var(--text-12)] leading-[1.4] text-slate-500 sm:text-[length:var(--text-13)]">
-            Kelola permohonan, status, dan jadwal kunjungan.
+            {String(t('admin.bookings.subtitle'))}
           </p>
         </div>
 
@@ -103,7 +105,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenGlobalSearch}
-                aria-label="Buka pencarian global"
+                aria-label={String(t('admin.nav.search'))}
                 aria-keyshortcuts="Control+K Meta+K"
                 className={[
                   'flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-9 text-left text-sm text-slate-500 shadow-2xs transition-colors',
@@ -115,7 +117,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                   {searchQuery ? (
                     <span className="text-slate-900">{searchQuery}</span>
                   ) : (
-                    'Cari reservasi, halaman, atau aksi...'
+                    String(t('admin.bookings.searchPlaceholder'))
                   )}
                 </span>
                 <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[length:var(--text-10)] text-slate-500 ring-1 ring-slate-200 sm:inline-flex">Ctrl/⌘ K</kbd>
@@ -125,8 +127,8 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={e => onSearchQueryChange(e.target.value)}
-                placeholder="Cari nama, email, WA..."
-                aria-label="Cari reservasi"
+                placeholder={String(t('admin.a11y.searchBookingsPlaceholder'))}
+                aria-label={String(t('admin.a11y.searchBookings'))}
                 aria-keyshortcuts="/ F"
                 className={[
                   'h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400',
@@ -141,7 +143,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                   e.stopPropagation();
                   onSearchQueryChange('');
                 }}
-                aria-label="Hapus filter pencarian"
+                aria-label={String(t('admin.a11y.clearSearch'))}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-[length:var(--text-11)] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700 sm:right-[4.75rem]"
               >
                 Hapus
@@ -155,11 +157,11 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
               onChange={e => onSortByChange(e.target.value as BookingSortId)}
               wrapperClassName="min-w-0 flex-1 sm:flex-none md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto"
               className="bg-white text-slate-700 focus:bg-white sm:w-auto md:portrait:w-full ipad-mini-portrait:w-full md:landscape:w-auto"
-              aria-label="Urutkan reservasi"
+              aria-label={String(t('admin.bookings.sortNewest'))}
             >
               {SORT_OPTIONS.map(option => (
                 <NativeSelectOption key={option.id} value={option.id}>
-                  {option.label}
+                  {String(t((option as any).labelKey || option.id))}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
@@ -183,10 +185,10 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
         </div>
       </div>
 
-      <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange}>
+      <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange} followHover>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
-            aria-label="Filter status reservasi"
+            aria-label={String(t('admin.nav.bookings'))}
             className="flex min-w-max flex-nowrap items-center gap-1"
             indicatorClassName="rounded-lg bg-white shadow-sm ring-1 ring-brand-primary sm:ring-2"
           >
@@ -201,7 +203,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
                     isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <span>{st.label}</span>
+                  <span>{st.id === 'all' ? String(t('admin.bookings.all')) : String(t(`admin.status.${st.id}` as any))}</span>
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums ${
                       isActive ? 'bg-brand-light text-brand-dark' : 'bg-white/80 text-slate-600'

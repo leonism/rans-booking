@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "RAnS Booking Data Lineage",
+    "output": ".archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/leonism/rans-booking.git",
+      "revision": "aa2bc23825928f4424958d80b220c77e67a7e630"
+    },
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "Req/resp"
+        },
+        "emphasis": {
+          "label": "Primary path"
+        },
+        "security": {
+          "label": "PII/consent/auth"
+        },
+        "dashed": {
+          "label": "Batch/scheduled (no streaming)"
+        }
+      }
+    },
+    "viewBox": [
+      1080,
+      680
+    ]
+  },
+  "stages": [
+    {
+      "label": "Capture"
+    },
+    {
+      "label": "Gate & Handle"
+    },
+    {
+      "label": "Stores"
+    },
+    {
+      "label": "Deliver & Consume"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "visitor_form",
+      "type": "frontend",
+      "label": "Visitor Form",
+      "sublabel": "PII+consent",
+      "stage": 0,
+      "row": 0,
+      "width": 100,
+      "sources": [
+        {
+          "path": "src/hooks/rans/bookingActions/createActions.ts",
+          "line": 7,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "admin_ui",
+      "type": "frontend",
+      "label": "Admin UI",
+      "sublabel": "edit+avatar",
+      "stage": 0,
+      "row": 1,
+      "width": 100,
+      "sources": [
+        {
+          "path": "src/hooks/rans/bookingActions/createActions.ts",
+          "line": 46,
+          "end_line": 67
+        },
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 712,
+          "end_line": 760
+        }
+      ]
+    },
+    {
+      "id": "consent_gate",
+      "type": "security",
+      "label": "Consent/PII Gate",
+      "sublabel": "sanitize/consent",
+      "stage": 1,
+      "row": 0,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/utils/gas/40-bookings-and-slots.gs",
+          "line": 7,
+          "end_line": 33
+        },
+        {
+          "path": "src/utils/gas/40-bookings-and-slots.gs",
+          "line": 120,
+          "end_line": 188
+        },
+        {
+          "path": "src/utils/gas/20-http-routes.gs",
+          "line": 80,
+          "end_line": 116
+        }
+      ]
+    },
+    {
+      "id": "action_handler",
+      "type": "backend",
+      "label": "Action Handler",
+      "sublabel": "GAS or /api",
+      "stage": 1,
+      "row": 1,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/utils/apiClient.ts",
+          "line": 65,
+          "end_line": 89
+        },
+        {
+          "path": "src/utils/gas/20-http-routes.gs",
+          "line": 1,
+          "end_line": 22
+        },
+        {
+          "path": "src/hooks/rans/useAdminSync.ts",
+          "line": 40,
+          "end_line": 82
+        }
+      ]
+    },
+    {
+      "id": "sheets_store",
+      "type": "database",
+      "label": "Sheets Store",
+      "sublabel": "config/users/bookings",
+      "stage": 2,
+      "row": 0,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/utils/gas/10-setup-and-sheets.gs",
+          "line": 3,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "drive_store",
+      "type": "cloud",
+      "label": "Drive Store",
+      "sublabel": "avatars",
+      "stage": 2,
+      "row": 1,
+      "width": 100,
+      "sources": [
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 670,
+          "end_line": 710
+        },
+        {
+          "path": "src/utils/gas/15-auth-rbac.gs",
+          "line": 735,
+          "end_line": 760
+        }
+      ]
+    },
+    {
+      "id": "public_feed",
+      "type": "backend",
+      "label": "Public Feed",
+      "sublabel": "sanitized feed",
+      "stage": 3,
+      "row": 0,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/utils/gas/20-http-routes.gs",
+          "line": 28,
+          "end_line": 116
+        },
+        {
+          "path": "server/routes/publicRoutes.ts",
+          "line": 8,
+          "end_line": 79
+        }
+      ]
+    },
+    {
+      "id": "admin_consumer",
+      "type": "frontend",
+      "label": "Admin Dashboard",
+      "sublabel": "synced records",
+      "stage": 3,
+      "row": 1,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/hooks/rans/useAdminSync.ts",
+          "line": 33,
+          "end_line": 88
+        }
+      ]
+    },
+    {
+      "id": "batch_notify",
+      "type": "backend",
+      "label": "Batch Notify",
+      "sublabel": "email/calendar",
+      "stage": 3,
+      "row": 2,
+      "width": 110,
+      "sources": [
+        {
+          "path": "src/utils/gas/50-email-calendar-automation.gs",
+          "line": 1,
+          "end_line": 120
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "visitor-submit",
+      "from": "visitor_form",
+      "to": "consent_gate",
+      "label": "booking PII + consent",
+      "classification": "PII + consent",
+      "variant": "security"
+    },
+    {
+      "id": "admin-submit",
+      "from": "admin_ui",
+      "to": "action_handler",
+      "label": "admin payload",
+      "classification": "authenticated admin data",
+      "variant": "security"
+    },
+    {
+      "id": "validated-booking",
+      "from": "consent_gate",
+      "to": "action_handler",
+      "label": "validated record",
+      "classification": "sanitized PII",
+      "variant": "emphasis",
+      "labelAt": [
+        315,
+        108
+      ]
+    },
+    {
+      "id": "persist-records",
+      "from": "action_handler",
+      "to": "sheets_store",
+      "label": "booking/user rows",
+      "classification": "operational records",
+      "variant": "emphasis"
+    },
+    {
+      "id": "persist-avatar",
+      "from": "action_handler",
+      "to": "drive_store",
+      "label": "avatar bytes + ID",
+      "classification": "private media",
+      "variant": "dashed",
+      "labelAt": [
+        421,
+        330
+      ]
+    },
+    {
+      "id": "public-project",
+      "from": "sheets_store",
+      "to": "public_feed",
+      "label": "sanitized feed",
+      "classification": "public, no booking IDs/PII",
+      "variant": "emphasis",
+      "labelAt": [
+        634,
+        108
+      ]
+    },
+    {
+      "id": "admin-read",
+      "from": "sheets_store",
+      "to": "admin_consumer",
+      "label": "admin sync records",
+      "classification": "authenticated admin view",
+      "variant": "default",
+      "labelAt": [
+        710,
+        220
+      ]
+    },
+    {
+      "id": "batch-trigger",
+      "from": "sheets_store",
+      "to": "batch_notify",
+      "label": "status/date records",
+      "classification": "batch/scheduled input",
+      "variant": "dashed",
+      "labelAt": [
+        710,
+        340
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Consent & classification",
+      "items": [
+        "Visitor form carries PII + consent; Consent/PII Gate sanitizes and validates before persistence.",
+        "Public Feed strips internal IDs/PII and exposes sanitized slots/config only."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Batch vs streaming",
+      "items": [
+        "No event-streaming pipeline in traced runtime paths.",
+        "Email/calendar notifications run as batch/scheduled jobs (dashed)."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Stores & consumers",
+      "items": [
+        "Stores: Sheets Store (records) and Drive Store (avatar objects).",
+        "Consumers: Public Feed (visitor browser), Admin Dashboard, Batch Notify (email/calendar recipients)."
+      ]
+    }
+  ]
+}

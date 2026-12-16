@@ -4,6 +4,7 @@ import { Skeleton } from '@/src/components/ui/skeleton';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useAdminLoginScreen } from '@/src/components/admin/auth/useAdminLoginScreen';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface AdminLoginScreenProps {
   webhookUrl: string;
@@ -24,13 +25,14 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   onGoogleLogin,
   onSetWebhookUrl
 }) => {
+  const { t } = useI18n();
   const vm = useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin, onSetWebhookUrl });
 
   return (
     <div className="mx-auto flex min-h-svh max-w-md items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
       <div className="w-full rounded-3xl bg-white p-6 shadow-elevated ring-1 ring-slate-200/70 sm:p-8">
         {vm.bootstrapping ? (
-          <div aria-busy="true" aria-label="Memuat halaman masuk">
+          <div aria-busy="true" aria-label={String(t('admin.a11y.loadingLogin'))}>
             <div className="mb-6 flex flex-col items-center">
               <Skeleton className="mb-4 h-16 w-16 rounded-2xl sm:h-20 sm:w-20" />
               <Skeleton className="h-7 w-40 sm:h-8 sm:w-44" />
@@ -56,24 +58,24 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         ) : (
           <>
             <div className="mb-3 text-center sm:p-4">
-              <img src="/assets/img/rans-logo.png" alt="Logo Rumah Anak Surga" className="mx-auto mb-4 h-20 w-auto sm:h-24" />
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">Portal Pengurus</h2>
+              <img src="/assets/img/rans-logo.png" alt={String(t('admin.login.logoAlt'))} className="mx-auto mb-4 h-20 w-auto sm:h-24" />
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[1.35rem]">{String(t('admin.login.portalTitle'))}</h2>
               <p className="mt-1.5 text-sm leading-snug text-slate-500">
-                Masuk menggunakan akun Google yang telah diberi akses oleh Super Admin.
+                {String(t('admin.login.subtitle'))}
               </p>
             </div>
             <div className="space-y-3">
               <div className="rounded-2xl px-4 pt-4 pb-0">
                 {!vm.clientId ? (
                   <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
-                    Google OAuth Client ID belum dikonfigurasi. Set `VITE_GOOGLE_CLIENT_ID` atau isi `googleOAuthClientId` di konfigurasi sistem.
+                    {String(t('admin.login.oauthMissing'))}
                   </p>
                 ) : (
                   <div className="flex flex-col items-center gap-3">
                     {vm.isLoggingIn ? (
                       <p className="flex items-center justify-center gap-2 text-sm font-medium text-slate-700" role="status" aria-live="polite">
                         <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-                        <span className="animate-pulse">Memverifikasi akun Google…</span>
+                        <span className="animate-pulse">{String(t('admin.login.verifying'))}</span>
                       </p>
                     ) : null}
                     {vm.authError ? (
@@ -95,12 +97,12 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                           <path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.8H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.2l3.1-2.4z" />
                           <path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3 14.7 2 12 2 8.1 2 4.7 4.2 3.1 7.8l3.1 2.4c.8-2.5 3.1-4.3 5.8-4.3z" />
                         </svg>
-                        <span>Continue with Google</span>
+                        <span>{String(t('admin.login.continueWithGoogle'))}</span>
                       </div>
                       <div
                         ref={vm.buttonRef}
                         className="absolute inset-0 overflow-hidden rounded-full opacity-[0.01] [&_iframe]:h-full [&_iframe]:w-full [&>div]:!w-full"
-                        aria-label="Continue with Google"
+                        aria-label={String(t('admin.login.continueWithGoogle'))}
                       />
                     </div>
                   </div>
@@ -113,13 +115,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         {!vm.bootstrapping && (
           <details className="mx-4 mt-3">
             <summary className="flex h-11 cursor-pointer select-none items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
-              Settings
+              {String(t('admin.login.settings'))}
             </summary>
             <div className="mt-2 space-y-2.5 px-1 pb-1">
               <LabelHint
                 htmlFor="admin-webhook-url"
-                label="URL Webhook Google Apps Script"
-                hint="URL Web App deployment (berakhiran /exec) untuk sinkronisasi dan autentikasi admin."
+                label={String(t('admin.login.webhookLabel'))}
+                hint={String(t('admin.login.webhookHint'))}
               />
               <input
                 id="admin-webhook-url"
@@ -135,7 +137,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 disabled={vm.connectionStatus.testing}
                 className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 disabled:opacity-60 sm:text-[length:var(--text-13)]"
               >
-                {vm.connectionStatus.testing ? 'Menguji koneksi…' : 'Simpan & Uji Koneksi'}
+                {vm.connectionStatus.testing ? String(t('admin.login.testing')) : String(t('admin.login.saveAndTest'))}
               </button>
               {vm.connectionStatus.message ? (
                 <p
@@ -161,8 +163,8 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           <div className="mt-4 pt-1 text-center">
             <p className="text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
               {dataMode === 'local'
-                ? 'Mode lokal aktif: Google Sign-In membutuhkan backend webhook/API untuk verifikasi.'
-                : 'Akses diverifikasi oleh backend. Hanya akun Google yang diotorisasi yang dapat masuk.'}
+                ? String(t('admin.login.modeLocal'))
+                : String(t('admin.login.modeRemote'))}
             </p>
           </div>
         )}

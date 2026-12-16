@@ -3,9 +3,12 @@ import { CheckCircle2, Info, Loader2, PlugZap } from 'lucide-react';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { Switch } from '@/src/components/ui/switch';
 import type { SystemConfig } from '@/src/types/booking';
 import { CONFIG_CONTROL_CLASS, CONFIG_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type CalendarSettings = NonNullable<SystemConfig['calendarSettings']>;
 
@@ -19,36 +22,33 @@ interface CalendarSettingsCardProps {
 
 export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
   localConfig, calendarSettings, updateCalendar, calendarTest, onTestCalendarConnection
-}) => (
+}) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="calendar-settings"
-    title="Pengaturan Kalender"
-    description="Sinkronkan reservasi yang disetujui ke Google Calendar secara otomatis."
+    title={String(t('admin.configSections.calendarSettingsTitle'))}
+    description={String(t('admin.configSections.calendarSettingsDesc'))}
     hint="Sinkronisasi otomatis berjalan di mode Google Apps Script webhook. Mode lokal/browser tetap memakai tombol Google Calendar/ICS manual."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-3 dark:border-slate-700/80 dark:bg-slate-800/40">
           <span className="min-w-0">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-              <span>Aktifkan sinkronisasi kalender</span>
+            <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+              <span>{tr('Sinkronkan ke Google Calendar')}</span>
               <InlineInfo
-                label="Aktifkan sinkronisasi kalender"
-                hint="Mengaktifkan sinkronisasi Google Calendar untuk siklus hidup reservasi. Saat aktif (mode webhook GAS): approved/reschedule membuat/memperbarui event; declined/cancelled/no_show menghapus event; completed tetap menyimpan event. Gunakan Resync Kalender di detail booking jika perlu sinkron ulang manual."
+                label="Sinkronkan ke Google Calendar"
+                hint="Membuat/memperbarui event saat reservasi disetujui/dijadwal ulang, dan menghapus event saat ditolak/dibatalkan/no-show. Mode webhook GAS saja."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">Saklar utama sinkronisasi Google Calendar.</span>
+            <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{tr('Otomatis di mode webhook Google Apps Script.')}</span>
           </span>
-          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label="Aktifkan sinkronisasi kalender" />
-        </div>
+          <Switch checked={calendarSettings.enabled} onCheckedChange={(checked) => updateCalendar({ enabled: checked })} aria-label={tr('Sinkronkan ke Google Calendar')} />
       </div>
 
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 space-y-3 sm:p-4">
-        <div className="mb-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Detail kalender</p>
-          <p className="mt-0.5 text-xs text-slate-500">Atur kalender tujuan, template event, lokasi, dan pengingat popup.</p>
-        </div>
+      <SectionGroup helper={tr('Atur kalender tujuan, template event, lokasi, dan pengingat popup.')} className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <LabelHint
@@ -60,7 +60,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 type="text"
                 value={calendarSettings.calendarId || ''}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCalendar({ calendarId: e.target.value })}
-                placeholder="contoh: abc123@group.calendar.google.com"
+                placeholder={tr('contoh: abc123@group.calendar.google.com')}
                 className={`${CONFIG_CONTROL_CLASS} min-w-0 flex-1`}
               />
               <button
@@ -79,9 +79,7 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
                 <span>{calendarTest.message}</span>
               </p>
             ) : (
-              <p className="mt-2 text-xs text-slate-500">
-                Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar &gt; Settings &gt; kalender terkait &gt; Integrasikan kalender &gt; Calendar ID.
-              </p>
+              <p className="mt-2 text-xs text-slate-500">{tr('Otomatis hanya pada mode Google Apps Script webhook. Akun Apps Script harus memiliki akses ke kalender target. ID kalender bisa dilihat di Google Calendar > Settings > kalender terkait > Integrasikan kalender > Calendar ID.')}</p>
             )}
           </div>
           <div>
@@ -136,11 +134,10 @@ export const CalendarSettingsCard: React.FC<CalendarSettingsCardProps> = ({
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => updateCalendar({ descriptionTemplate: e.target.value })}
             className="min-h-[100px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"
           />
-          <p className="mt-2 text-xs text-slate-500">
-            Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{tr('Deskripsi tambahan yang tampil di detail event kalender. Gunakan token untuk menyertakan informasi reservasi secara otomatis.')}</p>
         </div>
-      </div>
+      </SectionGroup>
     </div>
   </SectionCard>
-);
+  );
+};

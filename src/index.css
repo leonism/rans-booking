@@ -5,6 +5,36 @@
 @source not "../docs/DESIGN.md";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Dark theme tokens (admin /buna/ only; .dark is applied on <html> by ThemeProvider when admin view active). */
+.dark {
+  --app-bg: #0F172A;              /* slate-900 canvas */
+  --app-bg-deep: #0B1220;         /* deeper canvas for contrast layers */
+  --app-surface: #182235;         /* card/panel surface */
+  --app-surface-muted: #1E293B;   /* muted surface / inputs */
+  --app-surface-elevated: #22314A;/* raised panels, popovers */
+  --app-surface-hover: #2A3A55;   /* hover on dark surfaces */
+  --app-text: #F8FAFC;
+  --app-text-secondary: #CBD5E1;
+  --app-text-muted: #94A3B8;
+  --app-border: #334155;
+  --app-border-subtle: #243247;
+  --app-border-strong: #475569;
+  --app-accent: #F0A6D0;          /* readable rose on dark */
+  --app-accent-hover: #F5B8D9;
+  --app-accent-soft: rgba(189, 66, 141, 0.12);
+  --app-accent-tint: rgba(189, 66, 141, 0.20);
+  --app-accent-ring: rgba(240, 166, 208, 0.28);
+  --app-success-soft: rgba(16, 185, 129, 0.14);
+  --app-warning-soft: rgba(245, 158, 11, 0.14);
+  --app-danger-soft: rgba(239, 68, 68, 0.14);
+  --app-info-soft: rgba(56, 189, 248, 0.14);
+
+  --typeset-code-bg: #1E293B;
+  --typeset-rule: #334155;
+  --typeset-muted: #94A3B8;
+  --typeset-accent: #F0A6D0;
+}
 /* Targeted device fixes: only these iPad models in vertical (portrait) orientation. */
 @custom-variant ipad-mini-portrait (@media (min-width: 744px) and (max-width: 767.98px) and (orientation: portrait));
 @custom-variant ipad-air-13-portrait (@media (min-width: 1024px) and (max-width: 1024.98px) and (orientation: portrait));
@@ -1060,6 +1090,216 @@
   }
 }
 
+
+/* ==========================================================================
+   Dark mode element mapping (/buna/ admin only; .dark class scoped by ThemeProvider)
+   ========================================================================== */
+
+.dark body {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  color: var(--app-text);
+}
+
+/* Surfaces */
+.dark .bg-white { background-color: var(--app-surface) !important; }
+.dark .bg-white\/95 { background-color: rgb(15 23 42 / 0.95) !important; }
+.dark .bg-white\/96 { background-color: rgb(15 23 42 / 0.96) !important; }
+.dark .bg-white\/90 { background-color: rgb(30 41 59 / 0.90) !important; }
+.dark .bg-white\/85 { background-color: rgb(30 41 59 / 0.85) !important; }
+.dark .bg-white\/80 { background-color: rgb(30 41 59 / 0.80) !important; }
+.dark .bg-white\/75 { background-color: rgb(30 41 59 / 0.75) !important; }
+.dark .bg-white\/70 { background-color: rgb(30 41 59 / 0.70) !important; }
+.dark .bg-white\/60 { background-color: rgb(30 41 59 / 0.60) !important; }
+.dark .bg-white\/50 { background-color: rgb(30 41 59 / 0.50) !important; }
+@media (max-width: 1023.98px) {
+  html.dark .mobile-dark-main-bg { background-color: var(--app-bg) !important; }
+}
+.dark .bg-slate-50 { background-color: var(--app-bg) !important; }
+.dark .bg-slate-50\/80 { background-color: rgb(15 23 42 / 0.80) !important; }
+.dark .bg-slate-50\/70 { background-color: rgb(15 23 42 / 0.70) !important; }
+.dark .bg-slate-50\/60 { background-color: rgb(15 23 42 / 0.60) !important; }
+.dark .bg-slate-50\/50 { background-color: rgb(15 23 42 / 0.50) !important; }
+.dark .bg-slate-50\/40 { background-color: rgb(30 41 59 / 0.40) !important; }
+.dark .bg-slate-50\/30 { background-color: rgb(30 41 59 / 0.35) !important; }
+.dark .bg-slate-50\/20 { background-color: rgb(30 41 59 / 0.25) !important; }
+.dark .bg-slate-100 { background-color: var(--app-surface-muted) !important; }
+.dark .bg-slate-100\/80 { background-color: rgb(30 41 59 / 0.80) !important; }
+.dark .bg-slate-200 { background-color: var(--app-border) !important; }
+.dark .bg-slate-200\/80 { background-color: rgb(51 65 85 / 0.80) !important; }
+.dark .bg-slate-200\/70 { background-color: rgb(51 65 85 / 0.70) !important; }
+.dark .bg-slate-300 { background-color: #475569 !important; }
+
+/* Text */
+.dark .text-slate-900 { color: #f8fafc !important; }
+.dark .text-slate-800 { color: #f1f5f9 !important; }
+.dark .text-slate-700 { color: #e2e8f0 !important; }
+.dark .text-slate-600 { color: #cbd5e1 !important; }
+.dark .text-slate-500 { color: #94a3b8 !important; }
+.dark .text-slate-400 { color: #94a3b8 !important; }
+.dark .text-slate-300 { color: #cbd5e1 !important; }
+
+/* Borders / rings / dividers */
+.dark .border-slate-100 { border-color: var(--app-border-subtle) !important; }
+.dark .border-slate-200 { border-color: var(--app-border) !important; }
+.dark .border-slate-200\/90 { border-color: rgb(51 65 85 / 0.90) !important; }
+.dark .border-slate-200\/80 { border-color: rgb(51 65 85 / 0.80) !important; }
+.dark .border-slate-200\/70 { border-color: rgb(51 65 85 / 0.70) !important; }
+.dark .border-slate-200\/60 { border-color: rgb(51 65 85 / 0.60) !important; }
+.dark .border-slate-200\/50 { border-color: rgb(51 65 85 / 0.50) !important; }
+.dark .border-slate-300 { border-color: #475569 !important; }
+.dark .border-slate-300\/80 { border-color: rgb(71 85 105 / 0.80) !important; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--app-border) !important; }
+.dark .ring-slate-100 { --tw-ring-color: #1e293b !important; }
+.dark .ring-slate-200 { --tw-ring-color: #334155 !important; }
+.dark .ring-slate-200\/80 { --tw-ring-color: rgb(51 65 85 / 0.80) !important; }
+.dark .ring-slate-200\/70 { --tw-ring-color: rgb(51 65 85 / 0.70) !important; }
+.dark .ring-slate-200\/60 { --tw-ring-color: rgb(51 65 85 / 0.60) !important; }
+.dark .ring-slate-200\/50 { --tw-ring-color: rgb(51 65 85 / 0.50) !important; }
+.dark .ring-slate-300 { --tw-ring-color: #475569 !important; }
+
+/* Hover / interactive neutrals */
+.dark .hover\:bg-slate-50:hover { background-color: var(--app-surface-muted) !important; }
+.dark .hover\:bg-slate-50\/80:hover { background-color: rgba(51, 65, 85, 0.28) !important; }
+.dark .hover\:bg-slate-50\/50:hover { background-color: rgba(51, 65, 85, 0.22) !important; }
+.dark tr.hover\:bg-slate-50\/80:hover { background-color: rgba(51, 65, 85, 0.24) !important; }
+.dark .hover\:bg-slate-100:hover { background-color: var(--app-surface-hover) !important; }
+.dark .hover\:bg-slate-100\/50:hover { background-color: rgb(42 58 85 / 0.5) !important; }
+.dark .hover\:bg-slate-100\/80:hover { background-color: rgb(42 58 85 / 0.8) !important; }
+.dark .hover\:bg-slate-200:hover { background-color: #475569 !important; }
+.dark .hover\:bg-white:hover { background-color: var(--app-surface-hover) !important; }
+.dark .hover\:bg-red-50:hover { background-color: rgb(127 29 29 / 0.28) !important; }
+.dark .hover\:text-slate-900:hover { color: #f8fafc !important; }
+.dark .hover\:text-slate-700:hover { color: #f1f5f9 !important; }
+.dark .hover\:border-slate-300:hover { border-color: #475569 !important; }
+
+/* Inputs / form controls */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.dark textarea,
+.dark select {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+.dark input::placeholder,
+.dark textarea::placeholder { color: #64748b; }
+.dark input:disabled,
+.dark textarea:disabled,
+.dark select:disabled {
+  background-color: var(--app-surface-muted);
+  color: #64748b;
+}
+
+/* Status tints */
+.dark .bg-amber-50 { background-color: rgb(120 53 15 / 0.20) !important; }
+.dark .bg-amber-50\/80 { background-color: rgb(120 53 15 / 0.24) !important; }
+.dark .bg-amber-50\/70 { background-color: rgb(120 53 15 / 0.22) !important; }
+.dark .bg-amber-50\/60 { background-color: rgb(120 53 15 / 0.18) !important; }
+.dark .bg-amber-50\/50 { background-color: rgb(120 53 15 / 0.16) !important; }
+.dark .bg-amber-50\/40 { background-color: rgb(120 53 15 / 0.14) !important; }
+.dark .bg-amber-100 { background-color: rgb(120 53 15 / 0.28) !important; }
+.dark .bg-amber-200 { background-color: rgb(146 64 14 / 0.35) !important; }
+.dark .bg-red-50 { background-color: rgb(127 29 29 / 0.20) !important; }
+.dark .bg-red-50\/80 { background-color: rgb(127 29 29 / 0.24) !important; }
+.dark .bg-red-50\/70 { background-color: rgb(127 29 29 / 0.22) !important; }
+.dark .bg-red-50\/60 { background-color: rgb(127 29 29 / 0.18) !important; }
+.dark .bg-red-50\/40 { background-color: rgb(127 29 29 / 0.14) !important; }
+.dark .bg-red-100 { background-color: rgb(127 29 29 / 0.30) !important; }
+.dark .bg-emerald-50 { background-color: rgb(6 78 59 / 0.20) !important; }
+.dark .bg-emerald-50\/80 { background-color: rgb(6 78 59 / 0.24) !important; }
+.dark .bg-emerald-50\/70 { background-color: rgb(6 78 59 / 0.22) !important; }
+.dark .bg-emerald-50\/60 { background-color: rgb(6 78 59 / 0.18) !important; }
+.dark .bg-emerald-50\/40 { background-color: rgb(6 78 59 / 0.14) !important; }
+.dark .bg-emerald-100 { background-color: rgb(6 78 59 / 0.30) !important; }
+.dark .bg-sky-50 { background-color: rgb(12 74 110 / 0.20) !important; }
+.dark .bg-sky-100 { background-color: rgb(12 74 110 / 0.30) !important; }
+.dark .bg-violet-50 { background-color: rgb(76 29 149 / 0.20) !important; }
+.dark .bg-violet-100 { background-color: rgb(76 29 149 / 0.30) !important; }
+.dark .bg-blue-50 { background-color: rgb(30 58 138 / 0.20) !important; }
+.dark .bg-blue-50\/70 { background-color: rgb(30 58 138 / 0.22) !important; }
+.dark .bg-blue-100 { background-color: rgb(30 58 138 / 0.30) !important; }
+.dark .bg-rose-50 { background-color: rgb(136 19 55 / 0.18) !important; }
+.dark .bg-rose-50\/80 { background-color: rgba(189, 66, 141, 0.16) !important; }
+.dark .bg-rose-50\/60 { background-color: rgba(189, 66, 141, 0.12) !important; }
+.dark .bg-rose-100 { background-color: rgb(136 19 55 / 0.26) !important; }
+.dark .bg-green-50 { background-color: rgb(20 83 45 / 0.20) !important; }
+.dark .bg-green-100 { background-color: rgb(20 83 45 / 0.30) !important; }
+.dark .text-amber-900 { color: #fde68a !important; }
+.dark .text-amber-800 { color: #fcd34d !important; }
+.dark .text-amber-700 { color: #fcd34d !important; }
+.dark .text-red-800 { color: #fca5a5 !important; }
+.dark .text-red-700 { color: #fca5a5 !important; }
+.dark .text-emerald-800 { color: #6ee7b7 !important; }
+.dark .text-emerald-700 { color: #6ee7b7 !important; }
+.dark .text-sky-900 { color: #bae6fd !important; }
+.dark .text-sky-700 { color: #7dd3fc !important; }
+.dark .text-violet-900 { color: #ddd6fe !important; }
+.dark .text-violet-700 { color: #c4b5fd !important; }
+.dark .text-blue-700 { color: #93c5fd !important; }
+.dark .text-rose-700 { color: #fda4af !important; }
+.dark .border-amber-200 { border-color: rgb(180 83 9 / 0.45) !important; }
+.dark .border-amber-200\/60 { border-color: rgb(180 83 9 / 0.35) !important; }
+.dark .border-red-200 { border-color: rgb(185 28 28 / 0.45) !important; }
+.dark .border-red-200\/60 { border-color: rgb(185 28 28 / 0.35) !important; }
+.dark .border-emerald-200 { border-color: rgb(5 150 105 / 0.45) !important; }
+.dark .border-emerald-200\/60 { border-color: rgb(5 150 105 / 0.35) !important; }
+.dark .border-sky-200 { border-color: rgb(2 132 199 / 0.45) !important; }
+.dark .border-violet-200 { border-color: rgb(124 58 237 / 0.45) !important; }
+.dark .border-blue-200 { border-color: rgb(59 130 246 / 0.40) !important; }
+
+/* Brand-tinted surfaces */
+.dark .bg-brand-light { background-color: rgba(189, 66, 141, 0.16) !important; }
+.dark .bg-brand-soft { background-color: rgba(189, 66, 141, 0.10) !important; }
+.dark .bg-brand-light\/40 { background-color: rgba(189, 66, 141, 0.14) !important; }
+.dark .bg-brand-light\/70 { background-color: rgba(189, 66, 141, 0.20) !important; }
+.dark .bg-brand-light\/80 { background-color: rgba(189, 66, 141, 0.22) !important; }
+.dark .bg-brand-soft\/30 { background-color: rgba(189, 66, 141, 0.08) !important; }
+.dark .text-brand-dark { color: #f0a6d0 !important; }
+.dark .text-brand-darker { color: #f5b8d9 !important; }
+
+/* Responsive-prefixed fallbacks for bg-white (admin-only dark scope).
+   Must honor the same breakpoints as the prefixed utility; matching the class
+   token at every viewport painted lg:bg-white panels #182235 on mobile. */
+@media (min-width: 640px) {
+  .dark [class~="sm:bg-white"] { background-color: var(--app-surface) !important; }
+  .dark [class~="sm:bg-white/70"] { background-color: rgb(30 41 59 / 0.70) !important; }
+}
+@media (min-width: 768px) {
+  .dark [class~="md:bg-white"] { background-color: var(--app-surface) !important; }
+  .dark [class~="md:bg-white/70"] { background-color: rgb(30 41 59 / 0.70) !important; }
+  .dark [class~="md:bg-white/80"] { background-color: rgb(30 41 59 / 0.80) !important; }
+  .dark [class~="md:border-slate-200/90"] { border-color: rgb(51 65 85 / 0.90) !important; }
+  .dark [class~="md:border-slate-200/70"] { border-color: rgb(51 65 85 / 0.70) !important; }
+  .dark [class~="md:border-slate-200"] { border-color: var(--app-border) !important; }
+  .dark [class~="md:ring-slate-200/70"] { --tw-ring-color: rgb(51 65 85 / 0.70) !important; }
+}
+@media (min-width: 1024px) {
+  .dark [class~="lg:bg-white"] { background-color: var(--app-surface) !important; }
+  .dark [class~="lg:bg-white/70"] { background-color: rgb(30 41 59 / 0.70) !important; }
+  .dark [class~="lg:bg-white/80"] { background-color: rgb(30 41 59 / 0.80) !important; }
+  .dark [class~="lg:border-slate-200/90"] { border-color: rgb(51 65 85 / 0.90) !important; }
+  .dark [class~="lg:border-slate-200/70"] { border-color: rgb(51 65 85 / 0.70) !important; }
+  .dark [class~="lg:border-slate-200"] { border-color: var(--app-border) !important; }
+  .dark [class~="lg:ring-slate-200/70"] { --tw-ring-color: rgb(51 65 85 / 0.70) !important; }
+}
+@media (min-width: 1280px) {
+  .dark [class~="xl:bg-white"] { background-color: var(--app-surface) !important; }
+}
+
+/* Shadows on dark */
+.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important; }
+.dark .shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3) !important; }
+.dark .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.35) !important; }
+.dark .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.45), 0 4px 6px -4px rgba(0, 0, 0, 0.35) !important; }
 /* ==========================================================================
    4. Motion preferences
    ========================================================================== */

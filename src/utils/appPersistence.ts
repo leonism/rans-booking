@@ -40,7 +40,11 @@ function parseStoredSession(raw: string): AdminSession | null {
               status: (parsed.user.status === 'suspended' ? 'suspended' : 'active') as 'active' | 'suspended',
               permissions: Array.isArray(parsed.user.permissions)
                 ? parsed.user.permissions.map((p: unknown) => String(p))
-                : []
+                : [],
+              avatarUrl: parsed.user.avatarUrl ? String(parsed.user.avatarUrl) : undefined,
+              preferences: parsed.user.preferences && typeof parsed.user.preferences === 'object'
+                ? parsed.user.preferences
+                : undefined,
             }
           : undefined;
       return {

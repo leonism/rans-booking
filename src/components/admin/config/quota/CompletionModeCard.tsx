@@ -3,26 +3,25 @@ import type { SystemConfig } from '@/src/types/booking';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface CompletionModeCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
 }
 
-export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localConfig, setLocalConfig }) => (
+export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localConfig, setLocalConfig }) => {
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="completion-mode"
     title="Penyelesaian Reservasi"
     description="Tentukan kapan reservasi yang disetujui berubah menjadi Selesai dan kapan ucapan terima kasih dikirim."
-    hint="Pengaturan penyelesaian kunjungan disetujui. Reservasi pending/ditolak/dibatalkan tidak akan diselesaikan otomatis."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Penyelesaian</p>
-          <p className="mt-0.5 text-xs text-slate-500">Pilih apakah penyelesaian kunjungan dilakukan manual oleh admin atau otomatis oleh sistem.</p>
-        </div>
+      <SectionGroup>
         <LabelHint
           label="Mode Penyelesaian Kunjungan"
           hint="Manual: admin menandai Selesai. Otomatis: reservasi disetujui berubah menjadi Selesai setelah waktu kunjungan berakhir + jeda terima kasih."
@@ -38,13 +37,13 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Penyelesaian Manual</span>
+              <span>{tr('Penyelesaian Manual')}</span>
               <InlineInfo
                 label="Penyelesaian Manual"
                 hint="Admin harus mengubah status menjadi Selesai dari antarmuka. Email ucapan terima kasih dikirim saat status diubah menjadi Selesai (jika eligible)."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Admin klik Selesai, lalu email terima kasih dikirim</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Admin klik Selesai, lalu email terima kasih dikirim')}</span>
           </button>
           <button
             type="button"
@@ -56,20 +55,21 @@ export const CompletionModeCard: React.FC<CompletionModeCardProps> = ({ localCon
             }`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <span>Penyelesaian Otomatis</span>
+              <span>{tr('Penyelesaian Otomatis')}</span>
               <InlineInfo
                 label="Penyelesaian Otomatis"
                 hint="Reservasi berstatus Disetujui otomatis menjadi Selesai setelah waktu kunjungan berakhir ditambah jeda 'Terima Kasih Setelah (Jam)'. Email ucapan terima kasih dikirim saat itu."
               />
             </span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">Otomatis setelah kunjungan + jeda terima kasih</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tr('Otomatis setelah kunjungan + jeda terima kasih')}</span>
           </button>
         </div>
-      </div>
+      </SectionGroup>
 
-      <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs leading-snug text-slate-600 sm:p-4">
-        Hanya reservasi <span className="font-medium text-slate-700">Disetujui</span> yang dapat diselesaikan otomatis. Reservasi <span className="font-medium text-slate-700">Menunggu</span>, <span className="font-medium text-slate-700">Ditolak</span>, atau <span className="font-medium text-slate-700">Dibatalkan</span> tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun. Jeda otomatis dan kebijakan email terima kasih diatur di <span className="font-medium text-slate-700">Notifikasi &amp; Otomasi</span>.
-      </div>
+      <p className="border-t border-slate-200/70 pt-4 text-xs leading-snug text-slate-500 dark:border-slate-700/70">
+        {tr('Hanya reservasi Disetujui yang dapat diselesaikan otomatis. Reservasi Menunggu, Ditolak, atau Dibatalkan tidak akan berubah. Admin tetap dapat menandai Selesai lebih awal pada mode apa pun. Jeda otomatis dan kebijakan email terima kasih diatur di bagian Otomasi.')}
+      </p>
     </div>
   </SectionCard>
-);
+  );
+};

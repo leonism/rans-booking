@@ -3,6 +3,7 @@ import { CalendarDays, ChevronDown, Clock, Star, Users } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { resolvePurposeLabel } from '@/src/data/mockDatabase';
 import { formatDisplayDate, formatDisplayTime, normalizeTimezone } from '@/src/utils/date';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface BookingScheduleProps {
   booking: Booking;
@@ -16,6 +17,7 @@ interface BookingScheduleProps {
  * Layout: two logical columns; date/count on first row, time/category on second row.
  */
 export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, config, compact = false }) => {
+  const tr = useAdminGlossary();
   const [open, setOpen] = useState(true);
   const contentId = useId();
   const purpose = resolvePurposeLabel(booking.purpose, config.visitPurposes);
@@ -31,7 +33,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
 
   return (
     <section
-      aria-label="Jadwal kunjungan"
+      aria-label={tr('Jadwal kunjungan')}
       className={`rounded-panel border border-emerald-200/70 bg-emerald-50/70 ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
     >
       <button
@@ -42,7 +44,7 @@ export const BookingSchedule: React.FC<BookingScheduleProps> = ({ booking, confi
         className="flex w-full items-center justify-between gap-2 text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
       >
         <span className={`font-semibold uppercase tracking-[length:var(--tracking-caps)] text-slate-500 ${headerTextClass}`}>
-          Jadwal Kunjungan
+          {tr('Jadwal Kunjungan')}
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}

@@ -78,7 +78,7 @@ export function registerAdminBookingRoutes(app: Express) {
   });
 
   app.patch('/api/bookings/:id/status', requireAuth, (req, res) => {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { status, adminNotes } = req.body || {};
 
     if (!BOOKING_STATUSES.includes(status as BookingStatus)) {
@@ -138,7 +138,7 @@ export function registerAdminBookingRoutes(app: Express) {
       return res.status(403).json({ success: false, error: 'Pengubahan jadwal reservasi menunggu tidak diaktifkan.' });
     }
 
-    const { id } = req.params;
+    const id = String(req.params.id);
     const visitDate = String(req.body?.visitDate || '').trim();
     const timeSlotStart = String(req.body?.timeSlotStart || '').trim();
 

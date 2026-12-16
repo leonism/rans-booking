@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { Skeleton } from '@/src/components/ui/skeleton';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface AdminFabProps {
   ready: boolean;
@@ -14,11 +15,12 @@ interface AdminFabProps {
  * stays visible but muted and non-interactive.
  */
 export const AdminFab: React.FC<AdminFabProps> = ({ ready, onClick, disabled = false }) => {
+  const { t } = useI18n();
   if (!ready) {
     return (
       <Skeleton
         className="fixed right-4 z-30 hidden h-14 w-14 rounded-full sm:right-6 md:bottom-safe-fab md:block"
-        aria-label="Memuat aksi reservasi"
+        aria-label={String(t('admin.a11y.fabLoading'))}
       />
     );
   }
@@ -28,9 +30,9 @@ export const AdminFab: React.FC<AdminFabProps> = ({ ready, onClick, disabled = f
       type="button"
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
-      aria-label={disabled ? 'Tambah reservasi manual (tidak tersedia untuk peran Anda)' : 'Tambah reservasi manual'}
+      aria-label={String(t(disabled ? 'admin.a11y.fabDisabled' : 'admin.a11y.fabCreate'))}
       aria-keyshortcuts={disabled ? undefined : 'N'}
-      title={disabled ? 'Anda tidak memiliki izin membuat reservasi' : 'Tambah reservasi manual (N)'}
+      title={String(t(disabled ? 'admin.a11y.fabNoPermission' : 'admin.a11y.fabCreateShortcut'))}
       className={`fixed right-4 z-30 hidden h-14 w-14 items-center justify-center rounded-full ring-1 sm:right-6 md:bottom-safe-fab md:flex motion-reduce:transition-none ${
         disabled
           ? 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none ring-slate-300/60'

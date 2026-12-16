@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
 import { actionLabel, formatLogEntryText, formatTimestamp, outcomeBadgeClass, statusLabel, truncate } from '@/src/components/admin/logs/activityLogUtils';
 import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ActivityLogTableProps {
   logs: ActivityLogEntry[];
@@ -11,21 +12,23 @@ interface ActivityLogTableProps {
   onOpenDetail: (log: ActivityLogEntry) => void;
 }
 
-export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expandedId, setExpandedId, onOpenDetail }) => (
+export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expandedId, setExpandedId, onOpenDetail }) => {
+  const { t } = useI18n();
+  return (
   <div className="overflow-x-auto rounded-xl border border-slate-200">
     <table className="w-full min-w-full border-collapse text-left md:min-w-[1040px]">
       <thead className="bg-slate-50 text-[length:var(--text-10)] font-semibold uppercase tracking-wider text-slate-500 sm:text-2xs">
         <tr>
-          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Waktu</th>
-          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aksi</th>
-          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">Aktor</th>
-          <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Target</th>
-          <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Outcome</th>
-          <th scope="col" className="hidden px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">Detail</th>
-          <th scope="col" className="whitespace-nowrap px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">Detail</th>
+          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">{String(t('admin.logs.colTime'))}</th>
+          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">{String(t('admin.logs.colAction'))}</th>
+          <th scope="col" className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">{String(t('admin.logs.colActor'))}</th>
+          <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">{String(t('admin.logs.colTarget'))}</th>
+          <th scope="col" className="hidden whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">{String(t('admin.logs.colOutcome'))}</th>
+          <th scope="col" className="hidden px-2.5 py-2 sm:px-3 sm:py-2.5 md:table-cell">{String(t('admin.logs.colDetail'))}</th>
+          <th scope="col" className="whitespace-nowrap px-2.5 py-2 text-center sm:px-3 sm:py-2.5 md:hidden">{String(t('admin.logs.colDetail'))}</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100 text-[length:var(--text-11)] text-slate-700 sm:text-xs">
+      <tbody className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80 text-[length:var(--text-11)] text-slate-700 sm:text-xs">
         {logs.map((log) => {
           const expanded = expandedId === log.id;
           const actorPrimary = log.actorDisplayName || log.actor || '-';
@@ -34,7 +37,7 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
           const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
           return (
             <React.Fragment key={`${log.id}-${log.timestamp}`}>
-              <tr className="align-middle hover:bg-slate-50/70">
+              <tr className={`align-middle transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/45 ${expanded ? 'bg-slate-50/40 dark:bg-slate-800/35' : ''}`}>
                 <td className="whitespace-nowrap px-2.5 py-2 text-slate-500 sm:px-3 sm:py-2.5">{formatTimestamp(log.timestamp)}</td>
                 <td className="whitespace-nowrap px-2.5 py-2 sm:px-3 sm:py-2.5">
                   <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">{actionLabel(log.action)}</span>
@@ -92,7 +95,7 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
                 </td>
               </tr>
               {expanded && (
-                <tr className="hidden bg-slate-50/60 md:table-row">
+                <tr className="hidden bg-slate-50/60 dark:bg-slate-800/35 md:table-row">
                   <td colSpan={6} className="px-3 py-3 text-[length:var(--text-11)] text-slate-600 sm:text-xs">
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       <div><span className="font-medium text-slate-700">Detail:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
@@ -113,4 +116,5 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
       </tbody>
     </table>
   </div>
-);
+  );
+};

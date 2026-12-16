@@ -261,6 +261,7 @@ function doPost(e) {
     if (action === "get_admin_data") return handleGetAdminData_(payload);
     if (action === "get_logs") return handleGetLogs_(payload);
     if (action === "list_admin_users") return handleListAdminUsers_(payload);
+    if (action === "upload_profile_avatar") return handleUploadProfileAvatar_(payload);
     if (action === "create_admin_user") return handleCreateAdminUser_(payload);
     if (action === "update_admin_user") return handleUpdateAdminUser_(payload);
     if (action === "delete_admin_user") return handleDeleteAdminUser_(payload);
@@ -497,6 +498,11 @@ function handleGetAuthMe_(payload) {
 }
 
 function safeUserPublic_(user, role) {
+  var rawAvatar = user.avatarUrl || "";
+  var avatarUrl = rawAvatar;
+  if (typeof resolveAvatarUrlForResponse_ === "function") {
+    avatarUrl = resolveAvatarUrlForResponse_(rawAvatar);
+  }
   return {
     id: user.id,
     googleSubjectId: user.googleSubjectId || "",
@@ -513,6 +519,7 @@ function safeUserPublic_(user, role) {
     lastLoginAt: user.lastLoginAt || "",
     lastLoginIp: user.lastLoginIp || "",
     notes: user.notes || "",
+    avatarUrl: avatarUrl || "",
     permissions: role && Array.isArray(role.permissions) ? role.permissions : []
   };
 }

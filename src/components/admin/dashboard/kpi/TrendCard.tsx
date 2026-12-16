@@ -6,6 +6,7 @@ import { KpiCardShell } from '@/src/components/admin/dashboard/kpi/KpiCardShell'
 import { trendChartConfig } from '@/src/components/admin/dashboard/kpi/chartConfigs';
 import { KPI_CARD_LABEL, KPI_CARD_META, KPI_CHART_CLASS, KPI_ICON_WRAPPER_CLASS, KPI_VALUE_CLASS } from '@/src/components/admin/dashboard/kpi/styles';
 import type { RegistrationTrendPoint } from '@/src/components/admin/dashboard/kpi/types';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface TrendCardProps {
   registrationTrend: RegistrationTrendPoint[];
@@ -20,6 +21,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
   over,
   dragHandle
 }) => {
+  const { t } = useI18n();
   const trendTotal = useMemo(
     () => registrationTrend.reduce((sum, point) => sum + point.registrations, 0),
     [registrationTrend]
@@ -30,10 +32,10 @@ export const TrendCard: React.FC<TrendCardProps> = ({
       {dragHandle}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className={KPI_CARD_LABEL}>Tren Registrasi</h3>
+          <h3 className={KPI_CARD_LABEL}>{String(t('admin.kpi.trendTitle'))}</h3>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className={`${KPI_VALUE_CLASS} text-slate-900`}>{trendTotal}</span>
-            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">7 hari</span>
+            <span className="text-[length:var(--text-11)] font-medium text-slate-500 sm:text-xs">{String(t('admin.kpi.trend7'))}</span>
           </div>
         </div>
         <span className={`${KPI_ICON_WRAPPER_CLASS} bg-rose-50 text-brand-primary ring-rose-100`}>
@@ -66,7 +68,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
                 indicator="line"
                 formatter={(value) => (
                   <div className="flex w-full items-center justify-between gap-3">
-                    <span className="text-slate-500">Registrasi diterima</span>
+                    <span className="text-slate-500">{String(t('admin.kpi.trendReceived'))}</span>
                     <span className="font-mono font-medium tabular-nums text-slate-900">{value}</span>
                   </div>
                 )}
@@ -84,7 +86,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
           />
         </AreaChart>
       </ChartContainer>
-      <p className={KPI_CARD_META}>Registrasi harian</p>
+      <p className={KPI_CARD_META}>{String(t('admin.kpi.trendDaily'))}</p>
     </KpiCardShell>
   );
 };

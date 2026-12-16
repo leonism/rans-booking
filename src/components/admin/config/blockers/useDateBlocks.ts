@@ -46,7 +46,7 @@ export function useDateBlocks({ localConfig, setLocalConfig, onUpdateConfig }: U
     if (!newDate) { setBlockedDateError('Pilih tanggal terlebih dahulu.'); return; }
     if (localConfig.blockedDates.some((bd) => bd.date === newDate)) { setBlockedDateError('Tanggal ini sudah diblokir.'); return; }
     if (dateSpecificBlockers.some((b) => b.date === newDate)) { setBlockedDateError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'); return; }
-    if (specialEventDays.some((e) => e.date === newDate)) { setBlockedDateError('Tanggal ini sudah dipakai Hari Acara Khusus. Hapus/ubah acara tersebut dulu.'); return; }
+    if (specialEventDays.some((e) => e.date === newDate)) { setBlockedDateError('Tanggal ini sudah dipakai Acara Khusus. Hapus/ubah acara tersebut dulu.'); return; }
     const recurringMatch = findRecurringBlockedDate(newDate, localConfig.recurringBlockedDates);
     if (recurringMatch) {
       setBlockedDateError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`);
@@ -105,7 +105,7 @@ export function useDateBlocks({ localConfig, setLocalConfig, onUpdateConfig }: U
     const recurringMatch = findRecurringBlockedDate(slotDate, localConfig.recurringBlockedDates);
     if (recurringMatch) { setSlotError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`); return; }
     const fullDayEvent = specialEventDays.find((e) => e.date === slotDate && e.coverage !== 'time_window');
-    if (fullDayEvent) { setSlotError('Tanggal ini sudah dipakai Hari Acara Khusus (sepenuh hari). Hapus/ubah acara tersebut dulu.'); return; }
+    if (fullDayEvent) { setSlotError('Tanggal ini sudah dipakai Acara Khusus (sepenuh hari). Hapus/ubah acara tersebut dulu.'); return; }
     if (!slotStart || !slotEnd) { setSlotError('Pilih waktu mulai dan selesai.'); return; }
     if (timeToMinutes(slotStart) >= timeToMinutes(slotEnd)) { setSlotError('Waktu selesai harus setelah waktu mulai.'); return; }
     const nextStart = timeToMinutes(slotStart);
@@ -147,7 +147,7 @@ export function useDateBlocks({ localConfig, setLocalConfig, onUpdateConfig }: U
     if (!v) { setBlockedDateError(''); return; }
     if (localConfig.blockedDates.some((bd) => bd.date === v)) { setBlockedDateError('Tanggal ini sudah diblokir.'); return; }
     if (dateSpecificBlockers.some((b) => b.date === v)) { setBlockedDateError('Tanggal ini sudah punya blokir waktu tertentu. Hapus blokir waktu di tanggal tersebut dulu.'); return; }
-    if (specialEventDays.some((e) => e.date === v)) { setBlockedDateError('Tanggal ini sudah dipakai Hari Acara Khusus. Hapus/ubah acara tersebut dulu.'); return; }
+    if (specialEventDays.some((e) => e.date === v)) { setBlockedDateError('Tanggal ini sudah dipakai Acara Khusus. Hapus/ubah acara tersebut dulu.'); return; }
     const recurringMatch = findRecurringBlockedDate(v, localConfig.recurringBlockedDates);
     if (recurringMatch) { setBlockedDateError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`); return; }
     setBlockedDateError('');
@@ -160,7 +160,7 @@ export function useDateBlocks({ localConfig, setLocalConfig, onUpdateConfig }: U
     const recurringMatch = findRecurringBlockedDate(v, localConfig.recurringBlockedDates);
     if (recurringMatch) { setSlotError(`Tanggal ini sudah tertutup oleh pola berulang: "${recurringMatch.reason}".`); return; }
     const fullDayEvent = specialEventDays.find((e) => e.date === v && e.coverage !== 'time_window');
-    if (fullDayEvent) { setSlotError('Tanggal ini sudah dipakai Hari Acara Khusus (sepenuh hari). Hapus/ubah acara tersebut dulu.'); return; }
+    if (fullDayEvent) { setSlotError('Tanggal ini sudah dipakai Acara Khusus (sepenuh hari). Hapus/ubah acara tersebut dulu.'); return; }
     setSlotError('');
   };
 

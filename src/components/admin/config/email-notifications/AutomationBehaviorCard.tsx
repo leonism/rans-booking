@@ -3,10 +3,13 @@ import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Switch } from '@/src/components/ui/switch';
 import { getDefaultAutomationSettings, normalizeAutomationSettings } from '@/src/data/mockDatabase';
 import type { SystemConfig } from '@/src/types/booking';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 type AutomationSettings = NonNullable<SystemConfig['automationSettings']>;
 
@@ -17,24 +20,26 @@ interface AutomationBehaviorCardProps {
   updateAutomation: (patch: Partial<AutomationSettings>) => void;
 }
 
-export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ localConfig, setLocalConfig, automationSettings, updateAutomation }) => (
+export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ localConfig, setLocalConfig, automationSettings, updateAutomation }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
+  return (
   <SectionCard
     id="automation-behavior"
-    title="Perilaku otomatisasi"
-    description="Atur perilaku pengingat dan ucapan terima kasih."
+    title={String(t('admin.configSections.automationTitle'))}
+    description={String(t('admin.configSections.automationDesc'))}
     hint="Kontrol perilaku pengingat dan ucapan terima kasih. Mode penyelesaian (manual/otomatis) diatur di Alur Reservasi; ambang SLA admin diatur di Notifikasi Admin."
-    defaultOpen={false}
+    defaultOpen
   >
     <div className="space-y-4">
-      <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-3 dark:border-slate-700/80 dark:bg-slate-800/30">
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Kirim pengingat kunjungan</span>
-                <InlineInfo label="Kirim pengingat kunjungan" hint="Mengaktifkan pengiriman pengingat sebelum kunjungan. Efektif hanya jika: (1) Pengingat Sebelum (Jam) > 0, (2) event Pengingat kunjungan di Notifikasi Pengunjung aktif, dan (3) otomasi harian GAS berjalan pada mode webhook." />
+              <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span>{tr('Kirim pengingat kunjungan')}</span>
+                <InlineInfo label="Kirim pengingat kunjungan" hint="Mengirim pengingat sebelum kunjungan. Aktif hanya jika lead time > 0, event pengingat pengunjung aktif, dan otomasi harian berjalan." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Memerlukan lead time &gt; 0 dan event pengingat pengunjung aktif.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">{tr('Butuh lead time & event pengingat aktif.')}</span>
             </span>
             <Switch
               checked={automationSettings.reminderEnabled}
@@ -49,27 +54,27 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                   return { ...prev, reminderLeadHours: nextLead, automationSettings: nextAuto };
                 });
               }}
-              aria-label="Kirim pengingat kunjungan"
+              aria-label={tr('Kirim pengingat kunjungan')}
             />
           </label>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-3 dark:border-slate-700/80 dark:bg-slate-800/30">
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-800 sm:text-[length:var(--text-13)]">
-                <span>Kirim email ucapan terima kasih</span>
-                <InlineInfo label="Kirim ucapan email terima kasih" hint="Mengontrol email ucapan terima kasih setelah kunjungan selesai. Sistem tetap mengecek eligibility: tidak dikirim untuk status yang dikecualikan, tidak dikirim ulang jika thankYouSent sudah true, dan mengikuti kebijakan otomasi/mode penyelesaian." />
+              <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span>{tr('Kirim email ucapan terima kasih')}</span>
+                <InlineInfo label="Kirim email ucapan terima kasih" hint="Mengirim ucapan terima kasih setelah kunjungan selesai. Tidak dikirim untuk status yang dikecualikan atau jika sudah pernah terkirim." />
               </span>
-              <span className="block text-xs leading-snug text-slate-500">Dapat dimatikan untuk menonaktifkan tindak lanjut otomatis/manual.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">{tr('Bisa dimatikan kapan saja.')}</span>
             </span>
             <Switch
               checked={automationSettings.thankYouEnabled}
               onCheckedChange={(checked) => updateAutomation({ thankYouEnabled: checked })}
-              aria-label="Kirim ucapan terima kasih"
+              aria-label={tr('Kirim ucapan terima kasih')}
             />
           </label>
         </div>
-        <div className="mt-3 border-t border-slate-200/80 pt-3">
-          <LabelHint label="Jangan kirim email terima kasih untuk status" hint="Centang status/outcome yang tidak boleh menerima email terima kasih. Contoh umum: cancelled atau no_show. Ini mencegah pesan terima kasih terkirim pada kunjungan yang batal/tidak hadir, sambil tetap mengizinkan status lain." />
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-slate-700/70">
+          <LabelHint label="Jangan kirim ucapan terima kasih untuk status" hint="Status yang dicentang tidak akan menerima email ucapan terima kasih (mis. dibatalkan / tidak hadir)." />
+          <div className="mt-1 flex flex-wrap gap-2">
             {(['pending', 'approved', 'declined', 'completed', 'cancelled', 'no_show'] as const).map((status) => {
               const checked = automationSettings.thankYouDisabledStatuses.includes(status);
               return (
@@ -90,12 +95,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
             })}
           </div>
         </div>
-        <div className="mt-4 border-t border-slate-200/80 pt-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan waktu</p>
-            <p className="mt-0.5 text-xs text-slate-500">Tentukan waktu pengingat dan jeda penyelesaian otomatis.</p>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+      <SectionGroup label={tr('Pengaturan waktu')} helper={tr('Tentukan waktu pengingat dan jeda penyelesaian otomatis.')}>
             <div>
               <LabelHint label="Pengingat Sebelum Kunjungan" hint="Berapa lama sebelum kunjungan pengingat dikirim. Pilih 0 untuk menonaktifkan. Pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif." />
               <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
@@ -111,7 +111,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
               >
                 {(() => {
                   const formatDuration = (hours: number) => {
-                    if (hours === 0) return '0 (tidak aktif)';
+                    if (hours === 0) return tr('0 (tidak aktif)');
                     const totalMinutes = Math.round(hours * 60);
                     const h = Math.floor(totalMinutes / 60);
                     const m = totalMinutes % 60;
@@ -170,9 +170,8 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                 })()}
               </NativeSelect>
             </div>
-          </div>
-        </div>
-      </div>
+        </SectionGroup>
     </div>
   </SectionCard>
-);
+  );
+};

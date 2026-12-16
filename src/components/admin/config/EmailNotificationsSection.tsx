@@ -5,18 +5,24 @@ import { VisitorNotificationsCard } from '@/src/components/admin/config/email-no
 import { AutomationBehaviorCard } from '@/src/components/admin/config/email-notifications/AutomationBehaviorCard';
 import { AdminNotificationsCard } from '@/src/components/admin/config/email-notifications/AdminNotificationsCard';
 import { CalendarSettingsCard } from '@/src/components/admin/config/email-notifications/CalendarSettingsCard';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
+
+type NotifMode = 'visitor' | 'admin' | 'automation' | 'calendar';
 
 interface EmailNotificationsSectionProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
+  mode?: NotifMode;
 }
 
 export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps> = ({
   localConfig,
   setLocalConfig,
-  onTestCalendarConnection
+  onTestCalendarConnection,
+  mode = 'visitor',
 }) => {
+  const tr = useAdminGlossary();
   const notificationSettings = useMemo(
     () => normalizeNotificationSettings(localConfig.notificationSettings, localConfig),
     [localConfig.notificationSettings, localConfig.emailNotificationVisitor, localConfig.emailNotificationAdmin]
@@ -40,7 +46,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
         ...prev,
         notificationSettings: next,
         emailNotificationVisitor: next.visitorEnabled,
-        emailNotificationAdmin: next.adminEnabled
+        emailNotificationAdmin: next.adminEnabled,
       };
     });
   };
@@ -65,7 +71,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       setCalendarTest({
         testing: false,
         ok: false,
-        message: 'Tes koneksi kalender tersedia saat admin terhubung ke Google Apps Script webhook.'
+        message: tr('Tes koneksi kalender tersedia saat admin terhubung ke Google Apps Script webhook.'),
       });
       return;
     }
@@ -77,7 +83,7 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
       setCalendarTest({
         testing: false,
         ok: false,
-        message: err instanceof Error ? err.message : 'Gagal menguji koneksi kalender.'
+        message: err instanceof Error ? err.message : 'Gagal menguji koneksi kalender.',
       });
     }
   };
@@ -95,29 +101,37 @@ export const EmailNotificationsSection: React.FC<EmailNotificationsSectionProps>
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <VisitorNotificationsCard notificationSettings={notificationSettings} updateNotification={updateNotification} />
-      <AutomationBehaviorCard
-        localConfig={localConfig}
-        setLocalConfig={setLocalConfig}
-        automationSettings={automationSettings}
-        updateAutomation={updateAutomation}
-      />
-      <AdminNotificationsCard
-        localConfig={localConfig}
-        setLocalConfig={setLocalConfig}
-        notificationSettings={notificationSettings}
-        updateNotification={updateNotification}
-        recipientDraft={recipientDraft}
-        setRecipientDraft={setRecipientDraft}
-        addRecipient={addRecipient}
-      />
-      <CalendarSettingsCard
-        localConfig={localConfig}
-        calendarSettings={calendarSettings}
-        updateCalendar={updateCalendar}
-        calendarTest={calendarTest}
-        onTestCalendarConnection={handleTestCalendarConnection}
-      />
+      {mode === 'visitor' && (
+        <VisitorNotificationsCard notificationSettings={notificationSettings} updateNotification={updateNotification} />
+      )}
+      {mode === 'admin' && (
+        <AdminNotificationsCard
+          localConfig={localConfig}
+          setLocalConfig={setLocalConfig}
+          notificationSettings={notificationSettings}
+          updateNotification={updateNotification}
+          recipientDraft={recipientDraft}
+          setRecipientDraft={setRecipientDraft}
+          addRecipient={addRecipient}
+        />
+      )}
+      {mode === 'automation' && (
+        <AutomationBehaviorCard
+          localConfig={localConfig}
+          setLocalConfig={setLocalConfig}
+          automationSettings={automationSettings}
+          updateAutomation={updateAutomation}
+        />
+      )}
+      {mode === 'calendar' && (
+        <CalendarSettingsCard
+          localConfig={localConfig}
+          calendarSettings={calendarSettings}
+          updateCalendar={updateCalendar}
+          calendarTest={calendarTest}
+          onTestCalendarConnection={handleTestCalendarConnection}
+        />
+      )}
     </div>
   );
 };

@@ -2,6 +2,8 @@ import React from 'react';
 import { CalendarCheck2, CalendarPlus, Loader2, RefreshCw } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { openBookingGoogleCalendar } from '@/src/utils/ics';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface BookingDetailCalendarProps {
   booking: Booking;
@@ -13,6 +15,8 @@ interface BookingDetailCalendarProps {
 }
 
 export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ booking, config, onSyncCalendar, syncBusy, syncMessage, onSync }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const canSyncCalendar = ['approved', 'completed', 'declined', 'cancelled', 'no_show'].includes(booking.status);
   const calendarSynced = !!booking.calendarEventId;
 
@@ -31,15 +35,15 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
               {!booking.calendarSyncedAt && booking.calendarEventId && <p className="mt-0.5 text-xs text-slate-500">Event ID tersimpan.</p>}
             </>
           ) : (
-            <p className="text-sm text-slate-600">Buka acara ini di Google Calendar.</p>
+            <p className="text-sm text-slate-600">{tr('Buka acara ini di Google Calendar.')}</p>
           )}
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => openBookingGoogleCalendar(booking, config)}
-            aria-label="Buka di Google Calendar"
-            title="Buka di Google Calendar"
+            aria-label={String(t('admin.a11y.openInCalendar'))}
+            title={String(t('admin.a11y.openInCalendar'))}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />

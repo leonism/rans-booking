@@ -48,6 +48,20 @@ export interface RoleDefinition {
   updatedBy?: string;
 }
 
+export interface UserNotificationPrefs {
+  emailNewBooking?: boolean;
+  emailBookingApproved?: boolean;
+  emailBookingCancelled?: boolean;
+  emailBookingReminder?: boolean;
+  emailDailyDigest?: boolean;
+}
+
+export interface UserPreferences {
+  language?: 'id' | 'en';
+  theme?: 'light' | 'dark' | 'system';
+  notifications?: UserNotificationPrefs;
+}
+
 export interface AdminUser {
   id: string;
   googleSubjectId: string;
@@ -63,6 +77,8 @@ export interface AdminUser {
   lastLoginAt?: string;
   lastLoginIp?: string;
   notes?: string;
+  avatarUrl?: string;
+  preferences?: UserPreferences;
 }
 
 export interface AdminUserPublic {
@@ -77,6 +93,8 @@ export interface AdminUserPublic {
   updatedAt: string;
   lastLoginAt?: string;
   permissions: PermissionId[];
+  avatarUrl?: string;
+  preferences?: UserPreferences;
 }
 
 export interface AuthSession {
@@ -119,6 +137,8 @@ export interface UpdateAdminUserInput {
   roleId?: string;
   status?: AdminAccountStatus;
   notes?: string;
+  avatarUrl?: string;
+  preferences?: UserPreferences;
 }
 
 export interface UpsertRoleInput {
@@ -139,4 +159,5 @@ export interface AccessApi {
   listRoles: () => Promise<RoleDefinition[]>;
   upsertRole: (input: UpsertRoleInput) => Promise<RoleDefinition>;
   deleteRole: (id: string) => Promise<void>;
+  uploadAvatar?: (fileName: string, mimeType: string, dataBase64: string) => Promise<{ url: string; user?: AdminUserPublic }>;
 }

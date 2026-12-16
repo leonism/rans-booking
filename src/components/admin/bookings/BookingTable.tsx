@@ -21,6 +21,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from '@/src/components/admin/bookings/BookingOverflowMenu';
 import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const CONTACT_ICON_ACTION_CLASS = [
   'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-primary/20',
@@ -57,18 +58,19 @@ export const BookingTable: React.FC<BookingTableProps> = ({
   onMarkNoShow,
   emptyKind = 'empty'
 }) => {
+  const { t } = useI18n();
   return (
     <div className="hidden flex-1 overflow-x-auto font-jakarta lg:block">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+        <thead className="bg-slate-50 text-slate-600">
           <tr>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Kode & Pengunjung</th>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Jadwal & Status</th>
-            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Jumlah & Tujuan</th>
-            <th className="w-14 px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Aksi</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{String(t('admin.bookings.colVisitor'))}</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{String(t('admin.bookings.colSchedule'))}</th>
+            <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{String(t('admin.bookings.colPurpose'))}</th>
+            <th className="w-14 px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{String(t('admin.bookings.colAction'))}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200 text-slate-700">
+        <tbody className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80 text-slate-700">
           {bookings.length === 0 ? (
             <tr>
               <td colSpan={4} className="px-4 py-12 text-center">
@@ -78,12 +80,11 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                   <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
                 )}
                 <p className="text-sm font-medium text-slate-700">
-                  {emptyKind === 'no_results' ? 'Tidak ada hasil' : 'Belum ada reservasi'}
-                </p>
+                  {emptyKind === 'no_results' ? String(t('admin.bookings.noResults')) : String(t('admin.bookings.noData'))}                </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {emptyKind === 'no_results'
-                    ? 'Coba ubah filter, urutan, atau kata kunci pencarian.'
-                    : 'Reservasi baru akan muncul di sini.'}
+                    ? String(t('admin.bookings.emptyNoResultsDesc'))
+                    : String(t('admin.bookings.emptyNoDataDesc'))}
                 </p>
               </td>
             </tr>
@@ -97,21 +98,21 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               if (b.status === 'pending') {
                 menuItems.push({
                   id: 'approve',
-                  label: 'Setujui kunjungan',
+                  label: String(t('admin.bookings.approve')),
                   icon: Check,
                   onSelect: () => onApprove?.(b.id)
                 });
                 if (config.allowPendingScheduleEdit) {
                   menuItems.push({
                     id: 'edit-schedule',
-                    label: 'Ubah jadwal',
+                    label: String(t('admin.bookings.editSchedule')),
                     icon: CalendarClock,
                     onSelect: () => onEdit?.(b)
                   });
                 }
                 menuItems.push({
                   id: 'decline',
-                  label: 'Tolak kunjungan',
+                  label: String(t('admin.bookings.decline')),
                   icon: XCircle,
                   destructive: true,
                   onSelect: () => onDecline?.(b)
@@ -120,14 +121,14 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                 if (config.allowApprovedScheduleEdit) {
                   menuItems.push({
                     id: 'edit-schedule',
-                    label: 'Ubah jadwal',
+                    label: String(t('admin.bookings.editSchedule')),
                     icon: CalendarClock,
                     onSelect: () => onEdit?.(b)
                   });
                 }
                 menuItems.push({
                   id: 'complete',
-                  label: 'Tandai selesai hadir',
+                  label: String(t('admin.bookings.markComplete')),
                   icon: CheckCircle2,
                   destructive: true,
                   onSelect: () => onComplete?.(b.id)
@@ -135,7 +136,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                 if (onMarkNoShow) {
                   menuItems.push({
                     id: 'no-show',
-                    label: 'Tandai tidak hadir',
+                    label: String(t('admin.bookings.markNoShow')),
                     icon: UserX,
                     destructive: true,
                     onSelect: () => onMarkNoShow(b.id)
@@ -143,7 +144,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                 }
                 menuItems.push({
                   id: 'cancel',
-                  label: 'Batalkan kunjungan',
+                  label: String(t('admin.bookings.cancelVisit')),
                   icon: Ban,
                   destructive: true,
                   onSelect: () => onCancel?.(b.id)
@@ -151,13 +152,13 @@ export const BookingTable: React.FC<BookingTableProps> = ({
               }
               menuItems.push({
                 id: 'detail',
-                label: 'Lihat detail',
+                label: String(t('admin.bookings.viewDetail')),
                 icon: FileText,
                 onSelect: () => onDetail(b)
               });
 
               return (
-                <tr key={b.id} className="transition-colors hover:bg-slate-50/80">
+                <tr key={b.id} className="group transition-colors duration-150 hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
                   <td className="px-3 py-3.5 align-top">
                     <div className="flex items-center gap-1.5">
                       <span className="max-w-[11rem] truncate rounded-md bg-brand-primary px-1.5 py-0.5 font-mono text-[length:var(--text-10)] font-medium tracking-tight text-white">
@@ -192,8 +193,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       ) : (
                         <span
                           className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-slate-50 text-slate-300"
-                          title="Nomor WhatsApp tidak tersedia"
-                          aria-label="Nomor WhatsApp tidak tersedia"
+                          title={String(t('admin.bookings.noWhatsapp'))}
+                          aria-label={String(t('admin.bookings.noWhatsapp'))}
                         >
                           <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
@@ -214,8 +215,8 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       ) : (
                         <span
                           className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-slate-50 text-slate-300"
-                          title="Email tidak tersedia"
-                          aria-label="Email tidak tersedia"
+                          title={String(t('admin.bookings.noEmail'))}
+                          aria-label={String(t('admin.bookings.noEmail'))}
                         >
                           <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
@@ -225,13 +226,13 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                           <button
                             type="button"
                             onClick={() => openBookingGoogleCalendar(b, config)}
-                            aria-label={`Buka di Google Calendar untuk ${b.id}`}
+                            aria-label={`{String(t('admin.bookings.openGoogleCalendar'))} untuk ${b.id}`}
                             className={CONTACT_ICON_ACTION_CLASS}
                           >
                             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent showArrow>Buka di Google Calendar</TooltipContent>
+                        <TooltipContent showArrow>{String(t('admin.bookings.openGoogleCalendar'))}</TooltipContent>
                       </Tooltip>
                     </div>
                   </td>
@@ -272,7 +273,7 @@ export const BookingTable: React.FC<BookingTableProps> = ({
                       {isPending ? (
                         <span
                           role="status"
-                          aria-label="Memproses tindakan"
+                          aria-label={String(t('admin.a11y.processingAction'))}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-full text-brand-primary"
                         >
                           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

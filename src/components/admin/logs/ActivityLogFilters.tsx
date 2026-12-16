@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 import { Filter, RotateCcw, Search } from 'lucide-react';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { AdminField } from '@/src/components/admin/shared/AdminField';
@@ -14,7 +15,9 @@ interface ActivityLogFiltersProps {
   onReset: () => void;
 }
 
-export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters, setFilters, isLoading, total, onApply, onReset }) => (
+export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters, setFilters, isLoading, total, onApply, onReset }) => {
+  const tr = useAdminGlossary();
+  return (
   <form onSubmit={onApply} className="space-y-3 rounded-xl bg-slate-50/70 p-3 ring-1 ring-slate-200/70 sm:p-4">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <AdminField label="Cari" htmlFor="log-filter-search">
@@ -25,14 +28,14 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
             type="text"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            placeholder="Detail, aktor, target…"
+            placeholder={tr('Detail, aktor, target…')}
             className={`${CONFIG_INPUT_CLASS} pl-9 placeholder:text-slate-500`}
           />
         </div>
       </AdminField>
       <AdminField label="Aksi" htmlFor="log-filter-action">
         <NativeSelect id="log-filter-action" value={filters.action} onChange={(e) => setFilters((prev) => ({ ...prev, action: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
-          <NativeSelectOption value="">Semua aksi</NativeSelectOption>
+          <NativeSelectOption value="">{tr('Semua aksi')}</NativeSelectOption>
           {ACTION_OPTIONS.map((action) => (
             <NativeSelectOption key={action} value={action}>{actionLabel(action)}</NativeSelectOption>
           ))}
@@ -44,7 +47,7 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
           type="text"
           value={filters.actor}
           onChange={(e) => setFilters((prev) => ({ ...prev, actor: e.target.value }))}
-          placeholder="Nama, email, Admin…"
+          placeholder={tr('Nama, email, Admin…')}
           className={`${CONFIG_INPUT_CLASS} placeholder:text-slate-500`}
         />
       </AdminField>
@@ -58,7 +61,7 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
       </div>
       <AdminField label="Outcome" htmlFor="log-filter-outcome">
         <NativeSelect id="log-filter-outcome" value={filters.outcome} onChange={(e) => setFilters((prev) => ({ ...prev, outcome: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
-          <NativeSelectOption value="">Semua outcome</NativeSelectOption>
+          <NativeSelectOption value="">{tr('Semua outcome')}</NativeSelectOption>
           {OUTCOME_OPTIONS.filter(Boolean).map((o) => (
             <NativeSelectOption key={o} value={o}>{statusLabel(o)}</NativeSelectOption>
           ))}
@@ -66,7 +69,7 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
       </AdminField>
       <AdminField label="Target type" htmlFor="log-filter-target">
         <NativeSelect id="log-filter-target" value={filters.targetType} onChange={(e) => setFilters((prev) => ({ ...prev, targetType: e.target.value }))} className={CONFIG_SELECT_ALIGN_CLASS}>
-          <NativeSelectOption value="">Semua target</NativeSelectOption>
+          <NativeSelectOption value="">{tr('Semua target')}</NativeSelectOption>
           {TARGET_TYPE_OPTIONS.filter(Boolean).map((t) => (
             <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
           ))}
@@ -78,18 +81,19 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
         {isLoading ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />
-            <span className="animate-pulse">Memuat…</span>
+            <span className="animate-pulse">{tr('Memuat…')}</span>
           </span>
-        ) : `${total} entri`}
+        ) : `${total} ${tr('entri')}`}
       </span>
       <button type="submit" className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:px-3.5 sm:text-[length:var(--text-13)]">
         <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="whitespace-nowrap">Terapkan filter</span>
+        <span className="whitespace-nowrap">{tr('Terapkan filter')}</span>
       </button>
       <button type="button" onClick={onReset} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:px-3.5 sm:text-[length:var(--text-13)]">
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="whitespace-nowrap">Reset</span>
+        <span className="whitespace-nowrap">{tr('Reset')}</span>
       </button>
     </div>
   </form>
-);
+  );
+};

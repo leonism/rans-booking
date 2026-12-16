@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/candidate.json",
+    "sha256": "75f5fa80c681daa5f68d389367f7eac33e14332a1f31f320cee3ebd8043e9236",
+    "bytes": 7723
+  },
+  "artifact": {
+    "path": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "legend/vertical-overflow",
+      "severity": "error",
+      "message": "[legend/vertical-overflow] dataflow legend needs 2 rows, which would start at y=1112 above the available legend band at y=1134.",
+      "subject": {
+        "diagramType": "dataflow",
+        "path": "/meta/legend"
+      },
+      "evidence": {
+        "rowCount": 2,
+        "requiredTopY": 1112,
+        "availableTopY": 1134
+      },
+      "supportedFixes": [
+        "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.finalize.json",
+    "summaryReceipt": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-15T06:45:55.319Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4520,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

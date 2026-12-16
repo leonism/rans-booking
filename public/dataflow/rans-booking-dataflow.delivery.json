@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "731e280b-5de5-4f98-ad79-9da026d963aa",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/candidate.json",
+  "output": "/Volumes/DATA/GoogleScripts/Rans-Booking/.archify/dataflow-rans-booking-20261215-135951/rans-booking-dataflow.html",
+  "specification": {
+    "sha256": "421a5ae70175167dd795a311825c9567febfd95ea630c58954cc74008d253149",
+    "bytes": 7676
+  },
+  "artifact": {
+    "sha256": "0fe0d01f8f2ddb789968f9b793cb669706f4d58698b11ffdcd65e0fa82788e24",
+    "bytes": 942867
+  }
+}

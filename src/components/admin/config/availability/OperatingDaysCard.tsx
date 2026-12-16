@@ -4,21 +4,23 @@ import { normalizeOperatingDays, normalizeOperatingHoursByDay } from '@/src/data
 import { OPERATING_DAY_OPTIONS } from '@/src/components/admin/constants';
 import { InlineInfo } from '@/src/components/admin/config/shared/InlineInfo';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import { CONFIG_INPUT_CLASS, CONFIG_LABEL_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface OperatingDaysCardProps {
   localConfig: SystemConfig;
   setLocalConfig: React.Dispatch<React.SetStateAction<SystemConfig>>;
+  defaultOpen?: boolean;
 }
 
-const DAY_FULL_LABELS: Record<number, string> = {
-  0: 'Minggu',
-  1: 'Senin',
-  2: 'Selasa',
-  3: 'Rabu',
-  4: 'Kamis',
-  5: 'Jumat',
-  6: 'Sabtu'
+const DAY_FULL_KEYS: Record<number, string> = {
+  0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu'
+};
+
+const DAY_SHORT_EN: Record<number, string> = {
+  0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat'
 };
 
 function normalizeHHmmLocal(value: unknown): string {
@@ -36,7 +38,9 @@ function toMinutes(t: string) {
   return Number(m[1]) * 60 + Number(m[2]);
 }
 
-export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig }) => {
+export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfig, setLocalConfig, defaultOpen = false }) => {
+  const { t, language } = useI18n();
+  const tr = useAdminGlossary();
   const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
   const safeDays = normalizeOperatingDays(localConfig.operatingDays);
   const byDay = normalizeOperatingHoursByDay(localConfig.operatingHoursByDay);
@@ -63,7 +67,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
     const sMin = toMinutes(nextStart);
     const eMin = toMinutes(nextEnd);
     if (Number.isFinite(sMin) && Number.isFinite(eMin) && eMin <= sMin) {
-      setDayErrors((prev) => ({ ...prev, [dayId]: `Jam selesai harus lebih lambat dari jam buka (${nextStart}–${nextEnd}).` }));
+      setDayErrors((prev) => ({ ...prev, [dayId]: `${nextStart}–${nextEnd}` }));
       setLocalConfig((prev) => {
         const prevByDay = normalizeOperatingHoursByDay(prev.operatingHoursByDay);
         const prevCurrent = prevByDay[key] || { start: String(prev.operatingHoursStart || '09:00'), end: String(prev.operatingHoursEnd || '16:30') };
@@ -114,20 +118,16 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
   return (
     <SectionCard
       id="operating-days"
-      title="Hari & Jam Operasional per Hari"
-      description="Pilih hari buka dan atur jam operasional khusus per hari (opsional)."
+      title={String(t('admin.configSections.operatingDaysTitle'))}
+      description={String(t('admin.configSections.operatingDaysDesc'))}
       hint="Hari yang tidak aktif tertutup untuk kunjungan publik. Jika jam per hari tidak diisi khusus, sistem memakai jam operasional default."
-      defaultOpen={false}
+      defaultOpen={defaultOpen}
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hari Buka</p>
-            <p className="mt-0.5 text-xs text-slate-500">Pilih hari yang menerima kunjungan. Hari nonaktif tidak dapat dipilih di formulir publik.</p>
-          </div>
+        <div className="space-y-3">
           <div className="flex items-center gap-1.5 mb-2">
-            <p className="text-xs font-medium text-slate-700">Hari buka kunjungan</p>
-            <InlineInfo label="Hari buka kunjungan" hint="Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru." />
+            <p className="text-xs font-medium text-slate-700">{tr('Hari buka kunjungan')}</p>
+            <InlineInfo label={tr('Hari buka kunjungan')} hint={tr('Klik hari untuk mengaktifkan/nonaktifkan. Hari nonaktif dianggap tutup dan tidak tersedia untuk reservasi baru.')} />
           </div>
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {OPERATING_DAY_OPTIONS.map((day) => {
@@ -143,32 +143,27 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {day.label}
+                  {language === 'en' ? DAY_SHORT_EN[day.id] : day.label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jam Khusus per Hari</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Default: <span className="font-mono text-slate-700">{globalStart} - {globalEnd}</span>. Hari tanpa jam khusus mengikuti default.
-              </p>
-            </div>
+        <SectionGroup
+          label="Jam Khusus per Hari"
+          helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}
+          action={
             <button
               type="button"
               onClick={applyGlobalToAllOpenDays}
               className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              Reset semua ke jam default
-            </button>
-          </div>
+            >{tr('Reset semua ke jam default')}</button>
+          }
+        >
 
           {safeDays.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Pilih minimal satu hari operasional untuk mengatur jam per hari.</div>
+            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">{tr('Pilih minimal satu hari operasional untuk mengatur jam per hari.')}</div>
           ) : (
             <div className="grid gap-2 lg:grid-cols-2">
               {OPERATING_DAY_OPTIONS.filter((d) => safeDays.includes(d.id)).map((day) => {
@@ -178,18 +173,18 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                 const effectiveEnd = custom?.end || globalEnd;
                 const isCustom = Boolean(custom);
                 return (
-                  <div key={day.id} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3">
+                  <div key={day.id} className="rounded-xl border border-slate-200/80 p-3">
                     <div className="grid gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900">{DAY_FULL_LABELS[day.id]}</p>
+                        <p className="text-sm font-semibold text-slate-900">{tr(DAY_FULL_KEYS[day.id] ?? '')}</p>
                         <p className="text-xs text-slate-500">
-                          {isCustom ? 'Jam khusus untuk hari ini' : 'Mengikuti jam default'}
+                          {isCustom ? tr('Jam khusus untuk hari ini') : tr('Mengikuti jam default')}
                         </p>
                       </div>
                       <div className="min-w-0">
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                           <div>
-                            <label className={CONFIG_LABEL_CLASS}>Jam buka</label>
+                            <label className={CONFIG_LABEL_CLASS}>{tr('Jam buka')}</label>
                             <input
                               type="time"
                               value={normalizeHHmmLocal(effectiveStart) || effectiveStart}
@@ -198,7 +193,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                             />
                           </div>
                           <div>
-                            <label className={CONFIG_LABEL_CLASS}>Jam selesai</label>
+                            <label className={CONFIG_LABEL_CLASS}>{tr('Jam selesai')}</label>
                             <input
                               type="time"
                               value={normalizeHHmmLocal(effectiveEnd) || effectiveEnd}
@@ -218,10 +213,10 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
                           </div>
                         </div>
                         {dayErrors[day.id] ? (
-                          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{dayErrors[day.id]}</p>
+                          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200/70">{String(t('admin.config.endBeforeStart', { range: dayErrors[day.id] }))}</p>
                         ) : null}
                         {!isCustom ? (
-                          <p className="mt-2 text-center text-xs text-slate-500">Ubah jam di atas untuk membuat jadwal khusus hari ini.</p>
+                          <p className="mt-2 text-center text-xs text-slate-500">{tr('Ubah jam di atas untuk membuat jadwal khusus hari ini.')}</p>
                         ) : null}
                       </div>
                     </div>
@@ -230,7 +225,7 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
               })}
             </div>
           )}
-        </div>
+        </SectionGroup>
       </div>
     </SectionCard>
   );

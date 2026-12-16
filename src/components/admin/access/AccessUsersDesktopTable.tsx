@@ -9,11 +9,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/too
 import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface Props { session: AdminSession | null; model: AccessTabModel }
 const TH_CLASS = 'px-3 py-3 text-center text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]';
 
-const HeaderTip: React.FC<{ label: string; tip: string }> = ({ label, tip }) => (
+const HeaderTip: React.FC<{ label: string; tip: string }> = ({ label, tip }) => {
+  const tr = useAdminGlossary();
+  return (
   <Tooltip>
     <TooltipTrigger>
       <span
@@ -23,25 +27,28 @@ const HeaderTip: React.FC<{ label: string; tip: string }> = ({ label, tip }) => 
         {label} <Info className="h-3 w-3 text-slate-500" aria-hidden="true" />
       </span>
     </TooltipTrigger>
-    <TooltipContent>{tip}</TooltipContent>
+    <TooltipContent>{tr(tip)}</TooltipContent>
   </Tooltip>
-);
+  );
+};
 
 export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const { users, loading, roleOptions, canAssignRoles, canSuspendUsers, canDeleteUsers, canManageSessions, editingProfileId, profileDraft, setProfileDraft, savingProfile, setDeleteTarget, setSuspendTarget, setRevokeTarget, handleUpdateUser, startEditOwnProfile, cancelEditOwnProfile, handleSaveOwnProfile } = model;
   return (
       <div className="hidden overflow-x-auto font-jakarta md:block">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">Akun</th>
+              <th className="px-3 py-3 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)]">{tr('Akun')}</th>
               <th className={TH_CLASS}><HeaderTip label="Role" tip="Peran menentukan izin yang dimiliki akun." /></th>
               <th className={TH_CLASS}><HeaderTip label="Status" tip="Aktif bisa login; Suspended diblokir sampai diaktifkan kembali." /></th>
-              <th className={TH_CLASS}><HeaderTip label="Login terakhir" tip="Waktu terakhir akun berhasil login dengan Google." /></th>
-              <th className={TH_CLASS}>Aksi</th>
+              <th className={TH_CLASS}><HeaderTip label={String(t('admin.access.lastLogin'))} tip={String(t('admin.access.lastLoginTip'))} /></th>
+              <th className={TH_CLASS}>{tr('Aksi')}</th>
             </tr>
           </thead>
-          <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 text-slate-700 animate-enter motion-reduce:animate-none">
+          <tbody key={loading ? 'users-loading' : 'users-ready'} className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700/80 dark:border-slate-700/80 text-slate-700 animate-enter motion-reduce:animate-none">
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <tr key={`user-skeleton-${i}`} aria-hidden="true">
@@ -66,7 +73,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                 </tr>
               ))
             ) : users.length === 0 ? (
-              <tr><td className="px-3 py-8 text-center text-slate-500" colSpan={5}>Belum ada akun admin.</td></tr>
+              <tr><td className="px-3 py-8 text-center text-slate-500" colSpan={5}>{tr('Belum ada akun admin.')}</td></tr>
             ) : (
               users.map((user) => {
                 const isSelf = session?.user?.id === user.id;
@@ -77,7 +84,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                   ? roleOptions
                   : [{ id: user.roleId, name: user.roleName || user.roleId }, ...roleOptions];
                 return (
-                  <tr key={user.id} className="group align-middle transition-colors hover:bg-slate-50/60">
+                  <tr key={user.id} className="group align-middle transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
                     <td className="px-3 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark ring-1 ring-brand-primary/10" aria-hidden="true">
@@ -103,12 +110,12 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                       <button
                                         type="button"
                                         className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm"
-                                        aria-label="Info Nama tampilan"
+                                        aria-label={String(t('admin.a11y.infoDisplayName'))}
                                       >
                                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
                                       </button>
                                     </TooltipTrigger>
-                                    <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Nama yang ditampilkan di dashboard dan log aktivitas.</TooltipContent>
+                                    <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">{tr('Nama yang ditampilkan di dashboard dan log aktivitas.')}</TooltipContent>
                                   </Tooltip>
                                 </span>
                                 <input
@@ -120,18 +127,18 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                               </label>
                               <label className="text-2xs font-medium text-slate-600">
                                 <span className="inline-flex items-center gap-1">
-                                  Username
+                                  {tr('Username')}
                                   <Tooltip>
                                     <TooltipTrigger>
                                       <button
                                         type="button"
                                         className="inline-flex text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm"
-                                        aria-label="Info Username"
+                                        aria-label={String(t('admin.a11y.infoUsername'))}
                                       >
                                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
                                       </button>
                                     </TooltipTrigger>
-                                    <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.</TooltipContent>
+                                    <TooltipContent className="max-w-[var(--size-tooltip-max)] text-left">{tr('Username unik (3-32 karakter). Boleh huruf, angka, titik, underscore, atau strip.')}</TooltipContent>
                                   </Tooltip>
                                 </span>
                                 <input
@@ -193,10 +200,10 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                         {isSelf && editingProfileId === user.id && (
                           <>
                             <Button size="sm" loading={savingProfile} onClick={() => void handleSaveOwnProfile(user)}>
-                              Simpan
+                              {tr('Simpan')}
                             </Button>
                             <Button size="sm" variant="outline" disabled={savingProfile} onClick={cancelEditOwnProfile}>
-                              Batal
+                              {tr('Batal')}
                             </Button>
                           </>
                         )}
@@ -215,7 +222,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                 </Button>
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent>{user.status === 'active' ? 'Nonaktifkan akun ini agar tidak bisa login. Bisa diurungkan.' : 'Aktifkan kembali akun ini.'}</TooltipContent>
+                            <TooltipContent>{user.status === 'active' ? String(t('admin.a11y.disableAccountHint')) : String(t('admin.a11y.enableAccountHint'))}</TooltipContent>
                           </Tooltip>
                         )}
                         {canManageSessions && !isSelf && (
@@ -228,7 +235,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                 </Button>
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent>Paksa logout semua sesi aktif akun ini.</TooltipContent>
+                            <TooltipContent>{tr('Paksa logout semua sesi aktif akun ini.')}</TooltipContent>
                           </Tooltip>
                         )}
                         {canDeleteUsers && !isSelf && (
@@ -240,7 +247,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                                 </Button>
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent>Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.</TooltipContent>
+                            <TooltipContent>{tr('Hapus akun admin ini secara permanen. Akan ada konfirmasi dan opsi urungkan.')}</TooltipContent>
                           </Tooltip>
                         )}
                       </div>

@@ -4,6 +4,7 @@ import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-sel
 import { LabelHint } from '@/src/components/admin/config/shared/LabelHint';
 import { CONFIG_SELECT_ALIGN_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { SectionCard } from '@/src/components/admin/config/shared/SectionCard';
+import { SectionGroup } from '@/src/components/admin/config/shared/SectionGroup';
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -15,6 +16,8 @@ import {
   normalizeTimezone,
   todayString
 } from '@/src/utils/date';
+import { useI18n } from '@/src/i18n/LanguageContext';
+import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
 interface FormatSectionProps {
   localConfig: SystemConfig;
@@ -25,6 +28,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
   localConfig,
   setLocalConfig
 }) => {
+  const { t } = useI18n();
+  const tr = useAdminGlossary();
   const todayStr = todayString();
   const dateFormat = normalizeDateFormat(localConfig.dateFormat);
   const timeFormat = normalizeTimeFormat(localConfig.timeFormat);
@@ -34,22 +39,17 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
     <div className="space-y-4 sm:space-y-5">
       <SectionCard
         id="display-format"
-        title="Format Tampilan"
-        description="Atur format tampilan tanggal dan jam. Tidak mengubah data yang tersimpan."
-        hint="Pengaturan cara tanggal dan jam ditampilkan di aplikasi. Data tetap disimpan dalam format standar."
-        defaultOpen={false}
+        title={String(t('admin.configSections.formatTitle'))}
+        description={String(t('admin.configSections.formatDesc'))}
+        defaultOpen
       >
         <div className="space-y-4">
-          <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200/70 sm:p-4">
-            <div className="mb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengaturan Format</p>
-              <p className="mt-0.5 text-xs text-slate-500">Pilih format tampilan yang paling mudah dibaca oleh tim dan pengunjung.</p>
-            </div>
+          <SectionGroup>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Tampilan Tanggal"
-                  hint="Mengubah cara tanggal ditampilkan di aplikasi. Data tanggal tetap disimpan sebagai YYYY-MM-DD."
+                  label="Format Tanggal"
+                  hint="Cara tanggal ditampilkan di tabel, kalender, dan detail. Data tetap disimpan sebagai YYYY-MM-DD."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={dateFormat}
@@ -67,8 +67,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
 
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Tampilan Jam"
-                  hint="Mengubah cara jam ditampilkan (24 jam atau 12 jam). Data waktu tetap disimpan sebagai HH:mm."
+                  label="Format Jam"
+                  hint="Pilih 24 jam atau 12 jam (AM/PM). Data tetap disimpan sebagai HH:mm."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timeFormat}
@@ -87,7 +87,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
               <div className="min-w-0">
                 <LabelHint
                   label="Zona Waktu"
-                  hint="Label zona waktu yang ditampilkan pada jam/sesi di UI, email, dan ekspor. Data waktu tetap disimpan sebagai HH:mm. Default WIB (GMT+7)."
+                  hint="Acuan zona waktu untuk jam/sesi di UI, email, dan ekspor. Default WIB (GMT+7)."
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timezone}
@@ -103,20 +103,18 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                 </NativeSelect>
               </div>
             </div>
-          </div>
+          </SectionGroup>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Pratinjau</p>
+          <SectionGroup label="Pratinjau">
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">
-                Tanggal hari ini: <span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
+              <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">{tr('Tanggal hari ini:')}<span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>
               <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">
-                Contoh sesi: <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
+                {tr('Contoh sesi:')} <span className="font-mono font-medium text-slate-800">{formatDisplayTimeRange('09:00', '10:00', timeFormat)} {timezone}</span>
               </p>
             </div>
-            <p className="mt-2 text-[length:var(--text-11)] leading-snug text-slate-500">Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.</p>
-          </div>
+            <p className="mt-2 text-[length:var(--text-11)] leading-snug text-slate-500">{tr('Tampilan saja; data tetap disimpan sebagai YYYY-MM-DD dan HH:mm.')}</p>
+          </SectionGroup>
         </div>
       </SectionCard>
     </div>

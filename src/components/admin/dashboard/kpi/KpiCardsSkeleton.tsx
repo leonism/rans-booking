@@ -1,11 +1,14 @@
 import React from 'react';
 import { Skeleton } from '@/src/components/ui/skeleton';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
-export const KpiCardsSkeleton: React.FC = () => (
+export const KpiCardsSkeleton: React.FC = () => {
+  const { t } = useI18n();
+  return (
   <div
     className="grid grid-cols-2 gap-3 sm:gap-3 xl:grid-cols-4 xl:gap-4"
     aria-busy="true"
-    aria-label="Memuat ringkasan"
+    aria-label={String(t('admin.a11y.loadingKpi'))}
   >
     {Array.from({ length: 4 }).map((_, i) => (
       <div
@@ -27,4 +30,5 @@ export const KpiCardsSkeleton: React.FC = () => (
       </div>
     ))}
   </div>
-);
+  );
+};
