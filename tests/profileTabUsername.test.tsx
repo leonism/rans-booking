@@ -120,3 +120,83 @@ test('partial session refresh does not wipe typed username', async () => {
   await waitFor(() => { assert.equal(calls.length, 1); });
   assert.equal(calls[0].username, 'gerryleonardo');
 });
+
+test('profile shows session username and avatar', async () => {
+  cleanup();
+  const session: any = {
+    user: {
+      id: 'u1', email: 'a@b.com', displayName: 'Admin', username: 'gerry', avatarUrl: 'data:image/jpeg;base64,AAA',
+      roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [],
+      preferences: { language: 'id', theme: 'system', notifications: {} },
+    },
+  };
+  const ui = render(
+    React.createElement(LanguageProvider, null,
+      React.createElement(ThemeProvider, { enabled: true, children:
+        React.createElement(ProfileTab, { session, accessApi: { updateUser: async () => ({}), uploadAvatar: async () => ({ url: '' }) } as any, onProfileUpdated: () => {} }),
+      }),
+    ),
+  );
+  assert.equal((ui.getByLabelText(/username/i) as HTMLInputElement).value, 'gerry');
+  assert.equal((ui.getByAltText(/avatar profil|profile avatar/i) as HTMLImageElement).src, 'data:image/jpeg;base64,AAA');
+});
+
+test('stale draft avatar does not override session avatar', async () => {
+  cleanup();
+  localStorage.setItem('rans_profile_draft:u1', JSON.stringify({
+    activeSubTab: 'profile', displayName: 'Edited Name', username: 'gerry', avatarUrl: 'data:image/jpeg;base64,OLD',
+    prefs: { language: 'id', theme: 'system', notifications: {} },
+  }));
+  const session: any = {
+    user: {
+      id: 'u1', email: 'a@b.com', displayName: 'Admin', username: 'gerry', avatarUrl: 'data:image/jpeg;base64,NEW',
+      roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [],
+      preferences: { language: 'id', theme: 'system', notifications: {} },
+    },
+  };
+  const ui = render(
+    React.createElement(LanguageProvider, null,
+      React.createElement(ThemeProvider, { enabled: true, children:
+        React.createElement(ProfileTab, { session, accessApi: { updateUser: async () => ({}), uploadAvatar: async () => ({ url: '' }) } as any, onProfileUpdated: () => {} }),
+      }),
+    ),
+  );
+  assert.equal((ui.getByAltText(/avatar profil|profile avatar/i) as HTMLImageElement).src, 'data:image/jpeg;base64,NEW');
+  localStorage.clear();
+});
+
+test('avatar re-upload updates profile image and parent session', async () => {
+  cleanup();
+  (globalThis as any).createImageBitmap = async () => ({ width: 10, height: 10, close() {} });
+  (dom.window.HTMLCanvasElement.prototype as any).getContext = () => ({ drawImage() {} });
+  (dom.window.HTMLCanvasElement.prototype as any).toDataURL = () => 'data:image/jpeg;base64,' + 'x'.repeat(100);
+  const updated: any[] = [];
+  const session: any = {
+    user: {
+      id: 'u1', email: 'a@b.com', displayName: 'Admin', username: 'gerry', avatarUrl: 'data:image/jpeg;base64,OLD',
+      roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [],
+      preferences: { language: 'id', theme: 'system', notifications: {} },
+    },
+  };
+  const accessApi: any = {
+    updateUser: async () => ({}),
+    uploadAvatar: async () => ({
+      url: 'data:image/jpeg;base64,NEW',
+      user: { id: 'u1', email: 'a@b.com', displayName: 'Admin', username: 'gerry', avatarUrl: 'data:image/jpeg;base64,NEW', roleId: 'role_admin', roleName: 'Admin', status: 'active', permissions: [] },
+    }),
+  };
+  const ui = render(
+    React.createElement(LanguageProvider, null,
+      React.createElement(ThemeProvider, { enabled: true, children:
+        React.createElement(ProfileTab, { session, accessApi, onProfileUpdated: (u: any) => updated.push(u) }),
+      }),
+    ),
+  );
+  const input = dom.window.document.querySelector('input[type="file"]') as HTMLInputElement;
+  const file = new dom.window.File([new Uint8Array([1, 2, 3])], 'a.png', { type: 'image/png' });
+  fireEvent.change(input, { target: { files: [file] } });
+  await waitFor(() => { assert.equal(updated.length, 1); });
+  assert.equal(updated[0].avatarUrl, 'data:image/jpeg;base64,NEW');
+  assert.equal((ui.getByAltText(/avatar profil|profile avatar/i) as HTMLImageElement).src, 'data:image/jpeg;base64,NEW');
+  cleanup();
+});

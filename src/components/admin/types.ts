@@ -36,7 +36,7 @@ export interface AdminDashboardProps {
   /** Legacy coarse role retained for compatibility. */
   adminRole?: AdminRole;
   /** Authenticated admin identity/permissions from the server session. */
-  sessionUser?: { id?: string; email?: string; displayName?: string; roleId?: string; roleName?: string; permissions?: string[] } | null;
+  sessionUser?: { id?: string; email?: string; displayName?: string; username?: string; avatarUrl?: string; roleId?: string; roleName?: string; permissions?: string[] } | null;
   /** Permission check for presentation only; backend re-checks every request. */
   hasPermission?: (permission: string) => boolean;
   isDemo?: boolean;

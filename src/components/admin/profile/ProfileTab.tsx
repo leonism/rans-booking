@@ -129,11 +129,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
   const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || savedHint?.displayName || ''));
   const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || savedHint?.username || ''));
-  const [avatarUrl, setAvatarUrl] = useState(
-    typeof initialDraft?.avatarUrl === 'string' && initialDraft.avatarUrl
-      ? initialDraft.avatarUrl
-      : (user?.avatarUrl || readAvatarCache() || '')
-  );
+  // Avatar uploads persist to the server immediately, so treat the session/cache as
+  // source of truth; a saved draft must not resurrect an older avatar.
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || readAvatarCache() || '');
   const [prefs, setPrefs] = useState(() => initialDraft?.prefs ? defaultPrefs(initialDraft.prefs) : defaultPrefs(user?.preferences));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -213,12 +211,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   useEffect(() => {
     try {
       if (dirty) {
-        localStorage.setItem(draftKey, JSON.stringify({ activeSubTab, displayName, username, avatarUrl, prefs }));
+        localStorage.setItem(draftKey, JSON.stringify({ activeSubTab, displayName, username, prefs }));
       } else {
         localStorage.removeItem(draftKey);
       }
     } catch { /* ignore */ }
-  }, [dirty, draftKey, activeSubTab, displayName, username, avatarUrl, prefs]);
+  }, [dirty, draftKey, activeSubTab, displayName, username, prefs]);
 
   const reset = () => {
     setDisplayName(baseline.displayName);

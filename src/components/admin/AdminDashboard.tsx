@@ -160,6 +160,22 @@ function TabFallback({ tab }: { tab?: string }) {
 
 export type { AdminDashboardProps } from '@/src/components/admin/types';
 
+/** Maps shell session identity to the user shape tab components expect. */
+export function toSessionViewUser(sessionUser: AdminDashboardProps['sessionUser']) {
+  if (!sessionUser) return undefined;
+  return {
+    id: sessionUser.id || '',
+    email: sessionUser.email || '',
+    displayName: sessionUser.displayName || '',
+    username: sessionUser.username || '',
+    avatarUrl: sessionUser.avatarUrl || '',
+    roleId: sessionUser.roleId || '',
+    roleName: sessionUser.roleName || '',
+    status: 'active' as const,
+    permissions: (sessionUser.permissions as string[]) || [],
+  };
+}
+
 /**
  * Admin shell. Tab/filter/toast state lives in `useAdminDashboardState`, KPI
  * series in `useAdminKpis`, and shell/search/permissions in `useAdminDashboardShell`.
@@ -377,17 +393,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 session={{
                   token: sessionUser?.id || '',
                   mode: dataMode || 'webhook',
-                  user: sessionUser
-                    ? {
-                        id: sessionUser.id || '',
-                        email: sessionUser.email || '',
-                        displayName: sessionUser.displayName || '',
-                        roleId: sessionUser.roleId || '',
-                        roleName: sessionUser.roleName || '',
-                        status: 'active',
-                        permissions: (sessionUser.permissions as string[]) || [],
-                      }
-                    : undefined,
+                  user: toSessionViewUser(sessionUser),
                   demo: isDemo,
                 }}
                 accessApi={accessApi}
@@ -403,17 +409,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 session={{
                   token: sessionUser?.id || '',
                   mode: dataMode || 'webhook',
-                  user: sessionUser
-                    ? {
-                        id: sessionUser.id || '',
-                        email: sessionUser.email || '',
-                        displayName: sessionUser.displayName || '',
-                        roleId: sessionUser.roleId || '',
-                        roleName: sessionUser.roleName || '',
-                        status: 'active',
-                        permissions: (sessionUser.permissions as string[]) || [],
-                      }
-                    : undefined,
+                  user: toSessionViewUser(sessionUser),
                   demo: isDemo,
                 }}
                 accessApi={accessApi}
