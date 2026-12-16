@@ -415,7 +415,7 @@ export const en = {
       configShort: 'Config',
       profile: 'Profile',
       profileShort: 'Profile',
-      more: 'More menu',
+      more: 'Others',
       search: 'Search',
       logout: 'Log out',
       account: 'Account',

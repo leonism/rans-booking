@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Bell,
   CalendarCheck,
@@ -76,13 +76,93 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreRendered, setMoreRendered] = useState(false);
   const [moreClosing, setMoreClosing] = useState(false);
+  const [moreEntered, setMoreEntered] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const moreCloseTimerRef = useRef<number | null>(null);
   const moreOpenRef = useRef(moreOpen);
+  const mobileNavRowRef = useRef<HTMLDivElement | null>(null);
+  const mobileNavItemRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const [mobileHoverKey, setMobileHoverKey] = useState<string | null>(null);
+  const [mobileIndicator, setMobileIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
+  const moreGridRef = useRef<HTMLDivElement | null>(null);
+  const moreGridItemRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const [moreGridHoverKey, setMoreGridHoverKey] = useState<string | null>(null);
+  const [moreGridIndicator, setMoreGridIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
 
   useEffect(() => {
     moreOpenRef.current = moreOpen;
   }, [moreOpen]);
+
+  const mobileRowActiveKey = activeTab === 'bookings' || activeTab === 'calendar'
+    ? activeTab
+    : (moreOpen ? 'more' : null);
+  const mobileIndicatorKey = mobileHoverKey ?? mobileRowActiveKey;
+
+  useLayoutEffect(() => {
+    const row = mobileNavRowRef.current;
+    if (!row || !mobileIndicatorKey) {
+      setMobileIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const el = mobileNavItemRefs.current.get(mobileIndicatorKey);
+    if (!el) {
+      setMobileIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const update = () => {
+      const rowRect = row.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      // indicator targets the icon pill area (top part of button)
+      const pillW = 44;
+      const pillH = 32;
+      const left = r.left - rowRect.left + (r.width - pillW) / 2;
+      const top = r.top - rowRect.top + 8; // matches button py-1 + icon center
+      setMobileIndicator({ left, top, width: pillW, height: pillH, ready: true });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(row);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [mobileIndicatorKey, moreRendered, moreOpen]);
+
+  const moreGridActiveKey = activeTab !== 'bookings' && activeTab !== 'calendar' ? (activeTab as string) : null;
+  const moreGridIndicatorKey = moreGridHoverKey ?? moreGridActiveKey;
+
+  useLayoutEffect(() => {
+    const row = moreGridRef.current;
+    if (!row || !moreGridIndicatorKey || !moreRendered) {
+      setMoreGridIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const el = moreGridItemRefs.current.get(moreGridIndicatorKey);
+    if (!el) {
+      setMoreGridIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const update = () => {
+      const rowRect = row.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const pillW = 44;
+      const pillH = 32;
+      const left = r.left - rowRect.left + (r.width - pillW) / 2;
+      const top = r.top - rowRect.top + 8;
+      setMoreGridIndicator({ left, top, width: pillW, height: pillH, ready: true });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(row);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [moreGridIndicatorKey, moreRendered, moreOpen, moreEntered]);
 
   useEffect(() => {
     return () => {
@@ -100,7 +180,15 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
       }
       setMoreRendered(true);
       setMoreClosing(false);
-      return;
+      if (prefersReducedMotion()) {
+        setMoreEntered(true);
+        return;
+      }
+      setMoreEntered(false);
+      const id = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setMoreEntered(true));
+      });
+      return () => window.cancelAnimationFrame(id);
     }
 
     if (!moreRendered || moreClosing) return;
@@ -108,14 +196,17 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
     if (prefersReducedMotion()) {
       setMoreRendered(false);
       setMoreClosing(false);
+      setMoreEntered(false);
       return;
     }
 
     setMoreClosing(true);
+    setMoreEntered(false);
     moreCloseTimerRef.current = window.setTimeout(() => {
       if (moreOpenRef.current) return;
       setMoreRendered(false);
       setMoreClosing(false);
+      setMoreEntered(false);
       moreCloseTimerRef.current = null;
     }, MORE_PANEL_EXIT_MS);
   }, [moreOpen, moreRendered, moreClosing]);
@@ -150,10 +241,49 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
     'min-[360px]:text-[length:var(--text-11)] min-[360px]:tracking-normal',
     'focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary',
   ].join(' ');
-  const mobileIconWrap = (active: boolean) =>
-    `relative inline-flex h-8 w-11 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${
-      active ? 'bg-brand-light/80 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20' : ''
+  const mobileIconWrap = (active: boolean, showBg = true) =>
+    `relative z-10 inline-flex h-8 w-11 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${
+      active ? `text-brand-dark dark:text-rose-100 ${showBg ? 'bg-brand-light/80 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20' : ''}` : ''
     }`;
+
+  const moreActive = moreOpen || moreTabs.some((t) => t.id === activeTab);
+  const mobileActiveKey = mobileHoverKey ?? (activeTab === 'bookings' || activeTab === 'calendar' ? activeTab : moreActive ? 'more' : null);
+
+  useLayoutEffect(() => {
+    const row = mobileNavRowRef.current;
+    if (!row || !mobileActiveKey) {
+      setMobileIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const btn = mobileNavItemRefs.current.get(mobileActiveKey);
+    const icon = btn?.querySelector<HTMLElement>('[data-mobile-nav-icon]');
+    if (!btn || !icon) {
+      setMobileIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const update = () => {
+      const rowRect = row.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+      setMobileIndicator({
+        left: iconRect.left - rowRect.left,
+        top: iconRect.top - rowRect.top,
+        width: iconRect.width,
+        height: iconRect.height,
+        ready: true
+      });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(row);
+    ro.observe(icon);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [mobileActiveKey, moreRendered, activeTab, moreOpen]);
+
+
 
   return (
     <>
@@ -168,7 +298,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
             </div>
           </div>
         ) : (
-          <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)}>
+          <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)} followHover>
             <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0 dark:border-slate-700/80">
               <Tabs.List
                 aria-label={String(t('admin.a11y.adminNav'))}
@@ -239,28 +369,36 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
             {moreRendered && (
               <div
                 className={`grid transition-[grid-template-rows,opacity,transform] duration-[180ms] ease-out motion-reduce:transition-none ${
-                  moreOpen && !moreClosing ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
+                  moreEntered && !moreClosing ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
                 } ${moreClosing ? 'pointer-events-none' : ''}`}
-                style={{ gridTemplateRows: moreOpen && !moreClosing ? '1fr' : '0fr' }}
+                style={{ gridTemplateRows: moreEntered && !moreClosing ? '1fr' : '0fr' }}
                 aria-hidden={!moreOpen || moreClosing}
               >
                 <div className="overflow-hidden">
-                  <div className="mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1 dark:border-slate-700/70">
+                  <div ref={moreGridRef} className="relative mb-1 grid grid-cols-5 items-stretch gap-0.5 border-b border-slate-100 pb-2 pt-1 dark:border-slate-700/70" onPointerLeave={() => setMoreGridHoverKey(null)}>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute z-0 rounded-full bg-brand-light/80 ring-1 ring-rose-400/20 transition-[left,top,width,height,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-rose-500/15 dark:ring-rose-400/20"
+                      style={{ left: moreGridIndicator.left, top: moreGridIndicator.top, width: moreGridIndicator.width, height: moreGridIndicator.height, opacity: moreGridIndicator.ready ? 1 : 0 }}
+                    />
                     {moreTabs.map(tab => {
                       const Icon = tab.icon;
                       const isActive = activeTab === tab.id;
                       return (
                         <button
                           key={tab.id}
+                          ref={(el) => { if (el) moreGridItemRefs.current.set(tab.id, el); else moreGridItemRefs.current.delete(tab.id); }}
                           type="button"
                           tabIndex={moreOpen && !moreClosing ? 0 : -1}
                           onClick={() => {
                             onSelect(tab.id);
+                            setMoreOpen(false);
                           }}
+                          onPointerEnter={() => setMoreGridHoverKey(tab.id)}
                           aria-current={isActive ? 'page' : undefined}
                           className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
                         >
-                          <span className={mobileIconWrap(isActive)}>
+                          <span data-mobile-nav-icon className={mobileIconWrap(isActive, false)}>
                             <Icon className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <span className="max-w-full truncate px-0">{tab.shortLabel}</span>
@@ -273,7 +411,18 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               </div>
             )}
 
-            <div className="flex items-stretch gap-0.5">
+            <div ref={mobileNavRowRef} className="relative flex items-stretch gap-0.5" onPointerLeave={() => setMobileHoverKey(null)}>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute z-0 rounded-full bg-brand-light/80 ring-1 ring-rose-400/20 transition-[left,top,width,height,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-rose-500/15 dark:ring-rose-400/20"
+                style={{
+                  left: mobileIndicator.left,
+                  top: mobileIndicator.top,
+                  width: mobileIndicator.width,
+                  height: mobileIndicator.height,
+                  opacity: mobileIndicator.ready ? 1 : 0
+                }}
+              />
               {visibleTabs.filter(tab => tab.id === 'bookings' || tab.id === 'calendar').map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -281,14 +430,17 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => { if (el) mobileNavItemRefs.current.set(tab.id, el); else mobileNavItemRefs.current.delete(tab.id); }}
                     type="button"
                     onClick={() => {
                       onSelect(tab.id);
+                      setMoreOpen(false);
                     }}
+                    onPointerEnter={() => setMobileHoverKey(tab.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`${mobileNavItemBase} ${isActive ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
                   >
-                    <span className={mobileIconWrap(isActive)}>
+                    <span data-mobile-nav-icon className={mobileIconWrap(isActive, false)}>
                       <Icon className="h-5 w-5" aria-hidden="true" />
                       {showBadge && (
                         <span className="absolute -right-1 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1 text-[length:var(--text-10)] font-semibold leading-none text-white tabular-nums">
@@ -331,33 +483,39 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
               </div>
 
               <button
+                ref={(el) => { if (el) mobileNavItemRefs.current.set('search', el); else mobileNavItemRefs.current.delete('search'); }}
                 type="button"
                 onClick={() => {
                   onOpenSearch?.();
                 }}
+                onMouseEnter={() => setMobileHoverKey('search')}
+                onMouseLeave={() => setMobileHoverKey(null)}
                 aria-label={String(t('admin.nav.search'))}
                 title={String(t('admin.nav.search'))}
                 className={`${mobileNavItemBase} text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200`}
               >
-                <span className={mobileIconWrap(false)}>
+                <span data-mobile-nav-icon className={mobileIconWrap(false, false)}>
                   <Search className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="max-w-full truncate px-0">{String(t('admin.nav.search'))}</span>
               </button>
 
               <button
+                ref={(el) => { if (el) mobileNavItemRefs.current.set('more', el); else mobileNavItemRefs.current.delete('more'); }}
                 type="button"
                 onClick={() => setMoreOpen(value => !value)}
+                onMouseEnter={() => setMobileHoverKey('more')}
+                onMouseLeave={() => setMobileHoverKey(null)}
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
                 aria-label={String(t('admin.a11y.moreMenu'))}
                 title={String(t('admin.a11y.moreMenu'))}
-                className={`${mobileNavItemBase} ${moreOpen || moreTabs.some((t) => t.id === activeTab) ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
+                className={`${mobileNavItemBase} ${moreOpen ? 'text-brand-dark dark:text-rose-200' : 'text-slate-500 active:text-slate-700 dark:text-slate-400 dark:active:text-slate-200'}`}
               >
-                <span className={mobileIconWrap(moreOpen || moreTabs.some((t) => t.id === activeTab))}>
+                <span data-mobile-nav-icon className={mobileIconWrap(moreOpen, false)}>
                   <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="max-w-full truncate px-0">Lainnya</span>
+                <span className="max-w-full truncate px-0">{String(t('admin.nav.more'))}</span>
               </button>
             </div>
           </div>

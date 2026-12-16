@@ -15,7 +15,7 @@ export const EmailTemplateSelector: React.FC<EmailTemplateSelectorProps> = ({
 }) => {
   const { t } = useI18n();
   return (
-    <Tabs selectedKey={selectedTemplate} onSelectionChange={(key) => onSelect(key as EmailTemplateKey)}>
+    <Tabs selectedKey={selectedTemplate} onSelectionChange={(key) => onSelect(key as EmailTemplateKey)} followHover>
       <Tabs.ListContainer className="overflow-x-auto scrollbar-none">
         <Tabs.List
           aria-label={String(t('admin.a11y.emailTemplateSelector'))}

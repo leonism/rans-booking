@@ -415,7 +415,7 @@ export const id = {
       configShort: 'Config',
       profile: 'Profil',
       profileShort: 'Profil',
-      more: 'Menu lainnya',
+      more: 'Lainnya',
       search: 'Cari',
       logout: 'Keluar',
       account: 'Akun',

@@ -368,7 +368,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
           </div>
         ) : null}
 
-        <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ProfileSubTab)}>
+        <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ProfileSubTab)} followHover>
           <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
             <Tabs.List aria-label={String(t('admin.profile.title'))} className="flex min-w-max flex-nowrap items-center gap-1" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
               {tabs.map(tab => {

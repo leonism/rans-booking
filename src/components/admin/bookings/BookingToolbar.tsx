@@ -185,7 +185,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
         </div>
       </div>
 
-      <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange}>
+      <Tabs selectedKey={statusFilter} onSelectionChange={onStatusFilterChange} followHover>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
             aria-label={String(t('admin.nav.bookings'))}

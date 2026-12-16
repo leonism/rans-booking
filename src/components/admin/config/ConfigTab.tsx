@@ -180,7 +180,7 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({
           identity: (localConfig.visitPurposes || []).length,
         };
         return (
-      <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)}>
+      <Tabs selectedKey={activeSubTab} onSelectionChange={(key) => setActiveSubTab(key as ConfigSubTab)} followHover>
         <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
           <Tabs.List
             aria-label={resolvedTitle}

@@ -128,7 +128,7 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
       ) : (
         <>
           {visibleTabs.length > 1 && (
-            <Tabs selectedKey={resolvedSubTab} onSelectionChange={(key) => setActiveSubTab(key as AccessSubTab)}>
+            <Tabs selectedKey={resolvedSubTab} onSelectionChange={(key) => setActiveSubTab(key as AccessSubTab)} followHover>
               <Tabs.ListContainer className="overflow-x-auto scrollbar-none rounded-xl bg-slate-100/80 p-1">
                 <Tabs.List aria-label={tr('Akses & Peran')} className="flex min-w-max flex-nowrap items-center gap-1" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
                   {visibleTabs.map((tab) => {

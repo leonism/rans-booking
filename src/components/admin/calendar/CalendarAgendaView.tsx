@@ -5,6 +5,7 @@ import { CalendarDays, CalendarRange, CalendarX2, List } from 'lucide-react';
 import type { Booking, BookingStatus, SystemConfig } from '@/src/types/booking';
 import { formatDisplayDate, todayString } from '@/src/utils/date';
 import { BookingCard } from '@/src/components/admin/bookings/BookingCard';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 interface CalendarAgendaViewProps {
   config: SystemConfig;
@@ -95,19 +96,22 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           {onViewModeChange && viewMode && (
-            <div className="inline-flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label={String(t('admin.calendar.modeSwitch'))}>
-              {([
-                { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
-                { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
-                { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
-              ] as const).map(({ id, label, Icon }) => (
-                <button key={id} type="button" role="tab" aria-selected={viewMode === id} onClick={() => onViewModeChange(id)}
-                  className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none ${viewMode === id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}>
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
+            <Tabs selectedKey={viewMode} onSelectionChange={(key) => onViewModeChange(key as 'month' | 'week' | 'agenda')} followHover className="inline-flex w-full sm:w-auto">
+              <Tabs.ListContainer className="w-full rounded-xl bg-slate-100 p-1 sm:w-auto">
+                <Tabs.List aria-label={String(t('admin.calendar.modeSwitch'))} className="flex items-center gap-0 rounded-xl" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
+                  {([
+                    { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
+                    { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
+                    { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
+                  ] as const).map(({ id, label, Icon }) => (
+                    <Tabs.Tab key={id} id={id} className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:flex-none ${viewMode === id ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{label}</span>
+                    </Tabs.Tab>
+                  ))}
+                </Tabs.List>
+              </Tabs.ListContainer>
+            </Tabs>
           )}
           <div className="flex w-full flex-wrap gap-1.5 sm:w-auto">
             {ranges.map((r) => (

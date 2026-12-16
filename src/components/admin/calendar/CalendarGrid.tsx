@@ -6,6 +6,7 @@ import { todayString } from '@/src/utils/date';
 import { CALENDAR_WEEKDAYS, MONTH_NAMES } from '@/src/components/admin/constants';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
+import { Tabs } from '@/src/components/ui/Tabs';
 
 interface CalendarGridProps {
   config: SystemConfig;
@@ -215,28 +216,29 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:justify-end">
           {onViewModeChange && viewMode && (
             <div className="inline-flex items-center gap-1">
-              <div className="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1" role="tablist" aria-label={String(t('admin.calendar.viewMonth'))}>
-                {([
-                  { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
-                  { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
-                  { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
-                ] as const).map((item) => {
-                  const Icon = item.Icon;
-                  return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={viewMode === item.id}
-                    onClick={() => onViewModeChange(item.id)}
-                    className={`inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${viewMode === item.id ? 'bg-white text-slate-900 shadow-sm ring-2 ring-brand-primary' : 'text-slate-600 hover:text-slate-900'}`}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                  );
-                })}
-              </div>
+              <Tabs selectedKey={viewMode} onSelectionChange={(key) => onViewModeChange(key as 'month' | 'week' | 'agenda')} followHover className="inline-flex">
+                <Tabs.ListContainer className="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1">
+                  <Tabs.List aria-label={String(t('admin.calendar.viewMonth'))} className="flex items-center gap-0 rounded-xl" indicatorClassName="rounded-lg bg-white shadow-sm ring-2 ring-brand-primary">
+                    {([
+                      { id: 'month', label: String(t('admin.calendar.viewMonth')), Icon: CalendarDays },
+                      { id: 'week', label: String(t('admin.calendar.viewWeek')), Icon: CalendarRange },
+                      { id: 'agenda', label: String(t('admin.calendar.viewAgenda')), Icon: List },
+                    ] as const).map((item) => {
+                      const Icon = item.Icon;
+                      return (
+                        <Tabs.Tab
+                          key={item.id}
+                          id={item.id}
+                          className={`inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-1.5 text-[length:var(--text-11)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary sm:min-h-9 sm:px-2.5 sm:text-xs ${viewMode === item.id ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </Tabs.Tab>
+                      );
+                    })}
+                  </Tabs.List>
+                </Tabs.ListContainer>
+              </Tabs>
               <button
                 type="button"
                 onClick={onToday}
