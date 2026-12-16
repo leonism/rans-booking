@@ -18,7 +18,7 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 | Public booking wizard | `/` |
 | Admin portal ("Portal Pengurus / Buna") | `/buna/` |
 | Durable backend | Google Sheets + Google Apps Script |
-| Optional self-hosted backend | Express (`server.ts`) |
+| Optional self-hosted backend | Express 5 (`server.ts`) |
 
 Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs/DESIGN.md).
 
@@ -222,7 +222,7 @@ Browser (React 19 + Vite)
 | `src/utils/appsScriptRenderer.ts` | Injects spreadsheet ID, admin email, and defaults from the data layer into the GAS template/modules. |
 | `google-apps-script/Code.gs` | **Generated, deployable** Apps Script output (placeholders rendered), committed for manual copy-paste into the Apps Script editor. |
 | `scripts/build-apps-script.ts` | Concatenates GAS modules and renders `Code.gs` (`npm run build:gas`). |
-| `server.ts` | Thin Express entrypoint (Vite middleware in dev, static SPA in prod). |
+| `server.ts` | Thin Express 5 entrypoint (Vite middleware in dev, static SPA in prod). |
 | `server/*` | Local/self-hosted API implementation: state, auth, validation, and route modules. |
 | `.github/workflows/validate.yml` | Regenerates and syntax-checks `Code.gs`, typechecks, and runs tests. Never deploys. |
 

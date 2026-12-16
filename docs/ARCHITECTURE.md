@@ -829,10 +829,11 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 [↑ Back to TOC](#table-of-contents)
 
 `server.ts` is a thin Express 5 entrypoint on `PORT` (default 3000). In development it mounts Vite
-as middleware (HMR); in production it serves `dist/` with an [SPA](./GLOSSARY.md#spa-single-page-app) [fallback](./GLOSSARY.md#fallback). The implementation is
+as middleware (HMR); in production it serves `dist/` with an [SPA](./GLOSSARY.md#spa-single-page-app) [fallback](./GLOSSARY.md#fallback) via Express 5's named wildcard (`/{*splat}`). The implementation is
 split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/auth.ts`,
 `server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
-All state is in memory.
+All state is in memory. The built VitePress docs in `public/docs` are mounted at `/docs` with
+`express.static(..., { extensions: ['html'] })`, so `/docs` redirects to `/docs/`.
 
 Observability is optional and env-gated: `instrument.ts` preloads Node Sentry (`npm run dev/start` uses `--import ./instrument.ts`), `server/posthog.ts` wires PostHog events/exception capture, and `server.ts` registers PostHog's Express error handler when configured. `GET /debug-sentry` exists for diagnostics and returns 404 in production unless `SENTRY_DEBUG_ROUTE=true`.
 
