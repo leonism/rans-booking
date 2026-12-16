@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import type { AdminDashboardProps } from '@/src/components/admin/types';
 import { CalendarDays, Database, History, Mail, Settings, Shield, UserRound } from 'lucide-react';
 import { AdminLoginScreen } from '@/src/components/admin/auth/AdminLoginScreen';
@@ -179,6 +179,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const tr = useAdminGlossary();
   const { activeTab, setActiveTab } = state;
   const { can, allowedTabs, canCreateBooking, isReadOnly, globalSearch, shortcuts } = shell;
+  const wasAuthenticated = useRef(isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated && !wasAuthenticated.current) {
+      setActiveTab('bookings');
+    }
+    wasAuthenticated.current = isAuthenticated;
+  }, [isAuthenticated, setActiveTab]);
 
   useEffect(() => {
     const onOpenSearch = () => globalSearch.openPalette();

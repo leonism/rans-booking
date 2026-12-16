@@ -2,7 +2,7 @@
 
 **Document type:** Brand guidelines / visual identity / messaging reference  
 **Status:** [Production](./GLOSSARY.md#production) reference for product, marketing, and external partners  
-**Last updated:** 2026-12-01  
+**Last updated:** 2026-12-16  
 **Applies to:** RAnS Booking public website, admin portal, email communications, social/marketing collateral, and partner-facing materials.
 
 This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, and behave across channels. It preserves the established product identity from the codebase and extends it into a practical brand system.
@@ -508,13 +508,19 @@ This appendix preserves the implementation-facing reference for engineers. It is
 | Token group | Source | Key values |
 | --- | --- | --- |
 | Brand colors | `src/index.css @theme` | `brand-primary #BD428D`, `brand-dark #AA428D`, `brand-darker #A01349`, `brand-light #FCE4EC`, `brand-soft #FFF0F5`, `brand-accent #E91E63` |
-| Fonts | `src/index.css @theme`, `index.html` | Instrument Sans, Plus Jakarta Sans, Instrument Serif (400), JetBrains Mono |
-| Radii | `@theme` | `--radius-card: 1.25rem`, `--radius-panel: 0.875rem` |
-| Shadows | `@theme` | `shadow-card`, `shadow-card-hover`, `shadow-elevated`, `shadow-navbar`, `shadow-fab` |
-| Motion | `@theme` | `--ease-expo`, durations 120–220ms, authored enter/pop/fade animations |
+| Chart/status palette | `@theme` | `chart-primary/approved/completed/declined/cancelled/accent/muted` (dashboard + status visualization colors) |
+| Fonts | `@theme`, `index.html` | `--font-sans` Instrument Sans, `--font-jakarta` Plus Jakarta Sans (headings), `--font-display` Instrument Serif (400 only), `--font-mono` JetBrains Mono |
+| Type scale | `@theme` | Tailwind small-line-height overrides (`text-xs/sm/base`); custom sizes `text-2xs/3xs` + fixed `text-10/11/12/13/14/15/16/17/20` |
 | Tracking | `@theme` | `--tracking-label: 0.04em`, `--tracking-caps: 0.08em` |
-| Layout sizes | `@theme` | `--size-bookings-panel-h: 38rem`, panel/tooltip/tap-target tokens in `src/index.css` |
-| Typeset | `:root` | `--typeset-*` tokens and presets: default/article/compact/chat/large |
+| Radii | `@theme` | `--radius-card: 1.25rem`, `--radius-panel: 0.875rem` |
+| Layout/size | `@theme` | `--size-icon-whatsapp`, `--size-stepper-track-*`, `--size-date-chip-min`, `--size-col-action`, `--size-booking-name-max`, `--size-booking-org-max`, `--size-pagination-min`, `--size-modal-max-h`, `--size-editor-min-h/h`, `--size-preview-h`, `--size-drawer-max-h`, `--size-panel-scroll-h`, `--size-bookings-panel-h`, `--size-tooltip-max/lg-max`, `--size-tap-target`, `--size-hero-mobile`, `--space-fab-offset` |
+| Elevation | `@theme` | `shadow-surface`, `shadow-surface-hover`, `shadow-card`, `shadow-elevated`, `shadow-navbar`, `shadow-bottom-nav`, `shadow-fab`, `shadow-fab-hover`, `shadow-fab-dock`, `shadow-tab-indicator` |
+| Motion | `@theme` | Easing `--ease-expo*`, `--ease-ripple*`, `--ease-linear-*`; durations `120/150/180/200/220/1800`; opacity/distance/scale primitives; keyframes/animations `enter*`, `calendar-*`, `rise-in`, `pop*`, `fade*`, `exit*`, `toast-*`, `whatsapp-ripple` |
+| Z / interaction primitives | `@theme` | `--z-above/above-2/menu/toast`, `--outline-offset-tight`, `--scale-press/press-sm/press-xs/lift`, `--delay-0..3` |
+| Dark theme tokens | `.dark` in `src/index.css` | `--app-bg/deep/surface/surface-muted/surface-elevated/surface-hover`, `--app-text/secondary/muted`, `--app-border/subtle/strong`, `--app-accent/accent-hover/accent-soft/accent-tint/accent-ring`, status soft tints (`--app-success/warning/danger/info-soft`), typeset overrides |
+| Dark element mapping | `src/index.css` dark section | Maps Tailwind slate/white/status/brand utility classes to dark tokens; responsive `md/lg/sm/xl:bg-white*` fallbacks; dark shadows |
+| Typeset | `:root` + `.typeset*` components | `--typeset-*` font/size/leading/flow/radius/color/spacing/heading/inline/list/code/table/media tokens; presets `typeset-article/compact/chat/large`; mobile scale at `48rem` |
+| Custom variants/utilities | `src/index.css` | `@custom-variant dark/ipad-*-portrait`; utilities `scrollbar-none/thin`, `text-2xs/3xs`, `font-jakarta`, `bottom-safe-fab`, `pb-safe-modal`, `pb-safe-dialog` |
 
 ### 8.2 Implementation Rules (Summary)
 
@@ -551,5 +557,6 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - 2026-11-29: Added confirmed contact identity, WhatsApp messaging channel guidance, and email template reference from existing project docs.
 - 2026-12-01: Limited the brand gradient to approved primary CTA/success moments and a deck's cover or closing slide; added the slide-deck row to §7.1.
 - 2026-12-02: Tokenized recurring hardcoded styling (text-10/11, bookings panel height, card hover shadow, tracking label/caps) into `src/index.css`; formatted special-event/admin schedule dates with configured display format.
+- 2026-12-16: Synced §8.1 token reference with current `src/index.css` (chart palette, full type scale, size/z/scale/delay tokens, motion primitives, dark-theme tokens/mapping, typeset token groups, custom variants/utilities).
 
 ---

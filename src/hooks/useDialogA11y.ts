@@ -9,6 +9,15 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',');
 
+let lockCount = 0;
+let lockedScrollY = 0;
+let prevBodyOverflow = '';
+let prevBodyOverscroll = '';
+let prevBodyPosition = '';
+let prevBodyTop = '';
+let prevBodyWidth = '';
+let prevHtmlOverflow = '';
+
 /**
  * Dialog behaviour shared by every modal in the app: initial focus, Escape to
  * close, a Tab trap, background scroll lock, and focus restored to the trigger
@@ -71,13 +80,40 @@ export function useDialogA11y<T extends HTMLElement>(isOpen: boolean, onClose: (
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockCount += 1;
+    if (lockCount === 1) {
+      const isMobile = window.matchMedia('(max-width: 767px)').matches;
+      lockedScrollY = window.scrollY;
+      prevBodyOverflow = document.body.style.overflow;
+      prevBodyOverscroll = document.body.style.overscrollBehavior;
+      prevBodyPosition = document.body.style.position;
+      prevBodyTop = document.body.style.top;
+      prevBodyWidth = document.body.style.width;
+      prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overscrollBehavior = 'none';
+      if (isMobile) {
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.style.width = '100%';
+      }
+    }
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      lockCount -= 1;
+      if (lockCount === 0) {
+        const wasFixed = document.body.style.position === 'fixed';
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        document.body.style.overscrollBehavior = prevBodyOverscroll;
+        document.body.style.position = prevBodyPosition;
+        document.body.style.top = prevBodyTop;
+        document.body.style.width = prevBodyWidth;
+        if (wasFixed) window.scrollTo(0, lockedScrollY);
+      }
       previouslyFocused?.focus();
     };
   }, [isOpen]);
