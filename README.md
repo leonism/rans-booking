@@ -12,6 +12,8 @@ Built as a lightweight TypeScript React SPA, RAnS Booking is designed to run wit
 - [RAnS Booking System Adoption Kit](https://www.figma.com/deck/wef6spHvWPHgQhzPXCjUxI/RAnS-Booking-Management-System?node-id=0-1&t=jTVjSU4quxDqDNID-1)
 - [RAnS Booking System Documentation](https://rans-booking.pages.dev/docs/)
 - [Rans Booking System Flow Diagram](https://www.figma.com/board/QcSlMww5QAONUVjNjflELG/RAnS-Booking---Visitor-to-Thank-You-Workflow?node-id=0-1&p=f&t=NBfd0VayGuRwIYIP-0)
+- [RAnS Architectural Design](https://rans-booking.pages.dev/architecture/index.html)
+- [RAnS Data Flow Design](https://rans-booking.pages.dev/dataflow/index.html)
 
 | Entry point | URL |
 | --- | --- |
