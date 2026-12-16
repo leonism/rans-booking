@@ -828,7 +828,7 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 
 [↑ Back to TOC](#table-of-contents)
 
-`server.ts` is a thin Express 4 entrypoint on `PORT` (default 3000). In development it mounts Vite
+`server.ts` is a thin Express 5 entrypoint on `PORT` (default 3000). In development it mounts Vite
 as middleware (HMR); in production it serves `dist/` with an [SPA](./GLOSSARY.md#spa-single-page-app) [fallback](./GLOSSARY.md#fallback). The implementation is
 split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/auth.ts`,
 `server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
@@ -861,7 +861,7 @@ Observability is optional and env-gated: `instrument.ts` preloads Node Sentry (`
 | `GET /api/apps-script/code` | bearer + `system.view` | Rendered `Code.gs` |
 | `POST /api/sheets/test-webhook` | bearer + `config.manage_integrations` | Webhook ping proxy |
 
-Hardening in place: `express.json({ limit: '256kb' })`, `X-Content-Type-Options: nosniff`,
+Hardening in place: `express.json({ limit: '2mb' })`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, per-IP lockout after 8 failed logins for 10 minutes, and
 `ADMIN_KEY` from the environment (falling back to the development key `rans2026`). An optional
 `ADMIN_VIEWER_KEY` creates read-only sessions; `requireOwner` rejects viewer writes with

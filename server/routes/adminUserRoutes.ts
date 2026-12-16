@@ -317,7 +317,7 @@ export function registerAdminUserRoutes(app: Express) {
   });
 
   app.patch('/api/admin/roles/:id', requirePermission('roles.edit'), (req, res) => {
-    const role = roles.get(req.params.id);
+    const role = roles.get(String(req.params.id));
     if (!role) return res.status(404).json({ success: false, error: 'Role tidak ditemukan.' });
     const actor = actorOf(res);
     if (!actor.permissions?.includes('*') && !actor.permissions?.includes('roles.assign_permissions') && actor.roleId !== SUPER_ADMIN_ROLE_ID) {
@@ -351,7 +351,7 @@ export function registerAdminUserRoutes(app: Express) {
   });
 
   app.delete('/api/admin/roles/:id', requirePermission('roles.delete'), (req, res) => {
-    const role = roles.get(req.params.id);
+    const role = roles.get(String(req.params.id));
     if (!role) return res.status(404).json({ success: false, error: 'Role tidak ditemukan.' });
     if (role.protected || role.id === SUPER_ADMIN_ROLE_ID) {
       return res.status(409).json({ success: false, error: 'Role terlindungi tidak dapat dihapus.' });
