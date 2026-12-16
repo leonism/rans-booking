@@ -50,7 +50,7 @@ export const BookingToolbar: React.FC<BookingToolbarProps> = ({
 }) => {
   const { t } = useI18n();
   const containerClass = [
-    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-4 sm:gap-4 sm:p-5',
+    'flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg p-4 sm:gap-4 sm:p-5',
     'md:portrait:max-h-[var(--size-bookings-panel-h)] md:portrait:overflow-y-auto',
     'ipad-mini-portrait:max-h-[var(--size-bookings-panel-h)] ipad-mini-portrait:overflow-y-auto',
     'md:landscape:max-h-none md:landscape:overflow-visible',

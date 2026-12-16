@@ -87,7 +87,7 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   ];
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white max-md:dark:!bg-slate-900 p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
+    <div className="rounded-2xl border border-slate-200/90 bg-white mobile-dark-main-bg p-3 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent">
       <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">{tr('Agenda')}</h2>
