@@ -4,6 +4,7 @@ import { STORAGE_KEYS } from '@/src/utils/appConstants';
 import { normalizeBooking, normalizeConfig } from '@/src/utils/bookingTransforms';
 
 const ENV_WEBHOOK_URL = String(import.meta.env.VITE_WEBHOOK_URL || '').trim();
+const LOCAL_DATA_MODE_KEY = 'rans-data-mode';
 
 export function readStoredConfig(): SystemConfig {
   try {
@@ -27,7 +28,9 @@ export function readStoredConfig(): SystemConfig {
 function parseStoredSession(raw: string): AdminSession | null {
   try {
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.token === 'string' && parsed.mode) {
+    // Only the browser-local demo identity is eligible for tab-scoped storage.
+    // Remote API/webhook credentials must never survive in Web Storage.
+    if (parsed && parsed.mode === 'local' && parsed.demo === true && parsed.token === 'local') {
       const user =
         parsed.user && typeof parsed.user === 'object' && typeof parsed.user.roleId === 'string'
           ? {
@@ -63,32 +66,23 @@ function parseStoredSession(raw: string): AdminSession | null {
 }
 
 export function readStoredSession(): AdminSession | null {
+  // Remove remote bearer credentials written by older releases to localStorage.
+  try { localStorage.removeItem(STORAGE_KEYS.session); } catch { /* ignore */ }
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.session);
-    if (raw) {
-      const session = parseStoredSession(raw);
-      if (session) return session;
-    }
-  } catch {
-    // ignore
-  }
-  // Migrate legacy tab-scoped session so existing logged-in tabs/upgrades don't force logout.
-  try {
-    const legacyRaw = sessionStorage.getItem(STORAGE_KEYS.session);
-    if (!legacyRaw) return null;
-    const legacySession = parseStoredSession(legacyRaw);
-    if (!legacySession) return null;
-    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(legacySession));
+    const raw = sessionStorage.getItem(STORAGE_KEYS.session);
+    if (!raw) return null;
+    const session = parseStoredSession(raw);
+    if (session?.mode === 'local' && session.demo === true) return session;
     sessionStorage.removeItem(STORAGE_KEYS.session);
-    return legacySession;
   } catch {
-    // ignore
+    // ignore malformed or unavailable session storage
   }
   return null;
 }
 
 export function readStoredBookings(): Booking[] {
   try {
+    if (localStorage.getItem(LOCAL_DATA_MODE_KEY) !== 'local') return [];
     const saved = localStorage.getItem(STORAGE_KEYS.bookings);
     const parsed = saved ? JSON.parse(saved) : null;
     if (Array.isArray(parsed)) return parsed.map(item => normalizeBooking(item));
@@ -100,15 +94,26 @@ export function readStoredBookings(): Booking[] {
 
 export function persistSession(session: AdminSession | null) {
   try {
-    if (session) {
-      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    // Remote sessions stay in application memory. Express uses an HttpOnly
+    // same-origin cookie; Apps Script credentials are sent only from memory.
+    localStorage.removeItem(STORAGE_KEYS.session);
+    if (session?.mode === 'local' && session.demo === true) {
+      sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
     } else {
-      localStorage.removeItem(STORAGE_KEYS.session);
+      sessionStorage.removeItem(STORAGE_KEYS.session);
     }
-    // Clean up legacy tab-scoped storage.
-    sessionStorage.removeItem(STORAGE_KEYS.session);
   } catch {
-    // ignore
+    // ignore unavailable browser storage
+  }
+}
+
+export function persistDataMode(mode: DataMode | null) {
+  if (!mode) return;
+  try {
+    localStorage.setItem(LOCAL_DATA_MODE_KEY, mode);
+    if (mode !== 'local') localStorage.removeItem(STORAGE_KEYS.bookings);
+  } catch {
+    // ignore unavailable browser storage
   }
 }
 
@@ -122,6 +127,10 @@ export function persistConfig(config: SystemConfig) {
 
 export function persistBookings(bookings: Booking[]) {
   try {
+    if (localStorage.getItem(LOCAL_DATA_MODE_KEY) !== 'local') {
+      localStorage.removeItem(STORAGE_KEYS.bookings);
+      return;
+    }
     localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(bookings));
   } catch {
     // ignore
@@ -131,10 +140,9 @@ export function persistBookings(bookings: Booking[]) {
 export function loadInitialState() {
   const config = readStoredConfig();
   const session = readStoredSession();
-  const canKeepLocalBookings = !!session || !config.googleSheetWebhookUrl;
   return {
     config,
     session,
-    bookings: canKeepLocalBookings ? readStoredBookings() : []
+    bookings: session?.mode === 'local' ? readStoredBookings() : []
   };
 }

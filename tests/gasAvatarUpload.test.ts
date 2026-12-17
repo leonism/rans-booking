@@ -19,6 +19,10 @@ function setup() {
   let saved: any;
   const errors: string[] = [];
   context.checkPublicRateLimit_ = () => ({ ok: true });
+  context.bumpPublicRateLimit_ = () => ({ ok: true });
+  context.getOrCreateAvatarFolder_ = () => ({ createFile: () => ({ getId: () => 'avatar-file', setDescription: () => {} }) });
+  context.resolveAvatarUrlForResponse_ = () => 'data:image/jpeg;base64,/9j/2Q==';
+  context.deleteDriveAvatarFile_ = () => {};
   context.setAuditRequestContext_ = () => {};
   context.getSessionActor_ = () => null;
   context.getSession_ = (token: string) => token === 'valid' ? { type: 'user', userId: user.id } : null;
@@ -34,17 +38,24 @@ function setup() {
 
 test('GAS avatar request saves the authenticated user and returns the stored data URL', () => {
   const { post, saved } = setup();
-  const result = post({ action: 'upload_profile_avatar', token: 'valid', mimeType: 'image/jpeg', dataBase64: 'YWJj' });
+  const result = post({ action: 'upload_profile_avatar', token: 'valid', mimeType: 'image/jpeg', dataBase64: '/9j/2Q==' });
   assert.equal(result.success, true);
-  assert.equal(result.url, 'data:image/jpeg;base64,YWJj');
+  assert.equal(result.url, 'data:image/jpeg;base64,/9j/2Q==');
   assert.equal(result.user.avatarUrl, result.url);
   assert.equal(saved().avatarUrl, result.url);
+});
+
+test('GAS avatar upload rejects bytes that do not match the declared MIME type', () => {
+  const { post } = setup();
+  const result = post({ action: 'upload_profile_avatar', token: 'valid', mimeType: 'image/png', dataBase64: '/9j/2Q==' });
+  assert.equal(result.success, false);
+  assert.match(result.error, /tidak cocok/);
 });
 
 test('GAS avatar persistence exceptions are logged and returned as generic server errors', () => {
   const { context, post, errors } = setup();
   context.writeAdminUserRow_ = () => { throw new Error('sheet write failed'); };
-  const result = post({ action: 'upload_profile_avatar', token: 'valid', mimeType: 'image/jpeg', dataBase64: 'YWJj' });
+  const result = post({ action: 'upload_profile_avatar', token: 'valid', mimeType: 'image/jpeg', dataBase64: '/9j/2Q==' });
   assert.equal(result.success, false);
   assert.equal(result.error, 'Terjadi kesalahan server.');
   assert.match(errors[0], /sheet write failed/);

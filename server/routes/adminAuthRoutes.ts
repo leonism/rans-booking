@@ -1,7 +1,8 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import type { AdminRole } from '@/src/types/booking.js';
-import { getBearerToken, logFromRequest, requireAuth } from '@/server/auth.js';
+import { clearAdminSessionCookie, getBearerToken, logFromRequest, requireAuth, setAdminSessionCookie } from '@/server/auth.js';
+import { consumeRateLimit, enforceRateLimit } from '@/server/rateLimit.js';
 import {
   createUserSession,
   findUserByEmail,
@@ -20,12 +21,13 @@ import {
 
 /** Legacy key login is a development-only bridge, never a production fallback. */
 function legacyAuthEnabled(): boolean {
-  if (process.env.RANS_DEV_AUTH === 'true') return true;
-  return process.env.NODE_ENV !== 'production' && process.env.RANS_DEV_AUTH !== 'false';
+  if (process.env.NODE_ENV === 'production') return false;
+  return Boolean(ADMIN_KEY) && process.env.RANS_DEV_AUTH === 'true';
 }
 
 export function registerAdminAuthRoutes(app: Express) {
   app.post('/api/admin/google-login', async (req, res) => {
+    if (!enforceRateLimit(req, res, 'admin-google-login-ip', 20, 15 * 60_000)) return;
     const credential = String(req.body?.credential || '').trim();
     if (!credential) {
       return res.status(400).json({ success: false, code: 'AUTH_FAILED', error: 'Google credential is required.' });
@@ -33,6 +35,15 @@ export function registerAdminAuthRoutes(app: Express) {
 
     try {
       const identity = await verifyGoogleIdToken(credential);
+      const accountLimit = consumeRateLimit(`admin-google-login-email:${identity.email}`, 8, 15 * 60_000);
+      if (!accountLimit.ok) {
+        res.setHeader('Retry-After', String(accountLimit.retryAfter));
+        return res.status(429).json({
+          success: false,
+          code: 'RATE_LIMITED',
+          error: 'Terlalu banyak percobaan masuk untuk akun ini. Silakan coba lagi nanti.'
+        });
+      }
       const user = findUserBySubject(identity.sub) || findUserByEmail(identity.email);
       if (!user) {
         return res.status(403).json({
@@ -83,10 +94,11 @@ export function registerAdminAuthRoutes(app: Express) {
         newValue: { roleId: role.id, email: user.email }
       });
 
+      const expiresInSeconds = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+      setAdminSessionCookie(res, token, expiresInSeconds);
       return res.json({
         success: true,
-        token,
-        expiresInSeconds: Math.floor((expiresAt - Date.now()) / 1000),
+        expiresInSeconds,
         user: {
           id: user.id,
           email: user.email,
@@ -191,11 +203,12 @@ export function registerAdminAuthRoutes(app: Express) {
       outcome: 'success'
     });
 
+    const expiresInSeconds = Math.max(1, Math.floor((expiresAt - now) / 1000));
+    setAdminSessionCookie(res, token, expiresInSeconds);
     return res.json({
       success: true,
-      token,
       role,
-      expiresInSeconds: Math.floor((expiresAt - now) / 1000),
+      expiresInSeconds,
       devOnly: true
     });
   });
@@ -203,6 +216,7 @@ export function registerAdminAuthRoutes(app: Express) {
   app.post('/api/admin/logout', requireAuth, (req, res) => {
     const token = getBearerToken(req);
     if (token) sessions.delete(token);
+    clearAdminSessionCookie(res);
     logFromRequest(res, 'AUTH_LOGOUT', 'Admin logged out', '', 'success', {
       targetType: 'session',
       outcome: 'success'

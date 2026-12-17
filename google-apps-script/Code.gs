@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+378dc6c8e07e";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 378dc6c8e07e";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 378dc6c8e07e";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+5376911133d0";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 5376911133d0";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 5376911133d0";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -308,6 +308,7 @@ var GOOGLE_OAUTH_CLIENT_ID_PROPERTY = "GOOGLE_OAUTH_CLIENT_ID";
 var BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY = "BOOTSTRAP_SUPERADMIN_EMAIL";
 var LEGACY_KEY_AUTH_ENABLED_PROPERTY = "LEGACY_KEY_AUTH_ENABLED";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
+var SESSION_TOKEN_DIGEST_MIGRATION_PROPERTY = "SESSION_TOKEN_DIGEST_MIGRATED_V1";
 var SESSION_TTL_SECONDS = 6 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
 var SETTINGS_SHEET_NAME = "Settings";
@@ -543,7 +544,8 @@ function appendErrorLog_(severity, action, bookingId, message, stack) {
 
 /**
  * Run this once after pasting the script to create the sheets, permissions,
- * daily trigger and admin access key.
+ * daily trigger, roles and initial Super Admin account. Legacy keys are not
+ * generated or enabled by setup.
  */
 function initialSetup() {
   var ss = getSpreadsheet();
@@ -555,7 +557,6 @@ function initialSetup() {
   if (typeof getRolesSheet_ === "function") getRolesSheet_();
   if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();
   if (typeof getAdminSessionsSheet_ === "function") getAdminSessionsSheet_();
-  ensureAdminKey_();
   if (typeof ensureDefaultRoles_ === "function") ensureDefaultRoles_();
   if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
   if (typeof pruneExpiredSessionRows_ === "function") pruneExpiredSessionRows_();
@@ -565,54 +566,39 @@ function initialSetup() {
     Logger.log("Trigger setup info: " + e.toString());
   }
   appendLog_("INIT", "Admin", "Spreadsheet initialized: " + ss.getName(), "");
-  Logger.log("Setup Rumah Anak Surga selesai. Gunakan fungsi showAdminKey untuk melihat kunci admin.");
+  Logger.log("Setup Rumah Anak Surga selesai. Google Sign-In dan RBAC siap dikonfigurasi.");
 }
 
 function testRun() {
   Logger.log("Memulai test run Rumah Anak Surga...");
   initialSetup();
-  Logger.log("Test run BERHASIL! Struktur sheet dan kunci admin siap digunakan.");
+  Logger.log("Test run BERHASIL! Struktur sheet, roles, dan bootstrap admin siap digunakan.");
 }
 
-/** Logs the admin access key so the deployer can copy it into the dashboard. */
+/** Explicitly returns the configured legacy key to a trusted script editor.
+ * Do not call from triggers or share execution output; Google Sign-In is the
+ * normal authentication path.
+ */
 function showAdminKey() {
-  Logger.log("ADMIN_KEY: " + getAdminKey_());
   return getAdminKey_();
 }
 
 /**
- * Rotates the admin key to a new UUID, emails the new key to the admin, and
- * invalidates all existing sessions. Run from the GAS editor when the key may
- * have been compromised or needs periodic refresh.
+ * Rotates the optional legacy bridge key. The secret is never written to logs
+ * or emailed. Use showAdminKey() only from a trusted Apps Script editor if a
+ * controlled recovery actually requires retrieving it.
  */
 function rotateAdminKey() {
   var props = PropertiesService.getScriptProperties();
-  var newKey = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
+  var newKey = Utilities.getUuid().replace(/-/g, "").substring(0, 48);
   props.setProperty(ADMIN_KEY_PROPERTY, newKey);
-  Logger.log("ADMIN_KEY rotacionado (novo): " + newKey);
-  appendLog_("KEY_ROTATION", "Admin", "Admin key rotated via rotateAdminKey()", "");
-  try {
-    var config = getSystemConfig_();
-    var adminEmail = config.contactEmail || ADMIN_EMAIL;
-    GmailApp.sendEmail(
-      adminEmail,
-      "[RAnS] Admin Key Diperbarui - Simpan Key Baru Ini",
-      "Halo Admin,\n\nAdmin key untuk Dashboard RAnS Booking telah diperbarui.\n\n" +
-      "KEY BARU: " + newKey + "\n\n" +
-      "Salin key ini ke Dashboard Admin -> Koneksi -> Admin Key.\n\n" +
-      "Jika Anda tidak meminta perubahan ini, hubungi pengelola segera.",
-      { name: "RAnS System" }
-    );
-  } catch (emailErr) {
-    Logger.log("rotateAdminKey: gagal kirim email - " + emailErr.toString());
-  }
-  return newKey;
+  appendLog_("KEY_ROTATION", "Admin", "Legacy admin key rotated", "");
+  return "Legacy admin key rotated. The new key is not logged or emailed.";
 }
 
 function ensureAdminKey_() {
-  var key = getAdminKey_();
-  Logger.log("ADMIN_KEY aktif: " + key);
-  return key;
+  // Legacy keys are opt-in; setup must never create or reveal one implicitly.
+  return getAdminKey_();
 }
 
 /**
@@ -629,14 +615,11 @@ function getViewerKey_() {
 }
 
 function getAdminKey_() {
-  var props = PropertiesService.getScriptProperties();
-  var key = props.getProperty(ADMIN_KEY_PROPERTY);
-  if (!key) {
-    key = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
-    props.setProperty(ADMIN_KEY_PROPERTY, key);
-    Logger.log("ADMIN_KEY baru dibuat: " + key);
+  try {
+    return String(PropertiesService.getScriptProperties().getProperty(ADMIN_KEY_PROPERTY) || "").trim();
+  } catch (e) {
+    return "";
   }
-  return key;
 }
 
 /* ========================= RBAC / GOOGLE AUTH =========================== */
@@ -721,10 +704,62 @@ function getRolePermissionsSheet_() {
   ]);
 }
 
+function digestSessionToken_(token) {
+  var value = String(token || "").trim();
+  if (!value) return "";
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value, Utilities.Charset.UTF_8);
+  var hex = "";
+  for (var i = 0; i < digest.length; i++) {
+    var byte = (Number(digest[i]) + 256) % 256;
+    hex += (byte < 16 ? "0" : "") + byte.toString(16);
+  }
+  return hex;
+}
+
+function getSessionCacheKey_(token) {
+  return SESSION_CACHE_PREFIX + digestSessionToken_(token);
+}
+
+/** Hash historic tokens and revoke old sessions once during deployment upgrade. */
+function migrateSessionRegistryTokenDigests_(sheet) {
+  var properties = PropertiesService.getScriptProperties();
+  if (properties.getProperty(SESSION_TOKEN_DIGEST_MIGRATION_PROPERTY) === "true") return;
+  var lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    var rows = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+    var digests = [];
+    var revokedAt = [];
+    var now = new Date().toISOString();
+    for (var i = 0; i < rows.length; i++) {
+      var stored = String(rows[i][0] || "").trim();
+      digests.push([/^[a-f0-9]{64}$/i.test(stored) ? stored.toLowerCase() : digestSessionToken_(stored)]);
+      revokedAt.push([String(rows[i][5] || "").trim() || now]);
+    }
+    sheet.getRange(2, 1, digests.length, 1).setValues(digests);
+    sheet.getRange(2, 6, revokedAt.length, 1).setValues(revokedAt);
+  }
+  properties.setProperty(SESSION_TOKEN_DIGEST_MIGRATION_PROPERTY, "true");
+}
+
 function getAdminSessionsSheet_() {
-  return getOrCreateSheet_(ADMIN_SESSIONS_SHEET_NAME, [
-    "Token", "User ID", "Email", "Created At", "Expires At", "Revoked At", "IP Address", "User Agent"
-  ]);
+  var lock = LockService.getScriptLock();
+  var acquired = false;
+  try {
+    // This is also reached from cache-miss/read paths. Serialize sheet creation
+    // and the one-time token-digest migration; do not reacquire a ScriptLock
+    // already held by the enclosing doPost operation.
+    if (!(typeof lock.hasLock === "function" && lock.hasLock())) {
+      if (!lock.tryLock(15000)) throw new Error("Unable to lock AdminSessions for initialization.");
+      acquired = true;
+    }
+    var sheet = getOrCreateSheet_(ADMIN_SESSIONS_SHEET_NAME, [
+      "Token", "User ID", "Email", "Created At", "Expires At", "Revoked At", "IP Address", "User Agent"
+    ]);
+    migrateSessionRegistryTokenDigests_(sheet);
+    return sheet;
+  } finally {
+    if (acquired) lock.releaseLock();
+  }
 }
 
 /**
@@ -740,7 +775,7 @@ function registerSession_(token, session, ttlSeconds, meta) {
   var now = new Date();
   var expiresAt = new Date(now.getTime() + Math.max(60, Number(ttlSeconds) || 0) * 1000);
   var row = [
-    token,
+    digestSessionToken_(token),
     sessionType === "user" ? (session.userId || "") : "__legacy__",
     sessionType === "user" ? (session.email || "") : (session.role === "viewer" ? "viewer" : "owner"),
     now.toISOString(),
@@ -775,7 +810,7 @@ function markSessionRevoked_(token) {
     var data = sheet.getDataRange().getValues();
     var now = new Date().toISOString();
     for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0] || "") !== String(token)) continue;
+      if (String(data[i][0] || "") !== digestSessionToken_(token)) continue;
       if (!data[i][5]) sheet.getRange(i + 1, 6).setValue(now);
       break;
     }
@@ -796,10 +831,10 @@ function revokeUserSessions_(userId, reason) {
     var cache = CacheService.getScriptCache();
     for (var i = 1; i < data.length; i++) {
       if (String(data[i][1] || "") !== target) continue;
-      var token = String(data[i][0] || "");
-      if (!token) continue;
+      var tokenDigest = String(data[i][0] || "");
+      if (!tokenDigest) continue;
       if (!data[i][5]) {
-        cache.remove(SESSION_CACHE_PREFIX + token);
+        cache.remove(SESSION_CACHE_PREFIX + tokenDigest);
         sheet.getRange(i + 1, 6).setValue(now);
         removed++;
       }
@@ -828,9 +863,9 @@ function refreshUserSessionProfiles_(userId, profile) {
       if (String(data[i][5] || "").trim()) continue;
       var expiresMs = new Date(data[i][4]).getTime();
       if (!isFinite(expiresMs) || expiresMs <= nowMs) continue;
-      var token = String(data[i][0] || "");
-      if (!token) continue;
-      var raw = cache.get(SESSION_CACHE_PREFIX + token);
+      var tokenDigest = String(data[i][0] || "");
+      if (!tokenDigest) continue;
+      var raw = cache.get(SESSION_CACHE_PREFIX + tokenDigest);
       if (!raw) continue;
       try {
         var session = JSON.parse(raw);
@@ -841,7 +876,7 @@ function refreshUserSessionProfiles_(userId, profile) {
         var ttl = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
         if (!isFinite(ttl) || ttl <= 0) ttl = defaultTtl;
         var cacheTtl = Math.min(21600, ttl);
-        cache.put(SESSION_CACHE_PREFIX + token, JSON.stringify(session), cacheTtl);
+        cache.put(SESSION_CACHE_PREFIX + tokenDigest, JSON.stringify(session), cacheTtl);
         updated++;
       } catch (e) {}
     }
@@ -854,6 +889,7 @@ function refreshUserSessionProfiles_(userId, profile) {
 function rehydrateUserSessionFromRegistry_(token) {
   var t = String(token || "").trim();
   if (!t) return null;
+  var tokenDigest = digestSessionToken_(t);
 
   for (var attempt = 0; attempt < 2; attempt++) {
     try {
@@ -862,7 +898,7 @@ function rehydrateUserSessionFromRegistry_(token) {
       var nowMs = Date.now();
       var row = null;
       for (var i = 1; i < data.length; i++) {
-        if (String(data[i][0] || "") === t) { row = data[i]; break; }
+        if (String(data[i][0] || "") === tokenDigest) { row = data[i]; break; }
       }
       if (!row) return null;
 
@@ -915,7 +951,7 @@ function rehydrateUserSessionFromRegistry_(token) {
 
       var remainingSeconds = Math.max(60, Math.floor((expiresMs - nowMs) / 1000));
       var cacheTtl = Math.min(21600, remainingSeconds);
-      CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + t, JSON.stringify(session), cacheTtl);
+      CacheService.getScriptCache().put(SESSION_CACHE_PREFIX + tokenDigest, JSON.stringify(session), cacheTtl);
       return session;
     } catch (e) {
       Logger.log("rehydrateUserSessionFromRegistry_ warning (attempt " + (attempt + 1) + "): " + e.toString());
@@ -992,7 +1028,7 @@ function getBootstrapSuperAdminEmail_() {
 
 function isLegacyKeyAuthEnabled_() {
   var raw = getScriptProperty_(LEGACY_KEY_AUTH_ENABLED_PROPERTY).toLowerCase();
-  if (!raw) return true; // safe default during migration; disable explicitly after Google auth is configured
+  if (!raw) return false; // fail closed; explicitly enable only for controlled migration/recovery
   return raw === "true" || raw === "1" || raw === "yes";
 }
 
@@ -1350,6 +1386,21 @@ function deleteDriveAvatarFile_(avatarUrl) {
   }
 }
 
+function hasValidAvatarSignature_(mimeType, bytes) {
+  if (!bytes || bytes.length < 4) return false;
+  function u(index) { return (Number(bytes[index]) + 256) % 256; }
+  if (mimeType === "image/png") {
+    return bytes.length >= 8 && u(0) === 0x89 && u(1) === 0x50 && u(2) === 0x4e && u(3) === 0x47 &&
+      u(4) === 0x0d && u(5) === 0x0a && u(6) === 0x1a && u(7) === 0x0a;
+  }
+  if (mimeType === "image/jpeg" || mimeType === "image/jpg") return u(0) === 0xff && u(1) === 0xd8 && u(2) === 0xff;
+  if (mimeType === "image/webp") {
+    return bytes.length >= 12 && u(0) === 0x52 && u(1) === 0x49 && u(2) === 0x46 && u(3) === 0x46 &&
+      u(8) === 0x57 && u(9) === 0x45 && u(10) === 0x42 && u(11) === 0x50;
+  }
+  return false;
+}
+
 function handleUploadProfileAvatar_(payload) {
   var token = getSessionToken_(payload);
   var session = getSession_(token);
@@ -1357,12 +1408,15 @@ function handleUploadProfileAvatar_(payload) {
   if (session.type !== "user") return forbidden_("Sesi ini tidak dapat mengunggah avatar.");
   var user = findAdminUserById_(session.userId);
   if (!user || user.status !== "active") return authRequired_("Sesi tidak valid atau akun dinonaktifkan.");
+  var uploadLimit = bumpPublicRateLimit_("avatar-user", user.id, 5, 3600);
+  if (!uploadLimit.ok) return jsonResponse_({ success: false, code: "RATE_LIMITED", error: "Terlalu banyak unggahan avatar. Silakan coba lagi nanti." });
 
   var mimeType = String(payload.mimeType || "").trim().toLowerCase();
   var dataBase64 = String(payload.dataBase64 || "").trim();
   var allowed = { "image/png": ".png", "image/jpeg": ".jpg", "image/jpg": ".jpg", "image/webp": ".webp" };
   if (!allowed[mimeType]) return jsonResponse_({ success: false, error: "Format avatar tidak didukung." });
   if (!dataBase64) return jsonResponse_({ success: false, error: "Data avatar kosong." });
+  if (dataBase64.length > 2 * 1024 * 1024) return jsonResponse_({ success: false, error: "Ukuran avatar maksimal 1,5 MB." });
 
   var bytes;
   try {
@@ -1372,6 +1426,9 @@ function handleUploadProfileAvatar_(payload) {
   }
   if (!bytes || !bytes.length) return jsonResponse_({ success: false, error: "Data avatar kosong." });
   if (bytes.length > 1.5 * 1024 * 1024) return jsonResponse_({ success: false, error: "Ukuran avatar maksimal 1,5 MB." });
+  if (!hasValidAvatarSignature_(mimeType, bytes)) {
+    return jsonResponse_({ success: false, error: "Isi file tidak cocok dengan format gambar yang dipilih." });
+  }
 
   var ext = allowed[mimeType];
   var safeName = "avatar-" + String(user.id || "user").replace(/[^a-zA-Z0-9_-]/g, "") + "-" + Date.now() + ext;
@@ -1577,15 +1634,40 @@ function publicClientKey_(payload) {
 }
 
 function bumpPublicRateLimit_(scope, value, limit, windowSeconds) {
-  var cache;
-  try { cache = CacheService.getScriptCache(); } catch (e) { return { ok: true }; }
-  var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
-  var raw = cache.get(key);
-  var count = raw ? parseInt(raw, 10) : 0;
-  if (!isFinite(count) || count < 0) count = 0;
-  count += 1;
-  try { cache.put(key, String(count), Math.max(1, windowSeconds)); } catch (e) {}
-  return { ok: count <= limit, retryAfter: windowSeconds };
+  var windowSize = Math.max(1, Number(windowSeconds) || 60);
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
+    var now = Date.now();
+    var raw = cache.get(key);
+    var state = null;
+
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && isFinite(Number(parsed.count)) && isFinite(Number(parsed.resetAt))) {
+          state = { count: Math.max(0, Number(parsed.count)), resetAt: Number(parsed.resetAt) };
+        }
+      } catch (parseErr) {
+        // Upgrade compatibility: an older version stored a plain integer.
+        var previousCount = parseInt(raw, 10);
+        if (isFinite(previousCount) && previousCount > 0) {
+          state = { count: previousCount, resetAt: now + windowSize * 1000 };
+        }
+      }
+    }
+
+    if (!state || state.resetAt <= now) {
+      state = { count: 0, resetAt: now + windowSize * 1000 };
+    }
+    state.count += 1;
+    var ttl = Math.max(1, Math.ceil((state.resetAt - now) / 1000));
+    cache.put(key, JSON.stringify(state), ttl);
+    return { ok: state.count <= limit, retryAfter: ttl };
+  } catch (e) {
+    Logger.log("Public rate limiter unavailable for " + scope + ": " + String(e));
+    return { ok: false, retryAfter: windowSize, unavailable: true };
+  }
 }
 
 function checkPublicRateLimit_(action, payload) {
@@ -1637,10 +1719,6 @@ function doPost(e) {
     }
 
     action = String(payload.action || "");
-    var rateLimit = checkPublicRateLimit_(action, payload);
-    if (!rateLimit.ok) {
-      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
-    }
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
       try {
@@ -1651,6 +1729,10 @@ function doPost(e) {
       if (!locked) {
         return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
       }
+    }
+    var rateLimit = checkPublicRateLimit_(action, payload);
+    if (!rateLimit.ok) {
+      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
     }
 
     Logger.log("[DIAG] doPost action=" + action + " bookingId=" + String(payload.bookingId || "") + " status=" + String(payload.status || "") + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification);
@@ -1797,10 +1879,14 @@ function handleAdminGoogleLogin_(payload) {
   if (!credential) {
     return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Google credential is required." });
   }
+  var clientLimit = bumpPublicRateLimit_("google-login-client", publicClientKey_(payload), 20, 900);
+  if (!clientLimit.ok) return jsonResponse_({ success: false, code: "RATE_LIMITED", error: "Terlalu banyak percobaan masuk. Silakan coba lagi nanti." });
 
   try {
     if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
     var google = verifyGoogleIdToken_(credential);
+    var emailLimit = bumpPublicRateLimit_("google-login-email", google.email, 8, 900);
+    if (!emailLimit.ok) return jsonResponse_({ success: false, code: "RATE_LIMITED", error: "Terlalu banyak percobaan masuk untuk akun ini. Silakan coba lagi nanti." });
     var user = findAdminUserBySubject_(google.sub) || findAdminUserByEmail_(google.email);
     if (!user) {
       appendLog_("AUTH_LOGIN_FAILED", "System", "Unauthorized Google login attempt: " + google.email, "", "failed");
@@ -2276,7 +2362,7 @@ function handleAdminLogout_(payload) {
   var token = getSessionToken_(payload);
   if (token) {
     var actor = getSessionActor_(token);
-    CacheService.getScriptCache().remove(SESSION_CACHE_PREFIX + token);
+    CacheService.getScriptCache().remove(getSessionCacheKey_(token));
     if (typeof markSessionRevoked_ === "function") markSessionRevoked_(token);
     appendLog_("AUTH_LOGOUT", actor ? (actor.displayName || actor.email || "Admin") : "Admin", "Admin logged out", "", "success", {
       targetType: "session",
@@ -3085,7 +3171,7 @@ function createLegacySession_(config, role) {
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
   var session = { type: "legacy", role: role === "viewer" ? "viewer" : "owner" };
   CacheService.getScriptCache().put(
-    SESSION_CACHE_PREFIX + token,
+    getSessionCacheKey_(token),
     JSON.stringify(session),
     cacheTtl
   );
@@ -3111,7 +3197,7 @@ function createUserSession_(config, user, role, meta) {
   };
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
-    SESSION_CACHE_PREFIX + token,
+    getSessionCacheKey_(token),
     JSON.stringify(session),
     cacheTtl
   );
@@ -3126,7 +3212,7 @@ function createSession_(config, role) {
 
 function getSession_(token) {
   if (!token) return null;
-  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
+  var raw = CacheService.getScriptCache().get(getSessionCacheKey_(token));
   if (!raw) {
     if (typeof rehydrateUserSessionFromRegistry_ === "function") {
       var rehydrated = rehydrateUserSessionFromRegistry_(token);

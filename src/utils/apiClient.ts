@@ -23,7 +23,7 @@ export async function fetchJson(
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { credentials: 'same-origin', ...init, signal: controller.signal });
     const text = await response.text();
     let data: any;
     try {
@@ -89,7 +89,8 @@ export async function callWebhook(url: string, payload: unknown, timeoutMs: numb
 }
 
 export function authHeader(token: string): Record<string, string> {
-  return { Authorization: `Bearer ${token}` };
+  // Express API mode uses the HttpOnly same-origin session cookie.
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 /**

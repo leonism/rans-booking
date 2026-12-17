@@ -186,7 +186,7 @@ RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets
 | **Auth (admin)** | [Google Identity Services](https://developers.google.com/identity/gsi/web) + backend RBAC | Frontend gets GIS credential; Apps Script/Express verify ID token and enforce sessions/permissions. |
 | **Local/self-hosted server** | [Express 5](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
 | **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) for bookings, config, RBAC, audit logs, email, and calendar automation. |
-| **Data/storage** | Google Sheets, `localStorage`/`sessionStorage`, in-memory | Sheets are durable production storage; browser-local is demo fallback; Express local API is in-memory. |
+| **Data/storage** | Google Sheets, browser-local storage, in-memory Express state, HttpOnly Express cookie | Sheets are durable production storage. Remote session tokens remain in memory / HttpOnly cookies; browser Web Storage stores booking PII only in explicit local demo mode. |
 | **External Google services** | Gmail / MailApp, Google Calendar, Sheets API via Apps Script | Transactional emails, calendar sync, and durable spreadsheet persistence. |
 | **Testing** | Node test runner + `tsx`, Playwright (E2E) | `npm test` runs unit/integration/component Node tests (`*.test.ts`/`*.test.tsx`); `npm run test:e2e` runs Playwright E2E. |
 | **Build/deploy tooling** | Node scripts, Cloudflare Pages/Vercel (static SPA) | `build:gas` renders `Code.gs`; `compress` emits `.br/.zst/.gz`; SPA rewrites needed for `/buna/`. |
@@ -306,8 +306,7 @@ silently switching stores.
 `timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status`. Names, emails, WhatsApp numbers,
 and donation notes are only available through authenticated admin calls.
 
-Full booking rows are cached in `localStorage` only while an admin session is active, or in
-browser-local mode; otherwise the cache is cleared on logout.
+Full booking rows are cached in `localStorage` **only in explicit browser-local demo mode**. In API/webhook modes, booking PII remains in application memory and the local booking cache is removed. Remote bearer tokens are never written to `localStorage` or `sessionStorage`. Express browser sessions use an HttpOnly same-origin cookie; Apps Script tokens remain memory-only and require a fresh sign-in after a page reload.
 
 ---
 
@@ -351,10 +350,10 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 - **Google Sign-In + RBAC**: admins authenticate with Google Identity Services. The backend verifies the Google ID token (`aud/iss/exp/email_verified/sub`) and maps it to a provisioned `AdminUsers` record. No Google password/token is stored as an app credential.
 - **Backend-enforced authorization**: every protected Apps Script action and Express route checks the session and required permission. Frontend checks are presentation-only.
 - **Bootstrap Super Admin**: code default is `ransbookingsystem@gmail.com`. For a new installation/handover, set `BOOTSTRAP_SUPERADMIN_EMAIL` (Script Property/env) to the Workspace account you control, sign in at `/buna`, then provision other admins in Access & Roles. System guard: last active Super Admin cannot be demoted/suspended/deleted.
-- **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`. CacheService entries are capped at 6h; valid sessions are rehydrated from the `AdminSessions` sheet on cache miss/eviction, and transient auth/registry lookups are retried to avoid premature logout.
-- **Legacy key auth migration bridge**: `ADMIN_KEY`/`admin_login` is retained only for controlled migration. Apps Script uses `LEGACY_KEY_AUTH_ENABLED`; Express disables legacy key auth in production by default. Disable it after Google Sign-In validation.
+- **Session revocation**: sessions are revoked on logout, suspension, role/permission changes, and administrative revocation. Session TTL follows `securitySettings.sessionTimeoutHours`. Apps Script stores SHA-256 token digests in the `AdminSessions` registry and rehydrates valid sessions on cache miss/eviction. The first digest migration hashes existing registry values and revokes all pre-migration sessions once. Express browser sessions use HttpOnly cookies backed by an in-memory session map.
+- **Legacy key auth migration bridge**: legacy key login is disabled by default. Apps Script fails closed when `LEGACY_KEY_AUTH_ENABLED` is missing or empty; Express always disables it in production and requires a non-empty explicit `ADMIN_KEY` plus `RANS_DEV_AUTH=true` outside production. Initial Apps Script setup no longer generates a legacy key.
 - **Audit trail**: ActivityLogs records actor identity, role, target, previous/new values, request ID, outcome, and request metadata where available. Sensitive values are not logged.
-- **Rate limiting**: Apps Script caches failed login attempts and blocks repeated failures. Express applies per-IP limits.
+- **Rate limiting**: Express applies per-IP and verified-account Google-login limits. Apps Script uses fixed-window CacheService counters under the script lock and fails closed if CacheService is unavailable. Apps Script client identifiers are caller-supplied and spoofable; use a trusted edge/WAF limiter for internet-facing deployments.
 - **Public endpoint scoping**: public routes only expose slot occupancy/availability and explicit self-service lookup/cancel/reschedule endpoints. Admin data and mutations require a valid session + permission.
 - **Error sanitization**: API responses do not leak stack traces.
 - **XSS / template safety**: public/admin surfaces render user content through React by default; admin email template bodies are edited as HTML and should only be managed by trusted admins.
@@ -375,7 +374,7 @@ Template variables: `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{time
 | `AdminUsers` | Provisioned admin accounts mapped to verified Google identities. |
 | `Roles` | Role definitions. |
 | `RolePermissions` | Role-permission assignments. |
-| `AdminSessions` | Issued user session registry for revocation/audit. |
+| `AdminSessions` | SHA-256 token-digest registry for revocation/audit; raw bearer tokens are not stored in the current version. |
 
 Payments are not handled anywhere in this system; donations are recorded as free-text notes
 only.
@@ -395,7 +394,7 @@ only.
 | `ping_test` | none | Health check; returns spreadsheet name and `version` |
 | `admin_google_login` | Google credential | Verify Google ID token, provision/map admin user, create session |
 | `get_auth_me` | token | Current authenticated user + permissions |
-| `admin_login` | key (legacy bridge) | Legacy key-login migration bridge; disabled when `LEGACY_KEY_AUTH_ENABLED=false` |
+| `admin_login` | key (legacy bridge) | Disabled by default. Temporarily enable only with `LEGACY_KEY_AUTH_ENABLED=true` during a documented migration/recovery window. |
 | `admin_logout` | token | Revokes current session |
 | `get_admin_data` | token + `dashboard.view` | Config for the admin shell; bookings only when `bookings.view` or `calendar.view` is granted |
 | `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
@@ -482,9 +481,9 @@ Open [Google Sheets](https://sheets.new) with the RAnS administrator account, th
 - In **Project Settings → Script properties**, set:
   - `GOOGLE_OAUTH_CLIENT_ID` = your OAuth Web Client ID (must match frontend `VITE_GOOGLE_CLIENT_ID`).
   - `BOOTSTRAP_SUPERADMIN_EMAIL` = handover Super Admin email (optional; code default is `ransbookingsystem@gmail.com`).
-  - `LEGACY_KEY_AUTH_ENABLED` = `false` after Google Sign-In is validated (optional during migration).
+  - Leave `LEGACY_KEY_AUTH_ENABLED` unset or set it to `false` for normal operation. Missing/empty values now fail closed. Only set it to `true` for a documented, temporary migration/recovery window.
 - Ensure `appsscript.json` includes required scopes, especially `https://www.googleapis.com/auth/script.external_request` for Google ID token verification. Reauthorize and deploy a **New version** after manifest changes.
-- Legacy key bridge (optional migration only): `showAdminKey` / `ADMIN_KEY` / `ADMIN_VIEWER_KEY` remain available only when legacy bridge is enabled. Prefer Google Sign-In + RBAC.
+- Legacy key bridge is disabled by default. `initialSetup` does not generate or log a legacy key. For a controlled recovery only, an authorized script editor may explicitly configure `ADMIN_KEY` and enable `LEGACY_KEY_AUTH_ENABLED=true` temporarily. `showAdminKey` returns only a manually configured key and must not be used during normal setup.
 
 ### 11.4 Deploy as a web app
 
@@ -513,7 +512,7 @@ update an existing `/exec` deployment.
 - Expand **Pengaturan Koneksi Google Apps Script** on the login screen and paste the `/exec` URL, or paste it in **Google Sheets & Script → URL Webhook**.
 - Click **Simpan & Uji Koneksi** (login screen) or **Uji Koneksi (Test Ping)** followed by **Simpan URL**.
 - Sign in with **Continue with Google** using the `BOOTSTRAP_SUPERADMIN_EMAIL` account (code default: `ransbookingsystem@gmail.com`; for handover set your own).
-- After first sign-in, provision other users/roles in **Akses & Peran** (keep >=2 active Super Admins for recovery) and disable legacy key auth.
+- After first sign-in, provision other users/roles in **Akses & Peran** (keep >=2 active Super Admins for recovery). Legacy key auth is disabled by default; leave it unset or explicitly false.
 
 The public form, confirmation emails, Google Calendar, RBAC, and audit trail are now connected.
 
@@ -590,7 +589,7 @@ npm run dev
 - App: <http://localhost:3000>
 - Admin: <http://localhost:3000/buna/>
 - Primary admin auth: **Google Sign-In + RBAC** (configure `VITE_GOOGLE_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_ID`).
-- Legacy local key bridge (optional, migration/dev only): `ADMIN_KEY` / `ADMIN_VIEWER_KEY`. Express disables legacy key auth in production by default; set `RANS_DEV_AUTH=true` only for explicit temporary dev bridge.
+- Legacy Express key bridge is disabled by default. Outside production it is enabled only when a non-empty `ADMIN_KEY` is explicitly configured and `RANS_DEV_AUTH=true`; it is always disabled in production. Browser sessions use an HttpOnly cookie; configure `APP_ORIGIN` if a reverse proxy changes the request Host.
 - Vite runs in middleware mode inside Express, so the local API is available.
 
 Production build for the self-hosted mode:
@@ -680,9 +679,10 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. Must match frontend Client ID. |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Apps Script → Project Settings → Script properties (recommended). For fresh install source default: `src/data/rbac.ts` line 117 (+ `src/utils/gas/15-auth-rbac.gs` line 3). | Bootstrap Super Admin email. Default: `ransbookingsystem@gmail.com`. Set to your own Google/Workspace email before first login. |
 | `VITE_WEBHOOK_URL` | Frontend build | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito. Redeploy after change. |
-| `RANS_DEV_AUTH` | Express | Legacy key-login bridge. Disabled in production by default; set `true` only for explicit dev migration. |
-| `LEGACY_KEY_AUTH_ENABLED` | Apps Script Script Property | Legacy key bridge for Apps Script; set `false` after Google Sign-In validation. |
-| `ADMIN_KEY` | Express / Apps Script legacy bridge | Legacy owner key; migration only. |
+| `RANS_DEV_AUTH` | Express | Legacy key bridge opt-in. Requires a non-empty `ADMIN_KEY`; production always disables it. |
+| `LEGACY_KEY_AUTH_ENABLED` | Apps Script Script Property | Defaults to `false` when unset/empty; enable only for temporary, documented migration/recovery. |
+| `ADMIN_KEY` | Express / Apps Script legacy bridge | Optional explicit secret for controlled recovery only; no built-in key is created. |
+| `APP_ORIGIN` | Express | Optional canonical browser origin used by the cookie-auth CSRF check when a reverse proxy rewrites the request Host. |
 | `ADMIN_VIEWER_KEY` | Express / Apps Script legacy bridge | Optional legacy read-only key; prefer RBAC Viewer. |
 | `PORT` | `server.ts` | HTTP port (default `3000`). |
 | `NODE_ENV` | `server.ts` | `production` serves `dist/`. |
@@ -732,7 +732,7 @@ copy changes.
 - Confirm `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` is configured for the correct OAuth Web client and frontend origin.
 - Confirm the sign-in email matches `BOOTSTRAP_SUPERADMIN_EMAIL` (or is provisioned in **Akses & Peran**) and status is active.
 - For Apps Script webhook mode, confirm the URL ends in `/exec` and is deployed as a **New version**.
-- If using legacy bridge, confirm `LEGACY_KEY_AUTH_ENABLED` / `RANS_DEV_AUTH` is intentionally enabled.
+- Legacy key auth should normally remain disabled. If temporary recovery requires it, explicitly configure the strong key and corresponding opt-in flag, record the change, and disable it again immediately afterward.
 - Browser-local mode is demo only and does not verify Google accounts.
 
 ### 16.4 `LOCKED_OUT` / too many attempts

@@ -111,7 +111,8 @@ function appendErrorLog_(severity, action, bookingId, message, stack) {
 
 /**
  * Run this once after pasting the script to create the sheets, permissions,
- * daily trigger and admin access key.
+ * daily trigger, roles and initial Super Admin account. Legacy keys are not
+ * generated or enabled by setup.
  */
 function initialSetup() {
   var ss = getSpreadsheet();
@@ -123,7 +124,6 @@ function initialSetup() {
   if (typeof getRolesSheet_ === "function") getRolesSheet_();
   if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();
   if (typeof getAdminSessionsSheet_ === "function") getAdminSessionsSheet_();
-  ensureAdminKey_();
   if (typeof ensureDefaultRoles_ === "function") ensureDefaultRoles_();
   if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
   if (typeof pruneExpiredSessionRows_ === "function") pruneExpiredSessionRows_();
@@ -133,54 +133,39 @@ function initialSetup() {
     Logger.log("Trigger setup info: " + e.toString());
   }
   appendLog_("INIT", "Admin", "Spreadsheet initialized: " + ss.getName(), "");
-  Logger.log("Setup Rumah Anak Surga selesai. Gunakan fungsi showAdminKey untuk melihat kunci admin.");
+  Logger.log("Setup Rumah Anak Surga selesai. Google Sign-In dan RBAC siap dikonfigurasi.");
 }
 
 function testRun() {
   Logger.log("Memulai test run Rumah Anak Surga...");
   initialSetup();
-  Logger.log("Test run BERHASIL! Struktur sheet dan kunci admin siap digunakan.");
+  Logger.log("Test run BERHASIL! Struktur sheet, roles, dan bootstrap admin siap digunakan.");
 }
 
-/** Logs the admin access key so the deployer can copy it into the dashboard. */
+/** Explicitly returns the configured legacy key to a trusted script editor.
+ * Do not call from triggers or share execution output; Google Sign-In is the
+ * normal authentication path.
+ */
 function showAdminKey() {
-  Logger.log("ADMIN_KEY: " + getAdminKey_());
   return getAdminKey_();
 }
 
 /**
- * Rotates the admin key to a new UUID, emails the new key to the admin, and
- * invalidates all existing sessions. Run from the GAS editor when the key may
- * have been compromised or needs periodic refresh.
+ * Rotates the optional legacy bridge key. The secret is never written to logs
+ * or emailed. Use showAdminKey() only from a trusted Apps Script editor if a
+ * controlled recovery actually requires retrieving it.
  */
 function rotateAdminKey() {
   var props = PropertiesService.getScriptProperties();
-  var newKey = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
+  var newKey = Utilities.getUuid().replace(/-/g, "").substring(0, 48);
   props.setProperty(ADMIN_KEY_PROPERTY, newKey);
-  Logger.log("ADMIN_KEY rotacionado (novo): " + newKey);
-  appendLog_("KEY_ROTATION", "Admin", "Admin key rotated via rotateAdminKey()", "");
-  try {
-    var config = getSystemConfig_();
-    var adminEmail = config.contactEmail || ADMIN_EMAIL;
-    GmailApp.sendEmail(
-      adminEmail,
-      "[RAnS] Admin Key Diperbarui - Simpan Key Baru Ini",
-      "Halo Admin,\n\nAdmin key untuk Dashboard RAnS Booking telah diperbarui.\n\n" +
-      "KEY BARU: " + newKey + "\n\n" +
-      "Salin key ini ke Dashboard Admin -> Koneksi -> Admin Key.\n\n" +
-      "Jika Anda tidak meminta perubahan ini, hubungi pengelola segera.",
-      { name: "RAnS System" }
-    );
-  } catch (emailErr) {
-    Logger.log("rotateAdminKey: gagal kirim email - " + emailErr.toString());
-  }
-  return newKey;
+  appendLog_("KEY_ROTATION", "Admin", "Legacy admin key rotated", "");
+  return "Legacy admin key rotated. The new key is not logged or emailed.";
 }
 
 function ensureAdminKey_() {
-  var key = getAdminKey_();
-  Logger.log("ADMIN_KEY aktif: " + key);
-  return key;
+  // Legacy keys are opt-in; setup must never create or reveal one implicitly.
+  return getAdminKey_();
 }
 
 /**
@@ -197,13 +182,10 @@ function getViewerKey_() {
 }
 
 function getAdminKey_() {
-  var props = PropertiesService.getScriptProperties();
-  var key = props.getProperty(ADMIN_KEY_PROPERTY);
-  if (!key) {
-    key = Utilities.getUuid().replace(/-/g, "").substring(0, 24);
-    props.setProperty(ADMIN_KEY_PROPERTY, key);
-    Logger.log("ADMIN_KEY baru dibuat: " + key);
+  try {
+    return String(PropertiesService.getScriptProperties().getProperty(ADMIN_KEY_PROPERTY) || "").trim();
+  } catch (e) {
+    return "";
   }
-  return key;
 }
 

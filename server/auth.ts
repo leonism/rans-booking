@@ -3,10 +3,60 @@ import type { AdminRole } from '@/src/types/booking.js';
 import { addLog, sessions, type ServerSession } from '@/server/state.js';
 import { findUserById, getRole, normalizeEmail } from '@/server/rbac.js';
 
+export const ADMIN_SESSION_COOKIE = 'rans_admin_session';
+
+function readCookie(req: Request, name: string): string {
+  const cookieHeader = String(req.headers.cookie || '');
+  for (const part of cookieHeader.split(';')) {
+    const index = part.indexOf('=');
+    if (index < 0 || part.slice(0, index).trim() !== name) continue;
+    try { return decodeURIComponent(part.slice(index + 1).trim()); } catch { return ''; }
+  }
+  return '';
+}
+
 export function getBearerToken(req: Request): string {
   const header = req.headers.authorization || '';
   const match = header.match(/^Bearer\s+(.+)$/i);
-  return match ? match[1].trim() : '';
+  if (match?.[1]?.trim()) return match[1].trim();
+  return readCookie(req, ADMIN_SESSION_COOKIE);
+}
+
+export function setAdminSessionCookie(res: Response, token: string, maxAgeSeconds: number): void {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const maxAge = Math.max(1, Math.floor(maxAgeSeconds));
+  res.setHeader('Set-Cookie', `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
+}
+
+export function clearAdminSessionCookie(res: Response): void {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${ADMIN_SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${secure}`);
+}
+
+function isCookieAuthenticatedRequest(req: Request): boolean {
+  if (/^Bearer\s+\S+/i.test(String(req.headers.authorization || ''))) return false;
+  return Boolean(readCookie(req, ADMIN_SESSION_COOKIE));
+}
+
+function isSameOriginRequest(req: Request): boolean {
+  const origin = String(req.headers.origin || '').trim();
+  if (!origin) return false;
+  try {
+    const actual = new URL(origin);
+    const configured = String(process.env.APP_ORIGIN || '').trim();
+    if (configured) return actual.origin === new URL(configured).origin;
+    const requestHost = String(req.headers.host || '').trim().toLowerCase();
+    return Boolean(requestHost) && actual.host.toLowerCase() === requestHost;
+  } catch {
+    return false;
+  }
+}
+
+function enforceCookieCsrfProtection(req: Request, res: Response): boolean {
+  if (!isCookieAuthenticatedRequest(req) || ['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) return true;
+  if (isSameOriginRequest(req)) return true;
+  res.status(403).json({ success: false, code: 'CSRF_REJECTED', error: 'Permintaan lintas origin ditolak.' });
+  return false;
 }
 
 function readSession(token: string): ServerSession | null {
@@ -69,6 +119,7 @@ function attachSession(res: Response, token: string, session: ServerSession): vo
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!enforceCookieCsrfProtection(req, res)) return;
   const token = getBearerToken(req);
   const session = readSession(token);
   if (!session) {
@@ -103,6 +154,7 @@ function sessionHasPermission(session: ServerSession, permission: string): boole
  */
 export function requirePermission(permission: string) {
   return (req: Request, res: Response, next: NextFunction) => {
+    if (!enforceCookieCsrfProtection(req, res)) return;
     const token = getBearerToken(req);
     const session = readSession(token);
     if (!session) {
@@ -165,6 +217,7 @@ export function requirePermission(permission: string) {
 
 /** Legacy owner-only middleware retained for compatibility with older routes. */
 export function requireOwner(req: Request, res: Response, next: NextFunction) {
+  if (!enforceCookieCsrfProtection(req, res)) return;
   const token = getBearerToken(req);
   const session = readSession(token);
   if (!session) {

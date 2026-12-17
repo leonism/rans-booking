@@ -61,16 +61,25 @@ test('logs endpoint returns filtered audit rows for authorized admin', async () 
   assert.equal(res.body.logs[0].action, 'CONFIG_UPDATE');
 });
 
-test('legacy login lockout after repeated failures', async () => {
+test('legacy login remains disabled in production even with the development flag', async () => {
   reset();
+  const previousAuthFlag = process.env.RANS_DEV_AUTH;
+  const previousNodeEnv = process.env.NODE_ENV;
   process.env.RANS_DEV_AUTH = 'true';
-  const app = makeApp();
-  for (let i=0;i<8;i++) {
-    await request(app).post('/api/admin/login').send({ key: 'wrong' });
+  process.env.NODE_ENV = 'production';
+  try {
+    const app = makeApp();
+    for (let i = 0; i < 9; i++) {
+      const res = await request(app).post('/api/admin/login').send({ key: 'wrong' });
+      assert.equal(res.status, 403);
+      assert.equal(res.body.code, 'LEGACY_AUTH_DISABLED');
+    }
+  } finally {
+    if (previousAuthFlag === undefined) delete process.env.RANS_DEV_AUTH;
+    else process.env.RANS_DEV_AUTH = previousAuthFlag;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
   }
-  const locked = await request(app).post('/api/admin/login').send({ key: 'wrong' });
-  assert.equal(locked.status, 429);
-  assert.equal(locked.body.code, 'RATE_LIMITED');
 });
 
 test('public booking rejects invalid JSON payload shape', async () => {

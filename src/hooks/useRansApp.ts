@@ -6,6 +6,7 @@ import {
   loadInitialState,
   persistBookings,
   persistConfig,
+  persistDataMode,
   persistSession,
   readStoredSession
 } from '@/src/utils/appPersistence';
@@ -23,6 +24,7 @@ import { useCapacitySummary } from '@/src/hooks/rans/useCapacitySummary';
 import { useActivityLogs } from '@/src/hooks/rans/useActivityLogs';
 import { useAdminAccess } from '@/src/hooks/rans/useAdminAccess';
 import { isDemoSession, sessionCan } from '@/src/utils/rbac';
+import { fetchJson } from '@/src/utils/apiClient';
 
 /**
  * Root application state. Each concern lives in `hooks/rans/*`, while this
@@ -134,22 +136,14 @@ export function useRansApp() {
     persistConfig(config);
   }, [config]);
 
-  // Full booking rows (which contain personal data) are only cached while an
-  // admin session is active, or when the app runs in fully local mode.
-  useEffect(() => {
-    const canKeepLocalBookings = !!session || !config.googleSheetWebhookUrl;
-    if (canKeepLocalBookings) {
-      persistBookings(bookings);
-    } else {
-      try {
-        localStorage.removeItem(STORAGE_KEYS.bookings);
-      } catch {
-        // ignore
-      }
-    }
-  }, [bookings, session, config.googleSheetWebhookUrl]);
-
   const feed = usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSyncedAt });
+
+  // Full booking PII is persisted only in explicit browser-local demo mode.
+  // A remote API/webhook session must never create a local booking cache.
+  useEffect(() => {
+    persistDataMode(feed.dataMode);
+    if (feed.dataMode === 'local') persistBookings(bookings);
+  }, [bookings, feed.dataMode]);
 
   useLocalAutoCompletion({
     dataMode: feed.dataMode,
@@ -171,6 +165,8 @@ export function useRansApp() {
     setSyncError,
     onAuthUser: handleAuthUser
   });
+
+
 
   const clearAdminState = useCallback(() => {
     setSession(null);
@@ -194,6 +190,28 @@ export function useRansApp() {
     clearAdminState();
     setSyncError('Sesi admin sudah berakhir. Silakan masuk kembali.');
   }, [clearAdminState]);
+
+  const apiCookieRestoreAttemptedRef = useRef(false);
+
+  useEffect(() => {
+    if (feed.dataMode !== 'api' || session || apiCookieRestoreAttemptedRef.current) return;
+    apiCookieRestoreAttemptedRef.current = true;
+    let cancelled = false;
+    void fetchJson('/api/admin/me').then(async (data) => {
+      if (cancelled || !data?.authenticated || !data?.user) return;
+      const user = data.user;
+      const role = user.roleId === 'role_super_admin' ||
+        (Array.isArray(user.permissions) && user.permissions.some((p: string) => !p.endsWith('.view')))
+        ? 'owner' : 'viewer';
+      const restored: AdminSession = { token: '', mode: 'api', role, user };
+      setSession(restored);
+      const result = await refreshAdminData(restored, { authoritative: true });
+      if (!cancelled && result === 'auth-failed') clearAdminState();
+    }).catch(() => {
+      // No API cookie exists or it has expired. The login screen remains visible.
+    });
+    return () => { cancelled = true; };
+  }, [feed.dataMode, session, refreshAdminData, clearAdminState, setSession]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {

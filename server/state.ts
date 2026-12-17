@@ -28,10 +28,10 @@ export const loginAttempts = new Map<string, { count: number; resetAt: number }>
  * This Express server is the "self-hosted / local" data mode. The production
  * deployment uses the static frontend + Google Apps Script webhook instead.
  *
- * Set ADMIN_KEY in the environment when self-hosting. The default only exists
- * so `npm run dev` works out of the box on a developer machine.
+ * Set a strong ADMIN_KEY explicitly only when temporarily enabling the
+ * development-only legacy bridge. There is no built-in credential.
  */
-export const ADMIN_KEY = process.env.ADMIN_KEY || 'rans2026';
+export const ADMIN_KEY = String(process.env.ADMIN_KEY || '').trim();
 /** Optional read-only key. When unset, only the owner key can log in. */
 export const ADMIN_VIEWER_KEY = String(process.env.ADMIN_VIEWER_KEY || '').trim();
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;

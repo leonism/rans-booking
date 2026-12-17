@@ -29,17 +29,18 @@ export function consumeRateLimit(
 ): { ok: boolean; retryAfter: number } {
   const now = Date.now();
 
-  if (buckets.size > MAX_ENTRIES) {
-    for (const [entryKey, entry] of buckets) {
-      if (entry.resetAt <= now) buckets.delete(entryKey);
-    }
-    // Still too large (e.g. a burst of unique keys): drop everything rather
-    // than grow without bound. Rate limits fail open for one window.
-    if (buckets.size > MAX_ENTRIES) buckets.clear();
-  }
-
-  const current = buckets.get(key);
+  let current = buckets.get(key);
   if (!current || current.resetAt <= now) {
+    // Prune expired entries before admitting a new key. Never clear active
+    // buckets: a high-cardinality flood must not reset existing limits.
+    if (buckets.size >= MAX_ENTRIES) {
+      for (const [entryKey, entry] of buckets) {
+        if (entry.resetAt <= now) buckets.delete(entryKey);
+      }
+      if (buckets.size >= MAX_ENTRIES) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil(windowMs / 1000)) };
+      }
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return { ok: true, retryAfter: 0 };
   }
