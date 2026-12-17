@@ -41,6 +41,10 @@
   --rans-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.04);
   --rans-shadow-float: 0 8px 24px rgba(15, 23, 42, 0.08);
 
+  /* Controls (nav buttons, toggles) */
+  --rans-control-hover-bg: #f8fafc;
+  --rans-control-hover-border: #cbd5e1;
+
   /* Layout */
   --vp-layout-max-width: 1440px;
   --vp-nav-height: 64px;
@@ -702,6 +706,10 @@ h1, h2, h3, h4, h5, h6,
   --vp-c-brand-2: #d066a3;
   --vp-c-brand-3: var(--rans-accent);
   --vp-c-brand-soft: rgba(189, 66, 141, 0.18);
+
+  /* Controls (nav buttons, toggles) */
+  --rans-control-hover-bg: #334155;
+  --rans-control-hover-border: #475569;
 }
 .dark .VPNavBar { background: rgba(15, 23, 42, 0.9) !important; }
 .dark .VPSidebar { background: #0f172a !important; }
@@ -2024,12 +2032,12 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   padding: 0 10px;
   border: 1px solid var(--vp-c-border) !important;
   border-radius: 8px;
-  background: #fff;
+  background: var(--vp-c-bg-elv);
   color: var(--vp-c-text-2);
 }
-.VPNavBarTranslations .button:hover { background: #f8fafc; border-color: #cbd5e1 !important; color: var(--vp-c-text-1); }
-html.dark .VPNavBarTranslations .button { background: #1e293b; border-color: #334155 !important; color: #e2e8f0; }
-html.dark .VPNavBarTranslations .button:hover { background: #334155; border-color: #475569 !important; }
+.VPNavBarTranslations .button:hover { background: var(--rans-control-hover-bg); border-color: var(--rans-control-hover-border) !important; color: var(--vp-c-text-1); }
+html.dark .VPNavBarTranslations .button { background: var(--vp-c-bg-soft); border-color: var(--vp-c-border) !important; color: var(--vp-c-text-1); }
+html.dark .VPNavBarTranslations .button:hover { background: var(--vp-c-bg-elv); border-color: var(--rans-control-hover-border) !important; }
 .VPNavBarTranslations .button .option-icon { font-size: 18px; line-height: 1; }
 
 /* Ensure search icon visible */

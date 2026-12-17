@@ -4,7 +4,7 @@
 
 **Document type:** Brand guidelines / visual identity / messaging reference  
 **Status:** [Production](./GLOSSARY.md#production) reference for product, marketing, and external partners  
-**Last updated:** 2026-12-16  
+**Last updated:** 2026-12-17  
 **Applies to:** RAnS Booking public website, admin portal, email communications, social/marketing collateral, and partner-facing materials.
 
 This document defines how Rumah Anak Surga (RAnS) Semarang should look, sound, and behave across channels. It preserves the established product identity from the codebase and extends it into a practical brand system.
@@ -521,6 +521,7 @@ This appendix preserves the implementation-facing reference for engineers. It is
 | Z / interaction primitives | `@theme` | `--z-above/above-2/menu/toast`, `--outline-offset-tight`, `--scale-press/press-sm/press-xs/lift`, `--delay-0..3` |
 | Dark theme tokens | `.dark` in `src/index.css` | `--app-bg/deep/surface/surface-muted/surface-elevated/surface-hover`, `--app-text/secondary/muted`, `--app-border/subtle/strong`, `--app-accent/accent-hover/accent-soft/accent-tint/accent-ring`, status soft tints (`--app-success/warning/danger/info-soft`), typeset overrides |
 | Dark element mapping | `src/index.css` dark section | Maps Tailwind slate/white/status/brand utility classes to dark tokens; responsive `md/lg/sm/xl:bg-white*` fallbacks; dark shadows |
+| Docs nav/control tokens | `src/index.css` `:root`/`.dark` + `docs/.vitepress/theme/custom.css` | `--rans-control-hover-bg`, `--rans-control-hover-border` for docs nav button hover states (light/dark) |
 | Typeset | `:root` + `.typeset*` components | `--typeset-*` font/size/leading/flow/radius/color/spacing/heading/inline/list/code/table/media tokens; presets `typeset-article/compact/chat/large`; mobile scale at `48rem` |
 | Custom variants/utilities | `src/index.css` | `@custom-variant dark/ipad-*-portrait`; utilities `scrollbar-none/thin`, `text-2xs/3xs`, `font-jakarta`, `bottom-safe-fab`, `pb-safe-modal`, `pb-safe-dialog` |
 
@@ -562,5 +563,6 @@ This appendix preserves the implementation-facing reference for engineers. It is
 - 2026-12-02: Tokenized recurring hardcoded styling (text-10/11, bookings panel height, card hover shadow, tracking label/caps) into `src/index.css`; formatted special-event/admin schedule dates with configured display format.
 - 2026-12-16: Synced §8.1 token reference with current `src/index.css` (chart palette, full type scale, size/z/scale/delay tokens, motion primitives, dark-theme tokens/mapping, typeset token groups, custom variants/utilities).
 - 2026-12-16: Documented micro-interaction rules (transform/opacity only, reduced-motion safe). Admin/Docs: tab indicator hover-follow slide (`Tabs` `followHover`), tab-content fade, button hover/press feedback, table-row hover transition, dialog pop/fade, toast enter, docs sidebar/copy/anchor/page-fade transitions.
+- 2026-12-17: Tokenized docs nav control hover colors (`--rans-control-hover-bg/border`) in `src/index.css` and `docs/.vitepress/theme/custom.css`; removed hardcoded nav-toggle hex values from docs theme.
 
 ---
