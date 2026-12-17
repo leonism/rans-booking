@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useData } from 'vitepress';
 
 const open = ref(false);
+const { lang } = useData();
+const isId = computed(() => (lang.value || '').startsWith('id'));
 
 function isTypingTarget(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -51,20 +54,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown, { capture
 </script>
 
 <template>
-  <div v-if="open" class="rans-kbd-help" role="dialog" aria-modal="true" aria-label="Pintasan keyboard" @click.self="open = false">
+  <div v-if="open" class="rans-kbd-help" role="dialog" aria-modal="true" :aria-label="isId ? 'Pintasan keyboard' : 'Keyboard shortcuts'" @click.self="open = false">
     <div class="rans-kbd-help__panel">
       <div class="rans-kbd-help__head">
-        <h2 class="rans-kbd-help__title">Pintasan keyboard</h2>
-        <button type="button" class="rans-kbd-help__close" aria-label="Tutup" @click="open = false">
+        <h2 class="rans-kbd-help__title">{{ isId ? 'Pintasan keyboard' : 'Keyboard shortcuts' }}</h2>
+        <button type="button" class="rans-kbd-help__close" :aria-label="isId ? 'Tutup' : 'Close'" @click="open = false">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <ul class="rans-kbd-help__list">
-        <li><span>Buka / tutup pencarian</span><kbd>Ctrl / ⌘ K</kbd></li>
-        <li><span>Tutup dialog / pencarian</span><kbd>Esc</kbd></li>
-        <li><span>Buka bantuan pintasan</span><kbd>?</kbd></li>
-        <li><span>Navigasi hasil pencarian</span><kbd>↑ ↓</kbd></li>
-        <li><span>Buka hasil</span><kbd>Enter</kbd></li>
+        <li><span>{{ isId ? 'Buka / tutup pencarian' : 'Open / close search' }}</span><kbd>Ctrl / ⌘ K</kbd></li>
+        <li><span>{{ isId ? 'Tutup dialog / pencarian' : 'Close dialog / search' }}</span><kbd>Esc</kbd></li>
+        <li><span>{{ isId ? 'Buka bantuan pintasan' : 'Open shortcut help' }}</span><kbd>?</kbd></li>
+        <li><span>{{ isId ? 'Navigasi hasil pencarian' : 'Navigate search results' }}</span><kbd>↑ ↓</kbd></li>
+        <li><span>{{ isId ? 'Buka hasil' : 'Open result' }}</span><kbd>Enter</kbd></li>
       </ul>
     </div>
   </div>

@@ -1,82 +1,83 @@
 ---
 layout: home
-title: Dokumentasi RAnS Booking
-description: Panduan resmi setup, operasi admin, API, dan referensi desain untuk sistem booking kunjungan Rumah Anak Surga Semarang.
+title: RAnS Booking Documentation
+description: Official setup, admin operations, API, and design reference for the Rumah Anak Surga Semarang visit booking system.
 
 hero:
   name: RAnS Booking
-  text: Panduan operasional dan teknis
-  tagline: Semua yang dibutuhkan tim RAnS untuk menjalankan reservasi kunjungan — dari setup, penggunaan harian, sampai referensi API.
+  text: Operational and technical guides
+  tagline: Everything the RAnS team needs to run visit reservations — from setup and daily operations to API reference.
   image:
     src: /assets/img/rans-dashboard.png
-    alt: RAnS Booking - sistem reservasi kunjungan Rumah Anak Surga Semarang
+    alt: RAnS Booking - Rumah Anak Surga Semarang visit reservation system
   actions:
     - theme: brand
-      text: Mulai Instalasi
+      text: Get Started
       link: /INSTALLATION
     - theme: alt
-      text: Panduan Pengguna
+      text: User Guide
       link: /USERGUIDE
 
 features:
-  - title: Panduan Pengguna
-    details: Alur booking publik, cek/reschedule/cancel mandiri, dan langkah kerja admin harian.
+  - title: User Guide
+    details: Public booking flow, self-service check/reschedule/cancel, and daily admin steps.
     link: /USERGUIDE
-  - title: Instalasi & Handover
-    details: Setup Google Sheet, Apps Script, OAuth, webhook, domain, dan checklist go-live.
+  - title: Installation & Handover
+    details: Google Sheet, Apps Script, OAuth, webhook, domain, and go-live checklist.
     link: /INSTALLATION
-  - title: Referensi API
-    details: Kontrak endpoint webhook/local, payload, validasi, error, dan catatan perilaku.
+  - title: API Reference
+    details: Webhook/local endpoint contracts, payloads, validation, errors, and behavior notes.
     link: /API
-  - title: Arsitektur
-    details: Struktur frontend, backend, model data, dan alur status booking.
+  - title: Architecture
+    details: Frontend/backend structure, data model, and booking status flow.
     link: /ARCHITECTURE
-  - title: Autentikasi & Akses
-    details: Login Google, bootstrap Super Admin, RBAC per tab, dan batasan akses.
+  - title: Authentication & Access
+    details: Google login, Super Admin bootstrap, per-tab RBAC, and access boundaries.
     link: /AUTHENTICATION
   - title: Design System
-    details: Token warna, tipografi, komponen, dan aturan UI produk RAnS.
+    details: Color tokens, typography, components, and RAnS product UI rules.
     link: /DESIGN
 ---
 
 <div class="rans-home-sections">
 
 <section class="rans-home-section">  
-  <h2 class="rans-home-heading">Pilih jalur yang tepat</h2>
-  <p class="rans-home-lead">Tiga jalur paling umum. Gunakan pencarian <kbd>Ctrl</kbd> <kbd>K</kbd> untuk lompat langsung ke topik.</p>
+  <h2 class="rans-home-heading">Pick the right path</h2>
+  <p class="rans-home-lead">Three common paths. Use search <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to a topic.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/INSTALLATION" label="Setup" title="Instalasi & Handover" desc="Dari Google Sheet, Apps Script, OAuth, sampai go-live." icon="setup" />
-    <DocCard href="/docs/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
-    <DocCard href="/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
+    <DocCard href="/INSTALLATION" label="Setup" title="Installation & Handover" desc="From Google Sheet, Apps Script, OAuth, to go-live." icon="setup" />
+    <DocCard href="/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
+    <DocCard href="/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
   </div>
 </section>
 
 <section class="rans-home-section rans-home-section--split">
   <div class="rans-home-panel">
-    <p class="rans-eyebrow">Untuk admin</p>
-    <h3 class="rans-home-subheading">Kerja harian, tanpa menduga</h3>
+    <p class="rans-eyebrow">For admins</p>
+    <h3 class="rans-home-subheading">Daily work, no guesswork</h3>
     <ul class="rans-home-list">
-      <li><a href="/docs/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
-      <li><a href="/docs/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
-      <li><a href="/docs/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
-      <li><a href="/docs/MANUAL-id">Manual (Indonesia)</a> / <a href="/docs/MANUAL-en">Manual (English)</a>.</li>
+      <li><a href="/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
+      <li><a href="/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
+      <li><a href="/FAQ">FAQ</a> — quick answers for common issues.</li>
+      <li><a href="/MANUAL-en">Manual (English)</a> / <a href="/MANUAL-id">Manual (Indonesia)</a>.</li>
     </ul>
   </div>
   <div class="rans-home-panel">
-    <p class="rans-eyebrow">Untuk developer</p>
-    <h3 class="rans-home-subheading">Pahami sebelum mengubah</h3>
+    <p class="rans-eyebrow">For developers</p>
+    <h3 class="rans-home-subheading">Understand before changing</h3>
     <ul class="rans-home-list">
-      <li><a href="/docs/ARCHITECTURE">Arsitektur</a> — peta modul dan alur data.</li>
-      <li><a href="/docs/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
-      <li><a href="/docs/EMAIL">Email &amp; Notifikasi</a> — template, variabel, perilaku kirim.</li>
-      <li><a href="/docs/GLOSSARY">Glosarium</a> — istilah domain RAnS.</li>
+      <li><a href="/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
+      <li><a href="/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
+      <li><a href="/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
+      <li><a href="/GLOSSARY">Glossary</a> — RAnS domain terms.</li>
     </ul>
   </div>
 </section>
 
 <section class="rans-home-section rans-home-section--note">
-  <p class="rans-eyebrow">Catatan</p>
-  <p class="rans-home-note-text">Dokumentasi ini mengikuti kode di repository <code>rans-booking</code>. Jika perilaku berbeda, cek deploy Apps Script aktif, konfigurasi webhook, dan environment frontend yang berjalan.</p>
+  <p class="rans-eyebrow">Note</p>
+  <p class="rans-home-note-text">This documentation follows the code in the <code>rans-booking</code> repository. If behavior differs, check the active Apps Script deployment, webhook config, and the running frontend environment.</p>
 </section>
+
 </div>

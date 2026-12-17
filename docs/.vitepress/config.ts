@@ -32,7 +32,7 @@ function stripMd(text: string): string {
     .trim();
 }
 
-function firstParagraph(md: string): string {
+function firstParagraph(md: string, locale: 'en' | 'id'): string {
   const blocks = md
     .replace(/^---[\s\S]*?---\s*/m, '')
     .split(/\n\s*\n/)
@@ -44,7 +44,9 @@ function firstParagraph(md: string): string {
     if (clean.length < 30) continue;
     return clean.length > 160 ? `${clean.slice(0, 157).trimEnd()}...` : clean;
   }
-  return 'Dokumentasi operasional dan teknis sistem booking kunjungan Rumah Anak Surga Semarang.';
+  return locale === 'id'
+    ? 'Dokumentasi operasional dan teknis sistem booking kunjungan Rumah Anak Surga Semarang.'
+    : 'Operational and technical documentation for the Rumah Anak Surga Semarang visit booking system.';
 }
 
 function toRoutePath(relativePath: string): string {
@@ -68,21 +70,140 @@ function breadcrumbs(routePath: string) {
   ];
   let acc = '/docs/';
   parts.forEach((part, i) => {
-    acc += `${part}`;
+    acc += `${part}/`;
     items.push({
       '@type': 'ListItem',
       position: i + 2,
       name: titleize(part),
-      item: `${SITE}${acc}`,
+      item: `${SITE}${acc.replace(/\/$/, '')}`,
     });
   });
   return items;
 }
 
+function localeOf(relativePath: string): 'en' | 'id' {
+  return relativePath.startsWith('id/') ? 'id' : 'en';
+}
+
+function pairRoute(routePath: string): { en: string; id: string } {
+  const id = routePath.startsWith('/docs/id') ? routePath : `/docs/id${routePath.replace(/^\/docs/, '') || '/'}`;
+  const en = routePath.startsWith('/docs/id') ? routePath.replace(/^\/docs\/id/, '/docs') || '/docs/' : routePath;
+  return { en, id: id.replace(/\/$/, '') === '/docs/id' ? '/docs/id/' : id };
+}
+
+const navEn = [
+  { text: 'Guide', link: '/USERGUIDE' },
+  { text: 'Installation', link: '/INSTALLATION' },
+  { text: 'API', link: '/API' },
+  { text: 'FAQ', link: '/FAQ' },
+  { text: 'App', link: 'https://rans-booking.pages.dev/' },
+];
+
+const navId = [
+  { text: 'Panduan', link: '/id/USERGUIDE' },
+  { text: 'Instalasi', link: '/id/INSTALLATION' },
+  { text: 'API', link: '/id/API' },
+  { text: 'FAQ', link: '/id/FAQ' },
+  { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
+];
+
+const sidebarEn = [
+  {
+    text: 'Getting Started',
+    items: [
+      { text: 'Home', link: '/README' },
+      { text: 'User Guide', link: '/USERGUIDE' },
+      { text: 'Installation & Handover', link: '/INSTALLATION' },
+      { text: 'FAQ', link: '/FAQ' },
+    ],
+  },
+  {
+    text: 'Operations & Technical',
+    items: [
+      { text: 'API Reference', link: '/API' },
+      { text: 'Architecture', link: '/ARCHITECTURE' },
+      { text: 'Authentication & Access', link: '/AUTHENTICATION' },
+      { text: 'Email & Notifications', link: '/EMAIL' },
+      { text: 'Diagrams', link: '/DIAGRAM' },
+    ],
+  },
+  {
+    text: 'Product & Design',
+    items: [
+      { text: 'Product Context', link: '/PRODUCT' },
+      { text: 'Positioning', link: '/MARKETING' },
+      { text: 'Design System', link: '/DESIGN' },
+      { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
+      { text: 'Glossary', link: '/GLOSSARY' },
+    ],
+  },
+  {
+    text: 'Manual',
+    items: [
+      { text: 'Manual (English)', link: '/MANUAL-en' },
+      { text: 'Manual (Indonesia)', link: '/MANUAL-id' },
+    ],
+  },
+  {
+    text: 'Internal',
+    collapsed: true,
+    items: [
+      { text: 'Agent Guide', link: '/AGENTS' },
+      { text: 'Concepts Brief', link: '/concepts/concepts_brief' },
+    ],
+  },
+];
+
+const sidebarId = [
+  {
+    text: 'Mulai',
+    items: [
+      { text: 'Beranda', link: '/id/README' },
+      { text: 'Panduan Pengguna', link: '/id/USERGUIDE' },
+      { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
+      { text: 'FAQ', link: '/id/FAQ' },
+    ],
+  },
+  {
+    text: 'Operasional & Teknis',
+    items: [
+      { text: 'Referensi API', link: '/id/API' },
+      { text: 'Arsitektur', link: '/id/ARCHITECTURE' },
+      { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
+      { text: 'Email & Notifikasi', link: '/id/EMAIL' },
+      { text: 'Diagram', link: '/id/DIAGRAM' },
+    ],
+  },
+  {
+    text: 'Produk & Desain',
+    items: [
+      { text: 'Konteks Produk', link: '/id/PRODUCT' },
+      { text: 'Positioning', link: '/id/MARKETING' },
+      { text: 'Design System', link: '/id/DESIGN' },
+      { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
+      { text: 'Glosarium', link: '/id/GLOSSARY' },
+    ],
+  },
+  {
+    text: 'Manual',
+    items: [
+      { text: 'Manual (English)', link: '/id/MANUAL-en' },
+      { text: 'Manual (Indonesia)', link: '/id/MANUAL-id' },
+    ],
+  },
+  {
+    text: 'Internal',
+    collapsed: true,
+    items: [
+      { text: 'Agent Guide', link: '/id/AGENTS' },
+      { text: 'Concepts Brief', link: '/id/concepts/concepts_brief' },
+    ],
+  },
+];
+
 export default withMermaid(defineConfig({
-  lang: 'id-ID',
   title: 'RAnS Booking Docs',
-  description: 'Dokumentasi sistem booking kunjungan Rumah Anak Surga Semarang.',
+  description: 'Operational and technical documentation for the Rumah Anak Surga Semarang visit booking system.',
   base: BASE,
   outDir: '../public/docs',
   cleanUrls: true,
@@ -93,7 +214,7 @@ export default withMermaid(defineConfig({
   sitemap: {
     hostname: SITE,
     transformItems(items) {
-      return items.filter((item) => !/\/docs\/concepts\/.+_report(?:\.html)?$/.test(item.url));
+      return items.filter((item) => !/\/docs\/(id\/)?concepts\/.+_report(?:\.html)?$/.test(item.url));
     },
   },
   vite: {
@@ -204,28 +325,30 @@ export default withMermaid(defineConfig({
   transformPageData(pageData) {
     const routePath = toRoutePath(pageData.relativePath);
     const canonical = `${SITE}${routePath}`;
+    const locale = localeOf(pageData.relativePath);
     const title = (pageData.frontmatter.title as string) || pageData.title || 'RAnS Booking Docs';
     const raw = pageData.frontmatter.description as string | undefined;
-    const description = raw || firstParagraph(readSource(pageData.relativePath));
+    const description = raw || firstParagraph(readSource(pageData.relativePath), locale);
     const image = (pageData.frontmatter.ogImage as string) || `${SITE}/assets/img/opengraph.png`;
-    const isEn = pageData.relativePath.toLowerCase().includes('manual-en');
-    const locale = (pageData.frontmatter.lang as string) || (isEn ? 'en-US' : 'id-ID');
-    if (isEn && !pageData.frontmatter.lang) pageData.frontmatter.lang = 'en-US';
+    const lang = (pageData.frontmatter.lang as string) || (locale === 'id' ? 'id-ID' : 'en-US');
+    if (!pageData.frontmatter.lang) pageData.frontmatter.lang = lang;
     pageData.frontmatter.head ??= [];
-    (pageData.frontmatter as any).__seo = { title, description, canonical, image, routePath, locale };
+    (pageData.frontmatter as any).__seo = { title, description, canonical, image, routePath, locale, lang };
     return pageData;
   },
   transformHead({ pageData }) {
     const seo = (pageData.frontmatter as any).__seo || {};
+    const locale = (seo.locale as 'en' | 'id') || localeOf(pageData.relativePath || '');
     const title = seo.title || pageData.title || 'RAnS Booking Docs';
-    const description = seo.description || 'Dokumentasi RAnS Booking.';
+    const description = seo.description || (locale === 'id' ? 'Dokumentasi RAnS Booking.' : 'RAnS Booking documentation.');
     const canonical = seo.canonical || `${SITE}/docs/`;
     const image = seo.image || `${SITE}/assets/img/opengraph.png`;
-    const locale = seo.locale || 'id-ID';
-    const inLanguage = locale.startsWith('en') ? 'en' : 'id';
+    const lang = seo.lang || (locale === 'id' ? 'id-ID' : 'en-US');
+    const inLanguage = locale === 'id' ? 'id' : 'en';
     const routePath = seo.routePath || '/docs/';
     const mdPath = pageData.relativePath || '';
     const mdHref = mdPath ? `https://raw.githubusercontent.com/leonism/rans-booking/main/docs/${mdPath}` : `${SITE}/docs/README.md`;
+    const pair = pairRoute(routePath);
     const jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -243,7 +366,7 @@ export default withMermaid(defineConfig({
           '@id': `${SITE}/docs/#website`,
           name: 'RAnS Booking Docs',
           url: `${SITE}/docs/`,
-          inLanguage: ['id-ID', 'en-US'],
+          inLanguage: ['en-US', 'id-ID'],
           publisher: { '@id': `${SITE}/#organization` },
         },
         {
@@ -265,8 +388,8 @@ export default withMermaid(defineConfig({
         },
       ],
     };
-    const isProduct = routePath === '/docs/PRODUCT';
-    const isApi = routePath === '/docs/API';
+    const isProduct = routePath === pair.en && /\/PRODUCT$/.test(pair.en);
+    const isApi = routePath === pair.en && /\/API$/.test(pair.en);
     if (isProduct || isApi) {
       (jsonLd['@graph'] as any[]).push({
         '@type': 'SoftwareApplication',
@@ -279,13 +402,16 @@ export default withMermaid(defineConfig({
       });
     }
 
-    const imageAlt = 'RAnS Booking documentation';
+    const imageAlt = locale === 'id' ? 'Dokumentasi RAnS Booking' : 'RAnS Booking documentation';
     const modified = pageData.lastUpdated ? new Date(pageData.lastUpdated).toISOString() : undefined;
-    const isInternalReport = /^concepts\/.+_report\.md$/.test(mdPath);
-    const isHome = routePath === '/docs/' || mdPath === 'index.md';
-    const is404 = routePath === '/docs/404' || mdPath === '404.md';
+    const isInternalReport = /(^|\/)concepts\/.+_report\.md$/.test(mdPath);
+    const isHome = routePath === '/docs/' || routePath === '/docs/id/' || mdPath === 'index.md' || mdPath === 'id/index.md';
+    const is404 = routePath.endsWith('/404') || mdPath.endsWith('404.md');
     const head: HeadConfig[] = [
       ['link', { rel: 'canonical', href: canonical }],
+      ['link', { rel: 'alternate', hreflang: 'en', href: `${SITE}${pair.en}` }],
+      ['link', { rel: 'alternate', hreflang: 'id', href: `${SITE}${pair.id}` }],
+      ['link', { rel: 'alternate', hreflang: 'x-default', href: `${SITE}${pair.en}` }],
       ['link', { rel: 'alternate', type: 'text/markdown', href: mdHref, title: 'Markdown version' }],
       ['link', { rel: 'alternate', type: 'text/plain', href: `${SITE}/docs/llms.txt`, title: 'LLM context' }],
       ['link', { rel: 'sitemap', type: 'application/xml', title: 'RAnS Booking Documentation', href: `${SITE}/docs/sitemap.xml` }],
@@ -302,7 +428,8 @@ export default withMermaid(defineConfig({
       ['meta', { property: 'og:image:width', content: '2400' }],
       ['meta', { property: 'og:image:height', content: '1260' }],
       ['meta', { property: 'og:logo', content: `${SITE}/assets/img/rans-logo.png` }],
-      ['meta', { property: 'og:locale', content: locale.replace('-', '_') }],
+      ['meta', { property: 'og:locale', content: lang.replace('-', '_') }],
+      ['meta', { property: 'og:locale:alternate', content: locale === 'id' ? 'en_US' : 'id_ID' }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
       ['meta', { name: 'twitter:image', content: image }],
@@ -311,100 +438,103 @@ export default withMermaid(defineConfig({
     ];
     if (isInternalReport || is404) head.push(['meta', { name: 'robots', content: 'noindex,follow' }]);
     else head.push(['meta', { name: 'robots', content: 'index,follow,max-image-preview:large' }]);
-    if (routePath === '/docs/MANUAL-id' || routePath === '/docs/MANUAL-en') {
-      head.push(['link', { rel: 'alternate', hreflang: 'id', href: `${SITE}/docs/MANUAL-id` }]);
-      head.push(['link', { rel: 'alternate', hreflang: 'en', href: `${SITE}/docs/MANUAL-en` }]);
-      head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: `${SITE}/docs/MANUAL-id` }]);
-    }
     if (modified) head.push(['meta', { property: 'article:modified_time', content: modified }]);
     return head;
+  },
+  locales: {
+    root: {
+      label: 'English',
+      lang: 'en-US',
+      title: 'RAnS Booking Docs',
+      description: 'Operational and technical documentation for the Rumah Anak Surga Semarang visit booking system.',
+      themeConfig: {
+        nav: navEn,
+        sidebar: sidebarEn,
+        editLink: {
+          pattern: 'https://github.com/leonism/rans-booking/edit/main/docs/:path',
+          text: 'Edit this page on GitHub',
+        },
+        lastUpdated: { text: 'Last updated', formatOptions: { dateStyle: 'medium' } },
+        search: {
+          provider: 'local',
+          options: {
+            translations: {
+              button: { buttonText: 'Search docs', buttonAriaLabel: 'Search docs' },
+              modal: {
+                noResultsText: 'No results for',
+                resetButtonTitle: 'Clear search',
+                footer: { selectText: 'open', navigateText: 'navigate', closeText: 'close' },
+              },
+            },
+          },
+        },
+        outline: { level: [2, 3], label: 'On this page' },
+        docFooter: { prev: 'Previous', next: 'Next' },
+        returnToTopLabel: 'Back to top',
+        sidebarMenuLabel: 'Menu',
+        darkModeSwitchLabel: 'Appearance',
+        lightModeSwitchTitle: 'Switch to light mode',
+        darkModeSwitchTitle: 'Switch to dark mode',
+      },
+    },
+    id: {
+      label: 'Bahasa Indonesia',
+      lang: 'id-ID',
+      link: '/id/',
+      title: 'RAnS Booking Docs',
+      description: 'Dokumentasi operasional dan teknis sistem booking kunjungan Rumah Anak Surga Semarang.',
+      themeConfig: {
+        nav: navId,
+        sidebar: sidebarId,
+        editLink: {
+          pattern: 'https://github.com/leonism/rans-booking/edit/main/docs/:path',
+          text: 'Edit halaman ini di GitHub',
+        },
+        lastUpdated: { text: 'Terakhir diperbarui', formatOptions: { dateStyle: 'medium' } },
+        search: {
+          provider: 'local',
+          options: {
+            translations: {
+              button: { buttonText: 'Cari dokumentasi', buttonAriaLabel: 'Cari dokumentasi' },
+              modal: {
+                noResultsText: 'Tidak ada hasil untuk',
+                resetButtonTitle: 'Hapus pencarian',
+                footer: { selectText: 'buka', navigateText: 'navigasi', closeText: 'tutup' },
+              },
+            },
+          },
+        },
+        outline: { level: [2, 3], label: 'Di halaman ini' },
+        docFooter: { prev: 'Sebelumnya', next: 'Berikutnya' },
+        returnToTopLabel: 'Kembali ke atas',
+        sidebarMenuLabel: 'Menu',
+        darkModeSwitchLabel: 'Tampilan',
+        lightModeSwitchTitle: 'Ganti ke mode terang',
+        darkModeSwitchTitle: 'Ganti ke mode gelap',
+      },
+    },
   },
   themeConfig: {
     logo: '/assets/img/rans-logo.png',
     siteTitle: 'RAnS Booking Docs',
-    editLink: {
-      pattern: 'https://github.com/leonism/rans-booking/edit/main/docs/:path',
-      text: 'Edit halaman ini di GitHub',
-    },
-    lastUpdated: {
-      text: 'Terakhir diperbarui',
-      formatOptions: { dateStyle: 'medium' },
-    },
-    nav: [
-      { text: 'Panduan', link: '/USERGUIDE' },
-      { text: 'Instalasi', link: '/INSTALLATION' },
-      { text: 'API', link: '/API' },
-      { text: 'FAQ', link: '/FAQ' },
-      { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
-    ],
-    sidebar: [
-      {
-        text: 'Mulai',
-        items: [
-          { text: 'Beranda', link: '/README' },
-          { text: 'Panduan Pengguna', link: '/USERGUIDE' },
-          { text: 'Instalasi & Handover', link: '/INSTALLATION' },
-          { text: 'FAQ', link: '/FAQ' },
-        ],
-      },
-      {
-        text: 'Operasional & Teknis',
-        items: [
-          { text: 'Referensi API', link: '/API' },
-          { text: 'Arsitektur', link: '/ARCHITECTURE' },
-          { text: 'Autentikasi & Akses', link: '/AUTHENTICATION' },
-          { text: 'Email & Notifikasi', link: '/EMAIL' },
-          { text: 'Diagram', link: '/DIAGRAM' },
-        ],
-      },
-      {
-        text: 'Produk & Desain',
-        items: [
-          { text: 'Konteks Produk', link: '/PRODUCT' },
-          { text: 'Positioning', link: '/MARKETING' },
-          { text: 'Design System', link: '/DESIGN' },
-          { text: 'Pola UI Admin', link: '/ADMIN_UI_PATTERNS' },
-          { text: 'Glosarium', link: '/GLOSSARY' },
-        ],
-      },
-      {
-        text: 'Manual',
-        items: [
-          { text: 'Manual (Indonesia)', link: '/MANUAL-id' },
-          { text: 'Manual (English)', link: '/MANUAL-en' },
-        ],
-      },
-      {
-        text: 'Internal',
-        collapsed: true,
-        items: [
-          { text: 'Agent Guide', link: '/AGENTS' },
-          { text: 'Concepts Brief', link: '/concepts/concepts_brief' },
-        ],
-      },
-    ],
+    socialLinks: [],
+    // VitePress enables local search only from this top-level block
+    // (__VP_LOCAL_SEARCH__). Per-locale `search` below overrides the labels.
     search: {
       provider: 'local',
       options: {
         translations: {
-          button: { buttonText: 'Cari dokumentasi', buttonAriaLabel: 'Cari dokumentasi' },
+          button: { buttonText: 'Search docs', buttonAriaLabel: 'Search docs' },
           modal: {
-            noResultsText: 'Tidak ada hasil untuk',
-            resetButtonTitle: 'Hapus pencarian',
-            footer: { selectText: 'buka', navigateText: 'navigasi', closeText: 'tutup' },
+            noResultsText: 'No results for',
+            resetButtonTitle: 'Clear search',
+            footer: { selectText: 'open', navigateText: 'navigate', closeText: 'close' },
           },
         },
       },
     },
-    outline: { level: [2, 3], label: 'Di halaman ini' },
-    docFooter: { prev: 'Sebelumnya', next: 'Berikutnya' },
-    returnToTopLabel: 'Kembali ke atas',
-    sidebarMenuLabel: 'Menu',
-    darkModeSwitchLabel: 'Tampilan',
-    lightModeSwitchTitle: 'Ganti ke mode terang',
-    darkModeSwitchTitle: 'Ganti ke mode gelap',
     footer: {
-      message: `<span class="rans-footer-social"><a href="https://github.com/leonism/rans-booking" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07m0-2.16C8.74 0 8.33.02 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.13 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.02 8.33 0 8.74 0 12s.02 3.67.07 4.95c.06 1.28.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13.67.67 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.02 4.95-.07c1.28-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.13-1.38.67-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.05-1.28.07-1.69.07-4.95s-.02-3.67-.07-4.95c-.06-1.28-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.13C21.32 1.35 20.65.94 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.02 15.26 0 12 0m0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32M12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8m7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0"/></svg></a><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07"/></svg></a><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81M9.55 15.57V8.43L15.82 12l-6.27 3.57"/></svg></a><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.03 24 18.06 24 12.07"/></svg></a></span>Dokumentasi RAnS Booking. Kontak: <a href="https://wa.me/6281226057151">WhatsApp</a> · <a href="mailto:rans@rumahanaksurga.com">rans@rumahanaksurga.com</a>`,
+      message: `<span class="rans-footer-social"><a href="https://github.com/leonism/rans-booking" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://www.instagram.com/rumahanaksurga" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07m0-2.16C8.74 0 8.33.02 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.13 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.02 8.33 0 8.74 0 12s.02 3.67.07 4.95c.06 1.28.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13.67.67 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.02 4.95-.07c1.28-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.13-1.38.67-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.05-1.28.07-1.69.07-4.95s-.02-3.67-.07-4.95c-.06-1.28-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.13C21.32 1.35 20.65.94 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.02 15.26 0 12 0m0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32M12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8m7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0"/></svg></a><a href="https://www.tiktok.com/@rumahanaksurga" target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07"/></svg></a><a href="https://www.youtube.com/@RumahAnakSurga" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81M9.55 15.57V8.43L15.82 12l-6.27 3.57"/></svg></a><a href="https://www.facebook.com/rumahanaksurga/?locale=id_ID" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.03 24 18.06 24 12.07"/></svg></a></span>RAnS Booking docs. Contact: <a href="https://wa.me/6281226057151">WhatsApp</a> · <a href="mailto:rans@rumahanaksurga.com">rans@rumahanaksurga.com</a>`,
       copyright: 'Copyright © Rumah Anak Surga Semarang',
     },
   },

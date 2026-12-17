@@ -703,7 +703,7 @@ h1, h2, h3, h4, h5, h6,
   --vp-c-brand-3: var(--rans-accent);
   --vp-c-brand-soft: rgba(189, 66, 141, 0.18);
 }
-.dark .VPNavBar { background: rgba(15, 23, 42, 0.9) !important; border-bottom: 1px solid #334155 !important; }
+.dark .VPNavBar { background: rgba(15, 23, 42, 0.9) !important; }
 .dark .VPSidebar { background: #0f172a !important; }
 .dark .VPHome { background: #0f172a; }
 .dark .VPFeature,
@@ -938,9 +938,11 @@ body {
 @media (max-width: 959px) {
   .VPNavBar .content-body { display: flex; align-items: center; gap: 8px; }
   .VPNavBarSearch { order: 1; }
-  .rans-mode-toggle { order: 2; }
-  .VPNavBarHamburger { order: 3; }
+  .VPNavBarTranslations { order: 2; }
+  .rans-mode-toggle { order: 3; }
+  .VPNavBarHamburger { order: 4; }
   .VPNavBarExtra { display: none !important; }
+  .VPNavBarAppearance { display: none !important; }
   .VPSocialLinks.VPNavBarSocialLinks { display: none !important; }
 }
 
@@ -1985,4 +1987,82 @@ html.dark .VPButton.alt { border-color: #334155 !important; }
   .vp-doc div[class*='language-'] > button.copy,
   .vp-doc .header-anchor,
   .VPContent { transition: none !important; animation: none !important; }
+}
+
+/* ===== nav fix: dropdown visible, lang toggle styled, mobile icon order ===== */
+/* Raise the whole sticky nav above the reading-progress bar (z-index 40),
+   otherwise the language dropdown paints behind the nav bottom border. */
+.VPNav { z-index: 60 !important; }
+.VPNavBar,
+.VPNavBar > .wrapper,
+.VPNavBar > .wrapper > .container,
+.VPNavBar > .wrapper > .container > .content,
+.VPNavBar .content-body { overflow: visible !important; }
+/* The broad overflow rule above must not reach the hamburger icon container
+   (default overflow:hidden clips the middle bar when it turns into an X). */
+.VPNavBarHamburger .container { overflow: hidden !important; }
+.VPMenu,
+.VPNavBarTranslations .menu { z-index: 90 !important; }
+
+/* Empty social-links wrapper would otherwise render a stray separator after the language toggle. */
+.VPSocialLinks.VPNavBarSocialLinks:empty { display: none !important; }
+
+/* No separator between nav pill and language toggle; same 8px gap as lang to mode toggle */
+.VPNavBarTranslations::before { content: none !important; display: none !important; }
+@media (min-width: 960px) {
+  .VPNavBarTranslations { margin-left: 8px !important; }
+}
+
+/* Language toggle button: same chrome as mode toggle */
+.VPNavBarTranslations .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid var(--vp-c-border) !important;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--vp-c-text-2);
+}
+.VPNavBarTranslations .button:hover { background: #f8fafc; border-color: #cbd5e1 !important; color: var(--vp-c-text-1); }
+html.dark .VPNavBarTranslations .button { background: #1e293b; border-color: #334155 !important; color: #e2e8f0; }
+html.dark .VPNavBarTranslations .button:hover { background: #334155; border-color: #475569 !important; }
+.VPNavBarTranslations .button .option-icon { font-size: 18px; line-height: 1; }
+
+/* Ensure search icon visible */
+.DocSearch-Button .DocSearch-Search-Icon,
+.DocSearch-Button .vp-icon { display: inline-block !important; width: 18px; height: 18px; color: var(--vp-c-text-2); }
+.DocSearch-Button .DocSearch-Button-Container { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
+
+/* Mobile language toggle lives in the top bar, not in the menu dropdown */
+.VPNavScreenTranslations { display: none !important; }
+
+@media (max-width: 959px) {
+  /* show lang toggle on mobile (was hidden by VPNavBarExtra none) */
+  .VPNavBarTranslations { display: flex !important; align-items: center; order: 2; margin-left: 0 !important; }
+  .VPNavBarExtra { display: none !important; }
+  /* icon only: keep the languages glyph, hide the chevron */
+  .VPNavBarTranslations .button { width: 32px !important; height: 32px !important; padding: 0 !important; min-width: 32px; }
+  .VPNavBarTranslations .button .text { display: inline-flex !important; line-height: 1 !important; }
+  .VPNavBarTranslations .button .text-icon { display: none !important; }
+  .VPNavBarTranslations .button .option-icon { margin: 0 !important; }
+  /* mobile icon order: search, lang, theme, hamburger */
+  .VPNavBarSearch { order: 1 !important; }
+  .VPNavBarTranslations { order: 2 !important; }
+  .rans-mode-toggle { order: 3 !important; margin-left: 0 !important; }
+  .VPNavBarHamburger { order: 4 !important; }
+  /* same size */
+  .VPNavBarTranslations .button,
+  .DocSearch-Button,
+  .rans-mode-toggle__btn,
+  .VPNavBarHamburger {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+  }
 }

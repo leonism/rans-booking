@@ -95,8 +95,8 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 [↑ Back to TOC](#table-of-contents)
 
 - **Google Sign-In + RBAC**: no app passwords; backend-enforced permissions. Default roles: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
-- **7 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**.
-- **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. Users can edit their own **Nama tampilan**, **Username**, and profile avatar (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
+- **8 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**, **Profil**.
+- **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. User list shows uploaded avatar (initials fallback). Users can edit their own **Nama tampilan**, **Username**, and profile avatar (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
 - **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
 - **Calendar & capacity**: Bulan/Minggu/Agenda, capacity thresholds, slot breakdown, block/unblock full dates, historical occupancy for past open days.
 - **Global search / command palette** (`Ctrl/⌘+K`, `/`, `F`): bookings, navigation, quick actions; bilingual keywords and filters (`status:`, `email:`, `wa:`, `name:`, `id:`). Includes Akses & Peran/Akun Admin/Peran & Izin.
@@ -131,7 +131,7 @@ Shortcuts are active in the admin dashboard (`/buna/`) and are ignored while typ
 | `/` or `F` | Open global search | Focuses the search flow. |
 | `N` | Create new booking | Only when the user has booking-create permission. |
 | `R` | Refresh admin data | Re-syncs from active backend. |
-| `1`–`7` | Switch admin tab | 1 Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Akses & Peran, 6 Konfigurasi, 7 Sheets & Script. |
+| `1`–`7` | Switch admin tab | 1 Reservasi, 2 Kalender, 3 Email, 4 Log Aktivitas, 5 Akses & Peran, 6 Konfigurasi, 7 Sheets & Script. (Profil available via nav/profile menu.) |
 | `?` | Toggle shortcut help | Opens/closes in-app shortcuts dialog. |
 | `Esc` | Close dialog / palette | Also closes modals/help. |
 

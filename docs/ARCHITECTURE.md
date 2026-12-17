@@ -281,12 +281,12 @@ AdminDashboard
 └─ AdminHeader                 mode badge, last sync, contact email
    SyncErrorBanner             dismissible sync/auth errors
    KpiCards                    pending, approved, today's visitors, config shortcut
-   AdminTabs                   bookings | calendar | emails | logs | access | config | sheets
+   AdminTabs                   bookings | calendar | emails | logs | access | config | sheets | profile
    <Suspense>                  every tab, GlobalSearchPalette, and CreateBookingModal is React.lazy()
       BookingsTab / CalendarTab / EmailsTab / ActivityLogsTab / AccessTab / ConfigTab / SheetsTab
    GlobalSearchPalette         Ctrl/⌘+K command palette: bookings, navigation, quick actions
    CreateBookingModal          one FAB, available on every tab
-   Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–7 tabs, ? help dialog
+   Admin keyboard shortcuts    Ctrl/⌘+K or / F global search, N new booking, R refresh, 1–7 tabs, ? help dialog (Profile tab also available)
 ```
 
 Only the shell (header, tabs, KPI cards) loads eagerly; each tab and the create-booking modal is
@@ -315,8 +315,9 @@ Tabs:
 - **Logs** (`ActivityLogsTab`) — audit trail with actor/target/outcome filters, date range, search,
   pagination, detail modal, copy-to-clipboard, and CSV export. Gated by `audit.view`.
 - **Access** (`AccessTab`) — admin users, roles, and permission assignments: create/suspend/delete
-  users, assign roles, create/edit/delete custom roles, and revoke sessions. Gated by `users.*`,
-  `roles.*`, and `system.manage_sessions`.
+  users, assign roles, create/edit/delete custom roles, and revoke sessions. User rows show uploaded
+  avatar (initials fallback). Gated by `users.*`, `roles.*`, and `system.manage_sessions`.
+- **Profile** (`ProfileTab`) — current admin edits own display name, username, and avatar; changes update the session snapshot used by navbar/Admin shell.
 - **Config** — subtabbed settings with collapsible cards (top card open by default per subtab):
   **Ketersediaan** (interval/jam, hari operasional, waktu blokir + kebijakan override, tanggal
   diblokir), **Alur Reservasi** (alur persetujuan, ubah jadwal, layanan mandiri publik, aturan

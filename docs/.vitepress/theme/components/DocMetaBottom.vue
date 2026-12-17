@@ -2,16 +2,17 @@
 import { computed } from 'vue';
 import { useData } from 'vitepress';
 
-const { page, frontmatter, theme } = useData();
+const { page, frontmatter, theme, lang } = useData();
 const text = computed(() => {
   if (frontmatter.value.layout === 'home') return '';
   const ts = page.value.lastUpdated;
   if (!ts) return '';
   const d = new Date(ts);
-  const formatted = new Intl.DateTimeFormat('id-ID', {
+  const isId = (lang.value || '').startsWith('id');
+  const formatted = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-US', {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(d);
-  const label = theme.value.lastUpdated?.text || 'Terakhir diperbarui';
+  const label = theme.value.lastUpdated?.text || (isId ? 'Terakhir diperbarui' : 'Last updated');
   return `${label}: ${formatted}`;
 });
 </script>

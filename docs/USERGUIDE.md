@@ -71,7 +71,8 @@ Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions
 
 - **Admin Accounts**: add an account with a Google email, display name, username, and role. Users can be suspended, deleted, or have their sessions revoked.
 - **Roles & Permissions**: create/edit custom roles and configure granular permissions. Role/permission/suspension changes revoke active sessions according to policy.
-- **Own Profile**: users can edit their own **Display Name**, **Username**, and profile photo (avatar upload).
+- **Own Profile**: users can edit their own **Display Name**, **Username**, and profile photo (avatar upload) in the **Profile** tab.
+- **Access list avatars**: Access & Roles user rows show the uploaded avatar (initials fallback).
 
 ### 2.3 System Configuration
 

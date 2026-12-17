@@ -4,7 +4,8 @@ import { useData } from 'vitepress';
 
 const KEY = 'rans-docs-toc';
 const open = ref(true);
-const { page, frontmatter } = useData();
+const { page, frontmatter, lang } = useData();
+const isId = computed(() => (lang.value || '').startsWith('id'));
 
 const hasOutline = computed(() => {
   if (frontmatter.value.layout === 'home') return false;
@@ -35,14 +36,14 @@ onMounted(() => {
       type="button"
       class="rans-toc-toggle__btn"
       :aria-pressed="open"
-      :aria-label="open ? 'Sembunyikan daftar isi' : 'Tampilkan daftar isi'"
+      :aria-label="open ? (isId ? 'Sembunyikan daftar isi' : 'Hide table of contents') : (isId ? 'Tampilkan daftar isi' : 'Show table of contents')"
       @click="apply(!open)"
     >
       <span class="rans-toc-toggle__icon" aria-hidden="true">
         <svg v-if="open" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="14" y1="12" y2="12"/><line x1="4" x2="18" y1="18" y2="18"/></svg>
       </span>
-      <span>{{ open ? 'Sembunyikan daftar isi' : 'Tampilkan daftar isi' }}</span>
+      <span>{{ open ? (isId ? 'Sembunyikan daftar isi' : 'Hide table of contents') : (isId ? 'Tampilkan daftar isi' : 'Show table of contents') }}</span>
     </button>
   </div>
 </template>
