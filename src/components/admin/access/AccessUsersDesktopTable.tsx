@@ -6,7 +6,8 @@ import { Button } from '@/src/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
-import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
+import { formatDate } from '@/src/components/admin/access/accessTabUtils';
+import { AccessUserAvatar } from '@/src/components/admin/access/AccessUserAvatar';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useI18n } from '@/src/i18n/LanguageContext';
@@ -79,7 +80,6 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                 const isSelf = session?.user?.id === user.id;
                 const guard = canMutateSuperAdmin({ users, targetId: user.id, nextStatus: 'suspended' });
                 const isActive = user.status === 'active';
-                const initials = getInitials(user.displayName, user.email);
                 const options = roleOptions.some((r) => r.id === user.roleId)
                   ? roleOptions
                   : [{ id: user.roleId, name: user.roleName || user.roleId }, ...roleOptions];
@@ -87,9 +87,7 @@ export const AccessUsersDesktopTable: React.FC<Props> = ({ session, model }) => 
                   <tr key={user.id} className="group align-middle transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/45">
                     <td className="px-3 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark ring-1 ring-brand-primary/10" aria-hidden="true">
-                          {initials}
-                        </div>
+                        <AccessUserAvatar name={user.displayName} email={user.email} avatarUrl={user.avatarUrl} size="sm" />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <div className="font-semibold text-slate-900">{user.displayName || user.email}</div>

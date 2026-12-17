@@ -6,7 +6,8 @@ import { Button } from '@/src/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/src/components/ui/native-select';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
-import { formatDate, getInitials } from '@/src/components/admin/access/accessTabUtils';
+import { formatDate } from '@/src/components/admin/access/accessTabUtils';
+import { AccessUserAvatar } from '@/src/components/admin/access/AccessUserAvatar';
 import type { AccessTabModel } from '@/src/components/admin/access/useAccessTab';
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { useI18n } from '@/src/i18n/LanguageContext';
@@ -57,7 +58,6 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                 const roleSelectOptions = roleOptions.some((r) => r.id === user.roleId)
                   ? roleOptions
                   : [{ id: user.roleId, name: user.roleName || user.roleId }, ...roleOptions];
-                const initials = getInitials(user.displayName, user.email);
                 const isActive = user.status === 'active';
                 return (
                   <article
@@ -65,9 +65,7 @@ export const AccessUsersMobileCards: React.FC<Props> = ({ session, model }) => {
                     className="group rounded-card border border-slate-200/80 bg-white p-4 shadow-surface transition-[box-shadow,border-color,transform] duration-150 hover:border-slate-300/70 hover:shadow-surface-hover"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark ring-1 ring-brand-primary/10" aria-hidden="true">
-                        {initials}
-                      </div>
+                      <AccessUserAvatar name={user.displayName} email={user.email} avatarUrl={user.avatarUrl} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <div className="truncate font-semibold text-slate-900">{user.displayName || user.email}</div>
