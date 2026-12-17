@@ -182,7 +182,7 @@ Apps Script → **Project Settings → Script properties**:
 |---|---|---|
 | `GOOGLE_OAUTH_CLIENT_ID` | your OAuth Web Client ID (`...apps.googleusercontent.com`) | Google Cloud Console → **APIs & Services → Credentials** → your **OAuth 2.0 Client ID (Web application)** → copy **Client ID** (see Step 6.1) |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | your Super Admin email (`you@yourdomain.com`) | The Google/Workspace email you control (same one you will use to sign in) |
-| `LEGACY_KEY_AUTH_ENABLED` | `false` | Set manually after Google Sign-In works |
+| `LEGACY_KEY_AUTH_ENABLED` | unset or `false` | Missing/empty now fails closed. Set `true` only for a documented temporary migration/recovery window. |
 
 > **Override rule:** if `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property is set, Apps Script uses it first and ignores the hardcoded default in `src/utils/gas/15-auth-rbac.gs`. If empty, it falls back to that hardcoded default. (Same idea for local/server env: env value overrides `src/data/rbac.ts` default.)
 
@@ -351,10 +351,11 @@ If sign-in fails, check:
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- Set `LEGACY_KEY_AUTH_ENABLED=false` in Apps Script Script Properties.
+- Keep `LEGACY_KEY_AUTH_ENABLED` unset or explicitly `false`. If it was enabled on an older installation, set it to `false` before normal production use.
 - Enable MFA/2FA for admin Google accounts.
 - Do not share Super Admin account.
 - Add admins by role in **Access & Roles**.
+- After deploying the SHA-256 session registry migration, expect all existing Apps Script admin sessions to be revoked once; administrators must sign in again. Existing spreadsheet backups/version history may still contain historical raw tokens and must be protected under the data-retention policy.
 - Back up Spreadsheet periodically.
 - Record: production URL, `/exec` URL, Spreadsheet ID, OAuth Client ID, deployer owner.
 

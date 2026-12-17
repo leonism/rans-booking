@@ -61,8 +61,8 @@ Otorisasi adalah **RBAC yang ditegakkan backend**. Pengecekan [permission](./GLO
 1. Admin opens `/buna/` and clicks **Continue with Google**.
 2. GIS returns a Google ID credential (JWT) to the frontend.
 3. Frontend sends the credential to the backend (`admin_google_login` webhook action or `POST /api/admin/google-login`).
-4. Backend verifies the token, finds the matching active admin account, creates a server-side session, and returns the session token + user identity/permissions.
-5. Frontend stores only the session token in `[sessionStorage](./GLOSSARY.md#session-storage--sessionstorage)`; it never stores the Google credential as an auth secret.
+4. Backend verifies the token, finds the matching active admin account, and creates a server-side session. Express sets an HttpOnly cookie and returns the user identity/permissions without the bearer token; Apps Script returns the session token for in-memory use.
+5. Session handling depends on the backend: Express returns an `HttpOnly`, `SameSite=Lax` cookie (and `Secure` in production) rather than a token in JSON; Apps Script returns a session token that remains in application memory only; the local demo identity alone may be stored in tab-scoped `sessionStorage`. Remote session tokens are never written to browser Web Storage.
 
 ```mermaid
 sequenceDiagram
@@ -80,8 +80,8 @@ sequenceDiagram
   BE->>Store: Find active AdminUser by sub/email
   Store-->>BE: Admin user + role
   BE->>Store: Create server-side session
-  BE-->>FE: {token, user, permissions, expiresInSeconds}
-  FE->>FE: Store session token in sessionStorage
+  BE-->>FE: Express: HttpOnly cookie + user / Apps Script: session token + user
+  FE->>FE: Keep Apps Script token in memory; do not persist remote tokens to Web Storage
   FE-->>Admin: Authenticated dashboard
 ```
 
@@ -103,13 +103,13 @@ Apps Script memverifikasi lewat `https://oauth2.googleapis.com/tokeninfo?id_toke
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- Sessions are server-side. Apps Script stores the hot-path session [payload](./GLOSSARY.md#payload) in `CacheService` and registers user sessions in the `AdminSessions` sheet for revocation/audit.
-- CacheService entries are capped at 6 hours by Apps Script. On cache miss/eviction, `getSession_` rehydrates a still-valid session from `AdminSessions` and restores it to cache for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live) (capped to 21600s). Registry writes and rehydration retry transient sheet/RBAC read failures to reduce premature logout before `sessionTimeoutHours`.
-- Session expiry is controlled by `securitySettings.sessionTimeoutHours` (existing config).
-- User sessions are revoked on logout, suspension, role/permission changes affecting the user, and administrative session revocation.
-- Concurrent sessions are allowed; revocation targets a user's active sessions.
-- The frontend retries a transient `AUTH_REQUIRED` admin-data refresh once before clearing local session state; a real expired/revoked/invalid session still logs out.
-- `GET /api/admin/me` / `get_auth_me` returns the current authenticated identity and permissions.
+- Sessions are server-side. Apps Script keeps the live session payload in `CacheService`; the `AdminSessions` sheet stores only a SHA-256 digest of the bearer token plus user/expiry/revocation metadata. Cache keys are derived from the same digest.
+- The first Apps Script request after this security migration hashes existing registry tokens and revokes all pre-migration sessions. Admins must sign in again once after deployment. Historical token values are replaced in the current sheet, but backups or prior spreadsheet versions may still contain the old values and must be protected or purged under the organization's retention policy.
+- CacheService entries are capped at 6 hours. On cache miss/eviction, `getSession_` rehydrates a still-valid, non-revoked session from the digest-only registry and restores it to cache for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live) (capped to 21600s).
+- Express browser sessions use a same-origin `HttpOnly`, `SameSite=Lax` cookie, `Secure` in production. Unsafe cookie-authenticated requests require a matching `Origin` (configure `APP_ORIGIN` when a reverse proxy changes the request host). Express keeps its session store in process memory; restarting the process invalidates those sessions.
+- Remote session tokens are kept in application memory only. Express browser clients rely on the HttpOnly cookie; Apps Script tokens are not persisted because the webhook is cross-origin. Only the explicit local demo session may use tab-scoped `sessionStorage`.
+- Full booking PII is not cached in browser Web Storage for API/webhook modes. Browser-local demo mode remains local-only and is not a production security boundary.
+- Session expiry is controlled by `securitySettings.sessionTimeoutHours`. User sessions are revoked on logout, suspension, role/permission changes, and administrative session revocation.
 
 ### 2.4 Jembatan Migrasi Legacy Key Auth
 
@@ -117,8 +117,8 @@ Apps Script memverifikasi lewat `https://oauth2.googleapis.com/tokeninfo?id_toke
 
 `ADMIN_KEY` / `admin_login` legacy hanya dipertahankan sebagai jembatan migrasi terkontrol.
 
-- **Apps Script**: controlled by Script Property `LEGACY_KEY_AUTH_ENABLED`. Set to `false` after Google Sign-In is verified in [production](./GLOSSARY.md#production).
-- **Express**: disabled in production by default. In development it is enabled unless `RANS_DEV_AUTH=false`. It can be explicitly enabled with `RANS_DEV_AUTH=true`.
+- **Apps Script**: controlled by Script Property `LEGACY_KEY_AUTH_ENABLED`. Missing or empty configuration now fails closed (`false`). Set to `true` only for a short, controlled migration or recovery window.
+- **Express**: always disabled when `NODE_ENV=production`. Outside production it is enabled only when a non-empty `ADMIN_KEY` and `RANS_DEV_AUTH=true` are both explicitly configured. There is no built-in fallback credential.
 - Legacy sessions are labeled clearly in audit logs as legacy owner/viewer sessions.
 - Do not use legacy key auth as a permanent production mechanism.
 
@@ -131,7 +131,7 @@ This document includes three Mermaid diagrams; each explains a different auth/RB
 
 | Diagram | Location | What it explains |
 |---|---|---|
-| Sequence diagram | [2.1 Alur Google Sign-In](#21-alur-google-sign-in) | End-to-end login exchange: browser gets a GIS ID credential → frontend sends it to backend (`admin_google_login` / `POST /api/admin/google-login`) → backend verifies token claims (`aud`/`iss`/`exp`/`email_verified`/`sub`) → backend resolves an active `AdminUsers` record and role → backend creates a server-side session → frontend stores only the session token and loads the dashboard. |
+| Sequence diagram | [2.1 Alur Google Sign-In](#21-alur-google-sign-in) | End-to-end login exchange: browser gets a GIS ID credential → backend memverifikasi dan mencocokkan akun admin aktif → Express memasang HttpOnly cookie, sedangkan Apps Script mengembalikan token sesi yang hanya disimpan di memori aplikasi. |
 | Mindmap | [4. Model RBAC](#4-model-rbac) | RBAC structure at a glance: verified Google identity maps to provisioned users/roles/permissions; backend checks the required permission per action (frontend checks are presentation-only); privileged and operational actions are recorded in `ActivityLogs` with actor/target/outcome. |
 | Flowchart | [11.2 Rollback](#112-rollback) | Safe rollout/recovery path: deploy new auth/RBAC version → keep legacy bridge temporarily → verify Google Sign-In → provision users/roles and confirm audit logs → disable legacy bridge. If issues occur, recover by fixing OAuth/provisioning, redeploying the previous Apps Script version, or keeping additive RBAC/audit sheets intact (no audit-history deletion). |
 
@@ -365,8 +365,8 @@ Set in **Apps Script → Project Settings → Script properties**:
 | --- | --- | --- |
 | `GOOGLE_OAUTH_CLIENT_ID` | Yes (Google auth) | OAuth Web Client ID used to verify `aud`. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Recommended | Default: `ransbookingsystem@gmail.com`. Set to your own Google/Workspace email (Script Property), or change source default in `src/data/rbac.ts` line 117 / `src/utils/gas/15-auth-rbac.gs` line 3 for fresh install. |
-| `LEGACY_KEY_AUTH_ENABLED` | Optional | `true/false`. Set `false` after Google Sign-In validation. |
-| `ADMIN_KEY` | Legacy bridge | Existing legacy owner key; keep secret; rotate/disable after migration. |
+| `LEGACY_KEY_AUTH_ENABLED` | Optional | Defaults to `false` when missing or empty. Set `true` only during a controlled migration/recovery window. |
+| `ADMIN_KEY` | Legacy bridge | Optional explicit strong secret for temporary recovery only. Never enable the bridge for normal production use. |
 | `ADMIN_VIEWER_KEY` | Legacy bridge | Optional legacy read-only key. |
 
 ## 9. Manifest Apps Script (`appsscript.json`)
@@ -417,7 +417,7 @@ Example manifest:
 6. In the admin Config tab or env, set the [webhook](./GLOSSARY.md#webhook) URL and Google Client ID.
 7. Sign in with the handover Super Admin email (the `BOOTSTRAP_SUPERADMIN_EMAIL` value) and verify access.
 8. Create additional admin users and assign roles (keep >=2 active Super Admins).
-9. After validation, set `LEGACY_KEY_AUTH_ENABLED=false`.
+9. Confirm `LEGACY_KEY_AUTH_ENABLED=false` (the default when the property is unset).
 
 ## 11. Migrasi dan Rollback
 
@@ -428,7 +428,7 @@ Example manifest:
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
 1. Deploy new code as a new Apps Script version.
-2. Keep legacy key auth enabled temporarily.
+2. Keep legacy key auth disabled by default. Enable it temporarily only when a documented migration exception is required.
 3. Configure Google OAuth Client ID and `BOOTSTRAP_SUPERADMIN_EMAIL` (handover account).
 4. Verify the handover Super Admin email can sign in as Super Admin.
 5. Provision AdminUsers and assign roles.
@@ -439,7 +439,7 @@ Example manifest:
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- **Auth rollback (temporary)**: re-enable `LEGACY_KEY_AUTH_ENABLED=true` only for emergency recovery, then fix Google auth and disable again.
+- **Auth rollback (temporary)**: only if absolutely necessary, explicitly set `LEGACY_KEY_AUTH_ENABLED=true` for a controlled recovery window, then set it back to `false` and redeploy.
 - **Code rollback**: redeploy the previous Apps Script version in the Apps Script deployment UI.
 - **Data rollback**: AdminUsers/Roles/RolePermissions/AdminSessions are additive sheets. Existing Bookings/Settings/ActivityLogs remain intact. Do not delete old audit columns.
 
@@ -463,19 +463,19 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- No Google password/token is stored as an app credential.
-- Session token is stored in `sessionStorage`; GIS credential is used only for login exchange.
-- Backend is authoritative for identity and permissions.
-- All protected routes/actions require valid session + permission.
-- Audit logs record denied access, privileged changes, and auth lifecycle events.
-- Browser-local mode is not a production security boundary.
-- Apps Script webhooks cannot reliably capture end-user IP/User-Agent; those fields may be blank in GAS webhook mode.
+- No Google password is stored or accepted as an application credential; the Google ID token is used only for the login exchange.
+- Express uses an HttpOnly cookie for same-origin browser sessions; Apps Script bearer tokens remain in application memory and are not written to Web Storage.
+- Backend authorization is authoritative. All protected actions require a valid session and permission; cookie-authenticated unsafe Express requests also require a same-origin `Origin`.
+- Apps Script stores token digests, not raw bearer tokens, in the current `AdminSessions` registry. The first deployment of this migration revokes existing sessions.
+- Rate limiting is defense in depth: Apps Script's client bucket is caller-supplied and spoofable, and verified-email limits occur after Google token verification. Put a trusted edge/WAF rate limiter in front of an internet-facing webhook or Express service.
+- Avatar uploads validate allowed MIME declarations, image magic bytes and size, and limit uploads per user. They are not decoded/re-encoded, so these checks are not a complete image-file sanitizer.
+- Audit logs record denied access, privileged changes, and auth lifecycle events. Browser-local mode is not a production security boundary.
 
 ## 13. Keterbatasan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
 - Express RBAC store is in-memory and intended for development/self-hosted parity; production durable storage is Google Sheets via Apps Script.
-- Apps Script execution model has limited request metadata (no reliable end-user IP/User-Agent).
+- Apps Script execution model has limited request metadata (no reliable end-user IP/User-Agent). Its client-ID rate bucket is a best-effort signal, not a trusted IP control; CacheService failures fail closed for rate-limited actions.
 - Session revocation for GAS user sessions relies on CacheService token removal plus the `AdminSessions` registry. CacheService can evict early or hit the 6-hour cap; valid sessions are rehydrated from `AdminSessions` when possible, and transient registry/RBAC lookup failures are retried. Natural expiry still applies.
 - Google OAuth Client ID must be configured for each frontend origin/environment.

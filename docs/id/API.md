@@ -94,7 +94,7 @@ The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Goo
 
 - Primary admin auth: `admin_google_login` (webhook) / `POST /api/admin/google-login` (Express) with a Google ID credential.
 - Backend verifies `aud`, `iss`, `exp`, `email_verified`, and `sub`, then maps the email/subject to an active `AdminUsers` record.
-- Sessions are server-side opaque tokens. Frontend stores only the session token in `[sessionStorage](./GLOSSARY.md#session-storage--sessionstorage)`.
+- Sessions are server-side. Express sets an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production) and does not return the bearer token in JSON. Apps Script returns a session token that the frontend keeps in memory only; remote tokens are not written to `localStorage` or `sessionStorage`. Only the local demo identity may use tab-scoped `sessionStorage`.
 - Every protected action/route checks session validity and required [permission](./GLOSSARY.md#permission). Frontend permission checks are presentation-only.
 
 ```mermaid
@@ -111,9 +111,15 @@ sequenceDiagram
   API->>API: Verify aud/iss/exp/email_verified/sub
   API->>RBAC: Resolve active user + role + permissions
   RBAC-->>API: Authorized admin identity
-  API->>RBAC: Create session token
-  API-->>FE: token + user + permissions
-  FE->>API: Protected action with session token
+  API->>RBAC: Create server-side session
+  alt Express
+    API-->>FE: HttpOnly cookie + user/permissions (no token in JSON)
+    FE->>API: Protected action with same-origin cookie
+  else Apps Script
+    API-->>FE: session token + user/permissions
+    FE->>FE: Keep webhook token in memory only
+    FE->>API: Protected action with in-memory token
+  end
   API->>RBAC: Validate session + permission
   API-->>FE: Authorized response / 401/403
 ```
@@ -135,22 +141,22 @@ Permission groups include dashboard, bookings, calendar, emails, config, audit, 
 - Current user: `get_auth_me` with `{ action, token }`.
 - Logout: `admin_logout`.
 - Admin actions pass `token`/`sessionToken`.
-- [TTL](./GLOSSARY.md#ttl-time-to-live) follows `securitySettings.sessionTimeoutHours`. In Apps Script, session payloads are cached in CacheService (6h cap) and rehydrated from `AdminSessions` on cache miss/eviction for the remaining TTL; transient registry/RBAC lookup failures are retried.
+- [TTL](./GLOSSARY.md#ttl-time-to-live) follows `securitySettings.sessionTimeoutHours`. Apps Script session payloads are cached in CacheService (6h cap) and rehydrated from the digest-only `AdminSessions` registry on cache miss/eviction. The first token-digest migration revokes all pre-migration sessions once; admins must sign in again after that deployment.
 
 ### 2.4 Local API sessions
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
 - Login: `POST /api/admin/google-login` with `{ credential }`.
-- Current user: `GET /api/admin/me` with bearer token.
-- Logout: `POST /api/admin/logout`.
-- Bearer token required for admin routes; route middleware enforces specific permissions.
+- Current user: `GET /api/admin/me`; browser requests use the HttpOnly cookie, while trusted non-browser clients may use a bearer credential.
+- Logout: `POST /api/admin/logout` clears the cookie and revokes the session.
+- Browser admin routes use the HttpOnly same-origin cookie. Cookie-authenticated unsafe methods require a matching `Origin`; configure `APP_ORIGIN` behind a reverse proxy if the public Host differs. Explicit bearer credentials remain supported for trusted clients.
 
 ### 2.5 Legacy key bridge
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-`admin_login` / `POST /api/admin/login` exists only for controlled migration. Disable after [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in) validation (`LEGACY_KEY_AUTH_ENABLED=false`, Express production default disabled).
+Legacy key authentication is **disabled by default**. Apps Script fails closed when `LEGACY_KEY_AUTH_ENABLED` is missing or empty; set it to `true` only for a documented, temporary recovery/migration window. Express always disables legacy login in production and enables it outside production only when a non-empty `ADMIN_KEY` and `RANS_DEV_AUTH=true` are both explicitly configured. No built-in key exists, and initial Apps Script setup does not create one.
 
 ### 2.6 Public self-service auth
 
@@ -420,12 +426,14 @@ Response:
 
 #### 5.4.2 `admin_login`
 
+**Temporary Apps Script recovery/migration action only.** It is disabled unless Script Property `LEGACY_KEY_AUTH_ENABLED=true` is explicitly set. Do not enable it for normal production operation.
+
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Request:
 
 ```json
-{ "action": "admin_login", "key": "YOUR_ADMIN_KEY" }
+{ "action": "admin_login", "key": "YOUR_EXPLICITLY_CONFIGURED_RECOVERY_KEY" }
 ```
 
 Success:
@@ -838,13 +846,13 @@ curl -X POST "https://script.google.com/macros/s/.../exec" \
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
 ```bash
-curl -X POST "http://localhost:3000/api/admin/login" \
+# Sign in with a valid Google ID credential. Express sets an HttpOnly cookie.
+curl -i -c /tmp/rans-cookies.txt -X POST "http://localhost:3000/api/admin/google-login" \
   -H "Content-Type: application/json" \
-  -d '{"key":"rans2026"}'
+  -d '{"credential":"YOUR_GOOGLE_ID_TOKEN"}'
 
-curl "http://localhost:3000/api/bookings" \
-  -H "Authorization: Bearer YOUR_TOKEN"
-```
+# Reuse the cookie jar for protected API requests.
+curl -b /tmp/rans-cookies.txt "http://localhost:3000/api/bookings"
 
 ### 8.5 Local API: public slots
 

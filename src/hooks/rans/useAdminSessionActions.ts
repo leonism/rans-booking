@@ -74,9 +74,9 @@ export function useAdminSessionActions({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ key })
         });
-        if (!data?.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+        if (!data?.success) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
-          token: String(data.token),
+          token: '',
           mode: 'api',
           role: data.role === 'viewer' ? 'viewer' : 'owner'
         };
@@ -158,9 +158,9 @@ export function useAdminSessionActions({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ credential })
         });
-        if (!data?.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+        if (!data?.success) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
-          token: String(data.token),
+          token: '',
           mode: 'api',
           role: data.user?.roleId === 'role_super_admin' || (data.user?.permissions || []).some((p: string) => !p.endsWith('.view')) ? 'owner' : 'viewer',
           user: data.user,

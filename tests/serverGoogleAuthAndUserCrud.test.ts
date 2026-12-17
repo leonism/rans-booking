@@ -101,13 +101,24 @@ test('google login succeeds for provisioned active admin and creates session', a
     const res = await request(app).post('/api/admin/google-login').send({ credential: 'good' });
     assert.equal(res.status, 200);
     assert.equal(res.body.success, true);
-    assert.ok(res.body.token);
+    assert.equal(res.body.token, undefined);
     assert.equal(res.body.user.email, 'admin@example.com');
     assert.equal(res.body.user.roleId, SUPER_ADMIN_ROLE_ID);
+    const setCookie = (res.headers['set-cookie'] as string[] | undefined)?.[0] || '';
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /SameSite=Lax/i);
+    assert.match(setCookie, /rans_admin_session=/i);
+    const cookie = setCookie.split(';')[0];
 
-    const me = await request(app).get('/api/admin/me').set('Authorization', `Bearer ${res.body.token}`);
+    const me = await request(app).get('/api/admin/me').set('Cookie', cookie);
     assert.equal(me.status, 200);
     assert.equal(me.body.user.email, 'admin@example.com');
+
+    const csrf = await request(app).post('/api/admin/users').set('Cookie', cookie).send({
+      email: 'blocked@example.com', displayName: 'Blocked', username: 'blocked-user', roleId: 'role_viewer'
+    });
+    assert.equal(csrf.status, 403);
+    assert.equal(csrf.body.code, 'CSRF_REJECTED');
   } finally { restore(); }
 });
 
@@ -155,4 +166,53 @@ test('admin user CRUD edge cases', async () => {
   sessions.set('self', { role:'owner', type:'user', userId:'usr-sa1', roleId:SUPER_ADMIN_ROLE_ID, expiresAt: Date.now()+60000, permissions:['*'], email:'admin@example.com', displayName:'Admin' } as any);
   const selfDel = await request(app).delete('/api/admin/users/usr-sa1').set({ Authorization: 'Bearer self' });
   assert.equal(selfDel.status, 409);
+});
+
+
+
+test('Google login is rate limited by the verified account identity', async () => {
+  reset();
+  const email = `rate-limit-${Date.now()}@example.com`;
+  const now = new Date().toISOString();
+  adminUsers.set('usr-rate-limit', {
+    id: 'usr-rate-limit', googleSubjectId: '', email, displayName: 'Rate Limit Test',
+    username: 'rate-limit-test', roleId: SUPER_ADMIN_ROLE_ID, status: 'active',
+    createdAt: now, createdBy: 'test', updatedAt: now, updatedBy: 'test', lastLoginAt: '', notes: ''
+  } as any);
+  const app = makeApp();
+  const restore = mockTokenInfo({
+    aud: 'test-client-id', iss: 'https://accounts.google.com',
+    exp: Math.floor(Date.now() / 1000) + 3600, email, email_verified: 'true',
+    sub: 'google-rate-limit-sub', name: 'Rate Limit Test'
+  }, true);
+  try {
+    for (let i = 0; i < 8; i++) {
+      const res = await request(app).post('/api/admin/google-login').send({ credential: 'valid-token' });
+      assert.equal(res.status, 200, `attempt ${i + 1}`);
+    }
+    const blocked = await request(app).post('/api/admin/google-login').send({ credential: 'valid-token' });
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.body.code, 'RATE_LIMITED');
+    assert.ok(Number(blocked.headers['retry-after']) > 0);
+  } finally { restore(); }
+});
+
+test('legacy shared-key login remains disabled in production even with the dev flag', async () => {
+  reset();
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousAdminKey = process.env.ADMIN_KEY;
+  process.env.NODE_ENV = 'production';
+  process.env.ADMIN_KEY = 'test-explicit-legacy-key';
+  process.env.RANS_DEV_AUTH = 'true';
+  try {
+    const app = makeApp();
+    const res = await request(app).post('/api/admin/login').send({ key: 'test-explicit-legacy-key' });
+    assert.equal(res.status, 403);
+    assert.equal(res.body.code, 'LEGACY_AUTH_DISABLED');
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousAdminKey === undefined) delete process.env.ADMIN_KEY;
+    else process.env.ADMIN_KEY = previousAdminKey;
+  }
 });

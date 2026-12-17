@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 function loadGas() {
   const code = fs.readFileSync(new URL('../google-apps-script/Code.gs', import.meta.url), 'utf8');
@@ -14,7 +15,31 @@ function loadGas() {
       getName: () => name,
       getDataRange: () => ({ getValues: () => sheets.get(name)!.length ? sheets.get(name)! : [[]] }),
       getLastRow: () => sheets.get(name)!.length,
-      getRange: () => ({ setValues: (_v:any)=>{}, setValue: (_v:any)=>{} }),
+      getLastColumn: () => Math.max(0, ...sheets.get(name)!.map(values => values.length)),
+      getRange: (row = 1, col = 1, numRows = 1, numCols = 1) => ({
+        getValues: () => {
+          const all = sheets.get(name)!;
+          return all.slice(row - 1, row - 1 + numRows).map(values => values.slice(col - 1, col - 1 + numCols));
+        },
+        setValues: (values:any[][]) => {
+          const all = sheets.get(name)!;
+          for (let i = 0; i < values.length; i++) {
+            const target = all[row - 1 + i] || [];
+            for (let j = 0; j < values[i].length; j++) target[col - 1 + j] = values[i][j];
+            all[row - 1 + i] = target;
+          }
+          return { setFontWeight: () => ({ setBackground: () => {} }), setBackground: () => {} };
+        },
+        setValue: (value:any) => {
+          const all = sheets.get(name)!;
+          const target = all[row - 1] || [];
+          target[col - 1] = value;
+          all[row - 1] = target;
+          return { setFontWeight: () => ({ setBackground: () => {} }), setBackground: () => {} };
+        },
+        setFontWeight: () => ({ setBackground: () => {} }),
+        setBackground: () => {}
+      }),
       appendRow: (row:any[]) => { sheets.get(name)!.push(row); },
       clear: () => { sheets.set(name, []); },
       deleteRow: (_i:number) => {},
@@ -47,7 +72,8 @@ function loadGas() {
       base64Decode: (s:string) => Buffer.from(s,'base64'),
       newBlob: (s:string) => ({ getBytes: () => Array.from(Buffer.from(s)) }),
       DigestAlgorithm: { SHA_256: 'SHA_256' },
-      computeDigest: (_alg:string, bytes:number[]) => bytes.slice(0,32),
+      Charset: { UTF_8: 'UTF_8' },
+      computeDigest: (_alg:string, value:string) => Array.from(createHash('sha256').update(String(value), 'utf8').digest()),
       formatDate: (d:Date) => d.toISOString(),
       sleep: () => {},
     },
@@ -120,4 +146,65 @@ test('GAS normalizeVisitPurposes_ dedupes and falls back', () => {
   const fallback = context.normalizeVisitPurposes_([]);
   assert.ok(Array.isArray(fallback));
   assert.ok(fallback.length > 0);
+});
+
+
+test('GAS session cache keys and registry values use one-way SHA-256 token digests', () => {
+  const { context } = loadGas();
+  const first = context.digestSessionToken_('session-secret-one');
+  const second = context.digestSessionToken_('session-secret-two');
+  assert.match(first, /^[a-f0-9]{64}$/);
+  assert.notEqual(first, second);
+  assert.equal(context.getSessionCacheKey_('session-secret-one'), 'rans_admin_session_' + first);
+});
+
+
+test('GAS session registry migration replaces raw tokens with digests and revokes old sessions', () => {
+  const { context, sheets, props } = loadGas();
+  const rawToken = 'pre-migration-bearer-token';
+  sheets.set('AdminSessions', [
+    ['Token', 'User ID', 'Email', 'Created At', 'Expires At', 'Revoked At', 'IP Address', 'User Agent'],
+    [rawToken, 'user-1', 'admin@example.com', new Date().toISOString(), new Date(Date.now() + 3600000).toISOString(), '', '', '']
+  ]);
+
+  context.getAdminSessionsSheet_();
+  const migrated = sheets.get('AdminSessions')![1];
+  assert.equal(migrated[0], context.digestSessionToken_(rawToken));
+  assert.notEqual(migrated[0], rawToken);
+  assert.ok(String(migrated[5]).length > 0);
+  assert.equal(props.SESSION_TOKEN_DIGEST_MIGRATED_V1, 'true');
+
+  const revokedAt = migrated[5];
+  context.getAdminSessionsSheet_();
+  assert.equal(sheets.get('AdminSessions')![1][5], revokedAt, 'migration runs only once');
+});
+
+
+test('GAS limiter enforces a fixed window without extending it on every request', () => {
+  const { context, cacheStore } = loadGas();
+  const first = context.bumpPublicRateLimit_('test-scope', 'same-client', 2, 60);
+  assert.equal(first.ok, true);
+  const key = 'rl:test-scope:' + context.publicRateLimitDigest_('same-client');
+  const initial = JSON.parse(cacheStore.get(key)!);
+  assert.equal(initial.count, 1);
+
+  const second = context.bumpPublicRateLimit_('test-scope', 'same-client', 2, 60);
+  const middle = JSON.parse(cacheStore.get(key)!);
+  assert.equal(second.ok, true);
+  assert.equal(middle.count, 2);
+  assert.equal(middle.resetAt, initial.resetAt, 'repeated requests must not slide the reset time');
+
+  const third = context.bumpPublicRateLimit_('test-scope', 'same-client', 2, 60);
+  const final = JSON.parse(cacheStore.get(key)!);
+  assert.equal(third.ok, false);
+  assert.equal(final.count, 3);
+  assert.equal(final.resetAt, initial.resetAt);
+});
+
+test('GAS limiter fails closed when CacheService is unavailable', () => {
+  const { context } = loadGas();
+  context.CacheService.getScriptCache = () => { throw new Error('cache unavailable'); };
+  const result = context.bumpPublicRateLimit_('test-scope', 'same-client', 2, 60);
+  assert.equal(result.ok, false);
+  assert.equal(result.unavailable, true);
 });

@@ -161,15 +161,40 @@ function publicClientKey_(payload) {
 }
 
 function bumpPublicRateLimit_(scope, value, limit, windowSeconds) {
-  var cache;
-  try { cache = CacheService.getScriptCache(); } catch (e) { return { ok: true }; }
-  var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
-  var raw = cache.get(key);
-  var count = raw ? parseInt(raw, 10) : 0;
-  if (!isFinite(count) || count < 0) count = 0;
-  count += 1;
-  try { cache.put(key, String(count), Math.max(1, windowSeconds)); } catch (e) {}
-  return { ok: count <= limit, retryAfter: windowSeconds };
+  var windowSize = Math.max(1, Number(windowSeconds) || 60);
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = "rl:" + scope + ":" + publicRateLimitDigest_(value);
+    var now = Date.now();
+    var raw = cache.get(key);
+    var state = null;
+
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && isFinite(Number(parsed.count)) && isFinite(Number(parsed.resetAt))) {
+          state = { count: Math.max(0, Number(parsed.count)), resetAt: Number(parsed.resetAt) };
+        }
+      } catch (parseErr) {
+        // Upgrade compatibility: an older version stored a plain integer.
+        var previousCount = parseInt(raw, 10);
+        if (isFinite(previousCount) && previousCount > 0) {
+          state = { count: previousCount, resetAt: now + windowSize * 1000 };
+        }
+      }
+    }
+
+    if (!state || state.resetAt <= now) {
+      state = { count: 0, resetAt: now + windowSize * 1000 };
+    }
+    state.count += 1;
+    var ttl = Math.max(1, Math.ceil((state.resetAt - now) / 1000));
+    cache.put(key, JSON.stringify(state), ttl);
+    return { ok: state.count <= limit, retryAfter: ttl };
+  } catch (e) {
+    Logger.log("Public rate limiter unavailable for " + scope + ": " + String(e));
+    return { ok: false, retryAfter: windowSize, unavailable: true };
+  }
 }
 
 function checkPublicRateLimit_(action, payload) {
@@ -221,10 +246,6 @@ function doPost(e) {
     }
 
     action = String(payload.action || "");
-    var rateLimit = checkPublicRateLimit_(action, payload);
-    if (!rateLimit.ok) {
-      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
-    }
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
       try {
@@ -235,6 +256,10 @@ function doPost(e) {
       if (!locked) {
         return jsonResponse_({ success: false, error: "Server sedang sibuk. Silakan coba lagi." });
       }
+    }
+    var rateLimit = checkPublicRateLimit_(action, payload);
+    if (!rateLimit.ok) {
+      return jsonResponse_({ success: false, error: rateLimit.error, code: "RATE_LIMITED" });
     }
 
     Logger.log("[DIAG] doPost action=" + action + " bookingId=" + String(payload.bookingId || "") + " status=" + String(payload.status || "") + " rawSkipNotification=" + String(payload.skipNotification) + " type=" + typeof payload.skipNotification);
@@ -381,10 +406,14 @@ function handleAdminGoogleLogin_(payload) {
   if (!credential) {
     return jsonResponse_({ success: false, code: "AUTH_FAILED", error: "Google credential is required." });
   }
+  var clientLimit = bumpPublicRateLimit_("google-login-client", publicClientKey_(payload), 20, 900);
+  if (!clientLimit.ok) return jsonResponse_({ success: false, code: "RATE_LIMITED", error: "Terlalu banyak percobaan masuk. Silakan coba lagi nanti." });
 
   try {
     if (typeof ensureBootstrapSuperAdmin_ === "function") ensureBootstrapSuperAdmin_();
     var google = verifyGoogleIdToken_(credential);
+    var emailLimit = bumpPublicRateLimit_("google-login-email", google.email, 8, 900);
+    if (!emailLimit.ok) return jsonResponse_({ success: false, code: "RATE_LIMITED", error: "Terlalu banyak percobaan masuk untuk akun ini. Silakan coba lagi nanti." });
     var user = findAdminUserBySubject_(google.sub) || findAdminUserByEmail_(google.email);
     if (!user) {
       appendLog_("AUTH_LOGIN_FAILED", "System", "Unauthorized Google login attempt: " + google.email, "", "failed");
@@ -860,7 +889,7 @@ function handleAdminLogout_(payload) {
   var token = getSessionToken_(payload);
   if (token) {
     var actor = getSessionActor_(token);
-    CacheService.getScriptCache().remove(SESSION_CACHE_PREFIX + token);
+    CacheService.getScriptCache().remove(getSessionCacheKey_(token));
     if (typeof markSessionRevoked_ === "function") markSessionRevoked_(token);
     appendLog_("AUTH_LOGOUT", actor ? (actor.displayName || actor.email || "Admin") : "Admin", "Admin logged out", "", "success", {
       targetType: "session",

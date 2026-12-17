@@ -21,7 +21,7 @@ function createLegacySession_(config, role) {
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
   var session = { type: "legacy", role: role === "viewer" ? "viewer" : "owner" };
   CacheService.getScriptCache().put(
-    SESSION_CACHE_PREFIX + token,
+    getSessionCacheKey_(token),
     JSON.stringify(session),
     cacheTtl
   );
@@ -47,7 +47,7 @@ function createUserSession_(config, user, role, meta) {
   };
   var cacheTtl = Math.min(21600, Math.max(60, ttl));
   CacheService.getScriptCache().put(
-    SESSION_CACHE_PREFIX + token,
+    getSessionCacheKey_(token),
     JSON.stringify(session),
     cacheTtl
   );
@@ -62,7 +62,7 @@ function createSession_(config, role) {
 
 function getSession_(token) {
   if (!token) return null;
-  var raw = CacheService.getScriptCache().get(SESSION_CACHE_PREFIX + token);
+  var raw = CacheService.getScriptCache().get(getSessionCacheKey_(token));
   if (!raw) {
     if (typeof rehydrateUserSessionFromRegistry_ === "function") {
       var rehydrated = rehydrateUserSessionFromRegistry_(token);
