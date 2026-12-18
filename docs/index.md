@@ -46,9 +46,9 @@ features:
   <p class="rans-home-lead">Three common paths. Use search <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to a topic.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/INSTALLATION" label="Setup" title="Installation & Handover" desc="From Google Sheet, Apps Script, OAuth, to go-live." icon="setup" />
-    <DocCard href="/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
-    <DocCard href="/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
+    <DocCard href="/docs/INSTALLATION" label="Setup" title="Installation & Handover" desc="From Google Sheet, Apps Script, OAuth, to go-live." icon="setup" />
+    <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
+    <DocCard href="/docs/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
   </div>
 </section>
 
@@ -57,20 +57,20 @@ features:
     <p class="rans-eyebrow">For admins</p>
     <h3 class="rans-home-subheading">Daily work, no guesswork</h3>
     <ul class="rans-home-list">
-      <li><a href="/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
-      <li><a href="/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
-      <li><a href="/FAQ">FAQ</a> — quick answers for common issues.</li>
-      <li><a href="/MANUAL-en">Manual (English)</a> / <a href="/MANUAL-id">Manual (Indonesia)</a>.</li>
+      <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
+      <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
+      <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
+      <li><a href="/docs/MANUAL-en">Manual (English)</a> / <a href="/docs/MANUAL-id">Manual (Indonesia)</a>.</li>
     </ul>
   </div>
   <div class="rans-home-panel">
     <p class="rans-eyebrow">For developers</p>
     <h3 class="rans-home-subheading">Understand before changing</h3>
     <ul class="rans-home-list">
-      <li><a href="/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
-      <li><a href="/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
-      <li><a href="/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
-      <li><a href="/GLOSSARY">Glossary</a> — RAnS domain terms.</li>
+      <li><a href="/docs/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
+      <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
+      <li><a href="/docs/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
+      <li><a href="/docs/GLOSSARY">Glossary</a> — RAnS domain terms.</li>
     </ul>
   </div>
 </section>
