@@ -104,7 +104,7 @@ test('google login succeeds for provisioned active admin and creates session', a
     assert.equal(res.body.token, undefined);
     assert.equal(res.body.user.email, 'admin@example.com');
     assert.equal(res.body.user.roleId, SUPER_ADMIN_ROLE_ID);
-    const setCookie = (res.headers['set-cookie'] as string[] | undefined)?.[0] || '';
+    const setCookie = (res.headers['set-cookie'] as unknown as string[] | undefined)?.[0] || '';
     assert.match(setCookie, /HttpOnly/i);
     assert.match(setCookie, /SameSite=Lax/i);
     assert.match(setCookie, /rans_admin_session=/i);
