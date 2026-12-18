@@ -46,9 +46,9 @@ features:
   <p class="rans-home-lead">Tiga jalur paling umum. Gunakan pencarian <kbd>Ctrl</kbd> <kbd>K</kbd> untuk lompat langsung ke topik.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/id/INSTALLATION" label="Setup" title="Instalasi & Handover" desc="Dari Google Sheet, Apps Script, OAuth, sampai go-live." icon="setup" />
-    <DocCard href="/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
-    <DocCard href="/id/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
+    <DocCard href="/docs/id/INSTALLATION" label="Setup" title="Instalasi & Handover" desc="Dari Google Sheet, Apps Script, OAuth, sampai go-live." icon="setup" />
+    <DocCard href="/docs/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
+    <DocCard href="/docs/id/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
   </div>
 </section>
 
@@ -57,20 +57,20 @@ features:
     <p class="rans-eyebrow">Untuk admin</p>
     <h3 class="rans-home-subheading">Kerja harian, tanpa menduga</h3>
     <ul class="rans-home-list">
-      <li><a href="/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
-      <li><a href="/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
-      <li><a href="/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
-      <li><a href="/id/MANUAL-id">Manual (Indonesia)</a> / <a href="/id/MANUAL-en">Manual (English)</a>.</li>
+      <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
+      <li><a href="/docs/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
+      <li><a href="/docs/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
+      <li><a href="/docs/id/MANUAL-id">Manual (Indonesia)</a> / <a href="/docs/id/MANUAL-en">Manual (English)</a>.</li>
     </ul>
   </div>
   <div class="rans-home-panel">
     <p class="rans-eyebrow">Untuk developer</p>
     <h3 class="rans-home-subheading">Pahami sebelum mengubah</h3>
     <ul class="rans-home-list">
-      <li><a href="/id/ARCHITECTURE">Arsitektur</a> — peta modul dan alur data.</li>
-      <li><a href="/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
-      <li><a href="/id/EMAIL">Email &amp; Notifikasi</a> — template, variabel, perilaku kirim.</li>
-      <li><a href="/id/GLOSSARY">Glosarium</a> — istilah domain RAnS.</li>
+      <li><a href="/docs/id/ARCHITECTURE">Arsitektur</a> — peta modul dan alur data.</li>
+      <li><a href="/docs/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
+      <li><a href="/docs/id/EMAIL">Email &amp; Notifikasi</a> — template, variabel, perilaku kirim.</li>
+      <li><a href="/docs/id/GLOSSARY">Glosarium</a> — istilah domain RAnS.</li>
     </ul>
   </div>
 </section>
