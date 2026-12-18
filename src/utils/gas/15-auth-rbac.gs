@@ -64,7 +64,7 @@ function getAdminUsersSheet_() {
   return getOrCreateSheet_(ADMIN_USERS_SHEET_NAME, [
     "User ID", "Google Subject ID", "Email", "Display Name", "Username",
     "Role ID", "Account Status", "Created At", "Created By", "Updated At", "Updated By",
-    "Last Login At", "Last Login IP", "Notes", "Avatar URL"
+    "Last Login At", "Last Login IP", "Notes", "Avatar URL", "Preferences"
   ]);
 }
 
@@ -561,7 +561,8 @@ function getAdminUsers_() {
       lastLoginAt: toIsoString_(row[11]),
       lastLoginIp: String(row[12] || "").trim(),
       notes: String(row[13] || "").trim(),
-      avatarUrl: String(row[14] || "").trim()
+      avatarUrl: String(row[14] || "").trim(),
+      preferences: parseUserPreferences_(row[15])
     });
   }
   try { CacheService.getScriptCache().put(RBAC_USERS_CACHE_KEY_, JSON.stringify(users), RBAC_CACHE_TTL_SEC_); } catch (e) {}
@@ -616,7 +617,8 @@ function writeAdminUserRow_(user) {
     user.lastLoginAt || "",
     user.lastLoginIp || "",
     user.notes || "",
-    user.avatarUrl || ""
+    user.avatarUrl || "",
+    user.preferences && Object.keys(user.preferences).length ? JSON.stringify(user.preferences) : ""
   ];
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0] || "").trim() === String(user.id)) {
@@ -733,6 +735,32 @@ function parseDriveAvatarFileId_(avatarUrl) {
   var raw = String(avatarUrl || "").trim();
   if (raw.indexOf("gdrive:") !== 0) return "";
   return raw.slice("gdrive:".length).trim();
+}
+
+function parseUserPreferences_(value) {
+  try {
+    var parsed = JSON.parse(String(value || "{}"));
+    return parsed && typeof parsed === "object" ? sanitizeUserPreferences_(parsed) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+/** Keep only known preference fields so a stored value can't inject extra keys. */
+function sanitizeUserPreferences_(value) {
+  var raw = value && typeof value === "object" ? value : {};
+  var prefs = {};
+  if (raw.language === "id" || raw.language === "en") prefs.language = raw.language;
+  if (raw.theme === "light" || raw.theme === "dark" || raw.theme === "system") prefs.theme = raw.theme;
+  if (raw.notifications && typeof raw.notifications === "object") {
+    var keys = ["emailNewBooking", "emailBookingApproved", "emailBookingCancelled", "emailBookingReminder", "emailDailyDigest"];
+    var notifications = {};
+    for (var i = 0; i < keys.length; i++) {
+      if (typeof raw.notifications[keys[i]] === "boolean") notifications[keys[i]] = raw.notifications[keys[i]];
+    }
+    prefs.notifications = notifications;
+  }
+  return prefs;
 }
 
 function resolveAvatarUrlForResponse_(avatarUrl) {

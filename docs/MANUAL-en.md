@@ -965,7 +965,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
-| **Format Tampilan Tanggal** | Display format for dates. | Options from app; default `DD/MM/YYYY`. | Storage remains YYYY-MM-DD. |
+| **Format Tampilan Tanggal** | Display format for dates. | 8 options (`DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `D MMM YYYY`, `D MMMM YYYY`, `YYYY-MM-DD`, `MMMM D, YYYY`, `dddd, D MMMM YYYY`); default `D MMMM YYYY`. | Storage remains YYYY-MM-DD; display only (including emails and preview). |
 | **Format Tampilan Jam** | Display format for time. | 24-hour/12-hour options; default 24-hour. | Storage remains HH:mm. |
 | **Zona Waktu** | Display timezone label. | WIB/WITA/WIT options; default WIB. | Label/display only; does not convert stored HH:mm. |
 
@@ -1320,7 +1320,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | `securitySettings.sessionTimeoutHours` | `6` |
 | `securitySettings.consentVersion` | `v1` |
 | `securitySettings.auditRetentionDays` | `0` (keep forever) |
-| `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-hour / `WIB` |
+| `dateFormat` / `timeFormat` / `timezone` | `D MMMM YYYY` / 24-hour / `WIB` |
 | `publicContent.maintenanceBannerEnabled` | `false` |
 | `publicContent.successConfettiEnabled` / `successConfettiStyle` | `true` / `fireworks` |
 | `visitorFormPolicy.organization` / `donationNotes` | `optional` / `optional` |

@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+5376911133d0";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 5376911133d0";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 5376911133d0";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+643122a58d38";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 643122a58d38";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 643122a58d38";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -688,7 +688,7 @@ function getAdminUsersSheet_() {
   return getOrCreateSheet_(ADMIN_USERS_SHEET_NAME, [
     "User ID", "Google Subject ID", "Email", "Display Name", "Username",
     "Role ID", "Account Status", "Created At", "Created By", "Updated At", "Updated By",
-    "Last Login At", "Last Login IP", "Notes", "Avatar URL"
+    "Last Login At", "Last Login IP", "Notes", "Avatar URL", "Preferences"
   ]);
 }
 
@@ -1185,7 +1185,8 @@ function getAdminUsers_() {
       lastLoginAt: toIsoString_(row[11]),
       lastLoginIp: String(row[12] || "").trim(),
       notes: String(row[13] || "").trim(),
-      avatarUrl: String(row[14] || "").trim()
+      avatarUrl: String(row[14] || "").trim(),
+      preferences: parseUserPreferences_(row[15])
     });
   }
   try { CacheService.getScriptCache().put(RBAC_USERS_CACHE_KEY_, JSON.stringify(users), RBAC_CACHE_TTL_SEC_); } catch (e) {}
@@ -1240,7 +1241,8 @@ function writeAdminUserRow_(user) {
     user.lastLoginAt || "",
     user.lastLoginIp || "",
     user.notes || "",
-    user.avatarUrl || ""
+    user.avatarUrl || "",
+    user.preferences && Object.keys(user.preferences).length ? JSON.stringify(user.preferences) : ""
   ];
   for (var i = 1; i < data.length; i++) {
     if (String(data[i][0] || "").trim() === String(user.id)) {
@@ -1357,6 +1359,32 @@ function parseDriveAvatarFileId_(avatarUrl) {
   var raw = String(avatarUrl || "").trim();
   if (raw.indexOf("gdrive:") !== 0) return "";
   return raw.slice("gdrive:".length).trim();
+}
+
+function parseUserPreferences_(value) {
+  try {
+    var parsed = JSON.parse(String(value || "{}"));
+    return parsed && typeof parsed === "object" ? sanitizeUserPreferences_(parsed) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+/** Keep only known preference fields so a stored value can't inject extra keys. */
+function sanitizeUserPreferences_(value) {
+  var raw = value && typeof value === "object" ? value : {};
+  var prefs = {};
+  if (raw.language === "id" || raw.language === "en") prefs.language = raw.language;
+  if (raw.theme === "light" || raw.theme === "dark" || raw.theme === "system") prefs.theme = raw.theme;
+  if (raw.notifications && typeof raw.notifications === "object") {
+    var keys = ["emailNewBooking", "emailBookingApproved", "emailBookingCancelled", "emailBookingReminder", "emailDailyDigest"];
+    var notifications = {};
+    for (var i = 0; i < keys.length; i++) {
+      if (typeof raw.notifications[keys[i]] === "boolean") notifications[keys[i]] = raw.notifications[keys[i]];
+    }
+    prefs.notifications = notifications;
+  }
+  return prefs;
 }
 
 function resolveAvatarUrlForResponse_(avatarUrl) {
@@ -1933,16 +1961,7 @@ function handleAdminGoogleLogin_(payload) {
       success: true,
       token: token,
       expiresInSeconds: expiresInSeconds,
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName || "",
-        username: user.username || "",
-        roleId: role.id,
-        roleName: role.name,
-        status: user.status,
-        permissions: role.permissions || []
-      }
+      user: safeUserPublic_(user, role)
     });
   } catch (err) {
     appendLog_("AUTH_LOGIN_FAILED", "System", "Google login failed: " + String(err && err.message ? err.message : err), "", "failed");
@@ -2022,6 +2041,7 @@ function safeUserPublic_(user, role) {
     lastLoginIp: user.lastLoginIp || "",
     notes: user.notes || "",
     avatarUrl: avatarUrl || "",
+    preferences: user.preferences && typeof user.preferences === "object" ? user.preferences : {},
     permissions: role && Array.isArray(role.permissions) ? role.permissions : []
   };
 }
@@ -2123,12 +2143,16 @@ function handleUpdateAdminUser_(payload) {
   var wantsNotes = payload.notes !== undefined;
   var wantsDisplayName = payload.displayName !== undefined;
   var wantsUsername = payload.username !== undefined;
+  var wantsPreferences = payload.preferences !== undefined;
 
   if (!isSelf && !sessionHasPermission_(token, "users.edit")) {
     return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   if (isSelf && !sessionHasPermission_(token, "users.edit") && (wantsRole || wantsStatus || wantsNotes)) {
     return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+  if (wantsPreferences && !isSelf) {
+    return forbidden_("Preferensi hanya dapat diubah oleh pemilik akun.");
   }
 
   var before = JSON.parse(JSON.stringify(user));
@@ -2149,6 +2173,7 @@ function handleUpdateAdminUser_(payload) {
   }
 
   if (wantsNotes) user.notes = String(payload.notes || "").trim();
+  if (wantsPreferences) user.preferences = sanitizeUserPreferences_(payload.preferences);
 
   if (wantsRole) {
     var roleAuth = requirePermission_(token, "users.assign_roles");

@@ -216,3 +216,48 @@ test('legacy shared-key login remains disabled in production even with the dev f
     else process.env.ADMIN_KEY = previousAdminKey;
   }
 });
+
+test('self profile update persists preferences and /api/admin/me returns them', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  sessions.set('self-prefs', { role:'owner', type:'user', userId:'usr-sa1', roleId:SUPER_ADMIN_ROLE_ID, expiresAt: Date.now()+60000, permissions:['*'], email:'admin@example.com', displayName:'Admin' } as any);
+  const auth = { Authorization: 'Bearer self-prefs' };
+
+  const patched = await request(app).patch('/api/admin/users/usr-sa1').set(auth)
+    .send({ preferences: { language: 'en', theme: 'dark', notifications: { emailNewBooking: false }, injected: 'nope' } });
+  assert.equal(patched.status, 200);
+  assert.equal(patched.body.user.preferences.language, 'en');
+  assert.equal(patched.body.user.preferences.theme, 'dark');
+  assert.equal(patched.body.user.preferences.notifications.emailNewBooking, false);
+  assert.equal(patched.body.user.preferences.injected, undefined);
+
+  const me = await request(app).get('/api/admin/me').set(auth);
+  assert.equal(me.status, 200);
+  assert.equal(me.body.user.preferences.language, 'en');
+  assert.equal(me.body.user.preferences.theme, 'dark');
+});
+
+test('avatar upload validates image content and returns the stored data URL', async () => {
+  reset();
+  seedSuperAdmin();
+  const app = makeApp();
+  sessions.set('self-avatar', { role:'owner', type:'user', userId:'usr-sa1', roleId:SUPER_ADMIN_ROLE_ID, expiresAt: Date.now()+60000, permissions:['*'], email:'admin@example.com', displayName:'Admin' } as any);
+  const auth = { Authorization: 'Bearer self-avatar' };
+
+  const png = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,0]).toString('base64');
+  const ok = await request(app).post('/api/admin/profile/avatar').set(auth)
+    .send({ fileName: 'a.png', mimeType: 'image/png', dataBase64: png });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.success, true);
+  assert.match(String(ok.body.url), /^data:image\/png;base64,/);
+  assert.equal(adminUsers.get('usr-sa1')?.avatarUrl, ok.body.url);
+
+  const mismatch = await request(app).post('/api/admin/profile/avatar').set(auth)
+    .send({ fileName: 'a.png', mimeType: 'image/png', dataBase64: Buffer.from('not-an-image-at-all').toString('base64') });
+  assert.equal(mismatch.status, 400);
+
+  const me = await request(app).get('/api/admin/me').set(auth);
+  assert.equal(me.status, 200);
+  assert.equal(me.body.user.avatarUrl, ok.body.url);
+});

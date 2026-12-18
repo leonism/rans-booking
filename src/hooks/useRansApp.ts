@@ -5,9 +5,11 @@ import { STORAGE_KEYS } from '@/src/utils/appConstants';
 import {
   loadInitialState,
   persistBookings,
+  persistCachedAvatar,
   persistConfig,
   persistDataMode,
   persistSession,
+  readCachedAvatar,
   readStoredSession
 } from '@/src/utils/appPersistence';
 import { useAppView } from '@/src/hooks/rans/useAppView';
@@ -85,6 +87,10 @@ export function useRansApp() {
       if (!mergedUser.username && prevUser?.username) mergedUser.username = prevUser.username;
       if (!mergedUser.displayName && prevUser?.displayName) mergedUser.displayName = prevUser.displayName;
       if (!mergedUser.avatarUrl && prevUser?.avatarUrl) mergedUser.avatarUrl = prevUser.avatarUrl;
+      // A server payload can omit or fail to resolve the avatar (Drive hiccup),
+      // so fall back to the per-user local cache instead of blanking the menu.
+      if (!mergedUser.avatarUrl) mergedUser.avatarUrl = readCachedAvatar(mergedUser.id);
+      persistCachedAvatar(mergedUser.id, mergedUser.avatarUrl);
       if ((!mergedUser.preferences || Object.keys(mergedUser.preferences).length === 0) && prevUser?.preferences) {
         mergedUser.preferences = prevUser.preferences;
       }
@@ -200,6 +206,9 @@ export function useRansApp() {
     void fetchJson('/api/admin/me').then(async (data) => {
       if (cancelled || !data?.authenticated || !data?.user) return;
       const user = data.user;
+      // Restore the cached avatar before the first paint so the menu never
+      // flashes a blank image while the authoritative refresh runs.
+      if (!user.avatarUrl) user.avatarUrl = readCachedAvatar(user.id);
       const role = user.roleId === 'role_super_admin' ||
         (Array.isArray(user.permissions) && user.permissions.some((p: string) => !p.endsWith('.view')))
         ? 'owner' : 'viewer';

@@ -460,16 +460,7 @@ function handleAdminGoogleLogin_(payload) {
       success: true,
       token: token,
       expiresInSeconds: expiresInSeconds,
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName || "",
-        username: user.username || "",
-        roleId: role.id,
-        roleName: role.name,
-        status: user.status,
-        permissions: role.permissions || []
-      }
+      user: safeUserPublic_(user, role)
     });
   } catch (err) {
     appendLog_("AUTH_LOGIN_FAILED", "System", "Google login failed: " + String(err && err.message ? err.message : err), "", "failed");
@@ -549,6 +540,7 @@ function safeUserPublic_(user, role) {
     lastLoginIp: user.lastLoginIp || "",
     notes: user.notes || "",
     avatarUrl: avatarUrl || "",
+    preferences: user.preferences && typeof user.preferences === "object" ? user.preferences : {},
     permissions: role && Array.isArray(role.permissions) ? role.permissions : []
   };
 }
@@ -650,12 +642,16 @@ function handleUpdateAdminUser_(payload) {
   var wantsNotes = payload.notes !== undefined;
   var wantsDisplayName = payload.displayName !== undefined;
   var wantsUsername = payload.username !== undefined;
+  var wantsPreferences = payload.preferences !== undefined;
 
   if (!isSelf && !sessionHasPermission_(token, "users.edit")) {
     return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
   }
   if (isSelf && !sessionHasPermission_(token, "users.edit") && (wantsRole || wantsStatus || wantsNotes)) {
     return forbidden_("Anda tidak memiliki izin untuk tindakan ini.");
+  }
+  if (wantsPreferences && !isSelf) {
+    return forbidden_("Preferensi hanya dapat diubah oleh pemilik akun.");
   }
 
   var before = JSON.parse(JSON.stringify(user));
@@ -676,6 +672,7 @@ function handleUpdateAdminUser_(payload) {
   }
 
   if (wantsNotes) user.notes = String(payload.notes || "").trim();
+  if (wantsPreferences) user.preferences = sanitizeUserPreferences_(payload.preferences);
 
   if (wantsRole) {
     var roleAuth = requirePermission_(token, "users.assign_roles");

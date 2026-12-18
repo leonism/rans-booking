@@ -4,8 +4,10 @@ import type { AdminRole } from '@/src/types/booking.js';
 import { clearAdminSessionCookie, getBearerToken, logFromRequest, requireAuth, setAdminSessionCookie } from '@/server/auth.js';
 import { consumeRateLimit, enforceRateLimit } from '@/server/rateLimit.js';
 import {
+  adminUsers,
   createUserSession,
   findUserByEmail,
+  findUserById,
   findUserBySubject,
   getRole,
   publicUser,
@@ -107,6 +109,7 @@ export function registerAdminAuthRoutes(app: Express) {
           roleId: role.id,
           roleName: role.name,
           status: user.status,
+          avatarUrl: user.avatarUrl || '',
           permissions
         }
       });

@@ -7,6 +7,7 @@ import { useTheme, type Theme } from '@/src/components/theme-provider';
 import { Button } from '@/src/components/ui/button';
 import { CONFIG_COMPACT_INPUT_CLASS } from '@/src/components/admin/config/shared/fieldStyles';
 import { Tabs } from '@/src/components/ui/Tabs';
+import { STORAGE_KEYS } from '@/src/utils/appConstants';
 
 type ProfileSubTab = 'profile' | 'preferences' | 'notifications';
 type SaveState = 'idle' | 'saving' | 'success' | 'error';
@@ -96,7 +97,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
 
   const draftKey = `rans_profile_draft:${user?.id || 'anon'}`;
   const savedKey = `rans_profile_saved:${user?.id || 'anon'}`;
-  const avatarCacheKey = `rans_profile_avatar:${user?.id || 'anon'}`;
+  const avatarCacheKey = `${STORAGE_KEYS.avatar}:${user?.id || 'anon'}`;
   const readJson = (key: string) => {
     try {
       const raw = localStorage.getItem(key);

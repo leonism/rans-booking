@@ -15,6 +15,13 @@ function makeApp() {
   return app;
 }
 
+/** Visit dates must stay in the future or validation rejects the booking. */
+const FUTURE_DATE = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + 7);
+  return d.toISOString().slice(0, 10);
+})();
+
 function resetState() {
   bookings.length = 0;
   activityLogs.length = 0;
@@ -80,7 +87,7 @@ test('POST /api/bookings creates booking and public feed stays sanitized', async
     visitorName: 'Budi Santoso',
     email: 'budi@example.com',
     whatsapp: '081234567890',
-    visitDate: '2026-12-14',
+    visitDate: FUTURE_DATE,
     timeSlotStart: '09:00',
     visitorCount: 2,
     purpose: 'family_visit',
@@ -98,7 +105,7 @@ test('POST /api/bookings creates booking and public feed stays sanitized', async
   assert.equal(feed.body.bookings[0].visitorName, undefined);
   assert.equal(feed.body.bookings[0].email, undefined);
   assert.equal(feed.body.bookings[0].id, undefined);
-  assert.equal(feed.body.bookings[0].visitDate, '2026-12-14');
+  assert.equal(feed.body.bookings[0].visitDate, FUTURE_DATE);
 });
 
 test('POST /api/bookings rejects invalid payload', async () => {
@@ -133,7 +140,7 @@ test('admin can create and transition booking status; invalid status rejected', 
       visitorName: 'Admin Created',
       email: 'admin-created@example.com',
       whatsapp: '081234567890',
-      visitDate: '2026-12-14',
+      visitDate: FUTURE_DATE,
       timeSlotStart: '10:00',
       visitorCount: 1,
       purpose: 'family_visit'
@@ -160,14 +167,14 @@ test('final-slot capacity enforced at authoritative validation boundary', async 
   const app = makeApp();
   bookings.push({
     id: 'B1', createdAt: '2026-12-01T00:00:00.000Z', visitorName: 'A', email: 'a@example.com', whatsapp: '081200000001',
-    visitDate: '2026-12-14', timeSlotStart: '09:00', timeSlotEnd: '10:00', visitorCount: 9, purpose: 'family_visit', status: 'approved'
+    visitDate: FUTURE_DATE, timeSlotStart: '09:00', timeSlotEnd: '10:00', visitorCount: 9, purpose: 'family_visit', status: 'approved'
   } as any);
 
   const mk = (email: string, visitorCount: number) => ({
     visitorName: 'Visitor',
     email,
     whatsapp: '081234567890',
-    visitDate: '2026-12-14',
+    visitDate: FUTURE_DATE,
     timeSlotStart: '09:00',
     visitorCount,
     purpose: 'family_visit'
@@ -183,7 +190,7 @@ test('final-slot capacity enforced at authoritative validation boundary', async 
   const full = await request(app).post('/api/bookings').send(mk('v3@example.com', 1));
   assert.equal(full.status, 400);
 
-  const accepted = bookings.filter(b => b.visitDate === '2026-12-14' && b.timeSlotStart === '09:00' && (b.status === 'approved' || b.status === 'pending'));
+  const accepted = bookings.filter(b => b.visitDate === FUTURE_DATE && b.timeSlotStart === '09:00' && (b.status === 'approved' || b.status === 'pending'));
   const total = accepted.reduce((s,b)=>s + (Number(b.visitorCount)||0), 0);
   assert.equal(total, 10);
 });

@@ -39,25 +39,42 @@ export const CalendarTab: React.FC<CalendarTabProps> = ({
     <div className="space-y-3 sm:space-y-6">
       <div className="space-y-4 sm:space-y-5 lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-surface lg:ring-1 lg:ring-slate-200/70 dark:lg:bg-slate-900 dark:lg:ring-slate-800">
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5" aria-busy="true" aria-label={String(tr('admin.a11y.loadingCalendar'))}>
-            <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4 lg:col-span-2 lg:row-start-1">
-              <div className="flex items-center justify-between gap-2">
-                <Skeleton className="h-8 w-28 rounded-lg" />
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-8 w-28 rounded-lg" />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-busy="true" aria-label={String(tr('admin.a11y.loadingCalendar'))}>
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-40 rounded-md" />
+                  <Skeleton className="h-3.5 w-56 rounded" />
+                </div>
+                <div className="flex items-center gap-1">
+                  <Skeleton className="h-8 w-20 rounded-lg" />
+                  <Skeleton className="h-8 w-16 rounded-lg" />
+                </div>
               </div>
-              <div className="grid grid-cols-7 gap-2">{Array.from({ length: 7 }).map((_, i) => <Skeleton key={`h-${i}`} className="h-4 w-full rounded" />)}</div>
-              <div className="grid grid-cols-7 gap-2">{Array.from({ length: 35 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl sm:h-20" />)}</div>
+              <div className="mb-1.5 grid grid-cols-7 gap-1 sm:gap-1.5">
+                {Array.from({ length: 7 }).map((_, i) => <Skeleton key={`h-${i}`} className="mx-auto h-3 w-6 rounded" />)}
+              </div>
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+                {Array.from({ length: 35 }).map((_, i) => (
+                  <div key={i} className="flex aspect-square flex-col justify-between rounded-lg border border-slate-200/70 bg-slate-50/40 p-1 sm:rounded-xl sm:p-1.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <Skeleton className="h-3 w-4 rounded" />
+                    <Skeleton className="hidden h-3.5 w-full rounded sm:block" />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:block lg:space-y-5">
-              <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
-                <Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-28" />
-                <div className="space-y-2 pt-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}</div>
-              </div>
-              <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/30 p-4">
-                <Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-28" />
-                <div className="space-y-2 pt-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
-              </div>
+            <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:block lg:space-y-4">
+              {[3, 4].map((rows, panel) => (
+                <div key={panel} className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-32 rounded" />
+                    <Skeleton className="h-3 w-24 rounded" />
+                  </div>
+                  <div className="space-y-2 pt-1">
+                    {Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ) : (

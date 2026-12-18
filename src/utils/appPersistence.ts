@@ -92,6 +92,27 @@ export function readStoredBookings(): Booking[] {
   return [];
 }
 
+/** Cached avatar for a user id, mirrored locally so a partial server payload never blanks it. */
+export function readCachedAvatar(userId: string | undefined): string {
+  if (!userId) return '';
+  try {
+    return localStorage.getItem(`${STORAGE_KEYS.avatar}:${userId}`) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function persistCachedAvatar(userId: string | undefined, avatarUrl: string | undefined): void {
+  if (!userId) return;
+  try {
+    const key = `${STORAGE_KEYS.avatar}:${userId}`;
+    if (avatarUrl) localStorage.setItem(key, avatarUrl);
+    else localStorage.removeItem(key);
+  } catch {
+    // ignore unavailable storage or quota errors
+  }
+}
+
 export function persistSession(session: AdminSession | null) {
   try {
     // Remote sessions stay in application memory. Express uses an HttpOnly

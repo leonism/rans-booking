@@ -23,6 +23,7 @@
 
 - **Variables:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{logoUrl}}`, `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
 - **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}` / `{{logoUrl}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview. `{{logoUrl}}` is derived from that base URL (`/assets/img/rans-logo.png`).
+- **Branded shell fallback:** Custom HTML templates saved before the logo header existed are wrapped by `bodyToHtml_` (GAS) and `renderEmailPreviewHtml` (admin preview) with a logo strip and org footer when the body has no `<img>`. `{{visitDate}}` / `{{previousVisitDate}}` follow the admin **Format Tampilan Tanggal** (`dateFormat`) setting; storage stays ISO `YYYY-MM-DD`.
 - **Admin undo:** Status/reschedule actions use confirm first, then an undo window in the UI. Before finalization (X/timeout), status/schedule/email is not sent yet. If **Urungkan** is clicked after commit already ran/completed, the client restores the previous status/notes/schedule with `skipNotification=true` so notification email is not sent again; calendar sync still runs.
 
 > [!TIP]
@@ -148,7 +149,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -394,7 +395,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -418,7 +419,7 @@ flowchart TD
                   <!-- Left Stub -->
                   <td class="pass-stub" width="31%" valign="middle" align="center" style="background-color: #fdf1f6; border-right: 2px dashed #e5bdd0; padding: 20px 14px; vertical-align: middle; text-align: center;">
                     <div style="background-color: #ffffff; border: 1px solid #f2dce6; border-radius: 12px; padding: 8px; display: inline-block; margin-bottom: 10px;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="RANS Semarang" width="44" style="display: block; width: 44px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="RANS Semarang" width="44" style="display: block; width: 44px; height: auto; border: 0;">
                     </div>
                     <p style="margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #1e293b; text-transform: uppercase;">VISIT PASS</p>
                     <p style="margin: 0 0 12px; font-size: 10px; letter-spacing: 0.12em; color: #64748b; text-transform: uppercase;">SEMARANG</p>
@@ -725,7 +726,7 @@ flowchart TD
                 <tbody><tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" height="48" style="display: block; width: 48px; height: 48px; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" height="48" style="display: block; width: 48px; height: 48px; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -749,7 +750,7 @@ flowchart TD
                   <!-- Left Stub -->
                   <td class="pass-stub" width="31%" valign="middle" align="center" style="background-color: #fdf1f6; border-right: 2px dashed #e5bdd0; padding: 20px 14px; vertical-align: middle; text-align: center;">
                     <div style="background-color: #ffffff; border: 1px solid #f2dce6; border-radius: 12px; padding: 8px; display: inline-block; margin-bottom: 10px;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="RANS Semarang" width="44" style="display: block; width: 44px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="RANS Semarang" width="44" style="display: block; width: 44px; height: auto; border: 0;">
                     </div>
                     <p style="margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #1e293b; text-transform: uppercase;">VISIT PASS</p>
                     <p style="margin: 0 0 12px; font-size: 10px; letter-spacing: 0.12em; color: #64748b; text-transform: uppercase;">SEMARANG</p>
@@ -1013,7 +1014,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -1209,7 +1210,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -1404,7 +1405,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">
@@ -1603,7 +1604,7 @@ flowchart TD
                 <tr>
                   <td style="width: 60px; vertical-align: middle; padding-right: 16px;">
                     <div style="background-color: #ffffff; border-radius: 12px; padding: 6px; display: inline-block;">
-                      <img src="https://rans-booking.pages.dev/assets/img/rumahanaksurga_09862866.png" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
+                      <img src="{{logoUrl}}" alt="Logo Rumah Anak Surga Semarang" width="48" style="display: block; width: 48px; height: auto; border: 0;">
                     </div>
                   </td>
                   <td style="vertical-align: middle;">

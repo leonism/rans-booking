@@ -890,7 +890,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
-| **Format Tampilan Tanggal** | Format tampilan tanggal. | Opsi dari aplikasi; default `DD/MM/YYYY`. | Storage tetap YYYY-MM-DD. |
+| **Format Tampilan Tanggal** | Format tampilan tanggal. | 8 opsi (`DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `D MMM YYYY`, `D MMMM YYYY`, `YYYY-MM-DD`, `MMMM D, YYYY`, `dddd, D MMMM YYYY`); default `D MMMM YYYY`. | Storage tetap YYYY-MM-DD; format hanya tampilan (termasuk email & preview). |
 | **Format Tampilan Jam** | Format tampilan waktu. | Opsi 24-jam/12-jam; default 24-jam. | Storage tetap HH:mm. |
 | **Zona Waktu** | Label timezone tampilan. | Opsi WIB/WITA/WIT; default WIB. | Label/tampilan saja; tidak mengonversi HH:mm tersimpan. |
 
@@ -1245,7 +1245,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | `securitySettings.sessionTimeoutHours` | `6` |
 | `securitySettings.consentVersion` | `v1` |
 | `securitySettings.auditRetentionDays` | `0` (simpan selamanya) |
-| `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-jam / `WIB` |
+| `dateFormat` / `timeFormat` / `timezone` | `D MMMM YYYY` / 24-jam / `WIB` |
 | `publicContent.maintenanceBannerEnabled` | `false` |
 | `publicContent.successConfettiEnabled` / `successConfettiStyle` | `true` / `fireworks` |
 | `visitorFormPolicy.organization` / `donationNotes` | `optional` / `optional` |

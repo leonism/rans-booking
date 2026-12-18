@@ -107,6 +107,8 @@ export function publicUser(user: AdminUser) {
     updatedBy: user.updatedBy,
     lastLoginAt: user.lastLoginAt || '',
     notes: user.notes || '',
+    avatarUrl: user.avatarUrl || '',
+    preferences: user.preferences || {},
     permissions: role?.permissions || []
   };
 }

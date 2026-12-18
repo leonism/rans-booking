@@ -168,7 +168,8 @@ For visitors and caregivers at Rumah Anak Surga Semarang, **RAnS Booking** is th
 
 | Asset | Path | Use |
 | --- | --- | --- |
-| Primary logo image | `public/assets/img/rumahanaksurga_09862866.png` | Navbar, footer, login, modal headers, brand surfaces. |
+| Primary logo image | `public/assets/img/rans-logo.png` | Navbar, footer, login, modal headers, brand surfaces, email headers (`{{logoUrl}}`). |
+| Legacy logo image | `public/assets/img/rumahanaksurga_09862866.png` | Older email templates and print/flyer assets. |
 | App/favicons | `public/assets/img/android-chrome-*`, `favicon-*`, `apple-touch-icon*` | Browser/app identity. |
 
 **Assumption:** A full logo system (horizontal lockup, monochrome, reversed, vector master, clear-space diagram) is not in the repo. Until provided, use the existing logo asset consistently and avoid recreating it.

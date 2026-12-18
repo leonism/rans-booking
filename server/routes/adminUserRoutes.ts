@@ -1,8 +1,9 @@
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import { PERMISSION_CATALOG, SUPER_ADMIN_ROLE_ID } from '@/src/data/rbac.js';
-import type { AdminAccountStatus, AdminUser, PermissionId } from '@/src/types/rbac.js';
+import type { AdminAccountStatus, AdminUser, PermissionId, UserNotificationPrefs, UserPreferences } from '@/src/types/rbac.js';
 import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission, type RequestActor } from '@/server/auth.js';
+import { consumeRateLimit } from '@/server/rateLimit.js';
 import {
   adminUsers,
   canRemoveOrDemoteLastSuperAdmin,
@@ -50,6 +51,52 @@ function patchUserSessions(user: AdminUser): void {
     session.displayName = user.displayName;
     session.username = user.username || '';
   }
+}
+
+const NOTIFICATION_KEYS = [
+  'emailNewBooking',
+  'emailBookingApproved',
+  'emailBookingCancelled',
+  'emailBookingReminder',
+  'emailDailyDigest'
+] as const;
+
+/** Keep only the known preference fields so the payload can't inject anything. */
+function sanitizePreferences(value: unknown): UserPreferences {
+  const raw = value && typeof value === 'object' ? (value as Record<string, any>) : {};
+  const prefs: UserPreferences = {};
+  if (raw.language === 'id' || raw.language === 'en') prefs.language = raw.language;
+  if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'system') prefs.theme = raw.theme;
+  if (raw.notifications && typeof raw.notifications === 'object') {
+    const notifications: UserNotificationPrefs = {};
+    for (const key of NOTIFICATION_KEYS) {
+      if (typeof raw.notifications[key] === 'boolean') notifications[key] = raw.notifications[key];
+    }
+    prefs.notifications = notifications;
+  }
+  return prefs;
+}
+
+const AVATAR_TYPES: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/webp': '.webp'
+};
+
+/** Magic-byte check: the declared MIME type must match the actual file content. */
+function hasValidAvatarSignature(mimeType: string, bytes: Buffer): boolean {
+  if (bytes.length < 12) return false;
+  if (mimeType === 'image/png') {
+    return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') {
+    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP';
+  }
+  return false;
 }
 
 export function registerAdminUserRoutes(app: Express) {
@@ -130,9 +177,13 @@ export function registerAdminUserRoutes(app: Express) {
     const wantsNotes = req.body?.notes !== undefined;
     const wantsDisplayName = req.body?.displayName !== undefined;
     const wantsUsername = req.body?.username !== undefined;
+    const wantsPreferences = req.body?.preferences !== undefined;
 
     if (!isSelf && !requestHasPermission(res, 'users.edit')) {
       return denyPermission(res, 'users.edit');
+    }
+    if (wantsPreferences && !isSelf) {
+      return res.status(403).json({ success: false, error: 'Preferensi hanya dapat diubah oleh pemilik akun.' });
     }
     if (isSelf && !requestHasPermission(res, 'users.edit')) {
       // Self-edit is allowed for profile fields only.
@@ -190,6 +241,7 @@ export function registerAdminUserRoutes(app: Express) {
     user.notes = nextNotes;
     user.roleId = nextRoleId;
     user.status = nextStatus;
+    if (wantsPreferences) user.preferences = sanitizePreferences(req.body.preferences);
 
     user.updatedAt = new Date().toISOString();
     user.updatedBy = actor.email || actor.displayName;
@@ -223,6 +275,58 @@ export function registerAdminUserRoutes(app: Express) {
       }
     });
     res.json({ success: true, user: publicUser(user) });
+  });
+
+  // Mirrors the Apps Script upload route: the image is stored as a data URL on
+  // the in-memory user record (this backend is not durable storage).
+  app.post('/api/admin/profile/avatar', requireAuth, (req, res) => {
+    const actor = actorOf(res);
+    const user = actor.userId ? findUserById(actor.userId) : undefined;
+    if (!user || user.status !== 'active') {
+      return res.status(403).json({ success: false, error: 'Sesi ini tidak dapat mengunggah avatar.' });
+    }
+
+    const limit = consumeRateLimit(`avatar-user:${user.id}`, 5, 60 * 60 * 1000);
+    if (!limit.ok) {
+      res.setHeader('Retry-After', String(limit.retryAfter));
+      return res.status(429).json({ success: false, code: 'RATE_LIMITED', error: 'Terlalu banyak unggahan avatar. Silakan coba lagi nanti.' });
+    }
+
+    const mimeType = String(req.body?.mimeType || '').trim().toLowerCase();
+    const dataBase64 = String(req.body?.dataBase64 || '').trim();
+    if (!AVATAR_TYPES[mimeType]) {
+      return res.status(400).json({ success: false, error: 'Format avatar tidak didukung.' });
+    }
+    if (!dataBase64) {
+      return res.status(400).json({ success: false, error: 'Data avatar kosong.' });
+    }
+    if (dataBase64.length > 2 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'Ukuran avatar maksimal 1,5 MB.' });
+    }
+
+    const bytes = Buffer.from(dataBase64, 'base64');
+    if (!bytes.length) {
+      return res.status(400).json({ success: false, error: 'Data avatar tidak valid.' });
+    }
+    if (bytes.length > 1.5 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'Ukuran avatar maksimal 1,5 MB.' });
+    }
+    if (!hasValidAvatarSignature(mimeType, bytes)) {
+      return res.status(400).json({ success: false, error: 'Isi file tidak cocok dengan format gambar yang dipilih.' });
+    }
+
+    const url = `data:${mimeType};base64,${dataBase64}`;
+    user.avatarUrl = url;
+    user.updatedAt = new Date().toISOString();
+    user.updatedBy = actor.email || actor.displayName;
+    adminUsers.set(user.id, user);
+
+    logFromRequest(res, 'USER_AVATAR_UPDATED', `Updated avatar for ${user.email}`, '', 'success', {
+      targetType: 'user',
+      targetId: user.id,
+      outcome: 'success'
+    });
+    res.json({ success: true, url, user: publicUser(user) });
   });
 
   app.delete('/api/admin/users/:id', requirePermission('users.delete'), (req, res) => {

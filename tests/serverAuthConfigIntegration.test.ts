@@ -8,6 +8,10 @@ import { registerAdminBookingRoutes } from '@/server/routes/adminBookingRoutes.t
 import { activityLogs, bookings, sessions, setSystemConfig, getSystemConfig } from '@/server/state.ts';
 import { DEFAULT_CONFIG } from '@/src/data/mockDatabase.ts';
 
+// Same-origin CSRF checks compare the Origin header with the request host; pin it
+// so supertest's ephemeral port never trips the guard.
+process.env.APP_ORIGIN = 'http://127.0.0.1';
+
 function makeApp() {
   const app = express();
   app.use(express.json());
