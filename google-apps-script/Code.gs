@@ -195,7 +195,7 @@ var DEFAULT_CONFIG = {
     ]
   },
   "securitySettings": {
-    "sessionTimeoutHours": 6,
+    "sessionTimeoutHours": 12,
     "consentVersion": "v1",
     "auditRetentionDays": 0
   },
@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+643122a58d38";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 643122a58d38";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 643122a58d38";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b3f37205b456";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b3f37205b456";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b3f37205b456";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -309,7 +309,7 @@ var BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY = "BOOTSTRAP_SUPERADMIN_EMAIL";
 var LEGACY_KEY_AUTH_ENABLED_PROPERTY = "LEGACY_KEY_AUTH_ENABLED";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
 var SESSION_TOKEN_DIGEST_MIGRATION_PROPERTY = "SESSION_TOKEN_DIGEST_MIGRATED_V1";
-var SESSION_TTL_SECONDS = 6 * 60 * 60;
+var SESSION_TTL_SECONDS = 12 * 60 * 60;
 var BOOKING_SHEET_NAME = "Bookings";
 var SETTINGS_SHEET_NAME = "Settings";
 var LOGS_SHEET_NAME = "ActivityLogs";
@@ -3180,7 +3180,7 @@ function getSessionTtlSeconds_(config) {
     var cfg = config || getSystemConfig_();
     var sec = cfg && cfg.securitySettings ? normalizeSecuritySettings_(cfg.securitySettings) : null;
     var hours = sec && Number(sec.sessionTimeoutHours);
-    if (isFinite(hours) && hours > 0) return Math.min(168, Math.max(1, Math.floor(hours))) * 60 * 60;
+    if (isFinite(hours) && hours > 0) return Math.min(72, Math.max(1, Math.floor(hours))) * 60 * 60;
   } catch (e) {}
   return SESSION_TTL_SECONDS;
 }
@@ -4442,13 +4442,13 @@ function normalizeAutomationSettings_(value, config) {
 }
 
 function normalizeSecuritySettings_(value) {
-  var defaults = { sessionTimeoutHours: 6, consentVersion: "v1", auditRetentionDays: 0 };
+  var defaults = { sessionTimeoutHours: 12, consentVersion: "v1", auditRetentionDays: 0 };
   if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
   var raw = value || {};
   var timeout = Number(raw.sessionTimeoutHours);
   var retention = Number(raw.auditRetentionDays);
   return {
-    sessionTimeoutHours: (raw.sessionTimeoutHours === undefined || !isFinite(timeout)) ? defaults.sessionTimeoutHours : Math.min(168, Math.max(1, Math.floor(timeout))),
+    sessionTimeoutHours: (raw.sessionTimeoutHours === undefined || !isFinite(timeout)) ? defaults.sessionTimeoutHours : Math.min(72, Math.max(1, Math.floor(timeout))),
     consentVersion: String(raw.consentVersion == null ? defaults.consentVersion : raw.consentVersion).trim().slice(0, 40) || defaults.consentVersion,
     auditRetentionDays: (raw.auditRetentionDays === undefined || !isFinite(retention)) ? defaults.auditRetentionDays : Math.min(3650, Math.max(0, Math.floor(retention)))
   };
@@ -4967,7 +4967,7 @@ function buildValidatedBooking_(input, options) {
     initialStatus = config.approvalMode === "auto_confirm" ? "approved" : "pending";
   }
 
-  var secSettings = typeof normalizeSecuritySettings_ === "function" ? normalizeSecuritySettings_(config.securitySettings) : { consentVersion: "v1", sessionTimeoutHours: 6 };
+  var secSettings = typeof normalizeSecuritySettings_ === "function" ? normalizeSecuritySettings_(config.securitySettings) : { consentVersion: "v1", sessionTimeoutHours: 12 };
   var consentVersion = String(b.consentVersion || secSettings.consentVersion || "v1").trim().slice(0, 40) || "v1";
 
   return {

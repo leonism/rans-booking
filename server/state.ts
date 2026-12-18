@@ -34,13 +34,13 @@ export const loginAttempts = new Map<string, { count: number; resetAt: number }>
 export const ADMIN_KEY = String(process.env.ADMIN_KEY || '').trim();
 /** Optional read-only key. When unset, only the owner key can log in. */
 export const ADMIN_VIEWER_KEY = String(process.env.ADMIN_VIEWER_KEY || '').trim();
-export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 /** Session lifetime honors `securitySettings.sessionTimeoutHours` for new logins. */
 export function getSessionTtlMs(): number {
   const hours = Number(getSystemConfig()?.securitySettings?.sessionTimeoutHours);
   if (Number.isFinite(hours) && hours > 0) {
-    return Math.min(168, Math.max(1, Math.floor(hours))) * 60 * 60 * 1000;
+    return Math.min(72, Math.max(1, Math.floor(hours))) * 60 * 60 * 1000;
   }
   return SESSION_TTL_MS;
 }

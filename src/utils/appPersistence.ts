@@ -3,7 +3,7 @@ import type { AdminSession, Booking, DataMode, SystemConfig } from '@/src/types/
 import { STORAGE_KEYS } from '@/src/utils/appConstants';
 import { normalizeBooking, normalizeConfig } from '@/src/utils/bookingTransforms';
 
-const ENV_WEBHOOK_URL = String(import.meta.env.VITE_WEBHOOK_URL || '').trim();
+const ENV_WEBHOOK_URL = String(import.meta.env?.VITE_WEBHOOK_URL || '').trim();
 const LOCAL_DATA_MODE_KEY = 'rans-data-mode';
 
 export function readStoredConfig(): SystemConfig {
@@ -25,11 +25,39 @@ export function readStoredConfig(): SystemConfig {
   return DEFAULT_CONFIG;
 }
 
+/** Fallback lifetime when the login response omits `expiresInSeconds`. */
+const FALLBACK_SESSION_HOURS = 12;
+
+/** Existing absolute expiry for a stored webhook token, so refreshes never extend it. */
+function readStoredWebhookExpiry(token: string): number | null {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null');
+    const expiresAt = Number(parsed?.expiresAt);
+    if (!parsed || parsed.mode !== 'webhook' || parsed.token !== token) return null;
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
+    return expiresAt;
+  } catch {
+    return null;
+  }
+}
+
 function parseStoredSession(raw: string): AdminSession | null {
   try {
     const parsed = JSON.parse(raw);
-    // Only the browser-local demo identity is eligible for tab-scoped storage.
-    // Remote API/webhook credentials must never survive in Web Storage.
+    // The browser-local demo identity is tab-scoped; Apps Script webhook
+    // sessions are device-scoped in localStorage with an expiry (it is the
+    // only credential carrier available: GAS cannot set a cookie).
+    if (parsed && parsed.mode === 'webhook' && typeof parsed.token === 'string' && parsed.token) {
+      const expiresAt = Number(parsed.expiresAt);
+      if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
+      return {
+        token: parsed.token,
+        mode: 'webhook',
+        role: parsed.role === 'viewer' ? 'viewer' : 'owner',
+        user: parsed.user && typeof parsed.user === 'object' ? parsed.user : undefined,
+        expiresInSeconds: Math.max(1, Math.floor((expiresAt - Date.now()) / 1000))
+      };
+    }
     if (parsed && parsed.mode === 'local' && parsed.demo === true && parsed.token === 'local') {
       const user =
         parsed.user && typeof parsed.user === 'object' && typeof parsed.user.roleId === 'string'
@@ -66,8 +94,17 @@ function parseStoredSession(raw: string): AdminSession | null {
 }
 
 export function readStoredSession(): AdminSession | null {
-  // Remove remote bearer credentials written by older releases to localStorage.
-  try { localStorage.removeItem(STORAGE_KEYS.session); } catch { /* ignore */ }
+  try {
+    const localRaw = localStorage.getItem(STORAGE_KEYS.session);
+    if (localRaw) {
+      const session = parseStoredSession(localRaw);
+      if (session?.mode === 'webhook') return session;
+      // Truly legacy or expired record: drop it so it cannot be replayed.
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+  } catch {
+    // ignore malformed or unavailable local storage
+  }
   try {
     const raw = sessionStorage.getItem(STORAGE_KEYS.session);
     if (!raw) return null;
@@ -115,14 +152,39 @@ export function persistCachedAvatar(userId: string | undefined, avatarUrl: strin
 
 export function persistSession(session: AdminSession | null) {
   try {
-    // Remote sessions stay in application memory. Express uses an HttpOnly
-    // same-origin cookie; Apps Script credentials are sent only from memory.
+    // Read the existing expiry before clearing; a refresh must never extend a
+    // session, so the original absolute deadline wins.
+    const existingExpiry = session?.mode === 'webhook' && session.token
+      ? readStoredWebhookExpiry(session.token)
+      : null;
     localStorage.removeItem(STORAGE_KEYS.session);
-    if (session?.mode === 'local' && session.demo === true) {
+    sessionStorage.removeItem(STORAGE_KEYS.session);
+    if (!session) return;
+
+    if (session.mode === 'local' && session.demo === true) {
       sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
-    } else {
-      sessionStorage.removeItem(STORAGE_KEYS.session);
+      return;
     }
+
+    // Apps Script webhook has no cookie channel, so the token is the only way
+    // to survive a reload.
+    if (session.mode === 'webhook' && session.token) {
+      const ttlMs =
+        Number.isFinite(session.expiresInSeconds) && Number(session.expiresInSeconds) > 0
+          ? Number(session.expiresInSeconds) * 1000
+          : FALLBACK_SESSION_HOURS * 60 * 60 * 1000;
+      localStorage.setItem(
+        STORAGE_KEYS.session,
+        JSON.stringify({
+          token: session.token,
+          mode: 'webhook',
+          role: session.role === 'viewer' ? 'viewer' : 'owner',
+          user: session.user,
+          expiresAt: existingExpiry ?? Date.now() + ttlMs
+        })
+      );
+    }
+    // Express `api` sessions ride on the HttpOnly cookie; store nothing.
   } catch {
     // ignore unavailable browser storage
   }

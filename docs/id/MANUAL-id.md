@@ -880,7 +880,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–168. Default: 6. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
+| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–72. Default: 12. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
 | **Versi teks persetujuan (consent)** | Versi consent tercatat pada booking baru. | Teks, maks panjang normalisasi. Default: `v1`. | Ubah saat pedoman/persetujuan publik berubah material. |
 | **Retensi log audit (hari)** | Retensi log audit/error. | 0–3650. Default: 0 (simpan selamanya). | Pembersihan berjalan oleh otomasi harian; 0 berarti tanpa auto-cleanup. |
 
@@ -1242,7 +1242,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 | `thankYouDelayHours` / `automationSettings.autoCompleteGraceHours` | `4` |
 | `notificationSettings.visitorEnabled` / `adminEnabled` | `true` / `true` |
 | `calendarSettings.enabled` / `reminderMinutes` | `true` / `0` |
-| `securitySettings.sessionTimeoutHours` | `6` |
+| `securitySettings.sessionTimeoutHours` | `12` |
 | `securitySettings.consentVersion` | `v1` |
 | `securitySettings.auditRetentionDays` | `0` (simpan selamanya) |
 | `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-jam / `WIB` |

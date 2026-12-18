@@ -92,7 +92,7 @@ The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Goo
 
 - Primary admin auth: `admin_google_login` (webhook) / `POST /api/admin/google-login` (Express) with a Google ID credential.
 - Backend verifies `aud`, `iss`, `exp`, `email_verified`, and `sub`, then maps the email/subject to an active `AdminUsers` record.
-- Sessions are server-side. Express sets an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production) and does not return the bearer token in JSON. Apps Script returns a session token that the frontend keeps in memory only; remote tokens are not written to `localStorage` or `sessionStorage`. Only the local demo identity may use tab-scoped `sessionStorage`.
+- Sessions are server-side. Express sets an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production) and does not return the bearer token in JSON. Apps Script returns a session token that the frontend persists in `localStorage` together with its absolute expiry (GAS is cross-origin and cannot set a cookie). The token is cleared on logout, on auth failure, and when the expiry passes. Only the local demo identity uses tab-scoped `sessionStorage`.
 - Every protected action/route checks session validity and required [permission](./GLOSSARY.md#permission). Frontend permission checks are presentation-only.
 
 ```mermaid
@@ -115,7 +115,7 @@ sequenceDiagram
     FE->>API: Protected action with same-origin cookie
   else Apps Script
     API-->>FE: session token + user/permissions
-    FE->>FE: Keep webhook token in memory only
+    FE->>FE: Persist webhook token + absolute expiry in localStorage
     FE->>API: Protected action with in-memory token
   end
   API->>RBAC: Validate session + permission

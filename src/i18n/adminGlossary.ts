@@ -93,7 +93,11 @@ const ADMIN_GLOSSARY_EN: Record<string, string> = {
   'Pilih minggu keberapa dalam bulan.': 'Pick which week of the month.',
   Hari: 'Day',
   'Pilih hari yang diblokir.': 'Pick the day to block.',
-  'Batas waktu sesi admin (jam)': 'Admin session lifetime (hours)',
+  'Masa berlaku sesi admin (jam)': 'Admin session lifetime (hours)',
+  'Dihitung sejak login berhasil, bukan sejak aktivitas terakhir. Setelah habis, admin harus masuk kembali. Sesi juga berakhir saat logout, akun dinonaktifkan, atau sesi dicabut.':
+    'Counted from a successful login, not from the last activity. When it ends, the admin must sign in again. A session also ends on logout, account suspension, or session revocation.',
+  'Rentang 1-72 jam. Nilai ini adalah batas mutlak dari waktu login, bukan batas tidak aktif.':
+    'Range 1-72 hours. This is an absolute cap from login time, not an idle timeout.',
    'Versi teks persetujuan (consent)': 'Consent text version',
   'ID/versi persetujuan yang dicatat pada reservasi baru. Ubah nilai ini saat teks pedoman/persetujuan publik diperbarui secara material, mis. v2.':
     'Consent ID/version recorded on new bookings. Change this value when the public guidance/consent text is materially updated, e.g. v2.',
@@ -375,7 +379,7 @@ const ADMIN_GLOSSARY_EN: Record<string, string> = {
   "Berlaku pada bulan (opsional)": "Applies in month (optional)",
   "Belum ada aturan berulang. Tambahkan pola di atas untuk memblokir tanggal secara otomatis.": "No recurring rules yet. Add a pattern above to block dates automatically.",
   "? Tanggal yang cocok dengan pola ini tidak lagi diblokir otomatis (kecuali ada blokir manual).": "? Dates matching this pattern are no longer blocked automatically (unless manually blocked).",
-  "Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.": "Control the admin portal session duration after Google login for newly created sessions.",
+  "Masa berlaku sesi portal admin dihitung sejak login Google berhasil, bukan sejak aktivitas terakhir.": "The admin portal session lifetime is counted from a successful Google login, not from the last activity.",
    "Kelola versi persetujuan reservasi dan kebijakan penyimpanan log.": "Manage the booking consent version and log retention policy.",
   "Dicatat pada booking baru untuk jejak kepatuhan/persetujuan.": "Recorded on new bookings for the compliance/consent trail.",
   "Akses baca-saja dapat diberikan melalui kunci viewer terpisah di sisi backend. Log aktivitas dapat difilter dan diekspor ke CSV dari tab": "Read-only access can be granted through a separate viewer key on the backend. Activity logs can be filtered and exported to CSV from the tab",

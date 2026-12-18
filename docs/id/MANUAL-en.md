@@ -955,7 +955,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–168. Default: 6. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
+| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–72. Default: 12. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
 | **Versi teks persetujuan (consent)** | Consent version recorded on new bookings. | Text, max length in normalization. Default: `v1`. | Change when public consent/guidelines change materially. |
 | **Retensi log audit (hari)** | Audit/error log retention. | 0–3650. Default: 0 (keep forever). | Cleanup runs by daily automation; 0 means no auto-cleanup. |
 
@@ -1317,7 +1317,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | `thankYouDelayHours` / `automationSettings.autoCompleteGraceHours` | `4` |
 | `notificationSettings.visitorEnabled` / `adminEnabled` | `true` / `true` |
 | `calendarSettings.enabled` / `reminderMinutes` | `true` / `0` |
-| `securitySettings.sessionTimeoutHours` | `6` |
+| `securitySettings.sessionTimeoutHours` | `12` |
 | `securitySettings.consentVersion` | `v1` |
 | `securitySettings.auditRetentionDays` | `0` (keep forever) |
 | `dateFormat` / `timeFormat` / `timezone` | `DD/MM/YYYY` / 24-hour / `WIB` |

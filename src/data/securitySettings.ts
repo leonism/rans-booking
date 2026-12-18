@@ -1,7 +1,7 @@
 import type { SecuritySettings } from '@/src/types/booking';
 
 export const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
-  sessionTimeoutHours: 6,
+  sessionTimeoutHours: 12,
   consentVersion: 'v1',
   /** 0 = keep audit logs forever (legacy behavior). */
   auditRetentionDays: 0
@@ -16,7 +16,7 @@ export function normalizeSecuritySettings(value: unknown): SecuritySettings {
     sessionTimeoutHours:
       raw.sessionTimeoutHours === undefined || !Number.isFinite(timeout)
         ? DEFAULT_SECURITY_SETTINGS.sessionTimeoutHours
-        : Math.min(168, Math.max(1, Math.floor(timeout))),
+        : Math.min(72, Math.max(1, Math.floor(timeout))),
     consentVersion: String(raw.consentVersion ?? DEFAULT_SECURITY_SETTINGS.consentVersion).trim().slice(0, 40) || DEFAULT_SECURITY_SETTINGS.consentVersion,
     auditRetentionDays:
       raw.auditRetentionDays === undefined || !Number.isFinite(retention)

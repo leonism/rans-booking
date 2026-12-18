@@ -252,7 +252,7 @@ test('new config settings normalize with backward-compatible defaults', () => {
   assert.deepEqual(auto.thankYouDisabledStatuses, ['no_show', 'cancelled']);
 
   const sec = normalizeSecuritySettings({ sessionTimeoutHours: 999, consentVersion: '  v2  ' });
-  assert.equal(sec.sessionTimeoutHours, 168);
+  assert.equal(sec.sessionTimeoutHours, 72);
   assert.equal(sec.consentVersion, 'v2');
   assert.equal(sec.auditRetentionDays, 0);
   assert.equal(normalizeSecuritySettings({ auditRetentionDays: 99999 }).auditRetentionDays, 3650);

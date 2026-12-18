@@ -56,7 +56,9 @@ export function useAdminSessionActions({
         const activeSession: AdminSession = {
           token: String(data.token),
           mode: 'webhook',
-          role: data.role === 'viewer' ? 'viewer' : 'owner'
+          role: data.role === 'viewer' ? 'viewer' : 'owner',
+          user: data.user,
+          expiresInSeconds: Number(data.expiresInSeconds) || undefined
         };
         setSession(activeSession);
         persistSession(activeSession);

@@ -5,7 +5,7 @@ function getSessionTtlSeconds_(config) {
     var cfg = config || getSystemConfig_();
     var sec = cfg && cfg.securitySettings ? normalizeSecuritySettings_(cfg.securitySettings) : null;
     var hours = sec && Number(sec.sessionTimeoutHours);
-    if (isFinite(hours) && hours > 0) return Math.min(168, Math.max(1, Math.floor(hours))) * 60 * 60;
+    if (isFinite(hours) && hours > 0) return Math.min(72, Math.max(1, Math.floor(hours))) * 60 * 60;
   } catch (e) {}
   return SESSION_TTL_SECONDS;
 }
@@ -1267,13 +1267,13 @@ function normalizeAutomationSettings_(value, config) {
 }
 
 function normalizeSecuritySettings_(value) {
-  var defaults = { sessionTimeoutHours: 6, consentVersion: "v1", auditRetentionDays: 0 };
+  var defaults = { sessionTimeoutHours: 12, consentVersion: "v1", auditRetentionDays: 0 };
   if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.parse(JSON.stringify(defaults));
   var raw = value || {};
   var timeout = Number(raw.sessionTimeoutHours);
   var retention = Number(raw.auditRetentionDays);
   return {
-    sessionTimeoutHours: (raw.sessionTimeoutHours === undefined || !isFinite(timeout)) ? defaults.sessionTimeoutHours : Math.min(168, Math.max(1, Math.floor(timeout))),
+    sessionTimeoutHours: (raw.sessionTimeoutHours === undefined || !isFinite(timeout)) ? defaults.sessionTimeoutHours : Math.min(72, Math.max(1, Math.floor(timeout))),
     consentVersion: String(raw.consentVersion == null ? defaults.consentVersion : raw.consentVersion).trim().slice(0, 40) || defaults.consentVersion,
     auditRetentionDays: (raw.auditRetentionDays === undefined || !isFinite(retention)) ? defaults.auditRetentionDays : Math.min(3650, Math.max(0, Math.floor(retention)))
   };

@@ -110,7 +110,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                 {String(t('admin.header.subtitle'))}
               </p>
             )}
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-11)] leading-snug text-slate-500 sm:text-xs">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200/80 shadow-sm dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
                 <span
                   className="relative flex h-2 w-2 shrink-0"

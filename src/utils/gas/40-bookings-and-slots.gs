@@ -326,7 +326,7 @@ function buildValidatedBooking_(input, options) {
     initialStatus = config.approvalMode === "auto_confirm" ? "approved" : "pending";
   }
 
-  var secSettings = typeof normalizeSecuritySettings_ === "function" ? normalizeSecuritySettings_(config.securitySettings) : { consentVersion: "v1", sessionTimeoutHours: 6 };
+  var secSettings = typeof normalizeSecuritySettings_ === "function" ? normalizeSecuritySettings_(config.securitySettings) : { consentVersion: "v1", sessionTimeoutHours: 12 };
   var consentVersion = String(b.consentVersion || secSettings.consentVersion || "v1").trim().slice(0, 40) || "v1";
 
   return {

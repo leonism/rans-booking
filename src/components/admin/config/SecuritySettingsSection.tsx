@@ -33,21 +33,22 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
         defaultOpen
       >
         <div className="space-y-4">
-          <SectionGroup label={tr('Sesi Admin')} helper={tr('Kontrol durasi sesi portal admin setelah login Google untuk sesi yang baru dibuat.')}>
+          <SectionGroup label={tr('Sesi Admin')} helper={tr('Masa berlaku sesi portal admin dihitung sejak login Google berhasil, bukan sejak aktivitas terakhir.')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint
-                  label="Batas waktu sesi admin (jam)"
-                  hint="Google memverifikasi identitas saat login; pengaturan ini menentukan berapa lama sesi portal admin tetap aktif."
+                  label="Masa berlaku sesi admin (jam)"
+                  hint="Dihitung sejak login berhasil, bukan sejak aktivitas terakhir. Setelah habis, admin harus masuk kembali. Sesi juga berakhir saat logout, akun dinonaktifkan, atau sesi dicabut."
                 />
                 <input
                   type="number"
                   min={1}
-                  max={168}
+                  max={72}
                   value={security.sessionTimeoutHours}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ sessionTimeoutHours: Number(e.target.value) || 6 })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => update({ sessionTimeoutHours: Number(e.target.value) || 12 })}
                   className={CONFIG_INPUT_CLASS}
                 />
+                <p className={CONFIG_HELP_CLASS}>{tr('Rentang 1-72 jam. Nilai ini adalah batas mutlak dari waktu login, bukan batas tidak aktif.')}</p>
               </div>
             </div>
           </SectionGroup>
