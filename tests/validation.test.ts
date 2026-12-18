@@ -4,6 +4,19 @@ import { validateNewBooking } from '@/server/validation.ts';
 import { DEFAULT_CONFIG } from '@/src/data/mockDatabase.ts';
 import type { Booking } from '@/src/types/booking.ts';
 
+function futureVisitDate(daysAhead = 7): string {
+  const todayJakarta = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [y, m, d] = todayJakarta.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + daysAhead);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+const VISIT_DATE = futureVisitDate(7);
+const VISIT_MONTH = VISIT_DATE.slice(0, 7).replace('-', '');
+
 function cfg(overrides: Record<string, unknown> = {}) {
   return {
     ...DEFAULT_CONFIG,
@@ -11,7 +24,7 @@ function cfg(overrides: Record<string, unknown> = {}) {
     maxVisitorsPerSlot: 10,
     maxVisitorsPerDay: 25,
     leadTimeHours: 0,
-    maxBookingAdvanceDays: 36500,
+    maxBookingAdvanceDays: 365,
     ...overrides
   } as any;
 }
@@ -21,7 +34,7 @@ function baseInput(overrides: Record<string, unknown> = {}) {
     visitorName: 'Budi Santoso',
     email: 'budi@example.com',
     whatsapp: '081234567890',
-    visitDate: '2026-12-14',
+    visitDate: VISIT_DATE,
     timeSlotStart: '09:00',
     visitorCount: 2,
     purpose: 'family_visit',
@@ -33,12 +46,12 @@ function baseInput(overrides: Record<string, unknown> = {}) {
 
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
-    id: 'RANS-202612-001',
+    id: `RANS-${VISIT_MONTH}-001`,
     createdAt: '2099-01-01T00:00:00.000Z',
     visitorName: 'Existing',
     email: 'old@example.com',
     whatsapp: '081200000000',
-    visitDate: '2026-12-14',
+    visitDate: VISIT_DATE,
     timeSlotStart: '09:00',
     timeSlotEnd: '10:00',
     visitorCount: 5,
@@ -53,9 +66,9 @@ test('accepts a valid public booking', () => {
   assert.equal(res.ok, true);
   assert.equal(res.booking?.visitorName, 'Budi Santoso');
   assert.equal(res.booking?.email, 'budi@example.com');
-  assert.equal(res.booking?.visitDate, '2026-12-14');
+  assert.equal(res.booking?.visitDate, VISIT_DATE);
   assert.equal(res.booking?.timeSlotStart, '09:00');
-  assert.match(res.booking?.id || '', /^RANS-202612-\d{3}$/);
+  assert.match(res.booking?.id || '', new RegExp(`^RANS-${VISIT_MONTH}-\\d{3}$`));
   assert.match(res.booking?.confirmationCode || '', /^KNF-[A-Z2-9]+$/);
 });
 
