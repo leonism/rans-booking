@@ -90,7 +90,7 @@ Go to **System Configuration** (requires `config.edit` permission):
 
 - **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export [CSV](./GLOSSARY.md#csv).
 - **Calendar & Capacity**: view daily/slot load, block dates, monitor occupancy.
-- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. See [Manual: Log Aktivitas](./MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
+- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. See [Manual: Log Aktivitas](./id/MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
 
 ## 3. Important Notes
 

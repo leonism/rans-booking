@@ -60,7 +60,7 @@ features:
       <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
       <li><a href="/docs/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
       <li><a href="/docs/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
-      <li><a href="/docs/id/MANUAL-id">Manual (Indonesia)</a> / <a href="/docs/id/MANUAL-en">Manual (English)</a>.</li>
+      <li><a href="/docs/id/MANUAL-id">Manual (Indonesia)</a> / <a href="/docs/MANUAL-en">Manual (English)</a>.</li>
     </ul>
   </div>
   <div class="rans-home-panel">

@@ -2,7 +2,7 @@
 
 ![Rumah Anak Surga (RAnS)](/assets/img/rans-booking.png)
 
-**RAnS Booking** adalah sistem reservasi kunjungan dan operasional untuk [**Rumah Anak Surga (RAnS) Semarang**](https://rumahanaksurga.com/?ref=rans-booking-system), rumah pengasuhan bayi dan balita terlantar. Sistem ini memberi cara yang sederhana dan hormat bagi keluarga, komunitas, dan donatur untuk merencanakan kunjungan, sekaligus membantu tim RAnS mengoordinasikan jadwal dengan rutinitas harian anak.
+**RAnS Booking** adalah sistem reservasi kunjungan dan operasional untuk [**Rumah Anak Surga (RAnS) Semarang**](https://www.rumahanaksurga.com/?ref=rans-booking-system), rumah pengasuhan bayi dan balita terlantar. Sistem ini memberi cara yang sederhana dan hormat bagi keluarga, komunitas, dan donatur untuk merencanakan kunjungan, sekaligus membantu tim RAnS mengoordinasikan jadwal dengan rutinitas harian anak.
 
 Sistem ini menggabungkan pengalaman booking publik dengan portal admin untuk operasi harian. Pengunjung dapat cek ketersediaan, kirim permintaan reservasi, dan menerima detail konfirmasi yang jelas. Admin dapat meninjau booking, mengelola kapasitas dan pengecualian kalender, mengirim notifikasi, serta menjaga jejak audit aktivitas operasional.
 

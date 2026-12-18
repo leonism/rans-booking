@@ -60,7 +60,7 @@ features:
       <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
       <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
       <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
-      <li><a href="/docs/MANUAL-en">Manual (English)</a> / <a href="/docs/MANUAL-id">Manual (Indonesia)</a>.</li>
+      <li><a href="/docs/MANUAL-en">Manual (English)</a> / <a href="/docs/id/MANUAL-id">Manual (Indonesia)</a>.</li>
     </ul>
   </div>
   <div class="rans-home-panel">
