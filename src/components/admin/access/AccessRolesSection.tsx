@@ -135,7 +135,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
           <form id="access-role-form" onSubmit={handleSaveRole} className={`space-y-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 ${!canEditRoles && !canCreateRoles && !canAssignPermissions ? 'opacity-75' : ''}`}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-medium text-slate-700">
-                Nama role
+                {tr('Nama role')}
                 <input
                   required
                   value={roleForm.name}
@@ -148,7 +148,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                 {roleError && <span id="role-name-error" role="alert" className={`${CONFIG_ERROR_CLASS} mt-1 block`}>{roleError}</span>}
               </label>
               <label className="text-xs font-medium text-slate-700">
-                Deskripsi
+                {tr('Deskripsi')}
                 <input
                   value={roleForm.description}
                   disabled={(!roleForm.id && !canCreateRoles) || (!!roleForm.id && !canEditRoles)}
@@ -161,7 +161,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
             <div className="max-h-[var(--size-panel-scroll-h)] space-y-4 overflow-auto pr-1">
               {PERMISSION_GROUPS.map((group) => (
                 <fieldset key={group.group} className="rounded-lg border border-slate-200 bg-white p-3">
-                  <legend className="px-1 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-600">{group.group}</legend>
+                  <legend className="px-1 text-[length:var(--text-11)] font-semibold uppercase tracking-[length:var(--tracking-label)] text-slate-600">{tr(group.group)}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {group.items.map((permission) => {
                       const checked = roleForm.id === 'role_super_admin' ? true : roleForm.permissions.includes(permission.id);
@@ -180,7 +180,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                             className="mt-0.5"
                           />
                           <span>
-                            <span className="block font-medium text-slate-800">{permission.label}</span>
+                            <span className="block font-medium text-slate-800">{tr(permission.label)}</span>
                             <span className="block text-2xs leading-snug text-slate-500">{tr(permission.description)}</span>
                           </span>
                         </label>

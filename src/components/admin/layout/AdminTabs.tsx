@@ -53,8 +53,8 @@ const TAB_DEFS: Array<{
   { id: 'notifications', labelKey: 'admin.nav.notifications', shortKey: 'admin.nav.notificationsShort', icon: Bell },
   { id: 'logs', labelKey: 'admin.nav.logs', shortKey: 'admin.nav.logsShort', icon: History },
   { id: 'access', labelKey: 'admin.nav.access', shortKey: 'admin.nav.accessShort', icon: Shield },
-  { id: 'settings', labelKey: 'admin.nav.settings', shortKey: 'admin.nav.settingsShort', icon: Settings },
-  { id: 'profile', labelKey: 'admin.nav.profile', shortKey: 'admin.nav.profileShort', icon: UserRound }
+  { id: 'profile', labelKey: 'admin.nav.profile', shortKey: 'admin.nav.profileShort', icon: UserRound },
+  { id: 'settings', labelKey: 'admin.nav.settings', shortKey: 'admin.nav.settingsShort', icon: Settings }
 ];
 
 export const AdminTabs: React.FC<AdminTabsProps> = ({
@@ -405,7 +405,6 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                         </button>
                       );
                     })}
-                    {null}
                   </div>
                 </div>
               </div>

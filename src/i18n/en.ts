@@ -422,6 +422,8 @@ export const en = {
       configShort: 'Config',
       profile: 'Profile',
       profileShort: 'Profile',
+      manual: 'Manual',
+      manualShort: 'Manual',
       more: 'Others',
       search: 'Search',
       logout: 'Log out',

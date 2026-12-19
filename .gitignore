@@ -16,6 +16,7 @@ opencode.json
 .opencode
 test-results/
 .archify
+todo.txt
 
 # VitePress docs (generated)
 docs/.vitepress/dist/

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, HelpCircle, LogOut, MapPin, Moon, RefreshCw, Sun, User } from 'lucide-react';
+import { BookOpen, Calendar, HelpCircle, LogOut, MapPin, Moon, RefreshCw, Sun, User } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useTheme } from '@/src/components/theme-provider';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -33,6 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   sessionUser = null,
 }) => {
   const { language, setLanguage, t } = useI18n();
+  const manualHref = language === 'id' ? 'https://rans-booking.pages.dev/docs/id/MANUAL-id' : 'https://rans-booking.pages.dev/docs/MANUAL-en';
   const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -232,18 +233,31 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{sessionUser?.displayName || sessionUser?.username || 'Admin'}</p>
                           {sessionUser?.email && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{sessionUser.email}</p>}
                         </div>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            window.dispatchEvent(new CustomEvent('rans:open-admin-tab', { detail: 'profile' }));
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-rose-50 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-rose-200"
-                        >
-                          <User className="h-4 w-4" aria-hidden="true" />
-                          <span>{String(t('admin.nav.profile'))}</span>
-                        </button>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              window.dispatchEvent(new CustomEvent('rans:open-admin-tab', { detail: 'profile' }));
+                            }}
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-rose-50 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-rose-200"
+                          >
+                            <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{String(t('admin.nav.profile'))}</span>
+                          </button>
+                          <a
+                            href={manualHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            role="menuitem"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-rose-50 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-rose-200"
+                          >
+                            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{String(t('admin.nav.manual'))}</span>
+                          </a>
+                        </div>
                         <div className="my-1 h-px bg-slate-200 dark:bg-slate-700" />
 
                         <div className="px-2 py-2">

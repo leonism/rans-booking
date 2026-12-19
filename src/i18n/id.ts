@@ -422,6 +422,8 @@ export const id = {
       configShort: 'Config',
       profile: 'Profil',
       profileShort: 'Profil',
+      manual: 'Panduan',
+      manualShort: 'Panduan',
       more: 'Lainnya',
       search: 'Cari',
       logout: 'Keluar',

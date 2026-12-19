@@ -2484,7 +2484,7 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
 - **Bootstrap Super Admin**: `BOOTSTRAP_SUPERADMIN_EMAIL` (default `ransbookingsystem@gmail.com`) is provisioned idempotently. No email-claim; verified Google token must match. Last active Super Admin cannot be demoted/suspended/deleted (system guard). For handover, set the new controlled email before first sign-in.
 - **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
-- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
+- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–72 h, 12 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
 - **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
 - **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
 - **[Lockout](./GLOSSARY.md#lockout)**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
@@ -8208,7 +8208,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–168. Default: 6. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
+| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–72. Default: 12. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
 | **Versi teks persetujuan (consent)** | Consent version recorded on new bookings. | Text, max length in normalization. Default: `v1`. | Change when public consent/guidelines change materially. |
 | **Retensi log audit (hari)** | Audit/error log retention. | 0–3650. Default: 0 (keep forever). | Cleanup runs by daily automation; 0 means no auto-cleanup. |
 
@@ -9475,7 +9475,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–168. Default: 6. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
+| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–72. Default: 12. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
 | **Versi teks persetujuan (consent)** | Versi consent tercatat pada booking baru. | Teks, maks panjang normalisasi. Default: `v1`. | Ubah saat pedoman/persetujuan publik berubah material. |
 | **Retensi log audit (hari)** | Retensi log audit/error. | 0–3650. Default: 0 (simpan selamanya). | Pembersihan berjalan oleh otomasi harian; 0 berarti tanpa auto-cleanup. |
 
@@ -14795,7 +14795,7 @@ quota not exceeded. Unknown purposes fall back to `other`; notes are trimmed to 
 - **Primary auth**: Google Sign-In. `admin_google_login` verifies Google ID token (`aud`, `iss`, `exp`, `email_verified`, `sub`) via Google tokeninfo and maps email/subject to an active `AdminUsers` record.
 - **Bootstrap Super Admin**: `BOOTSTRAP_SUPERADMIN_EMAIL` (default `ransbookingsystem@gmail.com`) is provisioned idempotently. No email-claim; verified Google token must match. Last active Super Admin cannot be demoted/suspended/deleted (system guard). For handover, set the new controlled email before first sign-in.
 - **RBAC**: Roles and permissions live in `Roles`/`RolePermissions`; users live in `AdminUsers`. Every protected handler checks session + required permission (`requirePermission_`). Frontend checks are presentation-only.
-- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–168 h, 6 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
+- **Sessions**: random UUIDs stored in `CacheService` (hot path) and tracked in `AdminSessions` sheet for revocation/audit. CacheService entries are capped at 6h; on cache miss/eviction, valid sessions are rehydrated from `AdminSessions` for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live). Session TTL follows `securitySettings.sessionTimeoutHours` (1–72 h, 12 h fallback). Sessions are revoked on logout, suspension, role/permission changes, and admin revocation.
 - **Legacy key bridge**: `admin_login` with `ADMIN_KEY`/`ADMIN_VIEWER_KEY` is a controlled migration bridge. `LEGACY_KEY_AUTH_ENABLED` controls GAS bridge; Express disables it in production by default. Disable after Google Sign-In validation.
 - **Audit attribution**: `setAuditRequestContext_` resolves the request actor once per `doPost`; `appendLog_` records actor identity, target, previous/new values, request ID, outcome. IP/User-Agent are unavailable in GAS webhook mode.
 - **[Lockout](./GLOSSARY.md#lockout)**: legacy key login keeps global brute-force lockout (5 failures / 15 min). Google Sign-In failures are logged as audit events; token verification rejects invalid audience/issuer/expiry.
@@ -20398,7 +20398,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–168. Default: 6. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
+| **Batas waktu sesi admin (jam)** | Admin session TTL. | 1–72. Default: 12. | Applies to new sessions after save; existing sessions keep old TTL until expiry. |
 | **Versi teks persetujuan (consent)** | Consent version recorded on new bookings. | Text, max length in normalization. Default: `v1`. | Change when public consent/guidelines change materially. |
 | **Retensi log audit (hari)** | Audit/error log retention. | 0–3650. Default: 0 (keep forever). | Cleanup runs by daily automation; 0 means no auto-cleanup. |
 
@@ -21665,7 +21665,7 @@ Buka **Konfigurasi Sistem**. Ini adalah pusat aturan operasional untuk ketersedi
 
 | Field (UI) | Fungsinya | Opsi / default | Waspada |
 |---|---|---|---|
-| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–168. Default: 6. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
+| **Batas waktu sesi admin (jam)** | TTL sesi admin. | 1–72. Default: 12. | Berlaku untuk sesi baru setelah simpan; sesi lama tetap memakai TTL lama sampai kedaluwarsa. |
 | **Versi teks persetujuan (consent)** | Versi consent tercatat pada booking baru. | Teks, maks panjang normalisasi. Default: `v1`. | Ubah saat pedoman/persetujuan publik berubah material. |
 | **Retensi log audit (hari)** | Retensi log audit/error. | 0–3650. Default: 0 (simpan selamanya). | Pembersihan berjalan oleh otomasi harian; 0 berarti tanpa auto-cleanup. |
 
