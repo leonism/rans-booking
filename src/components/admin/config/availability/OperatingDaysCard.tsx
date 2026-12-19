@@ -151,8 +151,8 @@ export const OperatingDaysCard: React.FC<OperatingDaysCardProps> = ({ localConfi
         </div>
 
         <SectionGroup
-          label="Jam Khusus per Hari"
-          helper={`Default: ${globalStart} - ${globalEnd}. Hari tanpa jam khusus mengikuti default.`}
+          label={tr('Jam Khusus per Hari')}
+          helper={`${tr('Default')}: ${globalStart} - ${globalEnd}. ${tr('Hari tanpa jam khusus mengikuti default.')}`}
           action={
             <button
               type="button"

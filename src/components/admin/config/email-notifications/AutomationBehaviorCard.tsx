@@ -97,7 +97,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
         </div>
       <SectionGroup label={tr('Pengaturan waktu')} helper={tr('Tentukan waktu pengingat dan jeda penyelesaian otomatis.')}>
             <div>
-              <LabelHint label="Pengingat Sebelum Kunjungan" hint="Berapa lama sebelum kunjungan pengingat dikirim. Pilih 0 untuk menonaktifkan. Pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif." />
+              <LabelHint label={tr('Pengingat Sebelum Kunjungan')} hint={tr("Berapa lama sebelum kunjungan pengingat dikirim. Pilih 0 untuk menonaktifkan. Pastikan toggle 'Kirim pengingat kunjungan' dan event 'Pengingat kunjungan' aktif.")} />
               <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={String(localConfig.reminderLeadHours)}
                 onChange={(e) => {
@@ -115,9 +115,9 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
                     const totalMinutes = Math.round(hours * 60);
                     const h = Math.floor(totalMinutes / 60);
                     const m = totalMinutes % 60;
-                    if (h === 0) return `${m} menit sebelum kunjungan`;
-                    if (m === 0) return `${h} jam sebelum kunjungan`;
-                    return `${h} jam ${m} menit sebelum kunjungan`;
+                    if (h === 0) return `${m} ${tr('menit sebelum kunjungan')}`;
+                    if (m === 0) return `${h} ${tr('jam sebelum kunjungan')}`;
+                    return `${h} ${tr('jam')} ${m} ${tr('menit sebelum kunjungan')}`;
                   };
                   const base: number[] = [];
                   for (let m = 0; m <= 24 * 60; m += 15) base.push(m / 60);
@@ -134,7 +134,7 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
               </NativeSelect>
             </div>
             <div>
-              <LabelHint label="Jeda Penyelesaian Otomatis" hint="Jeda setelah kunjungan selesai sebelum reservasi otomatis ditandai Selesai. Jeda ini juga dipakai sebelum mengirim email ucapan terima kasih." />
+              <LabelHint label={tr('Jeda Penyelesaian Otomatis')} hint={tr('Jeda setelah kunjungan selesai sebelum reservasi otomatis ditandai Selesai. Jeda ini juga dipakai sebelum mengirim email ucapan terima kasih.')} />
               <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                 value={String(automationSettings.autoCompleteGraceHours)}
                 onChange={(e) => {
@@ -148,13 +148,13 @@ export const AutomationBehaviorCard: React.FC<AutomationBehaviorCardProps> = ({ 
               >
                 {(() => {
                   const formatDuration = (hours: number) => {
-                    if (hours === 0) return '0 (langsung)';
+                    if (hours === 0) return tr('0 (langsung)');
                     const totalMinutes = Math.round(hours * 60);
                     const h = Math.floor(totalMinutes / 60);
                     const m = totalMinutes % 60;
-                    if (h === 0) return `${m} menit setelah kunjungan`;
-                    if (m === 0) return `${h} jam setelah kunjungan`;
-                    return `${h} jam ${m} menit setelah kunjungan`;
+                    if (h === 0) return `${m} ${tr('menit setelah kunjungan')}`;
+                    if (m === 0) return `${h} ${tr('jam setelah kunjungan')}`;
+                    return `${h} ${tr('jam')} ${m} ${tr('menit setelah kunjungan')}`;
                   };
                   const base: number[] = [];
                   for (let m = 0; m <= 24 * 60; m += 15) base.push(m / 60);

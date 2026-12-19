@@ -57,10 +57,10 @@ export const OperatingHoursCard: React.FC<OperatingHoursCardProps> = ({ localCon
             setLocalConfig((prev) => ({ ...prev, slotIntervalMinutes: Number(e.target.value) }))
           }
         >
-          <NativeSelectOption value={30}>30 Menit per sesi</NativeSelectOption>
-          <NativeSelectOption value={45}>45 Menit per sesi</NativeSelectOption>
-          <NativeSelectOption value={60}>60 Menit (1 jam) per sesi</NativeSelectOption>
-          <NativeSelectOption value={90}>90 Menit (1,5 jam) per sesi</NativeSelectOption>
+          <NativeSelectOption value={30}>{tr('30 Menit per sesi')}</NativeSelectOption>
+          <NativeSelectOption value={45}>{tr('45 Menit per sesi')}</NativeSelectOption>
+          <NativeSelectOption value={60}>{tr('60 Menit (1 jam) per sesi')}</NativeSelectOption>
+          <NativeSelectOption value={90}>{tr('90 Menit (1,5 jam) per sesi')}</NativeSelectOption>
         </NativeSelect>
       </div>
       <div className="min-w-0">

@@ -100,7 +100,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({
           <div className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="mb-2">
               <div className="flex items-center gap-1.5">
-                <p className="text-xs font-medium text-slate-800">Penerima tambahan</p>
+                <p className="text-xs font-medium text-slate-800">{tr('Penerima tambahan')}</p>
                 <Tooltip>
                   <TooltipTrigger>
                     <button type="button" className="inline-flex text-slate-500 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary rounded-sm" aria-label={String(t('admin.a11y.infoAdditionalRecipients'))}>

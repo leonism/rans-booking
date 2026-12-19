@@ -164,7 +164,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                           <div className="sm:col-span-2">
                             <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700">
                               <span>{tr('Mode Persetujuan Tujuan')}</span>
-                              <InlineInfo label="Mode Persetujuan Tujuan" hint="Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui." />
+                              <InlineInfo label={tr('Mode Persetujuan Tujuan')} hint={tr('Override mode persetujuan untuk tujuan ini. Ikuti mode global, wajib manual, atau otomatis disetujui.')} />
                             </label>
                             <NativeSelect
                               value={purpose.approvalMode || 'inherit'}
@@ -174,7 +174,7 @@ export const VisitPurposesSection: React.FC<VisitPurposesSectionProps> = ({
                               }}
                               className={CONFIG_SELECT_ALIGN_CLASS}
                             >
-                              <NativeSelectOption value="inherit">Ikuti mode global</NativeSelectOption>
+                              <NativeSelectOption value="inherit">{tr('Ikuti mode global')}</NativeSelectOption>
                               <NativeSelectOption value="manual">{tr('Manual (wajib disetujui admin)')}</NativeSelectOption>
                               <NativeSelectOption value="auto_confirm">Otomatis disetujui</NativeSelectOption>
                             </NativeSelect>

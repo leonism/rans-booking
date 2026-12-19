@@ -25,7 +25,7 @@ export const BookingDetailInfo: React.FC<BookingDetailInfoProps> = ({ booking, c
           <span className="mt-0.5 block font-semibold text-slate-900 lg:truncate" title={booking.visitorName || undefined}>{booking.visitorName || '—'}</span>
         </div>
         <div className="min-w-0">
-          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Organisasi</span>
+          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Organisasi')}</span>
           <span className="mt-0.5 block font-medium text-slate-900 lg:truncate" title={booking.organization || undefined}>{booking.organization || '—'}</span>
         </div>
         <div className="min-w-0">
@@ -57,11 +57,11 @@ export const BookingDetailInfo: React.FC<BookingDetailInfoProps> = ({ booking, c
           </span>
         </div>
         <div>
-          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Jumlah</span>
-          <span className="mt-0.5 block font-semibold tabular-nums text-slate-900">{booking.visitorCount} orang</span>
+          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Jumlah')}</span>
+          <span className="mt-0.5 block font-semibold tabular-nums text-slate-900">{booking.visitorCount} {tr('orang')}</span>
         </div>
         <div>
-          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Tujuan</span>
+          <span className="block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Tujuan')}</span>
           <span className="mt-0.5 block font-medium text-slate-900">{resolvePurposeLabel(booking.purpose, config.visitPurposes)}</span>
         </div>
       </div>
@@ -75,7 +75,7 @@ export const BookingDetailInfo: React.FC<BookingDetailInfoProps> = ({ booking, c
 
       {booking.adminNotes && (
         <div>
-          <span className="mb-1.5 block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">Catatan Pengurus</span>
+          <span className="mb-1.5 block text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{tr('Catatan Pengurus')}</span>
           <p className="rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200/70">{booking.adminNotes}</p>
         </div>
       )}

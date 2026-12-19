@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import type { Booking, BookingStatus } from '@/src/types/booking';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 const WhatsAppIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -34,6 +35,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
   onDetail,
   whatsappLink
 }) => {
+  const { t } = useI18n();
   const busy = isBusy;
   const completing = busy && (pendingAction === 'completed' || pendingAction === null);
   const approving = busy && (pendingAction === 'approved' || pendingAction === null);
@@ -61,10 +63,10 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           disabled={busy}
           aria-busy={approving || undefined}
           onClick={() => onApprove(booking.id)}
-          aria-label={`Setujui kunjungan ${booking.visitorName || ''}`.trim()}
+          aria-label={String(t('admin.a11y.approveVisit')) + (booking.visitorName ? ` ${booking.visitorName}` : '')}
         >
           {approving ? <Loader2 className={`${iconClass} animate-spin`} aria-hidden="true" /> : <Check className={iconClass} aria-hidden="true" />}
-          <span className="truncate">{approving ? 'Memproses…' : 'Setujui'}</span>
+          <span className="truncate">{approving ? String(t('admin.common.loading')) : String(t('admin.bookings.approve'))}</span>
         </button>
       )}
 
@@ -75,10 +77,10 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           disabled={busy}
           aria-busy={completing || undefined}
           onClick={() => onComplete(booking.id)}
-          aria-label={`Selesaikan kunjungan ${booking.visitorName || ''}`.trim()}
+          aria-label={String(t('admin.a11y.completeVisit')) + (booking.visitorName ? ` ${booking.visitorName}` : '')}
         >
           {completing ? <Loader2 className={`${iconClass} animate-spin`} aria-hidden="true" /> : <CheckCircle2 className={iconClass} aria-hidden="true" />}
-          <span className="truncate">{completing ? 'Memproses…' : 'Selesaikan'}</span>
+          <span className="truncate">{completing ? String(t('admin.common.loading')) : String(t('admin.bookings.markComplete'))}</span>
         </button>
       )}
 
@@ -88,10 +90,10 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           className={primaryClass}
           disabled={busy}
           onClick={() => onDetail(booking)}
-          aria-label={`Lihat detail ${booking.visitorName || ''}`.trim()}
+          aria-label={String(t('admin.a11y.viewBookingDetail')) + (booking.visitorName ? ` ${booking.visitorName}` : '')}
         >
           <ChevronRight className={iconClass} aria-hidden="true" />
-          <span className="truncate">Detail</span>
+          <span className="truncate">{String(t('admin.common.detail'))}</span>
         </button>
       )}
 
@@ -101,7 +103,7 @@ export const BookingActions: React.FC<BookingActionsProps> = ({
           target="_blank"
           rel="noreferrer"
           className={whatsappClass}
-          aria-label={`Hubungi ${booking.visitorName || 'tamu'} via WhatsApp`}
+          aria-label={String(t('admin.a11y.contactWhatsapp'))}
         >
           <WhatsAppIcon className={iconClass} />
           <span className="truncate">WhatsApp</span>

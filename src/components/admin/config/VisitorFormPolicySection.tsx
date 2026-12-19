@@ -62,7 +62,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                 onChange={(e) => updatePolicy({ organization: e.target.value as FieldRequirement })}
               >
                 {FIELD_OPTIONS.map((opt) => (
-                  <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
+                  <NativeSelectOption key={opt.value} value={opt.value}>{tr(opt.label)}</NativeSelectOption>
                 ))}
               </NativeSelect>
             </div>
@@ -77,7 +77,7 @@ export const VisitorFormPolicySection: React.FC<VisitorFormPolicySectionProps> =
                 onChange={(e) => updatePolicy({ donationNotes: e.target.value as FieldRequirement })}
               >
                 {FIELD_OPTIONS.map((opt) => (
-                  <NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>
+                  <NativeSelectOption key={opt.value} value={opt.value}>{tr(opt.label)}</NativeSelectOption>
                 ))}
               </NativeSelect>
             </div>

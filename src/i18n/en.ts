@@ -273,6 +273,7 @@ export const en = {
       localUnavailableBody: 'This mode stores data only on your device and has no server audit trail. Use webhook (Google Apps Script) or API mode to view and export logs.',
       emptyMatchTitle: 'No matching logs yet.',
       emptyMatchHint: 'Change the filters or perform an admin action first.',
+      showingRange: 'Showing {start}–{end} of {total}',
     },
     access: { subtitle: 'Manage admin users, roles, and invitations.', users:'Users', roles:'Roles', removeAccount: 'Remove account', removeRole: 'Remove role', disable: 'Disable', revokeSessions: 'Revoke sessions', lastLogin:'Last login', lastLoginTip:'The last time the account successfully signed in with Google.' },
     calendar: {
@@ -286,7 +287,13 @@ export const en = {
       closed:'Closed',
       closedOrHoliday:'closed or holiday',
       historicalPerf:'historical performance',
-      quotaFilled:'quota filled'
+      quotaFilled:'quota filled',
+      available: 'Available',
+      nearQuota: 'Near quota',
+      full: 'Full',
+      fullWithCount: 'Full ({count}+ people)',
+      closedHoliday: 'Closed / holiday',
+      past: 'Past'
     },
     emails: {
       subtitle: 'Manage notification email templates.',
@@ -442,6 +449,13 @@ export const en = {
       offline: 'No internet connection. Changes were not saved.',
       saveError: 'Could not save the configuration. Check your connection and retry.',
       unsaved: 'You have unsaved changes.',
+      of: 'of',
+      page: 'Page',
+      pageShort: 'Pg.',
+      bookings: 'bookings',
+      paginationNav: 'Booking pagination',
+      prevPage: 'Previous page',
+      nextPage: 'Next page',
       demoUnavailable: 'Not available in demo mode.',
       hideSection: 'Hide this section',
       showSection: 'Show this section',
@@ -489,6 +503,7 @@ export const en = {
       trendDaily: 'Daily registrations',
       upcomingTitle: 'Upcoming Visits',
       upcomingMeta: 'guests · 7 days',
+      approvedPending: 'Approved + pending ({max}/day)',
       noData: 'No data yet',
     },
     header: {
@@ -776,6 +791,13 @@ export const en = {
       cancel: 'Cancel',
       cancelNothing: 'There are no changes to cancel.',
       unsaved: 'You have unsaved changes.',
+      of: 'of',
+      page: 'Page',
+      pageShort: 'Pg.',
+      bookings: 'bookings',
+      paginationNav: 'Booking pagination',
+      prevPage: 'Previous page',
+      nextPage: 'Next page',
       readOnly: 'Read-only mode: changes cannot be saved.',
       subtabs: {
         availability: 'Availability',

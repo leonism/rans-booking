@@ -180,9 +180,9 @@ export const EmailEditor: React.FC<EmailEditorProps> = ({
       <div>
         <LabelHint
           htmlFor="email-template-subject"
-          label="Subjek Email"
-          hint="Judul/subjek email yang diterima penerima. Anda dapat menyisipkan variabel seperti {{bookingId}} atau {{visitorName}}."
-          right={<span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">Variabel: {'{{bookingId}}'}, {'{{visitorName}}'}</span>}
+          label={tr('Subjek Email')}
+          hint={tr('Judul/subjek email yang diterima penerima. Anda dapat menyisipkan variabel seperti {{bookingId}} atau {{visitorName}}.')}
+          right={<span className="text-[length:var(--text-11)] text-slate-500 sm:text-xs">{tr('Variabel')}: {'{{bookingId}}'}, {'{{visitorName}}'}</span>}
         />
         <input
           id="email-template-subject"

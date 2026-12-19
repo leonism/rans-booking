@@ -87,7 +87,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-jakarta font-semibold text-slate-900">{role.name}</div>
-                      <div className="mt-0.5 text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{role.permissions.length} izin</div>
+                      <div className="mt-0.5 text-[length:var(--text-11)] font-medium uppercase tracking-[length:var(--tracking-label)] text-slate-500">{role.permissions.length} {tr('izin')}</div>
                     </div>
                     <div className="flex gap-1">
                       {(canEditRoles || model.canViewRoles) && (
@@ -116,7 +116,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                       )}
                     </div>
                   </div>
-                  {role.description ? <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{role.description}</p> : null}
+                  {role.description ? <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{tr(role.description)}</p> : null}
                 </div>
               );
             })}
@@ -181,7 +181,7 @@ export const AccessRolesSection: React.FC<AccessRolesSectionProps> = ({ model })
                           />
                           <span>
                             <span className="block font-medium text-slate-800">{permission.label}</span>
-                            <span className="block text-2xs leading-snug text-slate-500">{permission.description}</span>
+                            <span className="block text-2xs leading-snug text-slate-500">{tr(permission.description)}</span>
                           </span>
                         </label>
                       );

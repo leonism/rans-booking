@@ -136,7 +136,7 @@ export const RecurringBlockedDatesSection: React.FC<RecurringBlockedDatesSection
               onClick={vm.addRule}
               className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark active:scale-[var(--scale-press-xs)] sm:w-auto sm:self-start"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" /> Tambah Aturan Berulang
+              <Plus className="h-4 w-4" aria-hidden="true" /> {tr('Tambah Aturan Berulang')}
             </button>
           </div>
           {vm.error ? <p className={CONFIG_ERROR_CLASS} role="status">{vm.error}</p> : null}

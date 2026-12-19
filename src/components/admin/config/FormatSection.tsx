@@ -48,8 +48,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Tanggal"
-                  hint="Cara tanggal ditampilkan di tabel, kalender, dan detail. Data tetap disimpan sebagai YYYY-MM-DD."
+                  label={tr('Format Tanggal')}
+                  hint={tr('Cara tanggal ditampilkan di tabel, kalender, dan detail. Data tetap disimpan sebagai YYYY-MM-DD.')}
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={dateFormat}
@@ -59,7 +59,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                 >
                   {DATE_FORMAT_OPTIONS.map((option) => (
                     <NativeSelectOption key={option.value} value={option.value}>
-                      {option.label} — {option.example}
+                      {tr(option.label)} — {option.example}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -67,8 +67,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
 
               <div className="min-w-0">
                 <LabelHint
-                  label="Format Jam"
-                  hint="Pilih 24 jam atau 12 jam (AM/PM). Data tetap disimpan sebagai HH:mm."
+                  label={tr('Format Jam')}
+                  hint={tr('Pilih 24 jam atau 12 jam (AM/PM). Data tetap disimpan sebagai HH:mm.')}
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timeFormat}
@@ -78,7 +78,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
                 >
                   {TIME_FORMAT_OPTIONS.map((option) => (
                     <NativeSelectOption key={option.value} value={option.value}>
-                      {option.label} — {option.example}
+                      {tr(option.label)} — {option.example}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -86,8 +86,8 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
 
               <div className="min-w-0">
                 <LabelHint
-                  label="Zona Waktu"
-                  hint="Acuan zona waktu untuk jam/sesi di UI, email, dan ekspor. Default WIB (GMT+7)."
+                  label={tr('Zona Waktu')}
+                  hint={tr('Acuan zona waktu untuk jam/sesi di UI, email, dan ekspor. Default WIB (GMT+7).')}
                 />
                 <NativeSelect className={CONFIG_SELECT_ALIGN_CLASS}
                   value={timezone}
@@ -105,7 +105,7 @@ export const FormatSection: React.FC<FormatSectionProps> = ({
             </div>
           </SectionGroup>
 
-          <SectionGroup label="Pratinjau">
+          <SectionGroup label={tr('Pratinjau')}>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <p className="text-xs leading-snug text-slate-600 sm:text-[length:var(--text-13)]">{tr('Tanggal hari ini:')}<span className="font-medium text-slate-800">{formatDisplayDate(todayStr, dateFormat)}</span>
               </p>

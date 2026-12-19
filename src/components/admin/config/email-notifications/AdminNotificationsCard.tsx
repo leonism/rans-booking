@@ -104,7 +104,7 @@ export const AdminNotificationsCard: React.FC<AdminNotificationsCardProps> = ({
                       >
                         {[0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168].map((h) => (
                           <NativeSelectOption key={h} value={h}>
-                            {h === 0 ? tr('0 Jam (nonaktif)') : `${h} jam`}
+                            {h === 0 ? tr('0 Jam (nonaktif)') : `${h} ${tr('Jam')}`}
                           </NativeSelectOption>
                         ))}
                       </NativeSelect>

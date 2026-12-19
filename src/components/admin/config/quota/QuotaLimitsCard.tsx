@@ -107,7 +107,7 @@ export const QuotaLimitsCard: React.FC<QuotaLimitsCardProps> = ({
                   .sort((a, b) => a - b)
                   .map((hours) => (
                     <NativeSelectOption key={hours} value={hours}>
-                      {hours === 0 ? tr('0 Jam (tanpa batas minimal)') : `${hours} Jam`}
+                      {hours === 0 ? tr('0 Jam (tanpa batas minimal)') : `${hours} ${tr('Jam')}`}
                     </NativeSelectOption>
                   ))}
               </NativeSelect>

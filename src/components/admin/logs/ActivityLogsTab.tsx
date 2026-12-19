@@ -101,7 +101,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
 
       {!unsupported && !isLoading && total > 0 ? (
         <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500">Menampilkan {pageStart}–{pageEnd} dari {total}</p>
+          <p className="text-xs text-slate-500">{String(t('admin.logs.showingRange', { start: pageStart, end: pageEnd, total }))}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={!canPrev} className={pagerBtnClass}>
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> {String(t('admin.common.prev'))}

@@ -61,7 +61,7 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
           <Bar dataKey="pending" stackId="load" fill="var(--color-pending)" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ChartContainer>
-      <p className={KPI_CARD_META}>Disetujui + menunggu ({maxVisitorsPerDay}/hari)</p>
+      <p className={KPI_CARD_META}>{String(t('admin.kpi.approvedPending', { max: maxVisitorsPerDay }))}</p>
     </KpiCardShell>
   );
 };

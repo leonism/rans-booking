@@ -102,11 +102,11 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   });
 
   return (
-    <header className="flex items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-1.5">
+    <header className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         <span
-          className={`inline-flex min-h-[28px] max-w-[12.5rem] items-center truncate rounded-lg bg-brand-light px-2.5 font-mono text-[length:var(--text-11)] font-medium tracking-tight text-brand-dark ${
-            compact ? 'min-h-[26px] px-2 text-[length:var(--text-10)]' : ''
+          className={`inline-flex min-h-[26px] shrink-0 items-center rounded-lg bg-brand-light px-2 font-mono text-[10px] font-medium tracking-tight text-brand-dark whitespace-nowrap sm:min-h-[28px] sm:px-2.5 sm:text-[length:var(--text-11)] ${
+            compact ? 'min-h-[24px] px-1.5 text-[10px]' : ''
           }`}
           title={booking.id}
         >
@@ -114,13 +114,13 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
         </span>
         <CopyBookingIdButton
           value={booking.id}
-          className={compact ? 'h-7 w-7 shrink-0' : 'h-8 w-8 shrink-0'}
-          iconClassName={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}
+          className={compact ? 'h-7 w-7 shrink-0' : 'h-7 w-7 shrink-0 sm:h-8 sm:w-8'}
+          iconClassName={compact ? 'h-3.5 w-3.5' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'}
         />
       </div>
 
-      <div className="-mr-1 flex shrink-0 items-center gap-1">
-        <BookingStatusBadge status={booking.status} size={compact ? 'sm' : 'md'} />
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <BookingStatusBadge status={booking.status} size="sm" />
         <BookingOverflowMenu
           contextLabel={booking.visitorName || booking.id}
           items={menuItems}

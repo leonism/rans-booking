@@ -273,6 +273,7 @@ export const id = {
       localUnavailableBody: 'Mode ini menyimpan data hanya di perangkat Anda dan tidak memiliki jejak audit server. Gunakan mode webhook (Google Apps Script) atau API untuk melihat dan mengekspor log.',
       emptyMatchTitle: 'Belum ada log yang cocok.',
       emptyMatchHint: 'Coba ubah filter atau lakukan aktivitas admin terlebih dahulu.',
+      showingRange: 'Menampilkan {start}–{end} dari {total}',
     },
     access: { subtitle: 'Kelola akun admin, peran, dan undangan.', users:'Pengguna', roles:'Peran', removeAccount: 'Hapus akun', removeRole: 'Hapus peran', disable: 'Nonaktifkan', revokeSessions: 'Cabut sesi', lastLogin:'Login terakhir', lastLoginTip:'Waktu terakhir akun berhasil login dengan Google.' },
     calendar: {
@@ -286,7 +287,13 @@ export const id = {
       closed:'Tutup',
       closedOrHoliday:'tutup atau libur',
       historicalPerf:'performa historis',
-      quotaFilled:'kuota terisi'
+      quotaFilled:'kuota terisi',
+      available: 'Tersedia',
+      nearQuota: 'Mendekati kuota',
+      full: 'Kuota penuh',
+      fullWithCount: 'Penuh ({count}+ org)',
+      closedHoliday: 'Tutup / libur',
+      past: 'Sudah lewat'
     },
     emails: {
       subtitle: 'Kelola template email notifikasi.',
@@ -442,6 +449,13 @@ export const id = {
       offline: 'Tidak ada koneksi internet. Perubahan belum tersimpan.',
       saveError: 'Gagal menyimpan konfigurasi. Periksa koneksi, lalu coba lagi.',
       unsaved: 'Ada perubahan yang belum disimpan.',
+      of: 'dari',
+      page: 'Halaman',
+      pageShort: 'Hal.',
+      bookings: 'reservasi',
+      paginationNav: 'Navigasi halaman reservasi',
+      prevPage: 'Halaman sebelumnya',
+      nextPage: 'Halaman berikutnya',
       demoUnavailable: 'Tidak tersedia di mode demo.',
       hideSection: 'Sembunyikan bagian ini',
       showSection: 'Tampilkan bagian ini',
@@ -489,6 +503,7 @@ export const id = {
       trendDaily: 'Registrasi harian',
       upcomingTitle: 'Kunjungan Mendatang',
       upcomingMeta: 'tamu · 7 hari',
+      approvedPending: 'Disetujui + menunggu ({max}/hari)',
       noData: 'Belum ada data',
     },
     header: {
@@ -776,6 +791,13 @@ export const id = {
       cancel: 'Batal',
       cancelNothing: 'Tidak ada perubahan untuk dibatalkan.',
       unsaved: 'Ada perubahan yang belum disimpan.',
+      of: 'dari',
+      page: 'Halaman',
+      pageShort: 'Hal.',
+      bookings: 'reservasi',
+      paginationNav: 'Navigasi halaman reservasi',
+      prevPage: 'Halaman sebelumnya',
+      nextPage: 'Halaman berikutnya',
       readOnly: 'Mode hanya-baca: perubahan tidak dapat disimpan.',
       subtabs: {
         availability: 'Ketersediaan',

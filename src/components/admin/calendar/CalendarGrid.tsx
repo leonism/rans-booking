@@ -185,10 +185,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   };
 
   const legend = [
-    { key: 'available', label: 'Tersedia' },
-    { key: 'moderate', label: 'Mendekati kuota' },
-    { key: 'full', label: `Penuh (${config.maxVisitorsPerDay}+ org)` },
-    { key: 'closed', label: 'Tutup / libur' }
+    { key: 'available', label: String(t('admin.calendar.available')) },
+    { key: 'moderate', label: String(t('admin.calendar.nearQuota')) },
+    { key: 'full', label: String(t('admin.calendar.fullWithCount', { count: config.maxVisitorsPerDay })) },
+    { key: 'closed', label: String(t('admin.calendar.closedHoliday')) }
   ] as const;
 
   return (

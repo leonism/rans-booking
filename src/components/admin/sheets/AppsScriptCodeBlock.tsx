@@ -28,7 +28,7 @@ export const AppsScriptCodeBlock: React.FC<AppsScriptCodeBlockProps> = ({
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <span className="block text-sm font-semibold text-slate-900 sm:text-[length:var(--text-13)]">
-            Kode Sumber Google Apps Script (<code className="font-mono text-brand-dark">Code.gs</code>)
+            {tr('Kode Sumber Google Apps Script (Code.gs)')}
           </span>
           <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">
             Container-bound (dalam Sheet) maupun standalone.

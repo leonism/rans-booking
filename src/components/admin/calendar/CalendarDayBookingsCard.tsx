@@ -46,10 +46,10 @@ export const CalendarDayBookingsCard: React.FC<CalendarDayDetailProps> = ({
           <p className="text-sm font-medium text-slate-700">{tr('Belum ada reservasi')}</p>
           <p className="mt-0.5 text-xs text-slate-500">
             {capacity.isClosedDay
-              ? 'Tanggal ini tidak menerima kunjungan.'
+              ? tr('Tanggal ini tidak menerima kunjungan.')
               : capacity.isPast
-                ? 'Tidak ada kunjungan tercatat pada tanggal ini.'
-                : 'Belum ada jadwal kunjungan pada tanggal ini.'}
+                ? tr('Tidak ada kunjungan tercatat pada tanggal ini.')
+                : tr('Belum ada jadwal kunjungan pada tanggal ini.')}
           </p>
         </div>
       ) : (

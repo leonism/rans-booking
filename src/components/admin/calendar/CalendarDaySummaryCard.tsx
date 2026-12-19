@@ -100,7 +100,7 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
             <span className="font-mono text-xs font-medium text-brand-dark">{formatDisplayDate(selectedDate, config.dateFormat)}</span>
             {isToday && <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-brand-dark ring-1 ring-brand-primary/20">{String(t('admin.a11y.today'))}</span>}
             {!isToday && isPast && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[length:var(--text-11)] font-semibold text-slate-600 ring-1 ring-slate-200/70">{String(t('admin.a11y.history'))}</span>}
-            <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-semibold ring-1 ${tone.chip}`}>{tone.label}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[length:var(--text-11)] font-semibold ring-1 ${tone.chip}`}>{String(t(tone.labelKey))}</span>
           </div>
         </div>
       </div>
@@ -229,14 +229,14 @@ export const CalendarDaySummaryCard: React.FC<CalendarDayDetailProps> = ({
               className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:opacity-60"
             >
               <LockOpen className="h-4 w-4" aria-hidden="true" />
-              {isSavingBlock ? 'Menyimpan…' : 'Buka Kembali Tanggal'}
+              {isSavingBlock ? String(t('admin.common.saving')) : tr('Buka Kembali Tanggal')}
             </button>
           ) : !recurringBlocked ? (
             showBlockForm ? (
               <div className="space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-3">
                 <p className="text-[length:var(--text-11)] leading-relaxed text-slate-600">{tr('Tanggal yang diblokir tidak bisa dipilih untuk reservasi baru. Reservasi yang sudah ada tidak otomatis dibatalkan.')}</p>
                 <label className="block text-xs font-medium text-slate-700" htmlFor={`block-reason-${selectedDate}`}>
-                  Alasan penutupan
+                  {tr('Alasan penutupan')}
                 </label>
                 <input
                   id={`block-reason-${selectedDate}`}
