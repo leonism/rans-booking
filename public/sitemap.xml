@@ -171,6 +171,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://rans-booking.pages.dev/docs/id/MANUAL-en</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://rans-booking.pages.dev/docs/id/MANUAL-id</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

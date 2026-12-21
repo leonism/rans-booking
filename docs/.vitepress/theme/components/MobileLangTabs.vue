@@ -12,10 +12,14 @@ const links = computed(() => {
   const isId = clean === '/id' || clean.startsWith('/id/');
   const en = isId ? (clean.replace(/^\/id/, '') || '/') : clean;
   const id = isId ? clean : (en === '/' ? '/id/' : `/id${en}`);
+  const basePath = en.replace(/\/$/, '') || '/';
+  const pair = (basePath === '/MANUAL-en' || basePath === '/MANUAL-id')
+    ? { en: '/MANUAL-en', id: '/id/MANUAL-id' }
+    : { en: en === '/' ? '/' : en, id: id === '/id' ? '/id/' : id };
   return {
     isId,
-    en: withBase(en === '/' ? '/' : en),
-    id: withBase(id === '/id' ? '/id/' : id),
+    en: withBase(pair.en),
+    id: withBase(pair.id),
   };
 });
 </script>

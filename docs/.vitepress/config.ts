@@ -141,7 +141,7 @@ const sidebarEn = [
     text: 'Manual',
     items: [
       { text: 'Manual (English)', link: '/MANUAL-en' },
-      { text: 'Manual (Indonesia)', link: '/MANUAL-id' },
+      { text: 'Manual (Indonesia)', link: '/id/MANUAL-id' },
     ],
   },
   {
@@ -219,6 +219,11 @@ export default withMermaid(defineConfig({
   },
   vite: {
     build: { chunkSizeWarningLimit: 1200 },
+    resolve: {
+      alias: {
+        '@': resolve(process.cwd(), '.'),
+      },
+    },
   },
   markdown: {
     languageAlias: {

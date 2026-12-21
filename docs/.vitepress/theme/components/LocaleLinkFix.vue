@@ -15,6 +15,10 @@ function counterpart(path: string): { en: string; id: string } {
   const isId = clean === '/id' || clean.startsWith('/id/');
   const en = isId ? (clean.replace(/^\/id/, '') || '/') : clean;
   const id = isId ? clean : (en === '/' ? '/id/' : `/id${en}`);
+  const base = en.replace(/\/$/, '') || '/';
+  if (base === '/MANUAL-en' || base === '/MANUAL-id') {
+    return { en: '/MANUAL-en', id: '/id/MANUAL-id' };
+  }
   return { en: en === '/' ? '/' : en, id: id === '/id' ? '/id/' : id };
 }
 

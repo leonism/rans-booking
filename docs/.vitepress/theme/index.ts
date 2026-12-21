@@ -2,17 +2,17 @@ import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
 import { h, onMounted, watch } from 'vue';
 import { useRoute } from 'vitepress';
-import TocToggle from './components/TocToggle.vue';
-import DocTop from './components/DocTop.vue';
-import DocPager from './components/DocPager.vue';
-import ReadingProgress from './components/ReadingProgress.vue';
-import DocMetaBottom from './components/DocMetaBottom.vue';
-import ModeToggle from './components/ModeToggle.vue';
-import KeyboardShortcuts from './components/KeyboardShortcuts.vue';
-import LocaleLinkFix from './components/LocaleLinkFix.vue';
-import MobileLangTabs from './components/MobileLangTabs.vue';
-import DocCard from './components/ui/DocCard.vue';
-import './custom.css';
+import TocToggle from '@/docs/.vitepress/theme/components/TocToggle.vue';
+import DocTop from '@/docs/.vitepress/theme/components/DocTop.vue';
+import DocPager from '@/docs/.vitepress/theme/components/DocPager.vue';
+import ReadingProgress from '@/docs/.vitepress/theme/components/ReadingProgress.vue';
+import DocMetaBottom from '@/docs/.vitepress/theme/components/DocMetaBottom.vue';
+import ModeToggle from '@/docs/.vitepress/theme/components/ModeToggle.vue';
+import KeyboardShortcuts from '@/docs/.vitepress/theme/components/KeyboardShortcuts.vue';
+import LocaleLinkFix from '@/docs/.vitepress/theme/components/LocaleLinkFix.vue';
+import MobileLangTabs from '@/docs/.vitepress/theme/components/MobileLangTabs.vue';
+import DocCard from '@/docs/.vitepress/theme/components/ui/DocCard.vue';
+import '@/docs/.vitepress/theme/custom.css';
 
 const HeroBrand = {
   setup() {

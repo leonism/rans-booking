@@ -1,7 +1,7 @@
 # User Manual — RAnS Booking
 
 > **Written for new users.**  
-> This guide walks you through first login, interface orientation, adding users, configuring the system, and processing bookings (approve/create/reject) from the **public page `/`** and the **admin portal `/buna`**. It is written **UI-first**: labels match what you see in the interface; configuration keys are listed in the appendix for handovers and support.
+> This guide walks you through first login, interface orientation, adding users, configuring the system, and processing bookings (approve/create/reject) from the **public page `/`** and the **admin portal `/buna/`**. It is written **UI-first**: labels match what you see in the interface; configuration keys are listed in the appendix for handovers and support.
 
 ---
 
@@ -18,7 +18,7 @@
   - [2.3 Edit Your Own Profile](#23-edit-your-own-profile)
 - [3. Interface Orientation](#3-interface-orientation)
   - [3.1 Public Page `/`](#31-public-page-)
-  - [3.2 Admin Portal `/buna`](#32-admin-portal-buna)
+  - [3.2 Admin Portal `/buna/`](#32-admin-portal-buna)
   - [3.3 Admin Shell Anatomy](#33-admin-shell-anatomy)
   - [3.4 Tab Visibility and Permissions](#34-tab-visibility-and-permissions)
   - [3.5 The Shared Configuration Draft](#35-the-shared-configuration-draft)
@@ -85,7 +85,7 @@
 | User | URL | Purpose |
 |---|---|---|
 | **Public / visitors** | `/` | Submit a visit reservation request |
-| **Staff / admin** | `/buna/` | Review, approve, reject, create, change, and manage reservations and configuration |
+| **Staff / admin** | `/buna//` | Review, approve, reject, create, change, and manage reservations and configuration |
 
 ### 1.1 What can admins do?
 
@@ -165,7 +165,7 @@ What visitors will see:
 - Slot availability follows backend rules (operating hours, lead time, capacity, blocked dates, special event days, etc.).
 - Success screen with **[Booking ID](./GLOSSARY.md#booking-id)**, **[Confirmation Code](./GLOSSARY.md#confirmation-code)**, calendar/ICS buttons, WhatsApp, and (if enabled) Manage Reservation.
 
-### 3.2 Admin Portal `/buna`
+### 3.2 Admin Portal `/buna/`
 
 [↑ Back to TOC](#table-of-contents)
 
@@ -234,7 +234,7 @@ This scenario assumes the SysAdmin has already set up Google OAuth, [Apps Script
 
 ```mermaid
 flowchart TD
-  A[Open /buna] --> B[Sign in with Google<br/>provisioned account]
+  A[Open /buna/] --> B[Sign in with Google<br/>provisioned account]
   B --> C{Login successful?}
   C -- No --> D[Check OAuth/client/origin<br/>provisioning, account status]
   D --> B
@@ -252,7 +252,7 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-1. Open `https://<your-domain>/buna`.
+1. Open `https://<your-domain>/buna/`.
 2. Make sure the admin login page appears.
 
 ### 4.2 Step 2 — Sign In with Google
@@ -354,7 +354,7 @@ This tab is the access control center. Only roles with the right `users.*`, `rol
 
 [↑ Back to TOC](#table-of-contents)
 
-**Purpose:** manage who can log in to `/buna`, what role they have, and whether they are active.
+**Purpose:** manage who can log in to `/buna/`, what role they have, and whether they are active.
 
 | UI area | What it controls | Expected outcome |
 |---|---|---|
@@ -420,7 +420,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 
 [↑ Back to TOC](#table-of-contents)
 
-| Sub-tab (UI) | Purpose | Affects public `/`? | Affects admin `/buna`? |
+| Sub-tab (UI) | Purpose | Affects public `/`? | Affects admin `/buna/`? |
 |---|---|---|---|
 | **Ketersediaan** | When and how many visitors can book | Yes — slots, closed dates, event days | Yes — calendar/capacity/overrides |
 | **Alur Reservasi** | Approval, status rules, self-service, completion | Yes — booking status and self-service | Yes — action buttons and allowed transitions |
@@ -535,7 +535,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
 | **Izinkan reservasi pada waktu blokir slot** | Enables override for time-slot blockers. | Off by default. | Does **not** override blocked dates, closed days, or past slots. |
-| **Siapa yang boleh override waktu blokir** | Actor allowed to override. | `Tidak ada`, `Publik saja`, `Admin (/buna) saja`, `Publik & Admin`. Default: Admin. | Admin override applies to authenticated `/buna` flow only. |
+| **Siapa yang boleh override waktu blokir** | Actor allowed to override. | `Tidak ada`, `Publik saja`, `Admin (/buna/) saja`, `Publik & Admin`. Default: Admin. | Admin override applies to authenticated `/buna/` flow only. |
 | **Peringatan slot waktu blokir** | Contextual warning display. | Always shown when override is used. | Not a toggle; users/admins should see the warning. |
 | **Tetap terapkan kuota per slot** | Keep slot quota enforced on override. | Off by default. | Off allows over-capacity slot booking on overridden blocked slots. |
 | **Tetap terapkan kuota harian** | Keep daily quota enforced on override. | Off by default. | Off allows daily cap bypass on overridden blocked slots. |
@@ -706,7 +706,7 @@ Open **Konfigurasi Sistem**. This is the operational rule center for availabilit
 | Field (UI) | What it does | Options / default | Watch out |
 |---|---|---|---|
 | **Minimal Waktu Pemesanan (Jam)** | Minimum lead time before visit. | 0–168 hours options. Default: 12. | 0 means no minimum; near-term slots may be booked. |
-| **Pengecualian admin: lewati batas minimal waktu** | Admin can bypass lead time. | Off by default. | Authenticated `/buna` only; warning shown on use. |
+| **Pengecualian admin: lewati batas minimal waktu** | Admin can bypass lead time. | Off by default. | Authenticated `/buna/` only; warning shown on use. |
 | **Maks. Pengunjung per Slot** | Max guests in one slot. | 1–50. Default: 10. | Changing it may auto-adjust suggested daily max in UI logic. |
 | **Pengecualian admin: lewati kuota per slot** | Admin can exceed slot cap. | Off by default. | Warning shown; public is not affected. |
 | **Maks. Pengunjung per Hari** | Total guests per day. | 1–100. Default: 25. | UI suggests `availableSlots × maxVisitorsPerSlot`. |
