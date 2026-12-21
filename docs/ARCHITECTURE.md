@@ -679,6 +679,7 @@ byte-identical rendered code.
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
 | `get_admin_data` | session | `handleGetAdminData_` | Config + bookings (bookings require `bookings.view` or `calendar.view`) |
 | `get_logs` | session | `handleGetLogs_` | Newest-first audit rows with filters/pagination (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
+| `get_booking_status_history` | session (`bookings.read`) | `handleGetBookingStatusHistory_` | Per-booking status progress timeline from ActivityLogs (create + status changes, actor/how/source metadata) |
 | `save_config` | session (owner) | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
 | `admin_create_booking` | session (owner) | `handleAdminCreateBooking_` | Admin-created booking with admin validation/context |
@@ -769,6 +770,7 @@ Email and calendar work is best-effort and never blocks the write:
 - **Undo (`skipNotification=true`)** — admin undo actions can pass `skipNotification` to status/schedule
   update handlers; notification emails for that update are skipped, but calendar lifecycle sync still runs.
   The client also restores the booking's previous `adminNotes` when undoing status/schedule actions.
+- **Status progress audit** — booking creation and status changes append ActivityLogs entries with actor identity and metadata (`how`: `manual`/`automated`/`public_submit`, `source`, previous/new status). Admin detail reads this via `get_booking_status_history`.
 
 ```mermaid
 flowchart TD

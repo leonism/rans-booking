@@ -384,6 +384,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `admin_logout` | token optional | Remove session | `sessionToken`/`token` | `success` |
 | `get_admin_data` | admin session + `dashboard.view` | Config for the admin shell; bookings only with `bookings.view`/`calendar.view` | `sessionToken` | `config`, `bookings`, `version` |
 | `get_logs` | admin session | Filtered/paginated activity logs | `sessionToken`, `limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to` | `logs`, `total` |
+| `get_booking_status_history` | admin session + `bookings.read` | Per-booking status timeline (from ActivityLogs) | `sessionToken`, `bookingId` | `history[]` (`timestamp`, `action`, `status`, `previousStatus`, `actor`, `how`, `source`, `details`) |
 | `save_config` | owner | Persist config, read-back verify | `sessionToken`, `config` | `config` (canonical persisted), `savedAt`, `verified` |
 | `create_booking` | none | Public booking submission | `booking` | `booking`, `message`, optional `duplicate` |
 | `admin_create_booking` | owner | Manual admin booking | `sessionToken`, `booking` | `booking`, `message`, optional `duplicate` |
@@ -560,7 +561,13 @@ Owner-only. Same validation family, actor is admin. Returns created booking.
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-Owner-only.
+Owner-only. Audit: `STATUS_CHANGE` dicatat ke ActivityLogs dengan aktor session nyata, status lama/baru, dan metadata `how=manual`, `source=admin_dashboard`.
+
+#### 5.4.8a `get_booking_status_history`
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+Admin session + `bookings.read`. Mengembalikan timeline progres status per booking dari ActivityLogs (`BOOKING_CREATE` + `STATUS_CHANGE`), termasuk `how/source`.
 
 ```mermaid
 flowchart TD

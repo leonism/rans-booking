@@ -1786,6 +1786,7 @@ function doPost(e) {
     if (action === "admin_logout") return handleAdminLogout_(payload);
     if (action === "get_admin_data") return handleGetAdminData_(payload);
     if (action === "get_logs") return handleGetLogs_(payload);
+    if (action === "get_booking_status_history") return handleGetBookingStatusHistory_(payload);
     if (action === "list_admin_users") return handleListAdminUsers_(payload);
     if (action === "upload_profile_avatar") return handleUploadProfileAvatar_(payload);
     if (action === "create_admin_user") return handleCreateAdminUser_(payload);
@@ -2513,6 +2514,69 @@ function handleGetLogs_(payload) {
   }
 }
 
+function parseHistoryMeta_(raw) {
+  var out = { how: '', source: '', previousStatus: '', status: '' };
+  var text = String(raw || '').trim();
+  if (!text) return out;
+  try {
+    var obj = JSON.parse(text);
+    if (obj && typeof obj === 'object') {
+      if (obj.how) out.how = String(obj.how);
+      if (obj.source) out.source = String(obj.source);
+      if (obj.previousStatus) out.previousStatus = String(obj.previousStatus);
+      if (obj.status) out.status = String(obj.status);
+      return out;
+    }
+  } catch (e) {}
+  var mHow = text.match(/"how"\s*:\s*"([^"]+)"/);
+  var mSrc = text.match(/"source"\s*:\s*"([^"]+)"/);
+  if (mHow) out.how = mHow[1];
+  if (mSrc) out.source = mSrc[1];
+  // legacy plain status string
+  if (!out.status && /^[a-z_]+$/.test(text)) out.status = text;
+  return out;
+}
+
+function handleGetBookingStatusHistory_(payload) {
+  var token = getSessionToken_(payload);
+  var auth = requirePermission_(token, "bookings.read");
+  if (!auth.ok) return auth.response;
+  var bookingId = String(payload.bookingId || "").trim();
+  if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
+
+  try {
+    var result = getActivityLogs_({ limit: 200, offset: 0, targetType: 'booking', search: bookingId });
+    var logs = (result && result.logs) || [];
+    var history = [];
+    for (var i = 0; i < logs.length; i++) {
+      var log = logs[i] || {};
+      if (String(log.bookingId || '') !== bookingId && String(log.targetId || '') !== bookingId) continue;
+      var action = String(log.action || '');
+      if (action !== 'BOOKING_CREATE' && action !== 'BOOKING_CREATED' && action !== 'STATUS_CHANGE' && action !== 'BOOKING_STATUS_CHANGED') continue;
+      var meta = parseHistoryMeta_(log.newValue || log.details || '');
+      var prev = parseHistoryMeta_(log.previousValue || '');
+      var status = meta.status || (action === 'BOOKING_CREATE' || action === 'BOOKING_CREATED' ? 'pending' : '');
+      var previousStatus = prev.status || meta.previousStatus || '';
+      history.push({
+        id: String(log.id || ''),
+        timestamp: String(log.timestamp || ''),
+        action: action,
+        status: status,
+        previousStatus: previousStatus,
+        actor: String(log.actor || ''),
+        how: meta.how || '',
+        source: meta.source || '',
+        details: String(log.details || '')
+      });
+    }
+    history.sort(function(a, b) { return String(a.timestamp).localeCompare(String(b.timestamp)); });
+    return jsonResponse_({ success: true, history: history });
+  } catch (err) {
+    appendErrorLog_("ERROR", "handleGetBookingStatusHistory_", bookingId, String(err), err && err.stack ? err.stack : "");
+    return jsonResponse_({ success: false, error: "Gagal membaca riwayat status booking." });
+  }
+}
+
 function handleSaveConfig_(payload) {
   var token = getSessionToken_(payload);
   var session = getSession_(token);
@@ -2603,7 +2667,13 @@ function handleCreateBooking_(payload) {
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
-    appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id);
+    appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id, "success", {
+      targetType: "booking",
+      targetId: booking.id,
+      outcome: "success",
+      previousValue: JSON.stringify({ status: "" }),
+      newValue: JSON.stringify({ status: booking.status || "pending", how: "public_submit", source: "public_form" })
+    });
   } catch (notifyErr) {
     appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     Logger.log("Notification warning (booking saved): " + notifyErr.toString());
@@ -2654,11 +2724,13 @@ function handleAdminCreateBooking_(payload) {
     }
     sendAdminBookingNotification_(booking, config);
     booking = syncBookingCalendarLifecycle_(booking, config, "");
-    appendLog_("BOOKING_CREATE", "Admin", "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id, "success", {
+    var adminActor = (auth && auth.user) ? auth.user : "Admin";
+    appendLog_("BOOKING_CREATE", adminActor, "Manual booking created for " + booking.visitorName + " on " + booking.visitDate, booking.id, "success", {
       targetType: "booking",
       targetId: booking.id,
       outcome: "success",
-      newValue: { status: booking.status, visitDate: booking.visitDate, timeSlotStart: booking.timeSlotStart }
+      previousValue: JSON.stringify({ status: "" }),
+      newValue: JSON.stringify({ status: booking.status || "pending", visitDate: booking.visitDate, timeSlotStart: booking.timeSlotStart, how: "manual", source: "admin_create" })
     });
   } catch (notifyErr) {
     appendErrorLog_("WARN", "handleAdminCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
@@ -2720,17 +2792,18 @@ function handleUpdateStatus_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
+      var actor = (auth && auth.user) ? auth.user : "Admin";
       Logger.log("[DIAG] handleUpdateStatus_ notify branch bookingId=" + targetId + " newStatus=" + newStatus + " skipNotification=" + skipNotification);
       if (!skipNotification) {
         if (newStatus === "approved") {
           Logger.log("[DIAG] handleUpdateStatus_ SENDING approvalNotification bookingId=" + targetId);
-          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config, null, { actor: "Admin" });
+          var approvalSent = sendTemplateEmail_("approvalNotification", updated, config, null, { actor: actor });
           if (approvalSent) { /* template send already gated; no flag needed */ }
         } else if (newStatus === "completed") {
           var canThank = !updated.thankYouSent;
           if (canThank && typeof shouldSendThankYou_ === "function") canThank = shouldSendThankYou_(config, updated.status);
           if (canThank) {
-            var thankSent = sendTemplateEmail_("thankYouNote", updated, config, null, { actor: "Admin" });
+            var thankSent = sendTemplateEmail_("thankYouNote", updated, config, null, { actor: actor });
             if (thankSent) {
               sheet.getRange(i + 1, 17).setValue(true);
               updated.thankYouSent = true;
@@ -2738,13 +2811,13 @@ function handleUpdateStatus_(payload) {
           }
         } else if (newStatus === "declined") {
           if (!updated.adminNotes && adminNotes) updated.adminNotes = adminNotes;
-          sendTemplateEmail_("rejectionNotification", updated, config, null, { actor: "Admin" });
+          sendTemplateEmail_("rejectionNotification", updated, config, null, { actor: actor });
         }
       } else {
         var skippedReason = "Dilewati oleh admin (skip notification)";
-        if (newStatus === "approved") logLifecycleEmail_("approvalNotification", updated, "skipped", "Admin", skippedReason);
-        if (newStatus === "completed") logLifecycleEmail_("thankYouNote", updated, "skipped", "Admin", skippedReason);
-        if (newStatus === "declined") logLifecycleEmail_("rejectionNotification", updated, "skipped", "Admin", skippedReason);
+        if (newStatus === "approved") logLifecycleEmail_("approvalNotification", updated, "skipped", actor, skippedReason);
+        if (newStatus === "completed") logLifecycleEmail_("thankYouNote", updated, "skipped", actor, skippedReason);
+        if (newStatus === "declined") logLifecycleEmail_("rejectionNotification", updated, "skipped", actor, skippedReason);
       }
       updated = syncBookingCalendarLifecycle_(updated, config, currentBooking.status);
     } catch (notifyErr) {
@@ -2752,12 +2825,12 @@ function handleUpdateStatus_(payload) {
       Logger.log("Notification warning (status updated): " + notifyErr.toString());
     }
 
-    appendLog_("STATUS_CHANGE", "Admin", "Booking " + targetId + " -> " + newStatus, targetId, "success", {
+    appendLog_("STATUS_CHANGE", (typeof auth !== 'undefined' && auth && auth.user) ? auth.user : "Admin", "Booking " + targetId + " -> " + newStatus + " (manual, admin_dashboard)", targetId, "success", {
       targetType: "booking",
       targetId: targetId,
       outcome: "success",
-      previousValue: currentBooking.status,
-      newValue: newStatus
+      previousValue: JSON.stringify({ status: currentBooking.status }),
+      newValue: JSON.stringify({ status: newStatus, previousStatus: currentBooking.status, how: "manual", source: "admin_dashboard", adminNotes: adminNotes || "" })
     });
     return jsonResponse_({ success: true, booking: updated });
   }

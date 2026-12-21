@@ -163,6 +163,9 @@ A: Both relate to explicit date blocking, but the workflow differs. **Block This
 **Q: Why does a Log Aktivitas entry show `Automation` as the actor?**  
 A: `Aktor` records who or what triggered the action. A signed-in admin identity appears when an admin performs the action from the UI (the log also includes actor email/role, request ID, and user agent when available). `Automation` appears when a scheduled GAS job performs it, such as auto-completing an approved booking after the grace period or sending a daily thank-you catch-up for a completed booking where `thankYouSent` is still false. The same action, like `EMAIL_THANK_YOU`, can have either actor depending on the trigger. See [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit) and [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
 
+**Q: Where can I see booking status progress/history?**  
+A: Open booking detail in admin **Reservasi**. The **Status Progress** section shows timeline events (registration + each status change) with timestamp, actor, and how it happened (`Manual`, `Otomatis/Automated`, or `Publik/Public submit`). The same events are also recorded in **Log Aktivitas** (audit trail). Old records created before this feature may show limited metadata.
+
 ## 3. Configuration, email, calendar, and integrations
 
 [↑ Back to TOC](#table-of-contents)

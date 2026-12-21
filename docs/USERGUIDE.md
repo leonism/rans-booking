@@ -88,9 +88,9 @@ Go to **System Configuration** (requires `config.edit` permission):
 
 [↑ Back to TOC](#table-of-contents)
 
-- **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export [CSV](./GLOSSARY.md#csv).
+- **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export [CSV](./GLOSSARY.md#csv). Booking detail shows **status progress** timeline (registration + each status change: time, actor, manual/automated/public source).
 - **Calendar & Capacity**: view daily/slot load, block dates, monitor occupancy.
-- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. See [Manual: Log Aktivitas](./id/MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
+- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. Status transitions are logged with who/how/when. See [Manual: Log Aktivitas](./id/MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
 
 ## 3. Important Notes
 

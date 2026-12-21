@@ -338,7 +338,7 @@ export function useRansApp() {
     config
   });
 
-  const { fetchActivityLogs } = useActivityLogs({
+  const { fetchActivityLogs, fetchBookingStatusHistory } = useActivityLogs({
     session,
     getWebhookUrl,
     handleAuthFailure
@@ -389,6 +389,7 @@ export function useRansApp() {
     whatsappNumber,
     // actions
     fetchActivityLogs,
+    fetchBookingStatusHistory,
     handleAdminLogin,
     handleAdminGoogleLogin,
     handleAdminLogout: handleLogoutToLogin,

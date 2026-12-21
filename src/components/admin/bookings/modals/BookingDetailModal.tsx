@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
-import { X } from 'lucide-react';
-import type { Booking, SystemConfig } from '@/src/types/booking';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Clock3, X } from 'lucide-react';
+import type { Booking, BookingStatusHistoryEntry, SystemConfig } from '@/src/types/booking';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
@@ -22,11 +22,30 @@ interface BookingDetailModalProps {
   onDecline?: (booking: Booking) => void;
   onMarkNoShow?: (id: string) => void;
   onSyncCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
+  onFetchStatusHistory?: (bookingId: string) => Promise<BookingStatusHistoryEntry[]>;
   onClose: () => void;
 }
 
+function formatHistoryTime(value: string): string {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value || '-';
+  return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function statusLabel(status: string): string {
+  const map: Record<string, string> = { pending: 'Pending', approved: 'Approved', declined: 'Declined', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No Show' };
+  return map[status] || status || '-';
+}
+
+function howLabel(how?: string): string {
+  if (how === 'automated') return 'Otomatis';
+  if (how === 'manual') return 'Manual';
+  if (how === 'public_submit') return 'Publik';
+  return '';
+}
+
 export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
-  booking, config, isBusy = false, onApprove, onComplete, onCancel, onDecline, onMarkNoShow, onSyncCalendar, onClose
+  booking, config, isBusy = false, onApprove, onComplete, onCancel, onDecline, onMarkNoShow, onSyncCalendar, onFetchStatusHistory, onClose
 }) => {
   const { t } = useI18n();
   const tr = useAdminGlossary();
@@ -34,7 +53,37 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   const [syncMessage, setSyncMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [desktopClosing, setDesktopClosing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
+  const [history, setHistory] = useState<BookingStatusHistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const isMobile = useMediaQuery('(max-width: 639px)');
+
+  useEffect(() => {
+    let alive = true;
+    if (!onFetchStatusHistory || !booking.id) { setHistory([]); return; }
+    setHistoryLoading(true);
+    onFetchStatusHistory(booking.id)
+      .then((rows) => {
+        if (!alive) return;
+        const list = Array.isArray(rows) ? rows.slice() : [];
+        const hasCreated = list.some((r) => r.action === 'BOOKING_CREATE' || r.action === 'BOOKING_CREATED');
+        if (!hasCreated && booking.createdAt) {
+          list.unshift({
+            id: `synthetic-${booking.id}`,
+            timestamp: booking.createdAt,
+            action: 'BOOKING_CREATED',
+            status: 'pending',
+            actor: 'System',
+            how: 'public_submit',
+            source: 'booking_record',
+            details: 'Registrasi booking tercatat (data lama / fallback).',
+          });
+        }
+        setHistory(list);
+      })
+      .catch(() => { if (alive) setHistory([]); })
+      .finally(() => { if (alive) setHistoryLoading(false); });
+    return () => { alive = false; };
+  }, [booking.id, booking.createdAt, onFetchStatusHistory]);
 
   const dismissDesktop = useCallback(() => {
     if (desktopClosing) return;
@@ -94,6 +143,33 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm text-slate-700 sm:px-6">
       <BookingDetailInfo booking={booking} config={config} />
       <BookingDetailCalendar booking={booking} config={config} onSyncCalendar={onSyncCalendar} syncBusy={syncBusy} syncMessage={syncMessage} onSync={() => void handleSyncCalendar()} />
+      <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Status Progress</span>
+        </div>
+        {historyLoading ? (
+          <p className="text-xs text-slate-500">Memuat riwayat...</p>
+        ) : history.length === 0 ? (
+          <p className="text-xs text-slate-500">Belum ada riwayat status.</p>
+        ) : (
+          <ol className="space-y-2">
+            {history.map((h) => (
+              <li key={h.id} className="relative pl-3 text-xs">
+                <span className="absolute left-0 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-dark" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-medium text-slate-800">{statusLabel(h.status)}</span>
+                  {howLabel(h.how) && <span className="rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200">{howLabel(h.how)}</span>}
+                  <span className="text-slate-400">{formatHistoryTime(h.timestamp)}</span>
+                </div>
+                <div className="text-slate-500">
+                  {h.actor || '-'}{h.source ? ` · ${h.source}` : ''}{h.previousStatus ? ` · ${statusLabel(String(h.previousStatus))} → ${statusLabel(String(h.status))}` : ''}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </div>
   );
 

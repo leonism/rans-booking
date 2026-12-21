@@ -86,10 +86,10 @@ Simpan perubahan; config yang tersimpan diverifikasi ulang (read-back) dari back
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- **Daftar Reservasi**: cari/filter/sort, buka detail, approve/decline/complete/no-show/cancel/reschedule, buat booking manual.
+- **Daftar Reservasi**: cari/filter/sort, buka detail, lihat **riwayat progres status** (registrasi + setiap perubahan status: waktu, aktor, manual/otomatis/publik), approve/decline/complete/no-show/cancel/reschedule, buat booking manual.
 - **Kalender & Kepadatan**: lihat kapasitas harian, breakdown slot, block/unblock tanggal.
 - **Template Email**: edit/preview/test kirim template.
-- **Log Aktivitas**: audit trail, filter, ekspor CSV.
+- **Log Aktivitas**: audit trail, filter, ekspor CSV. Transisi status booking dicatat (siapa/bagaimana/kapan).
 - **Google Sheets & Script**: cek koneksi webhook, simpan URL, salin `Code.gs`.
 
 ## 3. Catatan Penting

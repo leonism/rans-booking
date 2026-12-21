@@ -9,6 +9,7 @@ function setup() {
     Utilities: {
       getUuid: () => 'request-id',
       base64Decode: (value: string) => Buffer.from(value, 'base64'),
+      newBlob: (bytes: unknown, mimeType: string, name: string) => ({ bytes, mimeType, name }),
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     Logger: { log: () => {} },
@@ -42,7 +43,7 @@ test('GAS avatar request saves the authenticated user and returns the stored dat
   assert.equal(result.success, true);
   assert.equal(result.url, 'data:image/jpeg;base64,/9j/2Q==');
   assert.equal(result.user.avatarUrl, result.url);
-  assert.equal(saved().avatarUrl, result.url);
+  assert.equal(saved().avatarUrl, 'gdrive:avatar-file');
 });
 
 test('GAS avatar upload rejects bytes that do not match the declared MIME type', () => {

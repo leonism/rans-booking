@@ -587,6 +587,18 @@ export interface ActivityLogResult {
   unsupported?: boolean;
 }
 
+export interface BookingStatusHistoryEntry {
+  id: string;
+  timestamp: string;
+  action: string;
+  status: BookingStatus | string;
+  previousStatus?: BookingStatus | string;
+  actor: string;
+  how?: 'manual' | 'automated' | 'public_submit' | string;
+  source?: string;
+  details?: string;
+}
+
 /** Payload accepted by the public booking endpoint. */
 export interface NewBookingInput {
   visitorName: string;

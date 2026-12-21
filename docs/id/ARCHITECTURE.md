@@ -681,6 +681,7 @@ byte-identical rendered code.
 | `admin_logout` | token (if present) | `handleAdminLogout_` | Remove cached session |
 | `get_admin_data` | session | `handleGetAdminData_` | Config + bookings (bookings require `bookings.view` or `calendar.view`) |
 | `get_logs` | session | `handleGetLogs_` | Newest-first audit rows with filters/pagination (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`) |
+| `get_booking_status_history` | session (`bookings.read`) | `handleGetBookingStatusHistory_` | Per-booking status progress timeline from ActivityLogs (create + status changes, actor/how/source metadata) |
 | `save_config` | session (owner) | `handleSaveConfig_` | Persist to Settings, verify read-back, return the stored config |
 | `create_booking` | none | `handleCreateBooking_` | Validate, append row, notify |
 | `admin_create_booking` | session (owner) | `handleAdminCreateBooking_` | Admin-created booking with admin validation/context |
