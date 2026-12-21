@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b3f37205b456";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b3f37205b456";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b3f37205b456";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+fa5ad252e3ca";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source fa5ad252e3ca";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build fa5ad252e3ca";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -2516,7 +2516,7 @@ function handleGetLogs_(payload) {
 
 function parseHistoryMeta_(raw) {
   var out = { how: '', source: '', previousStatus: '', status: '' };
-  var text = String(raw || '').trim();
+  var text = String(raw == null ? '' : raw).trim();
   if (!text) return out;
   try {
     var obj = JSON.parse(text);
@@ -2528,12 +2528,7 @@ function parseHistoryMeta_(raw) {
       return out;
     }
   } catch (e) {}
-  var mHow = text.match(/"how"\s*:\s*"([^"]+)"/);
-  var mSrc = text.match(/"source"\s*:\s*"([^"]+)"/);
-  if (mHow) out.how = mHow[1];
-  if (mSrc) out.source = mSrc[1];
-  // legacy plain status string
-  if (!out.status && /^[a-z_]+$/.test(text)) out.status = text;
+  if (/^[a-z_]+$/.test(text)) out.status = text;
   return out;
 }
 
@@ -2759,6 +2754,7 @@ function handleUpdateStatus_(payload) {
   else if (newStatus === "completed") statusPermission = "bookings.complete";
   var auth = requirePermission_(token, statusPermission);
   if (!auth.ok) return auth.response;
+  var actor = (auth && auth.user) ? auth.user : "Admin";
 
   if (!targetId) {
     return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
@@ -2792,7 +2788,6 @@ function handleUpdateStatus_(payload) {
     var updated = rowToBooking_(data[i]);
 
     try {
-      var actor = (auth && auth.user) ? auth.user : "Admin";
       Logger.log("[DIAG] handleUpdateStatus_ notify branch bookingId=" + targetId + " newStatus=" + newStatus + " skipNotification=" + skipNotification);
       if (!skipNotification) {
         if (newStatus === "approved") {
@@ -2825,7 +2820,7 @@ function handleUpdateStatus_(payload) {
       Logger.log("Notification warning (status updated): " + notifyErr.toString());
     }
 
-    appendLog_("STATUS_CHANGE", (typeof auth !== 'undefined' && auth && auth.user) ? auth.user : "Admin", "Booking " + targetId + " -> " + newStatus + " (manual, admin_dashboard)", targetId, "success", {
+    appendLog_("STATUS_CHANGE", actor, "Booking " + targetId + " -> " + newStatus + " (manual, admin_dashboard)", targetId, "success", {
       targetType: "booking",
       targetId: targetId,
       outcome: "success",
