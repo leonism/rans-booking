@@ -40,6 +40,14 @@
 
 **How it works:** frontend calls Apps Script webhook URL → Apps Script reads/writes Google Sheet.
 
+| Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Google-hosted production** (recommended) | Static `dist/` (Cloudflare Pages/Vercel/Netlify) | Apps Script Web App (`/exec`) | Google Sheets | Yes | Google Sign-In + Apps Script session (RBAC) | Yes |
+| **Self-hosted Express** | Node serves SPA (`npm start`) | Express 5 (`server.ts`, `/api/*`) | In-memory (`server/state.ts`, empty on boot) | No | Google Sign-In when configured; dev-only legacy key bridge when explicitly enabled | No |
+| **Browser-local fallback** | Static/local browser | None (client-only) | Browser `localStorage` | Browser/profile only | Local demo identity only | No |
+
+**Caveats (short):** Apps Script POST uses `text/plain` JSON body (avoids CORS preflight) and has Google quota/latency limits. For high QPS, uploads, WebSockets, or durable SQL, move to a real DB behind the same `/api/*` contract (e.g. SQLite/Supabase).
+
 **Outputs you now have:** clear deployment target.
 
 ---
@@ -80,6 +88,18 @@ npm run dev
 
 - Public: `http://localhost:3000/`
 - Admin: `http://localhost:3000/buna/`
+
+> [!WARNING]
+> `npm run dev` starts the Express/Vite dev server; it does **not** force local-only data. The frontend picks a backend at runtime: configured webhook (`VITE_WEBHOOK_URL` / stored `googleSheetWebhookUrl`) → local Express API (`/api/health`) → browser-local fallback. If your `.env` points to a real `/exec` URL, local actions can read/write the real Google Sheet.
+
+**Isolated sandbox before dev:**
+
+```bash
+# .env: keep VITE_WEBHOOK_URL blank for local sandbox
+VITE_WEBHOOK_URL=
+```
+
+Then restart `npm run dev`, and clear `/buna` webhook setting / browser `localStorage` key `rans-config` if it contains a production webhook. Use a separate staging Apps Script deployment + test Sheet for safe webhook E2E. See [Data modes](../README.md#5-data-modes) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
 
 **Outputs you now have:** project runs locally.
 
