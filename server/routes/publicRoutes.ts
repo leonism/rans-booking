@@ -133,7 +133,15 @@ export function registerPublicRoutes(app: Express) {
       'BOOKING_CREATE',
       'Public',
       `New booking from ${newBooking.visitorName} for ${newBooking.visitDate} (${newBooking.status})`,
-      newBooking.id
+      newBooking.id,
+      'success',
+      {
+        targetType: 'booking',
+        targetId: newBooking.id,
+        outcome: 'success',
+        previousValue: JSON.stringify({ status: '' }),
+        newValue: JSON.stringify({ status: newBooking.status || 'pending', how: 'public_submit', source: 'public_form' })
+      }
     );
 
     res.status(201).json({

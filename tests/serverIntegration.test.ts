@@ -162,6 +162,44 @@ test('admin can create and transition booking status; invalid status rejected', 
   assert.equal(bad.status, 400);
 });
 
+test('booking status history returns create and status-change audit entries', async () => {
+  resetState();
+  const app = makeApp();
+  const token = seedOwnerSession();
+  const created = await request(app).post('/api/bookings').send({
+    visitorName: 'History Visitor',
+    email: 'history@example.com',
+    whatsapp: '081234567890',
+    visitDate: FUTURE_DATE,
+    timeSlotStart: '09:00',
+    visitorCount: 1,
+    purpose: 'family_visit',
+    donationNotes: '',
+  });
+  assert.equal(created.status, 201);
+  const id = created.body.booking.id;
+  const approved = await request(app)
+    .patch(`/api/bookings/${id}/status`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ status: 'approved' });
+  assert.equal(approved.status, 200);
+
+  const res = await request(app)
+    .get(`/api/bookings/${id}/status-history`)
+    .set('Authorization', `Bearer ${token}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.success, true);
+  assert.equal(res.body.history.length, 2);
+  assert.equal(res.body.history[0].action, 'BOOKING_CREATE');
+  assert.equal(res.body.history[0].status, 'pending');
+  assert.equal(res.body.history[0].how, 'public_submit');
+  assert.equal(res.body.history[1].action, 'STATUS_CHANGE');
+  assert.equal(res.body.history[1].status, 'approved');
+  assert.equal(res.body.history[1].previousStatus, 'pending');
+  assert.equal(res.body.history[1].how, 'manual');
+  assert.equal(res.body.history[1].source, 'admin_dashboard');
+});
+
 test('final-slot capacity enforced at authoritative validation boundary', async () => {
   resetState();
   const app = makeApp();

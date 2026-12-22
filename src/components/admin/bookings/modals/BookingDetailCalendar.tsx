@@ -15,7 +15,7 @@ interface BookingDetailCalendarProps {
 }
 
 export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ booking, config, onSyncCalendar, syncBusy, syncMessage, onSync }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const tr = useAdminGlossary();
   const canSyncCalendar = ['approved', 'completed', 'declined', 'cancelled', 'no_show'].includes(booking.status);
   const calendarSynced = !!booking.calendarEventId;
@@ -29,10 +29,10 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
             <>
               <div className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
                 <CalendarCheck2 className={`h-4 w-4 ${calendarSynced ? 'text-emerald-600' : 'text-slate-400'}`} aria-hidden="true" />
-                <span>{calendarSynced ? 'Tersinkron' : canSyncCalendar ? 'Belum tersinkron' : 'Belum relevan untuk status ini'}</span>
+                <span>{calendarSynced ? String(t('admin.bookings.calendarSynced')) : canSyncCalendar ? String(t('admin.bookings.calendarNotSynced')) : String(t('admin.bookings.calendarNotRelevant'))}</span>
               </div>
-              {booking.calendarSyncedAt && <p className="mt-0.5 text-xs text-slate-500">Terakhir sinkron: {new Date(booking.calendarSyncedAt).toLocaleString('id-ID')}</p>}
-              {!booking.calendarSyncedAt && booking.calendarEventId && <p className="mt-0.5 text-xs text-slate-500">Event ID tersimpan.</p>}
+              {booking.calendarSyncedAt && <p className="mt-0.5 text-xs text-slate-500">{String(t('admin.bookings.lastSyncedAt', { time: new Date(booking.calendarSyncedAt).toLocaleString(language === 'en' ? 'en-US' : 'id-ID') }))}</p>}
+              {!booking.calendarSyncedAt && booking.calendarEventId && <p className="mt-0.5 text-xs text-slate-500">{String(t('admin.bookings.eventIdSaved'))}</p>}
             </>
           ) : (
             <p className="text-sm text-slate-600">{tr('Buka acara ini di Google Calendar.')}</p>
@@ -56,7 +56,7 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {syncBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
-              Resync Kalender
+              {String(t('admin.bookings.resyncCalendar'))}
             </button>
           )}
         </div>

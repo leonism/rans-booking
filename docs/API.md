@@ -382,7 +382,7 @@ Returns public config, sanitized bookings, and availability for the next configu
 | `admin_logout` | token optional | Remove session | `sessionToken`/`token` | `success` |
 | `get_admin_data` | admin session + `dashboard.view` | Config for the admin shell; bookings only with `bookings.view`/`calendar.view` | `sessionToken` | `config`, `bookings`, `version` |
 | `get_logs` | admin session | Filtered/paginated activity logs | `sessionToken`, `limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to` | `logs`, `total` |
-| `get_booking_status_history` | admin session + `bookings.read` | Per-booking status timeline (from ActivityLogs) | `sessionToken`, `bookingId` | `history[]` (`timestamp`, `action`, `status`, `previousStatus`, `actor`, `how`, `source`, `details`) |
+| `get_booking_status_history` | admin session + `bookings.view` | Per-booking status timeline (from ActivityLogs) | `sessionToken`, `bookingId` | `history[]` (`timestamp`, `action`, `status`, `previousStatus`, `actor`, `how`, `source`, `details`) |
 | `save_config` | owner | Persist config, read-back verify | `sessionToken`, `config` | `config` (canonical persisted), `savedAt`, `verified` |
 | `create_booking` | none | Public booking submission | `booking` | `booking`, `message`, optional `duplicate` |
 | `admin_create_booking` | owner | Manual admin booking | `sessionToken`, `booking` | `booking`, `message`, optional `duplicate` |
@@ -602,7 +602,7 @@ Side effects (best effort, config-dependent):
 
 [↑ Back to TOC](#table-of-contents)
 
-Admin session + `bookings.read`.
+Admin session + `bookings.view`.
 
 Returns per-booking status progress timeline from ActivityLogs (append-only). Includes registration (`BOOKING_CREATE`) and status changes (`STATUS_CHANGE`).
 
@@ -818,6 +818,7 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 | POST | `/api/admin/logout` | bearer | End session |
 | GET | `/api/bookings` | bearer | Full bookings (admin), optional `status`, `date` filters |
 | POST | `/api/admin/bookings` | owner | Manual admin booking |
+| GET | `/api/bookings/:id/status-history` | bearer + `bookings.view` | Booking status progress timeline from ActivityLogs |
 | PATCH | `/api/bookings/:id/status` | owner | Update status/admin notes |
 | PATCH | `/api/bookings/:id/schedule` | owner | Reschedule pending booking (local mode rules) |
 | PUT | `/api/config` | owner | Save config |

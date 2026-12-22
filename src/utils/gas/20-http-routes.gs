@@ -1033,7 +1033,7 @@ function parseHistoryMeta_(raw) {
 
 function handleGetBookingStatusHistory_(payload) {
   var token = getSessionToken_(payload);
-  var auth = requirePermission_(token, "bookings.read");
+  var auth = requirePermission_(token, "bookings.view");
   if (!auth.ok) return auth.response;
   var bookingId = String(payload.bookingId || "").trim();
   if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });

@@ -398,7 +398,7 @@ only.
 | `admin_logout` | token | Revokes current session |
 | `get_admin_data` | token + `dashboard.view` | Config for the admin shell; bookings only when `bookings.view` or `calendar.view` is granted |
 | `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
-| `get_booking_status_history` | token + `bookings.read` | Per-booking status progress timeline (registered/approved/rejected/etc.) from ActivityLogs |
+| `get_booking_status_history` | token + `bookings.view` | Per-booking status progress timeline (registered/approved/rejected/etc.) from ActivityLogs |
 | `save_config` | token + `config.edit` | Persists config and returns value read back from `Settings` |
 | `send_test_email` | token + `emails.send_test` | Sends a test email template to contact email and optional additional recipients |
 | `test_calendar_connection` | token + `calendar.manage` | Tests Google Calendar connectivity |
@@ -639,6 +639,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | DELETE | `/api/admin/roles/:id` | bearer + `roles.delete` | Delete role |
 | GET | `/api/bookings` | bearer + `bookings.view` | Full bookings (admin) |
 | POST | `/api/admin/bookings` | bearer + `bookings.create` | Manual admin booking |
+| GET | `/api/bookings/:id/status-history` | bearer + `bookings.view` | Booking status progress timeline from ActivityLogs |
 | PATCH | `/api/bookings/:id/status` | bearer + status permission | Status/admin notes |
 | PATCH | `/api/bookings/:id/schedule` | bearer + `bookings.reschedule` | Reschedule booking |
 | PUT | `/api/config` | bearer + `config.edit` | Save config |
