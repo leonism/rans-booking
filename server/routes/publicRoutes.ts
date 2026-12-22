@@ -6,6 +6,57 @@ import { validateNewBooking } from '@/server/validation.js';
 import { clientIp, consumeRateLimit, enforceRateLimit } from '@/server/rateLimit.js';
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow.js';
 
+type IdempotencyRecord = { fingerprint: string; status: number; body: any; expiresAt: number };
+const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+const idempotencyStore = new Map<string, IdempotencyRecord>();
+
+function getIdempotencyKey(req: any): string {
+  const key = String(req.body?.idempotencyKey || '').trim();
+  return key.slice(0, 128);
+}
+function idempotencyScope(action: string, req: any): string {
+  const bookingId = String(req.body?.bookingId || '').trim();
+  const ip = clientIp(req);
+  return `${action}:${ip}:${bookingId}`;
+}
+function idempotencyFingerprint(action: string, req: any): string {
+  const b = req.body || {};
+  if (action === 'create') {
+    return JSON.stringify([action, b.visitorName, b.whatsapp, b.email, b.organization, b.visitorCount, b.visitDate, b.timeSlotStart, b.timeSlotEnd, b.purpose, b.donationNotes]);
+  }
+  if (action === 'reschedule') {
+    return JSON.stringify([action, b.bookingId, b.confirmationCode, b.visitDate, b.timeSlotStart]);
+  }
+  if (action === 'cancel') {
+    return JSON.stringify([action, b.bookingId, b.confirmationCode, b.reason || '']);
+  }
+  return JSON.stringify([action, b]);
+}
+function checkIdempotency(action: string, req: any, res: any): boolean {
+  const key = getIdempotencyKey(req);
+  if (!key) return true;
+  const now = Date.now();
+  for (const [k, v] of idempotencyStore) { if (v.expiresAt <= now) idempotencyStore.delete(k); }
+  const storeKey = `${idempotencyScope(action, req)}:${key}`;
+  const fp = idempotencyFingerprint(action, req);
+  const existing = idempotencyStore.get(storeKey);
+  if (existing) {
+    if (existing.fingerprint !== fp) {
+      res.status(409).json({ success: false, error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+      return false;
+    }
+    res.status(existing.status).json(existing.body);
+    return false;
+  }
+  (res.locals as any).__idem = { storeKey, fp };
+  return true;
+}
+function saveIdempotency(res: any, status: number, body: any) {
+  const idem = res?.locals?.__idem;
+  if (!idem) return;
+  idempotencyStore.set(idem.storeKey, { fingerprint: idem.fp, status, body, expiresAt: Date.now() + IDEMPOTENCY_TTL_MS });
+}
+
 function sanitizePublicManagedBooking(booking: any) {
   if (!booking) return null;
   return {
@@ -163,6 +214,8 @@ export function registerPublicRoutes(app: Express) {
       return res.status(429).json({ success: false, error: 'Layanan reservasi sedang padat. Silakan coba lagi nanti.' });
     }
 
+    if (!checkIdempotency('create', req, res)) return;
+
     const result = validateNewBooking(req.body, { actor: 'public' });
     if (!result.ok || !result.booking) {
       return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
@@ -188,13 +241,15 @@ export function registerPublicRoutes(app: Express) {
       }
     );
 
-    res.status(201).json({
+    const body = {
       success: true,
       booking: newBooking,
       message: newBooking.status === 'approved'
         ? 'Kunjungan Anda otomatis terkonfirmasi!'
         : 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
-    });
+    };
+    saveIdempotency(res, 201, body);
+    res.status(201).json(body);
   });
 
   // Public self-service (no user account). Capability auth: bookingId + confirmationCode.
@@ -212,6 +267,7 @@ export function registerPublicRoutes(app: Express) {
 
   app.post('/api/public/bookings/cancel', (req, res) => {
     if (!enforceRateLimit(req, res, 'public-manage', 30, 15 * 60_000)) return;
+    if (!checkIdempotency('cancel', req, res)) return;
     const found = getPublicManageableBooking(req, res);
     if (!found) return;
     const { booking, workflow, config } = found;
@@ -219,7 +275,9 @@ export function registerPublicRoutes(app: Express) {
       return res.status(403).json({ success: false, error: 'Pembatalan publik tidak diaktifkan.' });
     }
     if (booking.status === 'cancelled') {
-      return res.json({ success: true, booking: sanitizePublicManagedBooking(booking), message: 'Reservasi sudah dibatalkan.' });
+      const body = { success: true, booking: sanitizePublicManagedBooking(booking), message: 'Reservasi sudah dibatalkan.' };
+      saveIdempotency(res, 200, body);
+      return res.json(body);
     }
     if (!(booking.status === 'pending' || (booking.status === 'approved' && workflow.allowCancelApproved !== false))) {
       return res.status(400).json({ success: false, error: 'Reservasi ini tidak dapat dibatalkan melalui layanan mandiri.' });
@@ -238,11 +296,14 @@ export function registerPublicRoutes(app: Express) {
       previousValue: JSON.stringify({ status: prev }),
       newValue: JSON.stringify({ status: 'cancelled', previousStatus: prev, how: 'public_submit', source: 'public_api', reason })
     });
-    res.json({ success: true, booking: sanitizePublicManagedBooking(booking), message: 'Reservasi berhasil dibatalkan.' });
+    const body = { success: true, booking: sanitizePublicManagedBooking(booking), message: 'Reservasi berhasil dibatalkan.' };
+    saveIdempotency(res, 200, body);
+    res.json(body);
   });
 
   app.post('/api/public/bookings/reschedule', (req, res) => {
     if (!enforceRateLimit(req, res, 'public-manage', 30, 15 * 60_000)) return;
+    if (!checkIdempotency('reschedule', req, res)) return;
     const found = getPublicManageableBooking(req, res);
     if (!found) return;
     const { booking, workflow, config } = found;
@@ -283,6 +344,8 @@ export function registerPublicRoutes(app: Express) {
       previousValue: JSON.stringify({ visitDate: prevDate, timeSlotStart: prevStart, status: booking.status }),
       newValue: JSON.stringify({ visitDate, timeSlotStart: selected.start, status: booking.status, how: 'public_submit', source: 'public_api' })
     });
-    res.json({ success: true, booking: sanitizePublicManagedBooking(booking), message: 'Jadwal reservasi berhasil diperbarui.' });
+    const body = { success: true, booking: sanitizePublicManagedBooking(booking), message: 'Jadwal reservasi berhasil diperbarui.' };
+    saveIdempotency(res, 200, body);
+    res.json(body);
   });
 }

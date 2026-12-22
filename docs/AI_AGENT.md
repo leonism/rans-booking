@@ -121,6 +121,9 @@ Safety: mutating tools require human confirmation in agent behavior; existing-bo
 
 ## Limits / notes
 
+- `idempotencyKey` supported on local REST create/cancel/reschedule (and MCP tools) for safe retries; same key + different payload returns 409.
+
+
 - Rate limits apply; handle 429 with retry.
 - Local Express mode is in-memory (not durable). Production stateful mode is GAS + Google Sheets.
 - Do not automate admin endpoints.

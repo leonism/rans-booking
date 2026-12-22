@@ -121,6 +121,9 @@ Keamanan: tool mutasi tetap butuh konfirmasi manusia di perilaku agen; mutasi bo
 
 ## Batasan / catatan
 
+- `idempotencyKey` didukung di local REST create/cancel/reschedule (dan tool MCP) untuk retry aman; key sama + payload beda mengembalikan 409.
+
+
 - Ada rate limit; tangani 429 dengan retry.
 - Mode Express lokal in-memory (tidak durable). Mode stateful produksi: GAS + Google Sheets.
 - Jangan otomatisasi endpoint admin.

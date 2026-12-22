@@ -200,6 +200,7 @@ components:
         purpose: { type: string }
         donationNotes: { type: string }
         source: { type: string, description: 'Optional caller label, e.g. ai_agent.' }
+        idempotencyKey: { type: string, description: 'Optional idempotency key for safe retries (same key+same payload returns same result).' }
         _hp: { type: string, description: 'Honeypot; leave empty.' }
         _formTs: { type: number, description: 'Form timestamp ms; anti-bot signal.' }
     Booking:
@@ -225,6 +226,7 @@ components:
       properties:
         bookingId: { type: string }
         confirmationCode: { type: string }
+        idempotencyKey: { type: string, description: 'Optional idempotency key for safe retries.' }
     LookupBookingResponse:
       type: object
       properties:
