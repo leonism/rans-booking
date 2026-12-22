@@ -165,7 +165,7 @@ A: `Aktor` records who or what triggered the action. A signed-in admin identity 
 
 ### Why does `npm run dev` show/edit real Google Sheet data?
 
-Because data mode is chosen at **runtime**, not by `npm run dev`. If `VITE_WEBHOOK_URL` (in [`.env`](../.env.example)) or stored admin webhook URL (`localStorage` `rans-config`, set in `/buna`) points to a real Apps Script `/exec`, the frontend uses **webhook mode** and reads/writes the real Sheet.
+Because data mode is chosen at **runtime**, not by `npm run dev`. If `VITE_WEBHOOK_URL` (in `.env` (see `../.env.example`)) or stored admin webhook URL (`localStorage` `rans-config`, set in `/buna`) points to a real Apps Script `/exec`, the frontend uses **webhook mode** and reads/writes the real Sheet.
 
 To run an isolated sandbox:
 - blank `VITE_WEBHOOK_URL` and restart dev;
@@ -173,7 +173,7 @@ To run an isolated sandbox:
 - confirm requests go to `/api/*` (Local API, in-memory/ephemeral) or browser-local mode;
 - for safe webhook testing, use a separate staging Apps Script deployment + test Sheet.
 
-See [Data modes](../README.md#5-data-modes) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+See Data modes in root `README.md` (section 5) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
 
 ## 3. Configuration, email, calendar, and integrations
 

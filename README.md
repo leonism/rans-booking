@@ -307,7 +307,7 @@ The frontend picks a backend at **runtime** (not by `npm run dev`). Resolution i
 
 ### 5.1 Pre-dev safety checklist (isolated sandbox)
 
-1. Check [`.env`](./.env.example): is `VITE_WEBHOOK_URL` a production `/exec` URL?
+1. Check `.env` (see `.env.example`): is `VITE_WEBHOOK_URL` a production `/exec` URL?
 2. Check browser-stored config (`localStorage` key `rans-config`) for `googleSheetWebhookUrl` (admin UI can set it).
 3. For a truly isolated sandbox:
    - leave `VITE_WEBHOOK_URL` blank in `.env`, restart `npm run dev`;

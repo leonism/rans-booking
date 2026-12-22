@@ -162,7 +162,7 @@ recover without a working session. Note: `DEFAULT_CONFIG` currently ships with a
 deployments that want webhook mode by default must provide a configured `/exec` URL.
 
 > [!WARNING]
-> Sebelum dev lokal, cek [`.env.example`](../../.env.example) / `.env` dan `rans-config` yang tersimpan. Jika `VITE_WEBHOOK_URL` atau `googleSheetWebhookUrl` tersimpan menunjuk ke produksi, `npm run dev` akan membaca/menulis data produksi. Untuk sandbox terisolasi, kosongkan webhook URL, bersihkan config tersimpan, restart dev, dan pastikan traffic ke `/api/*` (atau gunakan deployment Apps Script staging).
+> Sebelum dev lokal, cek `../../.env.example` / `.env` dan `rans-config` yang tersimpan. Jika `VITE_WEBHOOK_URL` atau `googleSheetWebhookUrl` tersimpan menunjuk ke produksi, `npm run dev` akan membaca/menulis data produksi. Untuk sandbox terisolasi, kosongkan webhook URL, bersihkan config tersimpan, restart dev, dan pastikan traffic ke `/api/*` (atau gunakan deployment Apps Script staging).
 
 ---
 

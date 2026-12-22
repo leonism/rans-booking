@@ -97,7 +97,7 @@ A: Cek `calendarSettings.enabled`, izin Calendar pada Apps Script, deployment ve
 
 ### Kenapa `npm run dev` menampilkan/mengubah data Google Sheet asli?
 
-Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` (di [`.env`](../../.env.example)) atau webhook URL tersimpan di admin (`localStorage` `rans-config`, diset di `/buna`) menunjuk ke Apps Script `/exec` asli, frontend memakai **webhook mode** dan membaca/menulis Sheet asli.
+Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` (di `.env`, lihat `.env.example`) atau webhook URL tersimpan di admin (`localStorage` `rans-config`, diset di `/buna`) menunjuk ke Apps Script `/exec` asli, frontend memakai **webhook mode** dan membaca/menulis Sheet asli.
 
 Untuk sandbox terisolasi:
 - kosongkan `VITE_WEBHOOK_URL` lalu restart dev;
@@ -105,7 +105,7 @@ Untuk sandbox terisolasi:
 - pastikan request ke `/api/*` (Local API, in-memory/ephemeral) atau mode browser-local;
 - untuk uji webhook aman, pakai deployment Apps Script staging + Sheet uji terpisah.
 
-Lihat [Data modes](../../README.md#5-data-modes) dan [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+Lihat Data modes in root `README.md` (section 5) dan [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
 
 ## 3. Konfigurasi, email, kalender, dan integrasi
 

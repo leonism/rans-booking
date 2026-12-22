@@ -99,7 +99,7 @@ npm run dev
 VITE_WEBHOOK_URL=
 ```
 
-Then restart `npm run dev`, and clear `/buna` webhook setting / browser `localStorage` key `rans-config` if it contains a production webhook. Use a separate staging Apps Script deployment + test Sheet for safe webhook E2E. See [Data modes](../README.md#5-data-modes) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+Then restart `npm run dev`, and clear `/buna` webhook setting / browser `localStorage` key `rans-config` if it contains a production webhook. Use a separate staging Apps Script deployment + test Sheet for safe webhook E2E. See Data modes in root `README.md` (section 5) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
 
 **Outputs you now have:** project runs locally.
 

@@ -160,7 +160,7 @@ recover without a working session. Note: `DEFAULT_CONFIG` currently ships with a
 deployments that want webhook mode by default must provide a configured `/exec` URL.
 
 > [!WARNING]
-> Before local dev, check [`.env.example`](../.env.example) / `.env` and stored `rans-config`. If `VITE_WEBHOOK_URL` or stored `googleSheetWebhookUrl` points to production, `npm run dev` will read/write production data. For an isolated sandbox, blank the webhook URL, clear stored config, restart dev, and confirm `/api/*` traffic (or use a staging Apps Script deployment).
+> Before local dev, check `../.env.example` / `.env` and stored `rans-config`. If `VITE_WEBHOOK_URL` or stored `googleSheetWebhookUrl` points to production, `npm run dev` will read/write production data. For an isolated sandbox, blank the webhook URL, clear stored config, restart dev, and confirm `/api/*` traffic (or use a staging Apps Script deployment).
 
 ---
 

@@ -101,7 +101,7 @@ npm run dev
 VITE_WEBHOOK_URL=
 ```
 
-Lalu restart `npm run dev`, dan hapus pengaturan webhook di `/buna` / key `localStorage` `rans-config` jika berisi webhook produksi. Gunakan deployment Apps Script staging + Sheet uji untuk E2E webhook yang aman. Lihat [Data modes](../../README.md#5-data-modes) dan [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+Lalu restart `npm run dev`, dan hapus pengaturan webhook di `/buna` / key `localStorage` `rans-config` jika berisi webhook produksi. Gunakan deployment Apps Script staging + Sheet uji untuk E2E webhook yang aman. Lihat Data modes in root `README.md` (section 5) dan [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
 
 **Outputs you now have:** project runs locally.
 
