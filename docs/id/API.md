@@ -80,6 +80,9 @@ The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Goo
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+> [!WARNING]
+> Data Local Express in-memory dan mulai kosong saat boot (`server/state.ts`); restart menghapusnya. Selain itu, `npm run dev` **tidak** memaksa mode Local API: jika webhook URL terkonfigurasi, frontend memakai webhook mode dan data Sheet asli. Lihat [Data modes](../../README.md#5-data-modes).
+
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
 > **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`USERGUIDE.md`](./USERGUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.

@@ -290,23 +290,50 @@ edits stay in sync and saving from any of them persists the whole configuration.
 
 [↑ Back to TOC](#table-of-contents)
 
+The frontend picks a backend at **runtime** (not by `npm run dev`). Resolution is in [`src/hooks/rans/usePublicFeed.ts`](./src/hooks/rans/usePublicFeed.ts) and the stored config loader in [`src/utils/appPersistence.ts`](./src/utils/appPersistence.ts).
+
 | Order | Mode | Selected when | Storage |
 | --- | --- | --- | --- |
-| 1 | **Google Sheets** (`webhook`) | `googleSheetWebhookUrl` is non-empty | Google Sheets, Gmail, Calendar |
-| 2 | **Local API** (`api`) | No webhook URL and `GET /api/health` responds | Express memory (lost on restart) |
-| 3 | **Browser-local** (`local`) | Neither of the above | `localStorage` / `sessionStorage` |
+| 1 | **Google Sheets** (`webhook`) | `googleSheetWebhookUrl` is non-empty | Google Sheets, Gmail, Calendar (via Apps Script `/exec`) |
+| 2 | **Local API** (`api`) | No webhook URL and `GET /api/health` responds within 3 s | Express memory (lost on restart) |
+| 3 | **Browser-local** (`local`) | Neither of the above | `localStorage` / `sessionStorage` (browser only) |
 
-`DEFAULT_CONFIG` ships with an empty `googleSheetWebhookUrl` by default, so a fresh clone without a configured webhook runs in **Local API** mode when `/api/health` is reachable, otherwise in **Browser-local** mode. Set the Apps Script `/exec` URL from the login screen's **Pengaturan Koneksi Google Apps Script** panel or from **Google Sheets & Script → URL Webhook** to use the durable Google Sheets backend. (A specific deployment may intentionally ship a preconfigured webhook URL.)
+**How the webhook URL is resolved:** `VITE_WEBHOOK_URL` (`.env`, build-time) seeds the initial config when no stored config exists, or fills a stored config that has an empty webhook URL. The runtime admin setting (`/buna` → login screen **Pengaturan Koneksi Google Apps Script** or **Google Sheets & Script → URL Webhook**) is stored in browser `localStorage` config (`rans-config`) and used by `getWebhookUrl()`.
 
-The Express fallback is only probed when no webhook URL is configured. If a webhook is
-configured but unreachable, the app stays in webhook mode and surfaces a sync error instead of
-silently switching stores.
+**Important:** if a webhook URL is configured, the app stays in `webhook` mode even when the health check/request fails (it shows a sync error instead of silently switching stores). The Express `/api/health` probe runs **only when no webhook URL is configured**.
+
+> [!WARNING]
+> `npm run dev` starts the Express/Vite dev server; it does **not** force local/in-memory data. If `.env` / stored config points `VITE_WEBHOOK_URL` (or `googleSheetWebhookUrl`) at a real/production Apps Script `/exec`, local actions (view/create/edit/status changes) hit that real Google Sheet.
+
+### 5.1 Pre-dev safety checklist (isolated sandbox)
+
+1. Check [`.env`](./.env.example): is `VITE_WEBHOOK_URL` a production `/exec` URL?
+2. Check browser-stored config (`localStorage` key `rans-config`) for `googleSheetWebhookUrl` (admin UI can set it).
+3. For a truly isolated sandbox:
+   - leave `VITE_WEBHOOK_URL` blank in `.env`, restart `npm run dev`;
+   - clear the stored webhook URL in `/buna` (login screen / Google Sheets & Script) or clear `rans-config` in browser devtools;
+   - confirm Network calls go to `/api/*` (Local API mode) or no `/exec` calls (Browser-local mode).
+4. Use a separate staging Apps Script deployment + test Sheet for safe end-to-end webhook testing.
+
+### 5.2 Deployment approach comparison
+
+| Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Google-hosted production** (recommended) | Static `dist/` on Cloudflare Pages / Vercel / Netlify | Google Apps Script Web App (`/exec`) | Google Sheets (`Bookings`, `Settings`, logs, RBAC sheets) | Yes (Sheets) | Google Sign-In (GIS) + Apps Script session token (RBAC) | Yes |
+| **Self-hosted Express** | Same Node process serves SPA (`npm start`) or separate static host calling same origin API | Express 5 (`server.ts`, `/api/*`) | In-memory arrays (`server/state.ts`), empty on boot | No (lost on restart) | Google Sign-In when configured; dev-only legacy key bridge when explicitly enabled (`NODE_ENV!=production`, `RANS_DEV_AUTH=true`, keys set) | No |
+| **Browser-local fallback** | Any static host / local dev page | None (client-only) | Browser `localStorage` (`rans-config`, `rans-bookings`, local demo session) | Only in that browser/profile until cleared | Explicit local demo identity only (not a real admin account) | No |
 
 **Public data is sanitized.** The public feed returns only `id`, `visitDate`,
 `timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status`. Names, emails, WhatsApp numbers,
 and donation notes are only available through authenticated admin calls.
 
 Full booking rows are cached in `localStorage` **only in explicit browser-local demo mode**. In API/webhook modes, booking PII remains in application memory and the local booking cache is removed. Remote bearer tokens are never written to `localStorage` or `sessionStorage`. Express browser sessions use an HttpOnly same-origin cookie; Apps Script tokens remain memory-only and require a fresh sign-in after a page reload.
+
+### 5.3 Caveats (short)
+
+- **Apps Script contract:** POST uses `Content-Type: text/plain;charset=utf-8` body to avoid CORS preflight; responses are JSON. Deploy a new `/exec` version after code changes.
+- **Latency/quota:** Apps Script calls are slower than local API and subject to Google quotas/rate limits; frontend uses timeouts (health 3s, webhook GET 20s, webhook POST default 25s / booking 30s).
+- **When to move to a real server:** need durable DB with SQL, high QPS, file uploads, WebSockets/realtime, or background workers. Keep the frontend contract and swap `server/state.ts` in-memory store for a real DB (SQLite/Supabase/Postgres) behind the same `/api/*` shape.
 
 ---
 
@@ -591,6 +618,9 @@ npm run dev
 - Primary admin auth: **Google Sign-In + RBAC** (configure `VITE_GOOGLE_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_ID`).
 - Legacy Express key bridge is disabled by default. Outside production it is enabled only when a non-empty `ADMIN_KEY` is explicitly configured and `RANS_DEV_AUTH=true`; it is always disabled in production. Browser sessions use an HttpOnly cookie; configure `APP_ORIGIN` if a reverse proxy changes the request Host.
 - Vite runs in middleware mode inside Express, so the local API is available.
+
+> [!WARNING]
+> `npm run dev` does **not** switch data to local sandbox automatically. Backend is chosen at runtime ([Data modes](#5-data-modes)): if `VITE_WEBHOOK_URL` or stored `googleSheetWebhookUrl` points to a real `/exec`, the browser reads/writes real Google Sheet data. For isolated local sandbox, blank `VITE_WEBHOOK_URL`, clear stored webhook URL in `/buna` / `localStorage` (`rans-config`), restart dev, and confirm requests go to `/api/*`.
 
 Production build for the self-hosted mode:
 

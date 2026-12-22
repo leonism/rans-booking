@@ -146,8 +146,9 @@ Resolution details that matter:
 - The webhook URL is **preferred even if unreachable**. A failed `GET` to Apps Script is logged and
   the app stays in `webhook` mode; admin calls then surface a [sync](./GLOSSARY.md#sync--synchronize) error instead of silently
   falling back to stale local data.
-- The `/api/health` probe only runs when no webhook is configured, so a local Express instance
+- The `/api/health` probe only runs when no webhook URL is configured, so a local Express instance
   cannot shadow a configured [production](./GLOSSARY.md#production) backend.
+- `npm run dev` menjalankan Express + Vite middleware ([`server.ts`](../../server.ts)) tetapi **tidak** memilih data mode. Webhook URL yang terkonfigurasi (seed `VITE_WEBHOOK_URL` via [`src/utils/appPersistence.ts`](../../src/utils/appPersistence.ts) atau pengaturan runtime admin di `/buna`) membuat aksi dev tetap ke Apps Script/Sheet nyata.
 - `loadPublicData()` is memoised through `publicLoadRef` in `usePublicFeed`, so overlapping calls
   (mount, focus, interval) share one in-flight promise instead of stampeding the backend.
 - The public load timeout is 20 s for the webhook and 3 s for the health probe; `callWebhook`
@@ -159,6 +160,9 @@ Resolution details that matter:
 dashboard exposes "set webhook URL" on the login screen (`handleSetWebhookUrl`) so an admin can
 recover without a working session. Note: `DEFAULT_CONFIG` currently ships with an empty webhook URL;
 deployments that want webhook mode by default must provide a configured `/exec` URL.
+
+> [!WARNING]
+> Sebelum dev lokal, cek [`.env.example`](../../.env.example) / `.env` dan `rans-config` yang tersimpan. Jika `VITE_WEBHOOK_URL` atau `googleSheetWebhookUrl` tersimpan menunjuk ke produksi, `npm run dev` akan membaca/menulis data produksi. Untuk sandbox terisolasi, kosongkan webhook URL, bersihkan config tersimpan, restart dev, dan pastikan traffic ke `/api/*` (atau gunakan deployment Apps Script staging).
 
 ---
 
@@ -835,7 +839,7 @@ is saved. Symptom: the frontend reports "action tidak dikenal" for newer actions
 as middleware (HMR); in production it serves `dist/` with an [SPA](./GLOSSARY.md#spa-single-page-app) [fallback](./GLOSSARY.md#fallback) via Express 5's named wildcard (`/{*splat}`). The implementation is
 split into `server/state.ts` (in-memory config/bookings/sessions/logs), `server/auth.ts`,
 `server/validation.ts`, and `server/routes/*` (public, admin auth, admin bookings, admin config).
-All state is in memory. The built VitePress docs in `public/docs` are mounted at `/docs` with
+Semua state in-memory dan mulai **kosong** saat boot (`bookings=[]`, `activityLogs=[]`, config default; tanpa seed, tanpa mirror Sheet). Restart menghapusnya. The built VitePress docs in `public/docs` are mounted at `/docs` with
 `express.static(..., { extensions: ['html'] })`, so `/docs` redirects to `/docs/`.
 
 Observability is optional and env-gated: `instrument.ts` preloads Node Sentry (`npm run dev/start` uses `--import ./instrument.ts`), `server/posthog.ts` wires PostHog events/exception capture, and `server.ts` registers PostHog's Express error handler when configured. `GET /debug-sentry` exists for diagnostics and returns 404 in production unless `SENTRY_DEBUG_ROUTE=true`.
