@@ -78,6 +78,9 @@ The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Goo
 
 [↑ Back to TOC](#table-of-contents)
 
+> [!WARNING]
+> Local Express data is in-memory and starts empty on boot (`server/state.ts`); restart wipes it. Also, `npm run dev` does **not** force local API mode: if a webhook URL is configured, the frontend uses webhook mode and real Sheet data. See Data modes in root `README.md` (section 5).
+
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
 > **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`USERGUIDE.md`](./USERGUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.
