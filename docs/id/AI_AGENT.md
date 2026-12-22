@@ -13,6 +13,7 @@ Gunakan ini saat asisten AI bertindak atas nama pengunjung (tanpa akun pengguna,
 ## Kontrak mesin
 
 - OpenAPI (REST lokal): [`/openapi.yaml`](/openapi.yaml) (juga di `docs/public/openapi.yaml`)
+- MCP stdio server (Phase 2, tanpa dependency): `scripts/mcp-booking-server.mjs`
 - Tanggal: `YYYY-MM-DD` (Asia/Jakarta)
 - Jam: `HH:mm` 24 jam
 
@@ -81,6 +82,34 @@ Saat frontend memakai `googleSheetWebhookUrl`, perilaku domain yang sama tersedi
 
 Read publik: `GET <WEB_APP_EXEC_URL>` mengembalikan config/slot context tersanitasi (lihat docs API).
 
+## MCP server (Phase 2)
+
+Server MCP stdio minimal (tanpa dependency tambahan). Tools: `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`.
+
+```bash
+# Backend REST lokal
+RANS_BOOKING_API_BASE=http://localhost:3000 node scripts/mcp-booking-server.mjs
+
+# Atau backend GAS webhook
+RANS_BOOKING_WEBHOOK_URL="https://script.google.com/macros/s/.../exec" node scripts/mcp-booking-server.mjs
+```
+
+Contoh config client MCP (stdio):
+
+```json
+{
+  "mcpServers": {
+    "rans-booking": {
+      "command": "node",
+      "args": ["/absolute/path/to/scripts/mcp-booking-server.mjs"],
+      "env": { "RANS_BOOKING_API_BASE": "https://your-host" }
+    }
+  }
+}
+```
+
+Keamanan: tool mutasi tetap butuh konfirmasi manusia di perilaku agen; mutasi booking yang sudah ada butuh `confirmationCode`.
+
 ## Alur agen yang disarankan
 
 1. Baca config/aturan.
@@ -95,3 +124,4 @@ Read publik: `GET <WEB_APP_EXEC_URL>` mengembalikan config/slot context tersanit
 - Ada rate limit; tangani 429 dengan retry.
 - Mode Express lokal in-memory (tidak durable). Mode stateful produksi: GAS + Google Sheets.
 - Jangan otomatisasi endpoint admin.
+- MCP server hanya wrapper tipis; backend tetap source of truth.

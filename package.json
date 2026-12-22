@@ -22,7 +22,8 @@
     "test:integration": "node --import tsx --test tests/serverIntegration.test.ts tests/serverAuthConfigIntegration.test.ts tests/serverAdminRbacIntegration.test.ts tests/serverGoogleAuthAndUserCrud.test.ts tests/serverMoreIntegration.test.ts",
     "test:coverage": "node --import tsx --experimental-test-coverage --test tests/*.test.ts",
     "test:e2e": "npx playwright test",
-    "test:component": "node --import tsx --test tests/componentBookingStatusBadge.test.tsx"
+    "test:component": "node --import tsx --test tests/componentBookingStatusBadge.test.tsx",
+    "mcp:booking": "node scripts/mcp-booking-server.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",

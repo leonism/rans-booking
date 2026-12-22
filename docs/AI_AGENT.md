@@ -13,6 +13,7 @@ Use this when an AI assistant acts on behalf of a human visitor (no user account
 ## Machine contract
 
 - OpenAPI (local REST): [`/openapi.yaml`](/openapi.yaml) (also in `docs/public/openapi.yaml`)
+- MCP stdio server (Phase 2, no deps): `scripts/mcp-booking-server.mjs`
 - Dates: `YYYY-MM-DD` (Asia/Jakarta)
 - Times: `HH:mm` 24h
 
@@ -81,6 +82,34 @@ When frontend uses `googleSheetWebhookUrl`, same domain behavior is available vi
 
 Public read: `GET <WEB_APP_EXEC_URL>` returns sanitized config/slots context (see API docs).
 
+## MCP server (Phase 2)
+
+Minimal stdio MCP server (no extra dependency). Exposes tools: `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`.
+
+```bash
+# Local REST backend
+RANS_BOOKING_API_BASE=http://localhost:3000 node scripts/mcp-booking-server.mjs
+
+# Or GAS webhook backend
+RANS_BOOKING_WEBHOOK_URL="https://script.google.com/macros/s/.../exec" node scripts/mcp-booking-server.mjs
+```
+
+Example MCP client config (stdio):
+
+```json
+{
+  "mcpServers": {
+    "rans-booking": {
+      "command": "node",
+      "args": ["/absolute/path/to/scripts/mcp-booking-server.mjs"],
+      "env": { "RANS_BOOKING_API_BASE": "https://your-host" }
+    }
+  }
+}
+```
+
+Safety: mutating tools require human confirmation in agent behavior; existing-booking mutations require `confirmationCode`.
+
 ## Recommended agent flow
 
 1. Read config/rules.
@@ -95,3 +124,4 @@ Public read: `GET <WEB_APP_EXEC_URL>` returns sanitized config/slots context (se
 - Rate limits apply; handle 429 with retry.
 - Local Express mode is in-memory (not durable). Production stateful mode is GAS + Google Sheets.
 - Do not automate admin endpoints.
+- MCP server is a thin wrapper; backend remains source of truth.
