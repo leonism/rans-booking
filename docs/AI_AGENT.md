@@ -1,0 +1,97 @@
+# AI Agent Integration — RAnS Booking
+
+Use this when an AI assistant acts on behalf of a human visitor (no user account, no browser UI).
+
+## Safety model (read this)
+
+- **No admin actions** via public/agent API.
+- **No user account** required for visitor booking.
+- **Not "no auth" for mutations on existing booking**: lookup/reschedule/cancel require capability auth: `bookingId` + `confirmationCode`.
+- Treat `confirmationCode` as a secret. Do not log it, do not expose it, do not guess IDs/codes.
+- Agent should confirm with the human before create/reschedule/cancel.
+
+## Machine contract
+
+- OpenAPI (local REST): [`/openapi.yaml`](/openapi.yaml) (also in `docs/public/openapi.yaml`)
+- Dates: `YYYY-MM-DD` (Asia/Jakarta)
+- Times: `HH:mm` 24h
+
+## Local REST API (same origin)
+
+Base: `https://<host>`
+
+### 1) Get rules/config
+```bash
+curl -s https://<host>/api/config
+```
+
+### 2) List slots
+```bash
+curl -s "https://<host>/api/slots?date=2026-12-21"
+```
+
+### 3) Create booking
+```bash
+curl -s -X POST https://<host>/api/bookings \
+  -H 'content-type: application/json' \
+  -d '{
+    "visitorName":"Budi Santoso",
+    "whatsapp":"081234567890",
+    "email":"budi@example.com",
+    "organization":"Komunitas A",
+    "visitorCount":2,
+    "visitDate":"2026-12-21",
+    "timeSlotStart":"10:00",
+    "timeSlotEnd":"11:00",
+    "purpose":"donation",
+    "donationNotes":"Buku anak"
+  }'
+```
+Response includes `booking.id` and `booking.confirmationCode` (when available). Store both.
+
+### 4) Lookup booking (capability auth)
+```bash
+curl -s -X POST https://<host>/api/public/bookings/lookup \
+  -H 'content-type: application/json' \
+  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-..."}'
+```
+
+### 5) Reschedule
+```bash
+curl -s -X POST https://<host>/api/public/bookings/reschedule \
+  -H 'content-type: application/json' \
+  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","visitDate":"2026-12-22","timeSlotStart":"11:00"}'
+```
+
+### 6) Cancel
+```bash
+curl -s -X POST https://<host>/api/public/bookings/cancel \
+  -H 'content-type: application/json' \
+  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","reason":"Perubahan rencana"}'
+```
+
+## Webhook / Google Apps Script mode
+
+When frontend uses `googleSheetWebhookUrl`, same domain behavior is available via Apps Script `POST /exec` actions:
+
+- `create_booking` body `{ "action":"create_booking", "booking": { ... } }`
+- `lookup_public_booking` body `{ "action":"lookup_public_booking", "bookingId":"...", "confirmationCode":"..." }`
+- `public_reschedule_booking` body `{ "action":"public_reschedule_booking", "bookingId":"...", "confirmationCode":"...", "visitDate":"YYYY-MM-DD", "timeSlotStart":"HH:mm" }`
+- `public_cancel_booking` body `{ "action":"public_cancel_booking", "bookingId":"...", "confirmationCode":"...", "reason":"..." }`
+
+Public read: `GET <WEB_APP_EXEC_URL>` returns sanitized config/slots context (see API docs).
+
+## Recommended agent flow
+
+1. Read config/rules.
+2. Ask human for missing fields (name, WhatsApp, date/slot, purpose).
+3. List slots for chosen date; pick an available slot.
+4. Confirm summary with human.
+5. Create booking; report booking ID/status.
+6. For change/cancel: ask human for booking ID + confirmation code, then lookup first, confirm, then mutate.
+
+## Limits / notes
+
+- Rate limits apply; handle 429 with retry.
+- Local Express mode is in-memory (not durable). Production stateful mode is GAS + Google Sheets.
+- Do not automate admin endpoints.

@@ -13,6 +13,8 @@ This project has **two [backend](./GLOSSARY.md#backend) interfaces** with simila
 
 > Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
 
+> **Integrasi agen AI / mesin (Phase 1):** lihat [`AI_AGENT.md`](./AI_AGENT.md) dan OpenAPI spec [`../public/openapi.yaml`](../public/openapi.yaml). Alur pengunjung tanpa akun memakai auth kapabilitas (`bookingId + confirmationCode`) untuk lookup/reschedule/cancel.
+
 > [!TIP]
 > For stale-backend symptoms, call `ping_test` and check `version`. Apps Script `APP_VERSION` is currently `2.3.0`; missing/mismatched version means deploy a **New version** of the web app.
 
@@ -775,6 +777,9 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 | GET | `/api/slots?date=YYYY-MM-DD` | none | Slot availability + daily capacity for date |
 | GET | `/api/calendar-summary?year=YYYY&month=M` | none | Daily capacity map for month |
 | POST | `/api/bookings` | none | Public booking submission |
+| POST | `/api/public/bookings/lookup` | bookingId + confirmationCode | Public self-service lookup (capability auth) |
+| POST | `/api/public/bookings/cancel` | bookingId + confirmationCode | Public self-service cancel (capability auth) |
+| POST | `/api/public/bookings/reschedule` | bookingId + confirmationCode | Public self-service reschedule (capability auth) |
 | POST | `/api/admin/login` | key in body | Create admin session |
 | POST | `/api/admin/logout` | bearer | End session |
 | GET | `/api/bookings` | bearer | Full bookings (admin), optional `status`, `date` filters |
@@ -866,8 +871,4 @@ curl "http://localhost:3000/api/slots?date=2026-11-12"
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- [README.md](./README) — operations, deployment, and high-level webhook/local API notes.
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — system architecture, contracts, and invariants.
-- [INSTALLATION.md](./INSTALLATION.md) — setup, deployment, and maintenance.
-- [USERGUIDE.md](./USERGUIDE.md) — end-user/admin feature guide.
-- [DIAGRAM.md](./DIAGRAM.md) — flow and journey diagrams.
+- [README.md](./README) 
