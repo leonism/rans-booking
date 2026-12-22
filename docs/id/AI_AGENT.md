@@ -121,7 +121,8 @@ Keamanan: tool mutasi tetap butuh konfirmasi manusia di perilaku agen; mutasi bo
 
 ## Batasan / catatan
 
-- `idempotencyKey` didukung di local REST create/cancel/reschedule (dan tool MCP) untuk retry aman; key sama + payload beda mengembalikan 409.
+- `idempotencyKey` didukung untuk retry aman (local REST + GAS webhook + tool MCP); key sama + payload beda mengembalikan 409.
+- `dryRun:true` didukung pada create/cancel/reschedule (local REST + GAS create/cancel; local reschedule) untuk validasi/preview tanpa mutasi.
 
 
 - Ada rate limit; tangani 429 dengan retry.

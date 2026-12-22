@@ -121,7 +121,8 @@ Safety: mutating tools require human confirmation in agent behavior; existing-bo
 
 ## Limits / notes
 
-- `idempotencyKey` supported on local REST create/cancel/reschedule (and MCP tools) for safe retries; same key + different payload returns 409.
+- `idempotencyKey` supported for safe retries (local REST + GAS webhook + MCP tools); same key + different payload returns 409.
+- `dryRun:true` supported on create/cancel/reschedule (local REST + GAS create/cancel; local reschedule) to validate/preview without mutation.
 
 
 - Rate limits apply; handle 429 with retry.

@@ -201,6 +201,7 @@ components:
         donationNotes: { type: string }
         source: { type: string, description: 'Optional caller label, e.g. ai_agent.' }
         idempotencyKey: { type: string, description: 'Optional idempotency key for safe retries (same key+same payload returns same result).' }
+        dryRun: { type: boolean, description: 'If true, validate only; no booking is created.' }
         _hp: { type: string, description: 'Honeypot; leave empty.' }
         _formTs: { type: number, description: 'Form timestamp ms; anti-bot signal.' }
     Booking:
@@ -227,6 +228,7 @@ components:
         bookingId: { type: string }
         confirmationCode: { type: string }
         idempotencyKey: { type: string, description: 'Optional idempotency key for safe retries.' }
+        dryRun: { type: boolean, description: 'If true, validate/preview only; no mutation is performed.' }
     LookupBookingResponse:
       type: object
       properties:

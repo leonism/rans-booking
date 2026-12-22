@@ -279,6 +279,7 @@ function doPost(e) {
     });
 
     if (action === "ping_test") return handlePing_();
+    if (action === "get_slots") return handleGetSlots_(payload);
     if (action === "admin_login") return handleAdminLogin_(payload);
     if (action === "admin_google_login") return handleAdminGoogleLogin_(payload);
     if (action === "get_auth_me") return handleGetAuthMe_(payload);
@@ -315,6 +316,20 @@ function doPost(e) {
     return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
   } finally {
     if (locked) lock.releaseLock();
+  }
+}
+
+function handleGetSlots_(payload) {
+  var date = String((payload && payload.date) || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
+  try {
+    var config = getSystemConfig_();
+    var bookings = getAllBookings_();
+    var slots = generateSlotsForDate_(date, config, bookings, { actor: 'public' });
+    return jsonResponse_({ success: true, date: date, slots: slots });
+  } catch (err) {
+    appendErrorLog_('ERROR', 'handleGetSlots_', date, String(err), err && err.stack ? err.stack : '');
+    return jsonResponse_({ success: false, error: 'Gagal membaca slot.' });
   }
 }
 
@@ -1104,12 +1119,16 @@ function idemPut_(ctx, body) {
 
 function handleCreateBooking_(payload) {
   var config = getSystemConfig_();
-  var idem = idemGet_('create_booking', String((payload && payload.booking && payload.booking.email) || ''), payload);
-  if (idem.conflict) return jsonResponse_({ success: false, error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+  var dryRun = payload && (payload.dryRun === true || payload.dryRun === 'true' || (payload.booking && (payload.booking.dryRun === true || payload.booking.dryRun === 'true')));
+  var idem = dryRun ? { key: '' } : idemGet_('create_booking', String((payload && payload.booking && payload.booking.email) || ''), payload);
+  if (idem.conflict) return jsonResponse_({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
   if (idem.hit) return jsonResponse_(idem.body);
   var result = buildValidatedBooking_(payload.booking || {}, { actor: "public", config: config, bookingsList: getAllBookings_() });
   if (!result.ok) {
-    return jsonResponse_({ success: false, error: result.error });
+    return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: result.error });
+  }
+  if (dryRun) {
+    return jsonResponse_({ success: true, dryRun: true, valid: true, booking: result.booking, message: 'Dry run OK. Booking not created.' });
   }
 
   var booking = result.booking;
@@ -1531,8 +1550,9 @@ function handleLookupPublicBooking_(payload) {
 }
 
 function handlePublicCancelBooking_(payload) {
-  var idem = idemGet_('public_cancel_booking', String(payload && payload.bookingId || ''), payload);
-  if (idem.conflict) return jsonResponse_({ success: false, error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+  var dryRun = payload && (payload.dryRun === true || payload.dryRun === 'true');
+  var idem = dryRun ? { key: '' } : idemGet_('public_cancel_booking', String(payload && payload.bookingId || ''), payload);
+  if (idem.conflict) return jsonResponse_({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
   if (idem.hit) return jsonResponse_(idem.body);
   var lookup = getPublicManageableBooking_(payload);
   if (!lookup.ok) return jsonResponse_({ success: false, error: lookup.error });
@@ -1565,7 +1585,10 @@ function handlePublicCancelBooking_(payload) {
 
     var reason = String(payload.reason || "").trim();
     if (workflow.requireCancelReason === true && !reason) {
-      return jsonResponse_({ success: false, error: publicMsg_(lang, "Alasan pembatalan wajib diisi.", "A cancellation reason is required.") });
+      return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: publicMsg_(lang, "Alasan pembatalan wajib diisi.", "A cancellation reason is required.") });
+    }
+    if (dryRun) {
+      return jsonResponse_({ success: true, dryRun: true, valid: true, booking: sanitizePublicManagedBooking_(current), action: 'cancel', message: publicMsg_(lang, 'Dry run OK. Reservasi belum dibatalkan.', 'Dry run OK. Booking not cancelled.') });
     }
     var nextNotes = reason ? reason : (current.adminNotes || "");
 

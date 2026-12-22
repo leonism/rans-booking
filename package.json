@@ -19,7 +19,7 @@
     "clean": "rm -rf dist server.js public/docs docs/.vitepress/dist docs/.vitepress/cache docs/README.md docs/public/assets/img public/sitemap.xml public/llms.txt public/.well-known/security.txt",
     "lint": "tsc --noEmit",
     "test:unit": "node --import tsx --test tests/activityLogText.test.ts tests/adminGlobalSearch.test.ts tests/bookingCompletion.test.ts tests/configMerge.test.ts tests/dataLayer.test.ts tests/dateUtils.test.ts tests/rbacAndAudit.test.ts tests/sessionPersistence.test.ts tests/settingsStorage.test.ts tests/specialEventDays.test.ts tests/statusAndNotificationFlow.test.ts tests/slotEngine.test.ts tests/validation.test.ts tests/apiClient.test.ts tests/gasLogic.test.ts tests/rateLimit.test.ts",
-    "test:integration": "node --import tsx --test tests/serverIntegration.test.ts tests/serverAuthConfigIntegration.test.ts tests/serverAdminRbacIntegration.test.ts tests/serverGoogleAuthAndUserCrud.test.ts tests/serverMoreIntegration.test.ts",
+    test:integration": "node --import tsx --test tests/serverIntegration.test.ts tests/serverAuthConfigIntegration.test.ts tests/serverAdminRbacIntegration.test.ts tests/serverGoogleAuthAndUserCrud.test.ts tests/serverMoreIntegration.test.ts tests/serverPublicAgentApi.test.ts",
     "test:coverage": "node --import tsx --experimental-test-coverage --test tests/*.test.ts",
     "test:e2e": "npx playwright test",
     "test:component": "node --import tsx --test tests/componentBookingStatusBadge.test.tsx",

@@ -38,12 +38,7 @@ async function callApi(name, args) {
   if (WEBHOOK_URL) {
     // Webhook action mapping
     if (name === 'booking_get_rules') return getJson(WEBHOOK_URL);
-    if (name === 'booking_list_slots') {
-      // Webhook public feed includes slots for today by default; for specific date use local REST contract if available.
-      // Fallback: query REST base if provided, else return instructive error.
-      if (API_BASE && API_BASE !== 'http://localhost:3000') return getJson(`${API_BASE}/api/slots?date=${encodeURIComponent(String(args.date || ''))}`);
-      return { success: false, error: 'Set RANS_BOOKING_API_BASE for date-specific slots, or use local REST /api/slots?date=YYYY-MM-DD.' };
-    }
+    if (name === 'booking_list_slots') return postJson(WEBHOOK_URL, { action: 'get_slots', date: args.date });
     if (name === 'booking_create') return postJson(WEBHOOK_URL, { action: 'create_booking', idempotencyKey: args.idempotencyKey, booking: args });
     if (name === 'booking_get') return postJson(WEBHOOK_URL, { action: 'lookup_public_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode });
     if (name === 'booking_reschedule') return postJson(WEBHOOK_URL, { action: 'public_reschedule_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode, visitDate: args.visitDate, timeSlotStart: args.timeSlotStart, idempotencyKey: args.idempotencyKey });
@@ -81,7 +76,8 @@ const TOOLS = [
         organization: { type: 'string' }, visitorCount: { type: 'integer', minimum: 1 },
         visitDate: { type: 'string' }, timeSlotStart: { type: 'string' }, timeSlotEnd: { type: 'string' },
         purpose: { type: 'string' }, donationNotes: { type: 'string' }, source: { type: 'string' },
-        idempotencyKey: { type: 'string', description: 'Optional idempotency key for safe retries.' }
+        idempotencyKey: { type: 'string', description: 'Optional idempotency key for safe retries.' },
+        dryRun: { type: 'boolean', description: 'If true, validate only; no booking is created.' }
       },
       additionalProperties: true
     }
@@ -94,12 +90,12 @@ const TOOLS = [
   {
     name: 'booking_reschedule',
     description: 'Reschedule existing booking. Confirm with human first. Capability auth: bookingId + confirmationCode. Use idempotencyKey for safe retries.',
-    inputSchema: { type: 'object', required: ['bookingId','confirmationCode','visitDate','timeSlotStart'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, visitDate:{type:'string'}, timeSlotStart:{type:'string'}, idempotencyKey:{type:'string'} }, additionalProperties: false }
+    inputSchema: { type: 'object', required: ['bookingId','confirmationCode','visitDate','timeSlotStart'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, visitDate:{type:'string'}, timeSlotStart:{type:'string'}, idempotencyKey:{type:'string'}, dryRun:{type:'boolean'} }, additionalProperties: false }
   },
   {
     name: 'booking_cancel',
     description: 'Cancel existing booking. Confirm with human first. Capability auth: bookingId + confirmationCode. Use idempotencyKey for safe retries.',
-    inputSchema: { type: 'object', required: ['bookingId','confirmationCode'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, reason:{type:'string'}, idempotencyKey:{type:'string'} }, additionalProperties: false }
+    inputSchema: { type: 'object', required: ['bookingId','confirmationCode'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, reason:{type:'string'}, idempotencyKey:{type:'string'}, dryRun:{type:'boolean'} }, additionalProperties: false }
   }
 ];
 

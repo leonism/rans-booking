@@ -42,7 +42,7 @@ function checkIdempotency(action: string, req: any, res: any): boolean {
   const existing = idempotencyStore.get(storeKey);
   if (existing) {
     if (existing.fingerprint !== fp) {
-      res.status(409).json({ success: false, error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+      res.status(409).json({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
       return false;
     }
     res.status(existing.status).json(existing.body);
@@ -78,13 +78,13 @@ function getPublicManageableBooking(req: any, res: any) {
   const config = getSystemConfig() as any;
   const workflow = normalizeApprovalWorkflow(config.approvalWorkflow);
   if (workflow.publicSelfServiceEnabled !== true) {
-    res.status(403).json({ success: false, error: 'Layanan mandiri publik tidak tersedia.' });
+    res.status(403).json({ success: false, code: 'FORBIDDEN', error: 'Layanan mandiri publik tidak tersedia.' });
     return null;
   }
   const bookingId = String(req.body?.bookingId || '').trim();
   const confirmationCode = String(req.body?.confirmationCode || '').trim();
   if (!bookingId || !confirmationCode) {
-    res.status(400).json({ success: false, error: 'ID reservasi dan kode konfirmasi wajib diisi.' });
+    res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'ID reservasi dan kode konfirmasi wajib diisi.' });
     return null;
   }
   const booking = bookings.find((b) => b.id === bookingId);
@@ -94,7 +94,7 @@ function getPublicManageableBooking(req: any, res: any) {
       targetId: bookingId.slice(0, 80),
       outcome: 'failed'
     });
-    res.status(404).json({ success: false, error: 'Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.' });
+    res.status(404).json({ success: false, code: 'NOT_FOUND', error: 'Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.' });
     return null;
   }
   return { booking, config, workflow };
@@ -214,11 +214,15 @@ export function registerPublicRoutes(app: Express) {
       return res.status(429).json({ success: false, error: 'Layanan reservasi sedang padat. Silakan coba lagi nanti.' });
     }
 
-    if (!checkIdempotency('create', req, res)) return;
+    const dryRun = req.body?.dryRun === true || req.body?.dryRun === 'true';
+    if (!dryRun && !checkIdempotency('create', req, res)) return;
 
     const result = validateNewBooking(req.body, { actor: 'public' });
     if (!result.ok || !result.booking) {
-      return res.status(400).json({ success: false, error: result.error || 'Reservasi tidak valid.' });
+      return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: result.error || 'Reservasi tidak valid.' });
+    }
+    if (dryRun) {
+      return res.json({ success: true, dryRun: true, valid: true, booking: result.booking, message: 'Dry run OK. Booking not created.' });
     }
 
     const newBooking = result.booking;
@@ -267,24 +271,28 @@ export function registerPublicRoutes(app: Express) {
 
   app.post('/api/public/bookings/cancel', (req, res) => {
     if (!enforceRateLimit(req, res, 'public-manage', 30, 15 * 60_000)) return;
-    if (!checkIdempotency('cancel', req, res)) return;
+    const dryRun = req.body?.dryRun === true || req.body?.dryRun === 'true';
+    if (!dryRun && !checkIdempotency('cancel', req, res)) return;
     const found = getPublicManageableBooking(req, res);
     if (!found) return;
-    const { booking, workflow, config } = found;
+    const { booking, workflow } = found;
     if (workflow.publicCancelEnabled !== true) {
-      return res.status(403).json({ success: false, error: 'Pembatalan publik tidak diaktifkan.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', error: 'Pembatalan publik tidak diaktifkan.' });
     }
     if (booking.status === 'cancelled') {
       const body = { success: true, booking: sanitizePublicManagedBooking(booking), message: 'Reservasi sudah dibatalkan.' };
-      saveIdempotency(res, 200, body);
+      if (!dryRun) saveIdempotency(res, 200, body);
       return res.json(body);
     }
     if (!(booking.status === 'pending' || (booking.status === 'approved' && workflow.allowCancelApproved !== false))) {
-      return res.status(400).json({ success: false, error: 'Reservasi ini tidak dapat dibatalkan melalui layanan mandiri.' });
+      return res.status(400).json({ success: false, code: 'INVALID_STATE', error: 'Reservasi ini tidak dapat dibatalkan melalui layanan mandiri.' });
     }
     const reason = String(req.body?.reason || '').trim();
     if (workflow.requireCancelReason === true && !reason) {
-      return res.status(400).json({ success: false, error: 'Alasan pembatalan wajib diisi.' });
+      return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Alasan pembatalan wajib diisi.' });
+    }
+    if (dryRun) {
+      return res.json({ success: true, dryRun: true, valid: true, booking: sanitizePublicManagedBooking(booking), action: 'cancel', message: 'Dry run OK. Booking not cancelled.' });
     }
     const prev = booking.status;
     booking.status = 'cancelled';
@@ -303,34 +311,38 @@ export function registerPublicRoutes(app: Express) {
 
   app.post('/api/public/bookings/reschedule', (req, res) => {
     if (!enforceRateLimit(req, res, 'public-manage', 30, 15 * 60_000)) return;
-    if (!checkIdempotency('reschedule', req, res)) return;
+    const dryRun = req.body?.dryRun === true || req.body?.dryRun === 'true';
+    if (!dryRun && !checkIdempotency('reschedule', req, res)) return;
     const found = getPublicManageableBooking(req, res);
     if (!found) return;
     const { booking, workflow, config } = found;
     if (workflow.publicRescheduleEnabled !== true) {
-      return res.status(403).json({ success: false, error: 'Perubahan jadwal publik tidak diaktifkan.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', error: 'Perubahan jadwal publik tidak diaktifkan.' });
     }
     if (!(booking.status === 'pending' || booking.status === 'approved')) {
-      return res.status(400).json({ success: false, error: 'Reservasi ini tidak dapat diubah jadwalnya melalui layanan mandiri.' });
+      return res.status(400).json({ success: false, code: 'INVALID_STATE', error: 'Reservasi ini tidak dapat diubah jadwalnya melalui layanan mandiri.' });
     }
     const visitDate = String(req.body?.visitDate || '').trim();
     const timeSlotStart = String(req.body?.timeSlotStart || '').trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) return res.status(400).json({ success: false, error: 'Tanggal kunjungan tidak valid.' });
-    if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) return res.status(400).json({ success: false, error: 'Slot waktu kunjungan tidak valid.' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Tanggal kunjungan tidak valid.' });
+    if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Slot waktu kunjungan tidak valid.' });
 
     const others = bookings.filter((b) => b.id !== booking.id);
     const slots = generateTimeSlots(visitDate, config as any, others as any);
     const selected = slots.find((s: any) => s.start === timeSlotStart);
     if (!selected || !selected.isAvailable) {
-      return res.status(400).json({ success: false, error: (selected as any)?.reason || 'Slot waktu yang dipilih tidak tersedia.' });
+      return res.status(400).json({ success: false, code: 'SLOT_UNAVAILABLE', error: (selected as any)?.reason || 'Slot waktu yang dipilih tidak tersedia.' });
     }
     const maxPerSlot = Number((config as any).maxVisitorsPerSlot) || 10;
     const maxPerDay = Number((config as any).maxVisitorsPerDay) || 25;
     const visitorCount = Number(booking.visitorCount) || 1;
     const slotUsed = Number((selected as any).currentBookedVisitors) || 0;
     const dayUsed = others.filter((b: any) => b.visitDate === visitDate && (b.status === 'approved' || b.status === 'pending')).reduce((sum: number, b: any) => sum + (Number(b.visitorCount) || 0), 0);
-    if (slotUsed + visitorCount > maxPerSlot) return res.status(400).json({ success: false, error: `Sisa kapasitas slot ini hanya ${Math.max(0, maxPerSlot - slotUsed)} orang.` });
-    if (dayUsed + visitorCount > maxPerDay) return res.status(400).json({ success: false, error: `Sisa kapasitas hari ini hanya ${Math.max(0, maxPerDay - dayUsed)} orang.` });
+    if (slotUsed + visitorCount > maxPerSlot) return res.status(400).json({ success: false, code: 'CAPACITY_EXCEEDED', error: `Sisa kapasitas slot ini hanya ${Math.max(0, maxPerSlot - slotUsed)} orang.` });
+    if (dayUsed + visitorCount > maxPerDay) return res.status(400).json({ success: false, code: 'CAPACITY_EXCEEDED', error: `Sisa kapasitas hari ini hanya ${Math.max(0, maxPerDay - dayUsed)} orang.` });
+    if (dryRun) {
+      return res.json({ success: true, dryRun: true, valid: true, booking: sanitizePublicManagedBooking(booking), action: 'reschedule', visitDate, timeSlotStart: selected.start, timeSlotEnd: selected.end, message: 'Dry run OK. Booking not rescheduled.' });
+    }
 
     const prevDate = booking.visitDate;
     const prevStart = booking.timeSlotStart;
