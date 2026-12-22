@@ -163,6 +163,18 @@ A: Both relate to explicit date blocking, but the workflow differs. **Block This
 **Q: Why does a Log Aktivitas entry show `Automation` as the actor?**  
 A: `Aktor` records who or what triggered the action. A signed-in admin identity appears when an admin performs the action from the UI (the log also includes actor email/role, request ID, and user agent when available). `Automation` appears when a scheduled GAS job performs it, such as auto-completing an approved booking after the grace period or sending a daily thank-you catch-up for a completed booking where `thankYouSent` is still false. The same action, like `EMAIL_THANK_YOU`, can have either actor depending on the trigger. See [Email: Terima kasih](./EMAIL.md#8-terima-kasih-post-visit) and [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
 
+### Why does `npm run dev` show/edit real Google Sheet data?
+
+Because data mode is chosen at **runtime**, not by `npm run dev`. If `VITE_WEBHOOK_URL` (in `.env` (see `../.env.example`)) or stored admin webhook URL (`localStorage` `rans-config`, set in `/buna`) points to a real Apps Script `/exec`, the frontend uses **webhook mode** and reads/writes the real Sheet.
+
+To run an isolated sandbox:
+- blank `VITE_WEBHOOK_URL` and restart dev;
+- clear stored webhook URL in `/buna` (or clear `rans-config`);
+- confirm requests go to `/api/*` (Local API, in-memory/ephemeral) or browser-local mode;
+- for safe webhook testing, use a separate staging Apps Script deployment + test Sheet.
+
+See Data modes in root `README.md` (section 5) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+
 ## 3. Configuration, email, calendar, and integrations
 
 [↑ Back to TOC](#table-of-contents)
