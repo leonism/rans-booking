@@ -84,14 +84,14 @@ export const ManageBookingModal: React.FC<ManageBookingModalProps> = ({
 
   const body = (
     <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
-      <form onSubmit={vm.handleLookup} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <form onSubmit={vm.handleLookup} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" {...{ toolname: 'rans_lookup_booking_form', tooldescription: 'Look up an existing RAnS booking using booking ID and confirmation code.' } as Record<string, string>}>
         <div>
           <label htmlFor="manage-booking-id" className={CONFIG_LABEL_CLASS}>{t('wizard.bookingIdLabel')}</label>
-          <input id="manage-booking-id" value={vm.bookingId} onChange={(e) => vm.setBookingId(e.target.value)} className={inputClass} placeholder="RANS-..." autoComplete="off" />
+          <input id="manage-booking-id" name="bookingId" value={vm.bookingId} onChange={(e) => vm.setBookingId(e.target.value)} className={inputClass} placeholder="RANS-..." autoComplete="off" {...{ toolparamdescription: 'Booking ID (example: RANS-...).' } as Record<string, string>} />
         </div>
         <div>
           <label htmlFor="manage-confirmation-code" className={CONFIG_LABEL_CLASS}>{t('wizard.confirmationCode')}</label>
-          <input id="manage-confirmation-code" value={vm.confirmationCode} onChange={(e) => vm.setConfirmationCode(e.target.value)} className={inputClass} placeholder="KNF-..." autoComplete="off" />
+          <input id="manage-confirmation-code" name="confirmationCode" value={vm.confirmationCode} onChange={(e) => vm.setConfirmationCode(e.target.value)} className={inputClass} placeholder="KNF-..." autoComplete="off" {...{ toolparamdescription: 'Confirmation code / secret capability (example: KNF-...).' } as Record<string, string>} />
         </div>
         <div className="sm:self-end">
           <button type="submit" disabled={vm.lookupBusy} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60 sm:w-auto">
