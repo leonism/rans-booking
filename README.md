@@ -832,7 +832,8 @@ curl -i -H "Accept: */*" http://localhost:8788/
 
 Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`.
 
-- Endpoint (after deploy): `https://rans-booking-mcp.<account-subdomain>.workers.dev/mcp`
+- Endpoint: `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp`
+- Server card (SEP-2127): `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp/server-card`
 - Transport: Streamable HTTP (`createMcpHandler` from Agents SDK)
 - Tools (same names/schemas as stdio server): `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`
 
@@ -846,11 +847,24 @@ npx wrangler deploy
 npx @modelcontextprotocol/inspector
 # connect inspector to https://<worker>.workers.dev/mcp
 # then:
-claude mcp add --transport http rans-booking https://<worker>.workers.dev/mcp
+claude mcp add --transport http rans-booking https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp
 claude mcp list
 ```
 
-After the endpoint is verified, publish `public/.well-known/mcp.json` with the verified URL and list the card in `public/.well-known/ai-catalog.json`.
+Discovery: `public/.well-known/ai-catalog.json` lists the MCP server card entry (`application/mcp-server-card+json`).
+
+### Search for Agents
+
+- Endpoint: `GET /.well-known/search?q={query}` (Cloudflare Pages Function) → `text/markdown` results, `Accept-Query: q`, `Vary: Accept`.
+- HTML discovery: `index.html` includes `agent:endpoint` / `agent:instructions` / `agent:method` / `agent:documentation` meta tags.
+- Markdown discovery: generated SPA markdown includes an `agent:` front-matter block.
+
+### Agent manifests
+
+- API catalog (RFC 9727): `/.well-known/api-catalog`
+- AI catalog (ARD): `/.well-known/ai-catalog.json` (`application/ai-catalog+json`)
+- Agent skills index: `/.well-known/agent-skills/index.json`
+- Booking skill: `/.well-known/agent-skills/booking-api/SKILL.md`
 
 ---
 
