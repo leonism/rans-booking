@@ -810,6 +810,7 @@ copy changes.
 - [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
 - [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Google Sign-In, RBAC, bootstrap Super Admin, sessions, audit trail.
 - [`docs/API.md`](./docs/API.md) — webhook actions and local Express endpoints.
+- [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) — AI-agent/MCP booking flow, capability auth, idempotency, and dry-run.
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system architecture, contracts, invariants.
 - [`docs/DIAGRAM.md`](./docs/DIAGRAM.md) — flow and journey diagrams.
 - [`docs/FAQ.md`](./docs/FAQ.md) — FAQ and troubleshooting.

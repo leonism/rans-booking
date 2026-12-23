@@ -68,6 +68,8 @@ features:
     <h3 class="rans-home-subheading">Pahami sebelum mengubah</h3>
     <ul class="rans-home-list">
       <li><a href="/docs/id/ARCHITECTURE">Arsitektur</a> — peta modul dan alur data.</li>
+      <li><a href="/docs/id/API">Referensi API</a> — endpoint webhook/local dan payload.</li>
+      <li><a href="/docs/id/AI_AGENT">AI Agent / MCP</a> — alur booking mesin dan aturan keamanan.</li>
       <li><a href="/docs/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
       <li><a href="/docs/id/EMAIL">Email &amp; Notifikasi</a> — template, variabel, perilaku kirim.</li>
       <li><a href="/docs/id/GLOSSARY">Glosarium</a> — istilah domain RAnS.</li>
