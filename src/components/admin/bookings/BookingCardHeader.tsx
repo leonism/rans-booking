@@ -4,6 +4,7 @@ import type { Booking, SystemConfig } from '@/src/types/booking';
 import { BookingStatusBadge } from '@/src/components/admin/shared/BookingStatusBadge';
 import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
 import { BookingOverflowMenu, type BookingOverflowMenuItem } from '@/src/components/admin/bookings/BookingOverflowMenu';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface BookingCardHeaderProps {
   booking: Booking;
@@ -30,13 +31,14 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   onDetail,
   onMarkNoShow
 }) => {
+  const { t } = useI18n();
 
   const menuItems: BookingOverflowMenuItem[] = [];
 
   if (booking.status === 'pending' && onApprove) {
     menuItems.push({
       id: 'approve',
-      label: 'Setujui kunjungan',
+      label: String(t('admin.a11y.approveVisit')),
       icon: Check,
       onSelect: () => onApprove(booking.id)
     });
@@ -48,7 +50,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   ) {
     menuItems.push({
       id: 'edit-schedule',
-      label: 'Ubah jadwal',
+      label: String(t('admin.bookings.editSchedule')),
       icon: CalendarClock,
       onSelect: () => onEdit(booking)
     });
@@ -57,7 +59,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   if (booking.status === 'approved' && onComplete) {
     menuItems.push({
       id: 'complete',
-      label: 'Tandai selesai hadir',
+      label: String(t('admin.bookings.markComplete')),
       icon: CheckCircle2,
       destructive: true,
       onSelect: () => onComplete(booking.id)
@@ -67,7 +69,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   if (booking.status === 'approved' && onMarkNoShow) {
     menuItems.push({
       id: 'no-show',
-      label: 'Tandai tidak hadir',
+      label: String(t('admin.bookings.markNoShow')),
       icon: UserX,
       destructive: true,
       onSelect: () => onMarkNoShow(booking.id)
@@ -77,7 +79,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   if (booking.status === 'approved') {
     menuItems.push({
       id: 'cancel',
-      label: 'Batalkan kunjungan',
+      label: String(t('admin.bookings.cancelVisit')),
       icon: Ban,
       destructive: true,
       onSelect: () => onCancel(booking.id)
@@ -87,7 +89,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   if (booking.status === 'pending') {
     menuItems.push({
       id: 'decline',
-      label: 'Tolak kunjungan',
+      label: String(t('admin.a11y.declineVisit')),
       icon: XCircle,
       destructive: true,
       onSelect: () => onDecline(booking)
@@ -96,7 +98,7 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
 
   menuItems.push({
     id: 'detail',
-    label: 'Lihat detail',
+    label: String(t('admin.bookings.viewDetail')),
     icon: FileText,
     onSelect: () => onDetail(booking)
   });
