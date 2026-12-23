@@ -122,8 +122,8 @@ function createServer(env: Env) {
 }
 
 const SERVER_CARD = {
-  $schema: 'https://modelcontextprotocol.io/schemas/2026-01-26/mcp-server-card.schema.json',
-  name: 'id.pages.rans-booking.mcp',
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  name: 'dev.rans-booking/booking-mcp',
   version: '0.1.0',
   description: 'MCP tools for RAnS visit booking (rules, slots, create/get/reschedule/cancel).',
   remotes: [
@@ -136,7 +136,7 @@ function json(data: unknown, contentType = 'application/json; charset=utf-8') {
     headers: {
       'content-type': contentType,
       'access-control-allow-origin': '*',
-      'cache-control': 'public, max-age=300'
+      'cache-control': 'public, max-age=3600'
     }
   });
 }
