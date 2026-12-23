@@ -16,6 +16,18 @@
         "reschedule my RAnS booking",
         "cancel my RAnS booking with confirmation code"
       ]
+    },
+    {
+      "identifier": "urn:air:rans-booking.pages.dev:booking-mcp:server-card",
+      "displayName": "RAnS Booking MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://rans-booking-mcp.gerryleonugroho.workers.dev/server-card",
+      "representativeQueries": [
+        "list available RAnS visit slots",
+        "create a Rumah Anak Surga visit booking",
+        "reschedule my RAnS booking",
+        "cancel my RAnS booking"
+      ]
     }
   ]
 }
