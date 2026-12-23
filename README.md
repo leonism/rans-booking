@@ -103,6 +103,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; filters, pagination, CSV export.
+- **AI-agent / machine API (Phase 1)**: no-user-account public flow for AI assistants acting on behalf of a human (`config/slots` + create booking + lookup/reschedule/cancel by `bookingId + confirmationCode` capability auth). No admin endpoints. See [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) and [`docs/public/openapi.yaml`](./docs/public/openapi.yaml).
 
 ### 1.3 Backend Automations (Apps Script)
 
