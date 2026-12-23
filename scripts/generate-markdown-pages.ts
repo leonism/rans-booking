@@ -40,6 +40,16 @@ if (existsSync(docsSrc)) {
 }
 
 // 2) Static markdown for SPA routes.
+const agentFrontMatter = `---
+agent:
+  endpoint: https://rans-booking.pages.dev/.well-known/search?q={query}
+  instructions: Search site content with q parameter; returns markdown results.
+  method: GET
+  documentation: https://rans-booking.pages.dev/docs/openapi.yaml
+---
+
+`;
+
 const homeMd = `# RAnS Booking
 
 Rumah Anak Surga (RAnS) Semarang visit booking system.
@@ -77,8 +87,11 @@ Admin portal for RAnS Booking.
 This page is a client-side application. Use a browser for the full admin interface.
 `;
 
+const homeMdWithAgent = agentFrontMatter + homeMd;
+const bunaMdWithAgent = agentFrontMatter + bunaMd;
+
 const targets = [distDir].filter(existsSync);
-for (const [rel, content] of [['index.md', homeMd], ['buna/index.md', bunaMd]] as const) {
+for (const [rel, content] of [['index.md', homeMdWithAgent], ['buna/index.md', bunaMdWithAgent]] as const) {
   for (const target of targets) {
     const dest = join(target, rel);
     ensureDir(dest);
