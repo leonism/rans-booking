@@ -298,3 +298,22 @@ test('public config refresh keeps admin-only nested settings it does not expose'
   assert.equal(merged.securitySettings?.consentVersion, 'v2');
   assert.equal(merged.securitySettings?.auditRetentionDays, 30);
 });
+
+test('public config refresh preserves admin session timeout when remote securitySettings only exposes consentVersion', () => {
+  const previous = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    securitySettings: { sessionTimeoutHours: 6, consentVersion: 'v2', auditRetentionDays: 30 },
+    updatedAt: '2026-01-01T00:00:00.000Z'
+  });
+
+  const remote = publicPayload() as Record<string, unknown>;
+  // Public endpoint strips admin-only security fields but keeps consentVersion.
+  remote.securitySettings = { consentVersion: 'v1' };
+
+  const merged = mergeRemoteConfig(previous, remote);
+
+  assert.equal(merged.securitySettings?.sessionTimeoutHours, 6);
+  assert.equal(merged.securitySettings?.auditRetentionDays, 30);
+  assert.equal(merged.securitySettings?.consentVersion, 'v1');
+});
+

@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
-import type { ActivityLogQuery, ActivityLogResult, AdminSession } from '@/src/types/booking';
+import type { ActivityLogQuery, ActivityLogResult, AdminSession, BookingStatusHistoryEntry } from '@/src/types/booking';
 import { authHeader, callWebhook, fetchJson, isAuthError } from '@/src/utils/apiClient';
+import { buildStatusHistoryFromLogs } from '@/src/components/admin/logs/activityLogUtils';
 
 interface UseActivityLogsArgs {
   session: AdminSession | null;
@@ -68,5 +69,54 @@ export function useActivityLogs({ session, getWebhookUrl, handleAuthFailure }: U
     [session, getWebhookUrl, handleAuthFailure]
   );
 
-  return { fetchActivityLogs };
+  const fetchBookingStatusHistory = useCallback(
+    async (bookingId: string): Promise<BookingStatusHistoryEntry[]> => {
+      if (!session) throw new Error('Sesi admin tidak tersedia.');
+      const id = String(bookingId || '').trim();
+      if (!id) return [];
+
+      try {
+        if (session.mode === 'webhook') {
+          try {
+            const data = await callWebhook(getWebhookUrl(), {
+              action: 'get_booking_status_history',
+              token: session.token,
+              bookingId: id,
+            });
+            return Array.isArray(data.history) ? data.history : [];
+          } catch (err) {
+            if (isAuthError(err)) throw err;
+            const logsData = await callWebhook(getWebhookUrl(), {
+              action: 'get_logs',
+              token: session.token,
+              limit: 200,
+              offset: 0,
+              search: id,
+            });
+            return buildStatusHistoryFromLogs(id, Array.isArray(logsData.logs) ? logsData.logs : []);
+          }
+        }
+
+        if (session.mode === 'api') {
+          try {
+            const data = await fetchJson(`/api/bookings/${encodeURIComponent(id)}/status-history`, {
+              headers: authHeader(session.token),
+            });
+            return Array.isArray(data.history) ? data.history : [];
+          } catch (err) {
+            if (isAuthError(err)) handleAuthFailure();
+            return []; // local API may not implement this endpoint yet
+          }
+        }
+
+        return [];
+      } catch (error) {
+        if (isAuthError(error)) handleAuthFailure();
+        throw error;
+      }
+    },
+    [session, getWebhookUrl, handleAuthFailure]
+  );
+
+  return { fetchActivityLogs, fetchBookingStatusHistory };
 }

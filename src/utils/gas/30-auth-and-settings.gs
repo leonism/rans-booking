@@ -1435,9 +1435,17 @@ function mergeConfig_(base, override) {
   }
   var overrideHasSec = override.securitySettings && typeof override.securitySettings === "object" && !Array.isArray(override.securitySettings);
   var baseHasSec = base.securitySettings && typeof base.securitySettings === "object" && !Array.isArray(base.securitySettings);
-  result.securitySettings = normalizeSecuritySettings_(
-    overrideHasSec ? override.securitySettings : (baseHasSec ? base.securitySettings : {})
-  );
+  var prevSec = normalizeSecuritySettings_(baseHasSec ? base.securitySettings : {});
+  var secRaw = prevSec;
+  if (overrideHasSec) {
+    // Public payloads expose only consentVersion; preserve admin-only fields when omitted.
+    secRaw = {
+      sessionTimeoutHours: Object.prototype.hasOwnProperty.call(override.securitySettings, 'sessionTimeoutHours') ? override.securitySettings.sessionTimeoutHours : prevSec.sessionTimeoutHours,
+      consentVersion: Object.prototype.hasOwnProperty.call(override.securitySettings, 'consentVersion') ? override.securitySettings.consentVersion : prevSec.consentVersion,
+      auditRetentionDays: Object.prototype.hasOwnProperty.call(override.securitySettings, 'auditRetentionDays') ? override.securitySettings.auditRetentionDays : prevSec.auditRetentionDays
+    };
+  }
+  result.securitySettings = normalizeSecuritySettings_(secRaw);
   if (Array.isArray(override.timeSlotBlockers)) {
     result.timeSlotBlockers = normalizeTimeSlotBlockers_(override.timeSlotBlockers);
   } else {

@@ -33,7 +33,7 @@ export const SecuritySettingsSection: React.FC<Props> = ({ localConfig, setLocal
         defaultOpen
       >
         <div className="space-y-4">
-          <SectionGroup label={tr('Sesi Admin')} helper={tr('Masa berlaku sesi portal admin dihitung sejak login Google berhasil, bukan sejak aktivitas terakhir.')}>
+          <SectionGroup>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint

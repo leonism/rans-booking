@@ -97,12 +97,12 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Google Sign-In + RBAC**: no app passwords; backend-enforced permissions. Default roles: Super Admin, Administrator, Booking Manager, Viewer; custom roles supported.
 - **8 admin tabs**: **Daftar Reservasi**, **Kalender & Kepadatan**, **Template Email Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Konfigurasi Sistem**, **Google Sheets & Script**, **Profil**.
 - **Akses & Peran**: create/suspend/delete admin users, assign roles, create/edit/delete custom roles, revoke sessions. User list shows uploaded avatar (initials fallback). Users can edit their own **Nama tampilan**, **Username**, and profile avatar (username: required, 3–32 chars, `A-Za-z0-9._-`, unique case-insensitive).
-- **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
+- **Booking operations**: approve/decline/complete/no-show/cancel/reschedule, detail modal, status-progress timeline (registered/approved/rejected/etc with time, actor, manual/automated source), calendar sync status, manual resync (webhook), manual booking creation, undo with `skipNotification` (calendar sync still runs).
 - **Calendar & capacity**: Bulan/Minggu/Agenda, capacity thresholds, slot breakdown, block/unblock full dates, historical occupancy for past open days.
 - **Global search / command palette** (`Ctrl/⌘+K`, `/`, `F`): bookings, navigation, quick actions; bilingual keywords and filters (`status:`, `email:`, `wa:`, `name:`, `id:`). Includes Akses & Peran/Akun Admin/Peran & Izin.
 - **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
-- **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; filters, pagination, CSV export.
+- **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; booking status transitions logged (who/how/when, manual vs automated/public); filters, pagination, CSV export.
 - **AI-agent / machine API (Phase 1)**: no-user-account public flow for AI assistants acting on behalf of a human (`config/slots` + create booking + lookup/reschedule/cancel by `bookingId + confirmationCode` capability auth). No admin endpoints. See [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) and [`docs/public/openapi.yaml`](./docs/public/openapi.yaml).
 
 ### 1.3 Backend Automations (Apps Script)
@@ -426,6 +426,7 @@ only.
 | `admin_logout` | token | Revokes current session |
 | `get_admin_data` | token + `dashboard.view` | Config for the admin shell; bookings only when `bookings.view` or `calendar.view` is granted |
 | `get_logs` | token + `audit.view` | Filtered/paginated audit rows (`limit`, `offset`, `actionFilter`, `actor`, `search`, `from`, `to`, `outcome`, `targetType`) |
+| `get_booking_status_history` | token + `bookings.view` | Per-booking status progress timeline (registered/approved/rejected/etc.) from ActivityLogs |
 | `save_config` | token + `config.edit` | Persists config and returns value read back from `Settings` |
 | `send_test_email` | token + `emails.send_test` | Sends a test email template to contact email and optional additional recipients |
 | `test_calendar_connection` | token + `calendar.manage` | Tests Google Calendar connectivity |
@@ -669,6 +670,7 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | DELETE | `/api/admin/roles/:id` | bearer + `roles.delete` | Delete role |
 | GET | `/api/bookings` | bearer + `bookings.view` | Full bookings (admin) |
 | POST | `/api/admin/bookings` | bearer + `bookings.create` | Manual admin booking |
+| GET | `/api/bookings/:id/status-history` | bearer + `bookings.view` | Booking status progress timeline from ActivityLogs |
 | PATCH | `/api/bookings/:id/status` | bearer + status permission | Status/admin notes |
 | PATCH | `/api/bookings/:id/schedule` | bearer + `bookings.reschedule` | Reschedule booking |
 | PUT | `/api/config` | bearer + `config.edit` | Save config |

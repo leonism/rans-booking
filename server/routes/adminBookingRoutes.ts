@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import type { BookingStatus } from '@/src/types/booking.js';
+import type { ActivityLogEntry, BookingStatus, BookingStatusHistoryEntry } from '@/src/types/booking.js';
 import {
   BOOKING_STATUSES,
   canTransitionBookingStatus,
@@ -9,8 +9,52 @@ import {
 } from '@/src/data/mockDatabase.js';
 import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion.js';
 import { denyPermission, logFromRequest, requestHasPermission, requireAuth, requirePermission } from '@/server/auth.js';
-import { addLog, bookings, getSystemConfig } from '@/server/state.js';
+import { activityLogs, addLog, bookings, getSystemConfig } from '@/server/state.js';
 import { validateNewBooking } from '@/server/validation.js';
+
+function parseHistoryMeta(raw?: string): { status?: string; previousStatus?: string; how?: string; source?: string } {
+  const text = String(raw ?? '').trim();
+  if (!text) return {};
+  try {
+    let parsed: unknown = JSON.parse(text);
+    if (typeof parsed === 'string') parsed = { status: parsed };
+    if (parsed && typeof parsed === 'object') {
+      const value = parsed as Record<string, unknown>;
+      return {
+        status: typeof value.status === 'string' ? value.status : undefined,
+        previousStatus: typeof value.previousStatus === 'string' ? value.previousStatus : undefined,
+        how: typeof value.how === 'string' ? value.how : undefined,
+        source: typeof value.source === 'string' ? value.source : undefined
+      };
+    }
+  } catch {
+    if (/^[a-z_]+$/.test(text)) return { status: text };
+  }
+  return {};
+}
+
+function buildStatusHistory(bookingId: string, logs: ActivityLogEntry[]): BookingStatusHistoryEntry[] {
+  const allowed = new Set(['BOOKING_CREATE', 'BOOKING_CREATED', 'STATUS_CHANGE', 'BOOKING_STATUS_CHANGED']);
+  return logs
+    .filter((log) => allowed.has(log.action) && (String(log.bookingId || '') === bookingId || String(log.targetId || '') === bookingId))
+    .map((log) => {
+      const meta = parseHistoryMeta(log.newValue || log.details);
+      const prev = parseHistoryMeta(log.previousValue);
+      const status = meta.status || (log.action === 'BOOKING_CREATE' || log.action === 'BOOKING_CREATED' ? 'pending' : '');
+      return {
+        id: String(log.id || ''),
+        timestamp: String(log.timestamp || ''),
+        action: log.action,
+        status,
+        previousStatus: prev.status || meta.previousStatus || '',
+        actor: String(log.actor || ''),
+        how: meta.how || '',
+        source: meta.source || '',
+        details: String(log.details || '')
+      };
+    })
+    .sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+}
 
 export function registerAdminBookingRoutes(app: Express) {
   app.get('/api/bookings', requirePermission('bookings.view'), (req, res) => {
@@ -26,8 +70,8 @@ export function registerAdminBookingRoutes(app: Express) {
           targetType: 'booking',
           targetId: booking.id,
           outcome: 'success',
-          previousValue: 'approved',
-          newValue: 'completed'
+          previousValue: JSON.stringify({ status: 'approved' }),
+          newValue: JSON.stringify({ status: 'completed', previousStatus: 'approved', how: 'automated', source: 'auto_completion' })
         });
       }
     }
@@ -49,6 +93,12 @@ export function registerAdminBookingRoutes(app: Express) {
     res.json({ success: true, bookings: filtered });
   });
 
+  app.get('/api/bookings/:id/status-history', requirePermission('bookings.view'), (req, res) => {
+    const id = String(req.params.id || '').trim();
+    if (!id) return res.status(400).json({ success: false, error: 'ID booking wajib diisi.' });
+    res.json({ success: true, history: buildStatusHistory(id, activityLogs) });
+  });
+
   app.post('/api/admin/bookings', requirePermission('bookings.create'), (req, res) => {
     const result = validateNewBooking(req.body, { actor: 'admin' });
     if (!result.ok || !result.booking) {
@@ -66,7 +116,8 @@ export function registerAdminBookingRoutes(app: Express) {
       {
         targetType: 'booking',
         targetId: newBooking.id,
-        newValue: { status: newBooking.status, visitDate: newBooking.visitDate, timeSlotStart: newBooking.timeSlotStart }
+        previousValue: { status: '' },
+        newValue: { status: newBooking.status, visitDate: newBooking.visitDate, timeSlotStart: newBooking.timeSlotStart, how: 'manual', source: 'admin_create' }
       }
     );
 
@@ -124,7 +175,7 @@ export function registerAdminBookingRoutes(app: Express) {
       `Booking ${id} status changed to ${status}${adminNotes ? ` (${adminNotes})` : ''}`,
       id,
       'success',
-      { targetType: 'booking', targetId: id, previousValue: previousStatus, newValue: status }
+      { targetType: 'booking', targetId: id, previousValue: { status: previousStatus }, newValue: { status, previousStatus, how: 'manual', source: 'admin_dashboard' } }
     );
 
     res.json({ success: true, booking });

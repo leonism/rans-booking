@@ -184,7 +184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   config, bookings, dataMode, lastSyncedAt = null, adminDataReady = false, isAuthenticated,
   adminRole = 'owner', sessionUser = null, hasPermission, isDemo = false, accessApi, onProfileUpdated,
   onLogin, onGoogleLogin, onSetWebhookUrl, onUpdateConfig, onUpdateBookingStatus, onUpdateBookingSchedule,
-  onCreateBooking, onSendTestEmail, onTestCalendarConnection, onSyncBookingCalendar, onFetchActivityLogs,
+  onCreateBooking, onSendTestEmail, onTestCalendarConnection, onSyncBookingCalendar, onFetchActivityLogs, onFetchBookingStatusHistory,
   onRefresh, onLogout, syncError, onClearSyncError
 }) => {
   const state = useAdminDashboardState({ config, onCreateBooking, onUpdateBookingSchedule });
@@ -358,6 +358,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onUpdateBookingStatus={onUpdateBookingStatus}
                 onUpdateBookingSchedule={state.handleUpdateBookingSchedule}
                 onSyncBookingCalendar={onSyncBookingCalendar}
+                onFetchBookingStatusHistory={onFetchBookingStatusHistory}
                 onOpenCalendar={() => setActiveTab('calendar')}
                 requestedBookingId={shell.requestedBookingId}
                 onRequestedBookingHandled={() => shell.setRequestedBookingId(null)}
