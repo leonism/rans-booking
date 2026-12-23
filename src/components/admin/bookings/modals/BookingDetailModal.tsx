@@ -79,6 +79,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   }, [booking.id, booking.createdAt, onFetchStatusHistory, t]);
 
   const statusLabel = (status: string): string => {
+    const raw = String(status || '').replace(/^status\./, '');
     const map: Record<string, string> = {
       pending: String(t('admin.bookings.statusPending')),
       approved: String(t('admin.bookings.statusApproved')),
@@ -87,7 +88,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
       cancelled: String(t('admin.bookings.statusCancelled')),
       no_show: String(t('admin.bookings.statusNoShow')),
     };
-    return map[status] || status || '-';
+    return map[raw] || raw || '-';
   };
 
   const howLabel = (how?: string): string => {
@@ -165,9 +166,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         ) : history.length === 0 ? (
           <p className="text-xs text-slate-500">{String(t('admin.bookings.noStatusHistory'))}</p>
         ) : (
-          <ol className="space-y-2">
-            {history.map((h) => (
-              <li key={h.id} className="relative pl-3 text-xs">
+          <ol className="space-y-0">
+            {history.map((h, i) => (
+              <li key={h.id} className="relative pb-2 pl-4 text-xs last:pb-0">
+                {i < history.length - 1 && (
+                  <span className="absolute left-[2px] top-[8px] bottom-[-2px] border-l border-dotted border-brand-dark/60" aria-hidden="true" />
+                )}
                 <span className="absolute left-0 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-dark" aria-hidden="true" />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-medium text-slate-800">{statusLabel(h.status)}</span>
