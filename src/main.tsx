@@ -5,6 +5,7 @@ import posthog from 'posthog-js';
 import { PostHogErrorBoundary, PostHogProvider } from '@posthog/react';
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { logger } from '@/src/lib/logger';
+import { registerWebMcpTools } from '@/src/lib/webmcp';
 import App from '@/src/App.tsx';
 import { LanguageProvider } from '@/src/i18n/LanguageContext';
 import '@/src/index.css';
@@ -49,6 +50,8 @@ logger.emit({
     'app.url': window.location.origin
   }
 });
+
+registerWebMcpTools();
 
 createRoot(document.getElementById('root')!).render(
   <Sentry.ErrorBoundary fallback={<p>Terjadi kesalahan. Silakan muat ulang halaman. / Something went wrong. Please reload the page.</p>}>
