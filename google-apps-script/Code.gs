@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b3f37205b456";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b3f37205b456";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b3f37205b456";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+5c2c68e86b62";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 5c2c68e86b62";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 5c2c68e86b62";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -1780,6 +1780,7 @@ function doPost(e) {
     });
 
     if (action === "ping_test") return handlePing_();
+    if (action === "get_slots") return handleGetSlots_(payload);
     if (action === "admin_login") return handleAdminLogin_(payload);
     if (action === "admin_google_login") return handleAdminGoogleLogin_(payload);
     if (action === "get_auth_me") return handleGetAuthMe_(payload);
@@ -1816,6 +1817,20 @@ function doPost(e) {
     return jsonResponse_({ success: false, error: "Terjadi kesalahan server." });
   } finally {
     if (locked) lock.releaseLock();
+  }
+}
+
+function handleGetSlots_(payload) {
+  var date = String((payload && payload.date) || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
+  try {
+    var config = getSystemConfig_();
+    var bookings = getAllBookings_();
+    var slots = generateSlotsForDate_(date, config, bookings, { actor: 'public' });
+    return jsonResponse_({ success: true, date: date, slots: slots });
+  } catch (err) {
+    appendErrorLog_('ERROR', 'handleGetSlots_', date, String(err), err && err.stack ? err.stack : '');
+    return jsonResponse_({ success: false, error: 'Gagal membaca slot.' });
   }
 }
 
@@ -2568,11 +2583,53 @@ function handleSaveConfig_(payload) {
   return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt, verified: true });
 }
 
+function getIdempotencyKey_(payload, booking) {
+  var key = String((payload && payload.idempotencyKey) || (booking && booking.idempotencyKey) || '').trim();
+  return key ? key.slice(0, 128) : '';
+}
+function idemFingerprint_(action, payload) {
+  try { return action + ':' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(payload || {}))); }
+  catch (e) { return action + ':' + String(JSON.stringify(payload || {}).length); }
+}
+function idemCacheKey_(scope, key) {
+  var raw = scope + ':' + key;
+  try { return 'idem:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw)).slice(0, 120); }
+  catch (e) { return 'idem:' + raw.replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 200); }
+}
+function idemGet_(action, scope, payload) {
+  var key = getIdempotencyKey_(payload, payload && payload.booking);
+  if (!key) return { key: '' };
+  var cacheKey = idemCacheKey_(scope + ':' + action, key);
+  var fp = idemFingerprint_(action, payload);
+  try {
+    var cache = CacheService.getScriptCache();
+    var raw = cache.get(cacheKey);
+    if (!raw) return { key: key, cacheKey: cacheKey, fp: fp };
+    var obj = JSON.parse(raw);
+    if (obj && obj.fp && obj.fp !== fp) return { key: key, conflict: true };
+    if (obj && obj.body) return { key: key, hit: true, body: obj.body };
+  } catch (e) {}
+  return { key: key, cacheKey: cacheKey, fp: fp };
+}
+function idemPut_(ctx, body) {
+  if (!ctx || !ctx.key || !ctx.cacheKey || !ctx.fp || ctx.hit || ctx.conflict) return;
+  try {
+    CacheService.getScriptCache().put(ctx.cacheKey, JSON.stringify({ fp: ctx.fp, body: body }), 21600);
+  } catch (e) {}
+}
+
 function handleCreateBooking_(payload) {
   var config = getSystemConfig_();
+  var dryRun = payload && (payload.dryRun === true || payload.dryRun === 'true' || (payload.booking && (payload.booking.dryRun === true || payload.booking.dryRun === 'true')));
+  var idem = dryRun ? { key: '' } : idemGet_('create_booking', String((payload && payload.booking && payload.booking.email) || ''), payload);
+  if (idem.conflict) return jsonResponse_({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+  if (idem.hit) return jsonResponse_(idem.body);
   var result = buildValidatedBooking_(payload.booking || {}, { actor: "public", config: config, bookingsList: getAllBookings_() });
   if (!result.ok) {
-    return jsonResponse_({ success: false, error: result.error });
+    return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: result.error });
+  }
+  if (dryRun) {
+    return jsonResponse_({ success: true, dryRun: true, valid: true, booking: result.booking, message: 'Dry run OK. Booking not created.' });
   }
 
   var booking = result.booking;
@@ -2609,13 +2666,15 @@ function handleCreateBooking_(payload) {
     Logger.log("Notification warning (booking saved): " + notifyErr.toString());
   }
 
-  return jsonResponse_({
+  var out = {
     success: true,
     booking: booking,
     message: booking.status === "approved"
       ? "Kunjungan Anda otomatis terkonfirmasi."
       : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
-  });
+  };
+  idemPut_(idem, out);
+  return jsonResponse_(out);
 }
 
 function handleAdminCreateBooking_(payload) {
@@ -2992,6 +3051,10 @@ function handleLookupPublicBooking_(payload) {
 }
 
 function handlePublicCancelBooking_(payload) {
+  var dryRun = payload && (payload.dryRun === true || payload.dryRun === 'true');
+  var idem = dryRun ? { key: '' } : idemGet_('public_cancel_booking', String(payload && payload.bookingId || ''), payload);
+  if (idem.conflict) return jsonResponse_({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+  if (idem.hit) return jsonResponse_(idem.body);
   var lookup = getPublicManageableBooking_(payload);
   if (!lookup.ok) return jsonResponse_({ success: false, error: lookup.error });
 
@@ -3013,7 +3076,9 @@ function handlePublicCancelBooking_(payload) {
       return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.", "Booking not found or confirmation code does not match.") });
     }
     if (current.status === "cancelled") {
-      return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(current), message: publicMsg_(lang, "Reservasi sudah dibatalkan.", "This booking has already been cancelled.") });
+      var out0 = { success: true, booking: sanitizePublicManagedBooking_(current), message: publicMsg_(lang, "Reservasi sudah dibatalkan.", "This booking has already been cancelled.") };
+      idemPut_(idem, out0);
+      return jsonResponse_(out0);
     }
     if (current.status !== "pending" && !(current.status === "approved" && workflow.allowCancelApproved !== false)) {
       return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi ini tidak dapat dibatalkan melalui layanan mandiri.", "This booking cannot be cancelled through self-service.") });
@@ -3021,7 +3086,10 @@ function handlePublicCancelBooking_(payload) {
 
     var reason = String(payload.reason || "").trim();
     if (workflow.requireCancelReason === true && !reason) {
-      return jsonResponse_({ success: false, error: publicMsg_(lang, "Alasan pembatalan wajib diisi.", "A cancellation reason is required.") });
+      return jsonResponse_({ success: false, code: 'VALIDATION_ERROR', error: publicMsg_(lang, "Alasan pembatalan wajib diisi.", "A cancellation reason is required.") });
+    }
+    if (dryRun) {
+      return jsonResponse_({ success: true, dryRun: true, valid: true, booking: sanitizePublicManagedBooking_(current), action: 'cancel', message: publicMsg_(lang, 'Dry run OK. Reservasi belum dibatalkan.', 'Dry run OK. Booking not cancelled.') });
     }
     var nextNotes = reason ? reason : (current.adminNotes || "");
 
@@ -3051,13 +3119,18 @@ function handlePublicCancelBooking_(payload) {
       appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
     }
     appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
-    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") });
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") };
+    idemPut_(idem, out);
+    return jsonResponse_(out);
   }
 
   return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan.", "Booking not found.") });
 }
 
 function handlePublicRescheduleBooking_(payload) {
+  var idem = idemGet_('public_reschedule_booking', String(payload && payload.bookingId || ''), payload);
+  if (idem.conflict) return jsonResponse_({ success: false, error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
+  if (idem.hit) return jsonResponse_(idem.body);
   var lookup = getPublicManageableBooking_(payload);
   if (!lookup.ok) return jsonResponse_({ success: false, error: lookup.error });
 
@@ -3168,7 +3241,9 @@ function handlePublicRescheduleBooking_(payload) {
       appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     }
     appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
-    return jsonResponse_({ success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") });
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") };
+    idemPut_(idem, out);
+    return jsonResponse_(out);
   }
 
   return jsonResponse_({ success: false, error: publicMsg_(lang, "Reservasi tidak ditemukan.", "Booking not found.") });

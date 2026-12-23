@@ -11,6 +11,8 @@ This project has **two [backend](./GLOSSARY.md#backend) interfaces** with simila
 
 > Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
 
+> **AI agent / machine integration (Phase 1):** see [`AI_AGENT.md`](./AI_AGENT.md) and OpenAPI spec [`public/openapi.yaml`](./public/openapi.yaml). No-user-account visitor flow uses capability auth (`bookingId + confirmationCode`) for lookup/reschedule/cancel.
+
 > [!TIP]
 > For stale-backend symptoms, call `ping_test` and check `version`. Apps Script `APP_VERSION` is currently `2.3.0`; missing/mismatched version means deploy a **New version** of the web app.
 
@@ -776,6 +778,9 @@ Policy-gated by public self-service/reschedule flags. Validates public slot/capa
 | GET | `/api/slots?date=YYYY-MM-DD` | none | Slot availability + daily capacity for date |
 | GET | `/api/calendar-summary?year=YYYY&month=M` | none | Daily capacity map for month |
 | POST | `/api/bookings` | none | Public booking submission |
+| POST | `/api/public/bookings/lookup` | bookingId + confirmationCode | Public self-service lookup (capability auth) |
+| POST | `/api/public/bookings/cancel` | bookingId + confirmationCode | Public self-service cancel (capability auth) |
+| POST | `/api/public/bookings/reschedule` | bookingId + confirmationCode | Public self-service reschedule (capability auth) |
 | POST | `/api/admin/login` | key in body | Create admin session |
 | POST | `/api/admin/logout` | bearer | End session |
 | GET | `/api/bookings` | bearer | Full bookings (admin), optional `status`, `date` filters |
