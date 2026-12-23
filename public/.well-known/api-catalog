@@ -1,3 +1,28 @@
 {
-  "linkset": []
+    "linkset": [
+        {
+            "anchor": "https://rans-booking.pages.dev/api",
+            "service-desc": [
+                {
+                    "href": "https://rans-booking.pages.dev/docs/openapi.yaml",
+                    "type": "application/yaml",
+                    "title": "RAnS Booking OpenAPI specification"
+                }
+            ],
+            "service-doc": [
+                {
+                    "href": "https://rans-booking.pages.dev/docs/API",
+                    "type": "text/html",
+                    "title": "RAnS Booking API documentation"
+                }
+            ],
+            "status": [
+                {
+                    "href": "https://rans-booking.pages.dev/api/health",
+                    "type": "application/json",
+                    "title": "RAnS Booking API health"
+                }
+            ]
+        }
+    ]
 }

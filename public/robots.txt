@@ -21,3 +21,4 @@ User-agent: Bytespider
 Content-Signal: ai-train=no, search=yes, ai-input=yes
 Sitemap: https://rans-booking.pages.dev/sitemap.xml
 Sitemap: https://rans-booking.pages.dev/docs/sitemap.xml
+Agentmap: https://rans-booking.pages.dev/.well-known/ai-catalog.json
