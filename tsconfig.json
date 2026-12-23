@@ -25,5 +25,5 @@
     "noEmit": true,
     "noFallthroughCasesInSwitch": true
   },
-  "exclude": ["dist"]
+  "exclude": ["dist", "functions", "workers"]
 }
