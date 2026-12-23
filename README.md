@@ -68,7 +68,8 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
   - [16.5 Ping returns HTML or "bukan JSON"](#165-ping-returns-html-or-bukan-json)
   - [16.6 Booking submission rejected](#166-booking-submission-rejected)
   - [16.7 Dates appear one day early/late](#167-dates-appear-one-day-earlylate)
-- [17. Related documentation](#17-related-documentation)
+- [17. Agent discovery & MCP](#17-agent-discovery--mcp)
+- [18. Related documentation](#18-related-documentation)
 
 </details>
 
@@ -802,7 +803,58 @@ copy changes.
 
 ---
 
-## 17. Related documentation
+## 17. Agent discovery & MCP
+
+[↑ Back to TOC](#table-of-contents)
+
+### Markdown negotiation (in-repo)
+
+HTML pages support content negotiation for agent clients:
+
+- `Accept: text/markdown` (or `text/*`, or explicit markdown preference) returns pre-rendered Markdown (`Content-Type: text/markdown; charset=utf-8`).
+- `Accept: */*` or no `Accept` returns normal HTML.
+- Responses include `Vary: Accept`. Markdown responses omit body-mismatch headers (`ETag`, `Last-Modified`, `Content-Length`).
+
+Implementation:
+- Build step: `npm run docs:markdown` (`scripts/generate-markdown-pages.ts`) generates `.md` alongside HTML/docs output.
+- Runtime: `functions/_middleware.ts` (Cloudflare Pages Function) negotiates and serves the pre-rendered Markdown variant.
+
+Local check:
+
+```bash
+npm run build
+# serve dist, then:
+curl -i -H "Accept: text/markdown" http://localhost:8788/
+curl -i -H "Accept: */*" http://localhost:8788/
+```
+
+### MCP server (Streamable HTTP)
+
+Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`.
+
+- Endpoint (after deploy): `https://rans-booking-mcp.<account-subdomain>.workers.dev/mcp`
+- Transport: Streamable HTTP (`createMcpHandler` from Agents SDK)
+- Tools (same names/schemas as stdio server): `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`
+
+Deploy / verify:
+
+```bash
+cd workers/booking-mcp
+npm install
+npx wrangler deploy
+# verify
+npx @modelcontextprotocol/inspector
+# connect inspector to https://<worker>.workers.dev/mcp
+# then:
+claude mcp add --transport http rans-booking https://<worker>.workers.dev/mcp
+claude mcp list
+```
+
+After the endpoint is verified, publish `public/.well-known/mcp.json` with the verified URL and list the card in `public/.well-known/ai-catalog.json`.
+
+---
+
+## 18. Related documentation
 
 [↑ Back to TOC](#table-of-contents)
 

@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx --import ./instrument.ts server.ts",
-    "build": "npm run build:gas && npm run docs:build && npx vite build && npm run compress",
+    "build": "npm run build:gas && npm run docs:build && npx vite build && npm run docs:markdown && npm run compress",
     "build:gas": "tsx scripts/build-apps-script.ts",
     "docs:sync": "tsx scripts/sync-docs-assets.ts",
     "docs:dev": "npm run docs:sync && vitepress dev docs",
     "docs:build": "npm run docs:sync && vitepress build docs",
+    "docs:markdown": "tsx scripts/generate-markdown-pages.ts",
     "docs:preview": "npm run docs:sync && vitepress preview docs",
     "docs:check:i18n": "node scripts/check-docs-i18n.mjs",
     "compress": "tsx scripts/compress-dist.ts",
