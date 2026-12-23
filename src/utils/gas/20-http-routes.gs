@@ -120,6 +120,7 @@ function isReadOnlyAction_(action) {
     ping_test: true,
     get_auth_me: true,
     get_logs: true,
+    get_booking_status_history: true,
     list_admin_users: true,
     list_roles: true,
     list_admin_sessions: true
@@ -1039,7 +1040,7 @@ function handleGetBookingStatusHistory_(payload) {
   if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
 
   try {
-    var result = getActivityLogs_({ limit: 200, offset: 0, targetType: 'booking', search: bookingId });
+    var result = getActivityLogs_({ limit: 200, offset: 0, search: bookingId });
     var logs = (result && result.logs) || [];
     var history = [];
     for (var i = 0; i < logs.length; i++) {

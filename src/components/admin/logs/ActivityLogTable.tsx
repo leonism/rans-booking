@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
-import { actionLabel, formatLogEntryText, formatTimestamp, outcomeBadgeClass, statusLabel, truncate } from '@/src/components/admin/logs/activityLogUtils';
+import { actionLabel, formatLogDetails, formatLogEntryText, formatTimestamp, outcomeBadgeClass, statusLabel, truncate } from '@/src/components/admin/logs/activityLogUtils';
 import { CopyBookingIdButton } from '@/src/components/admin/bookings/CopyBookingIdButton';
 import { useI18n } from '@/src/i18n/LanguageContext';
 
@@ -62,8 +62,8 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
                       className="flex min-w-0 flex-1 items-start gap-2 text-left"
                       aria-expanded={expanded}
                     >
-                      <span className="block max-w-[420px] truncate xl:max-w-[560px]" title={log.details || '-'}>
-                        {truncate(log.details || '-', 90)}
+                      <span className="block max-w-[420px] truncate xl:max-w-[560px]" title={formatLogDetails(log.details, language) || '-'}>
+                        {truncate(formatLogDetails(log.details, language) || '-', 90)}
                       </span>
                       {expanded ? <ChevronUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" /> : <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />}
                     </button>
@@ -98,7 +98,7 @@ export const ActivityLogTable: React.FC<ActivityLogTableProps> = ({ logs, expand
                 <tr className="hidden bg-slate-50/60 dark:bg-slate-800/35 md:table-row">
                   <td colSpan={6} className="px-3 py-3 text-[length:var(--text-11)] text-slate-600 sm:text-xs">
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldDetail'))}:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
+                      <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldDetail'))}:</span> <span className="whitespace-pre-wrap break-words">{formatLogDetails(log.details, language) || '-'}</span></div>
                       <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldActorId'))}:</span> {log.actorUserId || '-'}</div>
                       <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldRole'))}:</span> {log.actorRole || '-'}</div>
                       <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldRequestId'))}:</span> {log.requestId || '-'}</div>

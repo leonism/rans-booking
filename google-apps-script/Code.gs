@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+08eff8dbb171";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 08eff8dbb171";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 08eff8dbb171";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+8c8af385e92e";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 8c8af385e92e";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 8c8af385e92e";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -1621,6 +1621,7 @@ function isReadOnlyAction_(action) {
     ping_test: true,
     get_auth_me: true,
     get_logs: true,
+    get_booking_status_history: true,
     list_admin_users: true,
     list_roles: true,
     list_admin_sessions: true
@@ -2540,7 +2541,7 @@ function handleGetBookingStatusHistory_(payload) {
   if (!bookingId) return jsonResponse_({ success: false, error: "ID booking wajib diisi." });
 
   try {
-    var result = getActivityLogs_({ limit: 200, offset: 0, targetType: 'booking', search: bookingId });
+    var result = getActivityLogs_({ limit: 200, offset: 0, search: bookingId });
     var logs = (result && result.logs) || [];
     var history = [];
     for (var i = 0; i < logs.length; i++) {

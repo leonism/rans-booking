@@ -1,7 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
-import { actionLabel, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
+import { actionLabel, formatLogDetails, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
 import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ActivityLogDetailModalProps {
@@ -50,7 +50,7 @@ export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ 
           <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldRequestId'))}:</span> <span className="break-all">{log.requestId || '-'}</span></div>
           <div><span className="font-medium text-slate-700">{String(t('admin.logs.fieldIp'))}:</span> <span className="break-all">{log.ipAddress || String(t('admin.logs.ipUnavailableWebhook'))}</span></div>
           <div className="sm:col-span-2"><span className="font-medium text-slate-700">{'User Agent'}:</span> <span className="break-all">{log.userAgent || '-'}</span></div>
-          <div className="sm:col-span-2"><span className="font-medium text-slate-700">{String(t('admin.logs.fieldDetail'))}:</span> <span className="whitespace-pre-wrap break-words">{log.details || '-'}</span></div>
+          <div className="sm:col-span-2"><span className="font-medium text-slate-700">{String(t('admin.logs.fieldDetail'))}:</span> <span className="whitespace-pre-wrap break-words">{formatLogDetails(log.details, language) || '-'}</span></div>
           <div className="sm:col-span-2"><span className="font-medium text-slate-700">{String(t('admin.logs.fieldPrevious'))}:</span> <span className="whitespace-pre-wrap break-all">{log.previousValue || '-'}</span></div>
           <div className="sm:col-span-2"><span className="font-medium text-slate-700">{String(t('admin.logs.fieldNew'))}:</span> <span className="whitespace-pre-wrap break-all">{log.newValue || '-'}</span></div>
         </div>

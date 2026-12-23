@@ -1,4 +1,4 @@
-import type { ActivityLogEntry } from '@/src/types/booking';
+import type { ActivityLogEntry, BookingStatusHistoryEntry } from '@/src/types/booking';
 
 export const PAGE_SIZE = 50;
 export const EXPORT_LIMIT = 200;
@@ -26,6 +26,7 @@ export const ACTION_OPTIONS = [
   'EMAIL_PENDING_REGISTRATION',
   'EMAIL_APPROVAL',
   'EMAIL_SCHEDULE_CHANGE',
+  'EMAIL_CANCELLATION',
   'EMAIL_REJECTION',
   'EMAIL_REMINDER',
   'EMAIL_THANK_YOU',
@@ -64,6 +65,7 @@ export const ACTION_LABELS: Record<string, string> = {
   EMAIL_PENDING_REGISTRATION: 'Email registrasi masuk',
   EMAIL_APPROVAL: 'Email jadwal disetujui',
   EMAIL_SCHEDULE_CHANGE: 'Email perubahan jadwal',
+  EMAIL_CANCELLATION: 'Email pembatalan jadwal',
   EMAIL_REJECTION: 'Email jadwal ditolak',
   EMAIL_REMINDER: 'Email pengingat (reminder)',
   EMAIL_THANK_YOU: 'Email terima kasih (post-visit)',
@@ -102,6 +104,7 @@ export const ACTION_LABELS_EN: Record<string, string> = {
   EMAIL_PENDING_REGISTRATION: 'Registration email received',
   EMAIL_APPROVAL: 'Booking approval email',
   EMAIL_SCHEDULE_CHANGE: 'Schedule change email',
+  EMAIL_CANCELLATION: 'Booking cancellation email',
   EMAIL_REJECTION: 'Booking rejection email',
   EMAIL_REMINDER: 'Reminder email',
   EMAIL_THANK_YOU: 'Thank-you email (post-visit)',
@@ -165,6 +168,99 @@ export function formatTimestamp(value: string): string {
   return `${dd}/${mm}/${yyyy}-${hh}.${min}`;
 }
 
+const LIFECYCLE_DETAIL_LABELS_EN: Record<string, string> = {
+  'Registrasi Masuk': 'Registration received',
+  'Jadwal Disetujui': 'Schedule approved',
+  'Perubahan Jadwal': 'Schedule changed',
+  'Batal Jadwal': 'Schedule cancelled',
+  'Jadwal Ditolak': 'Schedule declined',
+  'Pengingat (Reminder)': 'Reminder',
+  'Terima Kasih (Post-Visit)': 'Thank you (post-visit)'
+};
+
+const LIFECYCLE_REASON_PREFIXES_EN: Array<[string, string]> = [
+  ['Subjek: ', 'Subject: '],
+  ['Gagal kirim: ', 'Send failed: ']
+];
+
+const LIFECYCLE_REASON_EXACT_EN: Record<string, string> = {
+  'Email penerima tidak valid/kosong': 'Invalid/empty recipient email',
+  'Notifikasi event dinonaktifkan': 'Event notification disabled',
+  'Notifikasi email pengunjung dinonaktifkan': 'Visitor email notifications disabled',
+  'Dilewati oleh admin (skip notification)': 'Skipped by admin (skip notification)',
+  'Dilewati oleh pengunjung (skip notification)': 'Skipped by visitor (skip notification)'
+};
+
+function translateLifecycleReason(reason: string): string {
+  const exact = LIFECYCLE_REASON_EXACT_EN[reason];
+  if (exact) return exact;
+  for (const [prefix, replacement] of LIFECYCLE_REASON_PREFIXES_EN) {
+    if (reason.startsWith(prefix)) return replacement + reason.slice(prefix.length);
+  }
+  return reason;
+}
+
+/** Translates known legacy Indonesian log detail templates for display only. */
+export function formatLogDetails(details: string | undefined, lang: ActivityLogLang = 'id'): string {
+  const raw = String(details ?? '');
+  if (lang !== 'en' || !raw) return raw;
+  const lifecycle = raw.match(
+    /^(Registrasi Masuk|Jadwal Disetujui|Perubahan Jadwal|Batal Jadwal|Jadwal Ditolak|Pengingat \(Reminder\)|Terima Kasih \(Post-Visit\)) untuk ([\s\S]+?) \(booking ([^,]+), kunjungan ([^)]+)\)(?: — ([\s\S]+))?$/
+  );
+  if (lifecycle) {
+    const [, label, name, bookingId, visitDate, reason] = lifecycle;
+    const translated = `${LIFECYCLE_DETAIL_LABELS_EN[label]} for ${name} (booking ${bookingId}, visit ${visitDate})`;
+    return reason ? `${translated} — ${translateLifecycleReason(reason)}` : translated;
+  }
+  return translateLifecycleReason(raw);
+}
+
+function parseHistoryMeta(raw?: string): { status?: string; previousStatus?: string; how?: string; source?: string } {
+  const text = String(raw ?? '').trim();
+  if (!text) return {};
+  try {
+    let parsed: unknown = JSON.parse(text);
+    if (typeof parsed === 'string') parsed = { status: parsed };
+    if (parsed && typeof parsed === 'object') {
+      const value = parsed as Record<string, unknown>;
+      return {
+        status: typeof value.status === 'string' ? value.status : undefined,
+        previousStatus: typeof value.previousStatus === 'string' ? value.previousStatus : undefined,
+        how: typeof value.how === 'string' ? value.how : undefined,
+        source: typeof value.source === 'string' ? value.source : undefined
+      };
+    }
+  } catch {
+    if (/^[a-z_]+$/.test(text)) return { status: text };
+  }
+  return {};
+}
+
+/** Derives status progress entries from activity logs, e.g. when the webhook lacks the dedicated history action. */
+export function buildStatusHistoryFromLogs(bookingId: string, logs: ActivityLogEntry[]): BookingStatusHistoryEntry[] {
+  const id = String(bookingId || '');
+  const allowed = new Set(['BOOKING_CREATE', 'BOOKING_CREATED', 'STATUS_CHANGE', 'BOOKING_STATUS_CHANGED']);
+  return logs
+    .filter((log) => allowed.has(log.action) && (String(log.bookingId || '') === id || String(log.targetId || '') === id))
+    .map((log) => {
+      const meta = parseHistoryMeta(log.newValue || log.details);
+      const prev = parseHistoryMeta(log.previousValue);
+      const status = meta.status || (log.action === 'BOOKING_CREATE' || log.action === 'BOOKING_CREATED' ? 'pending' : '');
+      return {
+        id: String(log.id || ''),
+        timestamp: String(log.timestamp || ''),
+        action: log.action,
+        status,
+        previousStatus: prev.status || meta.previousStatus || '',
+        actor: String(log.actor || ''),
+        how: meta.how || '',
+        source: meta.source || '',
+        details: String(log.details || '')
+      };
+    })
+    .sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+}
+
 export function formatLogEntryText(log: ActivityLogEntry, lang: ActivityLogLang = 'id'): string {
   const actor = log.actorDisplayName || log.actor || '-';
   const actorMeta = [log.actorEmail ? `<${log.actorEmail}>` : '', log.actorRole ? `(${log.actorRole})` : '']
@@ -182,7 +278,7 @@ export function formatLogEntryText(log: ActivityLogEntry, lang: ActivityLogLang 
   ];
   if (target) lines.push(`${labels.target}: ${target}`);
   if (outcome) lines.push(`${labels.outcome}: ${statusLabel(outcome, lang)}`);
-  lines.push(`${labels.detail}: ${log.details || '-'}`);
+  lines.push(`${labels.detail}: ${formatLogDetails(log.details, lang) || '-'}`);
   if (log.actorUserId) lines.push(`${labels.actorId}: ${log.actorUserId}`);
   if (log.requestId) lines.push(`${labels.requestId}: ${log.requestId}`);
   if (log.ipAddress) lines.push(`${labels.ip}: ${log.ipAddress}`);
@@ -228,7 +324,7 @@ export function downloadLogsCsv(logs: ActivityLogEntry[], lang: ActivityLogLang 
     log.requestId || '',
     log.ipAddress || '',
     log.userAgent || '',
-    log.details
+    formatLogDetails(log.details, lang)
   ]);
   const csv = '\ufeff' + [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
