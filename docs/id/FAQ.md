@@ -133,6 +133,9 @@ A: Tidak. Browser-local hanya demo/lokal, bukan batas keamanan produksi. Gunakan
 **Q: Bagaimana cara audit perubahan?**  
 A: Gunakan **Log Aktivitas** (filter aktor/aksi/outcome/target/tanggal) dan ekspor CSV jika perlu.
 
+**Q: Di mana melihat progres/riwayat status booking?**  
+A: Buka detail booking di **Reservasi**. Bagian **Status Progress** menampilkan timeline (registrasi + setiap perubahan status) dengan waktu, aktor, dan cara perubahan (`Manual`, `Otomatis`, atau `Publik`). Event yang sama juga tercatat di **Log Aktivitas**. Data lama sebelum fitur ini bisa memiliki metadata terbatas.
+
 ## 5. Pencarian global, shortcut, dan aksesibilitas
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)

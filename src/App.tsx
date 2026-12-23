@@ -195,6 +195,7 @@ export default function App() {
               onTestCalendarConnection={app.handleTestCalendarConnection}
               onSyncBookingCalendar={app.handleSyncBookingCalendar}
               onFetchActivityLogs={app.fetchActivityLogs}
+              onFetchBookingStatusHistory={app.fetchBookingStatusHistory}
               isAuthenticated={app.isAuthenticated}
               adminRole={app.adminRole}
               sessionUser={app.sessionUser}

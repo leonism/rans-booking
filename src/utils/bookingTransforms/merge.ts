@@ -198,6 +198,15 @@ export function mergeRemoteConfig(
   }
   if (!isObject(remote.securitySettings)) {
     merged.securitySettings = normalizeSecuritySettings(previous.securitySettings);
+  } else {
+    // Public payloads expose only consentVersion; preserve admin-only fields when omitted.
+    const prevSec = normalizeSecuritySettings(previous.securitySettings);
+    const remoteSec = remote.securitySettings as Record<string, unknown>;
+    merged.securitySettings = normalizeSecuritySettings({
+      sessionTimeoutHours: Object.prototype.hasOwnProperty.call(remoteSec, 'sessionTimeoutHours') ? remoteSec.sessionTimeoutHours : prevSec.sessionTimeoutHours,
+      consentVersion: Object.prototype.hasOwnProperty.call(remoteSec, 'consentVersion') ? remoteSec.consentVersion : prevSec.consentVersion,
+      auditRetentionDays: Object.prototype.hasOwnProperty.call(remoteSec, 'auditRetentionDays') ? remoteSec.auditRetentionDays : prevSec.auditRetentionDays
+    });
   }
 
   // Operation policies may be omitted by older/public payloads; preserve previous.

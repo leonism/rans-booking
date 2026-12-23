@@ -9,6 +9,15 @@ import type { Booking } from '@/src/types/booking';
  * `graceHours` should be `automationSettings.autoCompleteGraceHours` (preferred)
  * or legacy `thankYouDelayHours` for backward compatibility.
  */
+/** Returns true once the booking's visit slot has ended, so the date is no longer valid. */
+export function isBookingVisitPast(
+  booking: Pick<Booking, 'visitDate' | 'timeSlotEnd'>,
+  now: Date = new Date()
+): boolean {
+  const end = combineDateTime(booking.visitDate || '', booking.timeSlotEnd || '');
+  return !Number.isNaN(end.getTime()) && now.getTime() > end.getTime();
+}
+
 export function isBookingDueForAutoCompletion(
   booking: Pick<Booking, 'status' | 'visitDate' | 'timeSlotEnd'>,
   graceHours: number,

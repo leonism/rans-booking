@@ -37,7 +37,7 @@ Konvensi desain/UI didokumentasikan terpisah di [`docs/DESIGN.md`](./DESIGN.md).
 - **Kalender & kapasitas**: Bulan/Minggu/Agenda, ambang kapasitas, breakdown slot, blokir/buka blokir tanggal.
 - **Pencarian global / command palette** (`Ctrl/⌘+K`, `/`, `F`) + pintasan keyboard.
 - **Config & template**: simpan config dengan verifikasi baca-ulang, editor/preview/test email, ekspor CSV.
-- **Audit trail**: ActivityLogs dengan aktor/target/nilai lama-baru/request/outcome.
+- **Audit trail**: ActivityLogs dengan aktor/target/nilai lama-baru/request/outcome; perubahan status booking dicatat (siapa/kapan/manual/otomatis/publik) dan tampil sebagai riwayat progres status di detail booking.
 
 ### Otomasi backend (Apps Script)
 - Email konfirmasi/approval/penolakan/perubahan jadwal/pembatalan/pengingat/terima kasih (sesuai konfigurasi).

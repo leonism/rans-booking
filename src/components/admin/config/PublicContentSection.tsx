@@ -42,7 +42,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
               <Switch checked={publicContent.maintenanceBannerEnabled} onCheckedChange={(checked) => update({ maintenanceBannerEnabled: checked })} aria-label={String(t('admin.a11y.showMaintenanceBanner'))} />
           </div>
 
-          <SectionGroup helper="Atur pesan banner dan pesan sukses reservasi.">
+          <SectionGroup>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
               <div>
                 <LabelHint label="Pesan banner" hint="Teks singkat untuk pengumuman atau informasi operasional. Ditampilkan saat banner diaktifkan." />
@@ -112,7 +112,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
       </SectionCard>}
 
       {mode === 'links' && <SectionCard id="public-links" title={String(t('admin.configSections.publicLinksTitle'))} description={String(t('admin.configSections.publicLinksDesc'))} defaultOpen>
-        <SectionGroup label="Tautan & Kontak" helper="Informasi publik yang membantu pengunjung menemukan lokasi dan kontak.">
+        <SectionGroup>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <LabelHint label="URL Peta (opsional)" hint="Tautan Google Maps atau peta lokasi. Ditampilkan sebagai akses cepat lokasi publik." />
@@ -135,7 +135,7 @@ export const PublicContentSection: React.FC<Props> = ({ localConfig, setLocalCon
       </SectionCard>}
 
       {mode === 'public' && <SectionCard id="public-guides" title={String(t('admin.configSections.publicGuidesTitle'))} description={String(t('admin.configSections.publicGuidesDesc'))} defaultOpen={false}>
-        <SectionGroup label="Konten Referensi" helper="Kelola teks panduan yang membantu pengunjung memahami aturan dan kebutuhan kunjungan.">
+        <SectionGroup>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <div>
               <LabelHint label="Panduan kunjungan" hint="Konten panduan umum untuk pengunjung sebelum datang." />

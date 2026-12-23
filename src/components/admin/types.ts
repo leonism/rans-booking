@@ -5,6 +5,7 @@ import type {
   AdminRole,
   Booking,
   BookingStatus,
+  BookingStatusHistoryEntry,
   DataMode,
   NewBookingInput,
   SubmitBookingResult,
@@ -53,6 +54,7 @@ export interface AdminDashboardProps {
   onTestCalendarConnection?: (calendarId?: string) => Promise<{ ok: boolean; message: string; calendarName?: string }>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
   onFetchActivityLogs?: (query: ActivityLogQuery) => Promise<ActivityLogResult>;
+  onFetchBookingStatusHistory?: (bookingId: string) => Promise<BookingStatusHistoryEntry[]>;
   onRefresh?: () => Promise<void> | void;
   onLogout?: () => void;
   syncError: string;

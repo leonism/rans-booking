@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ActivityLogEntry, ActivityLogQuery, ActivityLogResult } from '@/src/types/booking';
 import { downloadLogsCsv, EMPTY_FILTERS, EXPORT_LIMIT, PAGE_SIZE, type Filters } from '@/src/components/admin/logs/activityLogUtils';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface UseActivityLogsArgs {
   onFetchLogs: (query: ActivityLogQuery) => Promise<ActivityLogResult>;
 }
 
 export function useActivityLogs({ onFetchLogs }: UseActivityLogsArgs) {
+  const { t, language } = useI18n();
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState<Filters>(EMPTY_FILTERS);
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
@@ -47,11 +49,11 @@ export function useActivityLogs({ onFetchLogs }: UseActivityLogsArgs) {
     } catch (err) {
       setLogs([]);
       setTotal(0);
-      setError(err instanceof Error ? err.message : 'Gagal memuat log aktivitas.');
+      setError(err instanceof Error ? err.message : String(t('admin.logs.loadError')));
     } finally {
       setIsLoading(false);
     }
-  }, [onFetchLogs, query]);
+  }, [onFetchLogs, query, t]);
 
   useEffect(() => {
     void load();
@@ -84,15 +86,15 @@ export function useActivityLogs({ onFetchLogs }: UseActivityLogsArgs) {
     try {
       const result = await onFetchLogs({ ...query, limit: EXPORT_LIMIT, offset: 0 });
       if (!result.logs.length) {
-        setNotice('Tidak ada log yang cocok untuk diekspor.');
+        setNotice(String(t('admin.logs.exportEmpty')));
         return;
       }
-      downloadLogsCsv(result.logs);
+      downloadLogsCsv(result.logs, language);
       if (result.total > result.logs.length) {
-        setNotice(`Ekspor dibatasi ${result.logs.length} baris terbaru dari ${result.total} hasil filter.`);
+        setNotice(String(t('admin.logs.exportCapped', { count: result.logs.length, total: result.total })));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengekspor log aktivitas.');
+      setError(err instanceof Error ? err.message : String(t('admin.logs.exportError')));
     } finally {
       setIsExporting(false);
     }

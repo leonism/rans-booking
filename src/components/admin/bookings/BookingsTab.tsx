@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
-import type { Booking, BookingStatus, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
+import type { Booking, BookingStatus, BookingStatusHistoryEntry, SubmitBookingResult, SystemConfig } from '@/src/types/booking';
 import { BookingToolbar } from '@/src/components/admin/bookings/BookingToolbar';
 import type { BookingSortId } from '@/src/components/admin/bookings/BookingToolbar';
 import { BookingsListSection } from '@/src/components/admin/bookings/BookingsListSection';
@@ -30,6 +30,7 @@ interface BookingsTabProps {
   onUpdateBookingStatus: (id: string, status: BookingStatus, adminNotes?: string, skipNotification?: boolean) => Promise<boolean>;
   onUpdateBookingSchedule: (id: string, visitDate: string, timeSlotStart: string, skipNotification?: boolean) => Promise<SubmitBookingResult>;
   onSyncBookingCalendar?: (id: string) => Promise<{ ok: boolean; message?: string; booking?: Booking }>;
+  onFetchBookingStatusHistory?: (bookingId: string) => Promise<BookingStatusHistoryEntry[]>;
   onOpenCalendar: () => void;
   requestedBookingId?: string | null;
   onRequestedBookingHandled?: () => void;
@@ -54,6 +55,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
   onUpdateBookingStatus,
   onUpdateBookingSchedule,
   onSyncBookingCalendar,
+  onFetchBookingStatusHistory,
   onOpenCalendar,
   requestedBookingId = null,
   onRequestedBookingHandled,
@@ -273,6 +275,7 @@ export const BookingsTab: React.FC<BookingsTabProps> = ({
           onDecline={canWrite ? view.setDeclineTarget : undefined}
           onMarkNoShow={canWrite ? view.handleMarkNoShow : undefined}
           onSyncCalendar={onSyncBookingCalendar}
+          onFetchStatusHistory={onFetchBookingStatusHistory}
           onClose={() => view.setSelectedBookingId(null)}
         />
       )}
