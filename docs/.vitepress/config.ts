@@ -121,6 +121,7 @@ const sidebarEn = [
     text: 'Operations & Technical',
     items: [
       { text: 'API Reference', link: '/API' },
+      { text: 'AI Agent / MCP', link: '/AI_AGENT' },
       { text: 'Architecture', link: '/ARCHITECTURE' },
       { text: 'Authentication & Access', link: '/AUTHENTICATION' },
       { text: 'Email & Notifications', link: '/EMAIL' },
@@ -168,6 +169,7 @@ const sidebarId = [
     text: 'Operasional & Teknis',
     items: [
       { text: 'Referensi API', link: '/id/API' },
+      { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
       { text: 'Arsitektur', link: '/id/ARCHITECTURE' },
       { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
       { text: 'Email & Notifikasi', link: '/id/EMAIL' },
