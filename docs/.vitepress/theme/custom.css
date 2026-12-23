@@ -897,6 +897,12 @@ h1, h2, h3, h4, h5, h6,
 .dark .VPLocalSearchBox .result.selected .title-icon { color: var(--rans-accent); }
 .dark kbd, .dark .vp-doc kbd { background: #0f172a; border-color: #475569; color: #cbd5e1; }
 .dark .vp-doc .custom-block.tip { background: rgba(189,66,141,.1); }
+.dark .vp-doc .custom-block.warning { background: rgba(245,158,11,.12); border-color: #f59e0b; color: #fde68a; }
+.dark .vp-doc .custom-block.warning p,
+.dark .vp-doc .custom-block.warning li { color: #fde68a; }
+.dark .vp-doc .custom-block.danger { background: rgba(244,63,94,.12); border-color: #f43f5e; color: #fecdd3; }
+.dark .vp-doc .custom-block.danger p,
+.dark .vp-doc .custom-block.danger li { color: #fecdd3; }
 .dark .rans-home-section { border-top-color: #334155; }
 .dark .ui-card-link__arrow { color: #64748b; }
 
