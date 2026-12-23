@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarCheck2, CalendarPlus, Loader2, RefreshCw } from 'lucide-react';
 import type { Booking, SystemConfig } from '@/src/types/booking';
 import { openBookingGoogleCalendar } from '@/src/utils/ics';
+import { isBookingVisitPast } from '@/src/utils/bookingCompletion';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import { useAdminGlossary } from '@/src/i18n/adminGlossary';
 
@@ -18,6 +19,7 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
   const { t, language } = useI18n();
   const tr = useAdminGlossary();
   const canSyncCalendar = ['approved', 'completed', 'declined', 'cancelled', 'no_show'].includes(booking.status);
+  const visitPast = isBookingVisitPast(booking);
   const calendarSynced = !!booking.calendarEventId;
 
   return (
@@ -42,9 +44,10 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
           <button
             type="button"
             onClick={() => openBookingGoogleCalendar(booking, config)}
+            disabled={visitPast}
             aria-label={String(t('admin.a11y.openInCalendar'))}
             title={String(t('admin.a11y.openInCalendar'))}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -52,8 +55,8 @@ export const BookingDetailCalendar: React.FC<BookingDetailCalendarProps> = ({ bo
             <button
               type="button"
               onClick={onSync}
-              disabled={syncBusy || !canSyncCalendar}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={syncBusy || !canSyncCalendar || visitPast}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {syncBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
               {String(t('admin.bookings.resyncCalendar'))}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isBookingDueForAutoCompletion } from '@/src/utils/bookingCompletion';
+import { isBookingDueForAutoCompletion, isBookingVisitPast } from '@/src/utils/bookingCompletion';
 
 const base = {
   visitDate: '2026-11-19',
@@ -38,4 +38,11 @@ test('invalid or missing schedule is never due', () => {
   assert.equal(isBookingDueForAutoCompletion({ status: 'approved', visitDate: '', timeSlotEnd: '10:00' }, 0, now), false);
   assert.equal(isBookingDueForAutoCompletion({ status: 'approved', visitDate: '2026-11-19', timeSlotEnd: '' }, 0, now), false);
   assert.equal(isBookingDueForAutoCompletion({ status: 'approved', visitDate: 'invalid', timeSlotEnd: '10:00' }, 0, now), false);
+});
+
+test('isBookingVisitPast is true only after the visit slot has ended', () => {
+  assert.equal(isBookingVisitPast(base, new Date(2026, 10, 19, 9, 59, 59)), false);
+  assert.equal(isBookingVisitPast(base, new Date(2026, 10, 19, 10, 0, 1)), true);
+  assert.equal(isBookingVisitPast({ visitDate: '', timeSlotEnd: '10:00' }, new Date(2026, 10, 19, 10, 0, 1)), false);
+  assert.equal(isBookingVisitPast({ visitDate: '2026-11-19', timeSlotEnd: '' }, new Date(2026, 10, 19, 10, 0, 1)), false);
 });

@@ -131,7 +131,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         {isMobile ? <DrawerDescription className="sr-only">{tr('Detail reservasi pengunjung')}</DrawerDescription> : <p className="sr-only">{tr('Detail reservasi pengunjung')}</p>}
         <div className="mt-0.5 flex items-center gap-1">
           <p className="font-mono text-xs font-medium text-brand-dark">{booking.id}</p>
-          <span className="hidden lg:inline-flex"><CopyBookingIdButton value={booking.id} className="h-5 w-5" iconClassName="h-3 w-3" /></span>
+          <span className="inline-flex"><CopyBookingIdButton value={booking.id} className="h-5 w-5" iconClassName="h-3 w-3" /></span>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">

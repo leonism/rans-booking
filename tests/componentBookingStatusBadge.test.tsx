@@ -40,6 +40,19 @@ test('BookingStatusBadge renders label for each known status', async () => {
   }
 });
 
+test('BookingStatusBadge completed badge uses the completed status tokens', async () => {
+  setupDom();
+  const React = await import('react');
+  const { render, cleanup } = await import('@testing-library/react');
+  const { BookingStatusBadge } = await import('@/src/components/admin/shared/BookingStatusBadge.tsx');
+  const { LanguageProvider } = await import('@/src/i18n/LanguageContext.tsx');
+
+  const { container } = render(React.createElement(LanguageProvider, null, React.createElement(BookingStatusBadge, { status: 'completed' })));
+  assert.match(container.firstElementChild?.className || '', /bg-\[var\(--status-completed-bg\)\]/);
+  assert.match(container.firstElementChild?.className || '', /text-\[var\(--status-completed-text\)\]/);
+  cleanup();
+});
+
 test('BookingStatusBadge returns nothing for unknown status', async () => {
   setupDom();
   const React = await import('react');
