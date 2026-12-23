@@ -1,0 +1,21 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Rumah Anak Surga (RAnS) Booking",
+    "identifier": "https://rans-booking.pages.dev"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:rans-booking.pages.dev:booking-api:openapi",
+      "displayName": "RAnS Booking Public API",
+      "type": "application/yaml",
+      "url": "https://rans-booking.pages.dev/docs/openapi.yaml",
+      "representativeQueries": [
+        "book a visit to Rumah Anak Surga",
+        "check available visit slots for a date",
+        "reschedule my RAnS booking",
+        "cancel my RAnS booking with confirmation code"
+      ]
+    }
+  ]
+}
