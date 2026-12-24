@@ -86,6 +86,15 @@ function baseHeaders(request: Request, env: Env, requestId: string): Record<stri
   return headers;
 }
 
+type LogLevel = 'info' | 'warn' | 'error';
+function logEvent(level: LogLevel, event: Record<string, unknown>): void {
+  const payload = { ts: new Date().toISOString(), level, service: 'rans-booking-mcp', ...event };
+  const line = JSON.stringify(payload);
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.log(line);
+}
+
 function jsonResponse(
   request: Request,
   env: Env,
@@ -121,10 +130,26 @@ function serviceResponse(
   result: ServiceResult
 ): Response {
   if (!result.ok) {
+    logEvent(result.status >= 500 ? 'error' : 'warn', {
+      event: 'api_result',
+      requestId,
+      method: request.method,
+      path: new URL(request.url).pathname,
+      status: result.status,
+      code: result.code
+    });
     return jsonResponse(request, env, requestId, failureBody(result, requestId), result.status, {
       ...(result.retryAfter !== undefined ? { 'retry-after': String(result.retryAfter) } : {})
     });
   }
+  logEvent('info', {
+    event: 'api_result',
+    requestId,
+    method: request.method,
+    path: new URL(request.url).pathname,
+    status: result.status,
+    ok: true
+  });
   return jsonResponse(
     request,
     env,
@@ -665,7 +690,7 @@ async function handleApi(
     );
   }
   const clientId = clientIdFor(request);
-  const context = { clientId };
+  const context = { clientId, requestId };
 
   if (route === '/api/health') {
     return jsonResponse(
@@ -737,13 +762,13 @@ async function handleApi(
     if (!webhookUrl) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
     if (!webhookSecret) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.', requestId }, 503);
 
-    const forward = { ...payload, action };
+    const forward = { ...payload, action, requestId };
     delete (forward as any).webhookSecret;
 
     const postToGas = async (bodyPayload: Record<string, unknown>) => {
       const upstream = await fetch(webhookUrl, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        headers: { 'content-type': 'application/json', accept: 'application/json', 'x-request-id': requestId },
         body: JSON.stringify({ ...bodyPayload, webhookSecret }),
         signal: AbortSignal.timeout(20000)
       });

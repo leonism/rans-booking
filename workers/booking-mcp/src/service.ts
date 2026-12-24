@@ -8,6 +8,7 @@ export interface Env {
 
 export interface RequestContext {
   clientId?: string;
+  requestId?: string;
 }
 
 export interface ServiceSuccess {
@@ -599,26 +600,31 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     }
   }
 
-  function webhookPayload(action: string, payload: JsonRecord = {}): { ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure } {
+  function webhookPayload(action: string, payload: JsonRecord = {}, requestId?: string): { ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure } {
     if (!webhookSecret) {
       return { ok: false, failure: fail(503, 'SERVICE_UNAVAILABLE', 'Layanan reservasi belum dikonfigurasi.') };
     }
-    return { ok: true, body: { webhookSecret, action, ...payload } };
+    const body: JsonRecord = { webhookSecret, action, ...payload };
+    if (requestId) body.requestId = requestId;
+    return { ok: true, body };
   }
 
   async function callBackend(
     method: 'GET' | 'POST',
     url: string,
-    payload?: unknown
+    payload?: unknown,
+    requestId?: string
   ): Promise<{ ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure }> {
     let response: Response;
     try {
+      const headers: Record<string, string> =
+        method === 'POST'
+          ? { 'content-type': 'application/json', accept: 'application/json' }
+          : { accept: 'application/json' };
+      if (requestId) headers['x-request-id'] = requestId;
       response = await fetchImpl(url, {
         method,
-        headers:
-          method === 'POST'
-            ? { 'content-type': 'application/json', accept: 'application/json' }
-            : { accept: 'application/json' },
+        headers,
         ...(method === 'POST' ? { body: JSON.stringify(payload) } : {}),
         redirect: 'follow',
         signal: AbortSignal.timeout(15_000)
@@ -732,11 +738,11 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     if (limited) return limited;
     let response;
     if (webhookUrl) {
-      const payload = webhookPayload('get_booking_config');
+      const payload = webhookPayload('get_booking_config', {}, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
-      response = await callBackend('GET', `${apiBase}/api/config`);
+      response = await callBackend('GET', `${apiBase}/api/config`, undefined, context.requestId);
     }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
@@ -756,11 +762,11 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     }
     let response;
     if (webhookUrl) {
-      const payload = webhookPayload('get_slots', { date });
+      const payload = webhookPayload('get_slots', { date }, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
-      response = await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`);
+      response = await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`, undefined, context.requestId);
     }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
@@ -809,9 +815,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           ...(data.dryRun ? { dryRun: true } : {}),
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/bookings`, {
           ...booking,
@@ -875,9 +881,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
         bookingId,
         confirmationCode,
         ...(context.clientId ? { clientId: context.clientId } : {})
-      });
+      }, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
       response = await callBackend('POST', `${apiBase}/api/public/bookings/lookup`, {
         bookingId,
@@ -1008,9 +1014,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           timeSlotStart: data.timeSlotStart,
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/public/bookings/reschedule`, {
           bookingId: data.bookingId,
@@ -1058,7 +1064,7 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           ...(context.clientId ? { clientId: context.clientId } : {})
         });
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/public/bookings/cancel`, {
           bookingId: data.bookingId,

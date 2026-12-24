@@ -313,8 +313,10 @@ function doPost(e) {
     // User-Agent reliably, so those fields stay blank in webhook mode.
     var auditToken = "";
     try { auditToken = getSessionToken_(payload); } catch (auditErr) { auditToken = ""; }
+    var incomingRequestId = String(payload.requestId || payload.request_id || "").trim();
+    var safeRequestId = /^[A-Za-z0-9._:-]{1,100}$/.test(incomingRequestId) ? incomingRequestId : ("req-" + Utilities.getUuid());
     setAuditRequestContext_({
-      requestId: "req-" + Utilities.getUuid(),
+      requestId: safeRequestId,
       token: auditToken,
       actor: auditToken ? getSessionActor_(auditToken) : null,
       ipAddress: String(payload.ipAddress || payload.clientIp || ""),
@@ -1361,6 +1363,7 @@ function handleCreateBooking_(payload) {
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
 
+  var sideEffectWarnings = [];
   try {
     if (booking.status === "approved") {
       sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Public" });
@@ -1377,6 +1380,7 @@ function handleCreateBooking_(payload) {
       newValue: JSON.stringify({ status: booking.status || "pending", how: "public_submit", source: "public_form" })
     });
   } catch (notifyErr) {
+    sideEffectWarnings.push('post_commit_side_effect_failed');
     appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     Logger.log("Notification warning (booking saved): " + notifyErr.toString());
   }
@@ -1388,6 +1392,10 @@ function handleCreateBooking_(payload) {
       ? "Kunjungan Anda otomatis terkonfirmasi."
       : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
   };
+  if (sideEffectWarnings.length) {
+    out.warnings = sideEffectWarnings;
+    out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
+  }
   idemPut_(idem, out);
   return jsonResponse_(out);
 }
@@ -1819,9 +1827,11 @@ function handlePublicCancelBooking_(payload) {
     if (nextNotes !== (current.adminNotes || "")) data[i][13] = nextNotes;
 
     var updated = rowToBooking_(data[i]);
+    var sideEffectWarnings = [];
     try {
       updated = syncBookingCalendarLifecycle_(updated, config, current.status);
     } catch (syncErr) {
+      sideEffectWarnings.push('post_commit_side_effect_failed');
       appendErrorLog_("WARN", "handlePublicCancelBooking_:sync", targetId, String(syncErr), syncErr && syncErr.stack ? syncErr.stack : "");
     }
     try {
@@ -1834,10 +1844,15 @@ function handlePublicCancelBooking_(payload) {
         appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, "sendTemplateEmail_ is unavailable in this deployment.", "");
       }
     } catch (emailErr) {
+      sideEffectWarnings.push('post_commit_side_effect_failed');
       appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
     }
     appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
     var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") };
+    if (sideEffectWarnings.length) {
+      out.warnings = sideEffectWarnings;
+      out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
+    }
     idemPut_(idem, out);
     return jsonResponse_(out);
   }
@@ -1946,6 +1961,7 @@ function handlePublicRescheduleBooking_(payload) {
     data[i][8] = selectedSlot.end;
 
     var updated = rowToBooking_(data[i]);
+    var sideEffectWarnings = [];
     try {
       Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
       if (!skipNotification) {
@@ -1956,10 +1972,15 @@ function handlePublicRescheduleBooking_(payload) {
       }
       updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
     } catch (notifyErr) {
+      sideEffectWarnings.push('post_commit_side_effect_failed');
       appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
     }
     appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
     var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") };
+    if (sideEffectWarnings.length) {
+      out.warnings = sideEffectWarnings;
+      out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
+    }
     idemPut_(idem, out);
     return jsonResponse_(out);
   }
