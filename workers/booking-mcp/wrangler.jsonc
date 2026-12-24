@@ -5,6 +5,7 @@
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "RANS_BOOKING_API_BASE": "https://rans-booking.pages.dev"
+    "RANS_BOOKING_API_BASE": "https://rans-booking.pages.dev",
+    "RANS_BOOKING_WEBHOOK_URL": "https://script.google.com/macros/s/AKfycbwKlJaKCiNEi8QH_XS18SqUYh3f_Bzh6El7OqYYt7fhGTsk85J86DccVY_eaC64OeDarA/exec"
   }
 }
