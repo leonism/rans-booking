@@ -15,7 +15,6 @@ function futureVisitDate(daysAhead = 7): string {
 }
 
 const VISIT_DATE = futureVisitDate(7);
-const VISIT_MONTH = VISIT_DATE.slice(0, 7).replace('-', '');
 
 function cfg(overrides: Record<string, unknown> = {}) {
   return {
