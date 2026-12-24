@@ -9,6 +9,7 @@ export interface BackendState {
   bookings: Map<string, Json>;
   calls: Record<string, number>;
   requestIds: string[];
+  requestHeaderIds: string[];
   requestIdActions: Array<{ action: string; requestId: string }>;
   createCalls: number;
   slotCapacity: number;
@@ -106,6 +107,7 @@ export async function startBackend(): Promise<BackendState> {
     bookings: new Map<string, Json>(),
     calls: {} as Record<string, number>,
     requestIds: [] as string[],
+    requestHeaderIds: [] as string[],
     requestIdActions: [] as Array<{ action: string; requestId: string }>,
     createCalls: 0,
     slotCapacity: 10,
@@ -115,6 +117,7 @@ export async function startBackend(): Promise<BackendState> {
       state.bookings.clear();
       state.calls = {};
       state.requestIds = [];
+      state.requestHeaderIds = [];
       state.requestIdActions = [];
       state.createCalls = 0;
       state.slotCapacity = 10;
@@ -144,10 +147,6 @@ export async function startBackend(): Promise<BackendState> {
 
   async function handlePost(payload: Json) {
     const action = String(payload.action || '');
-    if (typeof payload.requestId === 'string') {
-      state.requestIds.push(payload.requestId);
-      state.requestIdActions.push({ action, requestId: payload.requestId });
-    }
     bump(action);
 
     if (action === 'get_auth_me') {
@@ -299,6 +298,8 @@ export async function startBackend(): Promise<BackendState> {
           json(res, { success: true, config: state.config });
           return;
         }
+        const requestHeaderId = String(req.headers['x-request-id'] || '');
+        if (requestHeaderId) state.requestHeaderIds.push(requestHeaderId);
         const chunks: Buffer[] = [];
         for await (const chunk of req) chunks.push(Buffer.from(chunk));
         const text = Buffer.concat(chunks).toString('utf8');
@@ -312,6 +313,11 @@ export async function startBackend(): Promise<BackendState> {
         if (String(payload.webhookSecret || '') !== 'test-webhook-secret') {
           json(res, { success: false, code: 'WEBHOOK_AUTH_INVALID', error: 'Permintaan webhook tidak diizinkan.' });
           return;
+        }
+        const action = String(payload.action || '');
+        if (typeof payload.requestId === 'string') {
+          state.requestIds.push(payload.requestId);
+          state.requestIdActions.push({ action, requestId: payload.requestId });
         }
         if (payload.action === 'get_booking_config') {
           bump('get_config');
