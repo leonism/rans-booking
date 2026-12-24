@@ -41,7 +41,7 @@ export const BookingMobileCards: React.FC<BookingMobileCardsProps> = ({
     const noResults = emptyKind === 'no_results';
     return (
       <div className="px-4 pb-4 md:px-4 md:pb-4 lg:hidden">
-        <div className="mb-2 rounded-xl bg-slate-50/70 px-4 py-8 text-center">
+        <div className="px-4 py-8 text-center">
           <CalendarX2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
           <p className="text-sm font-medium text-slate-700">{noResults ? 'Tidak ada hasil' : 'Belum ada reservasi'}</p>
           <p className="mt-0.5 text-xs text-slate-500">{noResults ? 'Coba ubah filter, urutan, atau kata kunci pencarian.' : 'Reservasi baru akan muncul di sini.'}</p>

@@ -76,7 +76,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
             {validatingFields?.visitorName && (
               <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Memvalidasi...</span>
+                <span className="sr-only">{t('wizard.validating')}</span>
               </div>
             )}
           </div>
@@ -112,7 +112,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               {validatingFields?.email && (
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Memvalidasi...</span>
+                <span className="sr-only">{t('wizard.validating')}</span>
               </div>
               )}
             </div>
@@ -147,7 +147,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               {validatingFields?.whatsapp && (
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Memvalidasi...</span>
+                <span className="sr-only">{t('wizard.validating')}</span>
               </div>
               )}
             </div>
@@ -193,7 +193,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
               {validatingFields?.organization && (
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-brand-primary" role="status" aria-live="polite">
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Memvalidasi...</span>
+                <span className="sr-only">{t('wizard.validating')}</span>
               </div>
               )}
             </div>

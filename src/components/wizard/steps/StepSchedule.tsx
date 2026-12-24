@@ -201,7 +201,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                   data-testid="wizard-slot"
                   disabled={!slot.isAvailable}
                   onClick={() => onSelectSlot(slot)}
-                  className={`p-3 text-left rounded-xl border transition-all active:scale-[var(--scale-press-xs)] motion-reduce:active:scale-100 ${
+                  className={`p-3 text-left rounded-xl border transition-[color,background-color,border-color,box-shadow,opacity] duration-150 active:scale-[var(--scale-press-xs)] motion-reduce:active:scale-100 ${
                     isSelected
                       ? 'border-brand-primary bg-rose-50/50 ring-1 ring-brand-primary'
                       : !slot.isAvailable

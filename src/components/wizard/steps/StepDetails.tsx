@@ -46,8 +46,6 @@ interface StepDetailsProps {
   onFieldType?: (field: string) => void;
 }
 
-
-
 export const StepDetails: React.FC<StepDetailsProps> = ({
   purpose,
   visitorCount,
@@ -180,7 +178,7 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
       <div>
         <LabelHint
           label={<>{t('wizard.visitorCountLabel')} <span className="text-brand-primary">*</span></>}
-          hint={`Pilih jumlah pengunjung sesuai tujuan (${minVisitors}-${effectiveMax} orang, batas sistem ${config.maxVisitorsPerSlot}/slot).`}
+          hint={selectedEventDay ? `${t('wizard.hintVisitorCount', { count: String(effectiveMax) })} ${t('wizard.eventVisitorCountHint')}` : t('wizard.hintVisitorCount', { count: String(effectiveMax) })}
           infoLabel={t('common.info')}
         />
         <div className="flex flex-wrap items-center gap-3">
@@ -211,8 +209,8 @@ export const StepDetails: React.FC<StepDetailsProps> = ({
 
           <span className="text-xs text-slate-500">
             {minVisitors === effectiveMax
-              ? `Jumlah wajib ${effectiveMax} orang untuk tujuan ini`
-              : `Batas tujuan: ${minVisitors}-${effectiveMax} orang`}
+              ? t('wizard.eventVisitorCountFixed', { count: String(effectiveMax) })
+              : t('wizard.eventVisitorCountRange', { min: String(minVisitors), max: String(effectiveMax) })}
           </span>
         </div>
         {errors.visitorCount && <p id="visitorCount-error" className="text-xs text-red-500 mt-1">{errors.visitorCount}</p>}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar as CalendarIcon, Sparkles, User } from 'lucide-react';
+import { Calendar as CalendarIcon, User } from 'lucide-react';
 import type { BookingPurpose, SystemConfig, TimeSlotOption } from '@/src/types/booking';
 import { formatDisplayDate, formatDisplayTimeRange, normalizeTimezone } from '@/src/utils/date';
 import { useI18n } from '@/src/i18n/LanguageContext';
@@ -82,7 +82,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
             <CalendarIcon className="w-4 h-4 text-brand-primary" />
             <span className="font-semibold text-xs text-slate-900">{t('wizard.scheduleAgenda')}</span>
           </div>
-          <button type="button" onClick={() => onEditStep(3)} className="text-xs text-brand-dark hover:underline font-medium">
+          <button type="button" onClick={() => onEditStep(2)} className="text-xs text-brand-dark hover:underline font-medium min-h-[44px] px-2 -mr-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
             {t('wizard.edit')}
           </button>
         </div>
@@ -101,14 +101,19 @@ export const StepReview: React.FC<StepReviewProps> = ({
             </span>
           </div>
           <div>
-            <span className="text-slate-500 block">{t('wizard.visitorCountLabelShort')}</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-slate-500 block">{t('wizard.visitorCountLabelShort')}</span>
+              <button type="button" onClick={() => onEditStep(3)} className="text-[length:var(--text-11)] text-brand-dark hover:underline font-medium rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
+                {t('wizard.edit')}
+              </button>
+            </div>
             <span className="font-semibold text-slate-900">
               {visitorCount} {t('wizard.people')}
             </span>
           </div>
           <div>
             <span className="text-slate-500 block">{t('wizard.purposeLabelShort')}</span>
-            <span className="font-semibold text-slate-900 uppercase text-2xs tracking-wide">{purposeLabel(t, purpose, config.visitPurposes)}</span>
+            <span className="font-semibold text-slate-900 text-[length:var(--text-11)]">{purposeLabel(t, purpose, config.visitPurposes)}</span>
           </div>
         </div>
 
@@ -120,8 +125,7 @@ export const StepReview: React.FC<StepReviewProps> = ({
         )}
       </div>
 
-      <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-        <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+      <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
         <p>{t('wizard.submitNote')}</p>
       </div>
     </div>

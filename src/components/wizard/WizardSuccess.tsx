@@ -199,7 +199,7 @@ export const WizardSuccess: React.FC<WizardSuccessProps> = ({ booking, config, o
               className="w-full py-2.5 px-4 text-xs font-semibold text-brand-dark bg-brand-light hover:bg-rose-100 border border-rose-200 rounded-xl flex items-center justify-center gap-2 transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
-              <span>Dukung / Info Donasi</span>
+              <span>{t('wizard.supportDonation')}</span>
             </a>
           ) : null}
 

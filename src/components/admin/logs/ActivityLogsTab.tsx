@@ -35,15 +35,15 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
 
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-surface sm:p-5 md:p-6">
-      <div className="hidden flex-col gap-3 pb-3 md:flex sm:flex-row sm:items-start sm:justify-between sm:pb-4">
-        <div className="hidden min-w-0 md:block">
+      <div className="flex flex-col gap-3 pb-1 sm:flex-row sm:items-start sm:justify-between sm:pb-2">
+        <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-jakarta text-[length:var(--text-20)] font-bold leading-[1.2] tracking-[-0.015em] text-slate-900">
             <History className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>{String(t('admin.nav.logs'))}</span>
           </h2>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.')}</p>
         </div>
-        <div className="hidden shrink-0 items-center gap-2 md:flex">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => void load()}
@@ -51,7 +51,8 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
             className={toolbarBtnClass}
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>{String(t('admin.common.refresh'))}</span>
+            <span className="hidden sm:inline">{String(t('admin.common.refresh'))}</span>
+            <span className="sm:hidden">{String(t('admin.common.refresh'))}</span>
           </button>
           {canExport ? (
             <button

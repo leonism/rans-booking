@@ -64,53 +64,51 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 {String(t('admin.login.subtitle'))}
               </p>
             </div>
-            <div className="space-y-3">
-              <div className="rounded-2xl px-4 pt-4 pb-0">
-                {!vm.clientId ? (
-                  <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
-                    {String(t('admin.login.oauthMissing'))}
-                  </p>
-                ) : (
-                  <div className="flex flex-col items-center gap-3">
-                    {vm.isLoggingIn ? (
-                      <p className="flex items-center justify-center gap-2 text-sm font-medium text-slate-700" role="status" aria-live="polite">
-                        <svg className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                        </svg>
-                        <span className="animate-pulse">{String(t('admin.login.verifying'))}</span>
-                      </p>
-                    ) : null}
-                    {vm.authError ? (
-                      <p
-                        role="alert"
-                        className="flex h-11 w-full items-center justify-center rounded-full bg-red-50 px-4 text-center text-sm text-red-800 ring-1 ring-red-200/70"
-                      >
-                        {vm.authError}
-                      </p>
-                    ) : null}
-                    <div className="group relative min-h-11 w-full" aria-busy={vm.isLoggingIn}>
-                      <div
-                        className="pointer-events-none flex h-11 w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors group-hover:bg-slate-50 group-focus-within:ring-2 group-focus-within:ring-brand-primary/20 group-focus-within:border-brand-primary/40"
-                        aria-hidden="true"
-                      >
-                        <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                          <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.2-1.9 2.9l3 2.3c1.8-1.6 2.8-4 2.8-6.8 0-.7-.1-1.3-.2-1.9H12z" />
-                          <path fill="#34A853" d="M12 22c2.7 0 5-0.9 6.6-2.5l-3-2.3c-.8.6-1.9.9-3.6.9-2.7 0-5-1.8-5.8-4.3H3.1v2.4C4.7 19.8 8.1 22 12 22z" />
-                          <path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.8H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.2l3.1-2.4z" />
-                          <path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3 14.7 2 12 2 8.1 2 4.7 4.2 3.1 7.8l3.1 2.4c.8-2.5 3.1-4.3 5.8-4.3z" />
-                        </svg>
-                        <span>{String(t('admin.login.continueWithGoogle'))}</span>
-                      </div>
-                      <div
-                        ref={vm.buttonRef}
-                        className="absolute inset-0 overflow-hidden rounded-full opacity-[0.01] [&_iframe]:h-full [&_iframe]:w-full [&>div]:!w-full"
-                        aria-label={String(t('admin.login.continueWithGoogle'))}
-                      />
+            <div className="px-4 pt-4">
+              {!vm.clientId ? (
+                <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
+                  {String(t('admin.login.oauthMissing'))}
+                </p>
+              ) : (
+                <div className="flex flex-col items-center gap-3">
+                  {vm.isLoggingIn ? (
+                    <p className="flex items-center justify-center gap-2 text-sm font-medium text-slate-700" role="status" aria-live="polite">
+                      <svg className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                      </svg>
+                      <span className="animate-pulse">{String(t('admin.login.verifying'))}</span>
+                    </p>
+                  ) : null}
+                  {vm.authError ? (
+                    <p
+                      role="alert"
+                      className="flex h-11 w-full items-center justify-center rounded-full bg-red-50 px-4 text-center text-sm text-red-800 ring-1 ring-red-200/70"
+                    >
+                      {vm.authError}
+                    </p>
+                  ) : null}
+                  <div className="group relative min-h-11 w-full" aria-busy={vm.isLoggingIn}>
+                    <div
+                      className="pointer-events-none flex h-11 w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors group-hover:bg-slate-50 group-focus-within:ring-2 group-focus-within:ring-brand-primary/20 group-focus-within:border-brand-primary/40"
+                      aria-hidden="true"
+                    >
+                      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.2-1.9 2.9l3 2.3c1.8-1.6 2.8-4 2.8-6.8 0-.7-.1-1.3-.2-1.9H12z" />
+                        <path fill="#34A853" d="M12 22c2.7 0 5-0.9 6.6-2.5l-3-2.3c-.8.6-1.9.9-3.6.9-2.7 0-5-1.8-5.8-4.3H3.1v2.4C4.7 19.8 8.1 22 12 22z" />
+                        <path fill="#4A90E2" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.8H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.2l3.1-2.4z" />
+                        <path fill="#FBBC05" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3 14.7 2 12 2 8.1 2 4.7 4.2 3.1 7.8l3.1 2.4c.8-2.5 3.1-4.3 5.8-4.3z" />
+                      </svg>
+                      <span>{String(t('admin.login.continueWithGoogle'))}</span>
                     </div>
+                    <div
+                      ref={vm.buttonRef}
+                      className="absolute inset-0 overflow-hidden rounded-full opacity-[0.01] [&_iframe]:h-full [&_iframe]:w-full [&>div]:!w-full"
+                      aria-label={String(t('admin.login.continueWithGoogle'))}
+                    />
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </>
         )}
@@ -157,9 +155,10 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 
 
         {!vm.bootstrapping && syncError ? (
-          <p role="alert" className="mx-4 mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
-            {syncError}
-          </p>
+          <div role="alert" className="mx-4 mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
+            <p className="font-semibold text-amber-900">{String(t('admin.common.attention'))}</p>
+            <p className="mt-0.5 leading-snug text-amber-800 sm:text-[length:var(--text-13)]">{syncError}</p>
+          </div>
         ) : null}
 
         {!vm.bootstrapping && (
