@@ -26,12 +26,13 @@ test('REST gateway: health, config sanitization, slots, request ids and CORS', a
 
     const healthRes = await call(env, '/api/health', { headers: { 'x-request-id': 'req-health-1' } });
     assert.equal(healthRes.status, 200);
-    assert.equal(healthRes.headers.get('x-request-id'), 'req-health-1');
+    assert.match(healthRes.headers.get('x-request-id') || '', /^[0-9a-f-]{36}$/i);
+    assert.notEqual(healthRes.headers.get('x-request-id'), 'req-health-1');
     assert.equal(healthRes.headers.get('access-control-allow-origin'), '*');
     const health = await healthRes.json();
     assert.equal(health.success, true);
     assert.equal(health.status, 'ok');
-    assert.equal(health.requestId, 'req-health-1');
+    assert.equal(health.requestId, healthRes.headers.get('x-request-id'));
 
     const configRes = await call(env, '/api/config');
     assert.equal(configRes.status, 200);
@@ -39,6 +40,8 @@ test('REST gateway: health, config sanitization, slots, request ids and CORS', a
     assert.equal(config.success, true);
     assert.ok(config.requestId);
     assert.equal(config.requestId, configRes.headers.get('x-request-id'));
+    assert.ok(backend.requestIds.includes(String(config.requestId)));
+    assert.equal(backend.requestIds.includes('req-health-1'), false);
     assert.equal(config.config.googleSheetId, undefined);
     assert.equal(config.config.googleSheetWebhookUrl, undefined);
     assert.equal(config.config.emailTemplates, undefined);
