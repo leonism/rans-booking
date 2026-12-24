@@ -15,7 +15,7 @@ Use `x-request-id` to correlate:
 3. GAS audit rows (`Logs.requestId`) / error rows
 
 ## Safe log fields (Worker)
-Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,status,code,ok`. `clientRequestIdHash` is optional, non-reversible for operational correlation, and never authoritative.
+Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
 ## Common failures
