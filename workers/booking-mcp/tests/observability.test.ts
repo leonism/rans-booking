@@ -48,3 +48,34 @@ test('uses server-generated request id for GAS and response, retaining client id
     console.log = originalLog;
   }
 });
+
+
+test('webhook proxy logs upstream failures with allowlisted fields only', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalLog = console.error;
+  const lines: string[] = [];
+  console.error = (...args: unknown[]) => { lines.push(args.map(String).join(' ')); };
+  globalThis.fetch = (async () => { throw new Error('sensitive upstream detail'); }) as any;
+  try {
+    const env = {
+      RANS_BOOKING_WEBHOOK_URL: 'https://script.example.test/exec',
+      RANS_BOOKING_WEBHOOK_SECRET: 'proxy-secret',
+      RANS_BOOKING_ALLOWED_ORIGINS: '*'
+    };
+    const res = await worker.fetch(new Request('https://worker.example.test/api/webhook/proxy', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'get_slots', date: '2099-01-05', visitorName: 'Private Visitor' })
+    }), env as any, { waitUntil() {} } as any);
+    const body = await res.json() as JsonRecord;
+    assert.equal(res.status, 503);
+    assert.equal(body.code, 'SERVICE_UNAVAILABLE');
+    assert.ok(lines.some((line) => line.includes('"event":"api_result"') && line.includes('"code":"SERVICE_UNAVAILABLE"')));
+    assert.ok(lines.every((line) => !line.includes('sensitive upstream detail')));
+    assert.ok(lines.every((line) => !line.includes('proxy-secret')));
+    assert.ok(lines.every((line) => !line.includes('Private Visitor')));
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalLog;
+  }
+});
