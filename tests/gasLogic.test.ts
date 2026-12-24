@@ -42,8 +42,9 @@ function loadGas() {
       }),
       appendRow: (row:any[]) => { sheets.get(name)!.push(row); },
       clear: () => { sheets.set(name, []); },
-      deleteRow: (_i:number) => {},
+      deleteRow: (index:number) => { sheets.get(name)!.splice(index - 1, 1); },
       insertSheet: (n:string) => makeSheet(n),
+      setFrozenRows: () => {},
     };
   };
   const context: any = {
@@ -69,6 +70,7 @@ function loadGas() {
     Utilities: {
       getUuid: () => 'uuid-1',
       base64Encode: (s:string) => Buffer.from(s).toString('base64'),
+      base64EncodeWebSafe: (v:any) => Buffer.from(v).toString('base64url'),
       base64Decode: (s:string) => Buffer.from(s,'base64'),
       newBlob: (s:string) => ({ getBytes: () => Array.from(Buffer.from(s)) }),
       DigestAlgorithm: { SHA_256: 'SHA_256' },
@@ -207,4 +209,105 @@ test('GAS limiter fails closed when CacheService is unavailable', () => {
   const result = context.bumpPublicRateLimit_('test-scope', 'same-client', 2, 60);
   assert.equal(result.ok, false);
   assert.equal(result.unavailable, true);
+});
+
+test('GAS idempotency ledger survives cache eviction and ignores transport clientId', () => {
+  const { context, sheets, cacheStore } = loadGas();
+  const payload = {
+    action: 'create_booking',
+    booking: { email: 'visitor@example.com', visitDate: '2099-01-02', visitorCount: 2 },
+    idempotencyKey: 'ledger-replay-1',
+    clientId: 'client-one'
+  };
+  const first = context.idemGet_('create_booking', 'visitor@example.com', payload);
+  assert.equal(first.hit, undefined);
+  context.idemPut_(first, { success: true, booking: { id: 'book-ledger-1' } });
+
+  const ledger = sheets.get('IdempotencyLedger')!;
+  assert.equal(ledger[0][0], 'Cache Key');
+  assert.equal(ledger.length, 2);
+  assert.equal(ledger[1][1], 'ledger-replay-1');
+  assert.equal(ledger[1][2], 'create_booking');
+  assert.equal(ledger[1][3], 'visitor@example.com');
+  assert.equal(ledger[1][4], first.fp);
+  assert.match(String(ledger[1][5]), /book-ledger-1/);
+  assert.ok(Date.parse(String(ledger[1][7])) > Date.now() + 5 * 60 * 60 * 1000);
+
+  cacheStore.clear();
+  const replay = context.idemGet_('create_booking', 'visitor@example.com', { ...payload, clientId: 'client-two' });
+  assert.equal(replay.hit, true);
+  assert.equal(replay.body.booking.id, 'book-ledger-1');
+  assert.equal(replay.conflict, undefined);
+  assert.equal(cacheStore.size, 1, 'ledger hit repopulates the cache fast path');
+});
+
+test('GAS idempotency ledger rejects same key with a different payload', () => {
+  const { context, cacheStore } = loadGas();
+  const payload = {
+    action: 'public_cancel_booking',
+    bookingId: 'book-42',
+    confirmationCode: 'CODE1',
+    reason: 'changed plans',
+    idempotencyKey: 'ledger-conflict-1'
+  };
+  const first = context.idemGet_('public_cancel_booking', 'book-42', payload);
+  context.idemPut_(first, { success: true, booking: { id: 'book-42', status: 'cancelled' } });
+
+  cacheStore.clear();
+  const conflict = context.idemGet_('public_cancel_booking', 'book-42', { ...payload, reason: 'different reason' });
+  assert.equal(conflict.conflict, true);
+  assert.equal(conflict.hit, undefined);
+});
+
+test('GAS idempotency fingerprint canonicalizes key order and ignores transport fields', () => {
+  const { context } = loadGas();
+  const first = {
+    action: 'public_reschedule_booking',
+    bookingId: 'book-9',
+    confirmationCode: 'CODE9',
+    visitDate: '2099-01-03',
+    timeSlotStart: '09:00',
+    idempotencyKey: 'same-key',
+    clientId: 'client-a'
+  };
+  const reordered = {
+    clientId: 'client-b',
+    idempotencyKey: 'same-key',
+    timeSlotStart: '09:00',
+    visitDate: '2099-01-03',
+    confirmationCode: 'CODE9',
+    bookingId: 'book-9',
+    action: 'public_reschedule_booking'
+  };
+  const changed = { ...reordered, timeSlotStart: '10:00' };
+  assert.equal(
+    context.idemFingerprint_('public_reschedule_booking', first),
+    context.idemFingerprint_('public_reschedule_booking', reordered)
+  );
+  assert.notEqual(
+    context.idemFingerprint_('public_reschedule_booking', first),
+    context.idemFingerprint_('public_reschedule_booking', changed)
+  );
+});
+
+test('GAS idempotency ledger ignores expired rows and reuses them on later writes', () => {
+  const { context, sheets, cacheStore } = loadGas();
+  const payload = {
+    action: 'create_booking',
+    booking: { email: 'expired@example.com', visitDate: '2099-01-04' },
+    idempotencyKey: 'ledger-expired-1'
+  };
+  const first = context.idemGet_('create_booking', 'expired@example.com', payload);
+  context.idemPut_(first, { success: true, booking: { id: 'old-booking' } });
+
+  const ledger = sheets.get('IdempotencyLedger')!;
+  ledger[1][7] = new Date(Date.now() - 60_000).toISOString();
+  cacheStore.clear();
+
+  const expired = context.idemGet_('create_booking', 'expired@example.com', payload);
+  assert.equal(expired.hit, undefined);
+  context.idemPut_(expired, { success: true, booking: { id: 'new-booking' } });
+  assert.equal(ledger.length, 2, 'expired row is overwritten instead of duplicated');
+  assert.match(String(ledger[1][5]), /new-booking/);
+  assert.ok(Date.parse(String(ledger[1][7])) > Date.now());
 });

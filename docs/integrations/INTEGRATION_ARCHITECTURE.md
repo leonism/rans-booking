@@ -106,22 +106,29 @@ Shared behavior:
   payload (`IDEMPOTENCY_CONFLICT`), releases failed attempts, and caps entries
   with a TTL. This protects against in-isolate races but is not durable across
   isolates/restarts.
-- Apps Script idempotency uses `CacheService` with a 6-hour TTL. Cache eviction
-  can lose exact replay matching. Duplicate-booking rules and the script lock
-  remain active.
+- Apps Script idempotency writes a sheet-backed `IdempotencyLedger` (cache
+  key, idempotency key, action, scope, canonical payload fingerprint, response
+  snapshot, created/expiry timestamps) under the same script lock as the
+  booking write, with `CacheService` as a 6-hour fast path. Fingerprints are
+  key-order independent and ignore transport fields (`clientId`,
+  `idempotencyKey`), so retries across clients replay the original response;
+  same key with a different payload conflicts. Expired rows are ignored and
+  reused/pruned on later writes. Responses over 45,000 chars stay cache-only.
 - Express local mode: check-and-insert is atomic inside Node's event loop, but
   state and idempotency are in memory and lost on restart; multi-instance
   Express is not consistent.
 - Google Sheets itself offers no transactions or unique constraints. Direct
   sheet edits bypass the Apps Script lock.
 
-### Smallest safe production improvement
+### Durable idempotency ledger
 
-Add a sheet-backed idempotency ledger under the same Apps Script script lock as
-the booking write (key, payload hash, response snapshot, expiry). Keep
-`CacheService` as a fast path. This requires updating/redeploying Apps Script
-and is intentionally not included in this PR without approval; documented as a
-follow-up.
+The Apps Script ledger is implemented in `src/utils/gas` and generated
+`google-apps-script/Code.gs`. `initialSetup` creates the `IdempotencyLedger`
+sheet; existing deployments create it lazily on first use. Rollout requires
+updating/redeploying the Apps Script deployment and is deferred pending
+approval. Sheets still cannot make the booking append and ledger write atomic
+as one transaction; both happen under the script lock and the existing
+duplicate-ID guard remains a second line of defense.
 
 ## MCP design
 

@@ -85,18 +85,22 @@ Express alignment for local/self-hosted mode.
 - Gateway idempotency deduplicates concurrent in-flight and completed requests
   per Worker isolate (6 h TTL, bounded entries), rejects conflicting payloads
   with `409 IDEMPOTENCY_CONFLICT`, and releases failed attempts.
-- Apps Script idempotency is cache-backed (6 h TTL), not transactional with
-  sheet writes; cache eviction can lose replay matching.
+- Apps Script idempotency uses a sheet-backed `IdempotencyLedger` written
+  under the same script lock as the booking row, with `CacheService` as a
+  6-hour fast path. Canonical fingerprints ignore transport fields and key
+  order; expired rows are ignored and reused/pruned. Responses over 45,000
+  chars stay cache-only. Existing deployments need an Apps Script redeploy.
 - Express local mode is in-memory and multi-instance unsafe.
 
-### Residual risk and smallest safe improvement
+### Residual risk
 
-Duplicate booking under cross-isolate retries or cache eviction remains
-possible in edge cases. The smallest safe production fix is a sheet-backed
-idempotency ledger written under the same Apps Script script lock as the booking
-row (key, payload hash, response snapshot, expiry), with `CacheService` as a
-fast path. It requires Apps Script update/redeploy and is deferred pending
-approval. Direct sheet edits bypass the lock.
+Apps Script Sheets has no multi-row transaction, so a fatal failure between the
+booking append and ledger write can leave no ledger row (the duplicate-ID guard
+still applies). Cross-isolate gateway retries after the 6-hour ledger TTL,
+oversized cached-only responses, direct sheet edits, and deployments that have
+not yet redeployed Apps Script remain outside the ledger guarantee. Gateway
+in-memory idempotency is still per isolate and not durable. The ledger
+rollout requires Apps Script update/redeploy and is deferred pending approval.
 
 ## Deployment requirements (not performed by this branch)
 

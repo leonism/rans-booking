@@ -89,6 +89,15 @@ function getErrorLogsSheet_() {
   return getOrCreateSheet_(ERROR_LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Severity", "Action", "Booking ID", "Message", "Stack"]);
 }
 
+var IDEMPOTENCY_LEDGER_HEADERS = [
+  "Cache Key", "Idempotency Key", "Action", "Scope", "Fingerprint",
+  "Response JSON", "Created At", "Expires At"
+];
+
+function getIdempotencyLedgerSheet_() {
+  return getOrCreateSheet_(IDEMPOTENCY_LEDGER_SHEET_NAME, IDEMPOTENCY_LEDGER_HEADERS);
+}
+
 /**
  * Writes a structured error entry to the ErrorLogs sheet.
  * Always use this inside catch blocks instead of Logger.log alone.
@@ -120,6 +129,7 @@ function initialSetup() {
   getSettingsSheet_();
   getLogsSheet_();
   getErrorLogsSheet_();
+  getIdempotencyLedgerSheet_();
   if (typeof getAdminUsersSheet_ === "function") getAdminUsersSheet_();
   if (typeof getRolesSheet_ === "function") getRolesSheet_();
   if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();

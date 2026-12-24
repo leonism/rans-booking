@@ -164,9 +164,11 @@ Body: `bookingId`, `confirmationCode`, optional `reason`, `idempotencyKey`,
 Send `Idempotency-Key` header or `idempotencyKey` body field (max 128 visible
 ASCII characters). Same key + same payload returns the original result; same
 key + different payload returns `409 IDEMPOTENCY_CONFLICT`. Failed mutations
-release the key. Gateway idempotency is in-memory per isolate; Apps Script uses
-a cache-backed idempotency path with a 6-hour TTL. See `SECURITY.md` for
-durability limits and the proposed sheet-backed ledger.
+release the key. Gateway idempotency is in-memory per isolate. Apps Script uses
+a durable `IdempotencyLedger` sheet (6-hour TTL) under the script lock, with
+`CacheService` as a fast path; fingerprints ignore transport fields such as
+`clientId` and key order. Responses over 45,000 chars stay cache-only. See
+`SECURITY.md` for remaining limits and redeploy requirements.
 
 ## Rate limiting
 

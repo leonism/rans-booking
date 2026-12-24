@@ -96,6 +96,7 @@ var ADMIN_USERS_SHEET_NAME = "AdminUsers";
 var ROLES_SHEET_NAME = "Roles";
 var ROLE_PERMISSIONS_SHEET_NAME = "RolePermissions";
 var ADMIN_SESSIONS_SHEET_NAME = "AdminSessions";
+var IDEMPOTENCY_LEDGER_SHEET_NAME = "IdempotencyLedger";
 var LOGIN_ATTEMPT_CACHE_PREFIX = "rans_login_attempt_";
 var LOGIN_LOCKOUT_CACHE_PREFIX = "rans_login_lockout_";
 var MAX_LOGIN_ATTEMPTS = 5;
