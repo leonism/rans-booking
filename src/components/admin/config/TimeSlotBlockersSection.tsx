@@ -34,6 +34,7 @@ export const TimeSlotBlockersSection: React.FC<TimeSlotBlockersSectionProps> = (
       id="config-time-slot-blockers"
       title={String(t('admin.configSections.timeBlockersTitle'))}
       description={String(t('admin.configSections.timeBlockersDesc'))}
+      hint={tr('Atur waktu istirahat harian agar slot pada rentang ini tidak bisa dipesan.')}
       badge={<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-semibold leading-none tabular-nums text-white">{vm.safeTimeSlotBlockers.length}</span>}
       defaultOpen={defaultOpen}
     >

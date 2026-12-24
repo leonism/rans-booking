@@ -532,6 +532,11 @@ export const id = {
       saveAndTest: 'Simpan & Uji Koneksi',
       modeLocal: 'Mode lokal aktif: Google Sign-In membutuhkan backend webhook/API untuk verifikasi.',
       modeRemote: 'Akses diverifikasi oleh backend. Hanya akun Google yang diotorisasi yang dapat masuk.',
+      gisLoadFailed: 'Gagal memuat Google Identity Services.',
+      gisInitFailed: 'Gagal menginisialisasi Google Sign-In.',
+      googleCredentialMissing: 'Kredensial Google tidak diterima.',
+      googleLoginFailed: 'Login Google gagal.',
+      webhookCleared: 'URL webhook dikosongkan. Aplikasi akan memakai mode lokal/API.',
     },
     search: {
       placeholder: 'Cari reservasi, halaman, atau aksi…',

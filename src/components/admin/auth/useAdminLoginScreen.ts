@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AdminLoginResult } from '@/src/types/booking';
 import type { TestStatus } from '@/src/components/admin/types';
 import { pingAppsScript } from '@/src/components/admin/utils/pingAppsScript';
+import { useI18n } from '@/src/i18n/LanguageContext';
 
 declare global { interface Window { google?: any; } }
 
@@ -12,7 +13,7 @@ function loadGisScript(): Promise<void> {
   if (existing) {
     return new Promise((resolve, reject) => {
       existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Gagal memuat Google Identity Services.')), { once: true });
+      existing.addEventListener('error', () => reject(new Error('gis_load_failed')), { once: true });
     });
   }
   return new Promise((resolve, reject) => {
@@ -20,7 +21,7 @@ function loadGisScript(): Promise<void> {
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true; script.defer = true; script.dataset.gisClient = 'true';
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Gagal memuat Google Identity Services.'));
+    script.onerror = () => reject(new Error('gis_load_failed'));
     document.head.appendChild(script);
   });
 }
@@ -33,6 +34,7 @@ interface Args {
 }
 
 export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin, onSetWebhookUrl }: Args) {
+  const { t, language } = useI18n();
   const [authError, setAuthError] = useState<string>('');
   const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
   const [webhookInput, setWebhookInput] = useState<string>(webhookUrl || '');
@@ -43,6 +45,10 @@ export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin,
   const onGoogleLoginRef = useRef(onGoogleLogin);
   onGoogleLoginRef.current = onGoogleLogin;
   const clientId = String(googleClientId || (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '').trim();
+  const gisLoadFailedMsg = String(t('admin.login.gisLoadFailed'));
+  const gisInitFailedMsg = String(t('admin.login.gisInitFailed'));
+  const googleCredentialMissingMsg = String(t('admin.login.googleCredentialMissing'));
+  const googleLoginFailedMsg = String(t('admin.login.googleLoginFailed'));
 
   useEffect(() => { setWebhookInput(webhookUrl || ''); }, [webhookUrl]);
 
@@ -54,11 +60,11 @@ export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin,
       if (cancelled) return;
       const gisResult = results[0];
       if (gisResult.status === 'fulfilled') setGisReady(true);
-      else setAuthError(gisResult.reason instanceof Error ? gisResult.reason.message : 'Gagal memuat Google Sign-In.');
+      else setAuthError(gisLoadFailedMsg);
       setBootstrapping(false);
     });
     return () => { cancelled = true; };
-  }, [clientId]);
+  }, [clientId, gisLoadFailedMsg]);
 
   useEffect(() => {
     if (!gisReady || !clientId || !buttonRef.current || !window.google?.accounts?.id) return;
@@ -70,7 +76,7 @@ export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin,
       if (!force && lastRenderedWidth === containerWidth && container.childElementCount > 0) return;
       lastRenderedWidth = containerWidth;
       container.innerHTML = '';
-      window.google.accounts.id.renderButton(container, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', width: containerWidth });
+      window.google.accounts.id.renderButton(container, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', width: containerWidth, locale: language === 'id' ? 'id' : 'en' });
     };
 
     try {
@@ -78,12 +84,12 @@ export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin,
         client_id: clientId,
         callback: async (response: any) => {
           const credential = String(response?.credential || '').trim();
-          if (!credential) { setAuthError('Kredensial Google tidak diterima.'); return; }
+          if (!credential) { setAuthError(googleCredentialMissingMsg); return; }
           setIsLoggingIn(true); setAuthError('');
           try {
             const result = await onGoogleLoginRef.current(credential);
-            if (!result.ok) setAuthError(result.message || 'Login Google gagal.');
-          } catch (error) { setAuthError(error instanceof Error ? error.message : 'Login Google gagal.'); }
+            if (!result.ok) setAuthError(result.message || googleLoginFailedMsg);
+          } catch (error) { setAuthError(error instanceof Error ? error.message : googleLoginFailedMsg); }
           finally { setIsLoggingIn(false); }
         },
         ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, context: 'signin'
@@ -93,14 +99,14 @@ export function useAdminLoginScreen({ webhookUrl, googleClientId, onGoogleLogin,
       resizeObserver?.observe(buttonRef.current);
       return () => resizeObserver?.disconnect();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Gagal menginisialisasi Google Sign-In.');
+      setAuthError(err instanceof Error ? err.message : gisInitFailedMsg);
     }
-  }, [gisReady, clientId]);
+  }, [gisReady, clientId, language, gisInitFailedMsg, googleCredentialMissingMsg, googleLoginFailedMsg]);
 
   const handleSaveConnection = async () => {
     const url = webhookInput.trim();
     onSetWebhookUrl(url);
-    if (!url) { setConnectionStatus({ testing: false, success: false, message: 'URL webhook dikosongkan. Aplikasi akan memakai mode lokal/API.' }); return; }
+    if (!url) { setConnectionStatus({ testing: false, success: false, message: String(t('admin.login.webhookCleared')) }); return; }
     setConnectionStatus({ testing: true });
     const result = await pingAppsScript(url);
     setConnectionStatus({ testing: false, success: result.success, message: result.message });
