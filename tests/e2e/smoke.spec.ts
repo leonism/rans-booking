@@ -11,3 +11,58 @@ test('admin login page loads', async ({ page }) => {
   await expect(page).toHaveTitle(/RAnS|Booking|Rumah Anak Surga/i);
   await expect(page.locator('body')).toContainText(/Google|Masuk|Admin|Buna/i);
 });
+
+test('public visitor can complete a booking through the wizard', async ({ page }) => {
+  const stamp = Date.now();
+  const visitorName = `E2E Visitor ${stamp}`;
+  const email = `e2e-${stamp}@example.com`;
+
+  await page.goto('/');
+  await expect(page.getByPlaceholder('Contoh: Budi Santoso')).toBeVisible();
+
+  // Step 1: identity
+  await page.getByPlaceholder('Contoh: Budi Santoso').fill(visitorName);
+  await page.getByPlaceholder('nama@email.com').fill(email);
+  await page.getByPlaceholder('081234567890').fill('081234567890');
+  await page.getByPlaceholder('Contoh: Keluarga Alumni SMAN 1 / Komunitas Berbagi').fill('Komunitas E2E');
+  await page.getByRole('button', { name: 'Lanjutkan' }).click();
+
+  // Step 2: schedule. Pick a non-event date at least two days out and a free slot.
+  const enabledDates = page.locator('[data-testid="wizard-date"]:not([disabled])').filter({ hasNotText: 'Acara' });
+  await expect(enabledDates.nth(2)).toBeVisible();
+  await enabledDates.nth(2).click();
+
+  const enabledSlots = page.locator('[data-testid="wizard-slot"]:not([disabled])');
+  await expect(enabledSlots.first()).toBeVisible();
+  await enabledSlots.first().click();
+  await page.getByRole('button', { name: 'Lanjutkan' }).click();
+
+  // Step 3: details and consent
+  await expect(page.getByRole('heading', { name: 'Tujuan & Rincian Kunjungan' })).toBeVisible();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Lanjutkan' }).click();
+
+  // Step 4: review and submit. The server rejects submissions under 2.5s old.
+  await expect(page.getByRole('heading', { name: 'Konfirmasi Rangkuman Reservasi' })).toBeVisible();
+  await expect(page.locator('body')).toContainText(visitorName);
+  await page.waitForTimeout(2700);
+
+  const createResponsePromise = page.waitForResponse(
+    (response) => response.url().endsWith('/api/bookings') && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Kirim Reservasi' }).click();
+  const createResponse = await createResponsePromise;
+  expect(createResponse.status()).toBe(201);
+  const payload = (await createResponse.json()) as {
+    success: boolean;
+    booking?: { id: string; confirmationCode?: string; email?: string; status?: string };
+  };
+  expect(payload.success).toBe(true);
+  expect(payload.booking?.id).toMatch(/^[A-Z]+-/);
+  expect(payload.booking?.confirmationCode).toMatch(/^[A-Z]+-/);
+  expect(payload.booking?.email).toBe(email.toLowerCase());
+
+  await expect(page.getByRole('heading', { name: `Terima Kasih, ${visitorName}` })).toBeVisible();
+  await expect(page.locator('body')).toContainText(payload.booking!.id);
+  await expect(page.locator('body')).toContainText(payload.booking!.confirmationCode!);
+});

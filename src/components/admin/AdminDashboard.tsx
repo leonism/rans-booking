@@ -249,7 +249,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     : undefined;
 
   return (
-    <div className={`mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 md:pb-24 lg:px-8 ${activeTab === 'bookings' ? 'pt-[17px]' : 'pt-[17px] md:pt-5'}`}>
+    <div className={`mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[17px] sm:px-6 sm:pt-5 md:pb-24 lg:px-8 ${activeTab === 'bookings' ? '' : 'md:pt-5'}`}>
       <div className="space-y-4 sm:space-y-5">
         {showMobileHeader ? (
           <AdminHeader
@@ -260,9 +260,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             dataMode={dataMode}
             lastSyncedAt={lastSyncedAt}
             isLoading={!adminDataReady}
-            syncError={syncError}
             mobileTitle={mobileTitle}
-            mobileSubtitle={undefined}
             mobileIcon={mobileIcon}
           />
         ) : (
@@ -275,12 +273,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               dataMode={dataMode}
               lastSyncedAt={lastSyncedAt}
               isLoading={!adminDataReady}
-              syncError={syncError}
             />
           </div>
         )}
-
-
 
         {!isOnline && (
           <div role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 sm:text-[length:var(--text-13)]">
@@ -325,21 +320,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           />
         )}
 
-        <div className="pt-0 sm:pt-0">
-          <AdminTabs
-            activeTab={activeTab}
-            bookingsCount={bookings.length}
-            pendingCount={pendingCount}
-            onSelect={setActiveTab}
-            onCreateBooking={() => state.setIsCreateOpen(true)}
-            canCreateBooking={canCreateBooking}
-            onRefresh={onRefresh}
-            onOpenSearch={globalSearch.openPalette}
-            onLogout={onLogout}
-            isLoading={!adminDataReady}
-            allowedTabs={allowedTabs}
-          />
-        </div>
+        <AdminTabs
+          activeTab={activeTab}
+          bookingsCount={bookings.length}
+          pendingCount={pendingCount}
+          onSelect={setActiveTab}
+          onCreateBooking={() => state.setIsCreateOpen(true)}
+          canCreateBooking={canCreateBooking}
+          onRefresh={onRefresh}
+          onOpenSearch={globalSearch.openPalette}
+          onLogout={onLogout}
+          isLoading={!adminDataReady}
+          allowedTabs={allowedTabs}
+        />
 
         <div className="min-h-0">
           <Suspense fallback={<TabFallback tab={activeTab} />}>

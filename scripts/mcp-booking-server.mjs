@@ -12,6 +12,7 @@ import process from 'node:process';
 
 const API_BASE = String(process.env.RANS_BOOKING_API_BASE || 'http://localhost:3000').replace(/\/$/, '');
 const WEBHOOK_URL = String(process.env.RANS_BOOKING_WEBHOOK_URL || '').trim();
+const WEBHOOK_SECRET = String(process.env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
 
 function ok(id, result) { return { jsonrpc: '2.0', id, result }; }
 function err(id, code, message, data) { return { jsonrpc: '2.0', id, error: { code, message, ...(data !== undefined ? { data } : {}) } }; }
@@ -36,37 +37,38 @@ async function getJson(url) {
 
 async function callApi(name, args) {
   if (WEBHOOK_URL) {
-    // Webhook action mapping
-    if (name === 'booking_get_rules') return getJson(WEBHOOK_URL);
-    if (name === 'booking_list_slots') return postJson(WEBHOOK_URL, { action: 'get_slots', date: args.date });
-    if (name === 'booking_create') return postJson(WEBHOOK_URL, { action: 'create_booking', idempotencyKey: args.idempotencyKey, booking: args });
-    if (name === 'booking_get') return postJson(WEBHOOK_URL, { action: 'lookup_public_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode });
-    if (name === 'booking_reschedule') return postJson(WEBHOOK_URL, { action: 'public_reschedule_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode, visitDate: args.visitDate, timeSlotStart: args.timeSlotStart, idempotencyKey: args.idempotencyKey });
-    if (name === 'booking_cancel') return postJson(WEBHOOK_URL, { action: 'public_cancel_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode, reason: args.reason || '', idempotencyKey: args.idempotencyKey });
+    // Webhook action mapping (server-side only; secret never exposed to browser).
+    const withSecret = (payload) => (WEBHOOK_SECRET ? { ...payload, webhookSecret: WEBHOOK_SECRET } : payload);
+    if (name === 'get_booking_config') return postJson(WEBHOOK_URL, withSecret({ action: 'get_booking_config' }));
+    if (name === 'get_available_slots') return postJson(WEBHOOK_URL, withSecret({ action: 'get_slots', date: args.date }));
+    if (name === 'create_booking') return postJson(WEBHOOK_URL, withSecret({ action: 'create_booking', idempotencyKey: args.idempotencyKey, booking: args }));
+    if (name === 'lookup_booking') return postJson(WEBHOOK_URL, withSecret({ action: 'lookup_public_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode }));
+    if (name === 'reschedule_booking') return postJson(WEBHOOK_URL, withSecret({ action: 'public_reschedule_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode, visitDate: args.visitDate, timeSlotStart: args.timeSlotStart, idempotencyKey: args.idempotencyKey }));
+    if (name === 'cancel_booking') return postJson(WEBHOOK_URL, withSecret({ action: 'public_cancel_booking', bookingId: args.bookingId, confirmationCode: args.confirmationCode, reason: args.reason || '', idempotencyKey: args.idempotencyKey }));
   }
   // Local REST
-  if (name === 'booking_get_rules') return getJson(`${API_BASE}/api/config`);
-  if (name === 'booking_list_slots') return getJson(`${API_BASE}/api/slots?date=${encodeURIComponent(String(args.date || ''))}`);
-  if (name === 'booking_create') return postJson(`${API_BASE}/api/bookings`, args);
-  if (name === 'booking_get') return postJson(`${API_BASE}/api/public/bookings/lookup`, args);
-  if (name === 'booking_reschedule') return postJson(`${API_BASE}/api/public/bookings/reschedule`, args);
-  if (name === 'booking_cancel') return postJson(`${API_BASE}/api/public/bookings/cancel`, args);
+  if (name === 'get_booking_config') return getJson(`${API_BASE}/api/config`);
+  if (name === 'get_available_slots') return getJson(`${API_BASE}/api/slots?date=${encodeURIComponent(String(args.date || ''))}`);
+  if (name === 'create_booking') return postJson(`${API_BASE}/api/bookings`, args);
+  if (name === 'lookup_booking') return postJson(`${API_BASE}/api/public/bookings/lookup`, args);
+  if (name === 'reschedule_booking') return postJson(`${API_BASE}/api/public/bookings/reschedule`, args);
+  if (name === 'cancel_booking') return postJson(`${API_BASE}/api/public/bookings/cancel`, args);
   throw new Error(`Unknown tool: ${name}`);
 }
 
 const TOOLS = [
   {
-    name: 'booking_get_rules',
+    name: 'get_booking_config',
     description: 'Read public booking rules/config (no account). Use before creating a booking.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   },
   {
-    name: 'booking_list_slots',
+    name: 'get_available_slots',
     description: 'List available slots for a date (YYYY-MM-DD, Asia/Jakarta). Read-only.',
     inputSchema: { type: 'object', properties: { date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' } }, required: ['date'], additionalProperties: false }
   },
   {
-    name: 'booking_create',
+    name: 'create_booking',
     description: 'Create visitor booking on behalf of a human. Confirm details with human first. No user account. Returns booking id and confirmationCode (secret capability token). Use idempotencyKey for safe retries.',
     inputSchema: {
       type: 'object',
@@ -83,17 +85,17 @@ const TOOLS = [
     }
   },
   {
-    name: 'booking_get',
+    name: 'lookup_booking',
     description: 'Lookup existing booking. Capability auth: requires bookingId + confirmationCode.',
     inputSchema: { type: 'object', required: ['bookingId','confirmationCode'], properties: { bookingId: { type: 'string' }, confirmationCode: { type: 'string' } }, additionalProperties: false }
   },
   {
-    name: 'booking_reschedule',
+    name: 'reschedule_booking',
     description: 'Reschedule existing booking. Confirm with human first. Capability auth: bookingId + confirmationCode. Use idempotencyKey for safe retries.',
     inputSchema: { type: 'object', required: ['bookingId','confirmationCode','visitDate','timeSlotStart'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, visitDate:{type:'string'}, timeSlotStart:{type:'string'}, idempotencyKey:{type:'string'}, dryRun:{type:'boolean'} }, additionalProperties: false }
   },
   {
-    name: 'booking_cancel',
+    name: 'cancel_booking',
     description: 'Cancel existing booking. Confirm with human first. Capability auth: bookingId + confirmationCode. Use idempotencyKey for safe retries.',
     inputSchema: { type: 'object', required: ['bookingId','confirmationCode'], properties: { bookingId:{type:'string'}, confirmationCode:{type:'string'}, reason:{type:'string'}, idempotencyKey:{type:'string'}, dryRun:{type:'boolean'} }, additionalProperties: false }
   }

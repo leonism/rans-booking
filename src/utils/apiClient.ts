@@ -62,8 +62,10 @@ export async function fetchJson(
   }
 }
 
-export async function callWebhook(url: string, payload: unknown, timeoutMs: number = 25000): Promise<any> {
-  if (!url) throw new ApiError('URL webhook Google Apps Script belum dikonfigurasi.', 'CONFIG');
+export async function callWebhook(_url: string, payload: unknown, timeoutMs: number = 25000): Promise<any> {
+  // Never call Apps Script directly from browser: PR #18 requires server-side webhook secret.
+  // Same-origin proxy injects RANS_BOOKING_WEBHOOK_SECRET server-side.
+  void _url;
   const requestPayload =
     payload && typeof payload === 'object' && !Array.isArray(payload)
       ? {
@@ -72,12 +74,14 @@ export async function callWebhook(url: string, payload: unknown, timeoutMs: numb
           clientId: getClientId()
         }
       : payload;
+  if (requestPayload && typeof requestPayload === 'object' && !Array.isArray(requestPayload)) {
+    delete (requestPayload as any).webhookSecret;
+  }
   const data = await fetchJson(
-    url,
+    '/api/webhook/proxy',
     {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requestPayload)
     },
     timeoutMs

@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+58e63ff004e7";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 58e63ff004e7";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 58e63ff004e7";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+69b3e8a5d4d3";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 69b3e8a5d4d3";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 69b3e8a5d4d3";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -305,6 +305,7 @@ var SETTINGS_MAX_CHUNKS = 40;
 var ADMIN_KEY_PROPERTY = "ADMIN_KEY";
 var ADMIN_VIEWER_KEY_PROPERTY = "ADMIN_VIEWER_KEY";
 var GOOGLE_OAUTH_CLIENT_ID_PROPERTY = "GOOGLE_OAUTH_CLIENT_ID";
+var WEBHOOK_SECRET_PROPERTY = "RANS_BOOKING_WEBHOOK_SECRET";
 var BOOTSTRAP_SUPERADMIN_EMAIL_PROPERTY = "BOOTSTRAP_SUPERADMIN_EMAIL";
 var LEGACY_KEY_AUTH_ENABLED_PROPERTY = "LEGACY_KEY_AUTH_ENABLED";
 var SESSION_CACHE_PREFIX = "rans_admin_session_";
@@ -318,6 +319,7 @@ var ADMIN_USERS_SHEET_NAME = "AdminUsers";
 var ROLES_SHEET_NAME = "Roles";
 var ROLE_PERMISSIONS_SHEET_NAME = "RolePermissions";
 var ADMIN_SESSIONS_SHEET_NAME = "AdminSessions";
+var IDEMPOTENCY_LEDGER_SHEET_NAME = "IdempotencyLedger";
 var LOGIN_ATTEMPT_CACHE_PREFIX = "rans_login_attempt_";
 var LOGIN_LOCKOUT_CACHE_PREFIX = "rans_login_lockout_";
 var MAX_LOGIN_ATTEMPTS = 5;
@@ -522,6 +524,15 @@ function getErrorLogsSheet_() {
   return getOrCreateSheet_(ERROR_LOGS_SHEET_NAME, ["Log ID", "Timestamp", "Severity", "Action", "Booking ID", "Message", "Stack"]);
 }
 
+var IDEMPOTENCY_LEDGER_HEADERS = [
+  "Cache Key", "Idempotency Key", "Action", "Scope", "Fingerprint",
+  "Response JSON", "Created At", "Expires At"
+];
+
+function getIdempotencyLedgerSheet_() {
+  return getOrCreateSheet_(IDEMPOTENCY_LEDGER_SHEET_NAME, IDEMPOTENCY_LEDGER_HEADERS);
+}
+
 /**
  * Writes a structured error entry to the ErrorLogs sheet.
  * Always use this inside catch blocks instead of Logger.log alone.
@@ -553,6 +564,7 @@ function initialSetup() {
   getSettingsSheet_();
   getLogsSheet_();
   getErrorLogsSheet_();
+  getIdempotencyLedgerSheet_();
   if (typeof getAdminUsersSheet_ === "function") getAdminUsersSheet_();
   if (typeof getRolesSheet_ === "function") getRolesSheet_();
   if (typeof getRolePermissionsSheet_ === "function") getRolePermissionsSheet_();
@@ -1624,8 +1636,45 @@ function isReadOnlyAction_(action) {
     get_booking_status_history: true,
     list_admin_users: true,
     list_roles: true,
-    list_admin_sessions: true
+    list_admin_sessions: true,
+    get_booking_config: true,
+    get_slots: true
   }[String(action || "")] === true;
+}
+
+function getWebhookSecret_() {
+  try {
+    return String(PropertiesService.getScriptProperties().getProperty(WEBHOOK_SECRET_PROPERTY) || "").trim();
+  } catch (e) {
+    return "";
+  }
+}
+
+function constantTimeEquals_(a, b) {
+  var left = String(a == null ? "" : a);
+  var right = String(b == null ? "" : b);
+  if (left.length !== right.length) return false;
+  var diff = 0;
+  for (var i = 0; i < left.length; i++) {
+    diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function validateWebhookSecret_(payload) {
+  var expected = getWebhookSecret_();
+  if (!expected) {
+    return { ok: false, error: "Layanan webhook belum dikonfigurasi.", code: "WEBHOOK_AUTH_UNAVAILABLE" };
+  }
+  var supplied = payload && typeof payload.webhookSecret === "string" ? payload.webhookSecret : "";
+  if (!supplied || !constantTimeEquals_(supplied, expected)) {
+    return { ok: false, error: "Permintaan webhook tidak diizinkan.", code: "WEBHOOK_AUTH_INVALID" };
+  }
+  return { ok: true };
+}
+
+function handleGetBookingConfig_() {
+  return jsonResponse_({ success: true, config: getPublicConfig_() });
 }
 
 /* ------------------------- PUBLIC ABUSE CONTROLS ------------------------ */
@@ -1747,6 +1796,11 @@ function doPost(e) {
       return jsonResponse_({ success: false, error: "Format JSON payload tidak valid" });
     }
 
+    var webhookAuth = validateWebhookSecret_(payload);
+    if (!webhookAuth.ok) {
+      return jsonResponse_({ success: false, error: webhookAuth.error, code: webhookAuth.code });
+    }
+
     action = String(payload.action || "");
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
@@ -1781,6 +1835,7 @@ function doPost(e) {
     });
 
     if (action === "ping_test") return handlePing_();
+    if (action === "get_booking_config") return handleGetBookingConfig_();
     if (action === "get_slots") return handleGetSlots_(payload);
     if (action === "admin_login") return handleAdminLogin_(payload);
     if (action === "admin_google_login") return handleAdminGoogleLogin_(payload);
@@ -2643,45 +2698,152 @@ function handleSaveConfig_(payload) {
   return jsonResponse_({ success: true, config: persisted, savedAt: saved.updatedAt, verified: true });
 }
 
+var IDEMPOTENCY_TTL_SECONDS = 21600;
+var IDEMPOTENCY_LEDGER_MAX_RESPONSE_CHARS = 45000;
+var IDEMPOTENCY_LEDGER_PRUNE_LIMIT = 25;
+
 function getIdempotencyKey_(payload, booking) {
   var key = String((payload && payload.idempotencyKey) || (booking && booking.idempotencyKey) || '').trim();
   return key ? key.slice(0, 128) : '';
 }
+function idemCanonicalValue_(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    var list = [];
+    for (var i = 0; i < value.length; i++) list.push(idemCanonicalValue_(value[i]));
+    return list;
+  }
+  var out = {};
+  var keys = Object.keys(value).sort();
+  for (var k = 0; k < keys.length; k++) {
+    var key = keys[k];
+    if (key === 'clientId' || key === 'idempotencyKey') continue;
+    if (value[key] === undefined) continue;
+    out[key] = idemCanonicalValue_(value[key]);
+  }
+  return out;
+}
 function idemFingerprint_(action, payload) {
-  try { return action + ':' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(payload || {}))); }
-  catch (e) { return action + ':' + String(JSON.stringify(payload || {}).length); }
+  try {
+    var canonical = JSON.stringify(idemCanonicalValue_(payload || {}));
+    var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, action + ':' + canonical, Utilities.Charset.UTF_8);
+    return action + ':' + Utilities.base64EncodeWebSafe(digest);
+  } catch (e) {
+    return action + ':' + String(JSON.stringify(payload || {}).length);
+  }
 }
 function idemCacheKey_(scope, key) {
   var raw = scope + ':' + key;
   try { return 'idem:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw)).slice(0, 120); }
   catch (e) { return 'idem:' + raw.replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 200); }
 }
+function idemLedgerFind_(cacheKey) {
+  try {
+    var sheet = getIdempotencyLedgerSheet_();
+    var data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '') !== cacheKey) continue;
+      var expiresAt = Date.parse(String(data[i][7] || ''));
+      if (!isFinite(expiresAt) || expiresAt <= Date.now()) return { found: false };
+      var body = null;
+      try { body = JSON.parse(String(data[i][5] || '')); } catch (parseErr) { body = null; }
+      if (!body) return { found: false };
+      return {
+        found: true,
+        fingerprint: String(data[i][4] || ''),
+        body: body,
+        expiresAt: expiresAt
+      };
+    }
+  } catch (e) {}
+  return { found: false };
+}
 function idemGet_(action, scope, payload) {
   var key = getIdempotencyKey_(payload, payload && payload.booking);
   if (!key) return { key: '' };
   var cacheKey = idemCacheKey_(scope + ':' + action, key);
   var fp = idemFingerprint_(action, payload);
+  var base = { key: key, cacheKey: cacheKey, fp: fp, action: action, scope: scope };
   try {
     var cache = CacheService.getScriptCache();
     var raw = cache.get(cacheKey);
-    if (!raw) return { key: key, cacheKey: cacheKey, fp: fp };
-    var obj = JSON.parse(raw);
-    if (obj && obj.fp && obj.fp !== fp) return { key: key, conflict: true };
-    if (obj && obj.body) return { key: key, hit: true, body: obj.body };
+    if (raw) {
+      var obj = JSON.parse(raw);
+      if (obj && obj.expiresAt && obj.expiresAt <= Date.now()) {
+        try { cache.remove(cacheKey); } catch (removeErr) {}
+      } else if (obj && obj.fp && obj.fp !== fp) {
+        return { key: key, cacheKey: cacheKey, fp: fp, action: action, scope: scope, conflict: true };
+      } else if (obj && obj.body) {
+        return { key: key, cacheKey: cacheKey, fp: fp, action: action, scope: scope, hit: true, body: obj.body };
+      }
+    }
   } catch (e) {}
-  return { key: key, cacheKey: cacheKey, fp: fp };
+  var ledger = idemLedgerFind_(cacheKey);
+  if (ledger.found) {
+    if (ledger.fingerprint && ledger.fingerprint !== fp) {
+      return { key: key, cacheKey: cacheKey, fp: fp, action: action, scope: scope, conflict: true };
+    }
+    try {
+      var ttl = Math.max(1, Math.min(IDEMPOTENCY_TTL_SECONDS, Math.ceil((ledger.expiresAt - Date.now()) / 1000)));
+      CacheService.getScriptCache().put(cacheKey, JSON.stringify({ fp: ledger.fingerprint, body: ledger.body, expiresAt: ledger.expiresAt }), ttl);
+    } catch (cacheErr) {}
+    return { key: key, cacheKey: cacheKey, fp: fp, action: action, scope: scope, hit: true, body: ledger.body };
+  }
+  return base;
+}
+function idemPruneLedger_(sheet, keepRow) {
+  try {
+    var data = sheet.getDataRange().getValues();
+    var now = Date.now();
+    var removed = 0;
+    for (var i = data.length - 1; i >= 1 && removed < IDEMPOTENCY_LEDGER_PRUNE_LIMIT; i--) {
+      if (i + 1 === keepRow) continue;
+      var expiresAt = Date.parse(String(data[i][7] || ''));
+      if (isFinite(expiresAt) && expiresAt > now) continue;
+      if (!String(data[i][0] || '')) continue;
+      sheet.deleteRow(i + 1);
+      removed++;
+    }
+  } catch (e) {}
 }
 function idemPut_(ctx, body) {
   if (!ctx || !ctx.key || !ctx.cacheKey || !ctx.fp || ctx.hit || ctx.conflict) return;
+  var expiresAt = Date.now() + IDEMPOTENCY_TTL_SECONDS * 1000;
   try {
-    CacheService.getScriptCache().put(ctx.cacheKey, JSON.stringify({ fp: ctx.fp, body: body }), 21600);
+    CacheService.getScriptCache().put(ctx.cacheKey, JSON.stringify({ fp: ctx.fp, body: body, expiresAt: expiresAt }), IDEMPOTENCY_TTL_SECONDS);
   } catch (e) {}
+  try {
+    var json = JSON.stringify(body);
+    // shortcut: oversized responses stay cache-only, upgrade to chunked storage if responses grow past 45k chars.
+    if (json.length > IDEMPOTENCY_LEDGER_MAX_RESPONSE_CHARS) return;
+    var sheet = getIdempotencyLedgerSheet_();
+    var data = sheet.getDataRange().getValues();
+    var existingRow = 0;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '') === ctx.cacheKey) { existingRow = i + 1; break; }
+    }
+    var row = [
+      ctx.cacheKey,
+      ctx.key,
+      ctx.action || '',
+      ctx.scope || '',
+      ctx.fp,
+      json,
+      new Date().toISOString(),
+      new Date(expiresAt).toISOString()
+    ];
+    if (existingRow) sheet.getRange(existingRow, 1, 1, row.length).setValues([row]);
+    else sheet.appendRow(row);
+    idemPruneLedger_(sheet, existingRow);
+  } catch (e) {
+    Logger.log("idemPut_ ledger warning: " + String(e));
+  }
 }
 
 function handleCreateBooking_(payload) {
   var config = getSystemConfig_();
   var dryRun = payload && (payload.dryRun === true || payload.dryRun === 'true' || (payload.booking && (payload.booking.dryRun === true || payload.booking.dryRun === 'true')));
-  var idem = dryRun ? { key: '' } : idemGet_('create_booking', String((payload && payload.booking && payload.booking.email) || ''), payload);
+  var idem = dryRun ? { key: '' } : idemGet_('create_booking', String((payload && payload.booking && payload.booking.email) || '').trim().toLowerCase(), payload);
   if (idem.conflict) return jsonResponse_({ success: false, code: 'IDEMPOTENCY_CONFLICT', error: 'Idempotency key sudah dipakai dengan payload berbeda.' });
   if (idem.hit) return jsonResponse_(idem.body);
   var result = buildValidatedBooking_(payload.booking || {}, { actor: "public", config: config, bookingsList: getAllBookings_() });

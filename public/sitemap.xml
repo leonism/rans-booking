@@ -11,7 +11,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://rans-booking.pages.dev/docs/AGENTS</loc>
+    <loc>https://rans-booking.pages.dev/docs/AI_AGENT</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -121,7 +121,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://rans-booking.pages.dev/docs/id/AGENTS</loc>
+    <loc>https://rans-booking.pages.dev/docs/id/AI_AGENT</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -239,5 +239,35 @@
     <loc>https://rans-booking.pages.dev/docs/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/CHATGPT_INTEGRATION</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/INTEGRATION_ARCHITECTURE</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/INTEGRATION_ARCHITECTURE_AUDIT</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/MCP_SERVER</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/REST_API</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rans-booking.pages.dev/docs/integrations/SECURITY</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

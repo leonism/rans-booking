@@ -6,7 +6,7 @@ export const KpiCardsSkeleton: React.FC = () => {
   const { t } = useI18n();
   return (
   <div
-    className="grid grid-cols-2 gap-3 sm:gap-3 xl:grid-cols-4 xl:gap-4"
+    className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4"
     aria-busy="true"
     aria-label={String(t('admin.a11y.loadingKpi'))}
   >

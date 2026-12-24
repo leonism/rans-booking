@@ -76,8 +76,8 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
   );
 
   const body = (
-    <div className="p-4 sm:p-6">
-      <div>
+    <>
+      <div className="px-4 py-4 sm:px-6">
         <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700 sm:text-[length:var(--text-13)]">
           <label htmlFor="decline-reason">{String(t('admin.a11y.declineReasonLabel'))}</label>
           <Tooltip placement="top">
@@ -104,7 +104,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
         />
       </div>
 
-      <div className="mt-4 flex flex-col-reverse gap-2 pb-safe-dialog sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 pt-3 pb-safe-dialog sm:flex-row sm:justify-end sm:px-6">
         <button
           type="button"
           onClick={() => (isMobile ? requestCloseMobile() : requestClose())}
@@ -120,7 +120,7 @@ export const DeclineBookingModal: React.FC<DeclineBookingModalProps> = ({
           {String(t('admin.a11y.declineConfirm'))}
         </button>
       </div>
-    </div>
+    </>
   );
 
   if (isMobile) {
