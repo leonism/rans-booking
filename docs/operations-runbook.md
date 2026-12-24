@@ -5,7 +5,7 @@ Read-only troubleshooting guide for Worker + GAS production flow. No secrets, co
 
 ## Correlation
 - Worker always generates a server-owned UUID as the canonical `requestId` and returns it in the response body/header.
-- A valid client-supplied `x-request-id` is retained only as separate `clientRequestId` diagnostic metadata. It never becomes the canonical audit key.
+- A valid client-supplied `x-request-id` is retained only as a separate SHA-256 `clientRequestIdHash` diagnostic value. The raw client value is not logged and never becomes the canonical audit key.
 - Worker forwards the canonical `requestId` to GAS webhook payload and `x-request-id` header, including MCP tool calls.
 - GAS uses the incoming canonical `requestId` when valid for audit context; otherwise it generates `req-<uuid>`.
 
@@ -15,7 +15,7 @@ Use `x-request-id` to correlate:
 3. GAS audit rows (`Logs.requestId`) / error rows
 
 ## Safe log fields (Worker)
-Allowed: `ts,level,service,event,requestId,clientRequestId,method,path,status,code,ok`. `clientRequestId` is optional and is never authoritative.
+Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,status,code,ok`. `clientRequestIdHash` is optional, non-reversible for operational correlation, and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
 ## Common failures
