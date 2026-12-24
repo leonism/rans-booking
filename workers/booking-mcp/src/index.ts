@@ -146,13 +146,37 @@ function serviceResponse(
       ...(result.retryAfter !== undefined ? { 'retry-after': String(result.retryAfter) } : {})
     });
   }
-  logEvent('info', {
+  const responseWarnings = Array.isArray(result.body.warnings)
+    ? result.body.warnings.filter((item): item is string => item === 'NOTIFICATION_FAILED' || item === 'CALENDAR_SYNC_FAILED')
+    : [];
+  const rawSideEffects = asRecord(result.body.sideEffects);
+  const safeSideEffects: JsonRecord = {};
+  if (rawSideEffects?.committed === true) {
+    safeSideEffects.committed = true;
+    const rawNotification = asRecord(rawSideEffects.notification);
+    if (rawNotification) {
+      const notification: JsonRecord = {};
+      for (const key of ['visitor', 'admin']) {
+        const value = rawNotification[key];
+        if (value === 'ok' || value === 'failed' || value === 'skipped') notification[key] = value;
+      }
+      if (Object.keys(notification).length) safeSideEffects.notification = notification;
+    } else if (rawSideEffects.notification === 'ok' || rawSideEffects.notification === 'failed' || rawSideEffects.notification === 'skipped') {
+      safeSideEffects.notification = rawSideEffects.notification;
+    }
+    if (rawSideEffects.calendar === 'ok' || rawSideEffects.calendar === 'failed' || rawSideEffects.calendar === 'skipped') {
+      safeSideEffects.calendar = rawSideEffects.calendar;
+    }
+  }
+  logEvent(responseWarnings.length ? 'warn' : 'info', {
     event: 'api_result',
     requestId,
     method: request.method,
     path: new URL(request.url).pathname,
     status: result.status,
-    ok: true
+    ok: true,
+    ...(responseWarnings.length ? { warnings: Array.from(new Set(responseWarnings)) } : {}),
+    ...(Object.keys(safeSideEffects).length ? { sideEffects: safeSideEffects } : {})
   });
   return jsonResponse(
     request,
