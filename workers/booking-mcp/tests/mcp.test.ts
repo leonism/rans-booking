@@ -97,6 +97,9 @@ test('MCP: read tools validate arguments and sanitize config', async () => {
     const env = makeEnv(backend.url);
     const config = toolPayload(await callTool(env, 'get_booking_config', {}, 10));
     assert.equal(config.success, true);
+    assert.equal(backend.requestIds.length > 0, true);
+    assert.ok(backend.requestIds.every((id) => /^[0-9a-f-]{36}$/i.test(id)));
+    assert.ok(backend.requestIds.every((id) => id !== 'mcp-test-10'));
     assert.equal(config.config.googleSheetId, undefined);
     assert.equal(config.config.googleSheetWebhookUrl, undefined);
     assert.equal(config.config.emailTemplates, undefined);
