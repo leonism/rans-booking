@@ -87,6 +87,12 @@ test('REST gateway: create, lookup, dryRun reschedule/cancel, capability boundar
     assert.ok(created.booking.id);
     assert.ok(created.booking.confirmationCode);
     assert.equal(created.requestId, createRes.headers.get('x-request-id'));
+    assert.deepEqual(created.sideEffects, {
+      committed: true,
+      notification: { visitor: 'failed', admin: 'ok' },
+      calendar: 'skipped'
+    });
+    assert.deepEqual(created.warnings, ['NOTIFICATION_FAILED']);
 
     const lookupRes = await call(
       env,
@@ -147,6 +153,7 @@ test('REST gateway: create, lookup, dryRun reschedule/cancel, capability boundar
     const rescheduled = await rescheduleRes.json();
     assert.equal(rescheduled.booking.timeSlotStart, '11:00');
     assert.equal(rescheduled.booking.timeSlotEnd, '12:00');
+    assert.deepEqual(rescheduled.sideEffects, { committed: true, notification: 'ok', calendar: 'skipped' });
 
     const cancelPreviewRes = await call(
       env,
@@ -174,6 +181,7 @@ test('REST gateway: create, lookup, dryRun reschedule/cancel, capability boundar
     assert.equal(cancelRes.status, 200);
     const cancelled = await cancelRes.json();
     assert.equal(cancelled.booking.status, 'cancelled');
+    assert.deepEqual(cancelled.sideEffects, { committed: true, notification: 'ok', calendar: 'skipped' });
   } finally {
     await backend.close();
   }
