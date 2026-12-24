@@ -621,6 +621,7 @@ function gatewayFor(env: Env): GatewayState {
   const key = [
     String(env.RANS_BOOKING_WEBHOOK_URL || ''),
     String(env.RANS_BOOKING_API_BASE || ''),
+    String(env.RANS_BOOKING_WEBHOOK_SECRET || ''),
     String(env.MCP_CONFIRMATION_SECRET || ''),
     String((env as any).__TEST_ISOLATE__ || '')
   ].join('|');

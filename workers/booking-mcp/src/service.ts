@@ -558,6 +558,7 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
   const fetchImpl: typeof fetch = deps.fetchImpl || ((input, init) => fetch(input, init));
   const now = deps.now || (() => Date.now());
   const webhookUrl = String(env.RANS_BOOKING_WEBHOOK_URL || '').trim();
+  const webhookSecret = String(env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
   const apiBase = String(env.RANS_BOOKING_API_BASE || 'https://rans-booking.pages.dev').replace(/\/+$/, '');
   const idempotency = new Map<string, IdemEntry>();
   const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -596,6 +597,13 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     for (const [key, entry] of idempotency) {
       if (entry.expiresAt <= currentTime) idempotency.delete(key);
     }
+  }
+
+  function webhookPayload(action: string, payload: JsonRecord = {}): { ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure } {
+    if (!webhookSecret) {
+      return { ok: false, failure: fail(503, 'SERVICE_UNAVAILABLE', 'Layanan reservasi belum dikonfigurasi.') };
+    }
+    return { ok: true, body: { webhookSecret, action, ...payload } };
   }
 
   async function callBackend(
@@ -722,8 +730,14 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
   async function getConfig(context: RequestContext = {}): Promise<ServiceResult> {
     const limited = checkRateLimit('config', context.clientId || 'anonymous', 120, 60_000);
     if (limited) return limited;
-    const url = webhookUrl || `${apiBase}/api/config`;
-    const response = await callBackend('GET', url);
+    let response;
+    if (webhookUrl) {
+      const payload = webhookPayload('get_booking_config');
+      if (!payload.ok) return payload.failure;
+      response = await callBackend('POST', webhookUrl, payload.body);
+    } else {
+      response = await callBackend('GET', `${apiBase}/api/config`);
+    }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
     const rawConfig = asRecord(response.body.config);
@@ -740,9 +754,14 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     if (!isValidDate(date)) {
       return fail(400, 'VALIDATION_ERROR', 'Tanggal kunjungan tidak valid.');
     }
-    const response = webhookUrl
-      ? await callBackend('POST', webhookUrl, { action: 'get_slots', date })
-      : await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`);
+    let response;
+    if (webhookUrl) {
+      const payload = webhookPayload('get_slots', { date });
+      if (!payload.ok) return payload.failure;
+      response = await callBackend('POST', webhookUrl, payload.body);
+    } else {
+      response = await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`);
+    }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
     if (!Array.isArray(response.body.slots)) {
@@ -783,20 +802,24 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
         purpose: data.purpose,
         donationNotes: data.donationNotes
       };
-      const response = webhookUrl
-        ? await callBackend('POST', webhookUrl, {
-            action: 'create_booking',
-            booking,
-            ...(data.dryRun ? { dryRun: true } : {}),
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
-            ...(context.clientId ? { clientId: context.clientId } : {})
-          })
-        : await callBackend('POST', `${apiBase}/api/bookings`, {
-            ...booking,
-            ...(data.source ? { source: data.source } : {}),
-            ...(data.dryRun ? { dryRun: true } : {}),
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
-          });
+      let response;
+      if (webhookUrl) {
+        const payload = webhookPayload('create_booking', {
+          booking,
+          ...(data.dryRun ? { dryRun: true } : {}),
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
+          ...(context.clientId ? { clientId: context.clientId } : {})
+        });
+        if (!payload.ok) return payload.failure;
+        response = await callBackend('POST', webhookUrl, payload.body);
+      } else {
+        response = await callBackend('POST', `${apiBase}/api/bookings`, {
+          ...booking,
+          ...(data.source ? { source: data.source } : {}),
+          ...(data.dryRun ? { dryRun: true } : {}),
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
+        });
+      }
       if (!response.ok) return response.failure;
       if (response.body.success !== true) return mapFailure(response.body);
       const bookingRaw = asRecord(response.body.booking);
@@ -846,17 +869,21 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     const { bookingId, confirmationCode } = cap.value;
     const bookingLimit = checkRateLimit('manage-booking', bookingId, 30, 15 * 60_000);
     if (bookingLimit) return bookingLimit;
-    const response = webhookUrl
-      ? await callBackend('POST', webhookUrl, {
-          action: 'lookup_public_booking',
-          bookingId,
-          confirmationCode,
-          ...(context.clientId ? { clientId: context.clientId } : {})
-        })
-      : await callBackend('POST', `${apiBase}/api/public/bookings/lookup`, {
-          bookingId,
-          confirmationCode
-        });
+    let response;
+    if (webhookUrl) {
+      const payload = webhookPayload('lookup_public_booking', {
+        bookingId,
+        confirmationCode,
+        ...(context.clientId ? { clientId: context.clientId } : {})
+      });
+      if (!payload.ok) return payload.failure;
+      response = await callBackend('POST', webhookUrl, payload.body);
+    } else {
+      response = await callBackend('POST', `${apiBase}/api/public/bookings/lookup`, {
+        bookingId,
+        confirmationCode
+      });
+    }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
     const booking = asRecord(response.body.booking);
@@ -972,23 +999,27 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     if (bookingLimit) return bookingLimit;
     if (data.dryRun) return previewReschedule(data, context);
     const run = async (): Promise<ServiceResult> => {
-      const response = webhookUrl
-        ? await callBackend('POST', webhookUrl, {
-            action: 'public_reschedule_booking',
-            bookingId: data.bookingId,
-            confirmationCode: data.confirmationCode,
-            visitDate: data.visitDate,
-            timeSlotStart: data.timeSlotStart,
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
-            ...(context.clientId ? { clientId: context.clientId } : {})
-          })
-        : await callBackend('POST', `${apiBase}/api/public/bookings/reschedule`, {
-            bookingId: data.bookingId,
-            confirmationCode: data.confirmationCode,
-            visitDate: data.visitDate,
-            timeSlotStart: data.timeSlotStart,
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
-          });
+      let response;
+      if (webhookUrl) {
+        const payload = webhookPayload('public_reschedule_booking', {
+          bookingId: data.bookingId,
+          confirmationCode: data.confirmationCode,
+          visitDate: data.visitDate,
+          timeSlotStart: data.timeSlotStart,
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
+          ...(context.clientId ? { clientId: context.clientId } : {})
+        });
+        if (!payload.ok) return payload.failure;
+        response = await callBackend('POST', webhookUrl, payload.body);
+      } else {
+        response = await callBackend('POST', `${apiBase}/api/public/bookings/reschedule`, {
+          bookingId: data.bookingId,
+          confirmationCode: data.confirmationCode,
+          visitDate: data.visitDate,
+          timeSlotStart: data.timeSlotStart,
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
+        });
+      }
       if (!response.ok) return response.failure;
       return mapMutationSuccess(response.body);
     };
@@ -1016,23 +1047,27 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     const bookingLimit = checkRateLimit('manage-booking', data.bookingId, 30, 15 * 60_000);
     if (bookingLimit) return bookingLimit;
     const run = async (): Promise<ServiceResult> => {
-      const response = webhookUrl
-        ? await callBackend('POST', webhookUrl, {
-            action: 'public_cancel_booking',
-            bookingId: data.bookingId,
-            confirmationCode: data.confirmationCode,
-            reason: data.reason,
-            ...(data.dryRun ? { dryRun: true } : {}),
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
-            ...(context.clientId ? { clientId: context.clientId } : {})
-          })
-        : await callBackend('POST', `${apiBase}/api/public/bookings/cancel`, {
-            bookingId: data.bookingId,
-            confirmationCode: data.confirmationCode,
-            reason: data.reason,
-            ...(data.dryRun ? { dryRun: true } : {}),
-            ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
-          });
+      let response;
+      if (webhookUrl) {
+        const payload = webhookPayload('public_cancel_booking', {
+          bookingId: data.bookingId,
+          confirmationCode: data.confirmationCode,
+          reason: data.reason,
+          ...(data.dryRun ? { dryRun: true } : {}),
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
+          ...(context.clientId ? { clientId: context.clientId } : {})
+        });
+        if (!payload.ok) return payload.failure;
+        response = await callBackend('POST', webhookUrl, payload.body);
+      } else {
+        response = await callBackend('POST', `${apiBase}/api/public/bookings/cancel`, {
+          bookingId: data.bookingId,
+          confirmationCode: data.confirmationCode,
+          reason: data.reason,
+          ...(data.dryRun ? { dryRun: true } : {}),
+          ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {})
+        });
+      }
       if (!response.ok) return response.failure;
       return mapMutationSuccess(response.body);
     };
