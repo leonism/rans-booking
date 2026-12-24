@@ -504,18 +504,21 @@ function applyCalendarEventFields_(event, booking, payload) {
   }
 }
 
-function upsertApprovedBookingCalendarEvent_(booking, config) {
-  if (!booking || !booking.id) return booking;
-  if (String(booking.status || "") !== "approved") return booking;
-  if (!booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return booking;
+function upsertApprovedBookingCalendarEvent_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function finish(value, status) { return returnStatus ? { booking: value, status: status } : value; }
+  if (!booking || !booking.id) return finish(booking, "skipped");
+  if (String(booking.status || "") !== "approved") return finish(booking, "skipped");
+  if (!booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return finish(booking, "skipped");
 
   var cfg = config || getSystemConfig_();
   var calSettings = getCalendarSettings_(cfg);
-  if (calSettings.enabled === false) return booking;
+  if (calSettings.enabled === false) return finish(booking, "skipped");
 
   var payload = buildBookingCalendarPayload_(booking, cfg);
   if (isNaN(payload.startDateTime.getTime()) || isNaN(payload.endDateTime.getTime()) || payload.endDateTime <= payload.startDateTime) {
-    return booking;
+    return finish(booking, "skipped");
   }
 
   var resolved = resolveBookingCalendar_(cfg);
@@ -527,7 +530,7 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
     try {
       applyCalendarEventFields_(event, booking, payload);
     } catch (updateErr) {
-      // If updating fails (e.g. moved between calendars / invalid event), recreate.
+      // If updating fails, remove the stale event before creating its replacement.
       try { event.deleteEvent(); } catch (delErr) { throw delErr; }
       event = null;
     }
@@ -556,36 +559,31 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
     calendarSyncedAt: syncedAt,
     calendarId: calendarId
   });
-  if (persisted) return persisted;
-  throw new Error("Unable to persist calendar event metadata for booking " + booking.id + ".");
+  if (!persisted) throw new Error("Unable to persist calendar event metadata for booking " + booking.id + ".");
+  return finish(persisted, "ok");
 }
 
-function removeBookingCalendarEvent_(booking, config) {
-  if (!booking || !booking.id) return booking;
+function removeBookingCalendarEvent_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function finish(value, status) { return returnStatus ? { booking: value, status: status } : value; }
+  if (!booking || !booking.id) return finish(booking, "skipped");
   var cfg = config || getSystemConfig_();
   var calSettings = getCalendarSettings_(cfg);
   var hadSync = !!(booking.calendarEventId || booking.calendarSyncedAt || booking.calendarId);
-  // If sync is disabled and this booking was never synced, nothing to clean up.
-  if (calSettings.enabled === false && !hadSync) return booking;
+  // If sync is disabled and this booking was never synced, nothing needs cleanup.
+  if (calSettings.enabled === false && !hadSync) return finish(booking, "skipped");
 
   var payload = null;
-  try {
-    if (booking.visitDate && booking.timeSlotStart && booking.timeSlotEnd) {
-      payload = buildBookingCalendarPayload_(booking, cfg);
-    }
-  } catch (e) {}
-
-  var calendar = null;
-  try {
-    calendar = resolveBookingCalendar_(cfg).calendar;
-  } catch (resolveErr) {
-    throw resolveErr;
+  if (booking.visitDate && booking.timeSlotStart && booking.timeSlotEnd) {
+    payload = buildBookingCalendarPayload_(booking, cfg);
   }
 
+  var calendar = resolveBookingCalendar_(cfg).calendar;
   var event = null;
   var eventId = String(booking.calendarEventId || "").trim();
   if (eventId) {
-    try { event = CalendarApp.getEventById(eventId); } catch (eventLookupErr) { throw eventLookupErr; }
+    event = CalendarApp.getEventById(eventId);
   }
   if (!event && calendar && payload) {
     event = findBookingCalendarEvent_(calendar, booking, payload);
@@ -603,10 +601,10 @@ function removeBookingCalendarEvent_(booking, config) {
       calendarSyncedAt: "",
       calendarId: ""
     });
-    if (persisted) return persisted;
-    throw new Error("Unable to persist calendar cleanup metadata for booking " + booking.id + ".");
+    if (!persisted) throw new Error("Unable to persist calendar cleanup metadata for booking " + booking.id + ".");
+    return finish(persisted, "ok");
   }
-  return booking;
+  return finish(booking, "skipped");
 }
 
 function syncBookingCalendarLifecycle_(booking, config, previousStatus, options) {
@@ -619,14 +617,17 @@ function syncBookingCalendarLifecycle_(booking, config, previousStatus, options)
   var prev = String(previousStatus == null ? "" : previousStatus);
   try {
     if (status === "approved") {
-      return result(upsertApprovedBookingCalendarEvent_(booking, cfg), "ok");
+      var upsertResult = upsertApprovedBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(upsertResult && upsertResult.booking ? upsertResult.booking : booking, upsertResult && upsertResult.status ? upsertResult.status : "failed");
     }
     if (status === "declined" || status === "cancelled" || status === "no_show") {
-      return result(removeBookingCalendarEvent_(booking, cfg), "ok");
+      var removeResult = removeBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(removeResult && removeResult.booking ? removeResult.booking : booking, removeResult && removeResult.status ? removeResult.status : "failed");
     }
     // pending/completed: keep completed events, no event for pending. Clean up if pending has stale sync.
     if (status === "pending" && (booking.calendarEventId || booking.calendarSyncedAt)) {
-      return result(removeBookingCalendarEvent_(booking, cfg), "ok");
+      var pendingCleanupResult = removeBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(pendingCleanupResult && pendingCleanupResult.booking ? pendingCleanupResult.booking : booking, pendingCleanupResult && pendingCleanupResult.status ? pendingCleanupResult.status : "failed");
     }
     // completed keeps event per approved lifecycle; do not remove.
     return result(booking, "skipped");
