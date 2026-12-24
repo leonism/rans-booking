@@ -45,7 +45,7 @@ function baseInput(overrides: Record<string, unknown> = {}) {
 
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
-    id: `RANS-${VISIT_MONTH}-001`,
+    id: 'RANS-209901-001',
     createdAt: '2099-01-01T00:00:00.000Z',
     visitorName: 'Existing',
     email: 'old@example.com',
