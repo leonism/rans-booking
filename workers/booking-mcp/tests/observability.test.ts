@@ -40,7 +40,9 @@ test('uses server-generated request id for GAS and response, retaining client id
     assert.equal(seenBody?.action, 'get_booking_config');
     assert.equal(seenBody?.webhookSecret, 'top-secret');
     assert.equal(text.includes('top-secret'), false);
-    assert.ok(logLines.some((line) => line.includes('"clientRequestId":"client-spoofed-123"')));
+    const receivedLog = logLines.find((line) => line.includes('"event":"request_received"')) || '';
+    assert.match(receivedLog, /"clientRequestIdHash":"[a-f0-9]{16}"/);
+    assert.ok(logLines.every((line) => !line.includes('client-spoofed-123')));
     assert.ok(logLines.every((line) => !line.includes('top-secret')));
     assert.ok(logLines.every((line) => !line.includes('bookingCodePrefix')));
   } finally {
