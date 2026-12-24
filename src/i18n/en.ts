@@ -532,6 +532,11 @@ export const en = {
       saveAndTest: 'Save & Test Connection',
       modeLocal: 'Local mode active: Google Sign-In needs a webhook/API backend for verification.',
       modeRemote: 'Access is verified by the backend. Only authorized Google accounts can sign in.',
+      gisLoadFailed: 'Failed to load Google Identity Services.',
+      gisInitFailed: 'Failed to initialize Google Sign-In.',
+      googleCredentialMissing: 'Google credential was not received.',
+      googleLoginFailed: 'Google sign-in failed.',
+      webhookCleared: 'Webhook URL cleared. The app will use local/API mode.',
     },
     search: {
       placeholder: 'Search bookings, pages, or actions…',

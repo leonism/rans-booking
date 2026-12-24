@@ -10,7 +10,7 @@ import {
   Search,
   Settings,
   Shield,
-  SlidersHorizontal,
+  ClipboardList,
   UserRound
 } from 'lucide-react';
 import type { AdminTabId } from '@/src/components/admin/types';
@@ -49,7 +49,7 @@ const TAB_DEFS: Array<{
 }> = [
   { id: 'bookings', labelKey: 'admin.nav.bookings', shortKey: 'admin.nav.bookingsShort', icon: Home },
   { id: 'calendar', labelKey: 'admin.nav.calendar', shortKey: 'admin.nav.calendarShort', icon: CalendarCheck },
-  { id: 'reservation', labelKey: 'admin.nav.reservation', shortKey: 'admin.nav.reservationShort', icon: SlidersHorizontal },
+  { id: 'reservation', labelKey: 'admin.nav.reservation', shortKey: 'admin.nav.reservationShort', icon: ClipboardList },
   { id: 'notifications', labelKey: 'admin.nav.notifications', shortKey: 'admin.nav.notificationsShort', icon: Bell },
   { id: 'logs', labelKey: 'admin.nav.logs', shortKey: 'admin.nav.logsShort', icon: History },
   { id: 'access', labelKey: 'admin.nav.access', shortKey: 'admin.nav.accessShort', icon: Shield },

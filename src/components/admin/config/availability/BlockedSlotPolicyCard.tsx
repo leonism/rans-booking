@@ -39,7 +39,6 @@ export const BlockedSlotPolicyCard: React.FC<BlockedSlotPolicyCardProps> = ({ po
                   hint="Jika aktif, slot yang tumpang tindih dengan Waktu Blokir Slot Kunjungan dapat dipilih sesuai pengaturan aktor. Tidak berlaku untuk tanggal diblokir, hari non-operasional, atau slot yang sudah lewat."
                 />
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Izinkan pemilihan slot yang tumpang tindih dengan waktu blokir (bukan tanggal/hari tutup/slot lewat).')}</span>
             </span>
             <Switch
               checked={!!blocked.enabled}
