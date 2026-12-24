@@ -281,6 +281,15 @@ export async function startBackend(): Promise<BackendState> {
           json(res, { success: false, error: 'Format JSON payload tidak valid' });
           return;
         }
+        if (String(payload.webhookSecret || '') !== 'test-webhook-secret') {
+          json(res, { success: false, code: 'WEBHOOK_AUTH_INVALID', error: 'Permintaan webhook tidak diizinkan.' });
+          return;
+        }
+        if (payload.action === 'get_booking_config') {
+          bump('get_config');
+          json(res, { success: true, config: state.config });
+          return;
+        }
         const result = await handlePost(payload);
         json(res, result);
       } catch (error) {
@@ -312,6 +321,7 @@ export function makeEnv(webhookUrl: string, overrides: Record<string, string> = 
   envCounter += 1;
   return {
     RANS_BOOKING_WEBHOOK_URL: `${webhookUrl}?case=${envCounter}`,
+    RANS_BOOKING_WEBHOOK_SECRET: 'test-webhook-secret',
     MCP_CONFIRMATION_SECRET: 'test-confirmation-secret',
     ...overrides
   };
