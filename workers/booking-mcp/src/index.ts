@@ -886,11 +886,12 @@ export default {
     const url = new URL(request.url);
     const requestId = requestIdFor(request);
     const clientRequestId = clientRequestIdFor(request);
+    const clientRequestIdHash = clientRequestId ? (await sha256Hex(clientRequestId)).slice(0, 16) : '';
     const state = gatewayFor(env);
     logEvent('info', {
       event: 'request_received',
       requestId,
-      ...(clientRequestId ? { clientRequestId } : {}),
+      ...(clientRequestIdHash ? { clientRequestIdHash } : {}),
       method: request.method,
       path: url.pathname
     });
