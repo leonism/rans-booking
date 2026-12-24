@@ -435,8 +435,8 @@ test('MCP: configured secret allows cross-isolate token verification but durable
 test('MCP: missing secret is per-isolate random so cross-isolate confirmation cannot replay', async () => {
   const backend = await startBackend();
   try {
-    const env1 = { RANS_BOOKING_WEBHOOK_URL: backend.url, __TEST_ISOLATE__: 'a' } as any;
-    const env2 = { RANS_BOOKING_WEBHOOK_URL: backend.url, __TEST_ISOLATE__: 'b' } as any;
+    const env1 = { RANS_BOOKING_WEBHOOK_URL: backend.url, RANS_BOOKING_WEBHOOK_SECRET: 'test-webhook-secret', __TEST_ISOLATE__: 'a' } as any;
+    const env2 = { RANS_BOOKING_WEBHOOK_URL: backend.url, RANS_BOOKING_WEBHOOK_SECRET: 'test-webhook-secret', __TEST_ISOLATE__: 'b' } as any;
     const args = makeBookingInput({ email: 'mcp-nosecret@example.com' });
     const preview = toolPayload(await callTool(env1, 'create_booking', args, 90));
     assert.equal(preview.requiresConfirmation, true);

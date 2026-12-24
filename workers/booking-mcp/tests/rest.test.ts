@@ -318,6 +318,53 @@ test('REST gateway: idempotency key header replay/conflict and email rate limit'
   }
 });
 
+test('REST gateway: webhook secret is required for all webhook-backed operations', async () => {
+  const backend = await startBackend();
+  try {
+    const missing = { RANS_BOOKING_WEBHOOK_URL: backend.url } as any; // no secret
+    const bad = { RANS_BOOKING_WEBHOOK_URL: backend.url, RANS_BOOKING_WEBHOOK_SECRET: 'wrong' } as any;
+    const good = makeEnv(backend.url);
+
+    const missingConfig = await call(missing, '/api/config');
+    assert.equal(missingConfig.status, 503);
+    assert.equal((await missingConfig.json()).code, 'SERVICE_UNAVAILABLE');
+
+    const badConfig = await call(bad, '/api/config');
+    assert.equal(badConfig.status, 502);
+    assert.equal((await badConfig.json()).code, 'UPSTREAM_ERROR'); // mapped generic
+
+    const badSlots = await call(bad, '/api/slots?date=2099-01-05');
+    assert.equal((await badSlots.json()).success, false);
+
+    const goodConfig = await call(good, '/api/config');
+    assert.equal(goodConfig.status, 200);
+
+    const goodSlots = await call(good, '/api/slots?date=2099-01-05');
+    assert.equal(goodSlots.status, 200);
+
+    const created = await call(good, '/api/bookings', postJson(makeBookingInput({ email: 'auth@example.com' })));
+    assert.equal(created.status, 201);
+    const body = await created.json();
+
+    const badLookup = await call(bad, '/api/public/bookings/lookup', postJson({ bookingId: body.booking.id, confirmationCode: body.booking.confirmationCode }));
+    assert.equal((await badLookup.json()).success, false);
+
+    const goodLookup = await call(good, '/api/public/bookings/lookup', postJson({ bookingId: body.booking.id, confirmationCode: body.booking.confirmationCode }));
+    assert.equal(goodLookup.status, 200);
+
+    const goodReschedule = await call(good, '/api/public/bookings/reschedule', postJson({ bookingId: body.booking.id, confirmationCode: body.booking.confirmationCode, visitDate: '2099-01-05', timeSlotStart: '11:00', idempotencyKey: 'r1' }));
+    assert.equal(goodReschedule.status, 200);
+
+    const badCancel = await call(bad, '/api/public/bookings/cancel', postJson({ bookingId: body.booking.id, confirmationCode: body.booking.confirmationCode, reason: 'x', idempotencyKey: 'c1' }));
+    assert.equal((await badCancel.json()).success, false);
+
+    const goodCancel = await call(good, '/api/public/bookings/cancel', postJson({ bookingId: body.booking.id, confirmationCode: body.booking.confirmationCode, reason: 'x', idempotencyKey: 'c1' }));
+    assert.equal(goodCancel.status, 200);
+  } finally {
+    await backend.close();
+  }
+});
+
 test('REST gateway: rate limits are per-isolate (independent in-memory buckets)', async () => {
   const backend = await startBackend();
   try {

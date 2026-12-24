@@ -101,7 +101,7 @@ function loadGas() {
       }),
       openById: () => null,
     },
-    ContentService: { createTextOutput: (s:string) => ({ setMimeType: ()=>({}), getContent: ()=>s }), MimeType: { JSON:'JSON', JAVASCRIPT:'JAVASCRIPT' } },
+    ContentService: { createTextOutput: (s:string) => { const out:any = { getContent: ()=>s, body:s }; out.setMimeType = ()=>out; return out; }, MimeType: { JSON:'JSON', JAVASCRIPT:'JAVASCRIPT' } },
     CalendarApp: { getDefaultCalendar: () => ({ createEvent: ()=>({ getId:()=> 'ev1' }) }), getCalendarById: ()=>null },
     MailApp: { sendEmail: () => {} },
     GmailApp: { sendEmail: () => {} },
@@ -346,6 +346,41 @@ test('GAS ledger write failure after booking side effect: cache masks it until e
   cacheStore.clear();
   const retryAfterEviction = context.idemGet_('create_booking', 'partial@example.com', payload);
   assert.equal(retryAfterEviction.hit, undefined, 'after cache eviction, missing ledger row cannot dedupe');
+});
+
+test('GAS doPost rejects missing/invalid webhook secret before routing actions', () => {
+  const { context, props } = loadGas();
+  props['RANS_BOOKING_WEBHOOK_SECRET'] = 'top-secret';
+
+  const missing = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'get_slots', date: '2099-01-05' }) } }).body);
+  assert.equal(missing.success, false);
+  assert.equal(missing.code, 'WEBHOOK_AUTH_INVALID');
+
+  const wrong = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'get_slots', date: '2099-01-05', webhookSecret: 'nope' }) } }).body);
+  assert.equal(wrong.success, false);
+  assert.equal(wrong.code, 'WEBHOOK_AUTH_INVALID');
+
+  // Secret configured but empty in request
+  const empty = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'ping_test', webhookSecret: '' }) } }).body);
+  assert.equal(empty.code, 'WEBHOOK_AUTH_INVALID');
+
+  // Correct secret allows read-only action
+  const ok = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'ping_test', webhookSecret: 'top-secret' }) } }).body);
+  assert.equal(ok.success, true);
+  assert.equal(ok.message.includes('Pong!'), true);
+
+  // Authenticated config action
+  const cfg = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'get_booking_config', webhookSecret: 'top-secret' }) } }).body);
+  assert.equal(cfg.success, true);
+  assert.ok(cfg.config);
+  assert.equal(cfg.config.googleSheetWebhookUrl, undefined);
+});
+
+test('GAS doPost rejects when webhook secret property is not configured', () => {
+  const { context } = loadGas();
+  const res = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ action: 'ping_test', webhookSecret: 'anything' }) } }).body);
+  assert.equal(res.success, false);
+  assert.equal(res.code, 'WEBHOOK_AUTH_UNAVAILABLE');
 });
 
 test('GAS idempotency same key different payload returns conflict (sheet fallback)', () => {

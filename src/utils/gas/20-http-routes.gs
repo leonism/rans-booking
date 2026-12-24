@@ -123,8 +123,45 @@ function isReadOnlyAction_(action) {
     get_booking_status_history: true,
     list_admin_users: true,
     list_roles: true,
-    list_admin_sessions: true
+    list_admin_sessions: true,
+    get_booking_config: true,
+    get_slots: true
   }[String(action || "")] === true;
+}
+
+function getWebhookSecret_() {
+  try {
+    return String(PropertiesService.getScriptProperties().getProperty(WEBHOOK_SECRET_PROPERTY) || "").trim();
+  } catch (e) {
+    return "";
+  }
+}
+
+function constantTimeEquals_(a, b) {
+  var left = String(a == null ? "" : a);
+  var right = String(b == null ? "" : b);
+  if (left.length !== right.length) return false;
+  var diff = 0;
+  for (var i = 0; i < left.length; i++) {
+    diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function validateWebhookSecret_(payload) {
+  var expected = getWebhookSecret_();
+  if (!expected) {
+    return { ok: false, error: "Layanan webhook belum dikonfigurasi.", code: "WEBHOOK_AUTH_UNAVAILABLE" };
+  }
+  var supplied = payload && typeof payload.webhookSecret === "string" ? payload.webhookSecret : "";
+  if (!supplied || !constantTimeEquals_(supplied, expected)) {
+    return { ok: false, error: "Permintaan webhook tidak diizinkan.", code: "WEBHOOK_AUTH_INVALID" };
+  }
+  return { ok: true };
+}
+
+function handleGetBookingConfig_() {
+  return jsonResponse_({ success: true, config: getPublicConfig_() });
 }
 
 /* ------------------------- PUBLIC ABUSE CONTROLS ------------------------ */
@@ -246,6 +283,11 @@ function doPost(e) {
       return jsonResponse_({ success: false, error: "Format JSON payload tidak valid" });
     }
 
+    var webhookAuth = validateWebhookSecret_(payload);
+    if (!webhookAuth.ok) {
+      return jsonResponse_({ success: false, error: webhookAuth.error, code: webhookAuth.code });
+    }
+
     action = String(payload.action || "");
     shouldLock = !isReadOnlyAction_(action);
     if (shouldLock) {
@@ -280,6 +322,7 @@ function doPost(e) {
     });
 
     if (action === "ping_test") return handlePing_();
+    if (action === "get_booking_config") return handleGetBookingConfig_();
     if (action === "get_slots") return handleGetSlots_(payload);
     if (action === "admin_login") return handleAdminLogin_(payload);
     if (action === "admin_google_login") return handleAdminGoogleLogin_(payload);
