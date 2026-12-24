@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+0217cac4c569";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 0217cac4c569";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 0217cac4c569";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b1eece558dd9";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b1eece558dd9";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b1eece558dd9";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -2876,15 +2876,35 @@ function handleCreateBooking_(payload) {
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
 
-  var sideEffectWarnings = [];
+  var sideEffects = {
+    committed: true,
+    notification: { visitor: "skipped", admin: "skipped" },
+    calendar: "skipped"
+  };
+  var visitorTemplate = booking.status === "approved" ? "approvalNotification" : "pendingRegistration";
   try {
-    if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Public" });
-    } else {
-      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Public" });
-    }
-    sendAdminBookingNotification_(booking, config);
-    booking = syncBookingCalendarLifecycle_(booking, config, "");
+    var visitorEmailResult = sendTemplateEmail_(visitorTemplate, booking, config, null, { actor: "Public", returnStatus: true });
+    sideEffects.notification.visitor = visitorEmailResult && visitorEmailResult.status ? visitorEmailResult.status : "failed";
+  } catch (visitorEmailErr) {
+    sideEffects.notification.visitor = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:visitor_email", booking.id, String(visitorEmailErr), visitorEmailErr && visitorEmailErr.stack ? visitorEmailErr.stack : "");
+  }
+  try {
+    var adminEmailResult = sendAdminBookingNotification_(booking, config, { returnStatus: true });
+    sideEffects.notification.admin = adminEmailResult && adminEmailResult.status ? adminEmailResult.status : "failed";
+  } catch (adminEmailErr) {
+    sideEffects.notification.admin = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:admin_email", booking.id, String(adminEmailErr), adminEmailErr && adminEmailErr.stack ? adminEmailErr.stack : "");
+  }
+  try {
+    var calendarResult = syncBookingCalendarLifecycle_(booking, config, "", { returnStatus: true });
+    booking = calendarResult && calendarResult.booking ? calendarResult.booking : booking;
+    sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
+  } catch (calendarErr) {
+    sideEffects.calendar = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:calendar", booking.id, String(calendarErr), calendarErr && calendarErr.stack ? calendarErr.stack : "");
+  }
+  try {
     appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id, "success", {
       targetType: "booking",
       targetId: booking.id,
@@ -2892,23 +2912,22 @@ function handleCreateBooking_(payload) {
       previousValue: JSON.stringify({ status: "" }),
       newValue: JSON.stringify({ status: booking.status || "pending", how: "public_submit", source: "public_form" })
     });
-  } catch (notifyErr) {
-    sideEffectWarnings.push('post_commit_side_effect_failed');
-    appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
-    Logger.log("Notification warning (booking saved): " + notifyErr.toString());
+  } catch (auditErr) {
+    appendErrorLog_("WARN", "handleCreateBooking_:audit", booking.id, String(auditErr), auditErr && auditErr.stack ? auditErr.stack : "");
   }
 
+  var warnings = [];
+  if (sideEffects.notification.visitor === "failed" || sideEffects.notification.admin === "failed") warnings.push("NOTIFICATION_FAILED");
+  if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
   var out = {
     success: true,
     booking: booking,
     message: booking.status === "approved"
       ? "Kunjungan Anda otomatis terkonfirmasi."
-      : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
+      : "Permohonan kunjungan diterima dan menunggu persetujuan admin.",
+    sideEffects: sideEffects
   };
-  if (sideEffectWarnings.length) {
-    out.warnings = sideEffectWarnings;
-    out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
-  }
+  if (warnings.length) out.warnings = warnings;
   idemPut_(idem, out);
   return jsonResponse_(out);
 }
@@ -3340,32 +3359,33 @@ function handlePublicCancelBooking_(payload) {
     if (nextNotes !== (current.adminNotes || "")) data[i][13] = nextNotes;
 
     var updated = rowToBooking_(data[i]);
-    var sideEffectWarnings = [];
+    var sideEffects = { committed: true, notification: "skipped", calendar: "skipped" };
     try {
-      updated = syncBookingCalendarLifecycle_(updated, config, current.status);
+      var calendarResult = syncBookingCalendarLifecycle_(updated, config, current.status, { returnStatus: true });
+      updated = calendarResult && calendarResult.booking ? calendarResult.booking : updated;
+      sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
     } catch (syncErr) {
-      sideEffectWarnings.push('post_commit_side_effect_failed');
+      sideEffects.calendar = "failed";
       appendErrorLog_("WARN", "handlePublicCancelBooking_:sync", targetId, String(syncErr), syncErr && syncErr.stack ? syncErr.stack : "");
     }
     try {
       if (typeof sendTemplateEmail_ === "function") {
-        var cancellationEmailSent = sendTemplateEmail_("cancellation", updated, config, null, { actor: "Public" });
-        if (!cancellationEmailSent) {
-          appendErrorLog_("INFO", "handlePublicCancelBooking_:email", targetId, "Cancellation email not sent (disabled, skipped, or failed). Check ActivityLogs for EMAIL_CANCELLATION.", "");
-        }
+        var cancellationEmailResult = sendTemplateEmail_("cancellation", updated, config, null, { actor: "Public", returnStatus: true });
+        sideEffects.notification = cancellationEmailResult && cancellationEmailResult.status ? cancellationEmailResult.status : "failed";
       } else {
+        sideEffects.notification = "failed";
         appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, "sendTemplateEmail_ is unavailable in this deployment.", "");
       }
     } catch (emailErr) {
-      sideEffectWarnings.push('post_commit_side_effect_failed');
+      sideEffects.notification = "failed";
       appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
     }
     appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
-    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") };
-    if (sideEffectWarnings.length) {
-      out.warnings = sideEffectWarnings;
-      out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
-    }
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully."), sideEffects: sideEffects };
+    var warnings = [];
+    if (sideEffects.notification === "failed") warnings.push("NOTIFICATION_FAILED");
+    if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
+    if (warnings.length) out.warnings = warnings;
     idemPut_(idem, out);
     return jsonResponse_(out);
   }
@@ -3474,26 +3494,33 @@ function handlePublicRescheduleBooking_(payload) {
     data[i][8] = selectedSlot.end;
 
     var updated = rowToBooking_(data[i]);
-    var sideEffectWarnings = [];
-    try {
-      Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
-      if (!skipNotification) {
+    var sideEffects = { committed: true, notification: "skipped", calendar: "skipped" };
+    if (!skipNotification) {
+      try {
         Logger.log("[DIAG] handlePublicUpdateBooking_ SENDING scheduleChange bookingId=" + targetId);
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public");
-      } else {
-        logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
+        var scheduleEmailResult = sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public", { returnStatus: true });
+        sideEffects.notification = scheduleEmailResult && scheduleEmailResult.status ? scheduleEmailResult.status : "failed";
+      } catch (emailErr) {
+        sideEffects.notification = "failed";
+        appendErrorLog_("WARN", "handlePublicRescheduleBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
       }
-      updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
-    } catch (notifyErr) {
-      sideEffectWarnings.push('post_commit_side_effect_failed');
-      appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+    } else {
+      logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
+    }
+    try {
+      var calendarResult = syncBookingCalendarLifecycle_(updated, config, booking.status, { returnStatus: true });
+      updated = calendarResult && calendarResult.booking ? calendarResult.booking : updated;
+      sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
+    } catch (calendarErr) {
+      sideEffects.calendar = "failed";
+      appendErrorLog_("WARN", "handlePublicRescheduleBooking_:calendar", targetId, String(calendarErr), calendarErr && calendarErr.stack ? calendarErr.stack : "");
     }
     appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
-    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") };
-    if (sideEffectWarnings.length) {
-      out.warnings = sideEffectWarnings;
-      out.sideEffects = { committed: true, notificationOrCalendar: 'failed' };
-    }
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully."), sideEffects: sideEffects };
+    var warnings = [];
+    if (sideEffects.notification === "failed") warnings.push("NOTIFICATION_FAILED");
+    if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
+    if (warnings.length) out.warnings = warnings;
     idemPut_(idem, out);
     return jsonResponse_(out);
   }
@@ -5815,25 +5842,27 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
   options = options || {};
   var actor = options.actor || "System";
   var lifecycle = !!lifecycleEmailMeta_(templateKey);
+  var returnStatus = options.returnStatus === true;
+  function result(status) { return returnStatus ? { status: status } : (status === "ok"); }
 
   if (!booking || !booking.email || booking.email.indexOf("@") === -1) {
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Email penerima tidak valid/kosong");
-    return false;
+    return result("skipped");
   }
 
   var eventKey = visitorEventKeyForTemplate_(templateKey);
   if (!options.bypassVisitorEventCheck && eventKey) {
     if (typeof isVisitorEventEnabled_ === "function" && !isVisitorEventEnabled_(config, eventKey)) {
       if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi event dinonaktifkan");
-      return false;
+      return result("skipped");
     }
     if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false) {
       if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
-      return false;
+      return result("skipped");
     }
   } else if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false && !options.bypassVisitorEventCheck) {
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
-    return false;
+    return result("skipped");
   }
 
   var templates = config.emailTemplates || {};
@@ -5851,22 +5880,27 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
       name: config.organizationName || ORG_NAME
     });
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "sent", actor, "Subjek: " + subject);
-    return true;
+    return result("ok");
   } catch (e) {
     var errMsg = (e && e.message) ? e.message : String(e);
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "failed", actor, "Gagal kirim: " + errMsg);
-    return false;
+    return result("failed");
   }
 }
 
-function sendAdminBookingNotification_(booking, config) {
-  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return false;
-  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return false;
+function sendAdminBookingNotification_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function result(status, attempted, failed) {
+    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : (status === "ok");
+  }
+  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0);
+  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0);
 
   var recipients = typeof getAdminRecipientEmails_ === "function"
     ? getAdminRecipientEmails_(config)
     : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
-  if (!recipients.length) return false;
+  if (!recipients.length) return result("skipped", 0, 0);
 
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + formatDisplayDate_(booking.visitDate, config.dateFormat) + ")";
   var body =
@@ -5884,14 +5918,16 @@ function sendAdminBookingNotification_(booking, config) {
     "Status: " + booking.status + "\n\n" +
     "Buka Dashboard Admin untuk memverifikasi reservasi ini.";
 
+  var failed = 0;
   for (var i = 0; i < recipients.length; i++) {
     try {
       GmailApp.sendEmail(recipients[i], subject, body, { name: "RAnS Booking Bot" });
     } catch (e) {
+      failed++;
       // continue to other recipients
     }
   }
-  return true;
+  return result(failed ? "failed" : "ok", recipients.length, failed);
 }
 
 function sendAdminInviteEmail_(user, role, actor, config) {
@@ -6063,16 +6099,17 @@ function sendDeclineEmail_(booking, reason, config, actor) {
   sendTemplateEmail_("rejectionNotification", booking, config, null, { actor: actor || "System" });
 }
 
-function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config, actor) {
-  if (!booking) return;
+function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config, actor, options) {
+  options = options || {};
+  if (!booking) return options.returnStatus === true ? { status: "skipped" } : undefined;
 
   var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
   var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat) + " " + tz;
-  sendTemplateEmail_("scheduleChange", booking, config, {
+  return sendTemplateEmail_("scheduleChange", booking, config, {
     previousVisitDate: oldDate,
     previousTimeSlot: oldTime
-  }, { actor: actor || "System" });
+  }, { actor: actor || "System", returnStatus: options.returnStatus === true });
 }
 
 function textToHtml_(text) {
@@ -6334,28 +6371,31 @@ function removeBookingCalendarEvent_(booking, config) {
   return booking;
 }
 
-function syncBookingCalendarLifecycle_(booking, config, previousStatus) {
-  if (!booking) return booking;
+function syncBookingCalendarLifecycle_(booking, config, previousStatus, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function result(value, outcome) { return returnStatus ? { booking: value, status: outcome } : value; }
+  if (!booking) return result(booking, "skipped");
   var cfg = config || getSystemConfig_();
   var status = String(booking.status || "");
   var prev = String(previousStatus == null ? "" : previousStatus);
   try {
     if (status === "approved") {
-      return upsertApprovedBookingCalendarEvent_(booking, cfg);
+      return result(upsertApprovedBookingCalendarEvent_(booking, cfg), "ok");
     }
     if (status === "declined" || status === "cancelled" || status === "no_show") {
-      return removeBookingCalendarEvent_(booking, cfg);
+      return result(removeBookingCalendarEvent_(booking, cfg), "ok");
     }
     // pending/completed: keep completed events, no event for pending. Clean up if pending has stale sync.
     if (status === "pending" && (booking.calendarEventId || booking.calendarSyncedAt)) {
-      return removeBookingCalendarEvent_(booking, cfg);
+      return result(removeBookingCalendarEvent_(booking, cfg), "ok");
     }
     // completed keeps event per approved lifecycle; do not remove.
-    return booking;
+    return result(booking, "skipped");
   } catch (err) {
     appendErrorLog_("WARN", "syncBookingCalendarLifecycle_", booking.id, String(err), err && err.stack ? err.stack : "");
     Logger.log("Calendar sync warning (" + booking.id + ", " + prev + "->" + status + "): " + err.toString());
-    return booking;
+    return result(booking, "failed");
   }
 }
 
