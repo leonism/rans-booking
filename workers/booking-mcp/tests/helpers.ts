@@ -8,6 +8,7 @@ export interface BackendState {
   config: Json;
   bookings: Map<string, Json>;
   calls: Record<string, number>;
+  requestIds: string[];
   createCalls: number;
   slotCapacity: number;
   createDelayMs: number;
@@ -103,6 +104,7 @@ export async function startBackend(): Promise<BackendState> {
     } as Json,
     bookings: new Map<string, Json>(),
     calls: {} as Record<string, number>,
+    requestIds: [] as string[],
     createCalls: 0,
     slotCapacity: 10,
     createDelayMs: 0,
@@ -110,6 +112,7 @@ export async function startBackend(): Promise<BackendState> {
     reset() {
       state.bookings.clear();
       state.calls = {};
+      state.requestIds = [];
       state.createCalls = 0;
       state.slotCapacity = 10;
       state.createDelayMs = 0;
@@ -137,6 +140,7 @@ export async function startBackend(): Promise<BackendState> {
   }
 
   async function handlePost(payload: Json) {
+    if (typeof payload.requestId === 'string') state.requestIds.push(payload.requestId);
     const action = String(payload.action || '');
     bump(action);
 
