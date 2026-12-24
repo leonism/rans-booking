@@ -425,6 +425,14 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
   assert.equal(calendar.status, 'failed');
   assert.equal(calendar.booking.id, booking.id);
 
+  const disabledCalendar = context.syncBookingCalendarLifecycle_(
+    { ...booking, status: 'approved' },
+    { ...config, calendarSettings: { enabled: false } },
+    '',
+    { returnStatus: true }
+  );
+  assert.equal(disabledCalendar.status, 'skipped');
+
   const noCalendarWork = context.syncBookingCalendarLifecycle_({ ...booking, status: 'pending' }, config, '', { returnStatus: true });
   assert.equal(noCalendarWork.status, 'skipped');
 
