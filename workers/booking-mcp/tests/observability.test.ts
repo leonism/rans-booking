@@ -45,6 +45,13 @@ test('uses server-generated request id for GAS and response, retaining client id
     assert.ok(logLines.every((line) => !line.includes('client-spoofed-123')));
     assert.ok(logLines.every((line) => !line.includes('top-secret')));
     assert.ok(logLines.every((line) => !line.includes('bookingCodePrefix')));
+
+    const malformedIdResponse = await worker.fetch(new Request('https://worker.example.test/api/health', {
+      headers: { origin: 'https://rans-booking.pages.dev', 'x-request-id': 'invalid request id with spaces' }
+    }), env as any, { waitUntil() {} } as any);
+    const malformedIdBody = await malformedIdResponse.json() as JsonRecord;
+    assert.match(malformedIdResponse.headers.get('x-request-id') || '', /^[0-9a-f-]{36}$/i);
+    assert.notEqual(malformedIdBody.requestId, 'invalid request id with spaces');
   } finally {
     globalThis.fetch = originalFetch;
     console.log = originalLog;
