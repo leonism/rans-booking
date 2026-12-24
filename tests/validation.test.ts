@@ -67,7 +67,7 @@ test('accepts a valid public booking', () => {
   assert.equal(res.booking?.email, 'budi@example.com');
   assert.equal(res.booking?.visitDate, VISIT_DATE);
   assert.equal(res.booking?.timeSlotStart, '09:00');
-  assert.match(res.booking?.id || '', /^RANS-\\d{6}-\\d{3}$/);
+  assert.match(res.booking?.id || '', /^RANS-\d{6}-\d{3}$/);
   assert.match(res.booking?.confirmationCode || '', /^KNF-[A-Z2-9]+$/);
 });
 
