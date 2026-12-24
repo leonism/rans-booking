@@ -52,7 +52,8 @@ test('MCP: exactly six tools with annotations, server card and discovery remain 
     const env = makeEnv(backend.url);
     const { res, body } = await rpc(env, 'tools/list', {}, 1);
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get('x-request-id'), 'mcp-test-1');
+    assert.match(res.headers.get('x-request-id') || '', /^[0-9a-f-]{36}$/i);
+    assert.notEqual(res.headers.get('x-request-id'), 'mcp-test-1');
     assert.equal(res.headers.get('access-control-allow-origin'), '*');
     assert.ok(Array.isArray(body.result.tools));
     const names = body.result.tools.map((tool: Json) => tool.name).sort();
