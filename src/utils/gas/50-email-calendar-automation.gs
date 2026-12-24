@@ -129,7 +129,7 @@ function sendAdminBookingNotification_(booking, config, options) {
   options = options || {};
   var returnStatus = options.returnStatus === true;
   function result(status, attempted, failed) {
-    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : (status === "ok");
+    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : ((attempted || 0) > 0);
   }
   if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0);
   if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0);
@@ -582,6 +582,9 @@ function removeBookingCalendarEvent_(booking, config, options) {
   var calendar = resolveBookingCalendar_(cfg).calendar;
   var event = null;
   var eventId = String(booking.calendarEventId || "").trim();
+  if (hadSync && !eventId && !payload) {
+    throw new Error("Cannot locate a previously synced calendar event for booking " + booking.id + ".");
+  }
   if (eventId) {
     event = CalendarApp.getEventById(eventId);
   }
