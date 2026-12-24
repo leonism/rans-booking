@@ -41,6 +41,7 @@ test('REST gateway: health, config sanitization, slots, request ids and CORS', a
     assert.ok(config.requestId);
     assert.equal(config.requestId, configRes.headers.get('x-request-id'));
     assert.ok(backend.requestIds.includes(String(config.requestId)));
+    assert.ok(backend.requestHeaderIds.includes(String(config.requestId)));
     assert.equal(backend.requestIds.includes('req-health-1'), false);
     assert.equal(config.config.googleSheetId, undefined);
     assert.equal(config.config.googleSheetWebhookUrl, undefined);
