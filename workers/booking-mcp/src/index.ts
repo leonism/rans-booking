@@ -752,7 +752,7 @@ async function handleApi(
       'ping_test','get_booking_config','get_slots','create_booking','admin_login','admin_google_login','get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar','lookup_public_booking','public_cancel_booking','public_reschedule_booking'
     ]);
     if (!payload || !allowed.has(action)) {
-      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
+      return proxyResponse({ success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
     }
     // Lightweight boundary checks; GAS remains authoritative for auth/permissions.
     const token = String((payload as any).token || '').trim();
@@ -823,7 +823,7 @@ async function handleApi(
       }
       return proxyResponse(data, upstream.ok ? 200 : 502);
     } catch {
-      return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
+      return proxyResponse({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
     }
   }
 
