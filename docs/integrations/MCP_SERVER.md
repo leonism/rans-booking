@@ -58,12 +58,17 @@ Confirmation errors:
 | `CONFIRMATION_EXPIRED` | Token older than 5 minutes |
 
 A preview never mutates state. Repeating the real mutating call with the same
-`idempotencyKey` is safe and returns the original booking. A confirmed token
-cannot be reused.
+`idempotencyKey` is safe and returns the original booking.
+
+Token reuse: same-isolate replay is rejected (used-JTI cache, token marked used
+before execution). With a stable shared secret, a different isolate can still
+verify the same unexpired token; Worker derives `idempotencyKey=mcp-<jti>` for
+confirmed calls without an explicit key, so Apps Script durable ledger dedupes
+the mutation after redeploy. Do not claim globally one-time confirmation.
 
 Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy secret.
-If unset, a random per-isolate secret is used and tokens do not survive isolate
-changes. One-time-use tracking is in-memory per isolate.
+If unset, a random per-isolate secret is used and cross-isolate confirmation
+verification fails.
 
 ## Capability auth and privacy
 

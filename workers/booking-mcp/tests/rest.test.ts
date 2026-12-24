@@ -317,3 +317,22 @@ test('REST gateway: idempotency key header replay/conflict and email rate limit'
     await backend.close();
   }
 });
+
+test('REST gateway: rate limits are per-isolate (independent in-memory buckets)', async () => {
+  const backend = await startBackend();
+  try {
+    const env1 = { ...makeEnv(backend.url), __TEST_ISOLATE__: 'rl-a' } as any;
+    const env2 = { ...makeEnv(backend.url), __TEST_ISOLATE__: 'rl-b' } as any;
+    const rateEmail = `isolate${Date.now()}@example.com`;
+    for (let i = 0; i < 5; i += 1) {
+      await call(env1, '/api/bookings', postJson(makeBookingInput({ email: rateEmail, visitorName: 'x' }), { 'cf-connecting-ip': '203.0.113.10' }));
+    }
+    const limited = await call(env1, '/api/bookings', postJson(makeBookingInput({ email: rateEmail }), { 'cf-connecting-ip': '203.0.113.10' }));
+    assert.equal(limited.status, 429);
+
+    const otherIsolate = await call(env2, '/api/bookings', postJson(makeBookingInput({ email: rateEmail }), { 'cf-connecting-ip': '203.0.113.10' }));
+    assert.notEqual(otherIsolate.status, 429, 'different isolate has independent bucket; global Worker rate limit is not enforced across isolates');
+  } finally {
+    await backend.close();
+  }
+});

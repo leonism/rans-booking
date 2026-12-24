@@ -311,3 +311,48 @@ test('GAS idempotency ledger ignores expired rows and reuses them on later write
   assert.match(String(ledger[1][5]), /new-booking/);
   assert.ok(Date.parse(String(ledger[1][7])) > Date.now());
 });
+
+test('GAS idempotency oversized response is cache-only (no sheet row) so cache eviction loses dedupe', () => {
+  const { context, sheets, cacheStore } = loadGas();
+  const payload = { action: 'create_booking', booking: { email: 'big@example.com' }, idempotencyKey: 'ledger-big-1' };
+  const first = context.idemGet_('create_booking', 'big@example.com', payload);
+  const huge = { success: true, booking: { id: 'big-1', note: 'x'.repeat(50000) } };
+  context.idemPut_(first, huge);
+  const ledger = sheets.get('IdempotencyLedger')!;
+  assert.equal(ledger.length, 1, 'oversized response is not written to sheet (current code returns before sheet append)');
+  assert.equal(cacheStore.has(first.cacheKey), true, 'oversized response is still cached');
+
+  cacheStore.clear();
+  const miss = context.idemGet_('create_booking', 'big@example.com', payload);
+  assert.equal(miss.hit, undefined, 'cache eviction loses oversized dedupe because no sheet fallback exists');
+});
+
+test('GAS ledger write failure after booking side effect: cache masks it until eviction, then retry can duplicate', () => {
+  const { context, sheets, cacheStore } = loadGas();
+  const payload = { action: 'create_booking', booking: { email: 'partial@example.com' }, idempotencyKey: 'ledger-partial-1' };
+  const first = context.idemGet_('create_booking', 'partial@example.com', payload);
+
+  // Simulate booking write already succeeded but ledger sheet persistence fails.
+  const originalGetSheet = context.getIdempotencyLedgerSheet_;
+  context.getIdempotencyLedgerSheet_ = () => { throw new Error('ledger unavailable'); };
+  context.idemPut_(first, { success: true, booking: { id: 'booking-a' } });
+  context.getIdempotencyLedgerSheet_ = originalGetSheet;
+
+  const ledger = sheets.get('IdempotencyLedger')!;
+  assert.equal(ledger.length, 1, 'ledger row was not written');
+  const cachedHit = context.idemGet_('create_booking', 'partial@example.com', payload);
+  assert.equal(cachedHit.hit, true, 'cache still dedupes while warm');
+
+  cacheStore.clear();
+  const retryAfterEviction = context.idemGet_('create_booking', 'partial@example.com', payload);
+  assert.equal(retryAfterEviction.hit, undefined, 'after cache eviction, missing ledger row cannot dedupe');
+});
+
+test('GAS idempotency same key different payload returns conflict (sheet fallback)', () => {
+  const { context, cacheStore } = loadGas();
+  const a = context.idemGet_('create_booking', 'conflict@example.com', { action:'create_booking', booking:{ email:'conflict@example.com', visitorName:'A' }, idempotencyKey:'k1' });
+  context.idemPut_(a, { success:true, booking:{ id:'b1' } });
+  cacheStore.clear();
+  const b = context.idemGet_('create_booking', 'conflict@example.com', { action:'create_booking', booking:{ email:'conflict@example.com', visitorName:'B' }, idempotencyKey:'k1' });
+  assert.equal(b.conflict, true);
+});

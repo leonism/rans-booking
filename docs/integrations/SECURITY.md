@@ -81,37 +81,58 @@ Express alignment for local/self-hosted mode.
 ## Concurrency and idempotency
 
 - Apps Script holds the script lock during mutation validation/append, so
-  concurrent normal-path creates cannot oversubscribe slot capacity.
+  concurrent normal-path creates cannot oversubscribe slot capacity in normal
+  Apps Script execution.
 - Gateway idempotency deduplicates concurrent in-flight and completed requests
   per Worker isolate (6 h TTL, bounded entries), rejects conflicting payloads
   with `409 IDEMPOTENCY_CONFLICT`, and releases failed attempts.
 - Apps Script idempotency uses a sheet-backed `IdempotencyLedger` written
   under the same script lock as the booking row, with `CacheService` as a
   6-hour fast path. Canonical fingerprints ignore transport fields and key
-  order; expired rows are ignored and reused/pruned. Responses over 45,000
-  chars stay cache-only. Existing deployments need an Apps Script redeploy.
-- Express local mode is in-memory and multi-instance unsafe.
+  order. Production duplicate protection requires deploying the updated
+  `Code.gs` to the Apps Script web app.
+- MCP state-changing tools require a short-lived confirmation token bound to
+  tool name + exact canonicalized arguments. Same-isolate replay is rejected by
+  used-JTI cache. Cross-isolate replay may still verify cryptographically with a
+  shared secret; Worker derives `idempotencyKey=mcp-<jti>` for confirmed calls
+  without an explicit key, so Apps Script ledger is the duplicate guard (after redeploy).
+  **Not globally one-time at edge.**
+- **Known failure modes (no Sheets transaction):** booking row append can
+  succeed while ledger write fails (cache may mask until eviction, then retry
+  can duplicate with a new random booking ID); oversized responses (>45k chars)
+  are cache-only so eviction loses dedupe; direct spreadsheet edits bypass
+  ledger; cache eviction/race before sheet write can miss. Do not claim exactly-once.
+- **Recovery:** retry with same `idempotencyKey`; for suspected duplicates search
+  Bookings by email/date/slot/confirmation code, keep earliest valid row, cancel
+  duplicates manually, and record in ActivityLogs. Keep ledger rows until expiry.
+- Capacity race remains a Sheets-script-lock behavior, not a global database
+  transaction.
 
-### Residual risk
+## Deployment checklist (verified vs owner action)
 
-Apps Script Sheets has no multi-row transaction, so a fatal failure between the
-booking append and ledger write can leave no ledger row (the duplicate-ID guard
-still applies). Cross-isolate gateway retries after the 6-hour ledger TTL,
-oversized cached-only responses, direct sheet edits, and deployments that have
-not yet redeployed Apps Script remain outside the ledger guarantee. Gateway
-in-memory idempotency is still per isolate and not durable. The ledger
-rollout requires Apps Script update/redeploy and is deferred pending approval.
+Verified in repo/CI (not production):
+- [x] Worker code builds/tests locally and in CI (`npm run lint`, unit/integration/component/worker tests, Vite build, Playwright smoke+wizard).
+- [x] Playwright CI installs Chromium + OS deps via `npx playwright install --with-deps chromium` and caches `~/.cache/ms-playwright`.
+- [x] Playwright webServer starts production build + local Express API (`npx vite build && PORT=4173 NODE_ENV=production npx tsx server.ts`), `reuseExistingServer: !process.env.CI`.
+- [x] Worker MCP confirmation/idempotency/rate-limit tests pass.
+- [x] Apps Script idempotency ledger code exists in template/Code.gs; deterministic build check passes.
 
-## Deployment requirements (not performed by this branch)
+Owner action required (not performed):
+- [ ] Redeploy updated Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger`).
+- [ ] Set Worker secrets/vars: `RANS_BOOKING_WEBHOOK_URL`, stable `MCP_CONFIRMATION_SECRET`, optional `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
+- [ ] Deploy `workers/booking-mcp` (`wrangler deploy`) after approval.
+- [ ] Configure same-origin/public routing for `/api/*` and `/mcp` if desired (`https://rans-booking.pages.dev/api/*` currently serves SPA HTML).
+- [ ] Configure Cloudflare edge/WAF rate limiting for `/api/*` and `/mcp` (Worker limits are per-isolate only).
+- [ ] Review CORS allowlist for production consumers.
+- [ ] Enable Worker observability/logs/alerts in Cloudflare dashboard (out of code).
+- [ ] Run production smoke tests after deploy: `GET /api/health`, `GET /api/config`, `GET /api/slots?date=...`, MCP `tools/list`, MCP create preview+confirm on test data, then cancel/cleanup per policy.
 
-- Provide `RANS_BOOKING_WEBHOOK_URL` as a Worker secret pointing to the
-  production Apps Script `/exec` endpoint.
-- Provide `MCP_CONFIRMATION_SECRET` as a stable high-entropy Worker secret.
-- Optionally set `RANS_BOOKING_ALLOWED_ORIGINS`.
-- Deploy the Worker (requires approval). Same-origin `/api/*` and `/mcp` on the
-  Pages host require an approved route/custom domain/Pages Function proxy.
-- Do not commit secrets, change DNS, or deploy production infrastructure
-  without explicit approval.
+## Open risks / operator actions
+
+- Configure Cloudflare Rate Limiting rules/WAF for `/api/*` and `/mcp` (global edge quota). Worker limits are best-effort per isolate.
+- Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid.
+- Keep Apps Script lock/quotas in mind; gateway dedupe reduces but cannot remove load.
+- No PII/secret logging added; review Cloudflare log retention before production.
 
 ## Reporting
 

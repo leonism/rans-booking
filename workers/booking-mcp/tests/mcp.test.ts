@@ -332,3 +332,124 @@ test('MCP: reschedule and cancel previews, confirmation, idempotency and cross-i
     await backend.close();
   }
 });
+
+function b64url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function b64urlDecode(value: string): Uint8Array {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+async function signToken(payload: Json, secret: string): Promise<string> {
+  const payloadPart = b64url(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payloadPart));
+  return `${payloadPart}.${b64url(new Uint8Array(sig))}`;
+}
+
+test('MCP: confirmation token rejects expired/malformed/wrong-action payloads', async () => {
+  const backend = await startBackend();
+  try {
+    const env = makeEnv(backend.url);
+    const args = makeBookingInput({ email: 'mcp-expired@example.com' });
+    const preview = toolPayload(await callTool(env, 'create_booking', args, 60));
+    assert.equal(preview.requiresConfirmation, true);
+
+    const payloadPart = preview.confirmationToken.split('.')[0];
+    const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(payloadPart)));
+    const expiredToken = await signToken({ ...payload, exp: Date.now() - 1000 }, env.MCP_CONFIRMATION_SECRET!);
+    const expired = toolPayload(await callTool(env, 'create_booking', { ...args, confirm: true, confirmationToken: expiredToken }, 61));
+    assert.equal(expired.code, 'CONFIRMATION_EXPIRED');
+    assert.equal(backend.bookings.size, 0);
+
+    const malformed = toolPayload(await callTool(env, 'create_booking', { ...args, confirm: true, confirmationToken: 'not-a-token' }, 62));
+    assert.equal(malformed.code, 'CONFIRMATION_INVALID');
+
+    const wrongAction = toolPayload(await callTool(env, 'cancel_booking', { bookingId: 'RANS-1', confirmationCode: 'CF-000001', confirm: true, confirmationToken: preview.confirmationToken }, 63));
+    assert.equal(wrongAction.code, 'CONFIRMATION_INVALID');
+  } finally {
+    await backend.close();
+  }
+});
+
+test('MCP: confirmation token is single-use within one isolate and failed execution consumes it', async () => {
+  const backend = await startBackend();
+  try {
+    const env = makeEnv(backend.url);
+    const args = makeBookingInput({ email: 'mcp-once@example.com' });
+    const preview = toolPayload(await callTool(env, 'create_booking', args, 70));
+    const token = preview.confirmationToken;
+
+    const [a, b] = await Promise.all([
+      toolPayload(await callTool(env, 'create_booking', { ...args, confirm: true, confirmationToken: token }, 71)),
+      toolPayload(await callTool(env, 'create_booking', { ...args, confirm: true, confirmationToken: token }, 72))
+    ]);
+    const outcomes = [a, b].map((x) => (x.success ? 'ok' : x.code)).sort();
+    assert.deepEqual(outcomes, ['CONFIRMATION_INVALID', 'ok']);
+    assert.equal(backend.bookings.size, 1);
+
+    const failArgs = makeBookingInput({ email: 'mcp-fail@example.com', visitDate: '2099-01-05' });
+    const failPreview = toolPayload(await callTool(env, 'create_booking', failArgs, 73));
+    backend.failCreateOnce = 'Simulated backend failure';
+    const failed = toolPayload(await callTool(env, 'create_booking', { ...failArgs, confirm: true, confirmationToken: failPreview.confirmationToken }, 74));
+    assert.equal(failed.success, false);
+    const replayAfterFail = toolPayload(await callTool(env, 'create_booking', { ...failArgs, confirm: true, confirmationToken: failPreview.confirmationToken }, 75));
+    assert.equal(replayAfterFail.code, 'CONFIRMATION_INVALID');
+    assert.equal(backend.bookings.size, 1);
+  } finally {
+    await backend.close();
+  }
+});
+
+test('MCP: configured secret allows cross-isolate token verification but durable idempotency key dedupes mutation', async () => {
+  const backend = await startBackend();
+  try {
+    const env1 = { ...makeEnv(backend.url), __TEST_ISOLATE__: 'a' } as any;
+    const env2 = { ...makeEnv(backend.url), __TEST_ISOLATE__: 'b' } as any; // same configured secret, different Worker isolate state
+    const args = makeBookingInput({ email: 'mcp-cross@example.com' });
+    const preview = toolPayload(await callTool(env1, 'create_booking', args, 80));
+    assert.equal(preview.requiresConfirmation, true);
+
+    const first = toolPayload(await callTool(env1, 'create_booking', { ...args, confirm: true, confirmationToken: preview.confirmationToken }, 81));
+    assert.equal(first.success, true);
+    const replayDifferentIsolate = toolPayload(await callTool(env2, 'create_booking', { ...args, confirm: true, confirmationToken: preview.confirmationToken }, 82));
+    assert.equal(replayDifferentIsolate.success, true);
+    assert.equal(replayDifferentIsolate.booking.id, first.booking.id);
+    // Both confirmations reached backend (preview+2 confirms = 3 create_booking calls total), but durable key deduped mutation.
+    assert.equal(backend.bookings.size, 1);
+    assert.equal(backend.createCalls, 3);
+  } finally {
+    await backend.close();
+  }
+});
+
+test('MCP: missing secret is per-isolate random so cross-isolate confirmation cannot replay', async () => {
+  const backend = await startBackend();
+  try {
+    const env1 = { RANS_BOOKING_WEBHOOK_URL: backend.url, __TEST_ISOLATE__: 'a' } as any;
+    const env2 = { RANS_BOOKING_WEBHOOK_URL: backend.url, __TEST_ISOLATE__: 'b' } as any;
+    const args = makeBookingInput({ email: 'mcp-nosecret@example.com' });
+    const preview = toolPayload(await callTool(env1, 'create_booking', args, 90));
+    assert.equal(preview.requiresConfirmation, true);
+
+    const cross = toolPayload(await callTool(env2, 'create_booking', { ...args, confirm: true, confirmationToken: preview.confirmationToken }, 91));
+    assert.equal(cross.code, 'CONFIRMATION_INVALID');
+    assert.equal(backend.bookings.size, 0);
+
+    const same = toolPayload(await callTool(env1, 'create_booking', { ...args, confirm: true, confirmationToken: preview.confirmationToken }, 92));
+    assert.equal(same.success, true);
+    assert.equal(backend.bookings.size, 1);
+  } finally {
+    await backend.close();
+  }
+});
+

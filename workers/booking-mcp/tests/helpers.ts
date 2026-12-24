@@ -11,6 +11,7 @@ export interface BackendState {
   createCalls: number;
   slotCapacity: number;
   createDelayMs: number;
+  failCreateOnce: string | null;
   reset(): void;
   close(): Promise<void>;
 }
@@ -105,12 +106,14 @@ export async function startBackend(): Promise<BackendState> {
     createCalls: 0,
     slotCapacity: 10,
     createDelayMs: 0,
+    failCreateOnce: null as string | null,
     reset() {
       state.bookings.clear();
       state.calls = {};
       state.createCalls = 0;
       state.slotCapacity = 10;
       state.createDelayMs = 0;
+      state.failCreateOnce = null;
       state.config = {
         ...state.config,
         approvalWorkflow: {
@@ -164,6 +167,11 @@ export async function startBackend(): Promise<BackendState> {
           },
           message: 'Dry run OK. Booking not created.'
         };
+      }
+      if (state.failCreateOnce) {
+        const msg = state.failCreateOnce;
+        state.failCreateOnce = null;
+        return { success: false, error: msg };
       }
       const idempotencyKey = String(payload.idempotencyKey || '');
       const idemKey = idempotencyKey ? `${idempotencyKey}` : '';

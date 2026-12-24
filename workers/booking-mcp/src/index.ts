@@ -267,7 +267,7 @@ function createConfirmationIssuer(secretInput: string) {
     token: string,
     action: string,
     args: JsonRecord
-  ): Promise<{ ok: true } | { ok: false; code: string; message: string }> {
+  ): Promise<{ ok: true; jti: string } | { ok: false; code: string; message: string }> {
     const [payloadPart, signaturePart, extra] = String(token || '').split('.');
     if (!payloadPart || !signaturePart || extra !== undefined) {
       return { ok: false, code: 'CONFIRMATION_INVALID', message: 'Token konfirmasi tidak valid.' };
@@ -303,7 +303,9 @@ function createConfirmationIssuer(secretInput: string) {
       payload.action !== action ||
       typeof payload.hash !== 'string' ||
       typeof payload.exp !== 'number' ||
-      typeof payload.jti !== 'string'
+      typeof payload.jti !== 'string' ||
+      payload.jti.length < 1 ||
+      payload.jti.length > 128
     ) {
       return { ok: false, code: 'CONFIRMATION_INVALID', message: 'Token konfirmasi tidak valid.' };
     }
@@ -331,7 +333,7 @@ function createConfirmationIssuer(secretInput: string) {
       };
     }
     used.set(payload.jti, payload.exp);
-    return { ok: true };
+    return { ok: true, jti: payload.jti };
   }
 
   return { issue, verify };
@@ -431,7 +433,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
     action: string,
     rawArgs: JsonRecord,
     preview: () => Promise<ServiceResult>,
-    execute: () => Promise<ServiceResult>
+    execute: (confirmedArgs: JsonRecord) => Promise<ServiceResult>
   ) {
     const cleanArgs = withoutConfirmationFields(rawArgs);
     if (rawArgs.confirm === true) {
@@ -444,7 +446,12 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
       }
       const verified = await confirmations.verify(token, action, cleanArgs);
       if (!verified.ok) return mcpFailure(verified.code, verified.message);
-      return mcpResult(await execute());
+      // Cross-isolate token reuse is deduped by the durable backend ledger.
+      const confirmedArgs =
+        typeof cleanArgs.idempotencyKey === 'string' && cleanArgs.idempotencyKey
+          ? cleanArgs
+          : { ...cleanArgs, idempotencyKey: `mcp-${verified.jti}` };
+      return mcpResult(await execute(confirmedArgs));
     }
     const previewResult = await preview();
     if (!previewResult.ok) return mcpResult(previewResult);
@@ -516,7 +523,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         'create_booking',
         rawArgs,
         async () => service.createBooking({ ...cleanArgs, dryRun: true }, context),
-        async () => service.createBooking(cleanArgs, context)
+        async (confirmedArgs) => service.createBooking(confirmedArgs, context)
       );
     }
   );
@@ -567,7 +574,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         'reschedule_booking',
         rawArgs,
         async () => service.rescheduleBooking({ ...cleanArgs, dryRun: true }, context),
-        async () => service.rescheduleBooking(cleanArgs, context)
+        async (confirmedArgs) => service.rescheduleBooking(confirmedArgs, context)
       );
     }
   );
@@ -594,7 +601,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         'cancel_booking',
         rawArgs,
         async () => service.cancelBooking({ ...cleanArgs, dryRun: true }, context),
-        async () => service.cancelBooking(cleanArgs, context)
+        async (confirmedArgs) => service.cancelBooking(confirmedArgs, context)
       );
     }
   );
@@ -613,7 +620,8 @@ function gatewayFor(env: Env): GatewayState {
   const key = [
     String(env.RANS_BOOKING_WEBHOOK_URL || ''),
     String(env.RANS_BOOKING_API_BASE || ''),
-    String(env.MCP_CONFIRMATION_SECRET || '')
+    String(env.MCP_CONFIRMATION_SECRET || ''),
+    String((env as any).__TEST_ISOLATE__ || '')
   ].join('|');
   let state = gateways.get(key);
   if (!state) {
