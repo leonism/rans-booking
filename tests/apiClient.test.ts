@@ -43,12 +43,23 @@ test('fetchJson maps network failure', async () => {
   }
 });
 
-test('callWebhook requires URL and wraps webhook failure', async () => {
-  await assert.rejects(() => callWebhook('', {}), (e: any) => e instanceof ApiError && e.code === 'CONFIG');
+test('callWebhook routes through same-origin proxy and wraps webhook failure', async () => {
   const orig = globalThis.fetch;
-  globalThis.fetch = async () => new Response(JSON.stringify({ success: false, error: 'bad', code: 'X' }), { status: 200 });
+  const calls: Array<{ url: string; init: any }> = [];
+  globalThis.fetch = async (url: any, init: any) => {
+    calls.push({ url: String(url), init });
+    return new Response(JSON.stringify({ success: false, error: 'bad', code: 'X' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
   try {
-    await assert.rejects(() => callWebhook('https://script.test/exec', { action: 'ping_test' }), (e: any) => e instanceof ApiError && e.code === 'X');
+    await assert.rejects(
+      () => callWebhook('https://script.google.com/macros/s/x/exec', { action: 'ping_test', webhookSecret: 'leak' }),
+      (e: any) => e instanceof ApiError && e.code === 'X'
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, '/api/webhook/proxy');
+    const body = JSON.parse(String(calls[0].init.body));
+    assert.equal(body.action, 'ping_test');
+    assert.equal(body.webhookSecret, undefined);
   } finally {
     globalThis.fetch = orig;
   }
