@@ -4,9 +4,10 @@
 Read-only troubleshooting guide for Worker + GAS production flow. No secrets, confirmation codes, or raw PII in logs.
 
 ## Correlation
-- Worker generates/accepts `x-request-id` (sanitized) and returns it in response body/header.
-- Worker forwards `requestId` to GAS webhook payload and `x-request-id` header.
-- GAS uses incoming `requestId` when valid for audit context; falls back to generated `req-<uuid>`.
+- Worker always generates a server-owned UUID as the canonical `requestId` and returns it in the response body/header.
+- A valid client-supplied `x-request-id` is retained only as separate `clientRequestId` diagnostic metadata. It never becomes the canonical audit key.
+- Worker forwards the canonical `requestId` to GAS webhook payload and `x-request-id` header, including MCP tool calls.
+- GAS uses the incoming canonical `requestId` when valid for audit context; otherwise it generates `req-<uuid>`.
 
 Use `x-request-id` to correlate:
 1. Client response/request-id
@@ -14,14 +15,15 @@ Use `x-request-id` to correlate:
 3. GAS audit rows (`Logs.requestId`) / error rows
 
 ## Safe log fields (Worker)
-Allowed: `ts,level,service,event,requestId,method,path,status,code,ok`.
+Allowed: `ts,level,service,event,requestId,clientRequestId,method,path,status,code,ok`. `clientRequestId` is optional and is never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
 ## Common failures
 - `401/403 AUTH_*` from proxy: admin token missing/invalid; GAS is authoritative.
 - `503 SERVICE_UNAVAILABLE`: missing webhook URL/secret config or upstream unreachable.
 - `502 UPSTREAM_ERROR`: GAS returned non-JSON/unexpected payload.
-- Booking create returns success with `sideEffects.notificationOrCalendar=failed` and `warnings[]`: booking row committed; notification/calendar side effect failed. Treat as post-commit side-effect failure, not booking-create failure.
+- Booking create/cancel/reschedule can return `sideEffects.committed=true` with independent `notification` and `calendar` outcomes. Create reports visitor/admin notification separately; cancel/reschedule report notification as one channel. Values are `ok`, `failed`, or `skipped`.
+- `warnings[]` uses explicit codes such as `NOTIFICATION_FAILED` and `CALENDAR_SYNC_FAILED`. The booking mutation is already committed when these warnings are returned. Treat them as post-commit reconciliation work, not as a failed booking mutation.
 
 ## Read-only checks
 - `GET /api/health`
