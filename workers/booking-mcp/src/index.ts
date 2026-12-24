@@ -912,11 +912,14 @@ export default {
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       try {
         return await handleApi(request, env, url, requestId, state);
-      } catch (error) {
-        console.error('gateway_api_error', {
+      } catch {
+        logEvent('error', {
+          event: 'api_error',
           requestId,
+          method: request.method,
           path: url.pathname,
-          message: error instanceof Error ? error.message : 'unknown'
+          status: 500,
+          code: 'INTERNAL_ERROR'
         });
         return jsonResponse(
           request,
@@ -963,10 +966,14 @@ export default {
           statusText: mcpResponse.statusText,
           headers
         });
-      } catch (error) {
-        console.error('gateway_mcp_error', {
+      } catch {
+        logEvent('error', {
+          event: 'mcp_error',
           requestId,
-          message: error instanceof Error ? error.message : 'unknown'
+          method: request.method,
+          path: url.pathname,
+          status: 500,
+          code: 'INTERNAL_ERROR'
         });
         return jsonResponse(
           request,
