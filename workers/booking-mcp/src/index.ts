@@ -395,10 +395,47 @@ function createConfirmationIssuer(secretInput: string) {
 
 type ConfirmationIssuer = ReturnType<typeof createConfirmationIssuer>;
 
-function mcpResult(result: ServiceResult, extra: JsonRecord = {}) {
+function mcpResult(
+  result: ServiceResult,
+  extra: JsonRecord = {},
+  trace?: { requestId?: string; action: string }
+) {
   const payload: JsonRecord = result.ok
     ? { ...result.body, ...extra }
     : { success: false, code: result.code, error: result.message, ...(result.retryAfter !== undefined ? { retryAfter: result.retryAfter } : {}) };
+  if (trace?.requestId) {
+    const warnings = result.ok && Array.isArray(result.body.warnings)
+      ? result.body.warnings.filter((item): item is string => item === 'NOTIFICATION_FAILED' || item === 'CALENDAR_SYNC_FAILED')
+      : [];
+    const rawSideEffects = result.ok ? asRecord(result.body.sideEffects) : null;
+    const sideEffects: JsonRecord = {};
+    if (rawSideEffects?.committed === true) {
+      sideEffects.committed = true;
+      const notification = asRecord(rawSideEffects.notification);
+      if (notification) {
+        const safeNotification: JsonRecord = {};
+        for (const key of ['visitor', 'admin']) {
+          const value = notification[key];
+          if (value === 'ok' || value === 'failed' || value === 'skipped') safeNotification[key] = value;
+        }
+        if (Object.keys(safeNotification).length) sideEffects.notification = safeNotification;
+      } else if (rawSideEffects.notification === 'ok' || rawSideEffects.notification === 'failed' || rawSideEffects.notification === 'skipped') {
+        sideEffects.notification = rawSideEffects.notification;
+      }
+      if (rawSideEffects.calendar === 'ok' || rawSideEffects.calendar === 'failed' || rawSideEffects.calendar === 'skipped') {
+        sideEffects.calendar = rawSideEffects.calendar;
+      }
+    }
+    logEvent(!result.ok ? (result.status >= 500 ? 'error' : 'warn') : warnings.length ? 'warn' : 'info', {
+      event: 'mcp_tool_result',
+      requestId: trace.requestId,
+      action: trace.action,
+      status: result.status,
+      code: result.ok ? (warnings[0] || 'OK') : result.code,
+      ...(warnings.length ? { warnings: Array.from(new Set(warnings)) } : {}),
+      ...(Object.keys(sideEffects).length ? { sideEffects } : {})
+    });
+  }
   return {
     content: [{ type: 'text' as const, text: JSON.stringify(payload, null, 2) }],
     structuredContent: payload,
@@ -505,10 +542,10 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         typeof cleanArgs.idempotencyKey === 'string' && cleanArgs.idempotencyKey
           ? cleanArgs
           : { ...cleanArgs, idempotencyKey: `mcp-${verified.jti}` };
-      return mcpResult(await execute(confirmedArgs));
+      return mcpResult(await execute(confirmedArgs), {}, { requestId: context.requestId, action });
     }
     const previewResult = await preview();
-    if (!previewResult.ok) return mcpResult(previewResult);
+    if (!previewResult.ok) return mcpResult(previewResult, {}, { requestId: context.requestId, action });
     const grant = await confirmations.issue(action, cleanArgs);
     return mcpResult(previewResult, {
       requiresConfirmation: true,
@@ -516,7 +553,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
       confirmationExpiresAt: grant.expiresAt,
       nextStep:
         'Tunjukkan pratinjau ke manusia. Hanya setelah disetujui, panggil tool yang sama dengan argumen identik, confirm: true, dan confirmationToken.'
-    });
+    }, { requestId: context.requestId, action });
   }
 
   server.registerTool(
@@ -534,7 +571,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         openWorldHint: false
       }
     },
-    async () => mcpResult(await service.getConfig(context))
+    async () => mcpResult(await service.getConfig(context), {}, { requestId: context.requestId, action: 'get_booking_config' })
   );
 
   server.registerTool(
@@ -552,7 +589,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         openWorldHint: false
       }
     },
-    async ({ date }) => mcpResult(await service.getSlots(date, context))
+    async ({ date }) => mcpResult(await service.getSlots(date, context), {}, { requestId: context.requestId, action: 'get_available_slots' })
   );
 
   server.registerTool(
@@ -603,7 +640,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
       }
     },
     async ({ bookingId, confirmationCode }) =>
-      mcpResult(await service.lookupBooking({ bookingId, confirmationCode }, context))
+      mcpResult(await service.lookupBooking({ bookingId, confirmationCode }, context), {}, { requestId: context.requestId, action: 'lookup_booking' })
   );
 
   server.registerTool(
