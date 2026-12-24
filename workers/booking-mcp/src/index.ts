@@ -45,10 +45,14 @@ function asRecord(value: unknown): JsonRecord | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as JsonRecord) : null;
 }
 
-function requestIdFor(request: Request): string {
-  const supplied = String(request.headers.get('x-request-id') || '').trim();
-  if (/^[A-Za-z0-9._-]{1,64}$/.test(supplied)) return supplied;
+function requestIdFor(_request: Request): string {
+  // The server-generated ID is the canonical audit/correlation key.
   return crypto.randomUUID();
+}
+
+function clientRequestIdFor(request: Request): string {
+  const supplied = String(request.headers.get('x-request-id') || '').trim();
+  return /^[A-Za-z0-9._-]{1,64}$/.test(supplied) ? supplied : '';
 }
 
 function clientIdFor(request: Request): string {
@@ -86,6 +90,15 @@ function baseHeaders(request: Request, env: Env, requestId: string): Record<stri
   return headers;
 }
 
+type LogLevel = 'info' | 'warn' | 'error';
+function logEvent(level: LogLevel, event: Record<string, unknown>): void {
+  const payload = { ts: new Date().toISOString(), level, service: 'rans-booking-mcp', ...event };
+  const line = JSON.stringify(payload);
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.log(line);
+}
+
 function jsonResponse(
   request: Request,
   env: Env,
@@ -121,10 +134,50 @@ function serviceResponse(
   result: ServiceResult
 ): Response {
   if (!result.ok) {
+    logEvent(result.status >= 500 ? 'error' : 'warn', {
+      event: 'api_result',
+      requestId,
+      method: request.method,
+      path: new URL(request.url).pathname,
+      status: result.status,
+      code: result.code
+    });
     return jsonResponse(request, env, requestId, failureBody(result, requestId), result.status, {
       ...(result.retryAfter !== undefined ? { 'retry-after': String(result.retryAfter) } : {})
     });
   }
+  const responseWarnings = Array.isArray(result.body.warnings)
+    ? result.body.warnings.filter((item): item is string => item === 'NOTIFICATION_FAILED' || item === 'CALENDAR_SYNC_FAILED')
+    : [];
+  const rawSideEffects = asRecord(result.body.sideEffects);
+  const safeSideEffects: JsonRecord = {};
+  if (rawSideEffects?.committed === true) {
+    safeSideEffects.committed = true;
+    const rawNotification = asRecord(rawSideEffects.notification);
+    if (rawNotification) {
+      const notification: JsonRecord = {};
+      for (const key of ['visitor', 'admin']) {
+        const value = rawNotification[key];
+        if (value === 'ok' || value === 'failed' || value === 'skipped') notification[key] = value;
+      }
+      if (Object.keys(notification).length) safeSideEffects.notification = notification;
+    } else if (rawSideEffects.notification === 'ok' || rawSideEffects.notification === 'failed' || rawSideEffects.notification === 'skipped') {
+      safeSideEffects.notification = rawSideEffects.notification;
+    }
+    if (rawSideEffects.calendar === 'ok' || rawSideEffects.calendar === 'failed' || rawSideEffects.calendar === 'skipped') {
+      safeSideEffects.calendar = rawSideEffects.calendar;
+    }
+  }
+  logEvent(responseWarnings.length ? 'warn' : 'info', {
+    event: 'api_result',
+    requestId,
+    method: request.method,
+    path: new URL(request.url).pathname,
+    status: result.status,
+    ok: true,
+    ...(responseWarnings.length ? { warnings: Array.from(new Set(responseWarnings)) } : {}),
+    ...(Object.keys(safeSideEffects).length ? { sideEffects: safeSideEffects } : {})
+  });
   return jsonResponse(
     request,
     env,
@@ -342,10 +395,47 @@ function createConfirmationIssuer(secretInput: string) {
 
 type ConfirmationIssuer = ReturnType<typeof createConfirmationIssuer>;
 
-function mcpResult(result: ServiceResult, extra: JsonRecord = {}) {
+function mcpResult(
+  result: ServiceResult,
+  extra: JsonRecord = {},
+  trace?: { requestId?: string; action: string }
+) {
   const payload: JsonRecord = result.ok
     ? { ...result.body, ...extra }
     : { success: false, code: result.code, error: result.message, ...(result.retryAfter !== undefined ? { retryAfter: result.retryAfter } : {}) };
+  if (trace?.requestId) {
+    const warnings = result.ok && Array.isArray(result.body.warnings)
+      ? result.body.warnings.filter((item): item is string => item === 'NOTIFICATION_FAILED' || item === 'CALENDAR_SYNC_FAILED')
+      : [];
+    const rawSideEffects = result.ok ? asRecord(result.body.sideEffects) : null;
+    const sideEffects: JsonRecord = {};
+    if (rawSideEffects?.committed === true) {
+      sideEffects.committed = true;
+      const notification = asRecord(rawSideEffects.notification);
+      if (notification) {
+        const safeNotification: JsonRecord = {};
+        for (const key of ['visitor', 'admin']) {
+          const value = notification[key];
+          if (value === 'ok' || value === 'failed' || value === 'skipped') safeNotification[key] = value;
+        }
+        if (Object.keys(safeNotification).length) sideEffects.notification = safeNotification;
+      } else if (rawSideEffects.notification === 'ok' || rawSideEffects.notification === 'failed' || rawSideEffects.notification === 'skipped') {
+        sideEffects.notification = rawSideEffects.notification;
+      }
+      if (rawSideEffects.calendar === 'ok' || rawSideEffects.calendar === 'failed' || rawSideEffects.calendar === 'skipped') {
+        sideEffects.calendar = rawSideEffects.calendar;
+      }
+    }
+    logEvent(!result.ok ? (result.status >= 500 ? 'error' : 'warn') : warnings.length ? 'warn' : 'info', {
+      event: 'mcp_tool_result',
+      requestId: trace.requestId,
+      action: trace.action,
+      status: result.status,
+      code: result.ok ? (warnings[0] || 'OK') : result.code,
+      ...(warnings.length ? { warnings: Array.from(new Set(warnings)) } : {}),
+      ...(Object.keys(sideEffects).length ? { sideEffects } : {})
+    });
+  }
   return {
     content: [{ type: 'text' as const, text: JSON.stringify(payload, null, 2) }],
     structuredContent: payload,
@@ -426,8 +516,8 @@ const cancelBookingArgsSchema = z
   })
   .strict();
 
-function createServer(service: BookingService, confirmations: ConfirmationIssuer, clientId: string) {
-  const context = { clientId };
+function createServer(service: BookingService, confirmations: ConfirmationIssuer, clientId: string, requestId: string) {
+  const context = { clientId, requestId };
   const server = new McpServer({ name: 'rans-booking-mcp', version: '1.0.0' });
 
   async function confirmedMutation(
@@ -452,10 +542,10 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         typeof cleanArgs.idempotencyKey === 'string' && cleanArgs.idempotencyKey
           ? cleanArgs
           : { ...cleanArgs, idempotencyKey: `mcp-${verified.jti}` };
-      return mcpResult(await execute(confirmedArgs));
+      return mcpResult(await execute(confirmedArgs), {}, { requestId: context.requestId, action });
     }
     const previewResult = await preview();
-    if (!previewResult.ok) return mcpResult(previewResult);
+    if (!previewResult.ok) return mcpResult(previewResult, {}, { requestId: context.requestId, action });
     const grant = await confirmations.issue(action, cleanArgs);
     return mcpResult(previewResult, {
       requiresConfirmation: true,
@@ -463,7 +553,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
       confirmationExpiresAt: grant.expiresAt,
       nextStep:
         'Tunjukkan pratinjau ke manusia. Hanya setelah disetujui, panggil tool yang sama dengan argumen identik, confirm: true, dan confirmationToken.'
-    });
+    }, { requestId: context.requestId, action });
   }
 
   server.registerTool(
@@ -481,7 +571,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         openWorldHint: false
       }
     },
-    async () => mcpResult(await service.getConfig(context))
+    async () => mcpResult(await service.getConfig(context), {}, { requestId: context.requestId, action: 'get_booking_config' })
   );
 
   server.registerTool(
@@ -499,7 +589,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
         openWorldHint: false
       }
     },
-    async ({ date }) => mcpResult(await service.getSlots(date, context))
+    async ({ date }) => mcpResult(await service.getSlots(date, context), {}, { requestId: context.requestId, action: 'get_available_slots' })
   );
 
   server.registerTool(
@@ -550,7 +640,7 @@ function createServer(service: BookingService, confirmations: ConfirmationIssuer
       }
     },
     async ({ bookingId, confirmationCode }) =>
-      mcpResult(await service.lookupBooking({ bookingId, confirmationCode }, context))
+      mcpResult(await service.lookupBooking({ bookingId, confirmationCode }, context), {}, { requestId: context.requestId, action: 'lookup_booking' })
   );
 
   server.registerTool(
@@ -665,7 +755,7 @@ async function handleApi(
     );
   }
   const clientId = clientIdFor(request);
-  const context = { clientId };
+  const context = { clientId, requestId };
 
   if (route === '/api/health') {
     return jsonResponse(
@@ -705,13 +795,26 @@ async function handleApi(
   }
 
   if (route === '/api/webhook/proxy') {
+    const proxyResponse = (body: unknown, status = 200): Response => {
+      const record = asRecord(body);
+      const failed = status >= 400 || record?.success === false;
+      logEvent(status >= 500 ? 'error' : failed ? 'warn' : 'info', {
+        event: 'api_result',
+        requestId,
+        method: request.method,
+        path: route,
+        status,
+        code: String(record?.code || (record?.success === false ? 'UPSTREAM_FAILURE' : 'OK'))
+      });
+      return jsonResponse(request, env, requestId, record ? { ...record, requestId } : body, status);
+    };
     const payload = asRecord(parsed.body);
     const action = String(payload?.action || '').trim();
     const allowed = new Set([
       'ping_test','get_booking_config','get_slots','create_booking','admin_login','admin_google_login','get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar','lookup_public_booking','public_cancel_booking','public_reschedule_booking'
     ]);
     if (!payload || !allowed.has(action)) {
-      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
+      return proxyResponse({ success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
     }
     // Lightweight boundary checks; GAS remains authoritative for auth/permissions.
     const token = String((payload as any).token || '').trim();
@@ -719,31 +822,31 @@ async function handleApi(
       'get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar'
     ]);
     if (needsToken.has(action) && !token) {
-      return jsonResponse(request, env, requestId, { success: false, code: 'AUTH_REQUIRED', error: 'Sesi admin diperlukan.', requestId }, 401);
+      return proxyResponse({ success: false, code: 'AUTH_REQUIRED', error: 'Sesi admin diperlukan.', requestId }, 401);
     }
     if (action === 'admin_login' && !String((payload as any).key || '').trim()) {
-      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kunci admin diperlukan.', requestId }, 400);
+      return proxyResponse({ success: false, code: 'INVALID_REQUEST', error: 'Kunci admin diperlukan.', requestId }, 400);
     }
     if (action === 'admin_google_login' && !String((payload as any).credential || '').trim()) {
-      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kredensial Google diperlukan.', requestId }, 400);
+      return proxyResponse({ success: false, code: 'INVALID_REQUEST', error: 'Kredensial Google diperlukan.', requestId }, 400);
     }
     if ((action === 'lookup_public_booking' || action === 'public_cancel_booking' || action === 'public_reschedule_booking')) {
       if (!String((payload as any).bookingId || '').trim() || !String((payload as any).confirmationCode || '').trim()) {
-        return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'ID reservasi dan kode konfirmasi diperlukan.', requestId }, 400);
+        return proxyResponse({ success: false, code: 'INVALID_REQUEST', error: 'ID reservasi dan kode konfirmasi diperlukan.', requestId }, 400);
       }
     }
     const webhookUrl = String(env.RANS_BOOKING_WEBHOOK_URL || '').trim();
     const webhookSecret = String(env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
-    if (!webhookUrl) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
-    if (!webhookSecret) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.', requestId }, 503);
+    if (!webhookUrl) return proxyResponse({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
+    if (!webhookSecret) return proxyResponse({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.', requestId }, 503);
 
-    const forward = { ...payload, action };
+    const forward = { ...payload, action, requestId };
     delete (forward as any).webhookSecret;
 
     const postToGas = async (bodyPayload: Record<string, unknown>) => {
       const upstream = await fetch(webhookUrl, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        headers: { 'content-type': 'application/json', accept: 'application/json', 'x-request-id': requestId },
         body: JSON.stringify({ ...bodyPayload, webhookSecret }),
         signal: AbortSignal.timeout(20000)
       });
@@ -759,30 +862,30 @@ async function handleApi(
         const authCheck = await postToGas({ action: 'get_auth_me', token });
         const authData = authCheck.data;
         if (!authData) {
-          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
+          return proxyResponse({ success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
         }
         if (authData.success !== true) {
           const code = String(authData.code || '');
           const authFail = code === 'AUTH_REQUIRED' || code === 'AUTH_INVALID' || code === 'INVALID_TOKEN' || code === 'UNAUTHORIZED';
           if (authFail) {
-            return jsonResponse(request, env, requestId, {
+            return proxyResponse({
               success: false,
               code: 'AUTH_REQUIRED',
               error: String(authData.error || 'Sesi admin tidak valid atau kedaluwarsa.'),
               requestId
             }, 401);
           }
-          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
+          return proxyResponse({ success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
         }
       }
 
       const { upstream, data } = await postToGas(forward);
       if (!data) {
-        return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.', requestId }, 502);
+        return proxyResponse({ success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.', requestId }, 502);
       }
-      return jsonResponse(request, env, requestId, data, upstream.ok ? 200 : 502);
+      return proxyResponse(data, upstream.ok ? 200 : 502);
     } catch {
-      return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
+      return proxyResponse({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
     }
   }
 
@@ -844,7 +947,16 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const requestId = requestIdFor(request);
+    const clientRequestId = clientRequestIdFor(request);
+    const clientRequestIdHash = clientRequestId ? (await sha256Hex(clientRequestId)).slice(0, 16) : '';
     const state = gatewayFor(env);
+    logEvent('info', {
+      event: 'request_received',
+      requestId,
+      ...(clientRequestIdHash ? { clientRequestIdHash } : {}),
+      method: request.method,
+      path: url.pathname
+    });
 
     if (request.method === 'OPTIONS') {
       const headers = baseHeaders(request, env, requestId);
@@ -864,10 +976,14 @@ export default {
       try {
         return await handleApi(request, env, url, requestId, state);
       } catch (error) {
-        console.error('gateway_api_error', {
+        logEvent('error', {
+          event: 'api_error',
           requestId,
+          method: request.method,
           path: url.pathname,
-          message: error instanceof Error ? error.message : 'unknown'
+          status: 500,
+          code: 'INTERNAL_ERROR',
+          errorType: error instanceof Error ? error.name : 'UnknownError'
         });
         return jsonResponse(
           request,
@@ -892,9 +1008,17 @@ export default {
           enableJsonResponse: true,
           sessionIdGenerator: undefined
         });
-        server = createServer(state.service, state.confirmations, clientIdFor(request));
+        server = createServer(state.service, state.confirmations, clientIdFor(request), requestId);
         await server.connect(transport);
         const mcpResponse = await transport.handleRequest(request);
+        logEvent(mcpResponse.status >= 500 ? 'error' : mcpResponse.status >= 400 ? 'warn' : 'info', {
+          event: 'mcp_result',
+          requestId,
+          method: request.method,
+          path: url.pathname,
+          status: mcpResponse.status,
+          code: mcpResponse.status >= 400 ? 'MCP_HTTP_ERROR' : 'OK'
+        });
         const headers = new Headers(mcpResponse.headers);
         const corsHeaders = baseHeaders(request, env, requestId);
         for (const [key, value] of Object.entries(corsHeaders)) {
@@ -907,9 +1031,14 @@ export default {
           headers
         });
       } catch (error) {
-        console.error('gateway_mcp_error', {
+        logEvent('error', {
+          event: 'mcp_error',
           requestId,
-          message: error instanceof Error ? error.message : 'unknown'
+          method: request.method,
+          path: url.pathname,
+          status: 500,
+          code: 'INTERNAL_ERROR',
+          errorType: error instanceof Error ? error.name : 'UnknownError'
         });
         return jsonResponse(
           request,

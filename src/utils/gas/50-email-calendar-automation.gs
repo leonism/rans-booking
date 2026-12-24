@@ -79,25 +79,27 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
   options = options || {};
   var actor = options.actor || "System";
   var lifecycle = !!lifecycleEmailMeta_(templateKey);
+  var returnStatus = options.returnStatus === true;
+  function result(status) { return returnStatus ? { status: status } : (status === "ok"); }
 
   if (!booking || !booking.email || booking.email.indexOf("@") === -1) {
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Email penerima tidak valid/kosong");
-    return false;
+    return result("skipped");
   }
 
   var eventKey = visitorEventKeyForTemplate_(templateKey);
   if (!options.bypassVisitorEventCheck && eventKey) {
     if (typeof isVisitorEventEnabled_ === "function" && !isVisitorEventEnabled_(config, eventKey)) {
       if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi event dinonaktifkan");
-      return false;
+      return result("skipped");
     }
     if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false) {
       if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
-      return false;
+      return result("skipped");
     }
   } else if (typeof isVisitorEventEnabled_ !== "function" && config.emailNotificationVisitor === false && !options.bypassVisitorEventCheck) {
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "skipped", actor, "Notifikasi email pengunjung dinonaktifkan");
-    return false;
+    return result("skipped");
   }
 
   var templates = config.emailTemplates || {};
@@ -115,22 +117,27 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
       name: config.organizationName || ORG_NAME
     });
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "sent", actor, "Subjek: " + subject);
-    return true;
+    return result("ok");
   } catch (e) {
     var errMsg = (e && e.message) ? e.message : String(e);
     if (lifecycle) logLifecycleEmail_(templateKey, booking, "failed", actor, "Gagal kirim: " + errMsg);
-    return false;
+    return result("failed");
   }
 }
 
-function sendAdminBookingNotification_(booking, config) {
-  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return false;
-  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return false;
+function sendAdminBookingNotification_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function result(status, attempted, failed) {
+    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : ((attempted || 0) > 0);
+  }
+  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0);
+  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0);
 
   var recipients = typeof getAdminRecipientEmails_ === "function"
     ? getAdminRecipientEmails_(config)
     : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
-  if (!recipients.length) return false;
+  if (!recipients.length) return result("skipped", 0, 0);
 
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + formatDisplayDate_(booking.visitDate, config.dateFormat) + ")";
   var body =
@@ -148,14 +155,16 @@ function sendAdminBookingNotification_(booking, config) {
     "Status: " + booking.status + "\n\n" +
     "Buka Dashboard Admin untuk memverifikasi reservasi ini.";
 
+  var failed = 0;
   for (var i = 0; i < recipients.length; i++) {
     try {
       GmailApp.sendEmail(recipients[i], subject, body, { name: "RAnS Booking Bot" });
     } catch (e) {
+      failed++;
       // continue to other recipients
     }
   }
-  return true;
+  return result(failed ? "failed" : "ok", recipients.length, failed);
 }
 
 function sendAdminInviteEmail_(user, role, actor, config) {
@@ -327,16 +336,17 @@ function sendDeclineEmail_(booking, reason, config, actor) {
   sendTemplateEmail_("rejectionNotification", booking, config, null, { actor: actor || "System" });
 }
 
-function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config, actor) {
-  if (!booking) return;
+function sendScheduleChangeEmail_(booking, previousVisitDate, previousStart, previousEnd, config, actor, options) {
+  options = options || {};
+  if (!booking) return options.returnStatus === true ? { status: "skipped" } : undefined;
 
   var tz = typeof normalizeTimezone_ === "function" ? normalizeTimezone_(config.timezone) : (config.timezone || "WIB");
   var oldDate = formatDisplayDate_(previousVisitDate, config.dateFormat);
   var oldTime = formatTimeForDisplay_(previousStart, config.timeFormat) + " - " + formatTimeForDisplay_(previousEnd, config.timeFormat) + " " + tz;
-  sendTemplateEmail_("scheduleChange", booking, config, {
+  return sendTemplateEmail_("scheduleChange", booking, config, {
     previousVisitDate: oldDate,
     previousTimeSlot: oldTime
-  }, { actor: actor || "System" });
+  }, { actor: actor || "System", returnStatus: options.returnStatus === true });
 }
 
 function textToHtml_(text) {
@@ -461,7 +471,9 @@ function findBookingCalendarEvent_(calendar, booking, payload) {
     try {
       var byId = CalendarApp.getEventById(eventId);
       if (byId) return byId;
-    } catch (e) {}
+    } catch (eventLookupErr) {
+      throw eventLookupErr;
+    }
   }
   if (!calendar || !payload || isNaN(payload.startDateTime.getTime())) return null;
   try {
@@ -469,7 +481,9 @@ function findBookingCalendarEvent_(calendar, booking, payload) {
     for (var i = 0; i < events.length; i++) {
       if (String(events[i].getDescription() || "").indexOf(payload.marker) !== -1) return events[i];
     }
-  } catch (scanErr) {}
+  } catch (scanErr) {
+    throw scanErr;
+  }
   return null;
 }
 
@@ -490,18 +504,21 @@ function applyCalendarEventFields_(event, booking, payload) {
   }
 }
 
-function upsertApprovedBookingCalendarEvent_(booking, config) {
-  if (!booking || !booking.id) return booking;
-  if (String(booking.status || "") !== "approved") return booking;
-  if (!booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return booking;
+function upsertApprovedBookingCalendarEvent_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function finish(value, status) { return returnStatus ? { booking: value, status: status } : value; }
+  if (!booking || !booking.id) return finish(booking, "skipped");
+  if (String(booking.status || "") !== "approved") return finish(booking, "skipped");
+  if (!booking.visitDate || !booking.timeSlotStart || !booking.timeSlotEnd) return finish(booking, "skipped");
 
   var cfg = config || getSystemConfig_();
   var calSettings = getCalendarSettings_(cfg);
-  if (calSettings.enabled === false) return booking;
+  if (calSettings.enabled === false) return finish(booking, "skipped");
 
   var payload = buildBookingCalendarPayload_(booking, cfg);
   if (isNaN(payload.startDateTime.getTime()) || isNaN(payload.endDateTime.getTime()) || payload.endDateTime <= payload.startDateTime) {
-    return booking;
+    return finish(booking, "skipped");
   }
 
   var resolved = resolveBookingCalendar_(cfg);
@@ -513,8 +530,8 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
     try {
       applyCalendarEventFields_(event, booking, payload);
     } catch (updateErr) {
-      // If updating fails (e.g. moved between calendars / invalid event), recreate.
-      try { event.deleteEvent(); } catch (delErr) {}
+      // If updating fails, remove the stale event before creating its replacement.
+      try { event.deleteEvent(); } catch (delErr) { throw delErr; }
       event = null;
     }
   }
@@ -534,46 +551,42 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
   }
 
   var eventId = "";
-  try { eventId = String(event.getId() || "").trim(); } catch (idErr) {}
+  try { eventId = String(event.getId() || "").trim(); } catch (idErr) { throw idErr; }
+  if (!eventId) throw new Error("Calendar event ID was not returned after upsert.");
   var syncedAt = new Date().toISOString();
   var persisted = persistBookingCalendarFields_(booking.id, {
     calendarEventId: eventId,
     calendarSyncedAt: syncedAt,
     calendarId: calendarId
   });
-  if (persisted) return persisted;
-  booking.calendarEventId = eventId;
-  booking.calendarSyncedAt = syncedAt;
-  booking.calendarId = calendarId;
-  return booking;
+  if (!persisted) throw new Error("Unable to persist calendar event metadata for booking " + booking.id + ".");
+  return finish(persisted, "ok");
 }
 
-function removeBookingCalendarEvent_(booking, config) {
-  if (!booking || !booking.id) return booking;
+function removeBookingCalendarEvent_(booking, config, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function finish(value, status) { return returnStatus ? { booking: value, status: status } : value; }
+  if (!booking || !booking.id) return finish(booking, "skipped");
   var cfg = config || getSystemConfig_();
   var calSettings = getCalendarSettings_(cfg);
   var hadSync = !!(booking.calendarEventId || booking.calendarSyncedAt || booking.calendarId);
-  // If sync is disabled and this booking was never synced, nothing to clean up.
-  if (calSettings.enabled === false && !hadSync) return booking;
+  // If sync is disabled and this booking was never synced, nothing needs cleanup.
+  if (calSettings.enabled === false && !hadSync) return finish(booking, "skipped");
 
   var payload = null;
-  try {
-    if (booking.visitDate && booking.timeSlotStart && booking.timeSlotEnd) {
-      payload = buildBookingCalendarPayload_(booking, cfg);
-    }
-  } catch (e) {}
-
-  var calendar = null;
-  try {
-    calendar = resolveBookingCalendar_(cfg).calendar;
-  } catch (resolveErr) {
-    calendar = null;
+  if (booking.visitDate && booking.timeSlotStart && booking.timeSlotEnd) {
+    payload = buildBookingCalendarPayload_(booking, cfg);
   }
 
+  var calendar = resolveBookingCalendar_(cfg).calendar;
   var event = null;
   var eventId = String(booking.calendarEventId || "").trim();
+  if (hadSync && !eventId && !payload) {
+    throw new Error("Cannot locate a previously synced calendar event for booking " + booking.id + ".");
+  }
   if (eventId) {
-    try { event = CalendarApp.getEventById(eventId); } catch (e) {}
+    event = CalendarApp.getEventById(eventId);
   }
   if (!event && calendar && payload) {
     event = findBookingCalendarEvent_(calendar, booking, payload);
@@ -581,6 +594,7 @@ function removeBookingCalendarEvent_(booking, config) {
   if (event) {
     try { event.deleteEvent(); } catch (delErr) {
       appendErrorLog_("WARN", "removeBookingCalendarEvent_", booking.id, String(delErr), delErr && delErr.stack ? delErr.stack : "");
+      throw delErr;
     }
   }
 
@@ -590,36 +604,40 @@ function removeBookingCalendarEvent_(booking, config) {
       calendarSyncedAt: "",
       calendarId: ""
     });
-    if (persisted) return persisted;
-    delete booking.calendarEventId;
-    delete booking.calendarSyncedAt;
-    delete booking.calendarId;
+    if (!persisted) throw new Error("Unable to persist calendar cleanup metadata for booking " + booking.id + ".");
+    return finish(persisted, "ok");
   }
-  return booking;
+  return finish(booking, "skipped");
 }
 
-function syncBookingCalendarLifecycle_(booking, config, previousStatus) {
-  if (!booking) return booking;
+function syncBookingCalendarLifecycle_(booking, config, previousStatus, options) {
+  options = options || {};
+  var returnStatus = options.returnStatus === true;
+  function result(value, outcome) { return returnStatus ? { booking: value, status: outcome } : value; }
+  if (!booking) return result(booking, "skipped");
   var cfg = config || getSystemConfig_();
   var status = String(booking.status || "");
   var prev = String(previousStatus == null ? "" : previousStatus);
   try {
     if (status === "approved") {
-      return upsertApprovedBookingCalendarEvent_(booking, cfg);
+      var upsertResult = upsertApprovedBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(upsertResult && upsertResult.booking ? upsertResult.booking : booking, upsertResult && upsertResult.status ? upsertResult.status : "failed");
     }
     if (status === "declined" || status === "cancelled" || status === "no_show") {
-      return removeBookingCalendarEvent_(booking, cfg);
+      var removeResult = removeBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(removeResult && removeResult.booking ? removeResult.booking : booking, removeResult && removeResult.status ? removeResult.status : "failed");
     }
     // pending/completed: keep completed events, no event for pending. Clean up if pending has stale sync.
     if (status === "pending" && (booking.calendarEventId || booking.calendarSyncedAt)) {
-      return removeBookingCalendarEvent_(booking, cfg);
+      var pendingCleanupResult = removeBookingCalendarEvent_(booking, cfg, { returnStatus: true });
+      return result(pendingCleanupResult && pendingCleanupResult.booking ? pendingCleanupResult.booking : booking, pendingCleanupResult && pendingCleanupResult.status ? pendingCleanupResult.status : "failed");
     }
     // completed keeps event per approved lifecycle; do not remove.
-    return booking;
+    return result(booking, "skipped");
   } catch (err) {
     appendErrorLog_("WARN", "syncBookingCalendarLifecycle_", booking.id, String(err), err && err.stack ? err.stack : "");
     Logger.log("Calendar sync warning (" + booking.id + ", " + prev + "->" + status + "): " + err.toString());
-    return booking;
+    return result(booking, "failed");
   }
 }
 

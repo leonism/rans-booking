@@ -391,3 +391,59 @@ test('GAS idempotency same key different payload returns conflict (sheet fallbac
   const b = context.idemGet_('create_booking', 'conflict@example.com', { action:'create_booking', booking:{ email:'conflict@example.com', visitorName:'B' }, idempotencyKey:'k1' });
   assert.equal(b.conflict, true);
 });
+
+
+test('GAS post-commit notification and calendar helpers distinguish skipped, successful and failed outcomes', () => {
+  const { context } = loadGas();
+  const config = { emailNotificationVisitor: true, emailNotificationAdmin: true, emailTemplates: {} };
+  const booking = { id: 'RANS-TEST-1', email: 'visitor@example.com', visitorName: 'Test Visitor', visitDate: '2099-01-05', timeSlotStart: '10:00', timeSlotEnd: '11:00', visitorCount: 1, purpose: 'donation', status: 'pending' };
+  context.isVisitorEventEnabled_ = () => true;
+  context.isAdminEventEnabled_ = () => true;
+  context.getAdminRecipientEmails_ = () => ['admin-one@example.com', 'admin-two@example.com'];
+
+  const skipped = context.sendTemplateEmail_('pendingRegistration', { ...booking, email: '' }, config, null, { returnStatus: true });
+  assert.equal(skipped.status, 'skipped');
+
+  context.GmailApp.sendEmail = () => { throw new Error('mail transport unavailable'); };
+  const failedVisitor = context.sendTemplateEmail_('pendingRegistration', booking, config, null, { returnStatus: true });
+  assert.equal(failedVisitor.status, 'failed');
+
+  let sends = 0;
+  context.GmailApp.sendEmail = () => { sends += 1; };
+  const sentVisitor = context.sendTemplateEmail_('pendingRegistration', booking, config, null, { returnStatus: true });
+  assert.equal(sentVisitor.status, 'ok');
+  assert.equal(sends, 1);
+
+  context.GmailApp.sendEmail = () => { throw new Error('admin mail unavailable'); };
+  const failedAdmin = context.sendAdminBookingNotification_(booking, config, { returnStatus: true });
+  assert.equal(failedAdmin.status, 'failed');
+  assert.equal(failedAdmin.attempted, 2);
+  assert.equal(failedAdmin.failed, 2);
+
+  const originalUpsertCalendar = context.upsertApprovedBookingCalendarEvent_;
+  context.upsertApprovedBookingCalendarEvent_ = () => { throw new Error('calendar unavailable'); };
+  const calendar = context.syncBookingCalendarLifecycle_({ ...booking, status: 'approved' }, config, '', { returnStatus: true });
+  assert.equal(calendar.status, 'failed');
+  assert.equal(calendar.booking.id, booking.id);
+
+  context.upsertApprovedBookingCalendarEvent_ = originalUpsertCalendar;
+  const disabledCalendar = context.syncBookingCalendarLifecycle_(
+    { ...booking, status: 'approved' },
+    { ...config, calendarSettings: { enabled: false } },
+    '',
+    { returnStatus: true }
+  );
+  assert.equal(disabledCalendar.status, 'skipped');
+
+  const noCalendarWork = context.syncBookingCalendarLifecycle_({ ...booking, status: 'pending' }, config, '', { returnStatus: true });
+  assert.equal(noCalendarWork.status, 'skipped');
+
+  context.CalendarApp.getDefaultCalendar = () => { throw new Error('calendar lookup unavailable'); };
+  const failedCleanup = context.syncBookingCalendarLifecycle_(
+    { ...booking, status: 'cancelled', calendarEventId: 'existing-event' },
+    config,
+    'approved',
+    { returnStatus: true }
+  );
+  assert.equal(failedCleanup.status, 'failed');
+});

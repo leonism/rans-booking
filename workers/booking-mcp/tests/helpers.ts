@@ -8,6 +8,9 @@ export interface BackendState {
   config: Json;
   bookings: Map<string, Json>;
   calls: Record<string, number>;
+  requestIds: string[];
+  requestHeaderIds: string[];
+  requestIdActions: Array<{ action: string; requestId: string }>;
   createCalls: number;
   slotCapacity: number;
   createDelayMs: number;
@@ -103,6 +106,9 @@ export async function startBackend(): Promise<BackendState> {
     } as Json,
     bookings: new Map<string, Json>(),
     calls: {} as Record<string, number>,
+    requestIds: [] as string[],
+    requestHeaderIds: [] as string[],
+    requestIdActions: [] as Array<{ action: string; requestId: string }>,
     createCalls: 0,
     slotCapacity: 10,
     createDelayMs: 0,
@@ -110,6 +116,9 @@ export async function startBackend(): Promise<BackendState> {
     reset() {
       state.bookings.clear();
       state.calls = {};
+      state.requestIds = [];
+      state.requestHeaderIds = [];
+      state.requestIdActions = [];
       state.createCalls = 0;
       state.slotCapacity = 10;
       state.createDelayMs = 0;
@@ -200,7 +209,9 @@ export async function startBackend(): Promise<BackendState> {
       const response = {
         success: true,
         booking: publicBooking(booking),
-        message: 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
+        message: 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.',
+        sideEffects: { committed: true, notification: { visitor: 'failed', admin: 'ok' }, calendar: 'skipped' },
+        warnings: ['NOTIFICATION_FAILED']
       };
       if (idemKey) backendIdem.set(idemKey, response);
       return response;
@@ -244,7 +255,12 @@ export async function startBackend(): Promise<BackendState> {
       }
       booking.status = 'cancelled';
       booking.adminNotes = payload.reason || booking.adminNotes || '';
-      return { success: true, booking: publicBooking(booking), message: 'Reservasi berhasil dibatalkan.' };
+      return {
+        success: true,
+        booking: publicBooking(booking),
+        message: 'Reservasi berhasil dibatalkan.',
+        sideEffects: { committed: true, notification: 'ok', calendar: 'skipped' }
+      };
     }
 
     if (action === 'public_reschedule_booking') {
@@ -263,7 +279,12 @@ export async function startBackend(): Promise<BackendState> {
       booking.visitDate = visitDate;
       booking.timeSlotStart = next.start;
       booking.timeSlotEnd = next.end;
-      return { success: true, booking: publicBooking(booking), message: 'Jadwal reservasi berhasil diperbarui.' };
+      return {
+        success: true,
+        booking: publicBooking(booking),
+        message: 'Jadwal reservasi berhasil diperbarui.',
+        sideEffects: { committed: true, notification: 'ok', calendar: 'skipped' }
+      };
     }
 
     return { success: false, error: `Unknown action: ${action}` };
@@ -277,6 +298,8 @@ export async function startBackend(): Promise<BackendState> {
           json(res, { success: true, config: state.config });
           return;
         }
+        const requestHeaderId = String(req.headers['x-request-id'] || '');
+        if (requestHeaderId) state.requestHeaderIds.push(requestHeaderId);
         const chunks: Buffer[] = [];
         for await (const chunk of req) chunks.push(Buffer.from(chunk));
         const text = Buffer.concat(chunks).toString('utf8');
@@ -290,6 +313,11 @@ export async function startBackend(): Promise<BackendState> {
         if (String(payload.webhookSecret || '') !== 'test-webhook-secret') {
           json(res, { success: false, code: 'WEBHOOK_AUTH_INVALID', error: 'Permintaan webhook tidak diizinkan.' });
           return;
+        }
+        const action = String(payload.action || '');
+        if (typeof payload.requestId === 'string') {
+          state.requestIds.push(payload.requestId);
+          state.requestIdActions.push({ action, requestId: payload.requestId });
         }
         if (payload.action === 'get_booking_config') {
           bump('get_config');
