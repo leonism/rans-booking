@@ -108,6 +108,20 @@ Example MCP client config (stdio):
 }
 ```
 
+### Remote (Streamable HTTP, deployed)
+
+Cloudflare Worker: `workers/booking-mcp/` (same 6 tool names/schemas).
+
+- MCP endpoint: `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp`
+- Server card (SEP-2127): `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp/server-card`
+- Discovery: listed in `/.well-known/ai-catalog.json` (`application/mcp-server-card+json`)
+
+```bash
+claude mcp add --transport http rans-booking https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp
+```
+
+Worker config: set `RANS_BOOKING_WEBHOOK_URL` (preferred, GAS durable backend) or `RANS_BOOKING_API_BASE` for the upstream booking API.
+
 Safety: mutating tools require human confirmation in agent behavior; existing-booking mutations require `confirmationCode`.
 
 ## Recommended agent flow
@@ -119,12 +133,19 @@ Safety: mutating tools require human confirmation in agent behavior; existing-bo
 5. Create booking; report booking ID/status.
 6. For change/cancel: ask human for booking ID + confirmation code, then lookup first, confirm, then mutate.
 
+## Agent discovery
+
+- MCP server card: `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp/server-card` (`application/mcp-server-card+json`)
+- AI catalog: `/.well-known/ai-catalog.json`
+- API catalog: `/.well-known/api-catalog` (RFC 9727, links to OpenAPI)
+- Agent skills: `/.well-known/agent-skills/index.json` (booking skill: `/.well-known/agent-skills/booking-api/SKILL.md`)
+- Search for agents: `GET /.well-known/search?q={query}` (`text/markdown`, `Accept-Query: q`)
+- HTML/Markdown agent endpoint meta: `agent:endpoint` / `agent:instructions` / `agent:method` / `agent:documentation`
+
 ## Limits / notes
 
 - `idempotencyKey` supported for safe retries (local REST + GAS webhook + MCP tools); same key + different payload returns 409.
 - `dryRun:true` supported on create/cancel/reschedule (local REST + GAS create/cancel; local reschedule) to validate/preview without mutation.
-
-
 - Rate limits apply; handle 429 with retry.
 - Local Express mode is in-memory (not durable). Production stateful mode is GAS + Google Sheets.
 - Do not automate admin endpoints.

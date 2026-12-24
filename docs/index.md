@@ -69,7 +69,7 @@ features:
     <ul class="rans-home-list">
       <li><a href="/docs/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
       <li><a href="/docs/API">API Reference</a> — webhook/local endpoints and payloads.</li>
-      <li><a href="/docs/AI_AGENT">AI Agent / MCP</a> — machine booking flow and safety rules.</li>
+      <li><a href="/docs/AI_AGENT">AI Agent / MCP</a> — machine booking flow, MCP server card, and safety rules.</li>
       <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
       <li><a href="/docs/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
       <li><a href="/docs/GLOSSARY">Glossary</a> — RAnS domain terms.</li>
