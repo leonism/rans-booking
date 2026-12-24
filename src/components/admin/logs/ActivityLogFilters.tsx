@@ -76,8 +76,8 @@ export const ActivityLogFilters: React.FC<ActivityLogFiltersProps> = ({ filters,
         </NativeSelect>
       </AdminField>
     </div>
-    <div className="flex items-center gap-2">
-      <span className="mr-auto shrink-0 whitespace-nowrap text-xs text-slate-500" aria-live="polite">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="mr-auto min-w-0 text-xs text-slate-500" aria-live="polite">
         {isLoading ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-primary" aria-hidden="true" />

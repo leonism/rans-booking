@@ -13,7 +13,6 @@ interface AdminHeaderProps {
   dataMode?: DataMode | null;
   lastSyncedAt?: number | null;
   isLoading?: boolean;
-  syncError?: string;
   mobileTitle?: string;
   mobileSubtitle?: string;
   mobileIcon?: React.ReactNode;
@@ -48,7 +47,6 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   dataMode = null,
   lastSyncedAt = null,
   isLoading = false,
-  syncError,
   mobileTitle,
   mobileSubtitle,
   mobileIcon

@@ -108,9 +108,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   );
 
   const body = (
-    <div className="p-4 sm:p-6">
-      {children ? <div>{children}</div> : null}
-      <div className={`flex flex-col-reverse gap-2 pb-safe-dialog sm:flex-row sm:justify-end ${children ? 'mt-5' : 'mt-0'}`}>
+    <>
+      {children ? <div className="px-4 py-4 sm:px-6">{children}</div> : null}
+      <div className={`flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 pt-3 pb-safe-dialog sm:flex-row sm:justify-end sm:px-6 ${children ? '' : ''}`}>
         <button
           type="button"
           onClick={() => (isMobile ? requestCloseMobile() : requestClose())}
@@ -130,7 +130,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           {tr(confirmLabel)}
         </button>
       </div>
-    </div>
+    </>
   );
 
   if (isMobile) {

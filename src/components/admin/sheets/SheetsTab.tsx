@@ -62,7 +62,7 @@ export const SheetsTab: React.FC<SheetsTabProps> = ({
             <p className="text-xs font-medium text-sky-700 md:mt-1.5">{tr('Mode hanya-baca: pengaturan koneksi tidak dapat disimpan.')}</p>
           )}
           {!readOnly && hasUnsavedChanges && (
-            <p className="text-xs font-medium text-amber-700 md:mt-1.5">{tr('Ada perubahan koneksi yang belum disimpan.')}</p>
+            <p className="text-xs font-medium text-amber-700 md:mt-1.5">{tr('Ada perubahan belum disimpan. Simpan URL Webhook atau Spreadsheet ID di bagian terkait.')}</p>
           )}
         </div>
 

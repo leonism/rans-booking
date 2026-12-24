@@ -53,10 +53,6 @@ export const StatusCard: React.FC<StatusCardProps> = ({
     [statusBreakdown]
   );
 
-  const chartData: StatusChartPoint[] = statusData.length
-    ? statusData
-    : [{ key: 'empty', label: String(t('admin.kpi.noData')), value: 1, color: 'var(--color-chart-muted)' }];
-
   return (
     <KpiCardShell
       id="status"
@@ -79,24 +75,30 @@ export const StatusCard: React.FC<StatusCardProps> = ({
           <PieChartIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         </span>
       </div>
-      <ChartContainer config={statusChartConfig} className={KPI_CHART_CLASS}>
-        <PieChart margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
-          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-          <Pie
-            data={chartData}
-            dataKey="value"
-            nameKey="label"
-            innerRadius="55%"
-            outerRadius="95%"
-            paddingAngle={statusData.length > 1 ? 2 : 0}
-            strokeWidth={0}
-          >
-            {chartData.map((entry) => (
-              <Cell key={entry.key} fill={entry.color} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ChartContainer>
+      {statusData.length ? (
+        <ChartContainer config={statusChartConfig} className={KPI_CHART_CLASS}>
+          <PieChart margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+            <Pie
+              data={statusData}
+              dataKey="value"
+              nameKey="label"
+              innerRadius="55%"
+              outerRadius="95%"
+              paddingAngle={statusData.length > 1 ? 2 : 0}
+              strokeWidth={0}
+            >
+              {statusData.map((entry) => (
+                <Cell key={entry.key} fill={entry.color} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+      ) : (
+        <div className={`${KPI_CHART_CLASS} flex items-center justify-center rounded-xl bg-slate-50/80 ring-1 ring-slate-200/60`}>
+          <p className="px-3 text-center text-[length:var(--text-11)] font-medium text-slate-500">{String(t('admin.kpi.noData'))}</p>
+        </div>
+      )}
       <p className={`${KPI_CARD_META} flex items-center justify-between gap-2`}>
         <span>{String(t('admin.kpi.totalBookings', { count: statusTotal }))}</span>
         <span className="hidden items-center gap-0.5 text-[length:var(--text-11)] font-semibold text-brand-dark/90 opacity-0 transition-opacity sm:inline-flex sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 sm:group-focus-within:opacity-100">
