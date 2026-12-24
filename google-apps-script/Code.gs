@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b1eece558dd9";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b1eece558dd9";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b1eece558dd9";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+ea434bd16517";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source ea434bd16517";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build ea434bd16517";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -6234,7 +6234,9 @@ function findBookingCalendarEvent_(calendar, booking, payload) {
     try {
       var byId = CalendarApp.getEventById(eventId);
       if (byId) return byId;
-    } catch (e) {}
+    } catch (eventLookupErr) {
+      throw eventLookupErr;
+    }
   }
   if (!calendar || !payload || isNaN(payload.startDateTime.getTime())) return null;
   try {
@@ -6242,7 +6244,9 @@ function findBookingCalendarEvent_(calendar, booking, payload) {
     for (var i = 0; i < events.length; i++) {
       if (String(events[i].getDescription() || "").indexOf(payload.marker) !== -1) return events[i];
     }
-  } catch (scanErr) {}
+  } catch (scanErr) {
+    throw scanErr;
+  }
   return null;
 }
 
@@ -6287,7 +6291,7 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
       applyCalendarEventFields_(event, booking, payload);
     } catch (updateErr) {
       // If updating fails (e.g. moved between calendars / invalid event), recreate.
-      try { event.deleteEvent(); } catch (delErr) {}
+      try { event.deleteEvent(); } catch (delErr) { throw delErr; }
       event = null;
     }
   }
@@ -6307,7 +6311,8 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
   }
 
   var eventId = "";
-  try { eventId = String(event.getId() || "").trim(); } catch (idErr) {}
+  try { eventId = String(event.getId() || "").trim(); } catch (idErr) { throw idErr; }
+  if (!eventId) throw new Error("Calendar event ID was not returned after upsert.");
   var syncedAt = new Date().toISOString();
   var persisted = persistBookingCalendarFields_(booking.id, {
     calendarEventId: eventId,
@@ -6315,10 +6320,7 @@ function upsertApprovedBookingCalendarEvent_(booking, config) {
     calendarId: calendarId
   });
   if (persisted) return persisted;
-  booking.calendarEventId = eventId;
-  booking.calendarSyncedAt = syncedAt;
-  booking.calendarId = calendarId;
-  return booking;
+  throw new Error("Unable to persist calendar event metadata for booking " + booking.id + ".");
 }
 
 function removeBookingCalendarEvent_(booking, config) {
@@ -6340,13 +6342,13 @@ function removeBookingCalendarEvent_(booking, config) {
   try {
     calendar = resolveBookingCalendar_(cfg).calendar;
   } catch (resolveErr) {
-    calendar = null;
+    throw resolveErr;
   }
 
   var event = null;
   var eventId = String(booking.calendarEventId || "").trim();
   if (eventId) {
-    try { event = CalendarApp.getEventById(eventId); } catch (e) {}
+    try { event = CalendarApp.getEventById(eventId); } catch (eventLookupErr) { throw eventLookupErr; }
   }
   if (!event && calendar && payload) {
     event = findBookingCalendarEvent_(calendar, booking, payload);
@@ -6354,6 +6356,7 @@ function removeBookingCalendarEvent_(booking, config) {
   if (event) {
     try { event.deleteEvent(); } catch (delErr) {
       appendErrorLog_("WARN", "removeBookingCalendarEvent_", booking.id, String(delErr), delErr && delErr.stack ? delErr.stack : "");
+      throw delErr;
     }
   }
 
@@ -6364,9 +6367,7 @@ function removeBookingCalendarEvent_(booking, config) {
       calendarId: ""
     });
     if (persisted) return persisted;
-    delete booking.calendarEventId;
-    delete booking.calendarSyncedAt;
-    delete booking.calendarId;
+    throw new Error("Unable to persist calendar cleanup metadata for booking " + booking.id + ".");
   }
   return booking;
 }
