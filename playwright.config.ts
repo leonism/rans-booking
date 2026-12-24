@@ -15,7 +15,7 @@ export default defineConfig({
     : {
         command: 'npx vite build && PORT=4173 NODE_ENV=production npx tsx server.ts',
         url: baseURL,
-        reuseExistingServer: true,
+        reuseExistingServer: !process.env.CI,
         timeout: 180_000,
       },
 });
