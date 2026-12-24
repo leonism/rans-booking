@@ -312,6 +312,7 @@ export function makeEnv(webhookUrl: string, overrides: Record<string, string> = 
   envCounter += 1;
   return {
     RANS_BOOKING_WEBHOOK_URL: `${webhookUrl}?case=${envCounter}`,
+    RANS_BOOKING_WEBHOOK_SECRET: 'test-webhook-secret',
     MCP_CONFIRMATION_SECRET: 'test-confirmation-secret',
     ...overrides
   };

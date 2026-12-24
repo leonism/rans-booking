@@ -712,6 +712,25 @@ async function handleApi(
     if (!payload || !allowed.has(action)) {
       return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
     }
+    // Lightweight boundary checks; GAS remains authoritative for auth/permissions.
+    const token = String((payload as any).token || '').trim();
+    const needsToken = new Set([
+      'get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar'
+    ]);
+    if (needsToken.has(action) && !token) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'AUTH_REQUIRED', error: 'Sesi admin diperlukan.', requestId }, 401);
+    }
+    if (action === 'admin_login' && !String((payload as any).key || '').trim()) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kunci admin diperlukan.', requestId }, 400);
+    }
+    if (action === 'admin_google_login' && !String((payload as any).credential || '').trim()) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kredensial Google diperlukan.', requestId }, 400);
+    }
+    if ((action === 'lookup_public_booking' || action === 'public_cancel_booking' || action === 'public_reschedule_booking')) {
+      if (!String((payload as any).bookingId || '').trim() || !String((payload as any).confirmationCode || '').trim()) {
+        return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'ID reservasi dan kode konfirmasi diperlukan.', requestId }, 400);
+      }
+    }
     const webhookUrl = String(env.RANS_BOOKING_WEBHOOK_URL || '').trim();
     const webhookSecret = String(env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
     if (!webhookUrl) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
