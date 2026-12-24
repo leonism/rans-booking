@@ -442,6 +442,40 @@ function sanitizePublicManagedBooking(booking: JsonRecord): JsonRecord {
   return out;
 }
 
+const SIDE_EFFECT_STATUSES = new Set(['ok', 'failed', 'skipped']);
+const SIDE_EFFECT_WARNINGS = new Set(['NOTIFICATION_FAILED', 'CALENDAR_SYNC_FAILED']);
+
+function sanitizeSideEffectStatus(value: unknown): string | undefined {
+  return typeof value === 'string' && SIDE_EFFECT_STATUSES.has(value) ? value : undefined;
+}
+
+function sanitizeSideEffects(raw: unknown): JsonRecord | undefined {
+  const source = asRecord(raw);
+  if (!source || source.committed !== true) return undefined;
+  const out: JsonRecord = { committed: true };
+  const notification = asRecord(source.notification);
+  if (notification) {
+    const safeNotification: JsonRecord = {};
+    const visitor = sanitizeSideEffectStatus(notification.visitor);
+    const admin = sanitizeSideEffectStatus(notification.admin);
+    if (visitor) safeNotification.visitor = visitor;
+    if (admin) safeNotification.admin = admin;
+    if (Object.keys(safeNotification).length) out.notification = safeNotification;
+  } else {
+    const status = sanitizeSideEffectStatus(source.notification);
+    if (status) out.notification = status;
+  }
+  const calendar = sanitizeSideEffectStatus(source.calendar);
+  if (calendar) out.calendar = calendar;
+  return out;
+}
+
+function sanitizeSideEffectWarnings(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const warnings = raw.filter((item): item is string => typeof item === 'string' && SIDE_EFFECT_WARNINGS.has(item));
+  return warnings.length ? Array.from(new Set(warnings)) : undefined;
+}
+
 function sanitizeSlot(raw: unknown): JsonRecord | null {
   const slot = asRecord(raw);
   if (!slot) return null;
@@ -843,6 +877,10 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
         out.valid = response.body.valid !== false;
       }
       if (response.body.duplicate === true) out.duplicate = true;
+      const sideEffects = sanitizeSideEffects(response.body.sideEffects);
+      if (sideEffects) out.sideEffects = sideEffects;
+      const warnings = sanitizeSideEffectWarnings(response.body.warnings);
+      if (warnings) out.warnings = warnings;
       return { ok: true, status: response.body.dryRun === true ? 200 : 201, body: out };
     };
     return withIdempotency(
@@ -931,6 +969,10 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
       if (isValidTime(body.timeSlotStart)) out.timeSlotStart = body.timeSlotStart;
       if (isValidTime(body.timeSlotEnd)) out.timeSlotEnd = body.timeSlotEnd;
     }
+    const sideEffects = sanitizeSideEffects(body.sideEffects);
+    if (sideEffects) out.sideEffects = sideEffects;
+    const warnings = sanitizeSideEffectWarnings(body.warnings);
+    if (warnings) out.warnings = warnings;
     return { ok: true, status: 200, body: out };
   }
 
@@ -1062,7 +1104,7 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           ...(data.dryRun ? { dryRun: true } : {}),
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
         response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
