@@ -426,7 +426,7 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
   assert.equal(acceptedAdmin.attempted, 2);
   assert.equal(acceptedAdmin.failed, 0);
 
-  const logRows = sheets.get('Logs') || [];
+  const logRows = sheets.get('ActivityLogs') || [];
   const notificationRows = logRows.slice(1).filter((row: unknown[]) => String(row[2] || '').indexOf('EMAIL_') === 0);
   assert.ok(notificationRows.some((row: unknown[]) => row[2] === 'EMAIL_PENDING_REGISTRATION'));
   assert.ok(notificationRows.some((row: unknown[]) => row[2] === 'EMAIL_ADMIN_BOOKING' && row[5] === 'failed'));
