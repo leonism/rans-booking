@@ -100,6 +100,7 @@ test('MCP: read tools validate arguments and sanitize config', async () => {
     assert.equal(backend.requestIds.length > 0, true);
     assert.ok(backend.requestIds.every((id) => /^[0-9a-f-]{36}$/i.test(id)));
     assert.ok(backend.requestIds.every((id) => id !== 'mcp-test-10'));
+    assert.ok(backend.requestHeaderIds.includes(backend.requestIds[0]));
     assert.equal(config.config.googleSheetId, undefined);
     assert.equal(config.config.googleSheetWebhookUrl, undefined);
     assert.equal(config.config.emailTemplates, undefined);
