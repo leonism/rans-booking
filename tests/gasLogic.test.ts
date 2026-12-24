@@ -427,4 +427,13 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
 
   const noCalendarWork = context.syncBookingCalendarLifecycle_({ ...booking, status: 'pending' }, config, '', { returnStatus: true });
   assert.equal(noCalendarWork.status, 'skipped');
+
+  context.CalendarApp.getDefaultCalendar = () => { throw new Error('calendar lookup unavailable'); };
+  const failedCleanup = context.syncBookingCalendarLifecycle_(
+    { ...booking, status: 'cancelled', calendarEventId: 'existing-event' },
+    config,
+    'approved',
+    { returnStatus: true }
+  );
+  assert.equal(failedCleanup.status, 'failed');
 });
