@@ -436,6 +436,10 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
     assert.equal(details.includes('visitor@example.com'), false, 'visitor recipient must not appear in notification audit details');
     assert.equal(details.includes('Test Visitor'), false, 'visitor name must not appear in notification audit details');
     assert.equal(details.includes('admin-one@example.com'), false, 'admin recipient must not appear in notification audit details');
+    assert.equal(details.includes('2099-01-05'), false, 'visit date must not appear in notification audit details');
+    assert.equal(details.includes('mail transport unavailable'), false, 'raw provider errors must not appear in notification audit details');
+    assert.equal(details.includes('admin mail unavailable'), false, 'raw admin provider errors must not appear in notification audit details');
+    assert.equal(details.includes('Subjek:'), false, 'email subjects must not appear in notification audit details');
     assert.match(details, /channel=(visitor|admin)/);
   }
 
