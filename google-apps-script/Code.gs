@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+b8d1158aef4c";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source b8d1158aef4c";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build b8d1158aef4c";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+c43551db1149";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source c43551db1149";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build c43551db1149";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -5892,7 +5892,7 @@ function sendAdminBookingNotification_(booking, config, options) {
   options = options || {};
   var returnStatus = options.returnStatus === true;
   function result(status, attempted, failed) {
-    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : (status === "ok");
+    return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : ((attempted || 0) > 0);
   }
   if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0);
   if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0);
@@ -6345,6 +6345,9 @@ function removeBookingCalendarEvent_(booking, config, options) {
   var calendar = resolveBookingCalendar_(cfg).calendar;
   var event = null;
   var eventId = String(booking.calendarEventId || "").trim();
+  if (hadSync && !eventId && !payload) {
+    throw new Error("Cannot locate a previously synced calendar event for booking " + booking.id + ".");
+  }
   if (eventId) {
     event = CalendarApp.getEventById(eventId);
   }
