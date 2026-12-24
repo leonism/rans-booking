@@ -256,9 +256,9 @@ var DEFAULT_CONFIG = {
 };
 
 var APP_VERSION = "2.3.0";
-var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+c43551db1149";
-var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source c43551db1149";
-var SCRIPT_BUILD_PROGRESS = "v2.3.0 build c43551db1149";
+var SCRIPT_BUILD_ID = "rans-gas-v2.3.0+00f43a1c52c3";
+var SCRIPT_BUILD_TIMESTAMP = "2.3.0 source 00f43a1c52c3";
+var SCRIPT_BUILD_PROGRESS = "v2.3.0 build 00f43a1c52c3";
 /**
  * Capability flags are computed from the code that is actually running, so the
  * dashboard can detect a stale, truncated or partially pasted deployment even
@@ -5825,17 +5825,33 @@ function lifecycleEmailMeta_(templateKey) {
   return map[String(templateKey || "")] || null;
 }
 
+function notificationAuditReasonCode_(status, reason) {
+  if (status === "failed") return "provider_error";
+  if (status === "sent") return "provider_accepted";
+  if (status !== "skipped") return "unknown";
+  var text = String(reason || "").toLowerCase();
+  if (/dinonaktifkan|disabled/.test(text)) return "notification_disabled";
+  if (/tidak valid|kosong|invalid/.test(text)) return "recipient_unavailable";
+  return "not_attempted";
+}
+
 function logLifecycleEmail_(templateKey, booking, status, actor, reason) {
   var meta = lifecycleEmailMeta_(templateKey);
   if (!meta) return;
   var who = actor || "System";
   var bookingId = booking && booking.id ? String(booking.id) : "";
-  var recipient = booking && booking.email ? String(booking.email) : "-";
-  var name = booking && booking.visitorName ? String(booking.visitorName) : "-";
-  var date = booking && booking.visitDate ? String(booking.visitDate) : "-";
-  var detail = meta.label + " untuk " + name + " <" + recipient + "> (booking " + (bookingId || "-") + ", kunjungan " + date + ")";
-  if (reason) detail += " — " + reason;
+  var reasonCode = notificationAuditReasonCode_(status, reason);
+  // Keep visitor identity and message content out of audit details. Booking ID
+  // remains a separate, permission-protected target field for reconciliation.
+  var detail = "channel=visitor;provider=gmail;template=" + String(templateKey) + ";evidence=" + reasonCode;
   appendLog_(meta.action, who, detail, bookingId, status);
+}
+
+function logAdminBookingNotification_(booking, status, attempted, failed, reasonCode) {
+  var bookingId = booking && booking.id ? String(booking.id) : "";
+  var detail = "channel=admin;provider=gmail;attempted=" + Number(attempted || 0) +
+    ";failed=" + Number(failed || 0) + ";evidence=" + String(reasonCode || notificationAuditReasonCode_(status, ""));
+  appendLog_("EMAIL_ADMIN_BOOKING", "System", detail, bookingId, status);
 }
 
 function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
@@ -5891,16 +5907,17 @@ function sendTemplateEmail_(templateKey, booking, config, extraVars, options) {
 function sendAdminBookingNotification_(booking, config, options) {
   options = options || {};
   var returnStatus = options.returnStatus === true;
-  function result(status, attempted, failed) {
+  function result(status, attempted, failed, reasonCode) {
+    logAdminBookingNotification_(booking, status === "ok" ? "sent" : status, attempted, failed, reasonCode);
     return returnStatus ? { status: status, attempted: attempted || 0, failed: failed || 0 } : ((attempted || 0) > 0);
   }
-  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0);
-  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0);
+  if (typeof isAdminEventEnabled_ === "function" && !isAdminEventEnabled_(config, "newBooking")) return result("skipped", 0, 0, "notification_disabled");
+  if (typeof isAdminEventEnabled_ !== "function" && config.emailNotificationAdmin === false) return result("skipped", 0, 0, "notification_disabled");
 
   var recipients = typeof getAdminRecipientEmails_ === "function"
     ? getAdminRecipientEmails_(config)
     : [String(config.contactEmail || ADMIN_EMAIL || "").trim()].filter(function (e) { return e && e.indexOf("@") !== -1; });
-  if (!recipients.length) return result("skipped", 0, 0);
+  if (!recipients.length) return result("skipped", 0, 0, "recipient_unavailable");
 
   var subject = "[Notifikasi Admin] Booking Kunjungan Baru: " + booking.visitorName + " (" + formatDisplayDate_(booking.visitDate, config.dateFormat) + ")";
   var body =
@@ -5927,7 +5944,7 @@ function sendAdminBookingNotification_(booking, config, options) {
       // continue to other recipients
     }
   }
-  return result(failed ? "failed" : "ok", recipients.length, failed);
+  return result(failed ? "failed" : "ok", recipients.length, failed, failed ? "provider_error" : "provider_accepted");
 }
 
 function sendAdminInviteEmail_(user, role, actor, config) {

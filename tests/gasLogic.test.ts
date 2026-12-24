@@ -394,7 +394,7 @@ test('GAS idempotency same key different payload returns conflict (sheet fallbac
 
 
 test('GAS post-commit notification and calendar helpers distinguish skipped, successful and failed outcomes', () => {
-  const { context } = loadGas();
+  const { context, sheets } = loadGas();
   const config = { emailNotificationVisitor: true, emailNotificationAdmin: true, emailTemplates: {} };
   const booking = { id: 'RANS-TEST-1', email: 'visitor@example.com', visitorName: 'Test Visitor', visitDate: '2099-01-05', timeSlotStart: '10:00', timeSlotEnd: '11:00', visitorCount: 1, purpose: 'donation', status: 'pending' };
   context.isVisitorEventEnabled_ = () => true;
@@ -419,6 +419,29 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
   assert.equal(failedAdmin.status, 'failed');
   assert.equal(failedAdmin.attempted, 2);
   assert.equal(failedAdmin.failed, 2);
+
+  context.GmailApp.sendEmail = () => { sends += 1; };
+  const acceptedAdmin = context.sendAdminBookingNotification_(booking, config, { returnStatus: true });
+  assert.equal(acceptedAdmin.status, 'ok');
+  assert.equal(acceptedAdmin.attempted, 2);
+  assert.equal(acceptedAdmin.failed, 0);
+
+  const logRows = sheets.get('ActivityLogs') || [];
+  const notificationRows = logRows.slice(1).filter((row: unknown[]) => String(row[2] || '').indexOf('EMAIL_') === 0);
+  assert.ok(notificationRows.some((row: unknown[]) => row[2] === 'EMAIL_PENDING_REGISTRATION'));
+  assert.ok(notificationRows.some((row: unknown[]) => row[2] === 'EMAIL_ADMIN_BOOKING' && row[5] === 'failed'));
+  assert.ok(notificationRows.some((row: unknown[]) => row[2] === 'EMAIL_ADMIN_BOOKING' && row[5] === 'sent'));
+  for (const row of notificationRows) {
+    const details = String(row[6] || '');
+    assert.equal(details.includes('visitor@example.com'), false, 'visitor recipient must not appear in notification audit details');
+    assert.equal(details.includes('Test Visitor'), false, 'visitor name must not appear in notification audit details');
+    assert.equal(details.includes('admin-one@example.com'), false, 'admin recipient must not appear in notification audit details');
+    assert.equal(details.includes('2099-01-05'), false, 'visit date must not appear in notification audit details');
+    assert.equal(details.includes('mail transport unavailable'), false, 'raw provider errors must not appear in notification audit details');
+    assert.equal(details.includes('admin mail unavailable'), false, 'raw admin provider errors must not appear in notification audit details');
+    assert.equal(details.includes('Subjek:'), false, 'email subjects must not appear in notification audit details');
+    assert.match(details, /channel=(visitor|admin)/);
+  }
 
   const originalUpsertCalendar = context.upsertApprovedBookingCalendarEvent_;
   context.upsertApprovedBookingCalendarEvent_ = () => { throw new Error('calendar unavailable'); };
