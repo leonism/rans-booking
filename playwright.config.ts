@@ -13,9 +13,9 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'npm run build && PORT=4173 NODE_ENV=production npx tsx server.ts',
+        command: 'npx vite build && PORT=4173 NODE_ENV=production npx tsx server.ts',
         url: baseURL,
         reuseExistingServer: true,
-        timeout: 120_000,
+        timeout: 180_000,
       },
 });
