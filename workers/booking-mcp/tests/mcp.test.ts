@@ -95,8 +95,15 @@ test('MCP: read tools validate arguments and sanitize config', async () => {
   const backend = await startBackend();
   try {
     const env = makeEnv(backend.url);
-    const config = toolPayload(await callTool(env, 'get_booking_config', {}, 10));
+    const originalLog = console.log;
+    const logLines: string[] = [];
+    console.log = (...args: unknown[]) => { logLines.push(args.map(String).join(' ')); };
+    const { res: configResponse, body: configRpc } = await rpc(env, 'tools/call', { name: 'get_booking_config', arguments: {} }, 10);
+    console.log = originalLog;
+    const config = toolPayload(configRpc);
+    const canonicalRequestId = configResponse.headers.get('x-request-id') || '';
     assert.equal(config.success, true);
+    assert.ok(logLines.some((line) => line.includes('"event":"mcp_tool_result"') && line.includes('"action":"get_booking_config"') && line.includes(canonicalRequestId)));
     assert.equal(backend.requestIds.length > 0, true);
     assert.ok(backend.requestIds.every((id) => /^[0-9a-f-]{36}$/i.test(id)));
     assert.ok(backend.requestIds.every((id) => id !== 'mcp-test-10'));
