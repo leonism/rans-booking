@@ -94,6 +94,24 @@ export function validateNewBooking(
         return { ok: false, error: 'Formulir dikirim terlalu cepat. Silakan periksa kembali data Anda lalu coba lagi.' };
       }
     }
+    const honey = (data as any)?._hp;
+    if (honey !== undefined && honey !== null && String(honey).trim() !== '') {
+      return { ok: false, error: 'Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi.' };
+    }
+    const rawFormTs = (data as any)?._formTs;
+    if (rawFormTs !== undefined && rawFormTs !== null && rawFormTs !== '') {
+      const formTs = Number(rawFormTs);
+      if (!Number.isFinite(formTs) || formTs <= 0) {
+        return { ok: false, error: 'Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi.' };
+      }
+      const elapsed = Date.now() - formTs;
+      if (elapsed < 2500) {
+        return { ok: false, error: 'Formulir dikirim terlalu cepat. Silakan periksa kembali data Anda lalu coba lagi.' };
+      }
+      if (elapsed < -60_000) {
+        return { ok: false, error: 'Validasi anti-bot gagal. Muat ulang halaman lalu coba lagi.' };
+      }
+    }
   }
 
   if (visitorName.length < 3 || visitorName.length > 120) {

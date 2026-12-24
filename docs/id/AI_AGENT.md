@@ -84,7 +84,7 @@ Read publik: `GET <WEB_APP_EXEC_URL>` mengembalikan config/slot context tersanit
 
 ## MCP server (Phase 2)
 
-Server MCP stdio minimal (tanpa dependency tambahan). Tools: `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`.
+Server MCP stdio minimal (tanpa dependency tambahan). Tools: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`.
 
 ```bash
 # Backend REST lokal

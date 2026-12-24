@@ -9,6 +9,7 @@ import { registerAdminBookingRoutes } from '@/server/routes/adminBookingRoutes.j
 import { registerAdminConfigRoutes } from '@/server/routes/adminConfigRoutes.js';
 import { registerAdminUserRoutes } from '@/server/routes/adminUserRoutes.js';
 import { registerPublicRoutes } from '@/server/routes/publicRoutes.js';
+import { attachRequestContext } from '@/server/requestContext.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,6 +25,7 @@ app.disable('x-powered-by');
 if (process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true') {
   app.set('trust proxy', 1);
 }
+app.use(attachRequestContext);
 app.use(express.json({ limit: '2mb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -58,6 +60,42 @@ app.get("/debug-sentry", function mainHandler(_req, res) {
   // Send a test metric before throwing the error
   Sentry.metrics.count('test_counter', 1);
   throw new Error("My first Sentry error!");
+});
+
+// JSON errors for local/self-hosted API instead of HTML stack traces.
+app.use((err: any, req: any, res: any, next: any) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  const requestId = res.locals?.requestId || '';
+  if (err?.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+    res.status(400).json({
+      success: false,
+      code: 'INVALID_JSON',
+      error: 'Payload JSON tidak valid.'
+    });
+    return;
+  }
+  if (err?.type === 'entity.too.large') {
+    res.status(413).json({
+      success: false,
+      code: 'PAYLOAD_TOO_LARGE',
+      error: 'Payload terlalu besar.'
+    });
+    return;
+  }
+  console.error('unhandled_request_error', {
+    requestId,
+    method: req?.method,
+    path: req?.path,
+    message: err instanceof Error ? err.message : 'unknown'
+  });
+  res.status(500).json({
+    success: false,
+    code: 'INTERNAL_ERROR',
+    error: 'Terjadi kesalahan pada layanan reservasi.'
+  });
 });
 
 // ================= STATIC OR VITE DEV MIDDLEWARE ================= //

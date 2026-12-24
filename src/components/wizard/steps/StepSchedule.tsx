@@ -110,6 +110,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
               <button
                 key={d.dateStr}
                 type="button"
+                data-testid="wizard-date"
                 disabled={isClosed || isFull}
                 onClick={() => onSelectDate(d.dateStr)}
                 className={`flex flex-col items-center justify-center min-w-[var(--size-date-chip-min)] py-2.5 px-2 rounded-xl border transition-all shrink-0 active:scale-[var(--scale-press-sm)] motion-reduce:active:scale-100 ${
@@ -197,6 +198,7 @@ export const StepSchedule: React.FC<StepScheduleProps> = ({
                 <button
                   key={slot.start}
                   type="button"
+                  data-testid="wizard-slot"
                   disabled={!slot.isAvailable}
                   onClick={() => onSelectSlot(slot)}
                   className={`p-3 text-left rounded-xl border transition-all active:scale-[var(--scale-press-xs)] motion-reduce:active:scale-100 ${
