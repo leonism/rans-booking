@@ -65,7 +65,9 @@ export function enforceRateLimit(
   res.setHeader('Retry-After', String(result.retryAfter));
   res.status(429).json({
     success: false,
-    error: 'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.'
+    code: 'RATE_LIMITED',
+    error: 'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.',
+    retryAfter: result.retryAfter
   });
   return false;
 }

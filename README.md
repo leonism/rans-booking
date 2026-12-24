@@ -833,8 +833,12 @@ curl -i -H "Accept: */*" http://localhost:8788/
 Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`.
 
 - Endpoint (after deploy): `https://rans-booking-mcp.<account-subdomain>.workers.dev/mcp`
-- Transport: Streamable HTTP (`createMcpHandler` from Agents SDK)
-- Tools (same names/schemas as stdio server): `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`
+- Transport: Streamable HTTP (`@modelcontextprotocol/sdk` `WebStandardStreamableHTTPServerTransport`)
+- REST gateway: `/api/health`, `/api/config`, `/api/slots`, `/api/bookings`, `/api/public/bookings/{lookup,reschedule,cancel}` on the same Worker
+- Tools (exactly six): `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`
+- State-changing MCP tools require a preview + signed confirmation token (`confirm: true`); legacy `booking_*` tool names are removed
+- Worker secrets required for production: `RANS_BOOKING_WEBHOOK_URL` (Apps Script `/exec`) and `MCP_CONFIRMATION_SECRET`
+- Integration docs: [`docs/integrations/INTEGRATION_ARCHITECTURE.md`](./docs/integrations/INTEGRATION_ARCHITECTURE.md), [`REST_API.md`](./docs/integrations/REST_API.md), [`MCP_SERVER.md`](./docs/integrations/MCP_SERVER.md), [`SECURITY.md`](./docs/integrations/SECURITY.md), [`CHATGPT_INTEGRATION.md`](./docs/integrations/CHATGPT_INTEGRATION.md)
 
 Deploy / verify:
 

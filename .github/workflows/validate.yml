@@ -55,6 +55,15 @@ jobs:
       - name: Component tests
         run: npm run test:component
 
+      - name: Install Worker dependencies
+        run: npm ci --prefix workers/booking-mcp
+
+      - name: Worker typecheck
+        run: npm run typecheck --prefix workers/booking-mcp
+
+      - name: Worker gateway tests (REST + MCP + concurrency)
+        run: npm run test:worker
+
       - name: Coverage (non-blocking report)
         continue-on-error: true
         run: npm run test:coverage

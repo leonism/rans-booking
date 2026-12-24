@@ -84,7 +84,7 @@ Public read: `GET <WEB_APP_EXEC_URL>` returns sanitized config/slots context (se
 
 ## MCP server (Phase 2)
 
-Minimal stdio MCP server (no extra dependency). Exposes tools: `booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`.
+Minimal stdio MCP server (no extra dependency). Exposes tools: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`.
 
 ```bash
 # Local REST backend

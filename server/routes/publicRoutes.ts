@@ -5,6 +5,8 @@ import { addLog, bookings, getSystemConfig, sanitizeBooking } from '@/server/sta
 import { validateNewBooking } from '@/server/validation.js';
 import { clientIp, consumeRateLimit, enforceRateLimit } from '@/server/rateLimit.js';
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow.js';
+import { attachRequestContext } from '@/server/requestContext.js';
+import { isValidDateString } from '@/src/utils/date.js';
 
 type IdempotencyRecord = { fingerprint: string; status: number; body: any; expiresAt: number };
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -151,6 +153,7 @@ function getPublicSystemConfig() {
 }
 
 export function registerPublicRoutes(app: Express) {
+  app.use(attachRequestContext);
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, mode: 'api', uptime: process.uptime() });
   });
@@ -168,8 +171,12 @@ export function registerPublicRoutes(app: Express) {
   app.get('/api/slots', (req, res) => {
     if (!enforceRateLimit(req, res, 'public-slots', 120, 60_000)) return;
     const { date } = req.query;
-    if (!date || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      return res.status(400).json({ success: false, error: 'Parameter date (YYYY-MM-DD) wajib diisi.' });
+    if (!date || typeof date !== 'string' || !isValidDateString(date)) {
+      return res.status(400).json({
+        success: false,
+        code: 'VALIDATION_ERROR',
+        error: 'Parameter date (YYYY-MM-DD) wajib diisi.'
+      });
     }
     const config = getSystemConfig();
     res.json({
@@ -206,12 +213,22 @@ export function registerPublicRoutes(app: Express) {
     const emailLimit = consumeRateLimit(`public-create-email:${email || clientIp(req)}`, 5, 60 * 60_000);
     if (!emailLimit.ok) {
       res.setHeader('Retry-After', String(emailLimit.retryAfter));
-      return res.status(429).json({ success: false, error: 'Terlalu banyak pengiriman untuk email ini. Silakan coba lagi nanti.' });
+      return res.status(429).json({
+        success: false,
+        code: 'RATE_LIMITED',
+        error: 'Terlalu banyak pengiriman untuk email ini. Silakan coba lagi nanti.',
+        retryAfter: emailLimit.retryAfter
+      });
     }
     const globalLimit = consumeRateLimit('public-create-global', 300, 60 * 60_000);
     if (!globalLimit.ok) {
       res.setHeader('Retry-After', String(globalLimit.retryAfter));
-      return res.status(429).json({ success: false, error: 'Layanan reservasi sedang padat. Silakan coba lagi nanti.' });
+      return res.status(429).json({
+        success: false,
+        code: 'RATE_LIMITED',
+        error: 'Layanan reservasi sedang padat. Silakan coba lagi nanti.',
+        retryAfter: globalLimit.retryAfter
+      });
     }
 
     const dryRun = req.body?.dryRun === true || req.body?.dryRun === 'true';
@@ -324,8 +341,8 @@ export function registerPublicRoutes(app: Express) {
     }
     const visitDate = String(req.body?.visitDate || '').trim();
     const timeSlotStart = String(req.body?.timeSlotStart || '').trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Tanggal kunjungan tidak valid.' });
-    if (!/^\d{2}:\d{2}$/.test(timeSlotStart)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Slot waktu kunjungan tidak valid.' });
+    if (!isValidDateString(visitDate)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Tanggal kunjungan tidak valid.' });
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeSlotStart)) return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', error: 'Slot waktu kunjungan tidak valid.' });
 
     const others = bookings.filter((b) => b.id !== booking.id);
     const slots = generateTimeSlots(visitDate, config as any, others as any);
