@@ -736,7 +736,8 @@ async function handleApi(
   if (route === '/api/webhook/proxy') {
     const proxyResponse = (body: unknown, status = 200): Response => {
       const record = asRecord(body);
-      logEvent(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', {
+      const failed = status >= 400 || record?.success === false;
+      logEvent(status >= 500 ? 'error' : failed ? 'warn' : 'info', {
         event: 'api_result',
         requestId,
         method: request.method,
@@ -744,7 +745,7 @@ async function handleApi(
         status,
         code: String(record?.code || (record?.success === false ? 'UPSTREAM_FAILURE' : 'OK'))
       });
-      return proxyResponse(body, status);
+      return jsonResponse(request, env, requestId, body, status);
     };
     const payload = asRecord(parsed.body);
     const action = String(payload?.action || '').trim();
