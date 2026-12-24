@@ -1,0 +1,96 @@
+import type { Express } from 'express';
+import { getSystemConfig } from '@/server/state.js';
+import { enforceRateLimit } from '@/server/rateLimit.js';
+
+const ALLOWED_ACTIONS = new Set([
+  'ping_test',
+  'get_booking_config',
+  'get_slots',
+  'create_booking',
+  'admin_login',
+  'admin_google_login',
+  'get_auth_me',
+  'admin_logout',
+  'get_admin_data',
+  'get_logs',
+  'get_booking_status_history',
+  'list_admin_users',
+  'upload_profile_avatar',
+  'create_admin_user',
+  'update_admin_user',
+  'delete_admin_user',
+  'list_roles',
+  'upsert_role',
+  'delete_role',
+  'revoke_admin_sessions',
+  'list_admin_sessions',
+  'save_config',
+  'admin_create_booking',
+  'update_status',
+  'update_booking_schedule',
+  'send_test_email',
+  'test_calendar_connection',
+  'sync_booking_calendar',
+  'lookup_public_booking',
+  'public_cancel_booking',
+  'public_reschedule_booking'
+]);
+
+function getWebhookSecret(): string {
+  return String(process.env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
+}
+
+function getWebhookUrl(): string {
+  const envUrl = String(process.env.RANS_BOOKING_WEBHOOK_URL || process.env.WEBHOOK_URL || '').trim();
+  if (envUrl) return envUrl;
+  return String(getSystemConfig().googleSheetWebhookUrl || '').trim();
+}
+
+export function registerGasProxyRoutes(app: Express): void {
+  app.post('/api/webhook/proxy', async (req, res) => {
+    if (!enforceRateLimit(req, res, 'gas-proxy', 120, 60_000)) return;
+
+    const payload = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? { ...(req.body as Record<string, unknown>) }
+      : null;
+    if (!payload) {
+      return res.status(400).json({ success: false, code: 'INVALID_REQUEST', error: 'Payload tidak valid.' });
+    }
+
+    const action = String(payload.action || '').trim();
+    if (!ALLOWED_ACTIONS.has(action)) {
+      return res.status(400).json({ success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.' });
+    }
+
+    const webhookUrl = getWebhookUrl();
+    if (!webhookUrl) {
+      return res.status(503).json({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.' });
+    }
+
+    const webhookSecret = getWebhookSecret();
+    if (!webhookSecret) {
+      return res.status(503).json({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.' });
+    }
+
+    // Never trust/forward a client-supplied secret.
+    delete (payload as Record<string, unknown>).webhookSecret;
+    const body = JSON.stringify({ ...payload, action, webhookSecret });
+
+    try {
+      const upstream = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body,
+        signal: AbortSignal.timeout(20000)
+      });
+      const text = await upstream.text();
+      let data: unknown;
+      try { data = JSON.parse(text); } catch {
+        return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.' });
+      }
+      return res.status(upstream.ok ? 200 : 502).json(data && typeof data === 'object' ? data : { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.' });
+    } catch {
+      return res.status(503).json({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.' });
+    }
+  });
+}

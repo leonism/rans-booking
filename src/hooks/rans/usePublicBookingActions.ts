@@ -60,16 +60,6 @@ export function usePublicBookingActions({
     if (!mode) mode = await loadPublicData();
 
     try {
-      if (mode === 'webhook') {
-        const data = await callWebhook(getWebhookUrl(), {
-          action: 'lookup_public_booking',
-          bookingId: id,
-          confirmationCode: code,
-          lang
-        });
-        return { ok: true, booking: data.booking, permissions: data.permissions };
-      }
-
       if (mode === 'local') {
         const booking = bookings.find((b) => b.id === id && String(b.confirmationCode || '').trim() === code);
         if (!booking) return { ok: false, error: msg('Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.', 'Booking not found or confirmation code does not match.') };
@@ -98,7 +88,13 @@ export function usePublicBookingActions({
         };
       }
 
-      return { ok: false, error: msg('Layanan mandiri publik belum tersedia di mode ini.', 'Public self-service is not available in this mode.') };
+      // api/webhook: use same-origin server-side gateway (never direct browser->GAS POST).
+      const data = await fetchJson('/api/public/bookings/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: id, confirmationCode: code, lang })
+      });
+      return { ok: true, booking: data.booking, permissions: data.permissions };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : msg('Gagal mencari reservasi.', 'Failed to look up booking.') };
     }
@@ -117,22 +113,6 @@ export function usePublicBookingActions({
     if (!mode) mode = await loadPublicData();
 
     try {
-      if (mode === 'webhook') {
-        const data = await callWebhook(getWebhookUrl(), {
-          action: 'public_cancel_booking',
-          bookingId: id,
-          confirmationCode: code,
-          reason: reason || '',
-          lang
-        });
-        if (data.booking) {
-          const updated = normalizeBooking({ ...data.booking, confirmationCode: code });
-          setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...updated, status: updated.status } : b)));
-          setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, status: updated.status } : b)));
-        }
-        return { ok: true, booking: data.booking, message: data.message };
-      }
-
       if (mode === 'local') {
         const booking = bookings.find((b) => b.id === id && String(b.confirmationCode || '').trim() === code);
         if (!booking) return { ok: false, error: msg('Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.', 'Booking not found or confirmation code does not match.') };
@@ -153,7 +133,18 @@ export function usePublicBookingActions({
         return { ok: true, booking: updated as any, message: msg('Reservasi berhasil dibatalkan.', 'Booking cancelled successfully.') };
       }
 
-      return { ok: false, error: msg('Layanan mandiri publik belum tersedia di mode ini.', 'Public self-service is not available in this mode.') };
+      // api/webhook: use same-origin server-side gateway (never direct browser->GAS POST).
+      const data = await fetchJson('/api/public/bookings/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: id, confirmationCode: code, reason: reason || '', lang })
+      });
+      if (data.booking) {
+        const updated = normalizeBooking({ ...data.booking, confirmationCode: code });
+        setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...updated, status: updated.status } : b)));
+        setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, status: updated.status } : b)));
+      }
+      return { ok: true, booking: data.booking, message: data.message };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : msg('Gagal membatalkan reservasi.', 'Failed to cancel booking.') };
     }
@@ -173,22 +164,6 @@ export function usePublicBookingActions({
     if (!mode) mode = await loadPublicData();
 
     try {
-      if (mode === 'webhook') {
-        const data = await callWebhook(getWebhookUrl(), {
-          action: 'public_reschedule_booking',
-          bookingId: id,
-          confirmationCode: code,
-          visitDate,
-          timeSlotStart,
-          lang
-        });
-        if (data.booking) {
-          setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...data.booking } : b)));
-          setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate: data.booking.visitDate, timeSlotStart: data.booking.timeSlotStart, timeSlotEnd: data.booking.timeSlotEnd } : b)));
-        }
-        return { ok: true, booking: data.booking, message: data.message };
-      }
-
       if (mode === 'local') {
         const booking = bookings.find((b) => b.id === id && String(b.confirmationCode || '').trim() === code);
         if (!booking) return { ok: false, error: msg('Reservasi tidak ditemukan atau kode konfirmasi tidak sesuai.', 'Booking not found or confirmation code does not match.') };
@@ -226,7 +201,17 @@ export function usePublicBookingActions({
         return { ok: true, booking: updated as any, message: msg('Jadwal reservasi berhasil diperbarui.', 'Booking schedule updated successfully.') };
       }
 
-      return { ok: false, error: msg('Layanan mandiri publik belum tersedia di mode ini.', 'Public self-service is not available in this mode.') };
+      // api/webhook: use same-origin server-side gateway (never direct browser->GAS POST).
+      const data = await fetchJson('/api/public/bookings/reschedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: id, confirmationCode: code, visitDate, timeSlotStart, lang })
+      });
+      if (data.booking) {
+        setBookings(prev => prev.map(b => (b.id === id ? { ...b, ...data.booking } : b)));
+        setPublicBookings(prev => prev.map(b => (b.id === id ? { ...b, visitDate: data.booking.visitDate, timeSlotStart: data.booking.timeSlotStart, timeSlotEnd: data.booking.timeSlotEnd } : b)));
+      }
+      return { ok: true, booking: data.booking, message: data.message };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : msg('Gagal mengubah jadwal reservasi.', 'Failed to reschedule booking.') };
     }

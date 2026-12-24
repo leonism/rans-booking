@@ -30,49 +30,35 @@ export function usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSync
 
     const run = async (): Promise<DataMode> => {
       const url = getWebhookUrl();
-      let mode: DataMode = url ? 'webhook' : 'local';
+      let mode: DataMode = 'local';
       let remoteConfig: any = null;
       let remoteBookings: Booking[] | null = null;
       let remoteAvailability: PublicAvailabilityMap | null = null;
 
-      if (url) {
-        try {
-          const data = await fetchJson(url, { method: 'GET', redirect: 'follow' }, 20000);
-          if (data?.success) {
-            if (data.config) remoteConfig = data.config;
-            if (Array.isArray(data.bookings)) {
-              // The public feed intentionally omits booking ids. Give each row
-              // a stable, non-secret key for client-side grouping only.
-              remoteBookings = data.bookings.map((item: any, index: number) =>
-                normalizeBooking({ ...item, id: item?.id || `public-${index}` })
-              );
-            }
-            if (data.availability && typeof data.availability === 'object' && !Array.isArray(data.availability)) {
-              remoteAvailability = data.availability as PublicAvailabilityMap;
-            }
+      // Prefer same-origin server-side API (Express local/self-host or Worker gateway).
+      // This keeps webhook secrets server-side (PR #18) and avoids direct browser->GAS POSTs.
+      try {
+        const health = await fetchJson('/api/health', undefined, 3000);
+        if (health?.success) {
+          mode = 'api';
+          const [configData, publicData] = await Promise.all([
+            fetchJson('/api/config'),
+            fetchJson('/api/public/bookings')
+          ]);
+          if (configData?.config) remoteConfig = configData.config;
+          if (Array.isArray(publicData?.bookings)) {
+            remoteBookings = publicData.bookings.map((item: any, index: number) =>
+              normalizeBooking({ ...item, id: item?.id || `public-${index}` })
+            );
           }
-        } catch (error) {
-          console.warn('Google Sheets webhook tidak dapat dihubungi:', error);
         }
-      } else {
-        try {
-          const health = await fetchJson('/api/health', undefined, 3000);
-          if (health?.success) {
-            mode = 'api';
-            const [configData, publicData] = await Promise.all([
-              fetchJson('/api/config'),
-              fetchJson('/api/public/bookings')
-            ]);
-            if (configData?.config) remoteConfig = configData.config;
-            if (Array.isArray(publicData?.bookings)) {
-              remoteBookings = publicData.bookings.map((item: any, index: number) =>
-                normalizeBooking({ ...item, id: item?.id || `public-${index}` })
-              );
-            }
-          }
-        } catch {
-          // No local API: fully local mode.
-        }
+      } catch {
+        // No same-origin API available.
+      }
+
+      // No direct browser->GAS calls. If no same-origin API is available, stay in local mode.
+      if (mode !== 'api' && url) {
+        mode = 'local';
       }
 
       if (remoteConfig) {

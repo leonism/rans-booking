@@ -145,14 +145,17 @@ export function registerAdminConfigRoutes(app: Express) {
     }
 
     try {
+      const webhookSecret = String(process.env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
+      const payloadBody: Record<string, unknown> = {
+        action: 'ping_test',
+        timestamp: new Date().toISOString()
+      };
+      if (webhookSecret) payloadBody.webhookSecret = webhookSecret;
       const response = await fetch(targetUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         redirect: 'follow',
-        body: JSON.stringify({
-          action: 'ping_test',
-          timestamp: new Date().toISOString()
-        })
+        body: JSON.stringify(payloadBody)
       });
       const text = await response.text();
       let data: unknown;

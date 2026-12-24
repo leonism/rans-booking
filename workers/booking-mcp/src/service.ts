@@ -1,6 +1,7 @@
 export interface Env {
   RANS_BOOKING_API_BASE?: string;
   RANS_BOOKING_WEBHOOK_URL?: string;
+  RANS_BOOKING_WEBHOOK_SECRET?: string;
   MCP_CONFIRMATION_SECRET?: string;
   RANS_BOOKING_ALLOWED_ORIGINS?: string;
 }

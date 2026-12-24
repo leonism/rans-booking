@@ -8,6 +8,7 @@ import { registerAdminAuthRoutes } from '@/server/routes/adminAuthRoutes.js';
 import { registerAdminBookingRoutes } from '@/server/routes/adminBookingRoutes.js';
 import { registerAdminConfigRoutes } from '@/server/routes/adminConfigRoutes.js';
 import { registerAdminUserRoutes } from '@/server/routes/adminUserRoutes.js';
+import { registerGasProxyRoutes } from '@/server/routes/gasProxyRoutes.js';
 import { registerPublicRoutes } from '@/server/routes/publicRoutes.js';
 import { attachRequestContext } from '@/server/requestContext.js';
 
@@ -47,6 +48,7 @@ registerPublicRoutes(app);
 registerAdminAuthRoutes(app);
 registerAdminBookingRoutes(app);
 registerAdminConfigRoutes(app);
+registerGasProxyRoutes(app);
 registerAdminUserRoutes(app);
 
 app.get("/debug-sentry", function mainHandler(_req, res) {
