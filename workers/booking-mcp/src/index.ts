@@ -806,7 +806,7 @@ async function handleApi(
         status,
         code: String(record?.code || (record?.success === false ? 'UPSTREAM_FAILURE' : 'OK'))
       });
-      return jsonResponse(request, env, requestId, body, status);
+      return jsonResponse(request, env, requestId, record ? { ...record, requestId } : body, status);
     };
     const payload = asRecord(parsed.body);
     const action = String(payload?.action || '').trim();
