@@ -420,11 +420,13 @@ test('GAS post-commit notification and calendar helpers distinguish skipped, suc
   assert.equal(failedAdmin.attempted, 2);
   assert.equal(failedAdmin.failed, 2);
 
+  const originalUpsertCalendar = context.upsertApprovedBookingCalendarEvent_;
   context.upsertApprovedBookingCalendarEvent_ = () => { throw new Error('calendar unavailable'); };
   const calendar = context.syncBookingCalendarLifecycle_({ ...booking, status: 'approved' }, config, '', { returnStatus: true });
   assert.equal(calendar.status, 'failed');
   assert.equal(calendar.booking.id, booking.id);
 
+  context.upsertApprovedBookingCalendarEvent_ = originalUpsertCalendar;
   const disabledCalendar = context.syncBookingCalendarLifecycle_(
     { ...booking, status: 'approved' },
     { ...config, calendarSettings: { enabled: false } },
