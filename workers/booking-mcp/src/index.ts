@@ -758,13 +758,21 @@ async function handleApi(
       if (needsToken.has(action) && action !== 'get_auth_me') {
         const authCheck = await postToGas({ action: 'get_auth_me', token });
         const authData = authCheck.data;
-        if (!authCheck.upstream.ok || !authData || authData.success !== true) {
-          return jsonResponse(request, env, requestId, {
-            success: false,
-            code: 'AUTH_REQUIRED',
-            error: String(authData?.error || 'Sesi admin tidak valid atau kedaluwarsa.'),
-            requestId
-          }, 401);
+        if (!authData) {
+          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
+        }
+        if (authData.success !== true) {
+          const code = String(authData.code || '');
+          const authFail = code === 'AUTH_REQUIRED' || code === 'AUTH_INVALID' || code === 'INVALID_TOKEN' || code === 'UNAUTHORIZED';
+          if (authFail) {
+            return jsonResponse(request, env, requestId, {
+              success: false,
+              code: 'AUTH_REQUIRED',
+              error: String(authData.error || 'Sesi admin tidak valid atau kedaluwarsa.'),
+              requestId
+            }, 401);
+          }
+          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
         }
       }
 

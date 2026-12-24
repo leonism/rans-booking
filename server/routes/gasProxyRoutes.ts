@@ -114,12 +114,20 @@ export function registerGasProxyRoutes(app: Express): void {
       if (needsToken.has(action) && action !== 'get_auth_me') {
         const authCheck = await postToGas({ action: 'get_auth_me', token });
         const authData = authCheck.data;
-        if (!authCheck.upstream.ok || !authData || authData.success !== true) {
-          return res.status(401).json({
-            success: false,
-            code: 'AUTH_REQUIRED',
-            error: String(authData?.error || 'Sesi admin tidak valid atau kedaluwarsa.')
-          });
+        if (!authData) {
+          return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.' });
+        }
+        if (authData.success !== true) {
+          const code = String(authData.code || '');
+          const authFail = code === 'AUTH_REQUIRED' || code === 'AUTH_INVALID' || code === 'INVALID_TOKEN' || code === 'UNAUTHORIZED';
+          if (authFail) {
+            return res.status(401).json({
+              success: false,
+              code: 'AUTH_REQUIRED',
+              error: String(authData?.error || 'Sesi admin tidak valid atau kedaluwarsa.')
+            });
+          }
+          return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.' });
         }
       }
 
