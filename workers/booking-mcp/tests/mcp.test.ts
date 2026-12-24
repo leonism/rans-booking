@@ -312,6 +312,9 @@ test('MCP: reschedule and cancel previews, confirmation, idempotency and cross-i
     );
     assert.equal(cancelled.success, true);
     assert.equal(cancelled.booking.status, 'cancelled');
+    const cancelTrace = backend.requestIdActions.filter((item) => item.action === 'public_cancel_booking');
+    assert.ok(cancelTrace.length > 0);
+    assert.ok(cancelTrace.every((item) => /^[0-9a-f-]{36}$/i.test(item.requestId)));
     // Two dry-run previews and one real mutation reached the backend.
     assert.equal(backend.calls.public_cancel_booking, 3);
     assert.equal(backend.bookings.get(bookingId).status, 'cancelled');
