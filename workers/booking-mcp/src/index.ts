@@ -938,14 +938,15 @@ export default {
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       try {
         return await handleApi(request, env, url, requestId, state);
-      } catch {
+      } catch (error) {
         logEvent('error', {
           event: 'api_error',
           requestId,
           method: request.method,
           path: url.pathname,
           status: 500,
-          code: 'INTERNAL_ERROR'
+          code: 'INTERNAL_ERROR',
+          errorType: error instanceof Error ? error.name : 'UnknownError'
         });
         return jsonResponse(
           request,
@@ -992,14 +993,15 @@ export default {
           statusText: mcpResponse.statusText,
           headers
         });
-      } catch {
+      } catch (error) {
         logEvent('error', {
           event: 'mcp_error',
           requestId,
           method: request.method,
           path: url.pathname,
           status: 500,
-          code: 'INTERNAL_ERROR'
+          code: 'INTERNAL_ERROR',
+          errorType: error instanceof Error ? error.name : 'UnknownError'
         });
         return jsonResponse(
           request,
