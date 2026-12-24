@@ -9,13 +9,15 @@ Read-only troubleshooting guide for Worker + GAS production flow. No secrets, co
 - Worker forwards the canonical `requestId` to GAS webhook payload and `x-request-id` header, including MCP tool calls.
 - GAS uses the incoming canonical `requestId` when valid for audit context; otherwise it generates `req-<uuid>`.
 
+Worker emits `api_result` for REST/proxy outcomes, `mcp_result` for MCP HTTP transport outcomes, and `mcp_tool_result` for individual MCP tool outcomes. Tool logs include only allowlisted action names and sanitized post-commit warning/status summaries.
+
 Use `x-request-id` to correlate:
 1. Client response/request-id
 2. Worker logs (`api_result` / error events)
 3. GAS audit rows (`Logs.requestId`) / error rows
 
 ## Safe log fields (Worker)
-Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
+Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
 ## Common failures
