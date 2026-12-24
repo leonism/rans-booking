@@ -6,8 +6,8 @@ import { executionContext, makeEnv, startBackend } from './helpers.ts';
 async function call(env: Record<string, string>, path: string, init: RequestInit = {}): Promise<Response> {
   return gateway.fetch(new Request(`https://gateway.test${path}`, init), env as any, executionContext());
 }
-function postJson(body: unknown): RequestInit {
-  return { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+function postJson(body: unknown, extraHeaders: Record<string, string> = {}): RequestInit {
+  return { method: 'POST', headers: { 'content-type': 'application/json', ...extraHeaders }, body: JSON.stringify(body) };
 }
 
 test('webhook proxy: rejects bad method/payload/action and missing config', async () => {
@@ -31,9 +31,22 @@ test('webhook proxy: injects server secret, strips client secret, forwards to GA
   const backend = await startBackend();
   try {
     const env = makeEnv(backend.url);
-    const res = await call(env, '/api/webhook/proxy', postJson({ action: 'get_slots', date: '2099-01-05', webhookSecret: 'client-supplied-leak' }));
+    const res = await call(
+      env,
+      '/api/webhook/proxy',
+      postJson(
+        { action: 'get_slots', date: '2099-01-05', webhookSecret: 'client-supplied-leak' },
+        { 'x-request-id': 'client-proxy-id' }
+      )
+    );
     assert.equal(res.status, 200);
     const body = await res.json();
+    const canonicalId = res.headers.get('x-request-id') || '';
+    assert.match(canonicalId, /^[0-9a-f-]{36}$/i);
+    assert.notEqual(canonicalId, 'client-proxy-id');
+    assert.equal(body.requestId, canonicalId);
+    assert.ok(backend.requestIds.includes(canonicalId));
+    assert.ok(backend.requestHeaderIds.includes(canonicalId));
     assert.equal(body.success, true);
     assert.ok(Array.isArray(body.slots));
   } finally {
