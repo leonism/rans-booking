@@ -35,7 +35,8 @@ const ALLOWED_METHODS: Record<string, string> = {
   '/api/bookings': 'POST',
   '/api/public/bookings/lookup': 'POST',
   '/api/public/bookings/reschedule': 'POST',
-  '/api/public/bookings/cancel': 'POST'
+  '/api/public/bookings/cancel': 'POST',
+  '/api/webhook/proxy': 'POST'
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -701,6 +702,88 @@ async function handleApi(
       { success: false, code: parsed.code, error: parsed.error, requestId },
       parsed.status
     );
+  }
+
+  if (route === '/api/webhook/proxy') {
+    const payload = asRecord(parsed.body);
+    const action = String(payload?.action || '').trim();
+    const allowed = new Set([
+      'ping_test','get_booking_config','get_slots','create_booking','admin_login','admin_google_login','get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar','lookup_public_booking','public_cancel_booking','public_reschedule_booking'
+    ]);
+    if (!payload || !allowed.has(action)) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Action tidak didukung.', requestId }, 400);
+    }
+    // Lightweight boundary checks; GAS remains authoritative for auth/permissions.
+    const token = String((payload as any).token || '').trim();
+    const needsToken = new Set([
+      'get_auth_me','admin_logout','get_admin_data','get_logs','get_booking_status_history','list_admin_users','upload_profile_avatar','create_admin_user','update_admin_user','delete_admin_user','list_roles','upsert_role','delete_role','revoke_admin_sessions','list_admin_sessions','save_config','admin_create_booking','update_status','update_booking_schedule','send_test_email','test_calendar_connection','sync_booking_calendar'
+    ]);
+    if (needsToken.has(action) && !token) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'AUTH_REQUIRED', error: 'Sesi admin diperlukan.', requestId }, 401);
+    }
+    if (action === 'admin_login' && !String((payload as any).key || '').trim()) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kunci admin diperlukan.', requestId }, 400);
+    }
+    if (action === 'admin_google_login' && !String((payload as any).credential || '').trim()) {
+      return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'Kredensial Google diperlukan.', requestId }, 400);
+    }
+    if ((action === 'lookup_public_booking' || action === 'public_cancel_booking' || action === 'public_reschedule_booking')) {
+      if (!String((payload as any).bookingId || '').trim() || !String((payload as any).confirmationCode || '').trim()) {
+        return jsonResponse(request, env, requestId, { success: false, code: 'INVALID_REQUEST', error: 'ID reservasi dan kode konfirmasi diperlukan.', requestId }, 400);
+      }
+    }
+    const webhookUrl = String(env.RANS_BOOKING_WEBHOOK_URL || '').trim();
+    const webhookSecret = String(env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
+    if (!webhookUrl) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
+    if (!webhookSecret) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.', requestId }, 503);
+
+    const forward = { ...payload, action };
+    delete (forward as any).webhookSecret;
+
+    const postToGas = async (bodyPayload: Record<string, unknown>) => {
+      const upstream = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ ...bodyPayload, webhookSecret }),
+        signal: AbortSignal.timeout(20000)
+      });
+      const text = await upstream.text();
+      let data: unknown;
+      try { data = JSON.parse(text); } catch { data = null; }
+      return { upstream, data: asRecord(data) };
+    };
+
+    try {
+      // Real admin session verification at proxy layer (GAS authoritative).
+      if (needsToken.has(action) && action !== 'get_auth_me') {
+        const authCheck = await postToGas({ action: 'get_auth_me', token });
+        const authData = authCheck.data;
+        if (!authData) {
+          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
+        }
+        if (authData.success !== true) {
+          const code = String(authData.code || '');
+          const authFail = code === 'AUTH_REQUIRED' || code === 'AUTH_INVALID' || code === 'INVALID_TOKEN' || code === 'UNAUTHORIZED';
+          if (authFail) {
+            return jsonResponse(request, env, requestId, {
+              success: false,
+              code: 'AUTH_REQUIRED',
+              error: String(authData.error || 'Sesi admin tidak valid atau kedaluwarsa.'),
+              requestId
+            }, 401);
+          }
+          return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Verifikasi sesi admin gagal.', requestId }, 502);
+        }
+      }
+
+      const { upstream, data } = await postToGas(forward);
+      if (!data) {
+        return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.', requestId }, 502);
+      }
+      return jsonResponse(request, env, requestId, data, upstream.ok ? 200 : 502);
+    } catch {
+      return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
+    }
   }
 
   if (route === '/api/bookings') {

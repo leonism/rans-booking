@@ -13,6 +13,7 @@ function setup() {
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     Logger: { log: () => {} },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k: string) => k === 'RANS_BOOKING_WEBHOOK_SECRET' ? 'test-secret' : '' }) },
   };
   vm.createContext(context);
   vm.runInContext(code, context);
@@ -33,7 +34,7 @@ function setup() {
   context.appendLog_ = () => {};
   context.appendErrorLog_ = (_severity: string, _action: string, _booking: string, message: string) => errors.push(message);
   context.jsonResponse_ = (value: any) => value;
-  const post = (payload: object) => context.doPost({ postData: { contents: JSON.stringify(payload) } });
+  const post = (payload: object) => context.doPost({ postData: { contents: JSON.stringify({ webhookSecret: 'test-secret', ...payload }) } });
   return { context, post, errors, saved: () => saved };
 }
 

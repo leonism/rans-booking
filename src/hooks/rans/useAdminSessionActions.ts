@@ -49,27 +49,7 @@ export function useAdminSessionActions({
     if (!mode) mode = await loadPublicData();
 
     try {
-      if (mode === 'webhook' || url) {
-        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
-        const data = await callWebhook(url, { action: 'admin_login', key });
-        if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
-        const activeSession: AdminSession = {
-          token: String(data.token),
-          mode: 'webhook',
-          role: data.role === 'viewer' ? 'viewer' : 'owner',
-          user: data.user,
-          expiresInSeconds: Number(data.expiresInSeconds) || undefined
-        };
-        setSession(activeSession);
-        persistSession(activeSession);
-        const result = await refreshAdminData(activeSession, { authoritative: true });
-        if (result === 'auth-failed') {
-          clearAdminState();
-          return { ok: false, message: 'Sesi admin tidak valid.' };
-        }
-        return { ok: true };
-      }
-
+      // Prefer same-origin API (Express/Worker gateway) to keep webhook secret server-side.
       if (mode === 'api') {
         const data = await fetchJson('/api/admin/login', {
           method: 'POST',
@@ -81,6 +61,28 @@ export function useAdminSessionActions({
           token: '',
           mode: 'api',
           role: data.role === 'viewer' ? 'viewer' : 'owner'
+        };
+        setSession(activeSession);
+        persistSession(activeSession);
+        const result = await refreshAdminData(activeSession, { authoritative: true });
+        if (result === 'auth-failed') {
+          clearAdminState();
+          return { ok: false, message: 'Sesi admin tidak valid.' };
+        }
+        return { ok: true };
+      }
+
+      // Legacy direct-GAS mode (self-hosted/explicit). Breaks when PR #18 webhook secret is configured.
+      if (mode === 'webhook' || url) {
+        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
+        const data = await callWebhook(url, { action: 'admin_login', key });
+        if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+        const activeSession: AdminSession = {
+          token: String(data.token),
+          mode: 'webhook',
+          role: data.role === 'viewer' ? 'viewer' : 'owner',
+          user: data.user,
+          expiresInSeconds: Number(data.expiresInSeconds) || undefined
         };
         setSession(activeSession);
         persistSession(activeSession);
@@ -133,13 +135,16 @@ export function useAdminSessionActions({
     if (!mode) mode = await loadPublicData();
 
     try {
-      if (mode === 'webhook' || url) {
-        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
-        const data = await callWebhook(url, { action: 'admin_google_login', credential });
-        if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+      if (mode === 'api') {
+        const data = await fetchJson('/api/admin/google-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential })
+        });
+        if (!data?.success) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
-          token: String(data.token),
-          mode: 'webhook',
+          token: '',
+          mode: 'api',
           role: data.user?.roleId === 'role_super_admin' || (data.user?.permissions || []).some((p: string) => !p.endsWith('.view')) ? 'owner' : 'viewer',
           user: data.user,
           expiresInSeconds: Number(data.expiresInSeconds) || undefined
@@ -154,16 +159,14 @@ export function useAdminSessionActions({
         return { ok: true };
       }
 
-      if (mode === 'api') {
-        const data = await fetchJson('/api/admin/google-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential })
-        });
-        if (!data?.success) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
+      // Legacy direct-GAS mode (self-hosted/explicit). Breaks when PR #18 webhook secret is configured.
+      if (mode === 'webhook' || url) {
+        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
+        const data = await callWebhook(url, { action: 'admin_google_login', credential });
+        if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
-          token: '',
-          mode: 'api',
+          token: String(data.token),
+          mode: 'webhook',
           role: data.user?.roleId === 'role_super_admin' || (data.user?.permissions || []).some((p: string) => !p.endsWith('.view')) ? 'owner' : 'viewer',
           user: data.user,
           expiresInSeconds: Number(data.expiresInSeconds) || undefined

@@ -140,6 +140,12 @@ export async function startBackend(): Promise<BackendState> {
     const action = String(payload.action || '');
     bump(action);
 
+    if (action === 'get_auth_me') {
+      const token = String(payload.token || '');
+      if (token === 'valid-admin-token') return { success: true, user: { id: 'admin-1', email: 'admin@example.com', roleId: 'role_super_admin', permissions: ['*'] } };
+      return { success: false, code: 'AUTH_REQUIRED', error: 'Sesi admin tidak valid atau kedaluwarsa.' };
+    }
+
     if (action === 'get_slots') {
       const date = String(payload.date || '');
       const slots = ['10:00', '11:00', '13:00'].map((start) => slotFor(state, date, start));
