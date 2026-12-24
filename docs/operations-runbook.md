@@ -1,7 +1,7 @@
-# RAnS Booking Operations Runbook (Stage 4A)
+# RAnS Booking Operations Runbook (Stage 4A / 4B)
 
 ## Scope
-Read-only troubleshooting guide for Worker + GAS production flow. No secrets, confirmation codes, or raw PII in logs.
+Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.
 
 ## Correlation
 - Worker always generates a server-owned UUID as the canonical `requestId` and returns it in the response body/header.
@@ -44,7 +44,19 @@ Optional later: logs/traces destinations/alerting in Cloudflare dashboard. Do no
 
 ## Audit path
 - GAS `get_logs` action requires authenticated admin permission `audit.view` (read-only).
-- Returns filtered/paginated logs from sheet; do not expose via public endpoints.
+- Returns filtered/paginated rows from the Logs sheet; use `actionFilter` and booking ID search to isolate notification outcomes.
+- Visitor lifecycle notification actions include `EMAIL_PENDING_REGISTRATION`, `EMAIL_APPROVAL`, `EMAIL_SCHEDULE_CHANGE`, `EMAIL_CANCELLATION`, `EMAIL_REJECTION`, `EMAIL_REMINDER`, and `EMAIL_THANK_YOU`.
+- Admin booking notification attempts use `EMAIL_ADMIN_BOOKING`.
+- Notification audit details contain channel, provider, template (visitor channel), attempt/failure counts (admin channel), and a controlled evidence code. They do not include recipient addresses, visitor names, email subjects, or raw provider exception text. Booking ID remains in the protected target field for authorized reconciliation.
+- Status `sent` means the `GmailApp.sendEmail()` call returned without throwing and Gmail accepted the send request. It is not proof of inbox delivery, reading, or absence of a later bounce.
+- Do not expose `get_logs` or the Logs sheet through public endpoints.
+
+## Notification reconciliation
+1. Start from the Worker response warning and canonical `requestId`; locate the related GAS audit row using booking ID and, where available, request ID.
+2. Inspect visitor and admin notification actions independently. `failed` means the send call threw; `skipped` means it was not attempted due to disabled settings or unavailable recipient; `sent` means accepted by Gmail for processing.
+3. Verify actual delivery using the authorized sender mailbox's Sent/Bounce evidence or the intended recipient's confirmation. Do not infer delivery from `sent` alone.
+4. Before any manual resend, verify current booking status, notification history, and whether a message already exists in the sender's Sent folder. Avoid blind retries and duplicate customer messages.
+5. Record any manual reconciliation in the authorized admin audit workflow. No automated retry is performed by this phase.
 
 ## Escalation
-If create/cancel returns success but side-effect warning present: verify booking state by lookup/admin audit, then reconcile notification/calendar manually per owner process. Do not resend blindly.
+If create/cancel returns success but a side-effect warning is present, the booking mutation is already committed. Verify booking state by lookup/admin audit, then reconcile the specific notification/calendar channel manually. Do not retry the booking mutation or resend a notification blindly.
