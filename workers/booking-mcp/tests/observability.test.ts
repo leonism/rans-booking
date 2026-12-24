@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import worker from '../src/index';
 
 type JsonRecord = Record<string, unknown>;
-function responseJson(response: Response): Promise<JsonRecord> { return response.json() as Promise<JsonRecord>; }
 
-test('propagates x-request-id to GAS webhook and response (no secret leak)', async () => {
+test('uses server-generated request id for GAS and response, retaining client id only as separate redacted metadata', async () => {
   const originalFetch = globalThis.fetch;
+  const originalLog = console.log;
   let seenHeader = '';
   let seenBody: JsonRecord | null = null;
+  const logLines: string[] = [];
+  console.log = (...args: unknown[]) => { logLines.push(args.map(String).join(' ')); };
   globalThis.fetch = (async (_input: any, init?: any) => {
     seenHeader = String(init?.headers?.['x-request-id'] || '');
     seenBody = JSON.parse(String(init?.body || '{}')) as JsonRecord;
@@ -24,19 +26,25 @@ test('propagates x-request-id to GAS webhook and response (no secret leak)', asy
       RANS_BOOKING_ALLOWED_ORIGINS: 'https://rans-booking.pages.dev'
     };
     const res = await worker.fetch(new Request('https://worker.example.test/api/config', {
-      headers: { origin: 'https://rans-booking.pages.dev', 'x-request-id': 'req-fixed-1' }
+      headers: { origin: 'https://rans-booking.pages.dev', 'x-request-id': 'client-spoofed-123' }
     }), env as any, { waitUntil() {} } as any);
     const text = await res.text();
     const body = JSON.parse(text) as JsonRecord;
+    const canonicalId = String(body.requestId || '');
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get('x-request-id'), 'req-fixed-1');
-    assert.equal(body.requestId, 'req-fixed-1');
-    assert.equal(seenHeader, 'req-fixed-1');
-    assert.equal(seenBody?.requestId, 'req-fixed-1');
+    assert.match(canonicalId, /^[0-9a-f-]{36}$/i);
+    assert.notEqual(canonicalId, 'client-spoofed-123');
+    assert.equal(res.headers.get('x-request-id'), canonicalId);
+    assert.equal(seenHeader, canonicalId);
+    assert.equal(seenBody?.requestId, canonicalId);
     assert.equal(seenBody?.action, 'get_booking_config');
-    assert.equal(seenBody?.webhookSecret, 'top-secret'); // injected server-side to GAS
-    assert.equal(text.includes('top-secret'), false); // never exposed to client
+    assert.equal(seenBody?.webhookSecret, 'top-secret');
+    assert.equal(text.includes('top-secret'), false);
+    assert.ok(logLines.some((line) => line.includes('"clientRequestId":"client-spoofed-123"')));
+    assert.ok(logLines.every((line) => !line.includes('top-secret')));
+    assert.ok(logLines.every((line) => !line.includes('bookingCodePrefix')));
   } finally {
     globalThis.fetch = originalFetch;
+    console.log = originalLog;
   }
 });
