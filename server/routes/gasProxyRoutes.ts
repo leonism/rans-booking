@@ -94,21 +94,40 @@ export function registerGasProxyRoutes(app: Express): void {
 
     // Never trust/forward a client-supplied secret.
     delete (payload as Record<string, unknown>).webhookSecret;
-    const body = JSON.stringify({ ...payload, action, webhookSecret });
+    const forward = { ...payload, action } as Record<string, unknown>;
 
-    try {
+    const postToGas = async (bodyPayload: Record<string, unknown>) => {
       const upstream = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body,
+        body: JSON.stringify({ ...bodyPayload, webhookSecret }),
         signal: AbortSignal.timeout(20000)
       });
       const text = await upstream.text();
       let data: unknown;
-      try { data = JSON.parse(text); } catch {
+      try { data = JSON.parse(text); } catch { data = null; }
+      return { upstream, data: data && typeof data === 'object' ? (data as Record<string, unknown>) : null };
+    };
+
+    try {
+      // Real admin session verification at proxy layer (GAS authoritative).
+      if (needsToken.has(action) && action !== 'get_auth_me') {
+        const authCheck = await postToGas({ action: 'get_auth_me', token });
+        const authData = authCheck.data;
+        if (!authCheck.upstream.ok || !authData || authData.success !== true) {
+          return res.status(401).json({
+            success: false,
+            code: 'AUTH_REQUIRED',
+            error: String(authData?.error || 'Sesi admin tidak valid atau kedaluwarsa.')
+          });
+        }
+      }
+
+      const { upstream, data } = await postToGas(forward);
+      if (!data) {
         return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.' });
       }
-      return res.status(upstream.ok ? 200 : 502).json(data && typeof data === 'object' ? data : { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.' });
+      return res.status(upstream.ok ? 200 : 502).json(data);
     } catch {
       return res.status(503).json({ success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.' });
     }

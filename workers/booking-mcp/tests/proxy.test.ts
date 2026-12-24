@@ -41,6 +41,22 @@ test('webhook proxy: injects server secret, strips client secret, forwards to GA
   }
 });
 
+test('webhook proxy: rejects admin action without valid session token', async () => {
+  const backend = await startBackend();
+  try {
+    const env = makeEnv(backend.url);
+    const noToken = await call(env, '/api/webhook/proxy', postJson({ action: 'get_admin_data' }));
+    assert.equal(noToken.status, 401);
+
+    const badToken = await call(env, '/api/webhook/proxy', postJson({ action: 'get_admin_data', token: 'bad' }));
+    const badBody = await badToken.json();
+    assert.equal(badToken.status, 401);
+    assert.equal(badBody.code, 'AUTH_REQUIRED');
+  } finally {
+    await backend.close();
+  }
+});
+
 test('webhook proxy: does not expose secret on upstream failure', async () => {
   const env = makeEnv('http://127.0.0.1:9');
   const res = await call(env, '/api/webhook/proxy', postJson({ action: 'get_slots', date: '2099-01-05' }));

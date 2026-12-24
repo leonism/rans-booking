@@ -735,22 +735,43 @@ async function handleApi(
     const webhookSecret = String(env.RANS_BOOKING_WEBHOOK_SECRET || '').trim();
     if (!webhookUrl) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook Apps Script belum dikonfigurasi.', requestId }, 503);
     if (!webhookSecret) return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Webhook secret server belum dikonfigurasi.', requestId }, 503);
+
     const forward = { ...payload, action };
     delete (forward as any).webhookSecret;
-    try {
+
+    const postToGas = async (bodyPayload: Record<string, unknown>) => {
       const upstream = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ ...forward, webhookSecret }),
+        body: JSON.stringify({ ...bodyPayload, webhookSecret }),
         signal: AbortSignal.timeout(20000)
       });
       const text = await upstream.text();
       let data: unknown;
-      try { data = JSON.parse(text); } catch {
+      try { data = JSON.parse(text); } catch { data = null; }
+      return { upstream, data: asRecord(data) };
+    };
+
+    try {
+      // Real admin session verification at proxy layer (GAS authoritative).
+      if (needsToken.has(action) && action !== 'get_auth_me') {
+        const authCheck = await postToGas({ action: 'get_auth_me', token });
+        const authData = authCheck.data;
+        if (!authCheck.upstream.ok || !authData || authData.success !== true) {
+          return jsonResponse(request, env, requestId, {
+            success: false,
+            code: 'AUTH_REQUIRED',
+            error: String(authData?.error || 'Sesi admin tidak valid atau kedaluwarsa.'),
+            requestId
+          }, 401);
+        }
+      }
+
+      const { upstream, data } = await postToGas(forward);
+      if (!data) {
         return jsonResponse(request, env, requestId, { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.', requestId }, 502);
       }
-      const obj = asRecord(data);
-      return jsonResponse(request, env, requestId, obj || { success: false, code: 'UPSTREAM_ERROR', error: 'Respons webhook tidak valid.', requestId }, upstream.ok ? 200 : 502);
+      return jsonResponse(request, env, requestId, data, upstream.ok ? 200 : 502);
     } catch {
       return jsonResponse(request, env, requestId, { success: false, code: 'SERVICE_UNAVAILABLE', error: 'Layanan webhook sedang tidak dapat dihubungi.', requestId }, 503);
     }
