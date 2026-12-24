@@ -204,7 +204,9 @@ export async function startBackend(): Promise<BackendState> {
       const response = {
         success: true,
         booking: publicBooking(booking),
-        message: 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.'
+        message: 'Permohonan kunjungan Anda telah diterima dan sedang menunggu persetujuan admin.',
+        sideEffects: { committed: true, notification: { visitor: 'failed', admin: 'ok' }, calendar: 'skipped' },
+        warnings: ['NOTIFICATION_FAILED']
       };
       if (idemKey) backendIdem.set(idemKey, response);
       return response;
@@ -248,7 +250,12 @@ export async function startBackend(): Promise<BackendState> {
       }
       booking.status = 'cancelled';
       booking.adminNotes = payload.reason || booking.adminNotes || '';
-      return { success: true, booking: publicBooking(booking), message: 'Reservasi berhasil dibatalkan.' };
+      return {
+        success: true,
+        booking: publicBooking(booking),
+        message: 'Reservasi berhasil dibatalkan.',
+        sideEffects: { committed: true, notification: 'ok', calendar: 'skipped' }
+      };
     }
 
     if (action === 'public_reschedule_booking') {
@@ -267,7 +274,12 @@ export async function startBackend(): Promise<BackendState> {
       booking.visitDate = visitDate;
       booking.timeSlotStart = next.start;
       booking.timeSlotEnd = next.end;
-      return { success: true, booking: publicBooking(booking), message: 'Jadwal reservasi berhasil diperbarui.' };
+      return {
+        success: true,
+        booking: publicBooking(booking),
+        message: 'Jadwal reservasi berhasil diperbarui.',
+        sideEffects: { committed: true, notification: 'ok', calendar: 'skipped' }
+      };
     }
 
     return { success: false, error: `Unknown action: ${action}` };
