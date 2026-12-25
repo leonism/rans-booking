@@ -294,6 +294,18 @@ export async function startBackend(): Promise<BackendState> {
     void (async () => {
       try {
         if (req.method === 'GET') {
+          if (String(req.url || '').split('?')[0].endsWith('/public/bookings')) {
+            bump('public_feed');
+            const bookings = Array.from(state.bookings.values()).map((booking) => ({
+              visitDate: booking.visitDate,
+              timeSlotStart: booking.timeSlotStart,
+              timeSlotEnd: booking.timeSlotEnd,
+              visitorCount: booking.visitorCount,
+              status: booking.status
+            }));
+            json(res, { success: true, bookings, availability: {} });
+            return;
+          }
           bump('get_config');
           json(res, { success: true, config: state.config });
           return;
