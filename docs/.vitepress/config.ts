@@ -112,7 +112,7 @@ const navId = [
 ];
 
 const sidebarEn = [
-  { text: 'Start Here', items: [
+  { text: 'Start Here', collapsible: true, items: [
     { text: 'Home', link: '/' }, { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
     { text: 'Visitor Guide', link: '/USERGUIDE' }, { text: 'Administrator', link: '/administrator/' }, { text: 'FAQ', link: '/FAQ' },
   ]},
@@ -153,7 +153,7 @@ const sidebarEn = [
 ];
 
 const sidebarId = [
-  { text: 'Mulai di Sini', items: [
+  { text: 'Mulai di Sini', collapsible: true, items: [
     { text: 'Beranda', link: '/id/' }, { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
     { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' }, { text: 'Administrator', link: '/id/administrator/' }, { text: 'FAQ', link: '/id/FAQ' },
   ]},
