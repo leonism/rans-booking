@@ -13,7 +13,7 @@ AI client -> Worker /mcp -> BookingService -> Apps Script /exec -> Google Sheets
 Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
 ~~~
 
-Untuk deployment baru, ikuti [Panduan Instalasi Baru](./FRESH_INSTALL.md). Untuk kepemilikan konfigurasi, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
+Untuk deployment baru, ikuti [Panduan Instalasi Baru](./INSTALLATION.md). Untuk kepemilikan konfigurasi, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## Tool publik
 
