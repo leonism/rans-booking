@@ -20,10 +20,6 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
-
 - **Pengunjung dan keluarga** menggunakan halaman booking publik untuk mengajukan kunjungan, memeriksa informasi yang ditampilkan RAnS, dan menyimpan nomor referensi booking.
 - **Pengurus dan administrator RAnS** menggunakan portal administrasi untuk meninjau permintaan, mengelola jadwal, dan menjalankan tugas operasional sesuai izin akun.
 - **Developer dan mitra integrasi** menggunakan dokumentasi teknis untuk memahami aplikasi, menghubungkan layanan yang didukung, dan memelihara sistem.
@@ -31,10 +27,6 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 ## Bagaimana proses booking pengunjung?
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
-
 
 Formulir booking publik memandu pengunjung melalui empat langkah:
 
@@ -51,10 +43,6 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
-
 - [Buat atau kelola kunjungan](./USERGUIDE.md) jika Anda pengunjung.
 - [Gunakan portal administrasi](./ADMIN-GUIDE.md) jika Anda pengurus yang memiliki akses.
 - [Instalasi dan serah terima sistem](./INSTALLATION.md) jika Anda bertanggung jawab atas deployment.
@@ -64,10 +52,6 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 ## Catatan akses dan privasi
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
-
 
 Pengalaman booking publik dan portal administrasi memiliki batas akses yang berbeda. Pengunjung perlu menjaga kerahasiaan ID Booking dan Kode Konfirmasi. Tindakan administratif hanya tersedia melalui portal yang berwenang dan diatur berdasarkan izin akun.
 

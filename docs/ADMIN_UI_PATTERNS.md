@@ -48,8 +48,6 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 **Use this doc when:** building or refactoring admin form fields, config/list cards, mobile record cards, or rich entity cards in `/buna`.
 
 **Goals:**
@@ -62,8 +60,6 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 ## Field pattern
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 Use for admin form inputs, selects, textareas, and compact settings controls.
 
@@ -113,8 +109,6 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 Use record cards for admin list items that need a scannable identity, metadata, and actions. Pick the smallest tier that fits the content.
 
 ### Record card tiers
@@ -150,8 +144,6 @@ Tokens live in `src/components/admin/config/shared/recordCardStyles.ts`.
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 Use this before shipping a new/refactored admin field or record card:
 
 - [ ] **Label:** Visible label, or `sr-only`/`aria-label` for compact controls.
@@ -167,8 +159,6 @@ Use this before shipping a new/refactored admin field or record card:
 ## Related files
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 - `src/components/admin/shared/AdminField.tsx` — standard field wrapper.
 - `src/components/admin/config/shared/fieldStyles.ts` — field/control tokens.

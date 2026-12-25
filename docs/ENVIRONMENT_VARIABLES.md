@@ -23,9 +23,6 @@ This reference separates browser build variables, Pages runtime variables, Worke
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
-
 Variables prefixed with `VITE_` are embedded in the frontend bundle. They are public to every visitor and must never contain secrets.
 
 | Variable | Required | Where configured | Source / purpose |
@@ -40,9 +37,6 @@ Variables prefixed with `VITE_` are embedded in the frontend bundle. They are pu
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
-
 | Variable | Required | Where configured | Source / purpose |
 |---|---|---|---|
 | `RANS_BOOKING_GATEWAY_ORIGIN` | Yes for Pages proxy | Cloudflare Pages -> Settings -> Variables and Secrets | Origin of deployed Worker, e.g. `https://<worker-host>`. Do not append `/api` or `/mcp`. |
@@ -52,9 +46,6 @@ Pages Functions `functions/api/[[path]].ts` and `functions/mcp.ts` proxy request
 ## Cloudflare Worker variables
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
-
 
 Non-secret values are configured in `workers/booking-mcp/wrangler.jsonc` under `vars`, or via Wrangler environment configuration.
 
@@ -67,9 +58,6 @@ Non-secret values are configured in `workers/booking-mcp/wrangler.jsonc` under `
 ## Cloudflare Worker secrets
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
-
 
 Set these with `npx wrangler secret put NAME` from `workers/booking-mcp`. Wrangler prompts for the value; do not put values in source files.
 
@@ -90,9 +78,6 @@ Generate two independent values. Do not reuse one secret for both purposes.
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
-
 Set under Apps Script -> Project Settings -> Script properties.
 
 | Property | Required | Value |
@@ -106,9 +91,6 @@ Set under Apps Script -> Project Settings -> Script properties.
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
-
 1. Cloudflare Dashboard -> **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
 2. Grant account permissions **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, and **Account Settings: Read**.
 3. Restrict the token to the specific Cloudflare account used by this deployment.
@@ -120,9 +102,6 @@ In GitHub, create a `production` environment under **Settings -> Environments** 
 ## GitHub Actions secrets and variables
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
-
 
 Production workflows use the GitHub `production` environment.
 
@@ -142,9 +121,6 @@ The Worker workflow deploys from `main` when Worker paths change. The Pages work
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
-
 The local stdio adapter `scripts/mcp-booking-server.mjs` can use:
 
 | Variable | Purpose |
@@ -158,9 +134,6 @@ The stdio adapter does not implement the Cloudflare Worker's signed preview/conf
 ## Secret-handling rules
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
-
 
 - Never put a secret in a `VITE_*` variable, Git commit, README, issue, screenshot, or chat.
 - `VITE_GOOGLE_CLIENT_ID` is public; the browser flow does not use a Google OAuth client secret.
