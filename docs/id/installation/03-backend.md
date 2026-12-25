@@ -34,6 +34,8 @@ npm ci
 npm run typecheck
 ~~~
 
+Perintah pertama membuka folder project Worker. Perintah kedua mengunduh paket yang diperlukan. Perintah ketiga memeriksa apakah kode Worker memiliki kesalahan tipe sebelum deployment.
+
 Buka file `wrangler.jsonc` di folder `workers/booking-mcp`. File ini berisi pengaturan Worker. Cari bagian `vars`, lalu masukkan alamat koneksi berikut:
 
 - `RANS_BOOKING_WEBHOOK_URL`: masukkan URL Web App Apps Script yang berakhiran `/exec`. Walaupun nama pengaturannya mengandung kata “webhook”, nilai ini adalah alamat, bukan password.

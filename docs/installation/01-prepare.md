@@ -18,6 +18,16 @@ You do not need an existing RAnS deployment. Make sure you can access the organi
 
 Prepare accounts you control:
 
+| Account or tool | Why you need it |
+|---|---|
+| GitHub | Where the RAnS Booking software is stored. |
+| Google account | Owns the booking spreadsheet and Apps Script backend. |
+| Google Cloud | Configures the Google Sign-In button used by administrators. |
+| Cloudflare | Hosts the website and the service that connects it to Google. |
+| Node.js and npm | Tools that prepare the software for deployment. |
+| Git and terminal | Git downloads the project; the terminal is where you run the commands below. |
+
+
 - GitHub access to `leonism/rans-booking`.
 - Google account to own the new Spreadsheet and Apps Script deployment.
 - Google Cloud project access to create an OAuth 2.0 Web Client ID.
@@ -35,6 +45,13 @@ cd rans-booking
 git switch main
 npm ci
 ~~~
+
+What each command does:
+
+- `git clone` downloads a copy of the software project from GitHub to your computer.
+- `cd` opens the downloaded project folder in the terminal.
+- `git switch main` selects the stable release branch.
+- `npm ci` downloads the exact software packages needed by the project. It may take a few minutes.
 
 **Important:** You are downloading the software files only. This does not publish the website or connect it to an existing RAnS installation. Do not reuse another organization's live connection details or credentials.
 

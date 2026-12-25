@@ -59,14 +59,14 @@ This flow uses a public Web Client ID and Google Identity Services. A Google OAu
 
 ### Generate the Apps Script file
 
-From the repository root:
+These commands generate the Apps Script source file from the project. Replace `YOUR_SPREADSHEET_ID` with the ID you copied from the spreadsheet URL, and replace `admin@example.com` with the first administrator's Google email address. Run them from the main RAnS Booking project folder:
 
 ~~~bash
 SPREADSHEET_ID="YOUR_SPREADSHEET_ID" ADMIN_EMAIL="admin@example.com" npm run build:gas
 node --check < google-apps-script/Code.gs
 ~~~
 
-`google-apps-script/Code.gs` is generated. Do not hand-edit it. Canonical source files are in `src/utils/gas/*.gs`. Do not commit organization-specific spreadsheet IDs or secrets.
+The first command creates `google-apps-script/Code.gs` using your spreadsheet and administrator details. The second command checks that the generated file has valid JavaScript syntax. Do not hand-edit the generated file. Canonical source files are in `src/utils/gas/*.gs`. Do not commit organization-specific spreadsheet IDs or secrets.
 
 ### Create the Apps Script project
 

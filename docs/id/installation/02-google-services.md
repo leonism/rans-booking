@@ -59,14 +59,14 @@ Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth cli
 
 ### Siapkan file Apps Script
 
-Dari root repository:
+Perintah berikut membuat file source Apps Script dari project. Ganti `YOUR_SPREADSHEET_ID` dengan ID yang disalin dari URL spreadsheet, lalu ganti `admin@example.com` dengan alamat email Google administrator pertama. Jalankan dari folder utama project RAnS Booking:
 
 ~~~bash
 SPREADSHEET_ID="YOUR_SPREADSHEET_ID" ADMIN_EMAIL="admin@example.com" npm run build:gas
 node --check < google-apps-script/Code.gs
 ~~~
 
-`google-apps-script/Code.gs` adalah file hasil generate. Jangan edit manual. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
+Perintah pertama membuat file `google-apps-script/Code.gs` menggunakan ID spreadsheet dan email administrator. Perintah kedua memeriksa apakah file hasil generate memiliki sintaks JavaScript yang valid. Jangan edit manual file hasil generate. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
 
 ### Buat project Apps Script
 
