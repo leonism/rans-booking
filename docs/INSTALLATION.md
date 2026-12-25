@@ -368,4 +368,4 @@ Never put secrets in Git, docs, frontend bundles, browser storage, or support me
 - [REST API](./integrations/REST_API.md)
 - [Remote MCP Server](./integrations/MCP_SERVER.md)
 - [Integration security](./integrations/SECURITY.md)
-- [Operations runbook](./operations-runbook.md)
+- [Operations runbook](./OPERATION-RUNBOOK.md)
