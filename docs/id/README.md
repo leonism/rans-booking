@@ -79,4 +79,4 @@ Untuk deployment, kontrak API, arsitektur, auth, dan troubleshooting lengkap, li
 - [Autentikasi & Akses](./AUTHENTICATION.md)
 - [FAQ](./FAQ.md)
 
-> Catatan: halaman ini adalah ringkasan berbahasa Indonesia. Untuk detail teknis/deployment paling lengkap, lihat juga [README (English)](/README).
+> Catatan: halaman ini adalah ringkasan berbahasa Indonesia. Untuk detail teknis/deployment paling lengkap, lihat juga [README (English)](/id/).

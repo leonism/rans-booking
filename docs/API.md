@@ -920,7 +920,7 @@ curl "http://localhost:3000/api/slots?date=2026-11-12"
 
 [↑ Back to TOC](#table-of-contents)
 
-- [README.md](/README) — operations, deployment, and high-level webhook/local API notes.
+- [Documentation home](/) — project documentation and navigation.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — system architecture, contracts, and invariants.
 - [INSTALLATION.md](./INSTALLATION.md) — setup, deployment, and maintenance.
 - [USERGUIDE.md](./USERGUIDE.md) — visitor booking and self-service guide.
