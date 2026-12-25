@@ -26,7 +26,7 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 
 ## Model kepercayaan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -37,7 +37,7 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 
 ## Kontrol yang diterapkan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -89,7 +89,7 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 
 ## Concurrency dan idempotency
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -103,7 +103,7 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 
 ## Checklist deployment (terverifikasi vs tindakan pemilik)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -128,7 +128,7 @@ Tindakan pemilik yang wajib untuk setiap instalasi atau environment baru:
 
 ## Risiko terbuka dan tindakan operator
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -139,7 +139,7 @@ Tindakan pemilik yang wajib untuk setiap instalasi atau environment baru:
 
 ## Pelaporan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
