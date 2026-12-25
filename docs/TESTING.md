@@ -14,7 +14,23 @@ This guide explains which checks are available, what they cover, and how to run 
 
 </details>
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [1. Quick validation sequence](#1-quick-validation-sequence)
+- [2. Available commands](#2-available-commands)
+- [3. Browser end-to-end tests](#3-browser-end-to-end-tests)
+- [4. What CI validates](#4-what-ci-validates)
+- [5. Recommended checks by change type](#5-recommended-checks-by-change-type)
+- [6. Interpreting failures](#6-interpreting-failures)
+
+</details>
+
 ## 1. Quick validation sequence
+
+[↑ Back to TOC](#table-of-contents)
 
 For a documentation-only change:
 
@@ -27,6 +43,8 @@ npm run docs:build
 For an application or Worker change, start with the relevant focused checks, then run the broader CI-equivalent sequence described below.
 
 ## 2. Available commands
+
+[↑ Back to TOC](#table-of-contents)
 
 | Command | What it checks |
 |---|---|
@@ -43,6 +61,8 @@ For an application or Worker change, start with the relevant focused checks, the
 
 ## 3. Browser end-to-end tests
 
+[↑ Back to TOC](#table-of-contents)
+
 The Playwright configuration uses a local production-like server on port 4173 by default. It builds the frontend and starts the local Express server for the test run.
 
 ~~~bash
@@ -57,6 +77,8 @@ To point Playwright at an already-running test environment, set `E2E_BASE_URL`. 
 Before running browser tests, follow the local safety steps in [Developer Quickstart](./DEVELOPMENT.md): blank `VITE_WEBHOOK_URL`, remove stale `rans-config` connection settings, and confirm the local API mode before any test that writes data.
 
 ## 4. What CI validates
+
+[↑ Back to TOC](#table-of-contents)
 
 The repository validation workflow currently:
 
@@ -74,6 +96,8 @@ The validation workflow does not publish Apps Script or deploy the Worker. Cloud
 
 ## 5. Recommended checks by change type
 
+[↑ Back to TOC](#table-of-contents)
+
 | Change | Minimum focused checks | Broader checks |
 |---|---|---|
 | Documentation text or navigation | `npm run docs:check:i18n`, `npm run docs:build` | Full validation workflow |
@@ -84,6 +108,8 @@ The validation workflow does not publish Apps Script or deploy the Worker. Cloud
 
 ## 6. Interpreting failures
 
+[↑ Back to TOC](#table-of-contents)
+
 - **Type errors:** fix the source types rather than suppressing errors broadly.
 - **Unit or integration failures:** inspect the failing test and affected domain contract before changing expected results.
 - **Apps Script stale output:** run `npm run build:gas` without organization-specific spreadsheet or email overrides, then commit the regenerated canonical output when the source change requires it.
@@ -92,3 +118,4 @@ The validation workflow does not publish Apps Script or deploy the Worker. Cloud
 - **Playwright failure:** inspect the trace/logs and verify the test uses isolated data and the intended local server.
 
 Do not mark a pull request validated based only on a successful Pages preview. Confirm the repository validation workflow and the relevant tests have completed successfully.
+

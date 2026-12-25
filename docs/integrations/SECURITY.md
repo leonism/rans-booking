@@ -5,7 +5,29 @@
 Scope: public REST `/api/*` and remote MCP `/mcp` in `workers/booking-mcp`, plus
 Express alignment for local/self-hosted mode.
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Trust model](#trust-model)
+- [Controls implemented](#controls-implemented)
+  - [Input validation](#input-validation)
+  - [Capability boundaries](#capability-boundaries)
+  - [MCP safety](#mcp-safety)
+  - [Error handling and logging](#error-handling-and-logging)
+  - [Rate limiting](#rate-limiting)
+  - [CORS and headers](#cors-and-headers)
+- [Concurrency and idempotency](#concurrency-and-idempotency)
+- [Deployment checklist (verified vs owner action)](#deployment-checklist-verified-vs-owner-action)
+- [Open risks / operator actions](#open-risks-operator-actions)
+- [Reporting](#reporting)
+
+</details>
+
 ## Trust model
+
+[↑ Back to TOC](#table-of-contents)
 
 - Visitors/agents are unauthenticated for discovery and booking creation.
 - Managing an existing booking uses a capability: `bookingId` +
@@ -15,6 +37,8 @@ Express alignment for local/self-hosted mode.
   stateless gateway that holds no durable secrets or booking store.
 
 ## Controls implemented
+
+[↑ Back to TOC](#table-of-contents)
 
 ### Input validation
 
@@ -84,6 +108,8 @@ Express alignment for local/self-hosted mode.
 
 ## Concurrency and idempotency
 
+[↑ Back to TOC](#table-of-contents)
+
 - Apps Script holds the script lock during mutation validation/append, so
   concurrent normal-path creates cannot oversubscribe slot capacity in normal
   Apps Script execution.
@@ -114,6 +140,8 @@ Express alignment for local/self-hosted mode.
 
 ## Deployment checklist (verified vs owner action)
 
+[↑ Back to TOC](#table-of-contents)
+
 Verified implementation baseline:
 - The current production RAnS deployment has a deployed Worker and Apps Script webhook-auth/idempotency code. A fresh installation must still complete the owner actions below for its own accounts and environment.
 - [x] Worker code builds/tests locally and in CI (`npm run lint`, unit/integration/component/worker tests, Vite build, Playwright smoke+wizard).
@@ -134,6 +162,8 @@ Owner actions required for each new installation or environment:
 
 ## Open risks / operator actions
 
+[↑ Back to TOC](#table-of-contents)
+
 - Configure Cloudflare Rate Limiting rules/WAF for `/api/*` and `/mcp` (global edge quota). Worker limits are best-effort per isolate.
 - Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid. Set matching `RANS_BOOKING_WEBHOOK_SECRET` in both Worker secrets and Apps Script Script Properties.
 - Keep Apps Script lock/quotas in mind; gateway dedupe reduces but cannot remove load.
@@ -141,5 +171,8 @@ Owner actions required for each new installation or environment:
 
 ## Reporting
 
+[↑ Back to TOC](#table-of-contents)
+
 Report suspected credential leakage or capability abuse to the site owner with
 the `X-Request-Id` and timestamp; never include full confirmation codes.
+

@@ -1,9 +1,32 @@
 # RAnS Booking Production Operations Runbook
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Scope](#scope)
+- [Correlation](#correlation)
+- [Safe log fields (Worker)](#safe-log-fields-worker)
+- [Cloudflare Workers Logs configuration (deployed baseline)](#cloudflare-workers-logs-configuration-deployed-baseline)
+  - [Free-plan usage and retention](#free-plan-usage-and-retention)
+  - [Post-deployment verification checklist](#post-deployment-verification-checklist)
+- [Common failures](#common-failures)
+- [Read-only checks](#read-only-checks)
+- [Audit path](#audit-path)
+- [Notification reconciliation](#notification-reconciliation)
+- [Escalation](#escalation)
+
+</details>
+
 ## Scope
+
+[↑ Back to TOC](#table-of-contents)
 Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.
 
 ## Correlation
+
+[↑ Back to TOC](#table-of-contents)
 - Worker always generates a server-owned UUID as the canonical `requestId` and returns it in the response body/header.
 - A valid client-supplied `x-request-id` is retained only as a separate SHA-256 `clientRequestIdHash` diagnostic value. The raw client value is not logged and never becomes the canonical audit key.
 - Worker forwards the canonical `requestId` to GAS webhook payload and `x-request-id` header, including MCP tool calls.
@@ -17,10 +40,14 @@ Use `x-request-id` to correlate:
 3. GAS audit rows (`Logs.requestId`) / error rows
 
 ## Safe log fields (Worker)
+
+[↑ Back to TOC](#table-of-contents)
 Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
 ## Cloudflare Workers Logs configuration (deployed baseline)
+
+[↑ Back to TOC](#table-of-contents)
 The current production Worker configuration in `workers/booking-mcp/wrangler.jsonc` enables persisted structured logs, disables invocation logs and traces, and redacts query strings. The deployed baseline is:
 
 ```jsonc
@@ -70,6 +97,8 @@ For a fresh installation, complete these checks after deployment. For an existin
 Access to Cloudflare Observability should be limited to authorized operators who need production troubleshooting access. Do not export or share raw logs outside approved operational channels.
 
 ## Common failures
+
+[↑ Back to TOC](#table-of-contents)
 - `401/403 AUTH_*` from proxy: admin token missing/invalid; GAS is authoritative.
 - `503 SERVICE_UNAVAILABLE`: missing webhook URL/secret config or upstream unreachable.
 - `502 UPSTREAM_ERROR`: GAS returned non-JSON/unexpected payload.
@@ -77,6 +106,8 @@ Access to Cloudflare Observability should be limited to authorized operators who
 - `warnings[]` uses explicit codes such as `NOTIFICATION_FAILED` and `CALENDAR_SYNC_FAILED`. The booking mutation is already committed when these warnings are returned. Treat them as post-commit reconciliation work, not as a failed booking mutation.
 
 ## Read-only checks
+
+[↑ Back to TOC](#table-of-contents)
 - `GET /api/health`
 - `GET /api/config`
 - `GET /api/slots?date=YYYY-MM-DD`
@@ -84,6 +115,8 @@ Access to Cloudflare Observability should be limited to authorized operators who
 - MCP `initialize`, `tools/list`, `get_booking_config`
 
 ## Audit path
+
+[↑ Back to TOC](#table-of-contents)
 - GAS `get_logs` action requires authenticated admin permission `audit.view` (read-only).
 - Returns filtered/paginated rows from the Logs sheet; use `actionFilter` and booking ID search to isolate notification outcomes.
 - Visitor lifecycle notification actions include `EMAIL_PENDING_REGISTRATION`, `EMAIL_APPROVAL`, `EMAIL_SCHEDULE_CHANGE`, `EMAIL_CANCELLATION`, `EMAIL_REJECTION`, `EMAIL_REMINDER`, and `EMAIL_THANK_YOU`.
@@ -93,6 +126,8 @@ Access to Cloudflare Observability should be limited to authorized operators who
 - Do not expose `get_logs` or the Logs sheet through public endpoints.
 
 ## Notification reconciliation
+
+[↑ Back to TOC](#table-of-contents)
 1. Start from the Worker response warning and canonical `requestId`; locate the related GAS audit row using booking ID and, where available, request ID.
 2. Inspect visitor and admin notification actions independently. `failed` means the send call threw; `skipped` means it was not attempted due to disabled settings or unavailable recipient; `sent` means accepted by Gmail for processing.
 3. Verify actual delivery using the authorized sender mailbox's Sent/Bounce evidence or the intended recipient's confirmation. Do not infer delivery from `sent` alone.
@@ -100,4 +135,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 5. Record any manual reconciliation in the authorized admin audit workflow. No automated retry is performed by this phase.
 
 ## Escalation
+
+[↑ Back to TOC](#table-of-contents)
 If create/cancel returns success but a side-effect warning is present, the booking mutation is already committed. Verify booking state by lookup/admin audit, then reconcile the specific notification/calendar channel manually. Do not retry the booking mutation or resend a notification blindly.
+
