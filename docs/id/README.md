@@ -70,7 +70,7 @@ npm run dev
 - Admin: <http://localhost:3000/buna/>
 
 Untuk deployment, kontrak API, arsitektur, auth, dan troubleshooting lengkap, lihat:
-- [Panduan Instalasi Baru](./FRESH_INSTALL.md)
+- [Panduan Instalasi Baru](./INSTALLATION.md)
 - [Environment Variables](./ENVIRONMENT_VARIABLES.md)
 - [Instalasi & Handover](./INSTALLATION.md)
 - [Panduan Pengguna](./USERGUIDE.md)

@@ -13,7 +13,7 @@ AI client -> Worker /mcp -> BookingService -> Apps Script /exec -> Google Sheets
 Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
 ~~~
 
-For a clean deployment, follow [Fresh Installation](./FRESH_INSTALL.md). For configuration ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
+For a clean deployment, follow [Fresh Installation](./INSTALLATION.md). For configuration ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## Public tools
 

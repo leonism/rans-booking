@@ -104,7 +104,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; booking status transitions logged (who/how/when, manual vs automated/public); filters, pagination, CSV export.
-- **Agentic AI booking (production)**: a Cloudflare Worker exposes remote MCP (Streamable HTTP) and public REST tools. It uses a shared booking service and calls the Apps Script webhook backed by Google Sheets. Create/reschedule/cancel over MCP require a server-enforced preview and signed confirmation token; existing-booking actions require `bookingId + confirmationCode`. Admin operations are not exposed. See [AI Agent Integration](./docs/AI_AGENT.md) and [Fresh Installation](./docs/FRESH_INSTALL.md).
+- **Agentic AI booking (production)**: a Cloudflare Worker exposes remote MCP (Streamable HTTP) and public REST tools. It uses a shared booking service and calls the Apps Script webhook backed by Google Sheets. Create/reschedule/cancel over MCP require a server-enforced preview and signed confirmation token; existing-booking actions require `bookingId + confirmationCode`. Admin operations are not exposed. See [AI Agent Integration](./docs/AI_AGENT.md) and [Fresh Installation](./docs/INSTALLATION.md).
 
 ### 1.3 Backend Automations (Apps Script)
 
@@ -325,7 +325,7 @@ The frontend resolves its runtime data mode through `src/hooks/rans/usePublicFee
 > [!WARNING]
 > `npm run dev` can still connect to real data if a webhook or production gateway is configured locally or saved in browser storage. For isolated testing, use a separate Apps Script deployment and test spreadsheet, clear stale `rans-config`, and verify the API origin before any write.
 
-For a clean deployment, follow [Fresh Installation](./docs/FRESH_INSTALL.md). For the complete variable map, see [Environment Variables](./docs/ENVIRONMENT_VARIABLES.md).
+For a clean deployment, follow [Fresh Installation](./docs/INSTALLATION.md). For the complete variable map, see [Environment Variables](./docs/ENVIRONMENT_VARIABLES.md).
 
 ## 6. Configuration reference
 
