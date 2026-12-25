@@ -13,7 +13,7 @@ hero:
   actions:
     - theme: brand
       text: Instalasi Baru
-      link: /id/FRESH_INSTALL
+      link: /id/INSTALLATION
     - theme: alt
       text: Panduan Pengguna
       link: /id/USERGUIDE
@@ -24,7 +24,7 @@ features:
     link: /id/USERGUIDE
   - title: Instalasi Baru
     details: Setup dari clone bersih untuk Google OAuth, Apps Script, Cloudflare Pages/Worker, secret, dan AI client.
-    link: /id/FRESH_INSTALL
+    link: /id/INSTALLATION
   - title: Environment Variables
     details: Lokasi setiap build variable, runtime variable, dan secret.
     link: /id/ENVIRONMENT_VARIABLES
@@ -49,7 +49,7 @@ features:
   <p class="rans-home-lead">Tiga jalur paling umum. Gunakan pencarian <kbd>Ctrl</kbd> <kbd>K</kbd> untuk lompat langsung ke topik.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/id/FRESH_INSTALL" label="Setup" title="Instalasi Baru" desc="Dari clone bersih sampai setup Google OAuth, Apps Script, Cloudflare dan AI client." icon="setup" />
+    <DocCard href="/docs/id/INSTALLATION" label="Setup" title="Instalasi Baru" desc="Dari clone bersih sampai setup Google OAuth, Apps Script, Cloudflare dan AI client." icon="setup" />
     <DocCard href="/docs/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
     <DocCard href="/docs/id/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
   </div>
@@ -63,7 +63,7 @@ features:
       <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
       <li><a href="/docs/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
       <li><a href="/docs/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
-      <li><a href="/docs/id/MANUAL-id">Manual (Indonesia)</a> / <a href="/docs/MANUAL-en">Manual (English)</a>.</li>
+      <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — panduan utama Bahasa Indonesia.</li>
     </ul>
   </div>
   <div class="rans-home-panel">

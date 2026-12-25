@@ -132,12 +132,12 @@ const sidebarEn = [
   {
     text: 'Integrations',
     items: [
-      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'Architecture Audit (Historical)', link: '/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
-      { text: 'REST API', link: '/integrations/REST_API' },
-      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
-      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Integration Security', link: '/integrations/SECURITY' },
+      { text: 'Integration Architecture', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'Architecture Audit (Historical)', link: '/id/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
+      { text: 'REST API', link: '/id/integrations/REST_API' },
+      { text: 'Remote MCP Server', link: '/id/integrations/MCP_SERVER' },
+      { text: 'ChatGPT Integration', link: '/id/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Integration Security', link: '/id/integrations/SECURITY' },
     ],
   },
   {

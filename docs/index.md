@@ -13,7 +13,7 @@ hero:
   actions:
     - theme: brand
       text: Fresh Install
-      link: /FRESH_INSTALL
+      link: /INSTALLATION
     - theme: alt
       text: User Guide
       link: /USERGUIDE
@@ -24,7 +24,7 @@ features:
     link: /USERGUIDE
   - title: Fresh Installation
     details: Clean-clone setup for Google OAuth, Apps Script, Cloudflare Pages/Worker, secrets, and AI clients.
-    link: /FRESH_INSTALL
+    link: /INSTALLATION
   - title: Environment Variables
     details: Where every build variable, runtime variable, and secret belongs.
     link: /ENVIRONMENT_VARIABLES
@@ -49,7 +49,7 @@ features:
   <p class="rans-home-lead">Three common paths. Use search <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to a topic.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/FRESH_INSTALL" label="Setup" title="Fresh Installation" desc="From clean clone through Google OAuth, Apps Script, Cloudflare and AI client setup." icon="setup" />
+    <DocCard href="/docs/INSTALLATION" label="Setup" title="Fresh Installation" desc="From clean clone through Google OAuth, Apps Script, Cloudflare and AI client setup." icon="setup" />
     <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
     <DocCard href="/docs/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
   </div>
@@ -63,7 +63,7 @@ features:
       <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
       <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
       <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
-      <li><a href="/docs/MANUAL-en">Manual (English)</a> / <a href="/docs/id/MANUAL-id">Manual (Indonesia)</a>.</li>
+      <li><a href="/docs/USERGUIDE">User Guide</a> — the canonical English guide.</li>
     </ul>
   </div>
   <div class="rans-home-panel">
