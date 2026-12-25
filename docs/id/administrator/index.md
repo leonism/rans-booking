@@ -5,6 +5,22 @@ description: Panduan mengelola RAnS Booking melalui menu administrator.
 
 # Administrator
 
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [Panduan administrator](#panduan-administrator)
+
+</details>
+
+## Panduan administrator
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+Panduan untuk setiap menu administrator tersedia pada daftar berikut.
+
+
 Di sini Anda bisa mempelajari menu-menu yang tersedia di halaman administrator RAnS Booking (/buna/). Menu dan tindakan yang muncul bisa berbeda, tergantung hak akses akun Anda. Sistem juga akan memeriksa hak akses setiap kali Anda melakukan perubahan.
 
 | Menu | Yang bisa Anda lakukan |
@@ -23,3 +39,4 @@ Sebaiknya mulai dari [Beranda](./reservations) untuk mengenal aktivitas reservas
 Sebelum melakukan perubahan, pastikan akun Anda masih aktif dan data sudah tersinkron. Periksa kembali nilai yang akan disimpan. Setelah mengubah jadwal, kuota, atau aturan pemesanan, coba alur reservasi dari sisi pengunjung untuk memastikan semuanya berjalan sebagaimana mestinya.
 
 Untuk kendala umum, silakan lihat [Troubleshooting](../TROUBLESHOOTING). [Panduan Administrator versi lama](../ADMIN-GUIDE) masih tersedia sebagai arsip.
+
