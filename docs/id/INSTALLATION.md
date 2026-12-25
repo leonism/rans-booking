@@ -52,7 +52,7 @@ Siapkan akun yang Anda kendalikan:
 
 Tentukan hostname Pages produksi sebelum membuat OAuth, misalnya `https://<project>.pages.dev`. Tambahkan setiap origin frontend development dan production ke OAuth client.
 
-## 5. Clone dan siapkan repository
+## 4. Clone dan siapkan repository
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git
@@ -66,15 +66,15 @@ Jangan gunakan endpoint live atau kredensial yang sudah ada di repository sebaga
 
 Untuk development lokal terisolasi, kosongkan `VITE_WEBHOOK_URL` dan pastikan browser storage tidak menyimpan webhook lama pada `rans-config`. Express lokal memakai data in-memory dan bukan database produksi durable.
 
-## 6. Buat Google Spreadsheet dan backend Apps Script
+## 5. Buat Google Spreadsheet dan backend Apps Script
 
-### 4.1 Buat spreadsheet khusus
+### 5.1 Buat spreadsheet khusus
 
 1. Buat Google Spreadsheet baru, misalnya `RAnS Booking - Production`.
 2. Salin Spreadsheet ID dari URL, yaitu teks di antara `/d/` dan `/edit`.
 3. Pertahankan ownership di organisasi dan batasi sharing hanya untuk operator tepercaya.
 
-### 4.2 Generate file Apps Script
+### 5.2 Generate file Apps Script
 
 Dari root repository:
 
@@ -85,7 +85,7 @@ node --check < google-apps-script/Code.gs
 
 `google-apps-script/Code.gs` adalah file hasil generate. Jangan edit manual. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
 
-### 4.3 Buat project Apps Script
+### 5.3 Buat project Apps Script
 
 1. Buka spreadsheet dan pilih **Extensions -> Apps Script**.
 2. Ganti seluruh isi `Code.gs` di editor dengan isi `google-apps-script/Code.gs`.
@@ -114,7 +114,7 @@ node --check < google-apps-script/Code.gs
 
 Web App harus dapat dijangkau Worker. Webhook secret mengautentikasi request Worker-ke-Apps-Script. Operasi administrator tetap dilindungi Google Sign-In dan RBAC backend.
 
-### 4.4 Generate webhook secret
+### 5.4 Generate webhook secret
 
 Generate nilai high-entropy secara lokal. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
 
@@ -124,20 +124,20 @@ openssl rand -hex 32
 
 Simpan sementara di password manager yang disetujui. Nilai yang sama akan diatur pada Apps Script Script Properties dan sebagai Cloudflare Worker secret.
 
-### 4.5 Atur Apps Script Script Properties
+### 5.5 Atur Apps Script Script Properties
 
 Di Apps Script, buka **Project Settings -> Script properties**, lalu tambahkan:
 
 | Property | Nilai | Sumber |
 |---|---|---|
-| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, bagian 5 |
+| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, bagian 6 |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Email Super Admin awal | Akun yang Anda kendalikan |
-| `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | Bagian 4.4 |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | Bagian 5.4 |
 | `LEGACY_KEY_AUTH_ENABLED` | `false` | Biarkan autentikasi legacy key nonaktif |
 
 Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau berbeda dari Worker secret, request gateway akan gagal secara fail-closed.
 
-### 4.6 Otorisasi dan inisialisasi
+### 5.6 Otorisasi dan inisialisasi
 
 1. Di Apps Script editor, pilih `initialSetup` lalu klik **Run**.
 2. Tinjau layar izin Google dan berikan otorisasi menggunakan akun pemilik spreadsheet.
@@ -147,7 +147,7 @@ Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau be
 
 Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan scheduled trigger untuk automasi aktif. Jika scope manifest berubah, otorisasi ulang dan publish versi Web App baru.
 
-### 4.7 Deploy Web App
+### 5.7 Deploy Web App
 
 1. Pilih **Deploy -> New deployment**.
 2. Pilih **Web app**.
@@ -157,7 +157,7 @@ Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan sched
 6. Uji URL GET. Respons harus JSON dengan `success: true` dan config/feed publik tersanitasi.
 7. Catat URL pada dokumentasi operasional internal. URL bukan pengganti webhook secret.
 
-## 7. Konfigurasi Google Sign-In (Google Cloud OAuth)
+## 6. Konfigurasi Google Sign-In (Google Cloud OAuth)
 
 1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan pilih atau buat project milik organisasi.
 2. Atur OAuth consent screen. Pilih **Internal** hanya jika semua admin berasal dari organisasi Google Workspace yang sama. Jika tidak, atur audience external dan test-user/publishing.
@@ -172,9 +172,9 @@ Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan sched
 
 Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth client secret tidak diperlukan di browser dan tidak boleh dimasukkan ke variable `VITE_*`.
 
-## 8. Konfigurasi dan deploy Cloudflare Worker
+## 7. Konfigurasi dan deploy Cloudflare Worker
 
-### 6.1 Siapkan Worker
+### 7.1 Siapkan Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -190,7 +190,7 @@ Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
 
 Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
 
-### 6.2 Autentikasi Wrangler
+### 7.2 Autentikasi Wrangler
 
 ~~~bash
 npx wrangler login
@@ -199,7 +199,7 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### 6.3 Tambahkan Worker secrets
+### 7.3 Tambahkan Worker secrets
 
 Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
 
@@ -213,7 +213,7 @@ Gunakan `MCP_CONFIRMATION_SECRET` high-entropy yang berbeda dan stabil. Secret i
 
 Variable Worker opsional: `RANS_BOOKING_ALLOWED_ORIGINS`, daftar origin browser dipisahkan koma jika perlu membatasi CORS.
 
-### 6.4 Deploy dan verifikasi
+### 7.4 Deploy dan verifikasi
 
 ~~~bash
 npx wrangler deploy --dry-run --config wrangler.jsonc
@@ -231,22 +231,22 @@ Verifikasi endpoint read-only:
 
 Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check deployment. Gunakan spreadsheet dan deployment Apps Script staging untuk pengujian write.
 
-## 9. Deploy frontend dan Pages Functions
+## 8. Deploy frontend dan Pages Functions
 
-### 7.1 Buat project Pages
+### 8.1 Buat project Pages
 
 1. Di Cloudflare Dashboard, buka **Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Pilih repository dan production branch.
 3. Atur build command `npm run build` dan output directory `dist`.
 4. Tambahkan build variables:
-   - `VITE_GOOGLE_CLIENT_ID`: Client ID dari bagian 5.
+   - `VITE_GOOGLE_CLIENT_ID`: Client ID dari bagian 6.
    - `VITE_WEBHOOK_URL`: URL Apps Script `/exec` jika ingin mengisi konfigurasi koneksi frontend.
    - Variable analytics opsional.
 5. Deploy Pages. Direktori `functions/` menyediakan Pages Functions untuk `/api/*` dan `/mcp`.
 
 `VITE_WEBHOOK_URL` bukan Worker webhook secret.
 
-### 7.2 Atur Pages gateway origin
+### 8.2 Atur Pages gateway origin
 
 Di Cloudflare Dashboard, buka Pages project -> **Settings -> Variables and Secrets**. Tambahkan production runtime variable:
 
@@ -258,14 +258,14 @@ Gunakan hanya origin Worker, tanpa `/api`, `/mcp`, atau trailing path. Ini varia
 
 Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` meneruskan request MCP ke Worker melalui `functions/mcp.ts`. AI client dapat langsung terhubung ke endpoint Worker.
 
-### 7.3 Verifikasi frontend
+### 8.3 Verifikasi frontend
 
 - Buka URL Pages dan pastikan wizard booking publik tampil.
 - Buka `/api/health` pada origin Pages. Respons harus berasal dari Worker gateway.
 - Buka `/api/config` dan `/api/public/bookings`. Pastikan JSON valid dan feed publik tidak berisi PII pengunjung.
 - Buka `/buna/` dan pastikan Google Sign-In tampil.
 
-## 10. Login admin pertama dan hardening
+## 9. Login admin pertama dan hardening
 
 1. Buka route `/buna/` yang sudah deploy.
 2. Login dengan akun Google yang sama persis dengan `BOOTSTRAP_SUPERADMIN_EMAIL`.
@@ -276,9 +276,9 @@ Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` 
 7. Biarkan `LEGACY_KEY_AUTH_ENABLED=false` dan aktifkan MFA/2FA pada akun Google admin.
 8. Backup Spreadsheet dan dokumentasikan kepemilikan akun serta secret.
 
-## 11. Hubungkan AI client ke remote MCP
+## 10. Hubungkan AI client ke remote MCP
 
-Endpoint remote MCP adalah `https://<worker-host>/mcp`. Untuk deployment RAnS saat ini, lihat [Integrasi AI Agent](./AI_AGENT.md). Untuk instalasi baru, gunakan hostname Worker dari bagian 6.
+Endpoint remote MCP adalah `https://<worker-host>/mcp`. Untuk deployment RAnS saat ini, lihat [Integrasi AI Agent](./AI_AGENT.md). Untuk instalasi baru, gunakan hostname Worker dari bagian 7.
 
 Worker menyediakan enam tool: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, dan `cancel_booking`.
 
@@ -302,7 +302,7 @@ Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan ma
 
 Token kedaluwarsa setelah lima menit. Cache token yang telah digunakan bersifat per-isolate, jadi jangan mengklaim konsumsi token one-time secara global. Durable idempotency ledger Apps Script melindungi mutasi booking terkonfirmasi dari pengulangan.
 
-## 12. Deployment GitHub Actions (opsional)
+## 11. Deployment GitHub Actions (opsional)
 
 Repository menyediakan:
 - `.github/workflows/validate.yml`: validasi CI, tanpa deployment produksi.
@@ -319,7 +319,7 @@ Sebelum mengatur workflow secrets:
 6. Buka **Environment secrets and variables**, tambahkan `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`, lalu tambahkan `VITE_GOOGLE_CLIENT_ID` dan `VITE_WEBHOOK_URL` sebagai environment variable atau secret untuk build Pages.
 7. Jika workflow menggunakan repository-level secrets, tambahkan di **Settings -> Secrets and variables -> Actions**. Untuk deployment produksi, utamakan kredensial yang dibatasi pada environment.
 
-Cloudflare token adalah kredensial deployment, bukan Worker runtime secret. Worker runtime secret `RANS_BOOKING_WEBHOOK_SECRET` dan `MCP_CONFIRMATION_SECRET` tetap diatur melalui Wrangler pada bagian 6.
+Cloudflare token adalah kredensial deployment, bukan Worker runtime secret. Worker runtime secret `RANS_BOOKING_WEBHOOK_SECRET` dan `MCP_CONFIRMATION_SECRET` tetap diatur melalui Wrangler pada bagian 7.
 
 Atur GitHub `production` environment dengan:
 - `CLOUDFLARE_API_TOKEN`: Cloudflare API token dengan izin deployment Workers Scripts dan Pages yang diperlukan.
@@ -331,7 +331,7 @@ Variable build opsional termasuk `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` dan `VITE
 
 Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-deploy Worker atau Pages.
 
-## 13. Kepemilikan konfigurasi dan secret
+## 12. Kepemilikan konfigurasi dan secret
 
 | Nilai | Diatur di | Fungsi |
 |---|---|---|
@@ -348,7 +348,7 @@ Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-de
 
 Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, atau pesan support. Rotasi secret yang bocor di semua sistem penyimpan nilainya, lalu deploy/restart service terkait.
 
-## 14. Checklist verifikasi akhir
+## 13. Checklist verifikasi akhir
 
 - [ ] GET Apps Script `/exec` mengembalikan JSON tersanitasi.
 - [ ] Script Properties Apps Script berisi webhook secret yang cocok, OAuth Client ID dan email Super Admin.
