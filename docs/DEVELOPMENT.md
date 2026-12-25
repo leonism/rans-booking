@@ -23,6 +23,8 @@ This guide helps a contributor run RAnS Booking locally, understand the safe dev
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 - Node.js 22 or newer and npm.
 - Git access to the repository.
 - A terminal and a code editor.
@@ -33,6 +35,8 @@ Use a dedicated local environment. Do not copy production credentials, Apps Scri
 ## 2. Clone and install
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 
 ~~~bash
@@ -50,6 +54,8 @@ Use `npm ci` so the dependency tree follows the committed lockfile.
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 The development server can use the configured webhook. A local browser can also retain an earlier connection setting. Do not assume that `npm run dev` automatically creates an isolated sandbox.
 
 1. Open `.env` and set `VITE_WEBHOOK_URL=""`.
@@ -63,6 +69,8 @@ The local Express data store is in memory. Data is not durable and is lost when 
 ## 4. Run the application
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 
 ~~~bash
@@ -79,6 +87,8 @@ The administrator portal requires Google Sign-In and a provisioned account. Use 
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 In a second terminal:
 
 ~~~bash
@@ -90,6 +100,8 @@ VitePress serves the documentation locally. The command first synchronizes the d
 ## 6. Useful project commands
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 
 | Goal | Command |
@@ -112,6 +124,8 @@ For test scope and prerequisites, see [Testing](./TESTING.md). For environment o
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 | Area | Purpose |
 |---|---|
 | `src/` | React application, UI components, booking domain logic, and client-side state |
@@ -129,11 +143,14 @@ Read [Application Architecture](./ARCHITECTURE.md) for module boundaries and [In
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 - Work on a focused feature or documentation branch.
 - Read `AGENTS.md` and the relevant architecture/design guide before changing behavior or UI.
 - Run the narrowest relevant tests, then the broader checks required by the change.
 - Never commit `.env`, secrets, personal data, production exports, or generated organization-specific credentials.
 - Do not use live booking mutations as a test. Use isolated test resources for integration tests that write data.
 - Do not deploy, change DNS, rotate secrets, or publish Apps Script from a local development task unless the task explicitly authorizes it.
+
 
 

@@ -21,6 +21,8 @@ This guide connects ChatGPT or another MCP-capable assistant to the deployed RAn
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - A deployed Cloudflare Worker with remote MCP reachable over HTTPS.
 - Worker variable `RANS_BOOKING_WEBHOOK_URL` set to the correct Apps Script `/exec` URL.
 - Worker secret `RANS_BOOKING_WEBHOOK_SECRET` matching the Apps Script Script Property.
@@ -32,6 +34,8 @@ Follow [Fresh Installation](../INSTALLATION.md) before connecting a new deployme
 ## Remote MCP endpoint
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ~~~text
 https://<worker-host>/mcp
@@ -62,6 +66,8 @@ For ChatGPT, use the MCP/custom connector setup currently available in the accou
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - `get_booking_config`
 - `get_available_slots`
 - `create_booking`
@@ -74,6 +80,8 @@ The server does not expose administrator operations.
 ## Required agent behavior
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 1. Read public config and availability before suggesting a booking.
 2. Show the human all booking details before any write.
@@ -90,6 +98,8 @@ REST/OpenAPI integrations are also available through Worker `/api/*` endpoints a
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Use read-only checks first:
 
 - Worker `GET /api/health` returns `success: true` and `mode: "webhook"`.
@@ -100,4 +110,5 @@ Use read-only checks first:
 - Public responses contain no admin notes, webhook URL/secret, or unrelated visitor PII.
 
 Do not create or cancel a production booking just to test connectivity. Use a separate staging spreadsheet and Apps Script deployment for write tests.
+
 

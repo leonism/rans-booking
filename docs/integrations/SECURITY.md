@@ -29,6 +29,8 @@ Express alignment for local/self-hosted mode.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - Visitors/agents are unauthenticated for discovery and booking creation.
 - Managing an existing booking uses a capability: `bookingId` +
   `confirmationCode`. Treat `confirmationCode` as a secret bearer credential.
@@ -39,6 +41,8 @@ Express alignment for local/self-hosted mode.
 ## Controls implemented
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ### Input validation
 
@@ -110,6 +114,8 @@ Express alignment for local/self-hosted mode.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - Apps Script holds the script lock during mutation validation/append, so
   concurrent normal-path creates cannot oversubscribe slot capacity in normal
   Apps Script execution.
@@ -142,6 +148,8 @@ Express alignment for local/self-hosted mode.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Verified implementation baseline:
 - The current production RAnS deployment has a deployed Worker and Apps Script webhook-auth/idempotency code. A fresh installation must still complete the owner actions below for its own accounts and environment.
 - [x] Worker code builds/tests locally and in CI (`npm run lint`, unit/integration/component/worker tests, Vite build, Playwright smoke+wizard).
@@ -164,6 +172,8 @@ Owner actions required for each new installation or environment:
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - Configure Cloudflare Rate Limiting rules/WAF for `/api/*` and `/mcp` (global edge quota). Worker limits are best-effort per isolate.
 - Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid. Set matching `RANS_BOOKING_WEBHOOK_SECRET` in both Worker secrets and Apps Script Script Properties.
 - Keep Apps Script lock/quotas in mind; gateway dedupe reduces but cannot remove load.
@@ -173,6 +183,9 @@ Owner actions required for each new installation or environment:
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Report suspected credential leakage or capability abuse to the site owner with
 the `X-Request-Id` and timestamp; never include full confirmation codes.
+
 

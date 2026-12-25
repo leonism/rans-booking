@@ -25,6 +25,8 @@ RAnS Booking exposes public booking tools for an AI assistant acting on behalf o
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 AI clients connect to the Cloudflare Worker at `https://<worker-host>/mcp` using Streamable HTTP. The website's Pages Functions proxy same-origin `/api/*` requests to the same Worker through the Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`.
 
 Both surfaces use `workers/booking-mcp/src/service.ts` and forward production operations to the Apps Script Web App `/exec`. Apps Script validates the webhook secret, applies booking rules and ScriptLock, and writes Google Sheets. Gmail and Calendar are Apps Script side effects when enabled.
@@ -39,6 +41,8 @@ For a clean deployment, follow [Fresh Installation](./INSTALLATION.md). For conf
 ## Public tools
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 The remote Worker exposes exactly six tools:
 
@@ -56,6 +60,8 @@ No admin login, admin data, RBAC management, configuration editing, or internal 
 ## Actual end-to-end booking flow
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 1. Call `get_booking_config` and read allowed purposes, dates, operating hours, visitor limits, policies, and public self-service flags.
 2. Ask the human for missing visitor details. Never invent a visitor name, contact detail, organization, purpose, date, or time.
@@ -82,6 +88,8 @@ For lookup, reschedule, or cancel:
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 The Worker requires preview/confirmation for `create_booking`, `reschedule_booking`, and `cancel_booking`.
 
 - Preview calls validate the request and do not commit the mutation.
@@ -97,6 +105,8 @@ A repeated mutation with the same idempotency key and same payload should replay
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - Discovery, config, slots, and create do not require an end-user account.
 - Lookup, reschedule, and cancel require both `bookingId` and `confirmationCode`.
 - Invalid ID/code combinations return a generic not-found response.
@@ -106,6 +116,8 @@ A repeated mutation with the same idempotency key and same payload should replay
 ## Remote MCP connection
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 Use the remote Streamable HTTP endpoint:
 
@@ -138,6 +150,8 @@ For ChatGPT, use the MCP/custom connector setup available in the account and sup
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 The repository also contains `scripts/mcp-booking-server.mjs`, a lightweight local stdio adapter. It is useful for local development and MCP clients that launch a local process:
 
 ~~~bash
@@ -150,6 +164,8 @@ Its upstream is selected with `RANS_BOOKING_API_BASE` or `RANS_BOOKING_WEBHOOK_U
 ## REST endpoints
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 The Worker exposes:
 
@@ -170,6 +186,8 @@ Raw REST endpoints do not enforce the MCP signed preview-token protocol. A REST 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 The production Worker requires:
 
 - `RANS_BOOKING_WEBHOOK_URL`: Apps Script `/exec` URL.
@@ -184,6 +202,8 @@ The Pages proxy requires `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variab
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Use read-only checks:
 
 - `GET /api/health` reports `success: true` and `mode: "webhook"`.
@@ -195,4 +215,5 @@ Use read-only checks:
 - Public responses contain no admin data, webhook secrets, or another visitor's PII.
 
 Do not use a live booking mutation as a health check. Use a dedicated staging spreadsheet and Apps Script deployment for end-to-end write tests.
+
 
