@@ -229,12 +229,7 @@ export default withMermaid(defineConfig({
   appearance: true,
   ignoreDeadLinks: [/^http:\/\/localhost/],
   srcExclude: ['**/.DS_Store'],
-  sitemap: {
-    hostname: SITE,
-    transformItems(items) {
-      return items.filter((item) => !/\/docs\/(id\/)?concepts\/.+_report(?:\.html)?$/.test(item.url));
-    },
-  },
+  sitemap: { hostname: SITE },
   vite: {
     build: { chunkSizeWarningLimit: 1200 },
     resolve: {
@@ -427,7 +422,6 @@ export default withMermaid(defineConfig({
 
     const imageAlt = locale === 'id' ? 'Dokumentasi RAnS Booking' : 'RAnS Booking documentation';
     const modified = pageData.lastUpdated ? new Date(pageData.lastUpdated).toISOString() : undefined;
-    const isInternalReport = /(^|\/)concepts\/.+_report\.md$/.test(mdPath);
     const isHome = routePath === '/docs/' || routePath === '/docs/id/' || mdPath === 'index.md' || mdPath === 'id/index.md';
     const is404 = routePath.endsWith('/404') || mdPath.endsWith('404.md');
     const head: HeadConfig[] = [
@@ -459,7 +453,7 @@ export default withMermaid(defineConfig({
       ['meta', { name: 'twitter:image:alt', content: imageAlt }],
       ['script', { type: 'application/ld+json' }, JSON.stringify(jsonLd)],
     ];
-    if (isInternalReport || is404) head.push(['meta', { name: 'robots', content: 'noindex,follow' }]);
+    if (is404) head.push(['meta', { name: 'robots', content: 'noindex,follow' }]);
     else head.push(['meta', { name: 'robots', content: 'index,follow,max-image-preview:large' }]);
     if (modified) head.push(['meta', { property: 'article:modified_time', content: modified }]);
     return head;
