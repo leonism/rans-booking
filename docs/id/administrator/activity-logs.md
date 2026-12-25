@@ -22,8 +22,6 @@ Menu **Log Aktivitas** membantu Anda menelusuri aktivitas yang tercatat di siste
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 Anda bisa mempersempit daftar menggunakan pencarian teks, jenis tindakan, pelaku, rentang tanggal, hasil tindakan, atau jenis data yang menjadi sasaran. Pilih **Terapkan filter** untuk menampilkan hasil. Untuk menghapus semua filter dan memulai lagi, pilih **Reset**.
 
 Jumlah catatan yang sesuai dengan filter akan ditampilkan bersama daftar hasil.
@@ -31,8 +29,6 @@ Jumlah catatan yang sesuai dengan filter akan ditampilkan bersama daftar hasil.
 ## Membaca detail aktivitas
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 1. Gunakan filter untuk menemukan aktivitas yang dicari.
 2. Perluas baris atau buka detail aktivitas.
@@ -44,8 +40,6 @@ Detail aktivitas dapat memuat identitas dan peran pelaku, data sasaran, request 
 ## Memuat ulang, berpindah halaman, dan ekspor
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Pilih **Segarkan** untuk memuat ulang hasil pencarian. Gunakan **Sebelumnya** dan **Berikutnya** untuk berpindah halaman. Jika akun Anda diizinkan dan ada data yang bisa diunduh, tombol **Ekspor CSV** akan tersedia.
 

@@ -27,8 +27,6 @@ Menu **Notifikasi** memiliki lima bagian untuk mengatur pesan yang dikirim kepad
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 1. Buka **Template Email Notifikasi**, lalu pilih jenis email yang ingin diubah.
 2. Periksa bagian subjek dan isi pesan.
 3. Pastikan variabel bawaan yang didukung sistem tetap ada. Jangan menghapus atau mengganti nama variabel sebelum memastikan sistem masih bisa membacanya.
@@ -41,8 +39,6 @@ Tindakan reset akan mengembalikan template yang dipilih ke isi bawaan dan biasan
 ## Menyimpan perubahan dan hak akses
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Mengubah konfigurasi umumnya memerlukan hak akses config.edit, sedangkan mengirim email percobaan memerlukan emails.send_test. Keduanya merupakan hak akses yang berbeda. Sebagian pengaturan tetap bisa dilihat meskipun akun tidak diizinkan mengubahnya.
 
