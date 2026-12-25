@@ -1,4 +1,4 @@
-# RAnS Booking Operations Runbook (Stage 4A / 4B)
+# RAnS Booking Operations Runbook (Stage 4A / 4B / 4C)
 
 ## Scope
 Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.
@@ -20,6 +20,54 @@ Use `x-request-id` to correlate:
 Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
+## Cloudflare Workers Logs configuration (proposed, not deployed)
+The Stage 4C branch configures the following in `workers/booking-mcp/wrangler.jsonc`:
+
+```jsonc
+{
+  "observability": {
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": false,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Rationale:
+- Persist the Worker's structured `console.log/warn/error` events in Cloudflare Workers Logs.
+- Keep custom application events at 100% sampling so request correlation and failure outcomes are not randomly omitted.
+- Disable invocation logs to avoid collecting additional request/response metadata that is not needed for the structured application audit trail.
+- Redact query strings as defense in depth. Current routes use a date query for slot lookup, but query strings should not become a future PII channel.
+- Leave automatic traces disabled. Traces are not required for the current Worker-to-GAS audit path and would collect additional outbound-call metadata.
+- No Logpush, external telemetry destination, Tail Worker, request-body capture, or additional service is configured.
+
+### Free-plan usage and retention
+Cloudflare's published Workers Logs limits for Workers Free are:
+- 0.5 GB (500 MB) daily Observability ingestion per account, shared across supported Observability products.
+- Seven days of retention.
+- When the Free daily ingestion allowance is reached, Cloudflare stops ingesting new events until the UTC daily reset. Existing data remains queryable until its retention expires.
+
+Review account-level ingestion usage after enablement. If the account approaches its allowance, reduce the log sampling rate only after confirming the impact on audit coverage. Do not switch to a paid plan or external destination as part of this phase.
+
+### Post-deployment verification checklist (requires separate production approval)
+1. Confirm Worker settings show Logs enabled, invocation logs disabled, query-string redaction enabled, and Traces disabled.
+2. Generate only safe read-only traffic: `GET /api/health`, `GET /api/config`, and a known available `GET /api/slots?date=YYYY-MM-DD`.
+3. In Cloudflare Workers & Pages → `rans-booking-mcp` → Observability, verify `request_received` and `api_result` events appear and are searchable.
+4. Confirm each event has a server-generated `requestId`, method, path, status, and controlled event fields only.
+5. Confirm no query string, request/response body, visitor identity, email, phone, booking confirmation code, webhook secret, admin token, or MCP confirmation token is present.
+6. Confirm one request's ID matches the client response and the corresponding GAS audit context where an audit row is produced.
+7. Verify account-level ingestion remains within the Free allowance and events are retained/queryable.
+8. Record the verification date, Worker version, test request IDs, and pass/fail results in the operational change record. Do not create, cancel, or reschedule bookings as an observability test.
+
+Access to Cloudflare Observability should be limited to authorized operators who need production troubleshooting access. Do not export or share raw logs outside approved operational channels.
+
 ## Common failures
 - `401/403 AUTH_*` from proxy: admin token missing/invalid; GAS is authoritative.
 - `503 SERVICE_UNAVAILABLE`: missing webhook URL/secret config or upstream unreachable.
@@ -29,18 +77,10 @@ Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth to
 
 ## Read-only checks
 - `GET /api/health`
+- `GET /api/config`
 - `GET /api/slots?date=YYYY-MM-DD`
 - `POST /api/webhook/proxy` with `{"action":"get_booking_config"}` (read-only)
 - MCP `initialize`, `tools/list`, `get_booking_config`
-
-## Proposed production config (NOT applied)
-Enable Cloudflare Workers observability in `workers/booking-mcp/wrangler.jsonc` (owner approval required):
-
-```jsonc
-"observability": { "enabled": true }
-```
-
-Optional later: logs/traces destinations/alerting in Cloudflare dashboard. Do not enable request/response body logging.
 
 ## Audit path
 - GAS `get_logs` action requires authenticated admin permission `audit.view` (read-only).
