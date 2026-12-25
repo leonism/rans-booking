@@ -2,7 +2,7 @@
 
 Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pengunjung publik dan admin/operator).
 
-> **Terkait:** lihat [`USERGUIDE.md`](./USERGUIDE.md) untuk panduan langkah demi langkah, [`README.md`](./index.md) untuk operasi/deployment, dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
+> **Terkait:** lihat [`USERGUIDE.md`](./USERGUIDE.md) untuk panduan langkah demi langkah, [`README.md`](./README) untuk operasi/deployment, dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
 
 ## Daftar Isi
 

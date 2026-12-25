@@ -99,4 +99,4 @@ Go to **System Configuration** (requires `config.edit` permission):
 - **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in [production](./GLOSSARY.md#production) after validation.
 - **Browser-local mode** is a demo/local mode, not a production security boundary.
 - `npm run dev` does not force local mode. If a webhook URL is configured (`VITE_WEBHOOK_URL` or `/buna` webhook setting), actions can reach the configured Google Sheet. In production, browser requests use Pages Functions -> Worker -> Apps Script. For an isolated sandbox, use a separate test spreadsheet/deployment, clear stale `rans-config`, and verify the API origin before writes. See [Fresh Installation](./FRESH_INSTALL.md) and [Architecture](./ARCHITECTURE.md).
-- For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](./README).
+- For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](../README.md).
