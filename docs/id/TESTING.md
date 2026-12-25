@@ -20,9 +20,6 @@ Panduan ini menjelaskan pemeriksaan yang tersedia, cakupannya, dan cara menjalan
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Untuk perubahan dokumentasi:
 
 ~~~bash
@@ -36,9 +33,6 @@ Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relev
 ## 2. Perintah yang tersedia
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 | Perintah | Pemeriksaan |
 |---|---|
@@ -57,9 +51,6 @@ Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relev
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Konfigurasi Playwright menggunakan server lokal mirip production pada port 4173 secara default. Konfigurasi membangun frontend dan menjalankan Express lokal selama test.
 
 ~~~bash
@@ -76,9 +67,6 @@ Sebelum menjalankan browser test, ikuti langkah keamanan lokal di [Panduan Cepat
 ## 4. Pemeriksaan yang dilakukan CI
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 Workflow validasi repository saat ini:
 
@@ -98,9 +86,6 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 | Perubahan | Pemeriksaan terfokus minimum | Pemeriksaan lebih luas |
 |---|---|---|
 | Teks atau navigasi dokumentasi | `npm run docs:check:i18n`, `npm run docs:build` | Full validation workflow |
@@ -112,9 +97,6 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 ## 6. Memahami kegagalan
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 - **Type error:** perbaiki tipe source, jangan menekan error secara luas.
 - **Unit atau integration test gagal:** periksa test dan kontrak domain yang terdampak sebelum mengubah hasil yang diharapkan.

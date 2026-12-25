@@ -22,13 +22,11 @@
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
 Panduan troubleshooting read-only untuk alur produksi Worker + GAS. Structured log Worker tidak menyimpan secret, confirmation code, body request/response, atau PII pengunjung. Detail audit notifikasi di sheet Logs GAS juga diminimalkan; sheet audit terlindungi masih dapat memuat atribusi administrator untuk akuntabilitas.
 
 ## Melacak request
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
 
 - Worker selalu membuat UUID server sebagai `requestId` canonical dan mengembalikannya pada body/header response.
 - `x-request-id` dari client yang valid hanya disimpan sebagai nilai diagnostik terpisah `clientRequestIdHash` berbentuk SHA-256. Nilai mentah tidak dicatat dan tidak menjadi audit key canonical.
@@ -46,7 +44,6 @@ Gunakan `x-request-id` untuk menghubungkan:
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
 Diizinkan: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` adalah metadata diagnostik opsional dan bukan identitas authoritative.
 
 Jangan pernah mencatat webhook secret, MCP confirmation token, confirmation code, auth token, body request/response, email, nomor telepon, nama, atau catatan pengunjung.
@@ -54,8 +51,6 @@ Jangan pernah mencatat webhook secret, MCP confirmation token, confirmation code
 ## Pengaturan Cloudflare Workers Logs saat ini
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Konfigurasi Worker saat ini di `workers/booking-mcp/wrangler.jsonc` mengaktifkan structured log persisten, menonaktifkan invocation log dan trace, serta melakukan redaksi query string. Baseline yang digunakan:
 
@@ -111,7 +106,6 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
 - `401/403 AUTH_*` dari proxy: admin token tidak ada/tidak valid; GAS adalah otoritas autentikasi.
 - `503 SERVICE_UNAVAILABLE`: konfigurasi webhook URL/secret tidak ada atau upstream tidak dapat dijangkau.
 - `502 UPSTREAM_ERROR`: GAS mengembalikan payload non-JSON/tidak sesuai.
@@ -122,7 +116,6 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
 - `GET /api/health`
 - `GET /api/config`
 - `GET /api/slots?date=YYYY-MM-DD`
@@ -132,7 +125,6 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 ## Menelusuri catatan audit
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
 
 - Action GAS `get_logs` memerlukan permission admin terautentikasi `audit.view` (read-only).
 - Mengembalikan baris sheet Logs dengan filter dan pagination; gunakan `actionFilter` serta pencarian Booking ID untuk memisahkan hasil notifikasi.
@@ -145,7 +137,6 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 ## Mencocokkan status notifikasi
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
 
 1. Mulai dari warning response Worker dan `requestId` canonical; cari baris audit GAS terkait menggunakan Booking ID dan, jika tersedia, request ID.
 2. Periksa action notifikasi pengunjung dan admin secara terpisah. `failed` berarti pemanggilan send melempar exception; `skipped` berarti tidak dicoba karena konfigurasi nonaktif atau tidak memenuhi syarat.

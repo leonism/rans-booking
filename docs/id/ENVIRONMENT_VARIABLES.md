@@ -23,9 +23,6 @@ Referensi ini memisahkan variable build browser, variable runtime Pages, variabl
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Variable berawalan `VITE_` dimasukkan ke bundle frontend. Semua pengunjung dapat membacanya, jadi jangan pernah mengisinya dengan secret.
 
 | Variable | Wajib | Lokasi konfigurasi | Sumber / fungsi |
@@ -40,9 +37,6 @@ Variable berawalan `VITE_` dimasukkan ke bundle frontend. Semua pengunjung dapat
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 | Variable | Wajib | Lokasi konfigurasi | Sumber / fungsi |
 |---|---|---|---|
 | `RANS_BOOKING_GATEWAY_ORIGIN` | Ya untuk Pages proxy | Cloudflare Pages -> Settings -> Variables and Secrets | Origin Worker yang sudah deploy, misalnya `https://<worker-host>`. Jangan tambahkan `/api` atau `/mcp`. |
@@ -52,9 +46,6 @@ Pages Functions `functions/api/[[path]].ts` dan `functions/mcp.ts` mem-proxy req
 ## Variable Cloudflare Worker
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 Nilai non-secret diatur pada bagian `vars` di `workers/booking-mcp/wrangler.jsonc`, atau melalui konfigurasi environment Wrangler.
 
@@ -67,9 +58,6 @@ Nilai non-secret diatur pada bagian `vars` di `workers/booking-mcp/wrangler.json
 ## Secret Cloudflare Worker
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 Atur dengan `npx wrangler secret put NAMA` dari `workers/booking-mcp`. Wrangler akan meminta nilainya. Jangan menaruh nilai di source file.
 
@@ -90,9 +78,6 @@ Generate dua nilai terpisah. Jangan gunakan ulang secret yang sama untuk kedua f
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Atur di Apps Script -> Project Settings -> Script properties.
 
 | Property | Wajib | Nilai |
@@ -106,9 +91,6 @@ Atur di Apps Script -> Project Settings -> Script properties.
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 1. Cloudflare Dashboard -> **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
 2. Berikan permission akun **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, dan **Account Settings: Read**.
 3. Batasi token pada akun Cloudflare yang digunakan deployment ini.
@@ -120,9 +102,6 @@ Di GitHub, buat environment `production` melalui **Settings -> Environments** da
 ## Secret dan variable GitHub Actions
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 Workflow produksi menggunakan GitHub `production` environment.
 
@@ -142,9 +121,6 @@ Workflow Worker deploy dari `main` ketika path Worker berubah. Workflow Pages di
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Adapter stdio lokal `scripts/mcp-booking-server.mjs` dapat menggunakan:
 
 | Variable | Fungsi |
@@ -158,9 +134,6 @@ Adapter stdio tidak menerapkan signed preview/confirmation-token flow milik Clou
 ## Aturan penanganan secret
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 - Jangan pernah menaruh secret pada variable `VITE_*`, commit Git, README, issue, screenshot, atau chat.
 - `VITE_GOOGLE_CLIENT_ID` bersifat publik; flow browser tidak memakai Google OAuth client secret.

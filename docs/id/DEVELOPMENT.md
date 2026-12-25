@@ -22,9 +22,6 @@ Panduan ini membantu kontributor menjalankan RAnS Booking secara lokal, memahami
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 - Node.js 22 atau lebih baru dan npm.
 - Akses Git ke repository.
 - Terminal dan code editor.
@@ -35,9 +32,6 @@ Gunakan environment lokal khusus. Jangan menyalin kredensial produksi, URL Apps 
 ## 2. Clone dan instalasi
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git
@@ -53,9 +47,6 @@ Gunakan `npm ci` agar dependency mengikuti lockfile yang tersimpan di repository
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Development server dapat menggunakan webhook yang dikonfigurasi. Browser lokal juga dapat menyimpan pengaturan koneksi sebelumnya. Jangan berasumsi bahwa `npm run dev` otomatis membuat sandbox terisolasi.
 
 1. Buka `.env` dan atur `VITE_WEBHOOK_URL=""`.
@@ -70,9 +61,6 @@ Penyimpanan Express lokal menggunakan memori. Data tidak durable dan akan hilang
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 ~~~bash
 npm run dev
 ~~~
@@ -86,9 +74,6 @@ Portal administrator membutuhkan Google Sign-In dan akun yang sudah diprovision.
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 Di terminal kedua:
 
 ~~~bash
@@ -100,9 +85,6 @@ VitePress menjalankan dokumentasi secara lokal. Perintah ini terlebih dahulu men
 ## 6. Perintah proyek yang berguna
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 | Tujuan | Perintah |
 |---|---|
@@ -123,9 +105,6 @@ Untuk cakupan dan prasyarat pengujian, lihat [Testing](./TESTING.md). Untuk kepe
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
-
 | Area | Fungsi |
 |---|---|
 | `src/` | Aplikasi React, komponen UI, logika domain booking, dan state client |
@@ -141,9 +120,6 @@ Baca [Arsitektur Aplikasi](./ARCHITECTURE.md) untuk batas modul dan [Arsitektur 
 ## 8. Alur kontribusi yang aman
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
-
 
 - Kerjakan fitur atau dokumentasi pada branch yang terfokus.
 - Baca `AGENTS.md` dan panduan arsitektur/desain terkait sebelum mengubah perilaku atau UI.
