@@ -135,6 +135,7 @@ const sidebarEn = [
       { text: 'Access & Roles', link: '/administrator/access-roles' },
       { text: 'Profile', link: '/administrator/profile' },
       { text: 'Settings', link: '/administrator/system-settings' },
+      { text: 'Troubleshooting & Reference', link: '/TROUBLESHOOTING' },
     ],
   },
   {
@@ -210,6 +211,7 @@ const sidebarId = [
       { text: 'Akses & Peran', link: '/id/administrator/access-roles' },
       { text: 'Profil', link: '/id/administrator/profile' },
       { text: 'Pengaturan', link: '/id/administrator/system-settings' },
+      { text: 'Troubleshooting & Referensi', link: '/id/TROUBLESHOOTING' },
     ],
   },
   {
