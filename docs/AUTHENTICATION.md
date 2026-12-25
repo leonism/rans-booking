@@ -59,7 +59,7 @@ Authorization is **backend-enforced RBAC**. [Frontend](./GLOSSARY.md#frontend) [
 1. Admin opens `/buna/` and clicks **Continue with Google**.
 2. GIS returns a Google ID credential (JWT) to the frontend.
 3. Frontend sends the credential to the backend (`admin_google_login` webhook action or `POST /api/admin/google-login`).
-4. Backend verifies the token, finds the matching active admin account, and creates a server-side session. Express sets an HttpOnly cookie and returns the user identity/permissions without the bearer token; Apps Script returns the session token for in-memory use.
+4. Backend verifies the token, finds the matching active admin account, and creates a server-side session. Express sets an HttpOnly cookie and returns the user identity/permissions without the bearer token; Apps Script returns a session token that the frontend persists in `localStorage` with an absolute expiry.
 5. Session handling depends on the backend: Express returns an `HttpOnly`, `SameSite=Lax` cookie (and `Secure` in production) rather than a token in JSON; Apps Script returns a session token that is persisted in `localStorage` with an absolute expiry; the local demo identity uses tab-scoped `sessionStorage`. The token is cleared on logout, auth failure, or expiry.
 
 ```mermaid
@@ -79,7 +79,7 @@ sequenceDiagram
   Store-->>BE: Admin user + role
   BE->>Store: Create server-side session
   BE-->>FE: Express: HttpOnly cookie + user / Apps Script: session token + user
-  FE->>FE: Keep Apps Script token in memory; do not persist remote tokens to Web Storage
+  FE->>FE: Persist Apps Script session in localStorage with absolute expiry
   FE-->>Admin: Authenticated dashboard
 ```
 
@@ -105,7 +105,7 @@ Apps Script verifies via `https://oauth2.googleapis.com/tokeninfo?id_token=...`.
 - The first Apps Script request after this security migration hashes existing registry tokens and revokes all pre-migration sessions. Admins must sign in again once after deployment. Historical token values are replaced in the current sheet, but backups or prior spreadsheet versions may still contain the old values and must be protected or purged under the organization's retention policy.
 - CacheService entries are capped at 6 hours. On cache miss/eviction, `getSession_` rehydrates a still-valid, non-revoked session from the digest-only registry and restores it to cache for the remaining [TTL](./GLOSSARY.md#ttl-time-to-live) (capped to 21600s).
 - Express browser sessions use a same-origin `HttpOnly`, `SameSite=Lax` cookie, `Secure` in production. Unsafe cookie-authenticated requests require a matching `Origin` (configure `APP_ORIGIN` when a reverse proxy changes the request host). Express keeps its session store in process memory; restarting the process invalidates those sessions.
-- Express browser clients rely on the HttpOnly cookie and store nothing in Web Storage. Apps Script tokens are persisted in `localStorage` with an absolute expiry because the cross-origin webhook cannot set a cookie; a reload restores the session until that expiry. Only the explicit local demo session uses tab-scoped `sessionStorage`.
+- Express browser clients rely on the HttpOnly cookie and store nothing in Web Storage. Apps Script-backed admin sessions are stored in `localStorage` with an absolute expiry; the current Apps Script gateway flow does not issue an HttpOnly browser cookie, so a reload restores the session until expiry. This is a security trade-off because JavaScript running on the same origin can access the token. Only the explicit local demo session uses tab-scoped `sessionStorage`. Only the explicit local demo session uses tab-scoped `sessionStorage`.
 - Full booking PII is not cached in browser Web Storage for API/webhook modes. Browser-local demo mode remains local-only and is not a production security boundary.
 - Session expiry is controlled by `securitySettings.sessionTimeoutHours`. User sessions are revoked on logout, suspension, role/permission changes, and administrative session revocation.
 
@@ -129,7 +129,7 @@ This document includes three Mermaid diagrams; each explains a different auth/RB
 
 | Diagram | Location | What it explains |
 |---|---|---|
-| Sequence diagram | [2.1 Google Sign-In Flow](#21-google-sign-in-flow) | End-to-end login exchange: browser gets a GIS ID credential → backend verifies it and resolves an active `AdminUsers` record → Express sets an HttpOnly cookie, while Apps Script returns a memory-only session token. |
+| Sequence diagram | [2.1 Google Sign-In Flow](#21-google-sign-in-flow) | End-to-end login exchange: browser gets a GIS ID credential → backend verifies it and resolves an active `AdminUsers` record → Express sets an HttpOnly cookie, while Apps Script returns a bearer session stored in localStorage with an absolute expiry. |
 | Mindmap | [4. RBAC Model](#4-rbac-model) | RBAC structure at a glance: verified Google identity maps to provisioned users/roles/permissions; backend checks the required permission per action (frontend checks are presentation-only); privileged and operational actions are recorded in `ActivityLogs` with actor/target/outcome. |
 | Flowchart | [11.2 Rollback](#112-rollback) | Safe rollout/recovery path: deploy new auth/RBAC version → keep legacy bridge temporarily → verify Google Sign-In → provision users/roles and confirm audit logs → disable legacy bridge. If issues occur, recover by fixing OAuth/provisioning, redeploying the previous Apps Script version, or keeping additive RBAC/audit sheets intact (no audit-history deletion). |
 
@@ -462,7 +462,7 @@ flowchart TD
 [↑ Back to TOC](#table-of-contents)
 
 - No Google password is stored or accepted as an application credential; the Google ID token is used only for the login exchange.
-- Express uses an HttpOnly cookie for same-origin browser sessions. Apps Script bearer tokens are stored in `localStorage` with an absolute expiry and removed on logout, auth failure, or expiry.
+- Express uses an HttpOnly cookie for same-origin browser sessions. Apps Script bearer tokens are stored in `localStorage` with an absolute expiry and removed on logout, auth failure, or expiry. Treat this storage as sensitive and protect the admin origin against XSS.
 - Backend authorization is authoritative. All protected actions require a valid session and permission; cookie-authenticated unsafe Express requests also require a same-origin `Origin`.
 - Apps Script stores token digests, not raw bearer tokens, in the current `AdminSessions` registry. The first deployment of this migration revokes existing sessions.
 - Rate limiting is defense in depth: Apps Script's client bucket is caller-supplied and spoofable, and verified-email limits occur after Google token verification. Put a trusted edge/WAF rate limiter in front of an internet-facing webhook or Express service.

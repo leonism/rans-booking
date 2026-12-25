@@ -523,7 +523,8 @@ Client-side availability is a UX optimisation, not a security boundary.
 | --- | --- | --- | --- |
 | `rans_system_config` | `localStorage` | Full `SystemConfig` | Until cleared |
 | `rans_bookings_db` | `localStorage` | Full booking rows (PII) | Browser-local demo mode only; removed for API/webhook modes |
-| `rans_admin_session` | `sessionStorage` | Local demo identity only; no remote bearer token | Tab session |
+| `rans_admin_session` | `localStorage` | Apps Script admin bearer session with absolute expiry | Until logout or expiry |
+| `rans_admin_session` | `sessionStorage` | Local demo identity only (`token: local`) | Tab session |
 | `rans-data-mode` | `localStorage` | Active data mode marker used to gate local-only booking persistence | Until mode changes |
 | `rans_admin_booking_prefs_v1` | `localStorage` | Search, status filter, sort | Until cleared |
 | `rans_lang` | `localStorage` | `'id'` \| `'en'` | Until cleared |
@@ -846,7 +847,7 @@ Trust boundaries:
 
 ```
 untrusted browser ──► public: doGet, create_booking, public self-service lookup/cancel/reschedule
-admin browser ──────► Google ID credential -> admin_google_login -> HttpOnly Express cookie / in-memory Apps Script token
+admin browser ──────► Google ID credential -> admin_google_login -> HttpOnly Express cookie / Apps Script bearer token in localStorage
                       server-side session + permission checks on every protected action/route
                       RBAC: users/roles/permissions managed by Super Admin
 Apps Script ────────► Google Sheets / Gmail / Calendar (script authorization)

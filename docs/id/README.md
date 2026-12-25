@@ -17,6 +17,7 @@ Dibangun sebagai SPA React TypeScript yang ringan, RAnS Booking dirancang dengan
 | --- | --- |
 | Wizard booking publik | `/` |
 | Portal admin ("Portal Pengurus / Buna") | `/buna/` |
+| Gateway produksi | Cloudflare Pages Functions + Cloudflare Worker REST / remote MCP |
 | Backend durable | Google Sheets + Google Apps Script |
 | Backend self-hosted opsional | Express 5 (`server.ts`) |
 
@@ -44,13 +45,19 @@ Konvensi desain/UI didokumentasikan terpisah di [`docs/DESIGN.md`](./DESIGN.md).
 - Sinkronisasi Google Calendar untuk booking approved.
 - Trigger hourly: reminder, auto-complete, thank-you catch-up, SLA pending, digest admin opsional, pruning audit log.
 
-## Mode data
+## Arsitektur produksi
+
+Request browser melewati Cloudflare Pages Functions `/api/*` -> Cloudflare Worker -> Apps Script Web App `/exec` -> Google Sheets. AI client terhubung ke Worker melalui remote MCP Streamable HTTP di `/mcp`. Apps Script dan Google Sheets tetap menjadi source of truth; Worker adalah gateway publik, bukan database booking.
+
+Variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN` menunjuk ke origin Worker. Worker menggunakan `RANS_BOOKING_WEBHOOK_URL` dan secret `RANS_BOOKING_WEBHOOK_SECRET` yang cocok dengan Script Properties Apps Script. MCP confirmation memakai Worker secret terpisah `MCP_CONFIRMATION_SECRET`.
+
+## Mode data frontend
 
 | Urutan | Mode | Dipilih saat | Penyimpanan |
 | --- | --- | --- | --- |
-| 1 | **Google Sheets** (`webhook`) | `googleSheetWebhookUrl` terisi | Google Sheets, Gmail, Calendar |
-| 2 | **Local API** (`api`) | Tanpa webhook URL dan `GET /api/health` merespons | Memori Express (hilang saat restart) |
-| 3 | **Browser-local** (`local`) | Tidak ada keduanya | `localStorage` / `sessionStorage` |
+| 1 | **Webhook** (`webhook`) | `GET /api/health` pada origin Pages melaporkan `mode: "webhook"` | Google Sheets melalui Worker -> Apps Script |
+| 2 | **Local API** (`api`) | Health same-origin melaporkan `mode: "api"` | Memori Express (hilang saat restart) |
+| 3 | **Browser-local** (`local`) | Tidak ada API same-origin yang dapat digunakan | `localStorage` / `sessionStorage` |
 
 ## Mulai cepat
 
@@ -63,6 +70,8 @@ npm run dev
 - Admin: <http://localhost:3000/buna/>
 
 Untuk deployment, kontrak API, arsitektur, auth, dan troubleshooting lengkap, lihat:
+- [Panduan Instalasi Baru](./FRESH_INSTALL.md)
+- [Environment Variables](./ENVIRONMENT_VARIABLES.md)
 - [Instalasi & Handover](./INSTALLATION.md)
 - [Panduan Pengguna](./USERGUIDE.md)
 - [Referensi API](./API.md)
