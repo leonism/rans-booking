@@ -159,20 +159,15 @@ const sidebarEn = [
     ],
   },
   {
-    text: 'Environment Variable Details',
+    text: 'Env Variable',
     collapsible: true,
     collapsed: true,
     items: [
-      { text: 'Cloudflare API Token', link: '/environment/CLOUDFLARE_API_TOKEN' },
-      { text: 'Cloudflare Account ID', link: '/environment/CLOUDFLARE_ACCOUNT_ID' },
-      { text: 'Webhook Secret', link: '/environment/RANS_BOOKING_WEBHOOK_SECRET' },
-      { text: 'MCP Confirmation Secret', link: '/environment/MCP_CONFIRMATION_SECRET' },
-      { text: 'Webhook URL', link: '/environment/RANS_BOOKING_WEBHOOK_URL' },
-      { text: 'Pages Gateway Origin', link: '/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
+      { text: 'Environment Variables', link: '/ENVIRONMENT_VARIABLES' },
     ],
   },
   {
-    text: 'Brand & Project Reference',
+    text: 'Reference',
     collapsible: true,
     collapsed: true,
     items: [
@@ -232,20 +227,15 @@ const sidebarId = [
     ],
   },
   {
-    text: 'Detail Environment Variable',
+    text: 'Env Variable',
     collapsible: true,
     collapsed: true,
     items: [
-      { text: 'Token API Cloudflare', link: '/id/environment/CLOUDFLARE_API_TOKEN' },
-      { text: 'ID Akun Cloudflare', link: '/id/environment/CLOUDFLARE_ACCOUNT_ID' },
-      { text: 'Secret Webhook', link: '/id/environment/RANS_BOOKING_WEBHOOK_SECRET' },
-      { text: 'Secret Konfirmasi MCP', link: '/id/environment/MCP_CONFIRMATION_SECRET' },
-      { text: 'URL Webhook', link: '/id/environment/RANS_BOOKING_WEBHOOK_URL' },
-      { text: 'Origin Gateway Pages', link: '/id/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
+      { text: 'Environment Variables', link: '/id/ENVIRONMENT_VARIABLES' },
     ],
   },
   {
-    text: 'Referensi Brand & Proyek',
+    text: 'Referensi',
     collapsible: true,
     collapsed: true,
     items: [
