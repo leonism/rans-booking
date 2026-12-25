@@ -4,6 +4,16 @@ RAnS Booking adalah sistem reservasi kunjungan dan operasional yang digunakan ol
 
 Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekaligus tetap menghormati rutinitas pengasuhan anak, kapasitas yang tersedia, dan kebutuhan operasional tim.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [Siapa yang menggunakan sistem ini?](#siapa-yang-menggunakan-sistem-ini)
+- [Bagaimana proses booking pengunjung?](#bagaimana-proses-booking-pengunjung)
+- [Apa langkah selanjutnya?](#apa-langkah-selanjutnya)
+- [Catatan akses dan privasi](#catatan-akses-dan-privasi)
+
+</details>
+
 ## Siapa yang menggunakan sistem ini?
 
 - **Pengunjung dan keluarga** menggunakan halaman booking publik untuk mengajukan kunjungan, memeriksa informasi yang ditampilkan RAnS, dan menyimpan nomor referensi booking.
