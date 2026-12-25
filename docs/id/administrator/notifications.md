@@ -27,6 +27,8 @@ Menu **Notifikasi** memiliki lima bagian untuk mengatur pesan yang dikirim kepad
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 1. Buka **Template Email Notifikasi**, lalu pilih jenis email yang ingin diubah.
 2. Periksa bagian subjek dan isi pesan.
 3. Pastikan variabel bawaan yang didukung sistem tetap ada. Jangan menghapus atau mengganti nama variabel sebelum memastikan sistem masih bisa membacanya.
@@ -40,6 +42,8 @@ Tindakan reset akan mengembalikan template yang dipilih ke isi bawaan dan biasan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Mengubah konfigurasi umumnya memerlukan hak akses config.edit, sedangkan mengirim email percobaan memerlukan emails.send_test. Keduanya merupakan hak akses yang berbeda. Sebagian pengaturan tetap bisa dilihat meskipun akun tidak diizinkan mengubahnya.
 
 Gunakan tombol **Simpan** atau **Batal** sesuai kebutuhan. Setelah menyimpan, buka kembali bagian tersebut untuk memastikan perubahan sudah diterapkan.
@@ -47,4 +51,5 @@ Gunakan tombol **Simpan** atau **Batal** sesuai kebutuhan. Setelah menyimpan, bu
 Jika email pengunjung tidak terkirim, periksa Notifikasi Pengunjung, alamat email pada reservasi, dan layanan pengiriman email. Jika email administrator tidak diterima, periksa daftar penerimanya. Jika pengingat waktunya keliru, periksa Perilaku Otomatisasi. Jika acara kalender tidak muncul, periksa Pengaturan Kalender. Untuk template email, pastikan variabel yang diperlukan tidak terhapus dan lihat kembali pratinjaunya.
 
 Jika masalah belum teratasi, buka [Troubleshooting](../TROUBLESHOOTING).
+
 

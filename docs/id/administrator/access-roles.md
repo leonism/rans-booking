@@ -24,6 +24,8 @@ Ada dua bagian di dalam menu ini. Bagian pertama mengelola akun administrator, s
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Di komputer, daftar akun ditampilkan sebagai tabel. Di ponsel, daftar akan menyesuaikan menjadi kartu.
 
 Bergantung pada hak akses, Anda dapat menambahkan administrator baru dengan mengisi email Google, nama tampilan, username, dan peran awal. Anda juga dapat memeriksa identitas, peran, status akun, serta waktu login Google terakhir. Tindakan lain yang mungkin tersedia adalah mengubah detail akun atau perannya, menonaktifkan akun, mencabut sesi login, dan menghapus akun.
@@ -33,6 +35,8 @@ Sebelum menambahkan akun, pastikan alamat email Google sudah benar. Berikan pera
 ## Mengatur peran dan hak akses
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Daftar peran menampilkan nama peran beserta jumlah hak akses yang dimilikinya. Pilih salah satu peran untuk melihat atau mengubah nama, keterangan, dan daftar hak akses yang dikelompokkan berdasarkan fungsi.
 
@@ -44,6 +48,8 @@ Peran bawaan **Super Admin** dilindungi sehingga tidak bisa diubah atau dihapus 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Hak akses untuk akun dan peran diatur secara terpisah. Contohnya, users.view/create/edit/suspend/delete/assign_roles mengatur tindakan terhadap akun administrator, sedangkan roles.view/create/edit/delete/assign_permissions mengatur pengelolaan peran. Pengelolaan sesi menggunakan system.manage_sessions.
 
 Jangan menggunakan satu akun bersama-sama. Berikan hak akses secukupnya, periksa kembali akun sebelum melakukan perubahan, dan pastikan dampak perubahan peran terhadap menu maupun tindakan yang tersedia. Jika akses seseorang harus dihentikan, cabut sesi login sesuai prosedur.
@@ -51,4 +57,5 @@ Jangan menggunakan satu akun bersama-sama. Berikan hak akses secukupnya, periksa
 Pengelolaan akun dan peran tidak tersedia dalam mode demo lokal. Untuk mengelola akun sungguhan, gunakan Google Sign-In dan backend yang sudah dikonfigurasi.
 
 Lihat juga [Troubleshooting](../TROUBLESHOOTING) dan [Autentikasi & Hak Akses](../AUTHENTICATION).
+
 

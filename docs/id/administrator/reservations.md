@@ -24,6 +24,8 @@ Beranda adalah menu pertama yang muncul saat administrator membuka portal. Di da
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Ada empat kartu ringkasan yang bisa ditampilkan:
 
 - **Status:** jumlah reservasi menurut statusnya.
@@ -37,6 +39,8 @@ Urutan kartu bisa diatur sesuai preferensi masing-masing. Jika Anda memilih ring
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 1. Buka **Beranda**, lalu pilih filter status yang ingin dilihat.
 2. Ketik nama pengunjung atau informasi reservasi pada kolom pencarian. Di komputer, tekan Ctrl+K atau ⌘K untuk membuka pencarian cepat.
 3. Ubah urutan daftar jika diperlukan.
@@ -47,6 +51,8 @@ Di layar komputer, daftar ditampilkan dalam bentuk tabel. Di ponsel, tampilannya
 ## Membuat reservasi secara manual
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 1. Pilih tombol untuk membuat reservasi. Di ponsel, tombol ini bisa tampil sebagai ikon plus di navigasi bawah. Di komputer, gunakan tombol buat reservasi.
 2. Isi informasi kontak pengunjung dan detail kunjungannya.
@@ -59,6 +65,8 @@ Fitur ini hanya bisa digunakan oleh akun yang memiliki hak akses untuk membuat r
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Buka detail reservasi terlebih dahulu. Tindakan yang tersedia bergantung pada status reservasi, kebijakan, dan hak akses akun. Anda mungkin bisa menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai pengunjung tidak hadir.
 
 Detail reservasi dapat menampilkan riwayat perubahan status dan informasi sinkronisasi kalender. Beberapa tindakan meminta konfirmasi sebelum dijalankan. Untuk perubahan tertentu, tersedia waktu singkat untuk mengurungkan tindakan. Namun, email atau perubahan pada kalender eksternal yang sudah terkirim belum tentu bisa ditarik kembali.
@@ -67,9 +75,12 @@ Detail reservasi dapat menampilkan riwayat perubahan status dan informasi sinkro
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Jika diizinkan, tombol **Ekspor CSV** akan mengunduh data sesuai filter yang sedang digunakan. Tombol ini tidak aktif jika tidak ada data yang bisa diunduh.
 
 Hak untuk melihat, membuat, mengunduh, menyetujui, menolak, membatalkan, menyelesaikan, dan menjadwalkan ulang reservasi diatur secara terpisah. Jadi, akun yang boleh melihat reservasi belum tentu boleh mengubahnya.
 
 Jika hasil suatu tindakan belum jelas, buka kembali reservasi untuk memeriksa statusnya sebelum mencoba lagi. Cara ini membantu mencegah tindakan yang sama terkirim dua kali. Jika mengalami kendala, lihat [Troubleshooting](../TROUBLESHOOTING).
+
 
