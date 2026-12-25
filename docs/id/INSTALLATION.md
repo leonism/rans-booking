@@ -256,7 +256,7 @@ RANS_BOOKING_GATEWAY_ORIGIN=https://<your-worker-host>
 
 Gunakan hanya origin Worker, tanpa `/api`, `/mcp`, atau trailing path. Ini variable runtime Pages, bukan build variable `VITE_*`.
 
-Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` opsional juga meneruskan request ke Worker. AI client dapat langsung terhubung ke endpoint Worker.
+Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` meneruskan request MCP ke Worker melalui `functions/mcp.ts`. AI client dapat langsung terhubung ke endpoint Worker.
 
 ### 7.3 Verifikasi frontend
 

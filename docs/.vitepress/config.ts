@@ -111,7 +111,7 @@ const sidebarEn = [
   {
     text: 'Getting Started',
     items: [
-      { text: 'Home', link: '/README' },
+      { text: 'Home', link: '/' },
       { text: 'User Guide', link: '/USERGUIDE' },
       { text: 'Installation & Handover', link: '/INSTALLATION' },
       { text: 'FAQ', link: '/FAQ' },
