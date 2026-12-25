@@ -1,5 +1,8 @@
 # Panduan Administrator — RAnS Booking
 
+
+> **Panduan yang direkomendasikan:** Panduan ini merupakan referensi lama yang tetap dipertahankan agar tautan sebelumnya tidak rusak. Untuk panduan yang lebih ringkas dan disusun berdasarkan delapan tab admin, mulai dari [Administrator](./administrator/).
+
 > **Panduan UI-first lengkap untuk staf, operator, dan administrator yang berwenang.**
 > Panduan ini membahas akses admin, pengelolaan role, konfigurasi sistem, operasional booking, kalender, notifikasi, log aktivitas, dan troubleshooting portal `/buna/`. Petunjuk booking untuk pengunjung tersedia terpisah di [Panduan Pengguna](./USERGUIDE.md).
 
