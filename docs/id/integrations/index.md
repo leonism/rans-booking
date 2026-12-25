@@ -15,7 +15,7 @@ Pahami bagaimana RAnS Booking terhubung dengan layanan eksternal dan bagaimana m
 
 ## Mulai dari sini
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -23,7 +23,7 @@ Pahami bagaimana RAnS Booking terhubung dengan layanan eksternal dan bagaimana m
 
 ## Panduan integrasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -35,7 +35,7 @@ Pahami bagaimana RAnS Booking terhubung dengan layanan eksternal dan bagaimana m
 
 ## Memilih panduan yang tepat
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

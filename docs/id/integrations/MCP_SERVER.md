@@ -24,7 +24,7 @@ Server diimplementasikan di `workers/booking-mcp` menggunakan `@modelcontextprot
 
 ## Tool yang tersedia (tepat enam)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -47,7 +47,7 @@ Argumen tidak valid menghasilkan MCP `isError: true` dengan payload terstruktur 
 
 ## Alur konfirmasi untuk tool yang mengubah data
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -79,7 +79,7 @@ Konfigurasi: atur `MCP_CONFIRMATION_SECRET` sebagai Worker secret high-entropy y
 
 ## Capability auth dan privasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -89,7 +89,7 @@ Respons tidak menyertakan `confirmationCode`, catatan admin, PII pengunjung lain
 
 ## Contoh alur JSON-RPC
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -143,7 +143,7 @@ Konfirmasi menggunakan `confirmationToken` yang dikembalikan, dengan argumen sam
 
 ## Nama tool lama
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -151,7 +151,7 @@ Nama lama (`booking_get_rules`, `booking_list_slots`, `booking_create`, `booking
 
 ## Verifikasi lokal
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

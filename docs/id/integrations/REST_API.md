@@ -31,7 +31,7 @@ Semua respons menggunakan JSON (`application/json; charset=utf-8`). Request ID d
 
 ## Bentuk respons umum
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -79,7 +79,7 @@ Respons error tidak memuat stack trace, HTML dari upstream, atau teks exception 
 
 ## Routing produksi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -89,7 +89,7 @@ Endpoint REST untuk create/reschedule/cancel mendukung preview `dryRun`, tetapi 
 
 ## Autentikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -100,7 +100,7 @@ Endpoint REST untuk create/reschedule/cancel mendukung preview `dryRun`, tetapi 
 
 ## CORS
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -108,7 +108,7 @@ Default origin adalah `*` untuk akses publik agent. Atur `RANS_BOOKING_ALLOWED_O
 
 ## Endpoint
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -188,7 +188,7 @@ Body: `bookingId`, `confirmationCode`, serta opsional `reason`, `idempotencyKey`
 
 ## Idempotency
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -198,7 +198,7 @@ Idempotency gateway disimpan di memori per Worker isolate. Apps Script menggunak
 
 ## Rate limiting
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

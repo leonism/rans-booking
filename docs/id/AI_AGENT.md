@@ -23,7 +23,7 @@ RAnS Booking menyediakan tool booking publik untuk asisten AI yang bertindak ata
 
 ## Arsitektur produksi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -40,7 +40,7 @@ Untuk deployment baru, ikuti [Panduan Instalasi Baru](./INSTALLATION.md). Untuk 
 
 ## Tool yang tersedia untuk pengunjung
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -59,7 +59,7 @@ Tidak ada login admin, data admin, pengelolaan RBAC, edit konfigurasi, atau log 
 
 ## Alur pemesanan dari awal sampai selesai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -86,7 +86,7 @@ Untuk lookup, reschedule, atau cancel:
 
 ## Konfirmasi dan pencegahan proses ganda
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -103,7 +103,7 @@ Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan
 
 ## Autentikasi berbasis capability dan privasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -115,7 +115,7 @@ Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan
 
 ## Menghubungkan Remote MCP
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -148,7 +148,7 @@ Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan ma
 
 ## Alternatif koneksi lokal melalui stdio
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -163,7 +163,7 @@ Upstream dipilih melalui `RANS_BOOKING_API_BASE` atau `RANS_BOOKING_WEBHOOK_URL`
 
 ## Endpoint REST
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -184,7 +184,7 @@ Endpoint REST langsung tidak menerapkan protokol signed preview-token MCP. REST 
 
 ## Pengaturan operasional
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -200,7 +200,7 @@ Pages proxy membutuhkan `RANS_BOOKING_GATEWAY_ORIGIN` sebagai variable runtime P
 
 ## Verifikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

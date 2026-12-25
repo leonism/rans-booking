@@ -22,7 +22,7 @@
 
 ## Topologi runtime
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -46,7 +46,7 @@ Google Sheets melalui Apps Script adalah sumber data produksi. Worker merupakan 
 
 ## Komponen dan tanggung jawab
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -61,7 +61,7 @@ Google Sheets melalui Apps Script adalah sumber data produksi. Worker merupakan 
 
 ## Konfigurasi Pages
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -71,7 +71,7 @@ Jika variable kosong, Pages Functions mengembalikan `SERVICE_UNAVAILABLE`. Jika 
 
 ## Konfigurasi Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -94,7 +94,7 @@ Atur secret melalui Wrangler atau Cloudflare Dashboard. Jangan simpan secret di 
 
 ## REST dan MCP
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -113,7 +113,7 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 
 ## Keamanan dan privasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -126,7 +126,7 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 
 ## Urutan operasional deployment
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -141,7 +141,7 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 
 ## Dokumentasi terkait
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

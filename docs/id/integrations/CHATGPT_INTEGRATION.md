@@ -19,7 +19,7 @@ Panduan ini menghubungkan ChatGPT atau assistant yang mendukung MCP ke tool publ
 
 ## Prasyarat
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -33,7 +33,7 @@ Ikuti [Panduan Instalasi](../INSTALLATION.md) sebelum menghubungkan deployment b
 
 ## Endpoint MCP remote
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -64,7 +64,7 @@ Untuk ChatGPT, gunakan pengaturan MCP/custom connector yang tersedia pada akun a
 
 ## Tool yang tersedia
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -79,7 +79,7 @@ Server tidak mengekspos operasi administrator.
 
 ## Perilaku agent yang wajib
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -96,7 +96,7 @@ Integrasi REST/OpenAPI juga tersedia melalui endpoint Worker `/api/*` dan `docs/
 
 ## Verifikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

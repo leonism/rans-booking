@@ -15,7 +15,7 @@ Semua panduan untuk memahami, menjalankan, menguji, dan berkontribusi pada codeb
 
 ## Mulai dari sini
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -24,7 +24,7 @@ Semua panduan untuk memahami, menjalankan, menguji, dan berkontribusi pada codeb
 
 ## Panduan pengembangan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -39,7 +39,7 @@ Semua panduan untuk memahami, menjalankan, menguji, dan berkontribusi pada codeb
 
 ## Urutan membaca yang disarankan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
