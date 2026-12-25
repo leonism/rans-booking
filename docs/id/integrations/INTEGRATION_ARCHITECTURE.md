@@ -24,6 +24,8 @@
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 ~~~text
 Browser pengunjung
   -> Cloudflare Pages (frontend)
@@ -46,6 +48,8 @@ Google Sheets melalui Apps Script adalah sumber data produksi. Worker merupakan 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 | Komponen | Tanggung jawab |
 |---|---|
 | Frontend React/Vite | Wizard booking publik dan portal admin |
@@ -59,6 +63,8 @@ Google Sheets melalui Apps Script adalah sumber data produksi. Worker merupakan 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Pages Functions membaca variable runtime `RANS_BOOKING_GATEWAY_ORIGIN`. Isi dengan origin Worker saja, misalnya `https://<worker-host>`, tanpa path `/api`, `/mcp`, atau trailing path.
 
 Jika variable kosong, Pages Functions mengembalikan `SERVICE_UNAVAILABLE`. Jika origin menunjuk kembali ke host Pages, request ditolak untuk mencegah proxy loop.
@@ -66,6 +72,8 @@ Jika variable kosong, Pages Functions mengembalikan `SERVICE_UNAVAILABLE`. Jika 
 ## Konfigurasi Worker
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Variable non-rahasia:
 
@@ -88,6 +96,8 @@ Atur secret melalui Wrangler atau Cloudflare Dashboard. Jangan simpan secret di 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Worker menyediakan REST untuk health, konfigurasi publik, slot, booking publik, serta lookup/reschedule/cancel berbasis capability. Endpoint publik tidak menyediakan operasi admin.
 
 Endpoint MCP adalah `/mcp` dengan transport Streamable HTTP. Enam tool yang tersedia:
@@ -105,6 +115,8 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 - Lookup, reschedule, dan cancel booking lama memerlukan Booking ID dan Confirmation Code.
 - Feed publik dan respons booking disanitasi dengan allowlist.
 - Confirmation Code hanya dikembalikan setelah create/replay berhasil dan tidak boleh dicatat dalam log.
@@ -115,6 +127,8 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 ## Urutan operasional deployment
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 1. Buat Spreadsheet dan project Apps Script khusus.
 2. Generate dan deploy `google-apps-script/Code.gs`.
@@ -129,9 +143,12 @@ Aksi create, reschedule, dan cancel harus melalui preview terlebih dahulu. Clien
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 - [Instalasi & Handover](../INSTALLATION.md)
 - [Integrasi AI Agent](../AI_AGENT.md)
 - [Server MCP Remote](./MCP_SERVER.md)
 - [Keamanan Integrasi](./SECURITY.md)
 - [Versi lengkap Bahasa Inggris](../../integrations/INTEGRATION_ARCHITECTURE.md)
+
 

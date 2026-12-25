@@ -25,6 +25,8 @@ RAnS Booking menyediakan tool booking publik untuk asisten AI yang bertindak ata
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Aplikasi AI terhubung ke Cloudflare Worker di `https://<worker-host>/mcp` menggunakan Streamable HTTP. Pages Functions website mem-proxy request same-origin `/api/*` ke Worker yang sama melalui variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`.
 
 Kedua surface menggunakan `workers/booking-mcp/src/service.ts` dan meneruskan operasi produksi ke Apps Script Web App `/exec`. Apps Script memvalidasi webhook secret, menerapkan aturan booking dan ScriptLock, lalu menulis Google Sheets. Gmail dan Calendar menjadi side effect Apps Script jika diaktifkan.
@@ -39,6 +41,8 @@ Untuk deployment baru, ikuti [Panduan Instalasi Baru](./INSTALLATION.md). Untuk 
 ## Tool yang tersedia untuk pengunjung
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Remote Worker menyediakan tepat enam tool:
 
@@ -56,6 +60,8 @@ Tidak ada login admin, data admin, pengelolaan RBAC, edit konfigurasi, atau log 
 ## Alur pemesanan dari awal sampai selesai
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 1. Panggil `get_booking_config` dan baca tujuan yang diizinkan, tanggal, jam operasional, batas pengunjung, kebijakan, serta flag self-service publik.
 2. Minta detail pengunjung yang belum tersedia. Jangan mengarang nama, kontak, organisasi, tujuan, tanggal, atau waktu.
@@ -82,6 +88,8 @@ Untuk lookup, reschedule, atau cancel:
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Worker mewajibkan preview/konfirmasi untuk `create_booking`, `reschedule_booking`, dan `cancel_booking`.
 
 - Preview memvalidasi request dan tidak melakukan commit mutasi.
@@ -97,6 +105,8 @@ Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 - Discovery, config, slot, dan create tidak memerlukan akun pengunjung.
 - Lookup, reschedule, dan cancel memerlukan `bookingId` dan `confirmationCode`.
 - Kombinasi ID/kode yang salah menghasilkan respons not-found generik.
@@ -106,6 +116,8 @@ Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan
 ## Menghubungkan Remote MCP
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Gunakan endpoint remote Streamable HTTP:
 
@@ -138,6 +150,8 @@ Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan ma
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Repository memiliki adapter stdio lokal ringan `scripts/mcp-booking-server.mjs`. Ini berguna untuk development lokal dan MCP client yang menjalankan proses lokal:
 
 ~~~bash
@@ -150,6 +164,8 @@ Upstream dipilih melalui `RANS_BOOKING_API_BASE` atau `RANS_BOOKING_WEBHOOK_URL`
 ## Endpoint REST
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Worker menyediakan:
 
@@ -170,6 +186,8 @@ Endpoint REST langsung tidak menerapkan protokol signed preview-token MCP. REST 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Worker produksi memerlukan:
 
 - `RANS_BOOKING_WEBHOOK_URL`: URL Apps Script `/exec`.
@@ -184,6 +202,8 @@ Pages proxy membutuhkan `RANS_BOOKING_GATEWAY_ORIGIN` sebagai variable runtime P
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Gunakan pemeriksaan read-only:
 
 - `GET /api/health` melaporkan `success: true` dan `mode: "webhook"`.
@@ -195,4 +215,5 @@ Gunakan pemeriksaan read-only:
 - Respons publik tidak berisi data admin, webhook secret, atau PII pengunjung lain.
 
 Jangan menggunakan mutasi booking live sebagai health check. Gunakan spreadsheet dan deployment Apps Script staging khusus untuk pengujian write end-to-end.
+
 

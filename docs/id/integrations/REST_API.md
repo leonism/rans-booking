@@ -33,6 +33,8 @@ Semua respons menggunakan JSON (`application/json; charset=utf-8`). Request ID d
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Berhasil:
 
 ```json
@@ -79,6 +81,8 @@ Respons error tidak memuat stack trace, HTML dari upstream, atau teks exception 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Pages Functions meneruskan request same-origin `/api/*` ke Worker menggunakan variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`. Client API langsung menggunakan origin Worker. Worker meneruskan request produksi ke Apps Script `/exec` menggunakan `RANS_BOOKING_WEBHOOK_URL` dan webhook secret server-side yang cocok. Google Sheets tetap menjadi source of truth.
 
 Endpoint REST untuk create/reschedule/cancel mendukung preview `dryRun`, tetapi tidak menggunakan protokol signed confirmation token milik remote MCP. Client REST wajib memperoleh persetujuan eksplisit manusia sebelum mengirim request yang benar-benar mengubah data.
@@ -86,6 +90,8 @@ Endpoint REST untuk create/reschedule/cancel mendukung preview `dryRun`, tetapi 
 ## Autentikasi
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 - Endpoint discovery dan create tidak memerlukan akun.
 - Lookup, reschedule, dan cancel memerlukan capability berupa `bookingId` dan `confirmationCode`. Perlakukan `confirmationCode` sebagai kredensial bearer rahasia.
@@ -96,11 +102,15 @@ Endpoint REST untuk create/reschedule/cancel mendukung preview `dryRun`, tetapi 
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Default origin adalah `*` untuk akses publik agent. Atur `RANS_BOOKING_ALLOWED_ORIGINS` dengan daftar origin dipisahkan koma untuk membatasi origin. Preflight `OPTIONS` mengembalikan 204 dengan method/header yang diizinkan dan max-age 86400.
 
 ## Endpoint
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 ### `GET /api/health`
 
@@ -180,6 +190,8 @@ Body: `bookingId`, `confirmationCode`, serta opsional `reason`, `idempotencyKey`
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Kirim header `Idempotency-Key` atau field body `idempotencyKey` (maksimal 128 karakter ASCII yang dapat dicetak). Key dan payload yang sama mengembalikan hasil awal; key yang sama dengan payload berbeda menghasilkan `409 IDEMPOTENCY_CONFLICT`. Mutasi yang gagal melepaskan key.
 
 Idempotency gateway disimpan di memori per Worker isolate. Apps Script menggunakan sheet durable `IdempotencyLedger` (TTL 6 jam) di bawah script lock, dengan `CacheService` sebagai jalur cepat. Fingerprint mengabaikan field transport seperti `clientId` dan urutan key. Respons di atas 45.000 karakter hanya disimpan di cache. Lihat [Keamanan Integrasi](./SECURITY.md) untuk batasan tersisa dan kebutuhan redeploy.
@@ -188,7 +200,10 @@ Idempotency gateway disimpan di memori per Worker isolate. Apps Script menggunak
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Bucket gateway berlaku per IP client (dari header Cloudflare/platform), per email untuk create booking, dan per booking ID untuk aksi pengelolaan. Respons 429 standar menyertakan `retryAfter` dan `Retry-After`.
 
 Batas tersebut disimpan di memori per Worker isolate, bukan kuota global. Tambahkan Cloudflare edge rate limiting untuk kontrol global.
+
 

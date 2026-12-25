@@ -17,11 +17,15 @@ Pahami bagaimana RAnS Booking terhubung dengan layanan eksternal dan bagaimana m
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 - [Arsitektur Integrasi](./INTEGRATION_ARCHITECTURE) menjelaskan komponen yang berjalan, alur request, batas konfigurasi, dan tanggung jawab operasional.
 
 ## Panduan integrasi
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 - [Panduan REST API](./REST_API) membahas API HTTP publik, endpoint, format request, dan respons.
 - [Server MCP Remote](./MCP_SERVER) menjelaskan cara client AI terhubung ke endpoint MCP remote dan menggunakan tool.
@@ -33,5 +37,8 @@ Pahami bagaimana RAnS Booking terhubung dengan layanan eksternal dan bagaimana m
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Jika merencanakan koneksi baru, baca arsitektur terlebih dahulu. Jika membuat client API, gunakan panduan REST. Jika menghubungkan client AI, baca panduan MCP dan AI Agent secara bersamaan.
+
 
