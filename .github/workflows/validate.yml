@@ -72,6 +72,10 @@ jobs:
       - name: Worker typecheck
         run: npm run typecheck --prefix workers/booking-mcp
 
+      - name: Validate Worker bundle and Wrangler configuration (dry run only)
+        run: npx wrangler deploy --dry-run --outdir /tmp/rans-booking-worker-dry-run
+        working-directory: workers/booking-mcp
+
       - name: Worker gateway tests (REST + MCP + concurrency)
         run: npm run test:worker
 
