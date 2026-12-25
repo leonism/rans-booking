@@ -2,6 +2,20 @@
 
 Panduan ini membantu kontributor menjalankan RAnS Booking secara lokal, memahami mode pengembangan yang aman, dan menemukan referensi proyek yang tepat. Panduan ini tidak memberi izin atau mewajibkan perubahan pada environment RAnS yang aktif.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [1. Prasyarat](#1-prasyarat)
+- [2. Clone dan instalasi](#2-clone-dan-instalasi)
+- [3. Amankan akses data lokal sebelum menjalankan aplikasi](#3-amankan-akses-data-lokal-sebelum-menjalankan-aplikasi)
+- [4. Jalankan aplikasi](#4-jalankan-aplikasi)
+- [5. Kerjakan situs dokumentasi](#5-kerjakan-situs-dokumentasi)
+- [6. Perintah proyek yang berguna](#6-perintah-proyek-yang-berguna)
+- [7. Mengenal struktur repository](#7-mengenal-struktur-repository)
+- [8. Alur kontribusi yang aman](#8-alur-kontribusi-yang-aman)
+
+</details>
+
 ## 1. Prasyarat
 
 - Node.js 22 atau lebih baru dan npm.

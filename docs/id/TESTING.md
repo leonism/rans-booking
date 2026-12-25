@@ -2,6 +2,18 @@
 
 Panduan ini menjelaskan pemeriksaan yang tersedia, cakupannya, dan cara menjalankannya sebelum membuka pull request. Jalankan pengujian hanya terhadap resource lokal atau khusus pengujian. Jangan menggunakan mutasi booking aktif sebagai test case.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [1. Urutan validasi cepat](#1-urutan-validasi-cepat)
+- [2. Perintah yang tersedia](#2-perintah-yang-tersedia)
+- [3. Browser end-to-end test](#3-browser-end-to-end-test)
+- [4. Pemeriksaan yang dilakukan CI](#4-pemeriksaan-yang-dilakukan-ci)
+- [5. Pemeriksaan yang disarankan berdasarkan jenis perubahan](#5-pemeriksaan-yang-disarankan-berdasarkan-jenis-perubahan)
+- [6. Memahami kegagalan](#6-memahami-kegagalan)
+
+</details>
+
 ## 1. Urutan validasi cepat
 
 Untuk perubahan dokumentasi:
