@@ -6,7 +6,7 @@ Buat proses deployment lebih konsisten dan catat lokasi penyimpanan konfigurasi 
 
 Selesaikan Fase 5 dan pastikan sistem inti sudah berjalan. Anda juga perlu mengetahui akun Google dan Cloudflare milik organisasi yang mengelola deployment.
 
-## 11. Deploy lewat GitHub Actions (opsional)
+## Deploy lewat GitHub Actions (opsional)
 
 Repository menyediakan:
 - `.github/workflows/validate.yml`: validasi CI, tanpa deployment produksi.
@@ -35,7 +35,7 @@ Variable build opsional termasuk `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` dan `VITE
 
 Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-deploy Worker atau Pages.
 
-## 12. Pengelolaan konfigurasi dan secret
+## Pengelolaan konfigurasi dan secret
 
 | Nilai | Diatur di | Fungsi |
 |---|---|---|

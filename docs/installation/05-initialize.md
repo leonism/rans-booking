@@ -6,7 +6,7 @@ Sign in as the bootstrap Super Admin, review the organization settings, and veri
 
 Complete Phase 4. The Pages website and its `/buna/` administrator route must be deployed, and the Apps Script bootstrap properties must match the Google account you will use.
 
-## 9. First administrator login and hardening
+## First administrator login and hardening
 
 1. Open the deployed `/buna/` route.
 2. Sign in with the exact Google account configured as `BOOTSTRAP_SUPERADMIN_EMAIL`.
@@ -17,7 +17,7 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 7. Keep `LEGACY_KEY_AUTH_ENABLED=false` and enable MFA/2FA on administrator Google accounts.
 8. Back up the Spreadsheet and document account and secret ownership.
 
-## 13. Final verification checklist
+## Final verification checklist
 
 - [ ] Apps Script GET `/exec` returns sanitized JSON.
 - [ ] Apps Script Script Properties contain matching webhook secret, OAuth Client ID and Super Admin email.

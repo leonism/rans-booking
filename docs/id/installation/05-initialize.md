@@ -6,7 +6,7 @@ Login sebagai Super Admin awal, periksa pengaturan organisasi, dan verifikasi si
 
 Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di-deploy. Pastikan properti bootstrap Apps Script sesuai dengan akun Google yang akan digunakan.
 
-## 9. Login administrator pertama dan amankan instalasi
+## Login administrator pertama dan amankan instalasi
 
 1. Buka route `/buna/` yang sudah deploy.
 2. Login dengan akun Google yang sama persis dengan `BOOTSTRAP_SUPERADMIN_EMAIL`.
@@ -17,7 +17,7 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 7. Biarkan `LEGACY_KEY_AUTH_ENABLED=false` dan aktifkan MFA/2FA pada akun Google admin.
 8. Backup Spreadsheet dan dokumentasikan kepemilikan akun serta secret.
 
-## 13. Checklist akhir
+## Checklist akhir
 
 - [ ] GET Apps Script `/exec` mengembalikan JSON tersanitasi.
 - [ ] Script Properties Apps Script berisi webhook secret yang cocok, OAuth Client ID dan email Super Admin.

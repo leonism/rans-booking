@@ -6,9 +6,9 @@ Deploy Cloudflare Worker yang menyediakan REST API dan gateway MCP remote.
 
 Selesaikan Fase 2. Anda harus sudah memiliki URL Web App Apps Script `/exec`, webhook secret yang sudah diatur di Apps Script, dan akses ke akun Cloudflare yang akan digunakan.
 
-## 7. Menyiapkan dan deploy Cloudflare Worker
+## Menyiapkan dan deploy Cloudflare Worker
 
-### 7.1 Siapkan Worker
+### Siapkan Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -24,7 +24,7 @@ Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
 
 Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
 
-### 7.2 Login ke Wrangler
+### Login ke Wrangler
 
 ~~~bash
 npx wrangler login
@@ -33,7 +33,7 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### 7.3 Tambahkan secret Worker
+### Tambahkan secret Worker
 
 Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
 
@@ -47,7 +47,7 @@ Gunakan `MCP_CONFIRMATION_SECRET` high-entropy yang berbeda dan stabil. Secret i
 
 Variable Worker opsional: `RANS_BOOKING_ALLOWED_ORIGINS`, daftar origin browser dipisahkan koma jika perlu membatasi CORS.
 
-### 7.4 Deploy dan periksa hasilnya
+### Deploy dan periksa hasilnya
 
 ~~~bash
 npx wrangler deploy --dry-run --config wrangler.jsonc

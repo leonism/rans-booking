@@ -6,7 +6,7 @@ Prepare the accounts, local tools, and repository before creating any cloud reso
 
 You do not need an existing RAnS deployment. Make sure you can access the organization-owned accounts that will own the new installation.
 
-## 3. Accounts and prerequisites
+## Accounts and prerequisites
 
 Prepare accounts you control:
 
@@ -19,7 +19,7 @@ Prepare accounts you control:
 
 Choose the Pages production hostname before creating OAuth credentials, for example `https://<project>.pages.dev`. Add every development and production frontend origin to the OAuth client.
 
-## 4. Clone and prepare the repository
+## Clone and prepare the repository
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git

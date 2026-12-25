@@ -6,7 +6,7 @@ Make deployments repeatable and record where configuration and credentials are o
 
 Complete Phase 5 and verify the core system. You should know which organization-owned Google and Cloudflare accounts control the deployment.
 
-## 11. GitHub Actions deployment (optional)
+## GitHub Actions deployment (optional)
 
 The repository includes:
 - `.github/workflows/validate.yml`: CI validation only, no production deployment.
@@ -35,7 +35,7 @@ Optional build variables include `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` and `VITE
 
 The Worker workflow deploys only from `main`. A PR targeting `dev` does not deploy Worker or Pages.
 
-## 12. Configuration and secret ownership
+## Configuration and secret ownership
 
 | Value | Configure in | Purpose |
 |---|---|---|

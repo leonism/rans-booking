@@ -6,9 +6,9 @@ Deploy the Cloudflare Worker that provides the REST API and remote MCP gateway.
 
 Complete Phase 2. You must have the Apps Script Web App `/exec` URL, the webhook secret configured in Apps Script, and access to the intended Cloudflare account.
 
-## 7. Configure and deploy the Cloudflare Worker
+## Configure and deploy the Cloudflare Worker
 
-### 7.1 Prepare the Worker
+### Prepare the Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -24,7 +24,7 @@ Open `wrangler.jsonc` and configure its non-secret `vars` for the new environmen
 
 Do not put webhook or MCP confirmation secrets in `wrangler.jsonc`.
 
-### 7.2 Authenticate Wrangler
+### Authenticate Wrangler
 
 ~~~bash
 npx wrangler login
@@ -33,7 +33,7 @@ npx wrangler whoami
 
 Select and verify the intended Cloudflare account.
 
-### 7.3 Add Worker secrets
+### Add Worker secrets
 
 Run from `workers/booking-mcp`. Wrangler prompts for each value:
 
@@ -47,7 +47,7 @@ Use a separate, stable, high-entropy `MCP_CONFIRMATION_SECRET`. It signs short-l
 
 Optional Worker variable: `RANS_BOOKING_ALLOWED_ORIGINS`, a comma-separated browser-origin allowlist if you need to restrict CORS.
 
-### 7.4 Deploy and verify
+### Deploy and verify
 
 ~~~bash
 npx wrangler deploy --dry-run --config wrangler.jsonc

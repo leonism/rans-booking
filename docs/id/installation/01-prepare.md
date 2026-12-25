@@ -6,7 +6,7 @@ Siapkan akun, tools lokal, dan repository sebelum membuat resource cloud.
 
 Anda tidak perlu memiliki deployment RAnS yang sudah berjalan. Pastikan Anda dapat mengakses akun milik organisasi yang akan digunakan untuk instalasi baru.
 
-## 3. Akun dan persiapan
+## Akun dan persiapan
 
 Siapkan akun yang Anda kendalikan:
 
@@ -19,7 +19,7 @@ Siapkan akun yang Anda kendalikan:
 
 Tentukan hostname Pages produksi sebelum membuat OAuth, misalnya `https://<project>.pages.dev`. Tambahkan setiap origin frontend development dan production ke OAuth client.
 
-## 4. Menyiapkan repository
+## Menyiapkan repository
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git

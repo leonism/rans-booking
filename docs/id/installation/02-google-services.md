@@ -6,7 +6,7 @@ Atur Google Sign-In dan backend penyimpanan data berbasis Google. Selesaikan fas
 
 Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke Google Cloud, serta akun Google yang akan memiliki spreadsheet dan project Apps Script.
 
-## 6. Menyiapkan Google Sign-In (Google Cloud OAuth)
+## Menyiapkan Google Sign-In (Google Cloud OAuth)
 
 1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan pilih atau buat project milik organisasi.
 2. Atur OAuth consent screen. Pilih **Internal** hanya jika semua admin berasal dari organisasi Google Workspace yang sama. Jika tidak, atur audience external dan test-user/publishing.
@@ -21,15 +21,15 @@ Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke
 
 Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth client secret tidak diperlukan di browser dan tidak boleh dimasukkan ke variable `VITE_*`.
 
-## 5. Membuat Google Spreadsheet dan backend Apps Script
+## Membuat Google Spreadsheet dan backend Apps Script
 
-### 5.1 Buat spreadsheet khusus
+### Buat spreadsheet khusus
 
 1. Buat Google Spreadsheet baru, misalnya `RAnS Booking - Production`.
 2. Salin Spreadsheet ID dari URL, yaitu teks di antara `/d/` dan `/edit`.
 3. Pertahankan ownership di organisasi dan batasi sharing hanya untuk operator tepercaya.
 
-### 5.2 Siapkan file Apps Script
+### Siapkan file Apps Script
 
 Dari root repository:
 
@@ -40,7 +40,7 @@ node --check < google-apps-script/Code.gs
 
 `google-apps-script/Code.gs` adalah file hasil generate. Jangan edit manual. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
 
-### 5.3 Buat project Apps Script
+### Buat project Apps Script
 
 1. Buka spreadsheet dan pilih **Extensions -> Apps Script**.
 2. Ganti seluruh isi `Code.gs` di editor dengan isi `google-apps-script/Code.gs`.
@@ -69,7 +69,7 @@ node --check < google-apps-script/Code.gs
 
 Web App harus dapat dijangkau Worker. Webhook secret mengautentikasi request Worker-ke-Apps-Script. Operasi administrator tetap dilindungi Google Sign-In dan RBAC backend.
 
-### 5.4 Buat webhook secret
+### Buat webhook secret
 
 Generate nilai high-entropy secara lokal. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
 
@@ -79,20 +79,20 @@ openssl rand -hex 32
 
 Simpan sementara di password manager yang disetujui. Nilai yang sama akan diatur pada Apps Script Script Properties dan sebagai Cloudflare Worker secret.
 
-### 5.5 Atur Script Properties di Apps Script
+### Atur Script Properties di Apps Script
 
 Di Apps Script, buka **Project Settings -> Script properties**, lalu tambahkan:
 
 | Property | Nilai | Sumber |
 |---|---|---|
-| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, bagian 6 |
+| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, langkah Google Sign-In di atas |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Email Super Admin awal | Akun yang Anda kendalikan |
-| `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | Bagian 5.4 |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | langkah pembuatan webhook secret di atas |
 | `LEGACY_KEY_AUTH_ENABLED` | `false` | Biarkan autentikasi legacy key nonaktif |
 
 Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau berbeda dari Worker secret, request gateway akan gagal secara fail-closed.
 
-### 5.6 Beri izin dan jalankan inisialisasi
+### Beri izin dan jalankan inisialisasi
 
 1. Di Apps Script editor, pilih `initialSetup` lalu klik **Run**.
 2. Tinjau layar izin Google dan berikan otorisasi menggunakan akun pemilik spreadsheet.
@@ -102,7 +102,7 @@ Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau be
 
 Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan scheduled trigger untuk automasi aktif. Jika scope manifest berubah, otorisasi ulang dan publish versi Web App baru.
 
-### 5.7 Deploy Web App
+### Deploy Web App
 
 1. Pilih **Deploy -> New deployment**.
 2. Pilih **Web app**.
