@@ -24,7 +24,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Table of Contents
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 <details>
 <summary>Show / hide</summary>
@@ -46,7 +46,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Purpose and scope
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -61,7 +61,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Field pattern
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -111,7 +111,7 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 
 ## Record card pattern
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -148,7 +148,7 @@ Tokens live in `src/components/admin/config/shared/recordCardStyles.ts`.
 
 ## Adoption checklist
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -166,7 +166,7 @@ Use this before shipping a new/refactored admin field or record card:
 
 ## Related files
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

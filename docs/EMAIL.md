@@ -19,7 +19,7 @@
 
 ## Table of Contents
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 <details>
 <summary>Show / hide</summary>
@@ -38,7 +38,7 @@
 
 ## 1. Template behavior notes
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -74,7 +74,7 @@ flowchart TD
 
 ## 2. Registration Received (Pending)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -299,7 +299,7 @@ flowchart TD
 
 ## 3. Schedule Approved (Approval)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -634,7 +634,7 @@ flowchart TD
 
 ## 4. Schedule Changed (Reschedule)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -955,7 +955,7 @@ flowchart TD
 
 ## 5. Booking Cancelled (Cancellation)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -1155,7 +1155,7 @@ flowchart TD
 
 ## 6. Booking Declined (Rejected)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -1354,7 +1354,7 @@ flowchart TD
 
 ## 7. Reminder
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -1555,7 +1555,7 @@ flowchart TD
 
 ## 8. Thank You (post visit)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -21,7 +21,7 @@ This reference separates browser build variables, Pages runtime variables, Worke
 
 ## Browser build variables
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -38,7 +38,7 @@ Variables prefixed with `VITE_` are embedded in the frontend bundle. They are pu
 
 ## Cloudflare Pages runtime
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -51,7 +51,7 @@ Pages Functions `functions/api/[[path]].ts` and `functions/mcp.ts` proxy request
 
 ## Cloudflare Worker variables
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -66,7 +66,7 @@ Non-secret values are configured in `workers/booking-mcp/wrangler.jsonc` under `
 
 ## Cloudflare Worker secrets
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -88,7 +88,7 @@ Generate two independent values. Do not reuse one secret for both purposes.
 
 ## Google Apps Script Script Properties
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -104,7 +104,7 @@ Set under Apps Script -> Project Settings -> Script properties.
 
 ## Creating the Cloudflare deployment token
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -119,7 +119,7 @@ In GitHub, create a `production` environment under **Settings -> Environments** 
 
 ## GitHub Actions secrets and variables
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -140,7 +140,7 @@ The Worker workflow deploys from `main` when Worker paths change. The Pages work
 
 ## Local-only MCP stdio variables
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -157,7 +157,7 @@ The stdio adapter does not implement the Cloudflare Worker's signed preview/conf
 
 ## Secret-handling rules
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

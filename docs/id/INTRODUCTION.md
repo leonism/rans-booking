@@ -18,7 +18,7 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 
 ## Siapa yang menggunakan sistem ini?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -30,7 +30,7 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 
 ## Bagaimana proses booking pengunjung?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -49,7 +49,7 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Apa langkah selanjutnya?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -63,7 +63,7 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Catatan akses dan privasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

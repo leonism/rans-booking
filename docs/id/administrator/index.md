@@ -16,7 +16,7 @@ description: Panduan mengelola RAnS Booking melalui menu administrator.
 
 ## Panduan administrator
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 Panduan untuk setiap menu administrator tersedia pada daftar berikut.
 

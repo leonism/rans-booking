@@ -20,7 +20,7 @@ Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Ru
 
 ## Sebelum membuat booking
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -30,7 +30,7 @@ Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Ru
 
 ## Membuat booking
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -45,7 +45,7 @@ Setelah pengiriman berhasil, sistem menampilkan referensi booking. Simpan **Book
 
 ## Setelah mengirim booking
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -55,7 +55,7 @@ Setelah pengiriman berhasil, sistem menampilkan referensi booking. Simpan **Book
 
 ## Memeriksa atau mengubah booking
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -70,7 +70,7 @@ Jika booking tidak dapat ditemukan atau tindakan yang dibutuhkan tidak tersedia,
 
 ## Sebelum kunjungan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -81,7 +81,7 @@ Jika booking tidak dapat ditemukan atau tindakan yang dibutuhkan tidak tersedia,
 
 ## Perlu bantuan?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

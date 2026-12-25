@@ -14,7 +14,7 @@ A quick directory of product, brand, and terminology material. Use these documen
 
 ## Reference library
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -25,7 +25,7 @@ A quick directory of product, brand, and terminology material. Use these documen
 
 ## When to use this section
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
