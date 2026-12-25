@@ -21,7 +21,7 @@ Referensi ini memisahkan variable build browser, variable runtime Pages, variabl
 
 ## Variable build browser
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -38,7 +38,7 @@ Variable berawalan `VITE_` dimasukkan ke bundle frontend. Semua pengunjung dapat
 
 ## Runtime Cloudflare Pages
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -51,7 +51,7 @@ Pages Functions `functions/api/[[path]].ts` dan `functions/mcp.ts` mem-proxy req
 
 ## Variable Cloudflare Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -66,7 +66,7 @@ Nilai non-secret diatur pada bagian `vars` di `workers/booking-mcp/wrangler.json
 
 ## Secret Cloudflare Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -88,7 +88,7 @@ Generate dua nilai terpisah. Jangan gunakan ulang secret yang sama untuk kedua f
 
 ## Apps Script Script Properties
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -104,7 +104,7 @@ Atur di Apps Script -> Project Settings -> Script properties.
 
 ## Membuat Cloudflare deployment token
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -119,7 +119,7 @@ Di GitHub, buat environment `production` melalui **Settings -> Environments** da
 
 ## Secret dan variable GitHub Actions
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -140,7 +140,7 @@ Workflow Worker deploy dari `main` ketika path Worker berubah. Workflow Pages di
 
 ## Variable lokal MCP stdio
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -157,7 +157,7 @@ Adapter stdio tidak menerapkan signed preview/confirmation-token flow milik Clou
 
 ## Aturan penanganan secret
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

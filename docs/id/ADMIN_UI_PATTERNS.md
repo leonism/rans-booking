@@ -26,7 +26,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Daftar Isi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -48,7 +48,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Tujuan and scope
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -63,7 +63,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Field pattern
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -113,7 +113,7 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 
 ## Record card pattern
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -150,7 +150,7 @@ Tokens live in `src/components/admin/config/shared/recordCardStyles.ts`.
 
 ## Adoption checklist
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -168,7 +168,7 @@ Use this before shipping a new/refactored admin field or record card:
 
 ## Related files
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

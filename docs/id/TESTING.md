@@ -18,7 +18,7 @@ Panduan ini menjelaskan pemeriksaan yang tersedia, cakupannya, dan cara menjalan
 
 ## 1. Urutan validasi cepat
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -35,7 +35,7 @@ Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relev
 
 ## 2. Perintah yang tersedia
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -55,7 +55,7 @@ Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relev
 
 ## 3. Browser end-to-end test
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -75,7 +75,7 @@ Sebelum menjalankan browser test, ikuti langkah keamanan lokal di [Panduan Cepat
 
 ## 4. Pemeriksaan yang dilakukan CI
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -96,7 +96,7 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 
 ## 5. Pemeriksaan yang disarankan berdasarkan jenis perubahan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -111,7 +111,7 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 
 ## 6. Memahami kegagalan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

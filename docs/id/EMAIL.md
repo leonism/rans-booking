@@ -21,7 +21,7 @@
 
 ## Daftar Isi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -40,7 +40,7 @@
 
 ## 1. Catatan perilaku template
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -75,7 +75,7 @@ flowchart TD
 
 ## 2. Registrasi Diterima (Pending)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -300,7 +300,7 @@ flowchart TD
 
 ## 3. Jadwal Disetujui
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -635,7 +635,7 @@ flowchart TD
 
 ## 4. Jadwal Diubah (Reschedule)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -956,7 +956,7 @@ flowchart TD
 
 ## 5. Booking Dibatalkan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -1156,7 +1156,7 @@ flowchart TD
 
 ## 6. Booking Ditolak
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -1355,7 +1355,7 @@ flowchart TD
 
 ## 7. Pengingat
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -1556,7 +1556,7 @@ flowchart TD
 
 ## 8. Ucapan Terima Kasih
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

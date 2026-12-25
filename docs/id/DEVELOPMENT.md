@@ -20,7 +20,7 @@ Panduan ini membantu kontributor menjalankan RAnS Booking secara lokal, memahami
 
 ## 1. Prasyarat
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -34,7 +34,7 @@ Gunakan environment lokal khusus. Jangan menyalin kredensial produksi, URL Apps 
 
 ## 2. Clone dan instalasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -51,7 +51,7 @@ Gunakan `npm ci` agar dependency mengikuti lockfile yang tersimpan di repository
 
 ## 3. Amankan akses data lokal sebelum menjalankan aplikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -68,7 +68,7 @@ Penyimpanan Express lokal menggunakan memori. Data tidak durable dan akan hilang
 
 ## 4. Jalankan aplikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -84,7 +84,7 @@ Portal administrator membutuhkan Google Sign-In dan akun yang sudah diprovision.
 
 ## 5. Kerjakan situs dokumentasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -99,7 +99,7 @@ VitePress menjalankan dokumentasi secara lokal. Perintah ini terlebih dahulu men
 
 ## 6. Perintah proyek yang berguna
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -121,7 +121,7 @@ Untuk cakupan dan prasyarat pengujian, lihat [Testing](./TESTING.md). Untuk kepe
 
 ## 7. Mengenal struktur repository
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -140,7 +140,7 @@ Baca [Arsitektur Aplikasi](./ARCHITECTURE.md) untuk batas modul dan [Arsitektur 
 
 ## 8. Alur kontribusi yang aman
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

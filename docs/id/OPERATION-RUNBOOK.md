@@ -20,14 +20,14 @@
 
 ## Cakupan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 Panduan troubleshooting read-only untuk alur produksi Worker + GAS. Structured log Worker tidak menyimpan secret, confirmation code, body request/response, atau PII pengunjung. Detail audit notifikasi di sheet Logs GAS juga diminimalkan; sheet audit terlindungi masih dapat memuat atribusi administrator untuk akuntabilitas.
 
 ## Melacak request
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 - Worker selalu membuat UUID server sebagai `requestId` canonical dan mengembalikannya pada body/header response.
@@ -44,7 +44,7 @@ Gunakan `x-request-id` untuk menghubungkan:
 
 ## Data yang aman dicatat di log Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 Diizinkan: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` adalah metadata diagnostik opsional dan bukan identitas authoritative.
@@ -53,7 +53,7 @@ Jangan pernah mencatat webhook secret, MCP confirmation token, confirmation code
 
 ## Pengaturan Cloudflare Workers Logs saat ini
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -109,7 +109,7 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 ## Masalah yang sering terjadi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 - `401/403 AUTH_*` dari proxy: admin token tidak ada/tidak valid; GAS adalah otoritas autentikasi.
@@ -120,7 +120,7 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 ## Pemeriksaan tanpa mengubah data
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 - `GET /api/health`
@@ -131,7 +131,7 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 ## Menelusuri catatan audit
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 - Action GAS `get_logs` memerlukan permission admin terautentikasi `audit.view` (read-only).
@@ -144,7 +144,7 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 
 ## Mencocokkan status notifikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 1. Mulai dari warning response Worker dan `requestId` canonical; cari baris audit GAS terkait menggunakan Booking ID dan, jika tersedia, request ID.

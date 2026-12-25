@@ -14,7 +14,7 @@ Direktori ringkas untuk informasi produk, identitas brand, dan istilah. Gunakan 
 
 ## Pustaka referensi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -25,7 +25,7 @@ Direktori ringkas untuk informasi produk, identitas brand, dan istilah. Gunakan 
 
 ## Kapan menggunakan bagian ini
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
