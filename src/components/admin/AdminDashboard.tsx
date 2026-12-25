@@ -320,21 +320,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           />
         )}
 
-        <AdminTabs
-          activeTab={activeTab}
-          bookingsCount={bookings.length}
-          pendingCount={pendingCount}
-          onSelect={setActiveTab}
-          onCreateBooking={() => state.setIsCreateOpen(true)}
-          canCreateBooking={canCreateBooking}
-          onRefresh={onRefresh}
-          onOpenSearch={globalSearch.openPalette}
-          onLogout={onLogout}
-          isLoading={!adminDataReady}
-          allowedTabs={allowedTabs}
-        />
+        <div className="flex min-w-0 items-start gap-5 md:gap-6">
+          <AdminTabs
+            activeTab={activeTab}
+            bookingsCount={bookings.length}
+            pendingCount={pendingCount}
+            onSelect={setActiveTab}
+            onCreateBooking={() => state.setIsCreateOpen(true)}
+            canCreateBooking={canCreateBooking}
+            onRefresh={onRefresh}
+            onOpenSearch={globalSearch.openPalette}
+            onLogout={onLogout}
+            isLoading={!adminDataReady}
+            allowedTabs={allowedTabs}
+          />
 
-        <div className="min-h-0">
+          <main className="min-w-0 flex-1">
+            <div className="min-h-0">
           <Suspense fallback={<TabFallback tab={activeTab} />}>
             <div key={activeTab} className="animate-[fade_var(--duration-120)_ease-out_both] motion-reduce:animate-none">
             {activeTab === 'bookings' && (
@@ -474,6 +476,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
             </div>
           </Suspense>
+            </div>
+          </main>
         </div>
       </div>
 
