@@ -4,17 +4,7 @@ RAnS Booking adalah sistem reservasi kunjungan dan operasional yang digunakan ol
 
 Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekaligus tetap menghormati rutinitas pengasuhan anak, kapasitas yang tersedia, dan kebutuhan operasional tim.
 
-<details>
-<summary>Daftar Isi</summary>
-
-- [Siapa yang menggunakan sistem ini?](#siapa-yang-menggunakan-sistem-ini)
-- [Bagaimana proses booking pengunjung?](#bagaimana-proses-booking-pengunjung)
-- [Apa langkah selanjutnya?](#apa-langkah-selanjutnya)
-- [Catatan akses dan privasi](#catatan-akses-dan-privasi)
-
-</details>
-
-## Table of Contents
+## Daftar Isi
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -28,6 +18,8 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 
 ## Siapa yang menggunakan sistem ini?
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 [↑ Kembali ke Daftar Isi](#table-of-contents)
 
 - **Pengunjung dan keluarga** menggunakan halaman booking publik untuk mengajukan kunjungan, memeriksa informasi yang ditampilkan RAnS, dan menyimpan nomor referensi booking.
@@ -35,6 +27,8 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 - **Developer dan mitra integrasi** menggunakan dokumentasi teknis untuk memahami aplikasi, menghubungkan layanan yang didukung, dan memelihara sistem.
 
 ## Bagaimana proses booking pengunjung?
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 [↑ Kembali ke Daftar Isi](#table-of-contents)
 
@@ -51,6 +45,8 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Apa langkah selanjutnya?
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 [↑ Kembali ke Daftar Isi](#table-of-contents)
 
 - [Buat atau kelola kunjungan](./USERGUIDE.md) jika Anda pengunjung.
@@ -61,9 +57,12 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Catatan akses dan privasi
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 [↑ Kembali ke Daftar Isi](#table-of-contents)
 
 Pengalaman booking publik dan portal administrasi memiliki batas akses yang berbeda. Pengunjung perlu menjaga kerahasiaan ID Booking dan Kode Konfirmasi. Tindakan administratif hanya tersedia melalui portal yang berwenang dan diatur berdasarkan izin akun.
 
 Untuk petunjuk terperinci, gunakan panduan sesuai peran Anda. Jika deployment aktif berperilaku berbeda dari dokumentasi ini, verifikasi versi dan konfigurasinya sebelum melakukan tindakan operasional.
+
 
