@@ -91,7 +91,7 @@ The [frontend](./GLOSSARY.md#frontend) sends [JSON](./GLOSSARY.md#json) to a Goo
 
 `server.ts` exposes REST endpoints under `/api/*`. It is useful for local development and self-hosted demos, but state is **in-memory** and not durable.
 
-> **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`USERGUIDE.md`](./USERGUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.
+> **Admin UI shortcuts & accessibility:** Keyboard shortcuts, global search query syntax, and accessibility behavior are documented in [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md) and [`DESIGN.md`](./DESIGN.md). These are UI concerns; API contracts remain unchanged.
 
 ## 2. Authentication and authorization
 
@@ -923,5 +923,6 @@ curl "http://localhost:3000/api/slots?date=2026-11-12"
 - [README.md](/README) — operations, deployment, and high-level webhook/local API notes.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — system architecture, contracts, and invariants.
 - [INSTALLATION.md](./INSTALLATION.md) — setup, deployment, and maintenance.
-- [USERGUIDE.md](./USERGUIDE.md) — end-user/admin feature guide.
+- [USERGUIDE.md](./USERGUIDE.md) — visitor booking and self-service guide.
+- [ADMIN-GUIDE.md](./ADMIN-GUIDE.md) — staff and administrator workflows.
 - [DIAGRAM.md](./DIAGRAM.md) — flow and journey diagrams.

@@ -866,7 +866,8 @@ Discovery: `public/.well-known/ai-catalog.json` lists the MCP server card entry 
 [↑ Back to TOC](#table-of-contents)
 
 - [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
-- [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
+- [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — visitor booking, confirmation details, and public self-service.
+- [`docs/ADMIN-GUIDE.md`](./docs/ADMIN-GUIDE.md) — admin login, roles, system configuration, booking operations, and support workflows.
 - [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Google Sign-In, RBAC, bootstrap Super Admin, sessions, audit trail.
 - [`docs/API.md`](./docs/API.md) — webhook actions and local Express endpoints.
 - [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) — AI-agent/MCP booking flow, capability auth, idempotency, and dry-run.
