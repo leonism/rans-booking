@@ -128,7 +128,7 @@ const sidebarEn = [
     items: [
       { text: 'Overview', link: '/administrator/' },
       { text: 'Home', link: '/administrator/reservations' },
-      { text: 'Calendar & Availability', link: '/administrator/calendar' },
+      { text: 'Calendar', link: '/administrator/calendar' },
       { text: 'Reservations', link: '/administrator/reservation-setup' },
       { text: 'Notifications', link: '/administrator/notifications' },
       { text: 'Activity Logs', link: '/administrator/activity-logs' },
@@ -203,7 +203,7 @@ const sidebarId = [
     items: [
       { text: 'Ringkasan', link: '/id/administrator/' },
       { text: 'Beranda', link: '/id/administrator/reservations' },
-      { text: 'Kalender & Ketersediaan', link: '/id/administrator/calendar' },
+      { text: 'Kalender', link: '/id/administrator/calendar' },
       { text: 'Reservasi', link: '/id/administrator/reservation-setup' },
       { text: 'Notifikasi', link: '/id/administrator/notifications' },
       { text: 'Log Aktivitas', link: '/id/administrator/activity-logs' },
