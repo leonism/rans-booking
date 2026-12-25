@@ -29,12 +29,12 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 | Fase | Yang dikerjakan | Hasil |
 |---|---|---|
-| [01. Persiapan environment](/id/installation/01-prepare) | Memeriksa akun dan tools, meng-clone repository, serta menyiapkan environment. | Project lokal dan akun layanan siap digunakan. |
-| [02. Konfigurasi layanan Google](/id/installation/02-google-services) | Mengatur Google OAuth, membuat spreadsheet, dan men-deploy Apps Script. | Backend data berbasis Google siap digunakan. |
-| [03. Deploy backend](/id/installation/03-backend) | Mengatur dan men-deploy gateway Cloudflare Worker. | Gateway REST dan MCP terhubung ke Apps Script. |
-| [04. Deploy frontend](/id/installation/04-frontend) | Membuat project Cloudflare Pages dan mengatur alamat gateway. | Website booking publik dan halaman administrator tersedia. |
-| [05. Inisialisasi sistem](/id/installation/05-initialize) | Login sebagai administrator pertama, mengatur sistem, dan melakukan pemeriksaan akhir. | Instalasi inti RAnS Booking sudah diverifikasi. |
-| [06. Otomatisasi dan pemeliharaan](/id/installation/06-automation) | Mengatur deployment opsional melalui GitHub Actions dan mendokumentasikan kepemilikan konfigurasi. | Proses deployment lebih konsisten dan operasional siap diserahterimakan. |
+| [1. Persiapan environment](/id/installation/01-prepare) | Memeriksa akun dan tools, meng-clone repository, serta menyiapkan environment. | Project lokal dan akun layanan siap digunakan. |
+| [2. Konfigurasi layanan Google](/id/installation/02-google-services) | Mengatur Google OAuth, membuat spreadsheet, dan men-deploy Apps Script. | Backend data berbasis Google siap digunakan. |
+| [3. Deploy backend](/id/installation/03-backend) | Mengatur dan men-deploy gateway Cloudflare Worker. | Gateway REST dan MCP terhubung ke Apps Script. |
+| [4. Deploy frontend](/id/installation/04-frontend) | Membuat project Cloudflare Pages dan mengatur alamat gateway. | Website booking publik dan halaman administrator tersedia. |
+| [5. Inisialisasi sistem](/id/installation/05-initialize) | Login sebagai administrator pertama, mengatur sistem, dan melakukan pemeriksaan akhir. | Instalasi inti RAnS Booking sudah diverifikasi. |
+| [6. Otomatisasi dan pemeliharaan](/id/installation/06-automation) | Mengatur deployment opsional melalui GitHub Actions dan mendokumentasikan kepemilikan konfigurasi. | Proses deployment lebih konsisten dan operasional siap diserahterimakan. |
 
 ## Apa saja yang akan disiapkan?
 
