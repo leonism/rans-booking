@@ -306,7 +306,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                 const children = tab.id === 'access'
                   ? [{ id: 'users', label: tr('Akses & Peran') }, { id: 'roles', label: String(t('admin.nav.rolesPerms')) }]
                   : tab.id === 'profile'
-                    ? [{ id: 'profile', label: String(t('admin.profile.title')) }, { id: 'preferences', label: String(t('admin.profile.preferences')) }, { id: 'notifications', label: String(t('admin.profile.notifications')) }]
+                    ? [{ id: 'profile', label: String(t('admin.profile.title')) }, { id: 'preferences', label: String(t('admin.profile.prefsTitle')) }, { id: 'notifications', label: String(t('admin.profile.notifTitle')) }]
                     : [];
                 return (
                   <div key={tab.id} className="border-b border-slate-100 pb-1 last:border-0 dark:border-slate-700/70">
