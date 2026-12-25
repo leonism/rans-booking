@@ -163,13 +163,6 @@ const sidebarEn = [
     ],
   },
   {
-    text: 'Manual',
-    items: [
-      { text: 'Manual (English)', link: '/MANUAL-en' },
-      { text: 'Manual (Indonesia)', link: '/id/MANUAL-id' },
-    ],
-  },
-  {
     text: 'Internal',
     collapsed: true,
     items: [
@@ -232,13 +225,6 @@ const sidebarId = [
       { text: 'Design System', link: '/id/DESIGN' },
       { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
       { text: 'Glosarium', link: '/id/GLOSSARY' },
-    ],
-  },
-  {
-    text: 'Manual',
-    items: [
-      { text: 'Manual (English)', link: '/id/MANUAL-en' },
-      { text: 'Manual (Indonesia)', link: '/id/MANUAL-id' },
     ],
   },
   {
