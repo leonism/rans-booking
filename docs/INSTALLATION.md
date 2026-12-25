@@ -45,7 +45,7 @@
 
 | Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Google-hosted production** (recommended) | Static `dist/` (Cloudflare Pages/Vercel/Netlify) | Apps Script Web App (`/exec`) | Google Sheets | Yes | Google Sign-In + Apps Script session (RBAC) | Yes |
+| **Cloudflare production** (recommended) | Static `dist/` on Cloudflare Pages + Pages Functions | Worker REST gateway -> Apps Script Web App (`/exec`) | Google Sheets | Yes | Google Sign-In + Apps Script session (RBAC) | Yes |
 | **Self-hosted Express** | Node serves SPA (`npm start`) | Express 5 (`server.ts`, `/api/*`) | In-memory (`server/state.ts`, empty on boot) | No | Google Sign-In when configured; dev-only legacy key bridge when explicitly enabled | No |
 | **Browser-local fallback** | Static/local browser | None (client-only) | Browser `localStorage` | Browser/profile only | Local demo identity only | No |
 
@@ -102,7 +102,7 @@ npm run dev
 VITE_WEBHOOK_URL=
 ```
 
-Then restart `npm run dev`, and clear `/buna` webhook setting / browser `localStorage` key `rans-config` if it contains a production webhook. Use a separate staging Apps Script deployment + test Sheet for safe webhook E2E. See Data modes in root `README.md` (section 5) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
+Then restart `npm run dev`, and clear `/buna` webhook setting / browser `localStorage` key `rans-config` if it contains a production webhook. Use a separate staging Apps Script deployment + test Sheet for safe webhook E2E. See Data modes in root `README.md` (section 5) and [Architecture](./ARCHITECTURE.md#3-runtime-topology-frontend-modes-and-gateway).
 
 **Outputs you now have:** project runs locally.
 

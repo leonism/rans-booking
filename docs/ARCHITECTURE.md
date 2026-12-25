@@ -21,7 +21,7 @@ This document is the **code-level companion** to the other docs:
 
 - [1. Authentication and RBAC](#1-authentication-and-rbac)
 - [2. System context](#2-system-context)
-- [3. Runtime topology: the three data modes](#3-runtime-topology-the-three-data-modes)
+- [3. Runtime topology: frontend modes and gateway](#3-runtime-topology-frontend-modes-and-gateway)
 - [4. Frontend architecture](#4-frontend-architecture)
   - [4.1 Boot chain](#41-boot-chain)
   - [4.2 State ownership](#42-state-ownership)

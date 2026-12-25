@@ -1,4 +1,4 @@
-# RAnS Booking Operations Runbook (Stage 4A / 4B / 4C)
+# RAnS Booking Production Operations Runbook
 
 ## Scope
 Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.

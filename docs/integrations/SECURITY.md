@@ -112,15 +112,16 @@ Express alignment for local/self-hosted mode.
 
 ## Deployment checklist (verified vs owner action)
 
-Verified in repo/CI (not production):
+Verified implementation baseline:
+- The current production RAnS deployment has a deployed Worker and Apps Script webhook-auth/idempotency code. A fresh installation must still complete the owner actions below for its own accounts and environment.
 - [x] Worker code builds/tests locally and in CI (`npm run lint`, unit/integration/component/worker tests, Vite build, Playwright smoke+wizard).
 - [x] Playwright CI installs Chromium + OS deps via `npx playwright install --with-deps chromium` and caches `~/.cache/ms-playwright`.
 - [x] Playwright webServer starts production build + local Express API (`npx vite build && PORT=4173 NODE_ENV=production npx tsx server.ts`), `reuseExistingServer: !process.env.CI`.
 - [x] Worker MCP confirmation/idempotency/rate-limit tests pass.
 - [x] Apps Script idempotency ledger code exists in template/Code.gs; deterministic build check passes.
 
-Owner action required (not performed):
-- [ ] Redeploy updated Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger`).
+Owner actions required for each new installation or environment:
+- [ ] Deploy the current Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger` and webhook authentication).
 - [ ] Set Worker variable `RANS_BOOKING_WEBHOOK_URL` to Apps Script `/exec`; set Worker secret `RANS_BOOKING_WEBHOOK_SECRET` to match Apps Script Script Properties; set stable `MCP_CONFIRMATION_SECRET`; optionally set `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
 - [ ] Deploy `workers/booking-mcp` (`wrangler deploy`) after approval.
 - [ ] Configure same-origin/public routing for `/api/*` and `/mcp` if desired (`https://rans-booking.pages.dev/api/*` currently serves SPA HTML).

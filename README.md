@@ -104,7 +104,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; booking status transitions logged (who/how/when, manual vs automated/public); filters, pagination, CSV export.
-- **AI-agent / machine API (Phase 1)**: no-user-account public flow for AI assistants acting on behalf of a human (`config/slots` + create booking + lookup/reschedule/cancel by `bookingId + confirmationCode` capability auth). No admin endpoints. See [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) and [`docs/public/openapi.yaml`](./docs/public/openapi.yaml).
+- **Agentic AI booking (production)**: a Cloudflare Worker exposes remote MCP (Streamable HTTP) and public REST tools. It uses a shared booking service and calls the Apps Script webhook backed by Google Sheets. Create/reschedule/cancel over MCP require a server-enforced preview and signed confirmation token; existing-booking actions require `bookingId + confirmationCode`. Admin operations are not exposed. See [AI Agent Integration](./docs/AI_AGENT.md) and [Fresh Installation](./docs/FRESH_INSTALL.md).
 
 ### 1.3 Backend Automations (Apps Script)
 
@@ -839,7 +839,7 @@ Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`
 - REST gateway: `/api/health`, `/api/config`, `/api/slots`, `/api/bookings`, `/api/public/bookings/{lookup,reschedule,cancel}` on the same Worker
 - Tools (exactly six): `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`
 - State-changing MCP tools require a preview + signed confirmation token (`confirm: true`); legacy `booking_*` tool names are removed
-- Worker secrets required for production: `RANS_BOOKING_WEBHOOK_URL` (Apps Script `/exec`) and `MCP_CONFIRMATION_SECRET`
+- Worker production configuration: `RANS_BOOKING_WEBHOOK_URL` (Apps Script `/exec` variable), matching `RANS_BOOKING_WEBHOOK_SECRET` (Worker secret and Apps Script Script Property), and separate stable `MCP_CONFIRMATION_SECRET` (Worker secret).
 - Integration docs: [`docs/integrations/INTEGRATION_ARCHITECTURE.md`](./docs/integrations/INTEGRATION_ARCHITECTURE.md), [`REST_API.md`](./docs/integrations/REST_API.md), [`MCP_SERVER.md`](./docs/integrations/MCP_SERVER.md), [`SECURITY.md`](./docs/integrations/SECURITY.md), [`CHATGPT_INTEGRATION.md`](./docs/integrations/CHATGPT_INTEGRATION.md)
 
 Deploy / verify:
