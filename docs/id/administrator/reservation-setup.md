@@ -1,63 +1,49 @@
 ---
-title: Pengaturan Reservasi
-description: Atur jam operasional, ketersediaan, kuota, dan kebijakan reservasi.
+title: Reservasi
+description: Konfigurasikan ketersediaan, jadwal operasional, pengecualian tanggal, kuota, formulir, dan alur booking.
 ---
 
-# Pengaturan Reservasi
+# Reservasi
 
-Tab Reservasi (`reservation`) mengelompokkan aturan yang menentukan kapan pengunjung dapat melakukan booking serta informasi dan alur yang berlaku untuk reservasi.
+Tab **Reservasi** memiliki 11 bagian konfigurasi yang terlihat.
 
-## Area konfigurasi
+## Ketersediaan dan jadwal
 
-Antarmuka konfigurasi mengelompokkan pengaturan ke beberapa bagian. Source aplikasi saat ini mendefinisikan bagian berikut:
+- **Ketersediaan:** interval slot default dan ketersediaan dasar jam operasional.
+- **Hari/Jam Operasional:** hari buka dan jam khusus per hari.
+- **Jam Istirahat:** rentang waktu berulang yang diblokir pada hari buka. Pastikan tidak bertabrakan dengan sesi kunjungan.
 
-- **Ketersediaan:** interval slot default dan jam operasional default.
-- **Hari operasional:** hari buka dan jam operasional khusus per hari.
-- **Istirahat / pemblokir waktu:** rentang waktu yang diblokir berulang pada hari operasional.
-- **Acara khusus:** tanggal acara, pembatasan slot, dan tujuan kunjungan terkait.
-- **Tanggal blokir:** hari libur, pengecualian, dan jam yang diblokir per tanggal.
-- **Tanggal blokir berulang:** aturan penutupan yang berulang.
-- **Kebijakan slot terblokir:** perilaku override untuk slot yang beririsan dengan waktu blokir.
-- **Alur reservasi:** persetujuan, penjadwalan ulang, layanan mandiri publik, aturan status, auto-approve, dan penyelesaian.
-- **Kuota & batas:** lead time booking, batas slot/harian, pengecualian admin, dan pengaturan kode reservasi.
-- **Tujuan kunjungan dan kebijakan formulir:** tujuan kunjungan, field wajib, dan pencegahan reservasi ganda.
+## Pengecualian tanggal
 
-Sebagian bagian konfigurasi dapat ditampilkan melalui tampilan konfigurasi dengan cakupan tertentu, bukan satu halaman panjang.
+- **Acara Khusus:** tanggal acara, pembatasan slot, dan aturan tujuan kunjungan terkait.
+- **Blokir Hari/Waktu:** hari libur, pengecualian tanggal, penutupan penuh, serta jam/slot yang diblokir. Periksa reservasi yang sudah ada.
+- **Pola Tanggal Berulang:** aturan penutupan berulang. Periksa pola agar tidak memblokir tanggal yang tidak dimaksud.
+- **Kebijakan Waktu Blokir:** perilaku override untuk slot yang beririsan dengan waktu blokir. Pahami override yang diizinkan sebelum mengubahnya.
 
-## Urutan konfigurasi yang disarankan
+## Perilaku dan batas reservasi
 
-1. Atur interval ketersediaan default dan jam operasional.
-2. Tentukan hari operasional dan jam khusus per hari.
-3. Atur waktu istirahat dan pemblokir berulang.
-4. Tambahkan hari libur, tanggal blokir, dan pengecualian acara khusus.
-5. Tinjau perilaku override slot yang diblokir.
-6. Atur persetujuan, penjadwalan ulang, dan penyelesaian reservasi.
-7. Atur lead time booking dan kuota.
-8. Tinjau tujuan kunjungan dan persyaratan formulir.
+- **Alur Reservasi:** persetujuan, jadwal ulang, layanan mandiri publik, transisi status, auto-approve kondisional, dan penyelesaian.
+- **Kuota & Batas:** lead time booking, kapasitas harian/per slot, pengecualian administrator, dan kode reservasi.
 
-Urutan ini membantu mengurangi aturan yang saling bertentangan dan memudahkan pengujian.
+## Formulir pengunjung
 
-## Menyimpan dan memverifikasi perubahan
+- **Formulir:** tujuan kunjungan yang ditawarkan kepada pengunjung. Gunakan nama/deskripsi yang jelas.
+- **Kebijakan Formulir:** field wajib dan pencegahan reservasi ganda. Uji formulir publik setelah mengubah aturan.
 
-1. Buka **Reservasi** dan pilih bagian konfigurasi yang relevan.
-2. Ubah hanya nilai yang diperlukan untuk kebijakan operasional yang dimaksud.
-3. Periksa seluruh nilai yang diedit sebelum menyimpan.
-4. Gunakan kontrol simpan dan tunggu hasilnya.
-5. Keberhasilan ditampilkan di antarmuka. Alur simpan juga menangani kondisi offline dan error.
-6. Uji alur booking publik menggunakan tanggal dan tujuan kunjungan yang mewakili skenario sebenarnya.
+## Urutan yang disarankan
 
-Proses penyimpanan menormalisasi beberapa pengaturan terkait, termasuk pemblokir waktu, kebijakan operasional, notifikasi, kalender, konten publik, otomatisasi, keamanan, dan template email. Jangan menganggap satu field selalu disimpan terpisah dari konfigurasi terkait.
+1. Atur Ketersediaan dan Hari/Jam Operasional.
+2. Tambahkan Jam Istirahat.
+3. Konfigurasikan Acara Khusus, Blokir Hari/Waktu, dan Pola Tanggal Berulang.
+4. Tinjau Kebijakan Waktu Blokir.
+5. Konfigurasikan Alur Reservasi dan Kuota & Batas.
+6. Tinjau Formulir dan Kebijakan Formulir.
+7. Uji alur publik dengan tanggal, tujuan, dan data pengunjung yang relevan.
 
-## Pengamanan penting
+## Simpan dan pengamanan
 
-- Periksa reservasi yang sudah ada sebelum mengubah jam, tanggal blokir, atau kuota.
-- Jangan gunakan tanggal blokir sebagai pengganti pembatalan reservasi yang sudah ada.
-- Pastikan zona waktu dan format tanggal sebelum mendiagnosis perbedaan tanggal.
-- Catat nilai sebelumnya sebelum melakukan perubahan kebijakan berdampak besar.
-- Jika penyimpanan menunjukkan offline atau error, jangan menganggap perubahan telah diterapkan. Buka kembali bagian tersebut dan verifikasi.
+Pilih bagian, ubah nilai yang diperlukan, periksa pengaturan terkait, lalu pilih **Simpan** dan tunggu hasilnya. Gunakan **Batal** untuk membuang perubahan yang belum disimpan. Akun hanya-baca tidak dapat menyimpan. Status offline/lambat/error dapat muncul; buka kembali bagian untuk memverifikasi.
 
-## Panduan terkait
+Periksa reservasi yang ada sebelum mengubah jam, tanggal, atau kuota. Tanggal blokir tidak membatalkan reservasi. Uji perubahan penting melalui alur booking publik.
 
-- [Kalender & Ketersediaan](./calendar)
-- [Notifikasi & Email](./notifications)
-- [Pengaturan Sistem & Integrasi](./system-settings)
+Source memiliki komponen automasi reservasi, tetapi tidak termasuk sub-navigasi Reservasi yang terlihat sehingga tidak didokumentasikan sebagai tab. Lihat [Kalender](./calendar), [Notifikasi](./notifications), dan [Troubleshooting](../TROUBLESHOOTING).

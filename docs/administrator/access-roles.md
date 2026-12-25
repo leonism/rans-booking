@@ -1,52 +1,28 @@
 ---
 title: Access & Roles
-description: Manage administrator accounts, role assignments, permissions, and sessions.
+description: Manage administrator accounts, roles, permissions, and sessions.
 ---
 
 # Access & Roles
 
-The Access tab (`access`) manages who can enter the administration portal and which actions they may perform.
+This tab manages administrator accounts and role permissions. The backend enforces permissions independently of what the interface displays. It has two visible sections: **Users** and **Roles & Permissions**. A section may be hidden if your account cannot view it; when only one is available, the sub-navigation may not appear.
 
-## Access model
+## Users
 
-RAnS Booking uses permission-based access. The interface can hide tabs and controls that are not available to your account, and the backend independently enforces permissions when requests are made.
+Users are displayed in a desktop table or mobile cards. Depending on permissions, you may add an administrator using Google email, display name, username, and initial role; review identity, role, status, and last successful Google sign-in; edit account details or role; disable an account; revoke sessions; or delete an account.
 
-The application includes standard roles such as Super Admin, Administrator, Booking Manager, and Viewer. The actual permissions assigned to a role determine its effective access.
+Verify the person's Google email and assign the least-privileged suitable role. Confirm the target identity before disabling, revoking sessions, or deleting. Destructive actions use confirmation dialogs.
 
-## Manage administrator accounts
+## Roles & Permissions
 
-Depending on your permissions, the account-management area may allow you to:
+The role list shows each role and its permission count. Select a role to view or edit its name, description, and grouped permission assignments. Depending on permissions, you may create a role, edit its details, assign permissions, save changes, or delete a role.
 
-- Review administrator accounts.
-- Add or provision an administrator.
-- Edit account details or role assignments.
-- Activate or suspend an account.
-- Review account status.
-
-Before changing an account, verify the identity and intended role of the person. Grant only the access needed for their responsibilities.
-
-## Manage roles and permissions
-
-1. Open **Access**.
-2. Review the available roles and permission assignments.
-3. Select the role that needs to change.
-4. Confirm which modules and actions the role should access.
-5. Save the change and verify the resulting access with the intended account.
-
-Role and permission changes require the relevant `roles.*` permissions. User-account operations require the relevant `users.*` permissions. Do not infer access from a role's display name alone.
-
-## Sessions
-
-Session-management controls are restricted to authorized administrators and use the `system.manage_sessions` permission. Use session revocation when access must be withdrawn, such as after an account is suspended or a device is no longer trusted.
+The built-in Super Admin role is protected from ordinary editing and deletion. A role may also be protected from deletion while assigned to users. Read-only inspection may be available without edit permission.
 
 ## Safe administration
 
-- Never share a Google account or administrator login.
-- Avoid assigning Super Admin access for routine operational work.
-- Review role permissions before assigning a role to a new staff member.
-- Re-check access after changing a role or account status.
-- Keep a record of the reason for significant access changes.
+User and role operations use separate permission families. Viewing, creating, editing, deleting, assigning permissions, and managing sessions can be gated independently. Do not infer effective access from the role name alone.
 
-## Common issues
+Do not share administrator accounts. Grant minimum access, verify the target before changes, review the effect of role changes on visible tabs/actions, and revoke sessions when access must be withdrawn.
 
-If an administrator cannot sign in, confirm that the Google account is provisioned and active. If a tab or button is missing, check the account's assigned permissions and role configuration.
+Access management is unavailable in local demo mode. Use Google Sign-In and the configured backend for real account management. See [Troubleshooting](../TROUBLESHOOTING) and [Authentication & Access](../AUTHENTICATION).

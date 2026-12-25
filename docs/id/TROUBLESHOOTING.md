@@ -139,3 +139,23 @@ Berikan hanya informasi diagnostik minimum yang tidak sensitif:
 - Apakah kendala dialami satu pengguna atau beberapa pengguna.
 
 Jangan sertakan password, kode konfirmasi, data pengunjung lengkap, access token, webhook secret, atau screenshot yang menampilkan data pribadi.
+
+
+## Referensi administrator
+
+Tab administrator yang terlihat adalah **Beranda**, **Kalender**, **Reservasi**, **Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Profil**, dan **Pengaturan**. Tab/tindakan bergantung pada permission akun.
+
+| Permission | Tujuan |
+|---|---|
+| `bookings.view`, `bookings.create`, `bookings.export` | Melihat, membuat, mengekspor reservasi |
+| `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule` | Tindakan siklus reservasi |
+| `calendar.view`, `calendar.manage` | Melihat/mengelola kalender |
+| `config.edit` | Menyimpan konfigurasi |
+| `emails.send_test` | Mengirim email uji |
+| `audit.view`, `audit.export` | Melihat/mengekspor audit |
+| `users.*`, `roles.*` | Operasi pengguna dan role yang diizinkan |
+| `system.manage_sessions` | Mengelola sesi administrator |
+
+Akses efektif bergantung pada permission yang ditetapkan, bukan hanya label role. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengekspor dapat diperiksa secara terpisah. Periksa reservasi sebelum mengubah ketersediaan, kuota, atau kebijakan. Penutupan tanggal tidak membatalkan reservasi yang ada. Perlakukan detail pengunjung, ekspor audit, dan pengaturan integrasi sebagai informasi sensitif. Jangan membagikan password, kode konfirmasi, API token, secret webhook, atau URL yang memuat kredensial.
+
+Untuk instruksi tugas, lihat [Panduan Administrator](./administrator/).

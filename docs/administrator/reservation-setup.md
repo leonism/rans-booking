@@ -1,63 +1,49 @@
 ---
-title: Reservation Setup
-description: Configure operating hours, availability, quotas, and reservation policies.
+title: Reservations
+description: Configure availability, operating schedules, date exceptions, quotas, forms, and booking flow.
 ---
 
-# Reservation Setup
+# Reservations
 
-The Reservation tab (`reservation`) groups the rules that determine when visitors can book and what information or workflow applies to a reservation.
+The **Reservations** tab has 11 visible configuration sections.
 
-## Configuration areas
+## Availability and operating schedule
 
-The configuration interface organizes settings into focused sections. The current source defines sections for:
+- **Availability:** default slot interval and baseline operating-hour availability.
+- **Operating Days:** open days and day-specific operating hours.
+- **Break Hours:** recurring blocked time ranges on open days. Check for overlap with visitor sessions.
 
-- **Availability:** default slot interval and operating-hour defaults.
-- **Operating days:** open days and day-specific operating hours.
-- **Breaks / time blockers:** recurring blocked time ranges during operating days.
-- **Special events:** event dates, slot restrictions, and related visit purposes.
-- **Blocked dates:** holidays, exceptions, and date-specific blocked hours.
-- **Recurring blocked dates:** repeating closure rules.
-- **Blocked-slot policy:** override behavior for slots that intersect blocked periods.
-- **Reservation flow:** approval, rescheduling, public self-service, status rules, auto-approval, and completion behavior.
-- **Quota & limits:** booking lead time, slot/daily limits, admin exceptions, and reservation-code settings.
-- **Visit purposes and form policies:** available visit purposes, required fields, and duplicate-reservation prevention.
+## Date exceptions
 
-Some configuration sections may be exposed through a scoped configuration view rather than one single long page.
+- **Special Events:** event dates, event-specific slot restrictions, and related visit-purpose rules.
+- **Blocked Days/Times:** holidays, date exceptions, full-day closures, and date-specific blocked hours/slots. Review existing reservations first.
+- **Recurring Blocked Dates:** repeating closure rules. Verify recurrence to avoid blocking unintended dates.
+- **Blocked Time Policy:** override behavior for slots intersecting blocked periods. Understand permitted overrides before changing it.
 
-## Recommended configuration order
+## Reservation behavior and limits
 
-1. Set the default availability interval and operating hours.
-2. Define operating days and any day-specific hours.
-3. Configure breaks and recurring time blockers.
-4. Add holidays, blocked dates, and special-event exceptions.
-5. Review blocked-slot override behavior.
-6. Configure reservation approval, rescheduling, and completion rules.
-7. Set booking lead time and quotas.
-8. Review visit purposes and form requirements.
+- **Booking Flow:** approval, rescheduling, public self-service, status transitions, conditional auto-approval, and completion behavior.
+- **Quota & Limits:** booking lead time, daily/per-slot capacity, administrator exceptions, and reservation-code settings.
 
-This order reduces conflicting rules and makes testing easier.
+## Visitor form
 
-## Save and verify changes
+- **Form:** visit purposes offered to visitors. Keep names/descriptions clear.
+- **Form Policy:** required fields and duplicate-reservation prevention. Test the public form after changing these rules.
 
-1. Open **Reservation** and choose the relevant configuration section.
-2. Change only the values required for the intended operational policy.
-3. Review the full set of edited values before saving.
-4. Use the save control and wait for its result.
-5. A successful save is shown in the interface. Offline and error states are also handled by the save flow.
-6. Test the public booking experience with a representative date and visit purpose.
+## Suggested sequence
 
-The configuration save process normalizes several related settings, including time blockers, operation policies, notifications, calendar settings, public content, automation settings, security settings, and email templates. Avoid assuming that a field is saved independently of related configuration.
+1. Set Availability and Operating Days.
+2. Add Break Hours.
+3. Configure Special Events, Blocked Days/Times, and Recurring Blocked Dates.
+4. Review Blocked Time Policy.
+5. Configure Booking Flow and Quota & Limits.
+6. Review Form and Form Policy.
+7. Test the public journey with representative dates, purposes, and visitor details.
 
-## Important safeguards
+## Save and safeguards
 
-- Check existing reservations before changing hours, blocked dates, or quotas.
-- Do not use a blocked date as a substitute for cancelling an existing reservation.
-- Confirm timezone and date-format settings before diagnosing a date mismatch.
-- Record the previous value before making a high-impact policy change.
-- If the save reports offline or error, do not assume the change was applied. Reopen the section and verify.
+Select a section, edit only required values, review related settings, then use **Save** and wait for the result. Use **Cancel** to discard unsaved edits. Read-only accounts cannot save. Offline, slow, and error states may appear; reopen the section to verify persistence.
 
-## Related guides
+Check existing reservations before changing hours, dates, or quotas. A blocked date does not cancel existing reservations. Test high-impact changes in the public booking flow.
 
-- [Calendar & Availability](./calendar)
-- [Notifications & Email](./notifications)
-- [System Settings & Integrations](./system-settings)
+The source contains a reservation-automation component, but it is not included in the visible Reservations sub-navigation, so it is not documented as a selectable tab. See [Calendar](./calendar), [Notifications](./notifications), and [Troubleshooting](../TROUBLESHOOTING).

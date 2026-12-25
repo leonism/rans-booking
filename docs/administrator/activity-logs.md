@@ -1,42 +1,27 @@
 ---
 title: Activity Logs
-description: Review the administrative audit trail and investigate changes.
+description: Filter, review, and export recorded administrative activity.
 ---
 
 # Activity Logs
 
-The Activity Logs tab (`logs`) is the audit-oriented view for reviewing recorded administrative activity.
+The **Activity Logs** tab records administrative activity related to authentication, access, reservations, configuration, and automation.
 
-## Review the activity list
+## Filter records
 
-1. Open **Activity Logs**.
-2. Set the available date, actor, action, or search filters to narrow the results.
-3. Open or inspect a record to review the information provided by the interface.
-4. Compare the recorded action with the affected reservation or configuration when investigating a change.
+The filter panel supports free-text search, action type, actor, start/end dates, outcome, and target type. Select **Apply filter** to run the query or **Reset** to clear filters. The result count appears with the list.
 
-Available filters and record details depend on the current implementation and your permissions.
+## Review a record
 
-## What to look for
+1. Apply filters to narrow the list.
+2. Expand a row or open its detail view.
+3. Review timestamp, action, actor, target, outcome, and available details.
+4. Compare the event with the current reservation or configuration when investigating a change.
 
-When investigating an issue, identify:
+Details may include actor identity and role, target, request ID, IP/user-agent, and previous/new values when recorded. Not every event contains every field.
 
-- The action recorded.
-- The actor associated with the action, when available.
-- The affected booking or configuration area.
-- The timestamp and sequence of related events.
-- Whether a subsequent action changed or reversed the original state.
+## Refresh, pagination, and export
 
-Use the booking record and current configuration as supporting context. An audit entry is evidence of a recorded event, not necessarily proof that an external email or calendar operation succeeded.
+Use **Refresh** to reload the query and **Previous/Next** to move through result pages. **Export CSV** is available only when permitted and matching records exist. Local browser-only demo mode does not provide server audit history and displays an unavailable-state explanation.
 
-## Export and permissions
-
-Viewing the log requires `audit.view`. CSV export, when available, requires `audit.export`.
-
-Handle exported audit data as operationally sensitive information. Share it only with people who need it for an authorized review.
-
-## Troubleshooting
-
-- If the list is empty, clear filters and widen the date range.
-- If an action is missing, verify the selected time range and whether the relevant event is recorded by the application.
-- If export is unavailable, check `audit.export`.
-- If an event appears inconsistent, compare it with the current booking/configuration state and related records.
+An audit record confirms that an event was recorded; it does not prove a downstream email or external calendar operation succeeded. Viewing requires the relevant audit-view permission; export requires `audit.export`. Treat exports as sensitive operational information. See [Troubleshooting](../TROUBLESHOOTING).

@@ -139,3 +139,23 @@ Provide only the minimum non-sensitive diagnostic information:
 - Whether the issue affects one user or multiple users.
 
 Never include passwords, confirmation codes, full visitor records, access tokens, webhook secrets, or screenshots that expose personal data.
+
+
+## Administrator reference
+
+The visible administrator tabs are **Home**, **Calendar**, **Reservations**, **Notifications**, **Activity Logs**, **Access & Roles**, **Profile**, and **Settings**. Available tabs/actions depend on assigned permissions.
+
+| Permission | Purpose |
+|---|---|
+| `bookings.view`, `bookings.create`, `bookings.export` | View, create, export reservations |
+| `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule` | Reservation lifecycle actions |
+| `calendar.view`, `calendar.manage` | View/manage calendar |
+| `config.edit` | Save configuration |
+| `emails.send_test` | Send test email |
+| `audit.view`, `audit.export` | View/export audit records |
+| `users.*`, `roles.*` | Permitted user and role operations |
+| `system.manage_sessions` | Manage administrator sessions |
+
+Effective access depends on assigned permissions, not only the role label. Viewing, creating, editing, deleting, assigning permissions, and exporting may be checked separately. Check existing reservations before changing availability, quotas, or policies. A date closure does not cancel existing reservations. Treat visitor details, audit exports, and integration settings as sensitive. Never share passwords, confirmation codes, API tokens, webhook secrets, or credential-bearing URLs.
+
+For task instructions, see the [Administrator guide](./administrator/).

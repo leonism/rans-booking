@@ -1,51 +1,31 @@
 ---
-title: Notifications & Email
-description: Configure visitor and administrator notifications and email templates.
+title: Notifications
+description: Configure visitor and admin notifications, automation, calendar settings, and email templates.
 ---
 
-# Notifications & Email
+# Notifications
 
-The Notifications tab (`notifications`) contains notification-related configuration, including visitor email notifications, administrator recipients, automation behavior, calendar settings, and email templates.
+The **Notifications** tab has five visible configuration sections.
 
-## Configuration areas
-
-The current configuration model includes:
-
-- **Visitor notifications:** email notifications sent to visitors.
-- **Administrator notifications:** administrator email recipients and service-level settings.
-- **Automation:** reminders, thank-you messages, and other automated notification behavior.
-- **Calendar settings:** synchronization and Google Calendar event details.
-- **Email templates:** templates for pending registration, approval, schedule change, cancellation, rejection, visit reminder, and thank-you messages.
-
-The exact fields and controls shown depend on the selected notification section and the permissions assigned to your account.
+- **Visitor Notifications:** email notifications sent to visitors. Check event enablement and the visitor address on the reservation.
+- **Admin Notifications:** administrator recipients and service-level settings. Confirm recipients are authorized to receive visitor and operational information.
+- **Automation Behavior:** automated reminders, thank-you messages, and related behavior. Review triggers and timing before enabling changes.
+- **Calendar Settings:** Google Calendar synchronization and event details. Use the connection test when available.
+- **Notification Email Templates:** template selection, subject/body editing, formatting, variable insertion, preview, and reset.
 
 ## Edit an email template
 
-1. Open **Notifications**.
-2. Select **Email Templates**.
-3. Choose the relevant message type.
-4. Review the subject and message content.
-5. Preserve supported template variables. Do not rename or remove a variable unless you have confirmed that the template renderer supports the change.
-6. Save the configuration and wait for the save result.
-7. Review the resulting message through the application's supported notification flow.
+1. Open Notification Email Templates and choose a message type.
+2. Review subject and body.
+3. Preserve supported template variables. Do not remove or rename variables without confirming renderer support.
+4. Review the preview where available.
+5. Save and wait for the result.
+6. Send a test email only when the control is available and your account has the required permission.
 
-Template changes require `config.edit`. Sending a test email, where the control is available, requires `emails.send_test`. Do not assume that permission to edit a template also grants permission to send a test message.
+Reset replaces the selected template with its default content and requires confirmation. The editor may also provide copy and undo actions.
 
-## Configure administrator recipients
+## Save and permissions
 
-Open the administrator-notification section and review the recipient addresses and notification policy. Confirm that recipients are current and authorized to receive visitor or operational information before saving.
+Configuration edits generally require `config.edit`; test email sending requires `emails.send_test`. These permissions are separate. Some settings may remain visible in read-only mode. Use Save/Cancel and reopen the section to verify persistence.
 
-## Reminders and automated messages
-
-Review automation settings before enabling or changing reminders and follow-up messages. Check the timing and trigger conditions, then verify behavior using a controlled test booking where possible.
-
-## Calendar notifications
-
-Calendar synchronization and event details are configured in the calendar settings section. If a calendar event is missing or incorrect, check the integration settings and the booking's current state before changing the email template.
-
-## Troubleshooting
-
-- If a message is not sent, check notification enablement, recipient configuration, template content, and the relevant backend integration.
-- If a template does not render as expected, restore required variables and test with a representative booking.
-- If a test-email control is hidden, check `emails.send_test`.
-- If changes do not persist, check `config.edit` and the configuration save status.
+If visitor mail is missing, check Visitor Notifications, the reservation email, and delivery integration. If admin mail is missing, check recipients. If reminders are unexpected, review Automation Behavior. If calendar events are missing, check Calendar Settings. For template rendering, preserve required variables and inspect the preview. See [Troubleshooting](../TROUBLESHOOTING).

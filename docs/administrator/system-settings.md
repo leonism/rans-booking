@@ -1,47 +1,26 @@
 ---
-title: System Settings & Integrations
-description: Manage organization details, public information, display settings, and data integrations.
+title: Settings
+description: Manage public content, organization details, security, display formats, and integrations.
 ---
 
-# System Settings & Integrations
+# Settings
 
-The Settings tab (`settings`) groups organization-wide settings and external integration configuration.
+The **Settings** tab has seven visible configuration sections.
 
-## Configuration areas
+- **Public Content:** public banners, success messages, and informational copy. Verify the visitor-facing result after saving.
+- **WhatsApp:** public WhatsApp message template. Check content, links, and supported variables.
+- **Public Links & Contact:** map, donation information, response hours, and public booking URL. Verify URLs and contact details.
+- **Profile & Contact:** organization profile and manager contact information.
+- **Session & Consent:** administrator session, consent, and audit-retention settings. Treat these as security/governance settings.
+- **Display Format:** date, time, and timezone presentation. Confirm timezone before changing it.
+- **Google Sheets & Script:** spreadsheet and Apps Script integration, webhook configuration, spreadsheet identity, setup guidance, and troubleshooting.
 
-The current configuration model includes:
+## Integration safeguards
 
-- **Public content:** public banners, success messages, links, and informational content.
-- **WhatsApp:** public WhatsApp message template.
-- **Public links and contact:** map, donation, response-hours, and public booking URLs.
-- **Organization profile and contact:** organization details and administrator contact information.
-- **Security and display:** administrator sessions, consent, and audit-log retention settings.
-- **Display format:** date, time, and timezone formats.
-- **Google Sheets & Script:** spreadsheet, Apps Script webhook, and data-integration connection settings.
+Confirm the intended spreadsheet and environment before changing connection settings. Never expose webhook secrets or credentials in screenshots, documentation, or support requests. Do not replace production endpoints or credentials without authorization. After an authorized change, use the supported connection/synchronization check and review operational logs.
 
-## Update public information
+## Save and permissions
 
-1. Open **Settings** and select the relevant public-content or contact section.
-2. Review the current organization name, contact details, public links, and message content.
-3. Change only the fields that need updating.
-4. Check URLs and contact information carefully.
-5. Save and verify the public-facing result on the visitor site.
+Most settings changes require `config.edit`; session-related operations may have additional permission requirements. Read-only accounts can inspect supported settings but cannot save. Use Save, wait for the result, reopen the section to verify persistence, and check the public site or integration where relevant.
 
-## Date, time, and timezone
-
-Review display-format settings when dates or times appear different between the admin portal, visitor flow, and connected calendar. Confirm the configured timezone before diagnosing a scheduling issue.
-
-## Google Sheets and Apps Script
-
-The Sheets/Script section contains integration configuration for the spreadsheet and Apps Script webhook. Treat these values as infrastructure settings.
-
-- Do not paste secrets into documentation, screenshots, chat, or support tickets.
-- Do not change webhook endpoints or credentials unless the integration owner has authorized the change.
-- After an authorized change, verify the connection using the supported health or synchronization workflow.
-- If synchronization fails, inspect the integration status and operational logs before changing booking data.
-
-## Permissions and safeguards
-
-Settings changes generally require `config.edit`; sensitive session operations require `system.manage_sessions`. The exact permission gate depends on the control.
-
-Do not change production integration endpoints, credentials, or data connections as part of routine profile or content maintenance.
+See [Troubleshooting](../TROUBLESHOOTING), [Notifications](./notifications), and [Reservations](./reservation-setup).

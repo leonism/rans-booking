@@ -1,42 +1,27 @@
 ---
 title: Log Aktivitas
-description: Tinjau jejak audit administratif dan selidiki perubahan.
+description: Filter, tinjau, dan ekspor aktivitas administratif yang tercatat.
 ---
 
 # Log Aktivitas
 
-Tab Log Aktivitas (`logs`) merupakan tampilan audit untuk meninjau aktivitas administratif yang tercatat.
+Tab **Log Aktivitas** mencatat aktivitas autentikasi, akses, reservasi, konfigurasi, dan automasi.
 
-## Meninjau daftar aktivitas
+## Memfilter catatan
 
-1. Buka **Log Aktivitas**.
-2. Gunakan filter tanggal, pelaku, tindakan, atau pencarian yang tersedia untuk mempersempit hasil.
-3. Buka atau periksa catatan untuk meninjau informasi yang disediakan antarmuka.
-4. Bandingkan tindakan yang tercatat dengan reservasi atau konfigurasi terkait saat menyelidiki perubahan.
+Panel filter mendukung pencarian teks, jenis tindakan, aktor, tanggal mulai/akhir, hasil, dan jenis target. Pilih **Terapkan filter** untuk menjalankan query atau **Reset** untuk menghapus filter. Jumlah hasil ditampilkan bersama daftar.
 
-Filter dan detail catatan yang tersedia bergantung pada implementasi dan izin Anda.
+## Meninjau catatan
 
-## Hal yang perlu diperiksa
+1. Gunakan filter untuk mempersempit daftar.
+2. Perluas baris atau buka detail.
+3. Tinjau waktu, tindakan, aktor, target, hasil, dan detail yang tersedia.
+4. Bandingkan kejadian dengan reservasi atau konfigurasi saat ini.
 
-Saat menyelidiki masalah, identifikasi:
+Detail dapat memuat identitas/role aktor, target, request ID, IP/user-agent, dan nilai sebelumnya/baru jika direkam. Tidak semua kejadian memiliki seluruh field.
 
-- Tindakan yang tercatat.
-- Pelaku tindakan, jika tersedia.
-- Booking atau area konfigurasi yang terdampak.
-- Waktu dan urutan kejadian terkait.
-- Apakah tindakan berikutnya mengubah atau membalikkan kondisi awal.
+## Refresh, halaman, dan ekspor
 
-Gunakan data booking dan konfigurasi saat ini sebagai konteks pendukung. Catatan audit merupakan bukti kejadian yang direkam, bukan selalu bukti bahwa email atau operasi kalender eksternal berhasil.
+Gunakan **Segarkan** untuk memuat ulang query dan **Sebelumnya/Berikutnya** untuk berpindah halaman. **Ekspor CSV** tersedia jika diizinkan dan ada hasil. Mode demo lokal berbasis browser tidak menyediakan riwayat audit server.
 
-## Ekspor dan izin
-
-Melihat log memerlukan `audit.view`. Ekspor CSV, jika tersedia, memerlukan `audit.export`.
-
-Perlakukan data audit yang diekspor sebagai informasi operasional sensitif. Bagikan hanya kepada pihak yang membutuhkannya untuk pemeriksaan yang sah.
-
-## Troubleshooting
-
-- Jika daftar kosong, hapus filter dan perluas rentang tanggal.
-- Jika tindakan tidak ditemukan, periksa rentang waktu dan apakah kejadian tersebut dicatat aplikasi.
-- Jika ekspor tidak tersedia, periksa izin `audit.export`.
-- Jika kejadian tampak tidak konsisten, bandingkan dengan status booking/konfigurasi saat ini dan catatan terkait.
+Catatan audit mengonfirmasi bahwa kejadian direkam, bukan bahwa email downstream atau operasi kalender eksternal berhasil. Melihat log memerlukan permission audit-view; ekspor memerlukan `audit.export`. Perlakukan ekspor sebagai informasi sensitif. Lihat [Troubleshooting](../TROUBLESHOOTING).

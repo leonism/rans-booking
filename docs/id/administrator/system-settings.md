@@ -1,47 +1,26 @@
 ---
-title: Pengaturan Sistem & Integrasi
-description: Kelola detail organisasi, informasi publik, format tampilan, dan integrasi data.
+title: Pengaturan
+description: Kelola konten publik, detail organisasi, keamanan, format tampilan, dan integrasi.
 ---
 
-# Pengaturan Sistem & Integrasi
+# Pengaturan
 
-Tab Pengaturan (`settings`) mengelompokkan pengaturan organisasi dan konfigurasi integrasi eksternal.
+Tab **Pengaturan** memiliki tujuh bagian konfigurasi yang terlihat.
 
-## Area konfigurasi
+- **Konten Publik:** banner, pesan sukses, dan teks informasi publik. Periksa hasil pada situs pengunjung setelah menyimpan.
+- **WhatsApp:** template pesan WhatsApp publik. Periksa isi, tautan, dan variabel yang didukung.
+- **Tautan & Kontak Publik:** peta, informasi donasi, jam respons, dan URL booking publik. Verifikasi URL dan kontak.
+- **Profil & Kontak:** profil organisasi dan informasi kontak pengurus.
+- **Sesi & Persetujuan:** pengaturan sesi administrator, consent, dan retensi audit. Perlakukan sebagai pengaturan keamanan/tata kelola.
+- **Format Tampilan:** format tanggal, jam, dan zona waktu. Pastikan zona waktu sebelum mengubahnya.
+- **Google Sheets & Script:** integrasi spreadsheet dan Apps Script, konfigurasi webhook, identitas spreadsheet, panduan setup, dan troubleshooting.
 
-Model konfigurasi saat ini mencakup:
+## Pengamanan integrasi
 
-- **Konten publik:** banner, pesan sukses, tautan, dan informasi publik.
-- **WhatsApp:** template pesan WhatsApp publik.
-- **Tautan dan kontak publik:** peta, donasi, jam respons, dan URL booking publik.
-- **Profil dan kontak organisasi:** detail organisasi dan kontak pengurus.
-- **Keamanan dan tampilan:** sesi admin, consent, dan retensi log audit.
-- **Format tampilan:** format tanggal, jam, dan zona waktu.
-- **Google Sheets & Script:** spreadsheet, webhook Apps Script, dan koneksi integrasi data.
+Pastikan spreadsheet dan environment yang dimaksud sebelum mengubah koneksi. Jangan mengungkap secret webhook atau kredensial dalam screenshot, dokumentasi, atau permintaan bantuan. Jangan mengganti endpoint/kredensial produksi tanpa otorisasi. Setelah perubahan yang disetujui, gunakan pemeriksaan koneksi/sinkronisasi dan tinjau log operasional.
 
-## Memperbarui informasi publik
+## Simpan dan permission
 
-1. Buka **Pengaturan** dan pilih bagian konten publik atau kontak yang relevan.
-2. Tinjau nama organisasi, detail kontak, tautan publik, dan isi pesan.
-3. Ubah hanya field yang perlu diperbarui.
-4. Periksa URL dan informasi kontak dengan teliti.
-5. Simpan dan verifikasi hasilnya pada situs pengunjung.
+Sebagian besar perubahan memerlukan `config.edit`; operasi sesi dapat memiliki permission tambahan. Akun hanya-baca dapat memeriksa pengaturan tetapi tidak menyimpan. Pilih Simpan, tunggu hasilnya, buka kembali bagian untuk memverifikasi, lalu periksa situs publik atau integrasi terkait.
 
-## Tanggal, jam, dan zona waktu
-
-Tinjau pengaturan format tampilan jika tanggal atau jam terlihat berbeda antara portal admin, alur pengunjung, dan kalender terhubung. Pastikan zona waktu yang dikonfigurasi sebelum mendiagnosis masalah jadwal.
-
-## Google Sheets dan Apps Script
-
-Bagian Sheets/Script berisi konfigurasi integrasi spreadsheet dan webhook Apps Script. Perlakukan nilai ini sebagai pengaturan infrastruktur.
-
-- Jangan menempelkan secret ke dokumentasi, screenshot, chat, atau tiket dukungan.
-- Jangan mengubah endpoint webhook atau kredensial tanpa persetujuan pemilik integrasi.
-- Setelah perubahan yang disetujui, verifikasi koneksi melalui alur pemeriksaan kesehatan atau sinkronisasi yang didukung.
-- Jika sinkronisasi gagal, periksa status integrasi dan log operasional sebelum mengubah data booking.
-
-## Izin dan pengamanan
-
-Perubahan Settings umumnya memerlukan `config.edit`; operasi sesi sensitif memerlukan `system.manage_sessions`. Gate izin yang tepat bergantung pada kontrolnya.
-
-Jangan mengubah endpoint integrasi produksi, kredensial, atau koneksi data sebagai bagian dari pemeliharaan konten atau profil rutin.
+Lihat [Troubleshooting](../TROUBLESHOOTING), [Notifikasi](./notifications), dan [Reservasi](./reservation-setup).

@@ -1,52 +1,28 @@
 ---
 title: Akses & Peran
-description: Kelola akun administrator, penetapan role, permission, dan sesi.
+description: Kelola akun administrator, role, permission, dan sesi.
 ---
 
 # Akses & Peran
 
-Tab Akses (`access`) mengelola siapa yang dapat masuk ke portal administrasi dan tindakan apa yang boleh dilakukan.
+Tab ini mengelola akun administrator dan permission role. Backend menegakkan permission secara terpisah dari tampilan antarmuka. Terdapat dua bagian: **Pengguna** dan **Peran & Izin**. Bagian dapat disembunyikan jika akun tidak memiliki izin melihatnya; jika hanya satu bagian tersedia, sub-navigasi mungkin tidak ditampilkan.
 
-## Model akses
+## Pengguna
 
-RAnS Booking menggunakan akses berbasis permission. Antarmuka dapat menyembunyikan tab dan kontrol yang tidak tersedia untuk akun Anda, dan backend secara terpisah menegakkan izin saat permintaan dilakukan.
+Pengguna ditampilkan sebagai tabel desktop atau kartu mobile. Bergantung pada permission, Anda dapat menambahkan administrator dengan email Google, nama lengkap, username, dan role awal; meninjau identitas, role, status, dan login Google terakhir; mengedit detail/role; menonaktifkan akun; mencabut sesi; atau menghapus akun.
 
-Aplikasi memiliki role standar seperti Super Admin, Administrator, Booking Manager, dan Viewer. Permission yang ditetapkan pada role menentukan akses efektifnya.
+Pastikan email Google benar dan tetapkan role dengan hak minimum. Pastikan identitas target sebelum menonaktifkan, mencabut sesi, atau menghapus. Tindakan destruktif menggunakan dialog konfirmasi.
 
-## Mengelola akun administrator
+## Peran & Izin
 
-Bergantung pada izin Anda, bagian pengelolaan akun dapat menyediakan fungsi untuk:
+Daftar role menampilkan jumlah permission tiap role. Pilih role untuk melihat atau mengedit nama, deskripsi, dan kelompok permission. Bergantung pada permission, Anda dapat membuat role, mengedit detail, menetapkan permission, menyimpan, atau menghapus role.
 
-- Meninjau akun administrator.
-- Menambahkan atau memprovisikan administrator.
-- Mengedit detail akun atau penetapan role.
-- Mengaktifkan atau menangguhkan akun.
-- Meninjau status akun.
+Role bawaan Super Admin dilindungi dari pengeditan/penghapusan biasa. Role juga dapat dilindungi dari penghapusan selama masih ditetapkan kepada pengguna. Pemeriksaan hanya-baca dapat tersedia tanpa izin edit.
 
-Sebelum mengubah akun, pastikan identitas dan role yang dimaksud. Berikan akses minimum yang diperlukan untuk tanggung jawab orang tersebut.
+## Administrasi aman
 
-## Mengelola role dan permission
+Operasi pengguna dan role menggunakan kelompok permission terpisah. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengelola sesi dapat dibatasi secara independen. Jangan menyimpulkan akses hanya dari nama role.
 
-1. Buka **Akses**.
-2. Tinjau role dan penetapan permission yang tersedia.
-3. Pilih role yang perlu diubah.
-4. Pastikan modul dan tindakan yang boleh diakses role tersebut.
-5. Simpan perubahan dan verifikasi akses menggunakan akun yang dimaksud.
+Jangan berbagi akun administrator. Berikan akses minimum, verifikasi target, periksa dampak perubahan role pada tab/tindakan yang terlihat, dan cabut sesi jika akses harus dihentikan.
 
-Perubahan role dan permission memerlukan izin `roles.*` yang relevan. Operasi akun pengguna memerlukan izin `users.*`. Jangan menyimpulkan akses hanya dari nama role.
-
-## Sesi
-
-Kontrol pengelolaan sesi dibatasi untuk administrator berwenang dan menggunakan izin `system.manage_sessions`. Gunakan pencabutan sesi ketika akses harus dihentikan, misalnya setelah akun ditangguhkan atau perangkat tidak lagi dipercaya.
-
-## Administrasi yang aman
-
-- Jangan berbagi akun Google atau login administrator.
-- Hindari memberikan akses Super Admin untuk pekerjaan operasional rutin.
-- Periksa permission role sebelum menetapkannya kepada staf baru.
-- Periksa kembali akses setelah mengubah role atau status akun.
-- Simpan alasan perubahan akses yang signifikan.
-
-## Masalah umum
-
-Jika administrator tidak dapat login, pastikan akun Google sudah diprovisikan dan aktif. Jika tab atau tombol tidak terlihat, periksa permission dan konfigurasi role akun tersebut.
+Manajemen akses tidak tersedia dalam mode demo lokal. Gunakan Google Sign-In dan backend yang dikonfigurasi untuk pengelolaan akun sungguhan. Lihat [Troubleshooting](../TROUBLESHOOTING) dan [Autentikasi & Akses](../AUTHENTICATION).

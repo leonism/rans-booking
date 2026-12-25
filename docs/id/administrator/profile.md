@@ -1,28 +1,26 @@
 ---
-title: Profil Saya
-description: Perbarui identitas dan informasi profil administrator Anda.
+title: Profil
+description: Kelola profil, preferensi pribadi, dan preferensi notifikasi.
 ---
 
-# Profil Saya
+# Profil
 
-Tab Profil (`profile`) merupakan area akun pribadi untuk administrator yang sedang login.
+Tab **Profil** memiliki tiga bagian yang terlihat: **Profil**, **Preferensi**, dan **Notifikasi**.
 
-## Memperbarui profil
+## Profil
 
-1. Buka **Profil Saya**.
-2. Tinjau informasi akun yang ditampilkan.
-3. Perbarui nama tampilan atau username sesuai kebutuhan.
-4. Unggah atau ganti foto profil jika kontrol tersedia.
-5. Simpan dan pastikan informasi terbaru tampil.
+Perbarui nama tampilan dan username. Email dan role merupakan informasi hanya-baca. Kontrol avatar menerima PNG, JPEG, atau WebP jika tersedia. Gunakan **Simpan** untuk field profil dan **Batal** untuk membuang edit yang belum disimpan. Unggah avatar merupakan tindakan terpisah dan dapat langsung tersimpan.
 
-Panduan admin saat ini mendokumentasikan validasi username sebagai berikut: wajib diisi, 3 hingga 32 karakter, menerima huruf, angka, titik, garis bawah, dan tanda hubung, tanpa spasi, serta harus unik tanpa membedakan huruf besar/kecil.
+Ikuti pesan validasi username pada formulir aktif. Jangan mengandalkan batas validasi dari panduan lama jika formulir saat ini menampilkan aturan berbeda.
 
-## Profil pribadi dan administrasi akun
+## Preferensi
 
-Profil Saya digunakan untuk mengubah informasi diri sendiri. Pengelolaan akun, role, atau status administrator lain dilakukan melalui [Akses & Peran](./access-roles) dan memerlukan izin pengelolaan pengguna yang sesuai.
+Pilih bahasa akun (**Indonesia** atau **English**) dan tampilan (**Terang**, **Gelap**, atau **Sistem**), lalu simpan. Tampilan Sistem mengikuti pengaturan perangkat.
 
-## Troubleshooting
+## Notifikasi
 
-- Jika username ditolak, periksa panjang, karakter yang diizinkan, dan keunikannya.
-- Jika foto profil tidak berubah, ulangi unggahan dan periksa profil setelah memuat ulang halaman.
-- Jika tab Profil tidak terlihat, periksa apakah akun memiliki akses ke area profil.
+Switch preferensi akun mencakup email booking baru, booking disetujui, booking dibatalkan, pengingat booking, dan ringkasan harian. Preferensi pribadi ini berbeda dari aturan pengiriman dan template sistem pada [Notifikasi](./notifications).
+
+## Simpan dan pemulihan
+
+Halaman menunjukkan perubahan yang belum disimpan serta kontrol Simpan/Batal. Draft lokal dapat dipulihkan setelah refresh; periksa nilainya sebelum menyimpan. Kontrol dapat dinonaktifkan pada mode demo atau ketika API preferensi akun tidak tersedia. Lihat [Troubleshooting](../TROUBLESHOOTING).

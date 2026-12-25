@@ -1,44 +1,38 @@
 ---
-title: Kalender & Ketersediaan
+title: Kalender
 description: Tinjau reservasi berdasarkan tanggal dan kelola ketersediaan kalender.
 ---
 
-# Kalender & Ketersediaan
+# Kalender
 
-Tab Kalender (`calendar`) menyediakan tampilan reservasi dan kapasitas berdasarkan tanggal. Tab ini melengkapi daftar Reservasi, bukan menggantikan data reservasi sebagai tempat memeriksa detail booking.
+Kalender merupakan tampilan berdasarkan tanggal yang melengkapi Beranda. Kalender tidak menggantikan detail reservasi.
 
-## Tampilan kalender
+## Tampilan
 
-Gunakan kontrol bulan, minggu, atau agenda yang tersedia untuk mengubah rentang tanggal dan tingkat detail. Pilih tanggal untuk memeriksa reservasi dan informasi kapasitas pada hari tersebut.
+- **Bulan:** berpindah ke bulan sebelumnya/berikutnya, kembali ke hari ini, dan memilih tanggal.
+- **Minggu:** meninjau rentang tujuh hari dan berpindah satu minggu.
+- **Agenda:** meninjau hari ini, besok, 7 hari ke depan, atau 30 hari ke depan.
 
-Kontrol yang terlihat bergantung pada versi aplikasi dan izin Anda.
+Tanggal terpilih digunakan oleh ringkasan dan panel reservasi harian. Indikator dapat menunjukkan hari buka, mendekati kuota, penuh, diblokir/tutup, atau sudah lewat.
 
-## Meninjau satu hari
+## Meninjau hari
 
-1. Buka **Kalender**.
-2. Navigasikan ke tanggal yang ingin diperiksa.
-3. Pilih tanggal atau ringkasan kapasitasnya.
-4. Tinjau daftar reservasi dan kapasitas tersisa.
-5. Buka reservasi jika perlu memeriksa atau mengelola booking.
+1. Buka **Kalender** dan pilih tampilan.
+2. Navigasikan ke tanggal atau rentang agenda.
+3. Pilih tanggal.
+4. Tinjau ringkasan dan daftar reservasi.
+5. Buka reservasi untuk melihat detail dan tindakan yang diizinkan.
 
-## Memblokir atau membuka kembali ketersediaan
+Panel harian berada di samping kalender pada layar lebar dan tersusun di bawahnya pada layar kecil.
 
-Tindakan pemblokiran tanggal mengubah konfigurasi reservasi. Tindakan tulis memerlukan kedua izin `calendar.manage` dan `config.edit`.
+## Perubahan ketersediaan
 
-1. Pilih tanggal target.
-2. Periksa reservasi yang sudah ada dan aturan tanggal yang berlaku.
-3. Pilih tindakan blokir atau buka kembali yang tersedia.
-4. Periksa konfirmasi dan tanggal yang akan diubah.
-5. Simpan/konfirmasi, lalu buka kembali tanggal tersebut untuk memverifikasi hasil.
+Kontrol tanggal hanya muncul jika akun diizinkan mengelola konfigurasi kalender. Sebelum memblokir atau membuka tanggal, periksa reservasi yang ada, hari/jam operasional, istirahat, tanggal blokir, aturan berulang, acara khusus, dan kapasitas. Pastikan tanggal tepat, terapkan perubahan jika kontrol aktif, lalu periksa kembali hasilnya.
 
-Sebelum memblokir tanggal, periksa apakah sudah ada reservasi terkonfirmasi. Aturan tanggal dapat memengaruhi ketersediaan booking baru, tetapi tidak berarti reservasi yang sudah ada otomatis dibatalkan atau dijadwalkan ulang.
+Perubahan ketersediaan memengaruhi booking baru. Perubahan tersebut tidak otomatis membatalkan atau menjadwalkan ulang reservasi yang sudah ada.
 
-## Sinkronisasi kalender
+## Tindakan dan permission
 
-Pengaturan terkait kalender dikelola pada pengaturan Reservasi / Notifikasi, bergantung pada kontrolnya. Lihat panduan [Notifikasi & Email](./notifications) dan [Pengaturan Reservasi](./reservation-setup).
+Tampilan kalender dapat menyediakan tindakan menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai tidak hadir, sesuai status dan permission. Melihat dan mengelola kalender merupakan kemampuan berbeda.
 
-## Izin dan troubleshooting
-
-Tab Kalender memerlukan `calendar.view`. Pengelolaan kalender memerlukan `calendar.manage` bersama `config.edit` untuk perubahan tanggal yang tersimpan sebagai konfigurasi.
-
-Jika tanggal tidak tersedia secara tidak terduga, periksa hari/jam operasional, istirahat, tanggal blokir, aturan berulang, acara khusus, dan kapasitas pada [Pengaturan Reservasi](./reservation-setup).
+Detail dan sinkronisasi event kalender dikonfigurasi di [Notifikasi](./notifications). Untuk perbedaan tanggal/jam, periksa zona waktu dan format tampilan di [Pengaturan](./system-settings), lalu tinjau aturan di [Reservasi](./reservation-setup).

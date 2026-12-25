@@ -1,44 +1,25 @@
 ---
 title: Administrator
-description: A practical, task-oriented guide to the RAnS Booking administration portal.
+description: A practical guide to the eight visible RAnS Booking administrator tabs.
 ---
 
 # Administrator
 
-This guide explains how authorized staff use the RAnS Booking administration portal at `/buna/`. It follows the eight tabs in the application so you can find instructions by the work you need to do.
+This guide covers the portal at `/buna/` and follows the eight visible tabs. Access is permission-based: your account may not show every tab or action, and the server checks permissions when actions are submitted.
 
-Access is permission-based. Your account may not show every tab or action described here. The server also checks permissions when an action is submitted, so a hidden or disabled control is expected when your role does not allow it.
-
-## Choose a guide
-
-| Admin tab | Use this guide for |
+| Visible tab | Guide |
 |---|---|
-| [Reservations & Dashboard](./reservations) | Daily monitoring, finding bookings, manual bookings, and booking status actions |
-| [Calendar & Availability](./calendar) | Calendar views, day capacity, date blocking, and calendar-related actions |
-| [Reservation Setup](./reservation-setup) | Operating hours, availability rules, quotas, visit purposes, and reservation policies |
-| [Notifications & Email](./notifications) | Visitor/admin email notifications, templates, reminders, and calendar notification settings |
-| [Activity Logs](./activity-logs) | Reviewing audit history and investigating administrative changes |
-| [Access & Roles](./access-roles) | Admin accounts, roles, permissions, and session controls |
-| [My Profile](./profile) | Your display name, username, and profile photo |
-| [System Settings & Integrations](./system-settings) | Public-facing information, display/security settings, Google Sheets, and Apps Script |
+| [Home](./reservations) | Dashboard, finding/creating reservations, status actions, export |
+| [Calendar](./calendar) | Month, week, agenda, daily capacity, availability |
+| [Reservations](./reservation-setup) | Availability, operating schedule, exceptions, quotas, forms, booking flow |
+| [Notifications](./notifications) | Visitor/admin notifications, automation, calendar, email templates |
+| [Activity Logs](./activity-logs) | Filters, event details, pagination, CSV export |
+| [Access & Roles](./access-roles) | Admin accounts, roles, permissions, sessions |
+| [Profile](./profile) | Personal profile, language/theme, notification preferences |
+| [Settings](./system-settings) | Public content, organization, security, display, integrations |
 
-## Recommended learning sequence
+Start with [Home](./reservations), then learn [Calendar](./calendar) and [Reservations](./reservation-setup) before changing booking rules. Review [Notifications](./notifications) before changing messages or calendar integration. Read [Access & Roles](./access-roles) before provisioning staff. Use [Activity Logs](./activity-logs) to investigate recorded changes. Complete [Profile](./profile) and review [Settings](./system-settings) as needed.
 
-1. Start with [Reservations & Dashboard](./reservations) to understand daily operations.
-2. Read [Calendar & Availability](./calendar) and [Reservation Setup](./reservation-setup) before changing booking rules.
-3. Review [Notifications & Email](./notifications) so you understand what visitors and administrators receive.
-4. Learn [Access & Roles](./access-roles) before provisioning other staff.
-5. Use [Activity Logs](./activity-logs) when reviewing changes or investigating an incident.
-6. Complete [My Profile](./profile) and review [System Settings & Integrations](./system-settings) as needed.
+Confirm the active account and data/sync status before operational changes. Check permissions, verify the affected record before saving, and test the public booking flow after changing availability, quotas, or reservation policies.
 
-## Important operating principles
-
-- Confirm the active account and data/sync status before making operational changes.
-- Check the relevant permission before attempting an action. Do not share administrator accounts.
-- Review the affected date, booking, or configuration value before saving.
-- Treat changes to availability, quotas, and reservation policies as operational changes. Verify their effect on the public booking flow after saving.
-- Use the [Troubleshooting & Reference](./troubleshooting) guide when something does not behave as expected.
-
-## Existing detailed guide
-
-The [legacy Administrator Guide](../ADMIN-GUIDE) remains available for deeper reference material and older task recipes. The tab guides here are the recommended starting point.
+Use the shared [Troubleshooting & Reference](../TROUBLESHOOTING) page. The [legacy Administrator Guide](../ADMIN-GUIDE) remains available as supplementary reference.

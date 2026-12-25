@@ -1,44 +1,37 @@
 ---
-title: Calendar & Availability
+title: Calendar
 description: Review reservations by date and manage calendar availability.
 ---
 
-# Calendar & Availability
+# Calendar
 
-The Calendar tab (`calendar`) provides a date-oriented view of reservations and capacity. It complements the Reservations list; it does not replace the reservation record as the source for reviewing booking details.
+Calendar is the date-oriented companion to Home. It does not replace the reservation detail record.
 
-## Calendar views
+## Views
 
-Use the available month, week, or agenda controls to change the date range and level of detail. Select a date to inspect the reservations and capacity information associated with that day.
+- **Month:** navigate previous/next month, return to today, and select a date.
+- **Week:** review a seven-day window and move backward or forward by one week.
+- **Agenda:** review today, tomorrow, the next 7 days, or the next 30 days.
 
-The exact controls visible to you depend on the current application version and your permissions.
+The selected date feeds the day summary and reservation panels. Indicators can show open, near capacity, full, blocked/closed, or past dates.
 
 ## Review a day
 
-1. Open **Calendar**.
-2. Navigate to the date you want to inspect.
-3. Select the date or its capacity summary.
-4. Review the listed reservations and remaining capacity.
-5. Open a reservation when you need to inspect or manage the booking itself.
+1. Open **Calendar** and choose a view.
+2. Navigate to the date or agenda range and select a date.
+3. Review the day summary and reservation list.
+4. Open a reservation for its details and permitted actions.
 
-## Block or reopen availability
+Day panels sit beside the calendar on wide screens and stack on smaller screens.
 
-Calendar date-blocking changes reservation configuration. The write action requires both `calendar.manage` and `config.edit`.
+## Availability changes
 
-1. Select the target date.
-2. Review existing reservations and any existing date rules.
-3. Choose the available block or reopen action.
-4. Check the confirmation and the date being changed.
-5. Save/confirm, then revisit the date to verify the result.
+Date-level controls appear only when the account can manage calendar configuration. Before blocking or reopening a date, review existing reservations, operating days/hours, breaks, blocked dates, recurring rules, special events, and capacity. Confirm the exact date, apply the change only if enabled, then revisit the date to verify it.
 
-Before blocking a date, check whether confirmed reservations already exist. A date rule may affect new booking availability but does not mean existing reservations have automatically been cancelled or rescheduled.
+Availability changes affect booking eligibility. They do not automatically cancel or reschedule existing reservations.
 
-## Calendar synchronization
+## Actions and permissions
 
-Calendar-related settings are maintained in Reservation Setup / Notifications settings, depending on the control. Review the [Notifications & Email](./notifications) and [Reservation Setup](./reservation-setup) guides for configuration details.
+Calendar views can expose approve, decline, reschedule, cancel, complete, or no-show actions, subject to status and permissions. Calendar viewing and management are separate capabilities; configuration-backed changes require the relevant calendar and configuration permissions.
 
-## Permissions and troubleshooting
-
-The Calendar tab requires `calendar.view`. Calendar management requires `calendar.manage` together with `config.edit` for configuration-backed date changes.
-
-If a date appears unexpectedly unavailable, check operating days, operating hours, breaks, blocked dates, recurring rules, special events, and capacity rules in [Reservation Setup](./reservation-setup).
+Calendar event details and synchronization are configured in [Notifications](./notifications). For date/time discrepancies, verify timezone and display format in [Settings](./system-settings), then review rules in [Reservations](./reservation-setup).

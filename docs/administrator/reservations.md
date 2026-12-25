@@ -1,55 +1,40 @@
 ---
-title: Reservations & Dashboard
-description: Monitor booking activity and manage reservations from the admin dashboard.
+title: Home
+description: Monitor daily booking activity and manage visitor reservations.
 ---
 
-# Reservations & Dashboard
+# Home
 
-The Reservations tab (`bookings`) is the main daily operations workspace. It combines the dashboard summary and reservation list.
+The first administrator tab is **Home**. The code still uses the internal tab ID `bookings`, but the visible label is Home. This workspace combines dashboard summaries with the reservation list and actions.
 
-## Interface overview
+## Dashboard
 
-The page may include KPI summary cards, booking filters, a reservation table or list, and booking detail views. The available controls depend on the permissions assigned to your account.
+Four KPI cards may appear: **Status** (counts by reservation status), **Upcoming** (upcoming load against daily capacity), **Purpose** (visit-purpose breakdown), and **Trend** (registration trend). Cards can be rearranged; this changes your dashboard preference, not booking data. Selecting the pending status summary opens pending reservations.
 
-Use the KPI cards as a quick overview, then use the list and filters to locate the individual reservation that needs attention. On mobile, the create-booking action may appear as a central plus button in the bottom navigation.
+## Find a reservation
 
-## Find and review a reservation
+1. Open **Home** and choose a status filter.
+2. Search for the visitor or reservation. On desktop, global search opens with `Ctrl+K` or `⌘K`.
+3. Change the sort order if needed.
+4. Open a result to review visitor details, schedule, purpose, notes, status, and available actions.
 
-1. Open the admin portal at `/buna/` and select **Reservations**.
-2. Review the summary cards for a high-level view of current booking activity.
-3. Use the available search and filters to narrow the reservation list.
-4. Open the relevant reservation to inspect its details before taking action.
-5. Confirm the visitor, requested date/time, visit purpose, and current status.
+The list adapts to screen size, using a table on larger screens and cards on smaller screens. Clear search and status filters if a reservation is missing.
 
-## Create a manual reservation
+## Create manually
 
-1. Select the create/manual booking action, if it is available to your role.
-2. Complete the required visitor and visit details.
-3. Select an available date and time.
-4. Review the information for accuracy and submit.
-5. Confirm that the new reservation appears in the list with the expected status.
+1. Select the create-reservation action. On mobile it may appear as the plus action in bottom navigation; on desktop use the floating create action.
+2. Complete visitor contact and reservation details.
+3. Select an available date and time, review, then submit.
+4. Return to Home and verify the reservation and status.
 
-Manual creation requires `bookings.create`. If the action is unavailable, ask an administrator with the appropriate permission.
+The action is permission-gated. The form applies configured availability, capacity, and reservation policies.
 
-## Manage a reservation
+## Manage reservations
 
-Depending on the current status and your permissions, the interface may allow you to approve, decline, cancel, complete, or reschedule a reservation.
-
-1. Open the reservation details.
-2. Choose the relevant action.
-3. Read the confirmation prompt and check the booking details again.
-4. Confirm only when the intended change is correct.
-5. Verify the resulting status or schedule in the reservation view.
-
-The application uses a confirmation and undo flow for supported status and schedule actions. The existing admin interface provides an eight-second undo window. An undo before finalization cancels the pending action; after an action has committed, undo restores the prior booking state through a compensating update. Do not assume an email or external side effect can always be recalled.
+Open the detail view first. Depending on status, policy, and permissions, actions can include approve, decline, reschedule, cancel, complete, or mark no-show. Details may also expose status history and calendar synchronization. Some actions require confirmation. Supported status/schedule changes may provide an undo window, but external email or calendar effects may not be reversible.
 
 ## Export and permissions
 
-Reservation export is permission-gated by `bookings.export`. Other actions have their own booking permissions, including `bookings.view`, `bookings.create`, and the relevant status-change or reschedule permission. A user who can view a reservation is not automatically allowed to change it.
+**Export CSV** exports filtered results when available and permitted. It is disabled when no matching records exist. Viewing, creating, exporting, approving, declining, cancelling, completing, and rescheduling are separately permission-controlled. View access does not imply write access.
 
-## Common checks
-
-- If a reservation is missing, clear restrictive filters and verify the date range.
-- If an action is unavailable, check your role and the reservation's current status.
-- If a newly created booking is not visible, refresh the list and check the sync indicator.
-- If a change appears delayed, wait for the action to finish and then reopen the reservation.
+If an action's result is unclear, reopen the record before retrying to avoid duplicate operations. See [Troubleshooting](../TROUBLESHOOTING).

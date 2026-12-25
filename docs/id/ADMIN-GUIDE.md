@@ -1,3 +1,5 @@
+> **Panduan terbaru:** Antarmuka administrator telah berubah. Tab pertama sekarang berlabel **Beranda** (ID internal: `bookings`). Gunakan [Panduan Administrator terbaru](./administrator/) untuk delapan tab yang terlihat dan alur kerja terkini. Dokumen lama ini dipertahankan sebagai referensi tambahan.
+
 # Panduan Administrator — RAnS Booking
 
 

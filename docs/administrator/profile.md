@@ -1,28 +1,26 @@
 ---
-title: My Profile
-description: Update your own administrator identity and profile information.
+title: Profile
+description: Manage your profile, personal preferences, and notification preferences.
 ---
 
-# My Profile
+# Profile
 
-The Profile tab (`profile`) is the personal account area for the currently signed-in administrator.
+The **Profile** tab has three visible sections: **Profile**, **Preferences**, and **Notifications**.
 
-## Update your profile
+## Profile
 
-1. Open **My Profile**.
-2. Review the account information shown for the signed-in user.
-3. Update the display name or username as needed.
-4. Upload or change your profile photo if the control is available.
-5. Save and verify that the updated information appears.
+Update your display name and username. Email and role are read-only account information. The avatar control accepts PNG, JPEG, or WebP when available. Use **Save** for editable fields and **Cancel** to discard unsaved edits. Avatar upload is a separate action and may persist immediately.
 
-The current admin guide documents username validation as follows: username is required, 3 to 32 characters, accepts letters, numbers, dot, underscore, and hyphen, contains no spaces, and must be unique without regard to letter case.
+Follow the live form's username validation messages. Do not rely on validation limits from an older guide if the current form reports different rules.
 
-## Profile versus account administration
+## Preferences
 
-My Profile is for editing your own information. Managing another administrator's account, role, or status belongs in [Access & Roles](./access-roles) and requires the relevant user-management permission.
+Choose the account language (**Indonesian** or **English**) and appearance (**Light**, **Dark**, or **System**). Save the changes. System appearance follows the device setting.
 
-## Troubleshooting
+## Notifications
 
-- If a username is rejected, check its length, allowed characters, and uniqueness.
-- If a profile photo does not update, retry the upload and confirm the saved profile after refreshing.
-- If the Profile tab is not visible, check whether your account has access to the profile area.
+Account-level switches cover new booking, booking approved, booking cancelled, booking reminder, and daily digest emails. These personal preferences are distinct from system-wide delivery rules and templates in [Notifications](./notifications).
+
+## Save and recovery
+
+The page indicates unsaved changes and provides Save/Cancel controls. A local draft may be restored after a refresh; review restored values before saving. Controls may be disabled in demo mode or when the account preference API is unavailable. See [Troubleshooting](../TROUBLESHOOTING).

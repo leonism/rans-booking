@@ -1,3 +1,5 @@
+> **Current guide:** The administrator interface has changed. The first tab is now labelled **Home** (internal ID: `bookings`). Use the [current Administrator guide](./administrator/) for the eight visible tabs and their current workflows. This legacy guide is retained as supplementary reference.
+
 # RAnS Booking — Administrator Guide
 
 
