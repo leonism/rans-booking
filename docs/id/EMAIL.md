@@ -7,6 +7,7 @@
 <details>
 <summary>Tampilkan / sembunyikan</summary>
 
+- [Daftar Isi](#daftar-isi)
 - [1. Catatan perilaku template](#1-catatan-perilaku-template)
 - [2. Registrasi Diterima (Pending)](#2-registrasi-diterima-pending)
 - [3. Jadwal Disetujui](#3-jadwal-disetujui)
@@ -19,6 +20,8 @@
 </details>
 
 ## Daftar Isi
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -39,7 +42,9 @@
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 - **Variabel:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{logoUrl}}`, `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
 - **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}` / `{{logoUrl}}`:**** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview. `{{logoUrl}}` is derived from that base URL (`/assets/img/rans-logo.png`).
@@ -72,7 +77,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When a new booking is created with initial status `pending` (waiting for admin approval), from either a public submission or admin manual input (if the notification event is active). A new booking created directly as `approved` (auto-confirm) receives [Schedule Approved](#3-schedule-approved-approval) instead of this email. Undo with `skipNotification=true` does not resend this email.
 
@@ -295,7 +302,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When the booking status changes to `approved` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -628,7 +637,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When an admin/manager changes the booking schedule (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -947,7 +958,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When the visitor cancels their own booking through public self-service and the cancellation notification event is active. This email is confirmed for guest-triggered cancellations; calendar sync still runs as part of the booking lifecycle.
 
@@ -1145,7 +1158,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When the booking status changes to `declined` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -1342,7 +1357,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** Sent automatically by the visit reminder job for bookings that match reminder rules (e.g. D-1 / per reminder config), if the notification event is active.
 
@@ -1541,7 +1558,9 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
+
 
 **Kapan dikirim:** When booking status changes to `completed` (manual/automatic), only if `thankYouSent` is not true and `shouldSendThankYou_`/automation policy allows it. Changes to `no_show` or `cancelled` do not send a status email. Undo with `skipNotification=true` does not resend this email.
 
@@ -1734,4 +1753,5 @@ flowchart TD
 </body>
 </html>
 ```
+
 

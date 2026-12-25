@@ -9,6 +9,7 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 <details>
 <summary>Tampilkan / sembunyikan</summary>
 
+- [Daftar Isi](#daftar-isi)
 - [Tujuan and scope](#tujuan-and-scope)
 - [Field pattern](#field-pattern)
   - [Field anatomy](#field-anatomy)
@@ -24,6 +25,8 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 </details>
 
 ## Daftar Isi
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -47,6 +50,8 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 **Use this doc when:** building or refactoring admin form fields, config/list cards, mobile record cards, or rich entity cards in `/buna`.
 
 **Goals:**
@@ -59,6 +64,8 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 ## Field pattern
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Use for admin form inputs, selects, textareas, and compact settings controls.
 
@@ -108,6 +115,8 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Use record cards for admin list items that need a scannable identity, metadata, and actions. Pick the smallest tier that fits the content.
 
 ### Record card tiers
@@ -143,6 +152,8 @@ Tokens live in `src/components/admin/config/shared/recordCardStyles.ts`.
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Use this before shipping a new/refactored admin field or record card:
 
 - [ ] **Label:** Visible label, or `sr-only`/`aria-label` for compact controls.
@@ -159,10 +170,13 @@ Use this before shipping a new/refactored admin field or record card:
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 - `src/components/admin/shared/AdminField.tsx` — standard field wrapper.
 - `src/components/admin/config/shared/fieldStyles.ts` — field/control tokens.
 - `src/components/admin/config/shared/InlineInfo.tsx` — hint/info UI.
 - `src/components/admin/config/shared/recordCardStyles.ts` — record/entity card shell tokens.
 - `src/components/admin/shared/BookingStatusBadge.tsx` — booking status badge.
 - `docs/DESIGN.md` — broader design system and accessibility rules.
+
 
