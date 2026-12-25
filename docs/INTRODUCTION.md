@@ -21,6 +21,8 @@ The system is designed around a simple principle: visits should be easy to arran
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 - **Visitors and families** use the public booking page to request a visit, check the information shown by RAnS, and keep their booking reference.
 - **RAnS staff and administrators** use the administration portal to review requests, manage schedules, and carry out the operational tasks allowed by their account permissions.
 - **Developers and integration partners** use the technical documentation to understand the application, connect supported services, and maintain the system.
@@ -28,6 +30,8 @@ The system is designed around a simple principle: visits should be easy to arran
 ## How a visitor booking works
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 
 The public booking form guides visitors through four steps:
@@ -46,6 +50,8 @@ A submitted request is not necessarily approved immediately. Its status depends 
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 - [Book or manage a visit](./USERGUIDE.md) if you are a visitor.
 - [Use the administration portal](./ADMIN-GUIDE.md) if you are an authorized staff member.
 - [Install and hand over the system](./INSTALLATION.md) if you are responsible for deployment.
@@ -57,8 +63,11 @@ A submitted request is not necessarily approved immediately. Its status depends 
 [↑ Back to TOC](#table-of-contents)
 
 
+
+
 The public booking experience and the administration portal have different access boundaries. Visitors should keep their Booking ID and Confirmation Code private. Administrative actions are available only through the authorized portal and are governed by account permissions.
 
 For detailed instructions, use the guide for your role. If a live deployment behaves differently from this documentation, verify the deployed version and its configuration before taking operational action.
+
 
 
