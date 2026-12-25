@@ -167,7 +167,7 @@ const sidebarId = [
   {
     text: 'Mulai',
     items: [
-      { text: 'Beranda', link: '/id/README' },
+      { text: 'Beranda', link: '/id/' },
       { text: 'Panduan Pengguna', link: '/id/USERGUIDE' },
       { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
       { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
