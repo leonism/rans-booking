@@ -115,7 +115,7 @@ const sidebarEn = [
   {
     text: 'Start Here',
     items: [
-      { text: 'Documentation Home', link: '/' },
+      { text: 'Home', link: '/' },
       { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
       { text: 'Visitor Guide', link: '/USERGUIDE' },
       { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
@@ -127,7 +127,6 @@ const sidebarEn = [
     collapsible: true,
     items: [
       { text: 'Installation & Handover', link: '/INSTALLATION' },
-      { text: 'Environment Overview', link: '/ENVIRONMENT_VARIABLES' },
       { text: 'Operations Runbook', link: '/OPERATION-RUNBOOK' },
       { text: 'Authentication & Access', link: '/AUTHENTICATION' },
     ],
@@ -144,25 +143,18 @@ const sidebarEn = [
     ],
   },
   {
-    text: 'Developer Reference',
+    text: 'Developer',
     collapsible: true,
     collapsed: true,
     items: [
-      { text: 'Developer Quickstart', link: '/DEVELOPMENT' },
+      { text: 'Quickstart', link: '/DEVELOPMENT' },
       { text: 'Testing & Validation', link: '/TESTING' },
-      { text: 'Application Architecture', link: '/ARCHITECTURE' },
-      { text: 'Complete API Reference', link: '/API' },
+      { text: 'Architecture', link: '/ARCHITECTURE' },
+      { text: 'API Reference', link: '/API' },
       { text: 'AI Agent / MCP', link: '/AI_AGENT' },
       { text: 'Email & Notifications', link: '/EMAIL' },
       { text: 'System Diagrams', link: '/DIAGRAM' },
       { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
-    ],
-  },
-  {
-    text: 'Env Variable',
-    collapsible: true,
-    collapsed: true,
-    items: [
       { text: 'Environment Variables', link: '/ENVIRONMENT_VARIABLES' },
     ],
   },
@@ -183,7 +175,7 @@ const sidebarId = [
   {
     text: 'Mulai di Sini',
     items: [
-      { text: 'Beranda Dokumentasi', link: '/id/' },
+      { text: 'Beranda', link: '/id/' },
       { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
       { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
       { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
@@ -195,7 +187,6 @@ const sidebarId = [
     collapsible: true,
     items: [
       { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
-      { text: 'Ringkasan Environment', link: '/id/ENVIRONMENT_VARIABLES' },
       { text: 'Runbook Operasional', link: '/id/OPERATION-RUNBOOK' },
       { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
     ],
@@ -212,25 +203,18 @@ const sidebarId = [
     ],
   },
   {
-    text: 'Referensi Developer',
+    text: 'Developer',
     collapsible: true,
     collapsed: true,
     items: [
-      { text: 'Panduan Cepat Developer', link: '/id/DEVELOPMENT' },
+      { text: 'Quickstart', link: '/id/DEVELOPMENT' },
       { text: 'Pengujian & Validasi', link: '/id/TESTING' },
-      { text: 'Arsitektur Aplikasi', link: '/id/ARCHITECTURE' },
-      { text: 'Referensi API Lengkap', link: '/id/API' },
+      { text: 'Arsitektur', link: '/id/ARCHITECTURE' },
+      { text: 'Referensi API', link: '/id/API' },
       { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
       { text: 'Email & Notifikasi', link: '/id/EMAIL' },
       { text: 'Diagram Sistem', link: '/id/DIAGRAM' },
       { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
-    ],
-  },
-  {
-    text: 'Env Variable',
-    collapsible: true,
-    collapsed: true,
-    items: [
       { text: 'Environment Variables', link: '/id/ENVIRONMENT_VARIABLES' },
     ],
   },

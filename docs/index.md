@@ -1,11 +1,11 @@
 ---
 layout: home
-title: RAnS Booking Documentation
+title: Home
 description: Clear guides for visitors, staff, administrators, installers, developers, and integration partners.
 
 hero:
   name: RAnS Booking
-  text: Visiting, made clear and well coordinated.
+  text: 'Visiting, <span class="rans-hero-highlight">made clear</span> and <span class="rans-hero-highlight">well coordinated.</span>'
   tagline: A calm, practical guide to arranging visits at Rumah Anak Surga Semarang and managing the work behind them.
   image:
     src: /assets/img/rans-dashboard.png
@@ -40,13 +40,11 @@ features:
 
 <section class="rans-home-section">
   <h2 class="rans-home-heading">Welcome to RAnS Booking</h2>
-  <p class="rans-home-lead">RAnS Booking helps coordinate visits to Rumah Anak Surga Semarang. Visitors can submit a reservation and keep the reference details needed to check or manage it. The RAnS team uses the administration area to review bookings and coordinate daily operations.</p>
-  <p>Choose the guide that matches what you need to do. You do not need to understand the technical setup to arrange or manage a visit.</p>
+  <p class="rans-home-lead">RAnS Booking helps coordinate visits to Rumah Anak Surga Semarang. Visitors can submit a reservation and keep the reference details needed to check or manage it. The RAnS team uses the administration area to review bookings and coordinate daily operations. Choose the guide that matches what you need to do. You do not need to understand the technical setup to arrange or manage a visit.</p>
 </section>
 
 <section class="rans-home-section">
   <h2 class="rans-home-heading">Choose your path</h2>
-  <p class="rans-home-lead">Start with a task, not a technical document.</p>
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/USERGUIDE" label="For visitors" title="Book or manage a visit" desc="Follow the booking steps, keep your booking ID and confirmation code, or look up an existing reservation." icon="guide" />
     <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="arch" />

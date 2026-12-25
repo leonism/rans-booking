@@ -1,11 +1,11 @@
 ---
 layout: home
-title: Dokumentasi RAnS Booking
+title: Beranda
 description: Panduan yang jelas bagi pengunjung, pengurus, administrator, installer, developer, dan mitra integrasi.
 
 hero:
   name: RAnS Booking
-  text: Kunjungan yang mudah dipahami dan terkoordinasi.
+  text: 'Kunjungan yang <span class="rans-hero-highlight">mudah dipahami</span> dan <span class="rans-hero-highlight">terkoordinasi.</span>'
   tagline: Panduan praktis untuk mengatur kunjungan ke Rumah Anak Surga Semarang dan mengelola operasional di baliknya.
   image:
     src: /assets/img/rans-dashboard.png
@@ -40,13 +40,11 @@ features:
 
 <section class="rans-home-section">
   <h2 class="rans-home-heading">Selamat datang di RAnS Booking</h2>
-  <p class="rans-home-lead">RAnS Booking membantu mengoordinasikan kunjungan ke Rumah Anak Surga Semarang. Pengunjung dapat mengajukan reservasi dan menyimpan informasi referensi untuk memeriksa atau mengelolanya. Tim RAnS menggunakan area administrasi untuk meninjau booking dan mengoordinasikan operasional harian.</p>
-  <p>Pilih panduan sesuai kebutuhan Anda. Anda tidak perlu memahami konfigurasi teknis untuk mengajukan atau mengelola kunjungan.</p>
+  <p class="rans-home-lead">RAnS Booking membantu mengoordinasikan kunjungan ke Rumah Anak Surga Semarang. Pengunjung dapat mengajukan reservasi dan menyimpan informasi referensi untuk memeriksa atau mengelolanya. Tim RAnS menggunakan area administrasi untuk meninjau booking dan mengoordinasikan operasional harian. Pilih panduan sesuai kebutuhan Anda. Anda tidak perlu memahami konfigurasi teknis untuk mengajukan atau mengelola kunjungan.</p>
 </section>
 
 <section class="rans-home-section">
   <h2 class="rans-home-heading">Pilih kebutuhan Anda</h2>
-  <p class="rans-home-lead">Mulai dari tugas yang ingin diselesaikan, bukan dari dokumen teknis.</p>
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/id/USERGUIDE" label="Untuk pengunjung" title="Buat atau kelola kunjungan" desc="Ikuti langkah booking, simpan ID booking dan kode konfirmasi, atau cari reservasi yang sudah ada." icon="guide" />
     <DocCard href="/docs/id/ADMIN-GUIDE" label="Untuk tim RAnS" title="Kelola reservasi" desc="Temukan petunjuk meninjau booking, menggunakan portal admin, dan menangani pekerjaan rutin." icon="arch" />
