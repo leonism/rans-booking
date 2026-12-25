@@ -93,7 +93,7 @@ function pairRoute(routePath: string): { en: string; id: string } {
 
 const navEn = [
   { text: 'Visitor', link: '/USERGUIDE' },
-  { text: 'Admin', link: '/ADMIN-GUIDE' },
+  { text: 'Administrator', link: '/administrator/' },
   { text: 'Setup', link: '/INSTALLATION' },
   { text: 'Integrations', link: '/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/FAQ' },
@@ -103,7 +103,7 @@ const navEn = [
 
 const navId = [
   { text: 'Pengunjung', link: '/id/USERGUIDE' },
-  { text: 'Admin', link: '/id/ADMIN-GUIDE' },
+  { text: 'Administrator', link: '/id/administrator/' },
   { text: 'Instalasi', link: '/id/INSTALLATION' },
   { text: 'Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/id/FAQ' },
@@ -118,7 +118,7 @@ const sidebarEn = [
       { text: 'Home', link: '/' },
       { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
       { text: 'Visitor Guide', link: '/USERGUIDE' },
-      { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
+      { text: 'Administrator', link: '/administrator/' },
       { text: 'FAQ', link: '/FAQ' },
     ],
   },
@@ -178,7 +178,7 @@ const sidebarId = [
       { text: 'Beranda', link: '/id/' },
       { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
       { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
-      { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
+      { text: 'Administrator', link: '/id/administrator/' },
       { text: 'FAQ', link: '/id/FAQ' },
     ],
   },
