@@ -2,6 +2,8 @@
 
 Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pengunjung publik dan admin/operator).
 
+> [English version](../FAQ.md)
+
 > **Terkait:** pengunjung dapat mengikuti [`USERGUIDE.md`](./USERGUIDE.md); staf dan administrator perlu menggunakan [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md). Lihat [beranda dokumentasi](./index.md), [Pemecahan Masalah](./TROUBLESHOOTING.md), dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
 
 ## Daftar Isi
@@ -94,7 +96,7 @@ A: Pastikan pesan simpan mengonfirmasi tersimpan ke tujuan yang benar (mis. Goog
 A: Cek status booking, izin role Anda, dan validasi slot/kapasitas/aturan. Beberapa aksi hanya valid untuk status tertentu.
 
 **Q: Undo/Urungkan tidak mengirim notifikasi lagi?**  
-A: Benar. Undo memulihkan status+catatan admin dan memakai `skipNotification` agar aksi notifikasi tidak terkirim ulang; sinkronisasi kalender tetap berjalan.
+A: Tidak. Aksi perubahan status/jadwal admin meminta konfirmasi terlebih dahulu, lalu menyediakan jendela Undo selama 8 detik. Selama jendela ini status, jadwal, dan email belum difinalisasi. Jika Undo dipilih sebelum finalisasi, tidak ada notifikasi yang dikirim. Jika timer habis atau toast ditutup, aksi difinalisasi dan efek email/kalender terkait berjalan satu kali jika diaktifkan dan memenuhi syarat. Jika Undo dilakukan setelah commit dimulai/selesai, sistem memulihkan status/catatan/jadwal sebelumnya dengan `skipNotification` sehingga email tidak dikirim ulang. Sinkronisasi kalender tetap berjalan agar event sesuai dengan booking yang dipulihkan.
 
 **Q: Kalender Google tidak sinkron.**  
 A: Cek `calendarSettings.enabled`, izin Calendar pada Apps Script, deployment versi terbaru, dan status sinkron di detail booking. Gunakan **Resync Kalender** (mode webhook) jika tersedia.
