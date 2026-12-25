@@ -4,6 +4,41 @@ This guide installs a new RAnS Booking instance from a clean GitHub clone. It co
 
 > **Important:** create a separate environment. Do not reuse another organization's Apps Script deployment, spreadsheet, OAuth client, webhook secret, Worker, or production credentials. Never commit secrets. Use a separate test spreadsheet and Apps Script deployment for testing.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [1. Overview and installation paths](#1-overview-and-installation-paths)
+- [2. Components and request paths](#2-components-and-request-paths)
+- [3. Accounts and prerequisites](#3-accounts-and-prerequisites)
+- [4. Clone and prepare the repository](#4-clone-and-prepare-the-repository)
+- [5. Create the Google Spreadsheet and Apps Script backend](#5-create-the-google-spreadsheet-and-apps-script-backend)
+  - [5.1 Create a dedicated spreadsheet](#51-create-a-dedicated-spreadsheet)
+  - [5.2 Generate the Apps Script file](#52-generate-the-apps-script-file)
+  - [5.3 Create the Apps Script project](#53-create-the-apps-script-project)
+  - [5.4 Generate the webhook secret](#54-generate-the-webhook-secret)
+  - [5.5 Set Apps Script Script Properties](#55-set-apps-script-script-properties)
+  - [5.6 Authorize and initialize](#56-authorize-and-initialize)
+  - [5.7 Deploy the Web App](#57-deploy-the-web-app)
+- [6. Configure Google Sign-In (Google Cloud OAuth)](#6-configure-google-sign-in-google-cloud-oauth)
+- [7. Configure and deploy the Cloudflare Worker](#7-configure-and-deploy-the-cloudflare-worker)
+  - [7.1 Prepare the Worker](#71-prepare-the-worker)
+  - [7.2 Authenticate Wrangler](#72-authenticate-wrangler)
+  - [7.3 Add Worker secrets](#73-add-worker-secrets)
+  - [7.4 Deploy and verify](#74-deploy-and-verify)
+- [8. Deploy the frontend and Pages Functions](#8-deploy-the-frontend-and-pages-functions)
+  - [8.1 Create the Pages project](#81-create-the-pages-project)
+  - [8.2 Set the Pages gateway origin](#82-set-the-pages-gateway-origin)
+  - [8.3 Verify the frontend](#83-verify-the-frontend)
+- [9. First administrator login and hardening](#9-first-administrator-login-and-hardening)
+- [10. Connect an AI client to remote MCP](#10-connect-an-ai-client-to-remote-mcp)
+  - [Mandatory action safety](#mandatory-action-safety)
+- [11. GitHub Actions deployment (optional)](#11-github-actions-deployment-optional)
+- [12. Configuration and secret ownership](#12-configuration-and-secret-ownership)
+- [13. Final verification checklist](#13-final-verification-checklist)
+- [Related documentation](#related-documentation)
+
+</details>
+
 ## 1. Overview and installation paths
 
 

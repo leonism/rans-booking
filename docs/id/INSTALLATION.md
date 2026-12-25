@@ -4,6 +4,41 @@ Panduan ini memasang instance RAnS Booking baru dari clone GitHub yang bersih. C
 
 > **Penting:** buat environment terpisah. Jangan menggunakan ulang deployment Apps Script, spreadsheet, OAuth client, webhook secret, Worker, atau kredensial produksi organisasi lain. Jangan commit secret. Gunakan spreadsheet dan deployment Apps Script terpisah untuk pengujian.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [1. Tujuan dan jalur instalasi](#1-tujuan-dan-jalur-instalasi)
+- [2. Komponen yang dipasang](#2-komponen-yang-dipasang)
+- [3. Akun dan prasyarat](#3-akun-dan-prasyarat)
+- [4. Clone dan siapkan repository](#4-clone-dan-siapkan-repository)
+- [5. Buat Google Spreadsheet dan backend Apps Script](#5-buat-google-spreadsheet-dan-backend-apps-script)
+  - [5.1 Buat spreadsheet khusus](#51-buat-spreadsheet-khusus)
+  - [5.2 Generate file Apps Script](#52-generate-file-apps-script)
+  - [5.3 Buat project Apps Script](#53-buat-project-apps-script)
+  - [5.4 Generate webhook secret](#54-generate-webhook-secret)
+  - [5.5 Atur Apps Script Script Properties](#55-atur-apps-script-script-properties)
+  - [5.6 Otorisasi dan inisialisasi](#56-otorisasi-dan-inisialisasi)
+  - [5.7 Deploy Web App](#57-deploy-web-app)
+- [6. Konfigurasi Google Sign-In (Google Cloud OAuth)](#6-konfigurasi-google-sign-in-google-cloud-oauth)
+- [7. Konfigurasi dan deploy Cloudflare Worker](#7-konfigurasi-dan-deploy-cloudflare-worker)
+  - [7.1 Siapkan Worker](#71-siapkan-worker)
+  - [7.2 Autentikasi Wrangler](#72-autentikasi-wrangler)
+  - [7.3 Tambahkan Worker secrets](#73-tambahkan-worker-secrets)
+  - [7.4 Deploy dan verifikasi](#74-deploy-dan-verifikasi)
+- [8. Deploy frontend dan Pages Functions](#8-deploy-frontend-dan-pages-functions)
+  - [8.1 Buat project Pages](#81-buat-project-pages)
+  - [8.2 Atur Pages gateway origin](#82-atur-pages-gateway-origin)
+  - [8.3 Verifikasi frontend](#83-verifikasi-frontend)
+- [9. Login admin pertama dan hardening](#9-login-admin-pertama-dan-hardening)
+- [10. Hubungkan AI client ke remote MCP](#10-hubungkan-ai-client-ke-remote-mcp)
+  - [Keamanan aksi wajib](#keamanan-aksi-wajib)
+- [11. Deployment GitHub Actions (opsional)](#11-deployment-github-actions-opsional)
+- [12. Kepemilikan konfigurasi dan secret](#12-kepemilikan-konfigurasi-dan-secret)
+- [13. Checklist verifikasi akhir](#13-checklist-verifikasi-akhir)
+- [Dokumentasi terkait](#dokumentasi-terkait)
+
+</details>
+
 ## 1. Tujuan dan jalur instalasi
 
 Panduan ini memiliki dua tujuan. **Deployment baru:** ikuti seluruh urutan clean-clone dan buat resource Google, Cloudflare, serta koneksi AI baru. **Deployment yang sudah ada atau penggantian komponen:** gunakan hanya bagian komponen terkait, pertahankan resource dan kredensial yang ada, deploy hanya lapisan yang berubah, lalu jalankan verifikasi read-only. Jangan ulangi pembuatan akun atau otorisasi awal kecuali resource memang baru. Jangan gunakan mutasi booking produksi sebagai health check.

@@ -2,6 +2,21 @@
 
 Referensi ini memisahkan variable build browser, variable runtime Pages, variable/secret Worker, Apps Script Script Properties, dan kredensial GitHub Actions.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [Variable build browser](#variable-build-browser)
+- [Runtime Cloudflare Pages](#runtime-cloudflare-pages)
+- [Variable Cloudflare Worker](#variable-cloudflare-worker)
+- [Secret Cloudflare Worker](#secret-cloudflare-worker)
+- [Apps Script Script Properties](#apps-script-script-properties)
+- [Membuat Cloudflare deployment token](#membuat-cloudflare-deployment-token)
+- [Secret dan variable GitHub Actions](#secret-dan-variable-github-actions)
+- [Variable lokal MCP stdio](#variable-lokal-mcp-stdio)
+- [Aturan penanganan secret](#aturan-penanganan-secret)
+
+</details>
+
 ## Variable build browser
 
 Variable berawalan `VITE_` dimasukkan ke bundle frontend. Semua pengunjung dapat membacanya, jadi jangan pernah mengisinya dengan secret.
