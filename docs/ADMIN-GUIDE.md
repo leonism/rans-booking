@@ -1,5 +1,8 @@
 # RAnS Booking — Administrator Guide
 
+
+> **Recommended guide:** This is the retained detailed legacy reference. For shorter, task-oriented instructions organized around the eight admin tabs, start with the [Administrator overview](./administrator/).
+
 > **Complete UI-first guide for authorized staff, operators, and administrators.**
 > This guide covers admin access, role management, system configuration, booking operations, calendars, notifications, activity logs, and operational troubleshooting in the `/buna/` portal. Visitor booking instructions are kept separately in the [User Guide](./USERGUIDE.md).
 
