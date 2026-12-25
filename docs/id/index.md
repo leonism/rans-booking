@@ -30,7 +30,7 @@ features:
     link: /id/INSTALLATION
   - title: Developer
     details: Pahami struktur aplikasi, setup lokal, dan referensi teknis.
-    link: /id/ARCHITECTURE
+    link: /id/DEVELOPMENT
   - title: Mitra Integrasi
     details: Hubungkan layanan melalui REST API atau MCP remote dengan mengikuti pengamanan yang tersedia.
     link: /id/integrations/INTEGRATION_ARCHITECTURE
@@ -51,7 +51,7 @@ features:
     <DocCard href="/docs/id/USERGUIDE" label="Untuk pengunjung" title="Buat atau kelola kunjungan" desc="Ikuti langkah booking, simpan ID booking dan kode konfirmasi, atau cari reservasi yang sudah ada." icon="guide" />
     <DocCard href="/docs/id/ADMIN-GUIDE" label="Untuk tim RAnS" title="Kelola reservasi" desc="Temukan petunjuk meninjau booking, menggunakan portal admin, dan menangani pekerjaan rutin." icon="arch" />
     <DocCard href="/docs/id/INSTALLATION" label="Untuk installer" title="Siapkan sistem" desc="Ikuti proses instalasi dan handover, termasuk konfigurasi layanan yang diperlukan." icon="setup" />
-    <DocCard href="/docs/id/ARCHITECTURE" label="Untuk developer" title="Pahami aplikasi" desc="Pelajari struktur aplikasi, alur data, setup pengembangan, dan referensi teknis." icon="api" />
+    <DocCard href="/docs/id/DEVELOPMENT" label="Untuk developer" title="Setup dan kembangkan dengan aman" desc="Siapkan environment lokal yang aman, jalankan pemeriksaan, dan temukan referensi teknis yang diperlukan." icon="api" />
     <DocCard href="/docs/id/integrations/INTEGRATION_ARCHITECTURE" label="Untuk mitra integrasi" title="Hubungkan layanan" desc="Pahami arsitektur integrasi sebelum menggunakan REST atau MCP remote." icon="shield" />
   </div>
 </section>
@@ -73,6 +73,7 @@ features:
     <h3 class="rans-home-subheading">Temukan referensi yang tepat</h3>
     <ul class="rans-home-list">
       <li><a href="/docs/id/FAQ">Pertanyaan umum</a> untuk situasi yang sering ditemui.</li>
+      <li><a href="/docs/id/TROUBLESHOOTING">Pemecahan masalah</a> untuk pemeriksaan langkah demi langkah saat terjadi kendala.</li>
       <li><a href="/docs/id/ADMIN-GUIDE">Panduan administrator</a> untuk alur kerja tim.</li>
       <li><a href="/docs/id/INSTALLATION">Panduan instalasi</a> untuk setup dan handover.</li>
       <li><a href="/docs/id/integrations/REST_API">Panduan REST API</a> untuk layanan eksternal.</li>

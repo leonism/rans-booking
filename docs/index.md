@@ -30,7 +30,7 @@ features:
     link: /INSTALLATION
   - title: Developers
     details: Understand the application structure, local setup, and technical references.
-    link: /ARCHITECTURE
+    link: /DEVELOPMENT
   - title: Integration Partners
     details: Connect through the REST API or remote MCP service with the documented safeguards.
     link: /integrations/INTEGRATION_ARCHITECTURE
@@ -51,7 +51,7 @@ features:
     <DocCard href="/docs/USERGUIDE" label="For visitors" title="Book or manage a visit" desc="Follow the booking steps, keep your booking ID and confirmation code, or look up an existing reservation." icon="guide" />
     <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="arch" />
     <DocCard href="/docs/INSTALLATION" label="For installers" title="Set up the system" desc="Follow the installation and handover process, including the required service configuration." icon="setup" />
-    <DocCard href="/docs/ARCHITECTURE" label="For developers" title="Understand the application" desc="Explore the application structure, data flow, development setup, and technical references." icon="api" />
+    <DocCard href="/docs/DEVELOPMENT" label="For developers" title="Set up and develop safely" desc="Prepare a safe local environment, run checks, and find the technical references you need." icon="api" />
     <DocCard href="/docs/integrations/INTEGRATION_ARCHITECTURE" label="For integration partners" title="Connect a service" desc="Understand the integration architecture before using REST or remote MCP." icon="shield" />
   </div>
 </section>
@@ -73,6 +73,7 @@ features:
     <h3 class="rans-home-subheading">Find the right reference</h3>
     <ul class="rans-home-list">
       <li><a href="/docs/FAQ">Frequently asked questions</a> for common situations.</li>
+      <li><a href="/docs/TROUBLESHOOTING">Troubleshooting</a> for step-by-step checks when something does not work.</li>
       <li><a href="/docs/ADMIN-GUIDE">Administrator guide</a> for staff workflows.</li>
       <li><a href="/docs/INSTALLATION">Installation guide</a> for setup and handover.</li>
       <li><a href="/docs/integrations/REST_API">REST API guide</a> for external services.</li>

@@ -1,0 +1,116 @@
+# Pemecahan Masalah
+
+Gunakan halaman ini untuk menentukan pemeriksaan berikutnya. Mulailah dari panduan sesuai peran, pastikan status saat ini, dan hindari mengulangi tindakan yang mungkin sudah berhasil.
+
+Jangan membagikan password, kode konfirmasi, API token, URL webhook yang mengandung kredensial, atau nilai secret saat meminta bantuan.
+
+## Sebelum melakukan troubleshooting
+
+1. Tentukan apakah kendala dialami pengunjung, administrator, developer, atau integrasi.
+2. Catat halaman atau endpoint, perkiraan waktu, dan pesan error yang tidak memuat informasi sensitif.
+3. Jika respons API menyertakan `X-Request-Id`, simpan nilai tersebut untuk operator sistem.
+4. Jangan mengulang create, cancel, atau reschedule berkali-kali jika hasilnya belum jelas. Periksa terlebih dahulu apakah request awal sudah selesai.
+
+## Kendala pengunjung
+
+### Tidak ada tanggal atau slot kunjungan yang tersedia
+
+- Pastikan tanggal yang dipilih masih berada dalam rentang booking yang ditampilkan di halaman publik.
+- Ketersediaan dapat dipengaruhi jam operasional, lead time, kapasitas, tanggal yang diblokir, waktu istirahat, dan aturan hari acara khusus.
+- Jika tanggal seharusnya tersedia, hubungi pengurus RAnS. Jangan berasumsi slot penuh dapat dilewati.
+
+Lihat [Panduan Pengunjung](./USERGUIDE.md) dan [FAQ](./FAQ.md).
+
+### Booking sudah dikirim tetapi masih berstatus pending
+
+Permintaan yang sudah dikirim belum tentu langsung disetujui. Status mengikuti kebijakan persetujuan yang dikonfigurasi RAnS. Periksa status yang ditampilkan setelah pengiriman dan tunggu komunikasi tindak lanjut yang relevan. Jangan mengirim permintaan yang sama lagi hanya karena statusnya masih pending.
+
+### Saya tidak dapat menemukan atau mengelola booking
+
+- Gunakan ID Booking dan Kode Konfirmasi yang ditampilkan setelah pengiriman awal.
+- Pastikan kedua nilai dimasukkan dengan benar.
+- Lookup, pembatalan, dan jadwal ulang publik hanya tersedia jika layanan diaktifkan dan status/kebijakan booking mengizinkan tindakan tersebut.
+- Jika tindakan tidak tersedia, hubungi pengurus RAnS melalui informasi kontak pada halaman publik.
+
+Jaga kerahasiaan Kode Konfirmasi. Lihat [Panduan Pengguna](./USERGUIDE.md).
+
+### Saya tidak menerima email
+
+Pengiriman email bergantung pada pengaturan notifikasi dan layanan pengiriman yang dikonfigurasi. Periksa alamat email yang digunakan pada booking serta folder spam/junk. Jika email tetap tidak ditemukan, hubungi pengurus RAnS.
+
+## Kendala administrator
+
+### Google Sign-In tidak mengizinkan saya masuk ke portal admin
+
+- Pastikan Anda membuka portal admin di `/buna/`.
+- Login menggunakan akun Google yang sudah diprovision oleh Super Admin.
+- RAnS Booking tidak menggunakan password internal aplikasi.
+- Jika akun belum diprovision atau role tidak aktif, minta Super Admin memeriksa Akses & Peran.
+
+Lihat [Autentikasi & Akses](./AUTHENTICATION.md) dan [Panduan Administrator](./ADMIN-GUIDE.md).
+
+### Tab atau tindakan tidak terlihat
+
+Tab dan tindakan yang tersedia bergantung pada permission akun yang sedang login. Minta Super Admin memeriksa role dan permission. Jangan mencoba melewati kontrol yang tidak tersedia melalui request API langsung.
+
+### Tindakan pada booking tidak tersedia
+
+Tindakan dapat dinonaktifkan karena status booking saat ini, kebijakan sistem, atau permission akun. Buka detail booking dan periksa status yang ditampilkan. Untuk jadwal ulang dan layanan mandiri publik, periksa pengaturan kebijakan terkait.
+
+### Perubahan konfigurasi tidak terlihat
+
+- Pastikan proses simpan selesai dan menampilkan hasil verifikasi/read-back.
+- Periksa apakah environment dan mode koneksi yang benar sedang aktif.
+- Lakukan refresh hanya setelah penyimpanan terkonfirmasi. Jika nilai tetap berbeda, minta administrator memverifikasi konfigurasi backend dan permission.
+
+### Email notifikasi atau event kalender tidak muncul
+
+- Periksa pengaturan notifikasi atau kalender terkait dan pastikan event diaktifkan.
+- Pastikan email kontak atau tujuan kalender sudah benar.
+- Untuk deployment Apps Script, operator mungkin perlu memeriksa execution history, otorisasi, trigger, dan versi deployment yang aktif.
+- Jangan menempelkan template email yang berisi data pengunjung atau kredensial ke permintaan dukungan.
+
+Lihat [Email & Notifikasi](./EMAIL.md) dan [Panduan Administrator](./ADMIN-GUIDE.md).
+
+## Kendala developer dan deployment
+
+### Development lokal terlihat menggunakan data live
+
+Hentikan proses sebelum membuat atau mengubah booking. Atur `VITE_WEBHOOK_URL=""` pada `.env` lokal, hapus pengaturan koneksi `rans-config` lama dari profil browser lokal, restart server, lalu pastikan `GET /api/health` mengembalikan `mode: "api"`.
+
+Lihat [Panduan Cepat Developer](./DEVELOPMENT.md).
+
+### Pages tidak dapat menjangkau Worker gateway
+
+Periksa apakah variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN` menunjuk ke origin Worker, tanpa path `/api` atau `/mcp`. Lalu periksa respons Worker `GET /api/health`. Jangan mengubah variable produksi tanpa persetujuan.
+
+### Worker melaporkan error autentikasi webhook
+
+Worker secret `RANS_BOOKING_WEBHOOK_SECRET` harus sama dengan Apps Script Script Property bernama sama. Pastikan keduanya dikonfigurasi di secret store masing-masing. Jangan mengungkap atau menyalin nilainya ke log, screenshot, source control, atau chat.
+
+### Konfirmasi MCP gagal
+
+- Dapatkan preview baru sebelum mengonfirmasi tool yang mengubah data.
+- Konfirmasi menggunakan argumen yang persis sama dan `confirmationToken` yang dikembalikan.
+- Token kedaluwarsa setelah lima menit. Payload yang berubah memerlukan preview baru.
+- Preview tidak menjalankan mutasi.
+
+Lihat [Server MCP Remote](./integrations/MCP_SERVER.md).
+
+### Request API terkena rate limit
+
+Untuk HTTP 429, ikuti header `Retry-After` atau nilai `retryAfter`. Limit in-memory Worker berlaku per isolate; operator mungkin juga perlu memeriksa aturan Cloudflare edge rate limiting.
+
+Lihat [Integrasi REST API](./integrations/REST_API.md) dan [Keamanan Integrasi](./integrations/SECURITY.md).
+
+## Informasi untuk meminta bantuan
+
+Berikan hanya informasi diagnostik minimum yang tidak sensitif:
+
+- Role dan halaman/endpoint yang terdampak.
+- Perkiraan tanggal/waktu dan zona waktu.
+- Kode error dan pesan yang sudah disanitasi.
+- HTTP status dan `X-Request-Id`, jika tersedia.
+- Apakah kendala dialami satu pengguna atau beberapa pengguna.
+
+Jangan sertakan password, kode konfirmasi, data pengunjung lengkap, access token, webhook secret, atau screenshot yang menampilkan data pribadi.

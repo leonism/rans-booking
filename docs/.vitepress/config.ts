@@ -97,6 +97,7 @@ const navEn = [
   { text: 'Setup', link: '/INSTALLATION' },
   { text: 'Integrations', link: '/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/FAQ' },
+      { text: 'Troubleshooting', link: '/TROUBLESHOOTING' },
   { text: 'App', link: 'https://rans-booking.pages.dev/' },
 ];
 
@@ -106,6 +107,7 @@ const navId = [
   { text: 'Instalasi', link: '/id/INSTALLATION' },
   { text: 'Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/id/FAQ' },
+      { text: 'Pemecahan Masalah', link: '/id/TROUBLESHOOTING' },
   { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
 ];
 
