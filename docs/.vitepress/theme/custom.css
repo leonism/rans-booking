@@ -2183,3 +2183,59 @@ html.dark .VPNavBarTranslations .button:hover { background: var(--vp-c-bg-elv); 
 .VPFeature { height: 100%; }
 .rans-link-grid { align-items: stretch; grid-auto-rows: 1fr; }
 .rans-link-card { height: 100%; }
+
+/* Cloudflare-inspired documentation sidebar structure.
+   Uses existing DESIGN.md color and typography tokens only. */
+@media (min-width: 960px) {
+  /* Restore the subtle divider between the documentation navigation and page. */
+  .VPSidebar {
+    border-right: 1px solid var(--vp-c-border) !important;
+  }
+
+  /* Give each top-level documentation section a clear, quiet boundary. */
+  .VPSidebar .group {
+    border-top: 0 !important;
+    border-bottom: 1px solid var(--vp-c-border);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .VPSidebar .group:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* Keep expandable section headers aligned and easy to recognize. */
+.VPSidebarItem.level-0 > .item > .button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--vp-c-text-1);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.VPSidebarItem.level-0 > .item > .button:hover {
+  background: var(--rans-control-hover-bg);
+  color: var(--vp-c-brand-1);
+}
+.VPSidebarItem.level-0 > .item > .button:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+html.dark .VPSidebarItem.level-0 > .item > .button:hover {
+  background: var(--vp-c-bg-elv);
+}
+
+/* Sub-navigation is visually grouped without introducing a new accent color. */
+.VPSidebarItem.level-0 > .items {
+  border-left: 1px solid var(--vp-c-border);
+  margin-left: 15px;
+  padding-left: 9px;
+}
