@@ -12,7 +12,7 @@ This guide connects ChatGPT or another MCP-capable assistant to the deployed RAn
 - Worker secret `MCP_CONFIRMATION_SECRET` set to a stable, high-entropy value.
 - Apps Script Web App deployed and authorized, with Google Sheets as production source of truth.
 
-Follow [Fresh Installation](../FRESH_INSTALL.md) before connecting a new deployment.
+Follow [Fresh Installation](../INSTALLATION.md) before connecting a new deployment.
 
 ## Remote MCP endpoint
 
