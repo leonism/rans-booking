@@ -4,7 +4,22 @@
 
 Panduan ini menghubungkan ChatGPT atau assistant yang mendukung MCP ke tool publik RAnS Booking yang sudah di-deploy.
 
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [Prasyarat](#prasyarat)
+- [Endpoint MCP remote](#endpoint-mcp-remote)
+- [Tool yang tersedia](#tool-yang-tersedia)
+- [Perilaku agent yang wajib](#perilaku-agent-yang-wajib)
+- [Verifikasi](#verifikasi)
+
+</details>
+
 ## Prasyarat
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 - Cloudflare Worker sudah di-deploy dan endpoint MCP remote dapat dijangkau melalui HTTPS.
 - Worker variable `RANS_BOOKING_WEBHOOK_URL` menunjuk ke URL Apps Script `/exec` yang benar.
@@ -15,6 +30,8 @@ Panduan ini menghubungkan ChatGPT atau assistant yang mendukung MCP ke tool publ
 Ikuti [Panduan Instalasi](../INSTALLATION.md) sebelum menghubungkan deployment baru.
 
 ## Endpoint MCP remote
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 ~~~text
 https://<worker-host>/mcp
@@ -43,6 +60,8 @@ Untuk ChatGPT, gunakan pengaturan MCP/custom connector yang tersedia pada akun a
 
 ## Tool yang tersedia
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 - `get_booking_config`
 - `get_available_slots`
 - `create_booking`
@@ -53,6 +72,8 @@ Untuk ChatGPT, gunakan pengaturan MCP/custom connector yang tersedia pada akun a
 Server tidak mengekspos operasi administrator.
 
 ## Perilaku agent yang wajib
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 1. Baca konfigurasi publik dan ketersediaan sebelum menyarankan booking.
 2. Tampilkan seluruh detail booking kepada manusia sebelum melakukan write.
@@ -67,6 +88,8 @@ Integrasi REST/OpenAPI juga tersedia melalui endpoint Worker `/api/*` dan `docs/
 
 ## Verifikasi
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Mulai dengan pemeriksaan read-only:
 
 - Worker `GET /api/health` mengembalikan `success: true` dan `mode: "webhook"`.
@@ -77,3 +100,4 @@ Mulai dengan pemeriksaan read-only:
 - Respons publik tidak berisi catatan admin, URL/secret webhook, atau PII pengunjung lain yang tidak relevan.
 
 Jangan membuat atau membatalkan booking produksi hanya untuk menguji konektivitas. Gunakan spreadsheet staging dan deployment Apps Script terpisah untuk pengujian write.
+
