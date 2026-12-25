@@ -233,7 +233,7 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 ## 8. Deploy frontend dan Pages Functions
 
-### 7.1 Buat project Pages
+### 8.1 Buat project Pages
 
 1. Di Cloudflare Dashboard, buka **Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Pilih repository dan production branch.
@@ -246,7 +246,7 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 `VITE_WEBHOOK_URL` bukan Worker webhook secret.
 
-### 7.2 Atur Pages gateway origin
+### 8.2 Atur Pages gateway origin
 
 Di Cloudflare Dashboard, buka Pages project -> **Settings -> Variables and Secrets**. Tambahkan production runtime variable:
 
@@ -258,7 +258,7 @@ Gunakan hanya origin Worker, tanpa `/api`, `/mcp`, atau trailing path. Ini varia
 
 Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` meneruskan request MCP ke Worker melalui `functions/mcp.ts`. AI client dapat langsung terhubung ke endpoint Worker.
 
-### 7.3 Verifikasi frontend
+### 8.3 Verifikasi frontend
 
 - Buka URL Pages dan pastikan wizard booking publik tampil.
 - Buka `/api/health` pada origin Pages. Respons harus berasal dari Worker gateway.

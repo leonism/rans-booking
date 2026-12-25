@@ -82,7 +82,7 @@ Baseline implementasi yang telah diverifikasi:
 Tindakan pemilik yang wajib untuk setiap instalasi atau environment baru:
 
 - [ ] Deploy Google Apps Script Web App terbaru dari `google-apps-script/Code.gs` (wajib untuk `IdempotencyLedger` dan webhook authentication).
-- [ ] Atur Worker variable `RANS_BOOKING_WEBHOOK_URL` ke Apps Script `/exec`; atur Worker secret `RANS_BOOKING_WEBHOOK_SECRET) agar sama dengan Apps Script Script Properties; atur `MCP_CONFIRMATION_SECRET` yang stabil; opsional atur `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
+- [ ] Atur Worker variable `RANS_BOOKING_WEBHOOK_URL` ke Apps Script `/exec`; atur Worker secret `RANS_BOOKING_WEBHOOK_SECRET` agar sama dengan Apps Script Script Properties; atur `MCP_CONFIRMATION_SECRET` yang stabil; opsional atur `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
 - [ ] Deploy `workers/booking-mcp` (`wrangler deploy`) setelah mendapat persetujuan.
 - [ ] Konfigurasikan routing publik/same-origin untuk `/api/*` dan `/mcp` jika diperlukan (origin Pages `https://rans-booking.pages.dev/api/*` saat ini mengembalikan HTML SPA).
 - [ ] Konfigurasikan Cloudflare edge/WAF rate limiting untuk `/api/*` dan `/mcp` (limit Worker hanya per isolate).
