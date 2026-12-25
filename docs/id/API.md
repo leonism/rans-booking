@@ -17,7 +17,7 @@ Worker menggunakan `BookingService` bersama dan meneruskan operasi booking produ
 
 > Source of truth: `workers/booking-mcp/src/index.ts`, `workers/booking-mcp/src/service.ts`, `functions/api/[[path]].ts`, `functions/mcp.ts`, `src/utils/gas/*.gs`, `server/routes/*.ts`, dan `src/types/booking.ts`. Jika dokumen berbeda dari kode, ikuti kode lalu perbarui dokumen.
 
-> **Integrasi AI agent:** lihat [AI_AGENT.md](./AI_AGENT.md), [Remote MCP Server](./integrations/MCP_SERVER.md), dan [OpenAPI spec](./public/openapi.yaml). Aksi mutasi MCP memerlukan preview dan signed confirmation token. REST client harus menerapkan persetujuan eksplisit manusia sendiri.
+> **Integrasi AI agent:** lihat [AI_AGENT.md](./AI_AGENT.md), [Remote MCP Server](../integrations/MCP_SERVER.md), dan [OpenAPI spec](./public/openapi.yaml). Aksi mutasi MCP memerlukan preview dan signed confirmation token. REST client harus menerapkan persetujuan eksplisit manusia sendiri.
 
 > [!TIP]
 > Untuk masalah deployment Apps Script, panggil action `ping_test` melalui backend terkonfigurasi dan periksa `version`/`buildId`. Source Apps Script saat ini mendeklarasikan `APP_VERSION` sebagai `2.3.0`; deploy **New version** setelah mengubah kode Apps Script.
