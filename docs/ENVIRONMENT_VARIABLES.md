@@ -2,6 +2,21 @@
 
 This reference separates browser build variables, Pages runtime variables, Worker variables/secrets, Apps Script Script Properties, and GitHub Actions credentials.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [Browser build variables](#browser-build-variables)
+- [Cloudflare Pages runtime](#cloudflare-pages-runtime)
+- [Cloudflare Worker variables](#cloudflare-worker-variables)
+- [Cloudflare Worker secrets](#cloudflare-worker-secrets)
+- [Google Apps Script Script Properties](#google-apps-script-script-properties)
+- [Creating the Cloudflare deployment token](#creating-the-cloudflare-deployment-token)
+- [GitHub Actions secrets and variables](#github-actions-secrets-and-variables)
+- [Local-only MCP stdio variables](#local-only-mcp-stdio-variables)
+- [Secret-handling rules](#secret-handling-rules)
+
+</details>
+
 ## Browser build variables
 
 Variables prefixed with `VITE_` are embedded in the frontend bundle. They are public to every visitor and must never contain secrets.

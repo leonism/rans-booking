@@ -2,6 +2,18 @@
 
 This guide explains which checks are available, what they cover, and how to run them before opening a pull request. Run tests against local or dedicated test resources only. Do not use live booking mutations as test cases.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [1. Quick validation sequence](#1-quick-validation-sequence)
+- [2. Available commands](#2-available-commands)
+- [3. Browser end-to-end tests](#3-browser-end-to-end-tests)
+- [4. What CI validates](#4-what-ci-validates)
+- [5. Recommended checks by change type](#5-recommended-checks-by-change-type)
+- [6. Interpreting failures](#6-interpreting-failures)
+
+</details>
+
 ## 1. Quick validation sequence
 
 For a documentation-only change:

@@ -2,6 +2,20 @@
 
 This guide helps a contributor run RAnS Booking locally, understand the safe development mode, and find the right project references. It does not authorize or require changes to the live RAnS environment.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [1. Prerequisites](#1-prerequisites)
+- [2. Clone and install](#2-clone-and-install)
+- [3. Make local data access safe before starting](#3-make-local-data-access-safe-before-starting)
+- [4. Run the application](#4-run-the-application)
+- [5. Work on the documentation site](#5-work-on-the-documentation-site)
+- [6. Useful project commands](#6-useful-project-commands)
+- [7. Repository orientation](#7-repository-orientation)
+- [8. Safe contribution workflow](#8-safe-contribution-workflow)
+
+</details>
+
 ## 1. Prerequisites
 
 - Node.js 22 or newer and npm.
@@ -68,10 +82,10 @@ VitePress serves the documentation locally. The command first synchronizes the d
 | Run component tests | `npm run test:component` |
 | Run browser end-to-end tests | `npm run test:e2e` |
 | Build the documentation site | `npm run docs:build` |
-| Check recursive English/Indonesian doc counterparts | `npm run docs:check:i18n` |
+| Check recursive English/Indonesian doc counterpart check | `npm run docs:check:i18n` |
 | Build the complete application | `npm run build` |
 
-See [Testing](./TESTING.md) for the test commands, scope, and CI checks. For environment ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
+For test scope and prerequisites, see [Testing](./TESTING.md). For environment ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## 7. Repository orientation
 

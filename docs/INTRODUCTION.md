@@ -4,6 +4,16 @@ RAnS Booking is the visit reservation and operations system used by Rumah Anak S
 
 The system is designed around a simple principle: visits should be easy to arrange while respecting the children's care routines, available capacity, and the team's operational needs.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [Who uses it?](#who-uses-it)
+- [How a visitor booking works](#how-a-visitor-booking-works)
+- [What can I do next?](#what-can-i-do-next)
+- [A note about access and privacy](#a-note-about-access-and-privacy)
+
+</details>
+
 ## Who uses it?
 
 - **Visitors and families** use the public booking page to request a visit, check the information shown by RAnS, and keep their booking reference.

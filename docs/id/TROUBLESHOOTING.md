@@ -4,6 +4,31 @@ Gunakan halaman ini untuk menentukan pemeriksaan berikutnya. Mulailah dari pandu
 
 Jangan membagikan password, kode konfirmasi, API token, URL webhook yang mengandung kredensial, atau nilai secret saat meminta bantuan.
 
+<details>
+<summary>Daftar Isi</summary>
+
+- [Sebelum melakukan troubleshooting](#sebelum-melakukan-troubleshooting)
+- [Kendala pengunjung](#kendala-pengunjung)
+  - [Tidak ada tanggal atau slot kunjungan yang tersedia](#tidak-ada-tanggal-atau-slot-kunjungan-yang-tersedia)
+  - [Booking sudah dikirim tetapi masih berstatus pending](#booking-sudah-dikirim-tetapi-masih-berstatus-pending)
+  - [Saya tidak dapat menemukan atau mengelola booking](#saya-tidak-dapat-menemukan-atau-mengelola-booking)
+  - [Saya tidak menerima email](#saya-tidak-menerima-email)
+- [Kendala administrator](#kendala-administrator)
+  - [Google Sign-In tidak mengizinkan saya masuk ke portal admin](#google-sign-in-tidak-mengizinkan-saya-masuk-ke-portal-admin)
+  - [Tab atau tindakan tidak terlihat](#tab-atau-tindakan-tidak-terlihat)
+  - [Tindakan pada booking tidak tersedia](#tindakan-pada-booking-tidak-tersedia)
+  - [Perubahan konfigurasi tidak terlihat](#perubahan-konfigurasi-tidak-terlihat)
+  - [Email notifikasi atau event kalender tidak muncul](#email-notifikasi-atau-event-kalender-tidak-muncul)
+- [Kendala developer dan deployment](#kendala-developer-dan-deployment)
+  - [Development lokal terlihat menggunakan data live](#development-lokal-terlihat-menggunakan-data-live)
+  - [Pages tidak dapat menjangkau Worker gateway](#pages-tidak-dapat-menjangkau-worker-gateway)
+  - [Worker melaporkan error autentikasi webhook](#worker-melaporkan-error-autentikasi-webhook)
+  - [Konfirmasi MCP gagal](#konfirmasi-mcp-gagal)
+  - [Request API terkena rate limit](#request-api-terkena-rate-limit)
+- [Informasi untuk meminta bantuan](#informasi-untuk-meminta-bantuan)
+
+</details>
+
 ## Sebelum melakukan troubleshooting
 
 1. Tentukan apakah kendala dialami pengunjung, administrator, developer, atau integrasi.

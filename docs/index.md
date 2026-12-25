@@ -5,8 +5,8 @@ description: Clear guides for visitors, staff, administrators, installers, devel
 
 hero:
   name: RAnS Booking
-  text: Documentation and task guides
-  tagline: Find instructions for booking a visit, managing reservations, setting up the system, or connecting an integration.
+  text: Visiting, made clear and well coordinated.
+  tagline: A calm, practical guide to arranging visits at Rumah Anak Surga Semarang and managing the work behind them.
   image:
     src: /assets/img/rans-dashboard.png
     alt: RAnS Booking administration dashboard

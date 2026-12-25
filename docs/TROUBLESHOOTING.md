@@ -4,6 +4,31 @@ Use this page to identify the right next check. Start with the guide for your ro
 
 Do not share passwords, confirmation codes, API tokens, webhook URLs containing credentials, or secret values when asking for help.
 
+<details>
+<summary>Table of Contents</summary>
+
+- [Before you troubleshoot](#before-you-troubleshoot)
+- [Visitor issues](#visitor-issues)
+  - [No visit dates or time slots are available](#no-visit-dates-or-time-slots-are-available)
+  - [The booking was submitted but is still pending](#the-booking-was-submitted-but-is-still-pending)
+  - [I cannot find or manage an existing booking](#i-cannot-find-or-manage-an-existing-booking)
+  - [I did not receive an email](#i-did-not-receive-an-email)
+- [Administrator issues](#administrator-issues)
+  - [Google Sign-In does not allow me into the admin portal](#google-sign-in-does-not-allow-me-into-the-admin-portal)
+  - [A tab or action is missing](#a-tab-or-action-is-missing)
+  - [A booking action is unavailable](#a-booking-action-is-unavailable)
+  - [A configuration change does not appear](#a-configuration-change-does-not-appear)
+  - [Notification email or calendar event is missing](#notification-email-or-calendar-event-is-missing)
+- [Developer and deployment issues](#developer-and-deployment-issues)
+  - [Local development appears to use live data](#local-development-appears-to-use-live-data)
+  - [Pages cannot reach the Worker gateway](#pages-cannot-reach-the-worker-gateway)
+  - [Worker reports webhook authentication errors](#worker-reports-webhook-authentication-errors)
+  - [MCP confirmation fails](#mcp-confirmation-fails)
+  - [API requests are rate-limited](#api-requests-are-rate-limited)
+- [What to include when asking for help](#what-to-include-when-asking-for-help)
+
+</details>
+
 ## Before you troubleshoot
 
 1. Identify whether the issue affects a visitor, an administrator, a developer, or an integration.

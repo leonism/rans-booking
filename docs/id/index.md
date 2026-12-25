@@ -5,8 +5,8 @@ description: Panduan yang jelas bagi pengunjung, pengurus, administrator, instal
 
 hero:
   name: RAnS Booking
-  text: Panduan penggunaan dan operasional
-  tagline: Temukan petunjuk untuk booking kunjungan, mengelola reservasi, menyiapkan sistem, dan menghubungkan integrasi.
+  text: Kunjungan yang mudah dipahami dan terkoordinasi.
+  tagline: Panduan praktis untuk mengatur kunjungan ke Rumah Anak Surga Semarang dan mengelola operasional di baliknya.
   image:
     src: /assets/img/rans-dashboard.png
     alt: Dashboard administrasi RAnS Booking
