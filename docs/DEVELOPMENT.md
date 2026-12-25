@@ -20,7 +20,7 @@ This guide helps a contributor run RAnS Booking locally, understand the safe dev
 
 ## 1. Prerequisites
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -34,7 +34,7 @@ Use a dedicated local environment. Do not copy production credentials, Apps Scri
 
 ## 2. Clone and install
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -51,7 +51,7 @@ Use `npm ci` so the dependency tree follows the committed lockfile.
 
 ## 3. Make local data access safe before starting
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -68,7 +68,7 @@ The local Express data store is in memory. Data is not durable and is lost when 
 
 ## 4. Run the application
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -84,7 +84,7 @@ The administrator portal requires Google Sign-In and a provisioned account. Use 
 
 ## 5. Work on the documentation site
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -99,7 +99,7 @@ VitePress serves the documentation locally. The command first synchronizes the d
 
 ## 6. Useful project commands
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -121,7 +121,7 @@ For test scope and prerequisites, see [Testing](./TESTING.md). For environment o
 
 ## 7. Repository orientation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -140,7 +140,7 @@ Read [Application Architecture](./ARCHITECTURE.md) for module boundaries and [In
 
 ## 8. Safe contribution workflow
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -18,7 +18,7 @@ This guide explains which checks are available, what they cover, and how to run 
 
 ## 1. Quick validation sequence
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -35,7 +35,7 @@ For an application or Worker change, start with the relevant focused checks, the
 
 ## 2. Available commands
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -55,7 +55,7 @@ For an application or Worker change, start with the relevant focused checks, the
 
 ## 3. Browser end-to-end tests
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -75,7 +75,7 @@ Before running browser tests, follow the local safety steps in [Developer Quicks
 
 ## 4. What CI validates
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -96,7 +96,7 @@ The validation workflow does not publish Apps Script or deploy the Worker. Cloud
 
 ## 5. Recommended checks by change type
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -111,7 +111,7 @@ The validation workflow does not publish Apps Script or deploy the Worker. Cloud
 
 ## 6. Interpreting failures
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -15,7 +15,7 @@ Everything needed to understand, run, test, and contribute to the RAnS Booking c
 
 ## Start here
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -24,7 +24,7 @@ Everything needed to understand, run, test, and contribute to the RAnS Booking c
 
 ## Development guides
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -39,7 +39,7 @@ Everything needed to understand, run, test, and contribute to the RAnS Booking c
 
 ## Suggested reading order
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -19,7 +19,7 @@ This guide connects ChatGPT or another MCP-capable assistant to the deployed RAn
 
 ## Prerequisites
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -33,7 +33,7 @@ Follow [Fresh Installation](../INSTALLATION.md) before connecting a new deployme
 
 ## Remote MCP endpoint
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -64,7 +64,7 @@ For ChatGPT, use the MCP/custom connector setup currently available in the accou
 
 ## Available tools
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -79,7 +79,7 @@ The server does not expose administrator operations.
 
 ## Required agent behavior
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -96,7 +96,7 @@ REST/OpenAPI integrations are also available through Worker `/api/*` endpoints a
 
 ## Verification
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

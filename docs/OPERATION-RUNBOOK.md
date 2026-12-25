@@ -21,14 +21,14 @@
 
 ## Scope
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.
 
 ## Correlation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 - Worker always generates a server-owned UUID as the canonical `requestId` and returns it in the response body/header.
@@ -45,7 +45,7 @@ Use `x-request-id` to correlate:
 
 ## Safe log fields (Worker)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
@@ -53,7 +53,7 @@ Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth to
 
 ## Cloudflare Workers Logs configuration (deployed baseline)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 The current production Worker configuration in `workers/booking-mcp/wrangler.jsonc` enables persisted structured logs, disables invocation logs and traces, and redacts query strings. The deployed baseline is:
@@ -106,7 +106,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 
 ## Common failures
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 - `401/403 AUTH_*` from proxy: admin token missing/invalid; GAS is authoritative.
@@ -117,7 +117,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 
 ## Read-only checks
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 - `GET /api/health`
@@ -128,7 +128,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 
 ## Audit path
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 - GAS `get_logs` action requires authenticated admin permission `audit.view` (read-only).
@@ -141,7 +141,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 
 ## Notification reconciliation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 1. Start from the Worker response warning and canonical `requestId`; locate the related GAS audit row using booking ID and, where available, request ID.
@@ -152,7 +152,7 @@ Access to Cloudflare Observability should be limited to authorized operators who
 
 ## Escalation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 If create/cancel returns success but a side-effect warning is present, the booking mutation is already committed. Verify booking state by lookup/admin audit, then reconcile the specific notification/calendar channel manually. Do not retry the booking mutation or resend a notification blindly.

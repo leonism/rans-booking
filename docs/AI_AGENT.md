@@ -23,7 +23,7 @@ RAnS Booking exposes public booking tools for an AI assistant acting on behalf o
 
 ## Production architecture
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -40,7 +40,7 @@ For a clean deployment, follow [Fresh Installation](./INSTALLATION.md). For conf
 
 ## Public tools
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -59,7 +59,7 @@ No admin login, admin data, RBAC management, configuration editing, or internal 
 
 ## Actual end-to-end booking flow
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -86,7 +86,7 @@ For lookup, reschedule, or cancel:
 
 ## Confirmation and idempotency
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -103,7 +103,7 @@ A repeated mutation with the same idempotency key and same payload should replay
 
 ## Capability authentication and privacy
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -115,7 +115,7 @@ A repeated mutation with the same idempotency key and same payload should replay
 
 ## Remote MCP connection
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -148,7 +148,7 @@ For ChatGPT, use the MCP/custom connector setup available in the account and sup
 
 ## Local stdio alternative
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -163,7 +163,7 @@ Its upstream is selected with `RANS_BOOKING_API_BASE` or `RANS_BOOKING_WEBHOOK_U
 
 ## REST endpoints
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -184,7 +184,7 @@ Raw REST endpoints do not enforce the MCP signed preview-token protocol. A REST 
 
 ## Operational configuration
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -200,7 +200,7 @@ The Pages proxy requires `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variab
 
 ## Verification
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

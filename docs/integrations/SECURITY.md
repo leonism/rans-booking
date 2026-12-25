@@ -27,7 +27,7 @@ Express alignment for local/self-hosted mode.
 
 ## Trust model
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -40,7 +40,7 @@ Express alignment for local/self-hosted mode.
 
 ## Controls implemented
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -112,7 +112,7 @@ Express alignment for local/self-hosted mode.
 
 ## Concurrency and idempotency
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -146,7 +146,7 @@ Express alignment for local/self-hosted mode.
 
 ## Deployment checklist (verified vs owner action)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -170,7 +170,7 @@ Owner actions required for each new installation or environment:
 
 ## Open risks / operator actions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -181,7 +181,7 @@ Owner actions required for each new installation or environment:
 
 ## Reporting
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
