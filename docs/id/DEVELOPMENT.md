@@ -68,7 +68,7 @@ VitePress menjalankan dokumentasi secara lokal. Perintah ini terlebih dahulu men
 | Menjalankan component test | `npm run test:component` |
 | Menjalankan browser end-to-end test | `npm run test:e2e` |
 | Build situs dokumentasi | `npm run docs:build` |
-| Memeriksa counterpart dokumentasi Inggris/Indonesia di root | `npm run docs:check:i18n` |
+| Memeriksa counterpart dokumentasi Inggris/Indonesia secara rekursif | `npm run docs:check:i18n` |
 | Build seluruh aplikasi | `npm run build` |
 
 Untuk cakupan dan prasyarat pengujian, lihat [Testing](./TESTING.md). Untuk kepemilikan environment variable, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).

@@ -147,6 +147,7 @@ const sidebarEn = [
     collapsed: true,
     items: [
       { text: 'Developer Quickstart', link: '/DEVELOPMENT' },
+      { text: 'Testing & Validation', link: '/TESTING' },
       { text: 'Application Architecture', link: '/ARCHITECTURE' },
       { text: 'Complete API Reference', link: '/API' },
       { text: 'AI Agent / MCP', link: '/AI_AGENT' },
@@ -219,6 +220,7 @@ const sidebarId = [
     collapsed: true,
     items: [
       { text: 'Panduan Cepat Developer', link: '/id/DEVELOPMENT' },
+      { text: 'Pengujian & Validasi', link: '/id/TESTING' },
       { text: 'Arsitektur Aplikasi', link: '/id/ARCHITECTURE' },
       { text: 'Referensi API Lengkap', link: '/id/API' },
       { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
