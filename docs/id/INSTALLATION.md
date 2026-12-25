@@ -1,5 +1,7 @@
 # Installation & Handover Guide — RAnS Booking
 
+> **Instalasi baru:** untuk setup lengkap dari clone bersih termasuk Google Cloud OAuth, otorisasi Apps Script, Cloudflare Worker gateway, Pages Functions, secrets, dan koneksi AI/MCP remote, ikuti [Panduan Instalasi Baru](./FRESH_INSTALL.md). Dokumen ini mempertahankan walkthrough handover ringkas.
+
 > Panduan ini menjelaskan deployment RAnS Booking langkah demi langkah. Istilah teknis/kode tetap dipertahankan.
 
 > **Goal:** deploy RAnS Booking to production (static frontend + Google Sheet + Apps Script) and sign in as Super Admin at `/buna`.
@@ -37,10 +39,11 @@
 | Public page | `/` — visitor reservation form |
 | Admin page | `/buna/` — admin dashboard (Google Sign-In) |
 | Frontend | React + Vite static app (Cloudflare Pages / Vercel / Netlify) |
+| Gateway | Cloudflare Worker REST + remote MCP |
 | Backend | Google Apps Script Web App (`/exec`) |
 | Database | Google Sheets (created/managed by Apps Script) |
 
-**How it works:** frontend calls Apps Script webhook URL → Apps Script reads/writes Google Sheet.
+**Production flow:** browser -> Cloudflare Pages Functions -> Cloudflare Worker -> Apps Script `/exec` -> Google Sheets. AI clients connect to Worker `/mcp`. Apps Script remains the source of truth.
 
 | Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -202,7 +205,8 @@ Apps Script → **Project Settings → Script properties**:
 |---|---|---|
 | `GOOGLE_OAUTH_CLIENT_ID` | your OAuth Web Client ID (`...apps.googleusercontent.com`) | Google Cloud Console → **APIs & Services → Credentials** → your **OAuth 2.0 Client ID (Web application)** → copy **Client ID** (see Step 6.1) |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | your Super Admin email (`you@yourdomain.com`) | The Google/Workspace email you control (same one you will use to sign in) |
-| `LEGACY_KEY_AUTH_ENABLED` | unset or `false` | Missing/empty now fails closed. Set `true` only for a documented temporary migration/recovery window. |
+| `RANS_BOOKING_WEBHOOK_SECRET` | generated high-entropy secret | Must exactly match the Worker secret `RANS_BOOKING_WEBHOOK_SECRET`. |
+| `LEGACY_KEY_AUTH_ENABLED` | `false` | Keep disabled for normal production use. |
 
 > **Override rule:** if `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property is set, Apps Script uses it first and ignores the hardcoded default in `src/utils/gas/15-auth-rbac.gs`. If empty, it falls back to that hardcoded default. (Same idea for local/server env: env value overrides `src/data/rbac.ts` default.)
 
@@ -339,6 +343,8 @@ SPA fallback already included: `public/_redirects`
 
 > [!TIP]
 > After changing `VITE_*`, rebuild/redeploy. `VITE_*` values are baked into the frontend bundle.
+
+Also set Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN=https://<worker-host>` so Pages Functions can proxy `/api/*` to the Worker. Configure Worker vars and secrets separately. See [Fresh Installation](./FRESH_INSTALL.md) and [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 **Outputs you now have:** live frontend URL.
 

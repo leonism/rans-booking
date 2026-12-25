@@ -81,88 +81,47 @@ See [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 
 [↑ Back to TOC](#table-of-contents)
 
-Rumah Anak Surga (RAnS) is a home for abandoned infants and toddlers in Semarang. The product has
-two audiences and one job each:
+The public React/Vite application is hosted on Cloudflare Pages. The production browser API is routed through Pages Functions to a dedicated Cloudflare Worker gateway. AI clients connect to the same Worker through remote MCP. The Worker does not store bookings; Apps Script and Google Sheets remain the production source of truth.
 
-| Actor | Entry point | Job |
-| --- | --- | --- |
-| Visitor / donor | `/` | Book a visit in a few steps without disturbing the children's routine |
-| Pengurus ("Buna") | `/buna/` | Decide on requests, watch capacity, and change rules without a developer |
-| Google Sheets | backend | Durable system of record for bookings and configuration |
-| Gmail / Google Calendar | backend | Visitor + admin notifications, calendar holds on approval |
+~~~text
+Visitor browser -> Cloudflare Pages frontend
+  -> Pages Function functions/api/[[path]].ts
+  -> Cloudflare Worker REST gateway
+  -> BookingService (workers/booking-mcp/src/service.ts)
+  -> Apps Script Web App (/exec)
+  -> Google Sheets
+  -> Gmail / Google Calendar side effects when enabled
 
-The public surface is a single-page React app. There is **no dedicated application server in the
-default [deployment](./GLOSSARY.md#deploy--deployment)**: the browser talks directly to a Google [Apps Script](./GLOSSARY.md#apps-script-gas) web app that owns the
-spreadsheet. An optional Express server exists for local development and self-hosting.
+AI client -> Cloudflare Worker /mcp (Streamable HTTP)
+  -> same BookingService
+  -> Apps Script /exec -> Google Sheets
 
-```
-                     ┌──────────────────────────────┐
-   Visitor ─────────►│  React SPA  (Vite build)     │
-   Pengurus ────────►│  Path "/"  and  "/buna/"     │
-                     └──────────────┬───────────────┘
-                                    │  mode chosen at runtime
-        ┌───────────────────────────┼────────────────────────────┐
-        │                           │                            │
-        ▼                           ▼                            ▼
-  Apps Script web app        Express API (server.ts)      Browser storage
-  (Code.gs, /exec)           in-memory, self-hosted       localStorage only
-        │
-        ├── Google Sheets  (Bookings, Settings, ActivityLogs, ErrorLogs)
-        ├── Gmail          (templated transactional email)
-        └── Google Calendar (event created on approval)
-```
+Admin browser -> Pages frontend -> same-origin API proxy
+  -> Worker -> Apps Script admin actions -> RBAC/session checks
+~~~
+
+The Pages Function reads `RANS_BOOKING_GATEWAY_ORIGIN` at runtime. The Worker reads its Apps Script upstream URL from `RANS_BOOKING_WEBHOOK_URL` and authenticates POST requests using `RANS_BOOKING_WEBHOOK_SECRET`, which must match the Apps Script Script Property. MCP confirmation tokens use the separate Worker secret `MCP_CONFIRMATION_SECRET`.
+
+The optional Express server remains useful for local development and self-hosted demonstrations. Its default state store is in-memory and is not the production data store.
 
 ---
 
-## 3. Runtime topology: the three data modes
+## 3. Runtime topology: frontend modes and gateway
 
 [↑ Back to TOC](#table-of-contents)
 
-Mode selection is **not** a build-time flag. It is resolved at runtime in
-`src/hooks/rans/usePublicFeed.ts` (`loadPublicData`, composed by `useRansApp`) and cached for the [session](./GLOSSARY.md#session).
+The frontend resolves its runtime mode in `src/hooks/rans/usePublicFeed.ts` by probing the same-origin `/api/health` endpoint.
 
-| Order | Mode | Selected when | Durable store | Admin login |
-| --- | --- | --- | --- | --- |
-| 1 | `[webhook](./GLOSSARY.md#webhook)` | `config.googleSheetWebhookUrl` is non-empty | Google Sheets via Apps Script | `admin_login` action → session token |
-| 2 | `api` | No webhook URL **and** `GET /api/health` succeeds within 3 s | In-memory Express state | `POST /api/admin/login` |
-| 3 | `local` | Neither of the above | Browser `localStorage` for local demo data; tab-scoped `sessionStorage` for the demo identity | Explicit local demo identity; not a remote admin account |
+| Mode | Selected when | Durable store | Meaning |
+|---|---|---|---|
+| `webhook` | Health response reports `mode: "webhook"` | Google Sheets via Worker -> Apps Script | Standard production gateway path |
+| `api` | Health response reports `mode: "api"` | Express in-memory state | Local/self-hosted development path |
+| `local` | No usable same-origin API is available | Browser storage/demo state | Offline/demo fallback only |
 
-```mermaid
-flowchart TD
-  A[App start / loadPublicData] --> B{googleSheetWebhookUrl set?}
-  B -- Yes --> C[Use webhook mode]
-  C --> D{GET /exec reachable?}
-  D -- Yes --> E[Load public config/bookings/availability]
-  D -- No --> F[Stay in webhook mode<br/>Show sync error; do not fallback]
-  B -- No --> G{GET /api/health ok within 3s?}
-  G -- Yes --> H[Use local API mode]
-  G -- No --> I[Use browser-local mode]
-```
+The Pages Functions proxy `/api/*` to the Worker. The Worker reports webhook mode when `RANS_BOOKING_WEBHOOK_URL` is configured. This differs from frontend `VITE_WEBHOOK_URL`, which only seeds the app's connection configuration and is not a Cloudflare Worker secret.
 
-Resolution details that matter:
+`npm run dev` starts Express + Vite middleware (`server.ts`). It does not guarantee isolated local data. Check `.env`, saved `rans-config`, and the API origin before testing. If the environment points to a live Worker or Apps Script backend, local actions can affect production data. Use a separate staging spreadsheet and Apps Script deployment for write testing.
 
-- The webhook URL is **preferred even if unreachable**. A failed `GET` to Apps Script is logged and
-  the app stays in `webhook` mode; admin calls then surface a [sync](./GLOSSARY.md#sync--synchronize) error instead of silently
-  falling back to stale local data.
-- The `/api/health` probe only runs when no webhook URL is configured, so a local Express instance
-  cannot shadow a configured [production](./GLOSSARY.md#production) backend.
-- `npm run dev` starts Express + Vite middleware ([`server.ts`](../server.ts)) but does **not** choose the data mode. A configured webhook URL (from `VITE_WEBHOOK_URL` seed via [`src/utils/appPersistence.ts`](../src/utils/appPersistence.ts) or runtime admin setting in `/buna`) means dev actions hit the real Apps Script/Sheet.
-- `loadPublicData()` is memoised through `publicLoadRef` in `usePublicFeed`, so overlapping calls
-  (mount, focus, interval) share one in-flight promise instead of stampeding the backend.
-- The public load timeout is 20 s for the webhook and 3 s for the health probe; `callWebhook`
-  defaults to 25 s, and booking submission uses 30 s.
-- In webhook mode the public feed may also carry [sanitized](./GLOSSARY.md#sanitized-data) `availability` (slot-level availability
-  per date) used by the wizard when present.
-
-**Consequence for operators:** a deployment with a stale [`/exec` URL](./GLOSSARY.md#web-app-exec-url) is still "webhook mode". The
-dashboard exposes "set webhook URL" on the login screen (`handleSetWebhookUrl`) so an admin can
-recover without a working session. Note: `DEFAULT_CONFIG` currently ships with an empty webhook URL;
-deployments that want webhook mode by default must provide a configured `/exec` URL.
-
-> [!WARNING]
-> Before local dev, check `../.env.example` / `.env` and stored `rans-config`. If `VITE_WEBHOOK_URL` or stored `googleSheetWebhookUrl` points to production, `npm run dev` will read/write production data. For an isolated sandbox, blank the webhook URL, clear stored config, restart dev, and confirm `/api/*` traffic (or use a staging Apps Script deployment).
-
----
 
 ## 4. Frontend architecture
 

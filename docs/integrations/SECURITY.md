@@ -41,7 +41,9 @@ Express alignment for local/self-hosted mode.
 
 - Exactly six public tools; no admin or arbitrary-URL/action tool.
 - State-changing tools require a server-verified preview/confirmation token
-  (HMAC-SHA256, 5-minute TTL, bound to tool + exact payload, one-time use).
+  (HMAC-SHA256, 5-minute TTL, bound to tool + exact payload). Same-isolate replay
+  is rejected; the used-token cache is isolate-local, not a globally shared
+  one-time-use registry.
 - Tool annotations are advisory only; confirmation and auth are enforced in
   code.
 - Tool errors are structured and safe; stack traces and upstream HTML are not
@@ -119,7 +121,7 @@ Verified in repo/CI (not production):
 
 Owner action required (not performed):
 - [ ] Redeploy updated Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger`).
-- [ ] Set Worker secrets/vars: `RANS_BOOKING_WEBHOOK_URL`, stable `MCP_CONFIRMATION_SECRET`, optional `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
+- [ ] Set Worker variable `RANS_BOOKING_WEBHOOK_URL` to Apps Script `/exec`; set Worker secret `RANS_BOOKING_WEBHOOK_SECRET` to match Apps Script Script Properties; set stable `MCP_CONFIRMATION_SECRET`; optionally set `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
 - [ ] Deploy `workers/booking-mcp` (`wrangler deploy`) after approval.
 - [ ] Configure same-origin/public routing for `/api/*` and `/mcp` if desired (`https://rans-booking.pages.dev/api/*` currently serves SPA HTML).
 - [ ] Configure Cloudflare edge/WAF rate limiting for `/api/*` and `/mcp` (Worker limits are per-isolate only).
@@ -130,7 +132,7 @@ Owner action required (not performed):
 ## Open risks / operator actions
 
 - Configure Cloudflare Rate Limiting rules/WAF for `/api/*` and `/mcp` (global edge quota). Worker limits are best-effort per isolate.
-- Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid.
+- Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid. Set matching `RANS_BOOKING_WEBHOOK_SECRET` in both Worker secrets and Apps Script Script Properties.
 - Keep Apps Script lock/quotas in mind; gateway dedupe reduces but cannot remove load.
 - No PII/secret logging added; review Cloudflare log retention before production.
 

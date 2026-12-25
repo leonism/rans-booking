@@ -12,8 +12,8 @@ hero:
     alt: RAnS Booking - sistem reservasi kunjungan Rumah Anak Surga Semarang
   actions:
     - theme: brand
-      text: Mulai Instalasi
-      link: /id/INSTALLATION
+      text: Instalasi Baru
+      link: /id/FRESH_INSTALL
     - theme: alt
       text: Panduan Pengguna
       link: /id/USERGUIDE
@@ -22,9 +22,12 @@ features:
   - title: Panduan Pengguna
     details: Alur booking publik, cek/reschedule/cancel mandiri, dan langkah kerja admin harian.
     link: /id/USERGUIDE
-  - title: Instalasi & Handover
-    details: Setup Google Sheet, Apps Script, OAuth, webhook, domain, dan checklist go-live.
-    link: /id/INSTALLATION
+  - title: Instalasi Baru
+    details: Setup dari clone bersih untuk Google OAuth, Apps Script, Cloudflare Pages/Worker, secret, dan AI client.
+    link: /id/FRESH_INSTALL
+  - title: Environment Variables
+    details: Lokasi setiap build variable, runtime variable, dan secret.
+    link: /id/ENVIRONMENT_VARIABLES
   - title: Referensi API
     details: Kontrak endpoint webhook/local, payload, validasi, error, dan catatan perilaku.
     link: /id/API
@@ -46,7 +49,7 @@ features:
   <p class="rans-home-lead">Tiga jalur paling umum. Gunakan pencarian <kbd>Ctrl</kbd> <kbd>K</kbd> untuk lompat langsung ke topik.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/id/INSTALLATION" label="Setup" title="Instalasi & Handover" desc="Dari Google Sheet, Apps Script, OAuth, sampai go-live." icon="setup" />
+    <DocCard href="/docs/id/FRESH_INSTALL" label="Setup" title="Instalasi Baru" desc="Dari clone bersih sampai setup Google OAuth, Apps Script, Cloudflare dan AI client." icon="setup" />
     <DocCard href="/docs/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
     <DocCard href="/docs/id/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
   </div>
@@ -69,7 +72,8 @@ features:
     <ul class="rans-home-list">
       <li><a href="/docs/id/ARCHITECTURE">Arsitektur</a> — peta modul dan alur data.</li>
       <li><a href="/docs/id/API">Referensi API</a> — endpoint webhook/local dan payload.</li>
-      <li><a href="/docs/id/AI_AGENT">AI Agent / MCP</a> — alur booking mesin dan aturan keamanan.</li>
+      <li><a href="/docs/id/AI_AGENT">AI Agent / MCP</a> — tool MCP remote, preview confirmation, capability auth dan keamanan.</li>
+      <li><a href="/docs/id/ENVIRONMENT_VARIABLES">Environment Variables</a> — build/runtime variable dan kepemilikan secret.</li>
       <li><a href="/docs/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
       <li><a href="/docs/id/EMAIL">Email &amp; Notifikasi</a> — template, variabel, perilaku kirim.</li>
       <li><a href="/docs/id/GLOSSARY">Glosarium</a> — istilah domain RAnS.</li>

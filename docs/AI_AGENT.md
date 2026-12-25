@@ -1,152 +1,158 @@
-# AI Agent Integration — RAnS Booking
+# AI Agent Integration
 
-Use this when an AI assistant acts on behalf of a human visitor (no user account, no browser UI).
+RAnS Booking exposes public booking tools for an AI assistant acting on behalf of a human visitor. Administrator operations are not exposed.
 
-## Safety model (read this)
+## Production architecture
 
-- **No admin actions** via public/agent API.
-- **No user account** required for visitor booking.
-- **Not "no auth" for mutations on existing booking**: lookup/reschedule/cancel require capability auth: `bookingId` + `confirmationCode`.
-- Treat `confirmationCode` as a secret. Do not log it, do not expose it, do not guess IDs/codes.
-- Agent should confirm with the human before create/reschedule/cancel.
+AI clients connect to the Cloudflare Worker at `https://<worker-host>/mcp` using Streamable HTTP. The website's Pages Functions proxy same-origin `/api/*` requests to the same Worker through the Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`.
 
-## Machine contract
+Both surfaces use `workers/booking-mcp/src/service.ts` and forward production operations to the Apps Script Web App `/exec`. Apps Script validates the webhook secret, applies booking rules and ScriptLock, and writes Google Sheets. Gmail and Calendar are Apps Script side effects when enabled.
 
-- OpenAPI (local REST): [`/openapi.yaml`](/openapi.yaml) (also in `docs/public/openapi.yaml`)
-- MCP stdio server (Phase 2, no deps): `scripts/mcp-booking-server.mjs`
-- Dates: `YYYY-MM-DD` (Asia/Jakarta)
-- Times: `HH:mm` 24h
+~~~text
+AI client -> Worker /mcp -> BookingService -> Apps Script /exec -> Google Sheets
+Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
+~~~
 
-## Local REST API (same origin)
+For a clean deployment, follow [Fresh Installation](./FRESH_INSTALL.md). For configuration ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
-Base: `https://<host>`
+## Public tools
 
-### 1) Get rules/config
-```bash
-curl -s https://<host>/api/config
-```
+The remote Worker exposes exactly six tools:
 
-### 2) List slots
-```bash
-curl -s "https://<host>/api/slots?date=2026-12-21"
-```
+| Tool | Input / output |
+|---|---|
+| `get_booking_config` | No arguments. Returns sanitized public booking rules and config. |
+| `get_available_slots` | `date: YYYY-MM-DD`. Returns available slots and capacity. |
+| `create_booking` | Visitor and booking details. Preview first, then confirmed create. |
+| `lookup_booking` | `bookingId` + `confirmationCode`. Returns sanitized booking and permissions. |
+| `reschedule_booking` | Booking capability plus new date and start time. Preview first, then confirmed reschedule. |
+| `cancel_booking` | Booking capability plus optional reason. Preview first, then confirmed cancel. |
 
-### 3) Create booking
-```bash
-curl -s -X POST https://<host>/api/bookings \
-  -H 'content-type: application/json' \
-  -d '{
-    "visitorName":"Budi Santoso",
-    "whatsapp":"081234567890",
-    "email":"budi@example.com",
-    "organization":"Komunitas A",
-    "visitorCount":2,
-    "visitDate":"2026-12-21",
-    "timeSlotStart":"10:00",
-    "timeSlotEnd":"11:00",
-    "purpose":"donation",
-    "donationNotes":"Buku anak"
-  }'
-```
-Response includes `booking.id` and `booking.confirmationCode` (when available). Store both.
+No admin login, admin data, RBAC management, configuration editing, or internal logs are exposed through the public MCP server.
 
-### 4) Lookup booking (capability auth)
-```bash
-curl -s -X POST https://<host>/api/public/bookings/lookup \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-..."}'
-```
+## Actual end-to-end booking flow
 
-### 5) Reschedule
-```bash
-curl -s -X POST https://<host>/api/public/bookings/reschedule \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","visitDate":"2026-12-22","timeSlotStart":"11:00"}'
-```
+1. Call `get_booking_config` and read allowed purposes, dates, operating hours, visitor limits, policies, and public self-service flags.
+2. Ask the human for missing visitor details. Never invent a visitor name, contact detail, organization, purpose, date, or time.
+3. Call `get_available_slots` for the requested date. Only offer slots reported as available with sufficient capacity.
+4. Present the exact booking summary, including visitor count, date, start/end time, purpose, and supplied notes.
+5. Call `create_booking` **without** `confirm: true`. The Worker validates the request and returns a preview, `requiresConfirmation: true`, a signed `confirmationToken`, and an expiry.
+6. Show the preview to the human and obtain explicit approval.
+7. Repeat `create_booking` with identical arguments plus `confirm: true` and the returned token. Do not change any field between preview and confirmation.
+8. Return the booking result and securely relay the Booking ID and Confirmation Code. The confirmation code is a bearer capability and must be treated as a secret.
 
-### 6) Cancel
-```bash
-curl -s -X POST https://<host>/api/public/bookings/cancel \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","reason":"Perubahan rencana"}'
-```
+### Existing booking management
 
-## Webhook / Google Apps Script mode
+For lookup, reschedule, or cancel:
 
-When frontend uses `googleSheetWebhookUrl`, same domain behavior is available via Apps Script `POST /exec` actions:
+1. Ask the human for the exact Booking ID and Confirmation Code.
+2. Call `lookup_booking` first and explain the current status and allowed actions.
+3. For reschedule, read slots for the proposed date and confirm the exact new slot is available.
+4. Call the relevant mutation tool without confirmation to obtain its preview.
+5. Show the proposed change and obtain explicit approval.
+6. Repeat the same call with identical arguments, `confirm: true`, and the returned token.
+7. Report the result. Never expose the confirmation code in a general transcript or log.
 
-- `create_booking` body `{ "action":"create_booking", "booking": { ... } }`
-- `lookup_public_booking` body `{ "action":"lookup_public_booking", "bookingId":"...", "confirmationCode":"..." }`
-- `public_reschedule_booking` body `{ "action":"public_reschedule_booking", "bookingId":"...", "confirmationCode":"...", "visitDate":"YYYY-MM-DD", "timeSlotStart":"HH:mm" }`
-- `public_cancel_booking` body `{ "action":"public_cancel_booking", "bookingId":"...", "confirmationCode":"...", "reason":"..." }`
+## Confirmation and idempotency
 
-Public read: `GET <WEB_APP_EXEC_URL>` returns sanitized config/slots context (see API docs).
+The Worker requires preview/confirmation for `create_booking`, `reschedule_booking`, and `cancel_booking`.
 
-## MCP server (Phase 2)
+- Preview calls validate the request and do not commit the mutation.
+- Confirmation tokens are HMAC-SHA256 signed using `MCP_CONFIRMATION_SECRET`.
+- Tokens expire after five minutes and are bound to the action and canonical payload. Changed arguments return `CONFIRMATION_MISMATCH`.
+- The Worker tracks used token IDs within an isolate. This is not a globally shared one-time-use registry across all isolates.
+- Confirmed MCP calls derive an idempotency key when needed. Apps Script maintains the durable `IdempotencyLedger` for retry protection.
+- Keep `MCP_CONFIRMATION_SECRET` stable across deployments. Rotating it invalidates outstanding previews.
 
-Minimal stdio MCP server (no extra dependency). Exposes tools: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`.
+A repeated mutation with the same idempotency key and same payload should replay the original result. Reusing the key with a different payload is rejected.
 
-```bash
-# Local REST backend
-RANS_BOOKING_API_BASE=http://localhost:3000 node scripts/mcp-booking-server.mjs
+## Capability authentication and privacy
 
-# Or GAS webhook backend
-RANS_BOOKING_WEBHOOK_URL="https://script.google.com/macros/s/.../exec" node scripts/mcp-booking-server.mjs
-```
+- Discovery, config, slots, and create do not require an end-user account.
+- Lookup, reschedule, and cancel require both `bookingId` and `confirmationCode`.
+- Invalid ID/code combinations return a generic not-found response.
+- Public results are allowlist-sanitized. They do not return other visitors' PII, admin notes, internal sheet fields, webhook secrets, or confirmation codes from lookup/mutation responses.
+- The public API is not an admin API. Never automate administrator operations through these tools.
 
-Example MCP client config (stdio):
+## Remote MCP connection
 
-```json
-{
-  "mcpServers": {
-    "rans-booking": {
-      "command": "node",
-      "args": ["/absolute/path/to/scripts/mcp-booking-server.mjs"],
-      "env": { "RANS_BOOKING_API_BASE": "https://your-host" }
-    }
-  }
-}
-```
+Use the remote Streamable HTTP endpoint:
 
-### Remote (Streamable HTTP, deployed)
+~~~text
+https://<worker-host>/mcp
+~~~
 
-Cloudflare Worker: `workers/booking-mcp/` (same 6 tool names/schemas).
+The discovery card is available at:
 
-- MCP endpoint: `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp`
-- Server card (SEP-2127): `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp/server-card`
-- Discovery: listed in `/.well-known/ai-catalog.json` (`application/mcp-server-card+json`)
+~~~text
+https://<worker-host>/.well-known/mcp-server-card
+~~~
 
-```bash
-claude mcp add --transport http rans-booking https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp
-```
+For the currently documented RAnS deployment:
 
-Worker config: set `RANS_BOOKING_WEBHOOK_URL` (preferred, GAS durable backend) or `RANS_BOOKING_API_BASE` for the upstream booking API.
+~~~text
+https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp
+~~~
 
-Safety: mutating tools require human confirmation in agent behavior; existing-booking mutations require `confirmationCode`.
+Example for clients that support Claude CLI:
 
-## Recommended agent flow
+~~~bash
+claude mcp add --transport http rans-booking https://<worker-host>/mcp
+claude mcp list
+~~~
 
-1. Read config/rules.
-2. Ask human for missing fields (name, WhatsApp, date/slot, purpose).
-3. List slots for chosen date; pick an available slot.
-4. Confirm summary with human.
-5. Create booking; report booking ID/status.
-6. For change/cancel: ask human for booking ID + confirmation code, then lookup first, confirm, then mutate.
+For ChatGPT, use the MCP/custom connector setup available in the account and supply the same remote endpoint. Connector availability and UI differ by plan and workspace.
 
-## Agent discovery
+## Local stdio alternative
 
-- MCP server card: `https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp/server-card` (`application/mcp-server-card+json`)
-- AI catalog: `/.well-known/ai-catalog.json`
-- API catalog: `/.well-known/api-catalog` (RFC 9727, links to OpenAPI)
-- Agent skills: `/.well-known/agent-skills/index.json` (booking skill: `/.well-known/agent-skills/booking-api/SKILL.md`)
-- Search for agents: `GET /.well-known/search?q={query}` (`text/markdown`, `Accept-Query: q`)
-- HTML/Markdown agent endpoint meta: `agent:endpoint` / `agent:instructions` / `agent:method` / `agent:documentation`
+The repository also contains `scripts/mcp-booking-server.mjs`, a lightweight local stdio adapter. It is useful for local development and MCP clients that launch a local process:
 
-## Limits / notes
+~~~bash
+npm run dev
+node --env-file=.env scripts/mcp-booking-server.mjs
+~~~
 
-- `idempotencyKey` supported for safe retries (local REST + GAS webhook + MCP tools); same key + different payload returns 409.
-- `dryRun:true` supported on create/cancel/reschedule (local REST + GAS create/cancel; local reschedule) to validate/preview without mutation.
-- Rate limits apply; handle 429 with retry.
-- Local Express mode is in-memory (not durable). Production stateful mode is GAS + Google Sheets.
-- Do not automate admin endpoints.
-- MCP server is a thin wrapper; backend remains source of truth.
+Its upstream is selected with `RANS_BOOKING_API_BASE` or `RANS_BOOKING_WEBHOOK_URL`. The stdio adapter is a legacy local wrapper and does not implement the remote Worker's signed preview-token flow. It is not equivalent to the deployed remote MCP server.
+
+## REST endpoints
+
+The Worker exposes:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Gateway health and upstream mode |
+| GET | `/api/config` | Sanitized public config |
+| GET | `/api/public/bookings` | Sanitized occupancy/status feed |
+| GET | `/api/slots?date=YYYY-MM-DD` | Slot availability |
+| POST | `/api/bookings` | Public booking create |
+| POST | `/api/public/bookings/lookup` | Capability lookup |
+| POST | `/api/public/bookings/reschedule` | Capability reschedule |
+| POST | `/api/public/bookings/cancel` | Capability cancel |
+
+Raw REST endpoints do not enforce the MCP signed preview-token protocol. A REST client must obtain explicit human approval before sending a state-changing request.
+
+## Operational configuration
+
+The production Worker requires:
+
+- `RANS_BOOKING_WEBHOOK_URL`: Apps Script `/exec` URL.
+- `RANS_BOOKING_WEBHOOK_SECRET`: Worker secret matching the Apps Script Script Property.
+- `MCP_CONFIRMATION_SECRET`: separate stable high-entropy Worker secret.
+- `RANS_BOOKING_API_BASE`: optional REST fallback.
+- `RANS_BOOKING_ALLOWED_ORIGINS`: optional CORS allowlist.
+
+The Pages proxy requires `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variable. GitHub Actions deployment credentials are separate from Worker runtime secrets.
+
+## Verification
+
+Use read-only checks:
+
+- `GET /api/health` reports `success: true` and `mode: "webhook"`.
+- `GET /.well-known/mcp-server-card` returns the server card.
+- MCP `initialize` and `tools/list` succeed and return six tools.
+- `get_booking_config` and `get_available_slots` return sanitized public data.
+- A mutation preview returns `requiresConfirmation: true` and does not change state.
+- A changed payload with the preview token is rejected.
+- Public responses contain no admin data, webhook secrets, or another visitor's PII.
+
+Do not use a live booking mutation as a health check. Use a dedicated staging spreadsheet and Apps Script deployment for end-to-end write tests.

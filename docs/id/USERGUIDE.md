@@ -100,4 +100,4 @@ Simpan perubahan; config yang tersimpan diverifikasi ulang (read-back) dari back
 - Webhook `/exec` harus deployment Apps Script versi terbaru.
 - Data sensitif pengunjung hanya tersedia untuk admin terautentikasi dengan izin yang sesuai.
 - Browser-local mode hanya untuk demo/lokal, bukan batas keamanan produksi.
-- `npm run dev` tidak memaksa mode lokal. Jika webhook URL terkonfigurasi (`VITE_WEBHOOK_URL` atau pengaturan webhook `/buna`), aksi bisa mengenai Google Sheet asli. Untuk sandbox terisolasi, kosongkan webhook URL / hapus `rans-config`, restart dev, dan pastikan traffic `/api/*`. Lihat Data modes in root `README.md` (section 5).
+- `npm run dev` tidak memaksa mode lokal. Jika webhook URL terkonfigurasi (`VITE_WEBHOOK_URL` atau pengaturan webhook `/buna`), aksi bisa mencapai Google Sheet yang dikonfigurasi. Di produksi, request browser melewati Pages Functions -> Worker -> Apps Script. Untuk sandbox terisolasi, gunakan spreadsheet/deployment test terpisah, hapus `rans-config` lama, dan verifikasi origin API sebelum write. Lihat [Panduan Instalasi Baru](./FRESH_INSTALL.md) dan [Arsitektur](./ARCHITECTURE.md).

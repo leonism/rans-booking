@@ -12,8 +12,8 @@ hero:
     alt: RAnS Booking - Rumah Anak Surga Semarang visit reservation system
   actions:
     - theme: brand
-      text: Get Started
-      link: /INSTALLATION
+      text: Fresh Install
+      link: /FRESH_INSTALL
     - theme: alt
       text: User Guide
       link: /USERGUIDE
@@ -22,9 +22,12 @@ features:
   - title: User Guide
     details: Public booking flow, self-service check/reschedule/cancel, and daily admin steps.
     link: /USERGUIDE
-  - title: Installation & Handover
-    details: Google Sheet, Apps Script, OAuth, webhook, domain, and go-live checklist.
-    link: /INSTALLATION
+  - title: Fresh Installation
+    details: Clean-clone setup for Google OAuth, Apps Script, Cloudflare Pages/Worker, secrets, and AI clients.
+    link: /FRESH_INSTALL
+  - title: Environment Variables
+    details: Where every build variable, runtime variable, and secret belongs.
+    link: /ENVIRONMENT_VARIABLES
   - title: API Reference
     details: Webhook/local endpoint contracts, payloads, validation, errors, and behavior notes.
     link: /API
@@ -46,7 +49,7 @@ features:
   <p class="rans-home-lead">Three common paths. Use search <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to a topic.</p>
 
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/INSTALLATION" label="Setup" title="Installation & Handover" desc="From Google Sheet, Apps Script, OAuth, to go-live." icon="setup" />
+    <DocCard href="/docs/FRESH_INSTALL" label="Setup" title="Fresh Installation" desc="From clean clone through Google OAuth, Apps Script, Cloudflare and AI client setup." icon="setup" />
     <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
     <DocCard href="/docs/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
   </div>
@@ -69,7 +72,8 @@ features:
     <ul class="rans-home-list">
       <li><a href="/docs/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
       <li><a href="/docs/API">API Reference</a> — webhook/local endpoints and payloads.</li>
-      <li><a href="/docs/AI_AGENT">AI Agent / MCP</a> — machine booking flow, MCP server card, and safety rules.</li>
+      <li><a href="/docs/AI_AGENT">AI Agent / MCP</a> — remote MCP tools, preview confirmation, capability auth and safety rules.</li>
+      <li><a href="/docs/ENVIRONMENT_VARIABLES">Environment Variables</a> — build/runtime variables and secret ownership.</li>
       <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
       <li><a href="/docs/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
       <li><a href="/docs/GLOSSARY">Glossary</a> — RAnS domain terms.</li>

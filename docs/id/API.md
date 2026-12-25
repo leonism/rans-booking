@@ -2,21 +2,25 @@
 
 > **Bahasa Indonesia:** Dokumen ini diterjemahkan ke Bahasa Indonesia. Istilah teknis, nama field/API, dan kode tetap dipertahankan.
 
-Developer-facing reference for the RAnS Booking APIs.
+## Topologi produksi saat ini
 
-This project has **two [backend](./GLOSSARY.md#backend) interfaces** with similar domain behavior but different transport shapes:
+API publik produksi disediakan Cloudflare Worker di `workers/booking-mcp`. Pages Functions website meneruskan request same-origin `/api/*` ke Worker menggunakan variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`. AI client terhubung langsung ke Worker melalui remote MCP di `/mcp`.
 
-| Interface | When used | Base | Auth |
-| --- | --- | --- | --- |
-| **Google [Apps Script](./GLOSSARY.md#apps-script-gas) [Webhook](./GLOSSARY.md#webhook) API** | Production/default when `googleSheetWebhookUrl` is configured | Deployed Apps Script [`/exec` URL](./GLOSSARY.md#web-app-exec-url) | [Session](./GLOSSARY.md#session) [token](./GLOSSARY.md#token) from `admin_login` for admin actions; booking ID + confirmation code for public self-service |
-| **Local Express API** | Local/self-hosted mode (`server.ts`) when no webhook is configured and `/api/health` responds | Same origin, `/api/*` | [Bearer token](./GLOSSARY.md#bearer-token) from `POST /api/admin/login` for admin routes |
+Worker menggunakan `BookingService` bersama dan meneruskan operasi booking produksi ke Apps Script Web App `/exec`. Apps Script dan Google Sheets tetap menjadi source of truth. Express API opsional digunakan untuk development lokal/self-hosted dan secara default memakai state in-memory.
 
-> Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
+| Interface | Kapan digunakan | Base | Autentikasi |
+|---|---|---|---|
+| **Worker REST gateway** | REST publik produksi dan Pages proxy frontend | Origin Worker, `/api/*` | Discovery/create publik; pengelolaan booking lama memerlukan Booking ID + Confirmation Code |
+| **Remote MCP** | AI assistant dan MCP client | Origin Worker, `/mcp` | Discovery/create publik; capability auth untuk booking lama; preview confirmation server-side untuk mutasi |
+| **Apps Script webhook** | Upstream Worker dan backend admin | Apps Script `/exec` | POST Worker memerlukan webhook secret yang cocok; aksi admin memerlukan Google session/RBAC |
+| **Local Express API** | Development lokal/self-hosted | Same origin, `/api/*` | Google Sign-In/RBAC jika dikonfigurasi; state default in-memory |
 
-> **Integrasi agen AI / mesin (Phase 1):** lihat [`AI_AGENT.md`](./AI_AGENT.md) dan OpenAPI spec [`../public/openapi.yaml`](../public/openapi.yaml). Alur pengunjung tanpa akun memakai auth kapabilitas (`bookingId + confirmationCode`) untuk lookup/reschedule/cancel.
+> Source of truth: `workers/booking-mcp/src/index.ts`, `workers/booking-mcp/src/service.ts`, `functions/api/[[path]].ts`, `functions/mcp.ts`, `src/utils/gas/*.gs`, `server/routes/*.ts`, dan `src/types/booking.ts`. Jika dokumen berbeda dari kode, ikuti kode lalu perbarui dokumen.
+
+> **Integrasi AI agent:** lihat [AI_AGENT.md](./AI_AGENT.md), [Remote MCP Server](./integrations/MCP_SERVER.md), dan [OpenAPI spec](./public/openapi.yaml). Aksi mutasi MCP memerlukan preview dan signed confirmation token. REST client harus menerapkan persetujuan eksplisit manusia sendiri.
 
 > [!TIP]
-> For stale-backend symptoms, call `ping_test` and check `version`. Apps Script `APP_VERSION` is currently `2.3.0`; missing/mismatched version means deploy a **New version** of the web app.
+> Untuk masalah deployment Apps Script, panggil action `ping_test` melalui backend terkonfigurasi dan periksa `version`/`buildId`. Source Apps Script saat ini mendeklarasikan `APP_VERSION` sebagai `2.3.0`; deploy **New version** setelah mengubah kode Apps Script.
 
 ## Daftar Isi
 

@@ -2,19 +2,25 @@
 
 Developer-facing reference for the RAnS Booking APIs.
 
-This project has **two [backend](./GLOSSARY.md#backend) interfaces** with similar domain behavior but different transport shapes:
+## Current production topology
 
-| Interface | When used | Base | Auth |
-| --- | --- | --- | --- |
-| **Google [Apps Script](./GLOSSARY.md#apps-script-gas) [Webhook](./GLOSSARY.md#webhook) API** | Production/default when `googleSheetWebhookUrl` is configured | Deployed Apps Script [`/exec` URL](./GLOSSARY.md#web-app-exec-url) | [Session](./GLOSSARY.md#session) [token](./GLOSSARY.md#token) from `admin_login` for admin actions; booking ID + confirmation code for public self-service |
-| **Local Express API** | Local/self-hosted mode (`server.ts`) when no webhook is configured and `/api/health` responds | Same origin, `/api/*` | [Bearer token](./GLOSSARY.md#bearer-token) from `POST /api/admin/login` for admin routes |
+The public production API is exposed by the Cloudflare Worker in `workers/booking-mcp`. The website's Pages Functions forward same-origin `/api/*` requests to that Worker using Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`. AI clients connect to the Worker directly through remote MCP at `/mcp`.
 
-> Source of truth: implementation in `src/utils/gas/*.gs` (webhook), `server/routes/*.ts` (local API), `src/utils/apiClient.ts` (client transport), and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
+The Worker uses the shared `BookingService` and forwards production booking operations to the Apps Script Web App `/exec`. Apps Script and Google Sheets remain the source of truth. The optional Express API is for local/self-hosted development and uses in-memory state by default.
 
-> **AI agent / machine integration (Phase 1):** see [`AI_AGENT.md`](./AI_AGENT.md) and OpenAPI spec [`public/openapi.yaml`](./public/openapi.yaml). No-user-account visitor flow uses capability auth (`bookingId + confirmationCode`) for lookup/reschedule/cancel.
+| Interface | When used | Base | Authentication |
+|---|---|---|---|
+| **Worker REST gateway** | Production public REST and frontend Pages proxy | Worker origin, `/api/*` | Public discovery/create; existing-booking management requires Booking ID + Confirmation Code |
+| **Remote MCP** | AI assistants and MCP clients | Worker origin, `/mcp` | Public discovery/create; capability auth for existing booking; server-enforced preview confirmation for mutations |
+| **Apps Script webhook** | Worker upstream and administrative backend | Deployed Apps Script `/exec` | Worker POST requires matching webhook secret; admin actions require Google session/RBAC |
+| **Local Express API** | Local/self-hosted development | Same origin, `/api/*` | Google Sign-In/RBAC when configured; in-memory state by default |
+
+> Source of truth: `workers/booking-mcp/src/index.ts`, `workers/booking-mcp/src/service.ts`, `functions/api/[[path]].ts`, `functions/mcp.ts`, `src/utils/gas/*.gs`, `server/routes/*.ts`, and `src/types/booking.ts`. If this document and code diverge, follow the code and update this document.
+
+> **AI agent integration:** see [AI_AGENT.md](./AI_AGENT.md), [Remote MCP Server](./integrations/MCP_SERVER.md), and [OpenAPI spec](./public/openapi.yaml). MCP state-changing calls require a preview and signed confirmation token. REST clients must enforce explicit human approval themselves.
 
 > [!TIP]
-> For stale-backend symptoms, call `ping_test` and check `version`. Apps Script `APP_VERSION` is currently `2.3.0`; missing/mismatched version means deploy a **New version** of the web app.
+> For Apps Script deployment issues, call the authenticated `ping_test` action through the configured backend and check `version`/`buildId`. The current Apps Script source declares `APP_VERSION` as `2.3.0`; deploy a **New version** after changing Apps Script code.
 
 ## Table of Contents
 

@@ -830,6 +830,8 @@ curl -i -H "Accept: */*" http://localhost:8788/
 
 ### MCP server (Streamable HTTP)
 
+The Pages frontend proxy requires runtime variable `RANS_BOOKING_GATEWAY_ORIGIN` set to the Worker origin. See `docs/ENVIRONMENT_VARIABLES.md` for the complete variable/secret map.
+
 Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`.
 
 - Endpoint (after deploy): `https://rans-booking-mcp.<account-subdomain>.workers.dev/mcp`

@@ -22,8 +22,8 @@ Common questions and troubleshooting guidance for **RAnS Booking** users (public
 
 > **Note:** Answers below reflect current application behavior. If your experience differs, check the [backend](./GLOSSARY.md#backend) mode (webhook/API/local), active configuration, and deployed [Apps Script](./GLOSSARY.md#apps-script-gas) version.
 
-> [!TIP]
-> Fast triage: confirm mode (webhook/API/local), then check active config, then `ping_test`/deployed Apps Script `version`. Many "bug" reports are stale deployment or wrong environment.
+ > [!TIP]
+> Fast triage: check Pages `GET /api/health`, confirm `RANS_BOOKING_GATEWAY_ORIGIN` points to the intended Worker, then check the Worker upstream mode and Apps Script `ping_test`/`version`. Many issues are stale deployments or incorrect environment variables.
 
 ## 1. For visitors
 
@@ -168,7 +168,7 @@ A: Open booking detail in admin **Reservasi**. The **Status Progress** section s
 
 ### Why does `npm run dev` show/edit real Google Sheet data?
 
-Because data mode is chosen at **runtime**, not by `npm run dev`. If `VITE_WEBHOOK_URL` (in `.env` (see `../.env.example`)) or stored admin webhook URL (`localStorage` `rans-config`, set in `/buna`) points to a real Apps Script `/exec`, the frontend uses **webhook mode** and reads/writes the real Sheet.
+Because data mode is chosen at **runtime**, not by `npm run dev`. If `VITE_WEBHOOK_URL` or the stored webhook URL in `rans-config` points to a real Apps Script `/exec`, frontend requests use the configured webhook backend. In production, the browser calls the same-origin Pages Function, which proxies to the Worker; the Worker authenticates with the Apps Script webhook secret before forwarding to GAS. A live configuration can therefore read/write the real Sheet.
 
 To run an isolated sandbox:
 - blank `VITE_WEBHOOK_URL` and restart dev;

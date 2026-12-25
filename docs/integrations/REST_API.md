@@ -54,6 +54,12 @@ header.
 | 502 | `UPSTREAM_ERROR` | Invalid upstream response |
 | 503 | `SERVICE_UNAVAILABLE` | Backend unreachable/busy |
 
+## Production routing
+
+The website's Pages Functions forward same-origin `/api/*` requests to the Worker using Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`. Direct API clients use the Worker origin. The Worker forwards production requests to Apps Script `/exec` using `RANS_BOOKING_WEBHOOK_URL` and the matching server-side webhook secret. Google Sheets remains the source of truth.
+
+The REST create/reschedule/cancel endpoints support `dryRun` previews but do not use the remote MCP signed confirmation-token protocol. REST clients must obtain explicit human approval before sending a real state-changing request.
+
 ## Authentication
 
 - Discovery and create endpoints require no account.

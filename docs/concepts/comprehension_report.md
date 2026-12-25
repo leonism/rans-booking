@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Historical proposal:** this concept/report predates the deployed remote MCP gateway. Treat proposed tool scope, authentication choices, and implementation status as design history, not current runtime documentation. The current implementation is described in [AI Agent Integration](../AI_AGENT.md) and [Integration Architecture](../integrations/INTEGRATION_ARCHITECTURE.md).
+
 ## What this proposes
 Add public MCP server so personal AI assistant (ChatGPT/Claude/Gemini) can do RAnS visit booking for logged-in person without browser or RAnS wizard. v1 covers full self-service: read public config/availability, create booking, lookup booking, cancel, reschedule. Proposal picks trust model like current public form (no ownership verification), no API key, Cloudflare Worker/service proxying to existing Google Apps Script webhook logic, and requires agent-safe abuse controls, consent signal, and audit distinction.
 

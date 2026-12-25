@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Historical proposal:** this concept/report predates the deployed remote MCP gateway. Treat proposed tool scope, authentication choices, and implementation status as design history, not current runtime documentation. The current implementation is described in [AI Agent Integration](../AI_AGENT.md) and [Integration Architecture](../integrations/INTEGRATION_ARCHITECTURE.md).
+
 # AI-assisted booking via MCP (public, no browser)
 
 * **Author:** TBD
