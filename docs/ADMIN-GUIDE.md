@@ -87,7 +87,7 @@
 | User | URL | Purpose |
 |---|---|---|
 | **Public / visitors** | `/` | Submit a visit reservation request |
-| **Staff / admin** | `/buna//` | Review, approve, reject, create, change, and manage reservations and configuration |
+| **Staff / admin** | `/buna/` | Review, approve, reject, create, change, and manage reservations and configuration |
 
 ### 1.1 What can admins do?
 
