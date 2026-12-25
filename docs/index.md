@@ -49,10 +49,10 @@ features:
   <p class="rans-home-lead">Start with a task, not a technical document.</p>
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/USERGUIDE" label="For visitors" title="Book or manage a visit" desc="Follow the booking steps, keep your booking ID and confirmation code, or look up an existing reservation." icon="guide" />
-    <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="operations" />
+    <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="arch" />
     <DocCard href="/docs/INSTALLATION" label="For installers" title="Set up the system" desc="Follow the installation and handover process, including the required service configuration." icon="setup" />
     <DocCard href="/docs/ARCHITECTURE" label="For developers" title="Understand the application" desc="Explore the application structure, data flow, development setup, and technical references." icon="api" />
-    <DocCard href="/docs/integrations/INTEGRATION_ARCHITECTURE" label="For integration partners" title="Connect a service" desc="Understand the integration architecture before using REST or remote MCP." icon="integration" />
+    <DocCard href="/docs/integrations/INTEGRATION_ARCHITECTURE" label="For integration partners" title="Connect a service" desc="Understand the integration architecture before using REST or remote MCP." icon="shield" />
   </div>
 </section>
 

@@ -49,10 +49,10 @@ features:
   <p class="rans-home-lead">Mulai dari tugas yang ingin diselesaikan, bukan dari dokumen teknis.</p>
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/id/USERGUIDE" label="Untuk pengunjung" title="Buat atau kelola kunjungan" desc="Ikuti langkah booking, simpan ID booking dan kode konfirmasi, atau cari reservasi yang sudah ada." icon="guide" />
-    <DocCard href="/docs/id/ADMIN-GUIDE" label="Untuk tim RAnS" title="Kelola reservasi" desc="Temukan petunjuk meninjau booking, menggunakan portal admin, dan menangani pekerjaan rutin." icon="operations" />
+    <DocCard href="/docs/id/ADMIN-GUIDE" label="Untuk tim RAnS" title="Kelola reservasi" desc="Temukan petunjuk meninjau booking, menggunakan portal admin, dan menangani pekerjaan rutin." icon="arch" />
     <DocCard href="/docs/id/INSTALLATION" label="Untuk installer" title="Siapkan sistem" desc="Ikuti proses instalasi dan handover, termasuk konfigurasi layanan yang diperlukan." icon="setup" />
     <DocCard href="/docs/id/ARCHITECTURE" label="Untuk developer" title="Pahami aplikasi" desc="Pelajari struktur aplikasi, alur data, setup pengembangan, dan referensi teknis." icon="api" />
-    <DocCard href="/docs/id/integrations/INTEGRATION_ARCHITECTURE" label="Untuk mitra integrasi" title="Hubungkan layanan" desc="Pahami arsitektur integrasi sebelum menggunakan REST atau MCP remote." icon="integration" />
+    <DocCard href="/docs/id/integrations/INTEGRATION_ARCHITECTURE" label="Untuk mitra integrasi" title="Hubungkan layanan" desc="Pahami arsitektur integrasi sebelum menggunakan REST atau MCP remote." icon="shield" />
   </div>
 </section>
 
