@@ -18,7 +18,7 @@ Fase opsional ini membantu penanggung jawab teknis menerbitkan pembaruan softwar
 
 ## Apakah fase ini wajib?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -28,7 +28,7 @@ Fase ini ditujukan bagi penanggung jawab teknis yang akan memperbarui dan menerb
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -36,7 +36,7 @@ Selesaikan Fase 5 dan pastikan sistem inti sudah berjalan. Anda juga perlu menge
 
 ## Deploy lewat GitHub Actions (opsional)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -71,7 +71,7 @@ Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-de
 
 ## Lokasi penyimpanan pengaturan penting
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -94,7 +94,7 @@ Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, ata
 
 ## Periksa hasil Fase 6
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -102,7 +102,7 @@ Jika otomatisasi deployment diaktifkan, GitHub production environment harus beri
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

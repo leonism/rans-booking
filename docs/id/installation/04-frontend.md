@@ -20,7 +20,7 @@ Sekarang terbitkan website. Inilah alamat yang akan dibuka pengunjung untuk memb
 
 ## Apa itu Cloudflare Pages dan alamat gateway?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -30,7 +30,7 @@ Pengaturan `RANS_BOOKING_GATEWAY_ORIGIN` memberi tahu Pages alamat Worker yang h
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -38,7 +38,7 @@ Selesaikan Fase 3. Siapkan alamat Worker dan Google Sign-In Client ID. Keduanya 
 
 ## Deploy frontend dan Pages Functions
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -76,7 +76,7 @@ Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` 
 
 ## Periksa hasil Fase 4
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -84,7 +84,7 @@ Buka alamat Cloudflare Pages melalui browser. Halaman booking publik seharusnya 
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

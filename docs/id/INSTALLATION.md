@@ -21,7 +21,7 @@ Panduan ini membantu Anda menerbitkan website RAnS Booking baru untuk organisasi
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -31,7 +31,7 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 ## Pilih jalur instalasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -40,7 +40,7 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 ## Tahapan instalasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -55,7 +55,7 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 ## Apa saja yang akan disiapkan?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -63,7 +63,7 @@ Anda tidak perlu memahami cara kerja internal setiap komponen untuk memasangnya.
 
 ## Komponen yang di-deploy
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -91,7 +91,7 @@ Website menggunakan Cloudflare untuk meneruskan request booking ke backend Googl
 
 ## Urutan yang disarankan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -102,7 +102,7 @@ Website menggunakan Cloudflare untuk meneruskan request booking ke backend Googl
 
 ## Dokumentasi terkait
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

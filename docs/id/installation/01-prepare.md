@@ -17,7 +17,7 @@ Siapkan akun dan tools yang akan digunakan untuk menerbitkan website RAnS Bookin
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -25,7 +25,7 @@ Anda tidak perlu memiliki deployment RAnS yang sudah berjalan. Pastikan Anda dap
 
 ## Akun dan persiapan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -46,7 +46,7 @@ Tentukan alamat website yang akan digunakan. Jika belum memiliki domain sendiri,
 
 ## Menyiapkan repository
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -68,7 +68,7 @@ Fungsi setiap perintah:
 
 ## Periksa hasil Fase 1
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -76,7 +76,7 @@ Pastikan Anda dapat mengakses akun Google, Cloudflare, dan GitHub yang diperluka
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

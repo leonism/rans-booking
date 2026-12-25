@@ -18,7 +18,7 @@ Website sudah online. Sekarang login sebagai administrator pertama, masukkan inf
 
 ## Apa yang dilakukan pada fase ini?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -26,7 +26,7 @@ Website sudah terbit, tetapi belum siap digunakan pengunjung sebelum administrat
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -34,7 +34,7 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 
 ## Login administrator pertama dan amankan instalasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -49,7 +49,7 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 
 ## Pemeriksaan sebelum mengundang pengunjung
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -68,7 +68,7 @@ Lakukan checklist ini bersama administrator teknis. Tujuannya memastikan website
 
 ## Instalasi siap digunakan jika
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -76,7 +76,7 @@ Administrator dapat login, pengaturan organisasi sudah benar, halaman booking pu
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

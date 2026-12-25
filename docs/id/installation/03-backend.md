@@ -21,7 +21,7 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 
 ## Apa itu Cloudflare Worker?
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -31,7 +31,7 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -39,7 +39,7 @@ Selesaikan Fase 2. Siapkan alamat Apps Script yang berakhiran `/exec` dan webhoo
 
 ## Menyiapkan dan deploy Cloudflare Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -118,7 +118,7 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 ## Periksa hasil Fase 3
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -128,7 +128,7 @@ Jangan menguji deployment dengan membuat atau membatalkan booking pengunjung sun
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

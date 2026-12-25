@@ -25,7 +25,7 @@ Google menyediakan dua bagian penting untuk instalasi ini: login administrator d
 
 ## Kenali istilah berikut terlebih dahulu
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -41,7 +41,7 @@ Google menyediakan dua bagian penting untuk instalasi ini: login administrator d
 
 ## Sebelum mulai
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -49,7 +49,7 @@ Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke
 
 ## Menyiapkan Google Sign-In (Google Cloud OAuth)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -68,7 +68,7 @@ Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth cli
 
 ## Membuat Google Spreadsheet dan backend Apps Script
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -167,7 +167,7 @@ Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan sched
 
 ## Periksa hasil Fase 2
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -177,7 +177,7 @@ Simpan URL `/exec` dan siapkan webhook secret untuk Fase 3. Jangan mengirimkan s
 
 ## Langkah berikutnya
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
