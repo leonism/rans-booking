@@ -1,6 +1,14 @@
 # Fase 1: Persiapan Environment
 
-Siapkan akun, tools lokal, dan repository sebelum membuat resource cloud.
+Siapkan akun dan tools yang akan digunakan untuk menerbitkan website RAnS Booking milik organisasi Anda.
+
+**Di halaman ini**
+
+- [Sebelum mulai](#sebelum-mulai)
+- [Akun dan persiapan](#akun-dan-persiapan)
+- [Menyiapkan repository](#menyiapkan-repository)
+- [Periksa hasil Fase 1](#periksa-hasil-fase-1)
+- [Langkah berikutnya](#langkah-berikutnya)
 
 ## Sebelum mulai
 
@@ -15,9 +23,9 @@ Siapkan akun yang Anda kendalikan:
 - Akses project Google Cloud untuk membuat OAuth 2.0 Web Client ID.
 - Akun Cloudflare dengan Pages dan Workers aktif.
 - Email akun Google untuk Super Admin pertama. Boleh sama dengan akun deployer.
-- Node.js 22 atau lebih baru, npm, Git, dan terminal.
+- Node.js 22 atau lebih baru, npm, Git, dan terminal (aplikasi untuk mengetik perintah). Jika belum terbiasa menggunakan terminal, minta administrator teknis membantu menjalankan langkah-langkah yang menggunakan perintah.
 
-Tentukan hostname Pages produksi sebelum membuat OAuth, misalnya `https://<project>.pages.dev`. Tambahkan setiap origin frontend development dan production ke OAuth client.
+Tentukan alamat website yang akan digunakan. Jika belum memiliki domain sendiri, Anda dapat memakai alamat gratis dari Cloudflare yang berakhiran `.pages.dev`. Project Pages baru dibuat pada Fase 4. Catat nama project karena alamatnya akan diperlukan saat mengatur Google Sign-In pada Fase 2.
 
 ## Menyiapkan repository
 
@@ -26,16 +34,14 @@ git clone https://github.com/leonism/rans-booking.git
 cd rans-booking
 git switch main
 npm ci
-cp .env.example .env
 ~~~
 
 Jangan gunakan endpoint live atau kredensial yang sudah ada di repository sebagai backend organisasi baru.
 
-Untuk development lokal terisolasi, kosongkan `VITE_WEBHOOK_URL` dan pastikan browser storage tidak menyimpan webhook lama pada `rans-config`. Express lokal memakai data in-memory dan bukan database produksi durable.
 
-## Selesai jika
+## Periksa hasil Fase 1
 
-Semua langkah pada fase ini sudah selesai dan hasilnya sudah diverifikasi.
+Pastikan Anda dapat mengakses akun Google, Cloudflare, dan GitHub yang diperlukan. Tools sudah terpasang dan folder project RAnS Booking sudah tersedia di komputer. Website belum dipublikasikan pada tahap ini.
 
 ## Langkah berikutnya
 

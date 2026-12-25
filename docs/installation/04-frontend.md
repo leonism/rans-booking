@@ -1,10 +1,27 @@
 # Phase 4: Deploy the Frontend
 
-Publish the visitor booking website and administrator entry point through Cloudflare Pages.
+Now publish the website. This is the address visitors will open to make bookings and administrators will use to sign in.
+
+**On this page**
+
+- [What are Cloudflare Pages and the gateway address?](#what-are-cloudflare-pages-and-the-gateway-address)
+- [Before you begin](#before-you-begin)
+- [Deploy the frontend and Pages Functions](#deploy-the-frontend-and-pages-functions)
+  - [Create the Pages project](#create-the-pages-project)
+  - [Set the Pages gateway origin](#set-the-pages-gateway-origin)
+  - [Verify the frontend](#verify-the-frontend)
+- [Check that Phase 4 is complete](#check-that-phase-4-is-complete)
+- [Next step](#next-step)
+
+## What are Cloudflare Pages and the gateway address?
+
+**Cloudflare Pages** hosts the website people open in their browser. The **Worker** from Phase 3 handles the requests the website sends to the booking system.
+
+The setting `RANS_BOOKING_GATEWAY_ORIGIN` tells Pages where to find that Worker. It is an address, not a password. Copy the Worker address from Phase 3 and paste it into this setting.
 
 ## Before you begin
 
-Complete Phase 3. Have the deployed Worker origin and Google OAuth Web Client ID available. Do not put Worker secrets in frontend build variables.
+Complete Phase 3. Keep the Worker address and Google Sign-In Client ID nearby. These are connection details, not passwords. Never enter either of the private backend passwords into the website build settings.
 
 ## Deploy the frontend and Pages Functions
 
@@ -14,12 +31,12 @@ Complete Phase 3. Have the deployed Worker origin and Google OAuth Web Client ID
 2. Select the repository and production branch.
 3. Configure build command `npm run build` and output directory `dist`.
 4. Add build variables:
-   - `VITE_GOOGLE_CLIENT_ID`: Client ID from section 6.
-   - `VITE_WEBHOOK_URL`: your Apps Script `/exec` URL if you want it to seed frontend connection configuration.
-   - Optional analytics variables.
+   - `VITE_GOOGLE_CLIENT_ID`: paste the Google Sign-In Client ID you saved in Phase 2. This tells Google which website is requesting sign-in.
+   - `VITE_WEBHOOK_URL`: optional. This is the Apps Script connection address ending in `/exec`, not a password. Leave it blank if you are unsure; the website will use the Worker connection configured below.
+   - Optional analytics variables can be left blank for a first installation.
 5. Deploy Pages. The repository's `functions/` directory supplies Pages Functions for `/api/*` and `/mcp`.
 
-`VITE_WEBHOOK_URL` is not the Worker webhook secret.
+`VITE_WEBHOOK_URL` is an optional connection address, not the private webhook secret. Never paste a private secret into any setting beginning with `VITE_`.
 
 ### Set the Pages gateway origin
 
@@ -29,9 +46,9 @@ In Cloudflare Dashboard, open Pages project -> **Settings -> Variables and Secre
 RANS_BOOKING_GATEWAY_ORIGIN=https://<your-worker-host>
 ~~~
 
-Use only the Worker origin, without `/api`, `/mcp`, or a trailing path. This is a Pages runtime variable, not a `VITE_*` build variable.
+Copy the Worker website address from Phase 3 and use only the main address, for example `https://your-worker.your-account.workers.dev`. Do not add `/api`, `/mcp`, or another path. This tells the website service where to send booking requests.
 
-Pages Functions proxy same-origin browser API requests to the Worker. The Pages `/mcp` Function forwards MCP client requests to the Worker through `functions/mcp.ts`; clients may also connect directly to the Worker endpoint. AI clients can connect directly to the Worker endpoint.
+The project includes small Pages Functions that forward website requests to the Worker. You do not need to edit these files. The optional AI-agent connection also uses the Worker and is configured separately in the AI Agent Integration guide.
 
 ### Verify the frontend
 
@@ -40,9 +57,9 @@ Pages Functions proxy same-origin browser API requests to the Worker. The Pages 
 - Open `/api/config` and `/api/public/bookings`. Confirm valid JSON and verify the public feed contains no visitor PII.
 - Open `/buna/` and confirm Google Sign-In loads.
 
-## Complete when
+## Check that Phase 4 is complete
 
-You have completed the instructions in this phase and verified the expected result.
+Open the Cloudflare Pages address in a browser. The public booking page should load. The `/api/health` address should show a successful response, and `/buna/` should display the Google Sign-In option. You now have a published website, but finish Phase 5 before inviting visitors to use it.
 
 ## Next step
 

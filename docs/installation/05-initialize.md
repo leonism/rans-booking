@@ -1,6 +1,19 @@
 # Phase 5: Initialize the System
 
-Sign in as the bootstrap Super Admin, review the organization settings, and verify the core booking system.
+The website is online. Now sign in as the first administrator, enter your organization's details, and make sure the booking process works as expected.
+
+**On this page**
+
+- [What you are doing in this phase](#what-you-are-doing-in-this-phase)
+- [Before you begin](#before-you-begin)
+- [First administrator login and hardening](#first-administrator-login-and-hardening)
+- [Final checks before inviting visitors](#final-checks-before-inviting-visitors)
+- [Installation is ready when](#installation-is-ready-when)
+- [Next step](#next-step)
+
+## What you are doing in this phase
+
+The website is published, but it is not ready for visitors until an administrator has signed in and checked the organization's booking rules. This phase confirms that the right person has administrator access and that the public booking page shows the correct information.
 
 ## Before you begin
 
@@ -9,15 +22,17 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 ## First administrator login and hardening
 
 1. Open the deployed `/buna/` route.
-2. Sign in with the exact Google account configured as `BOOTSTRAP_SUPERADMIN_EMAIL`.
-3. Confirm the account is provisioned as Super Admin and can open **Access & Roles**.
+2. Sign in with the exact Google account whose email address you entered in Apps Script as `BOOTSTRAP_SUPERADMIN_EMAIL` during Phase 2. This identifies the first account that receives full administrator access.
+3. Confirm the account can open **Access & Roles** and has the Super Admin role. If you do not see this, stop and check the email address saved in Apps Script before proceeding.
 4. Create at least one additional trusted administrator with least privilege and document a Super Admin recovery path.
-5. Review organization name, contact details, timezone, operating hours, capacity, visit purposes, approval workflow, email templates and Calendar settings.
+5. Open **Settings** and review the organization name, contact details, timezone, operating hours, capacity, visit purposes, approval process, email templates, and Calendar settings. These details are shown to visitors or used when processing bookings.
 6. Confirm the correct accounts own the Spreadsheet, Apps Script project, Cloudflare project and deployment credentials.
 7. Keep `LEGACY_KEY_AUTH_ENABLED=false` and enable MFA/2FA on administrator Google accounts.
 8. Back up the Spreadsheet and document account and secret ownership.
 
-## Final verification checklist
+## Final checks before inviting visitors
+
+Use this checklist with your technical administrator. It checks that the website, Cloudflare service, and Google backend are connected correctly.
 
 - [ ] Apps Script GET `/exec` returns sanitized JSON.
 - [ ] Apps Script Script Properties contain matching webhook secret, OAuth Client ID and Super Admin email.
@@ -28,12 +43,12 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 - [ ] Pages `/api/health` and `/api/config` return valid JSON.
 - [ ] Public feed contains no visitor names, emails, phone numbers, confirmation codes or admin-only data.
 - [ ] Admin can sign in with the bootstrap Google account.
-- [ ] AI client connects, lists tools, and runs read-only config/slot calls.
+- [ ] Optional AI integration has been tested, if your organization plans to use it.
 - [ ] Spreadsheet backup and account ownership are documented.
 
-## Complete when
+## Installation is ready when
 
-You have completed the instructions in this phase and verified the expected result.
+The administrator can sign in, the organization settings are correct, the public booking page loads, and your technical administrator has confirmed every item in the checklist. Run a controlled test with your team before announcing the booking website to visitors.
 
 ## Next step
 

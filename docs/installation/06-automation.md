@@ -1,6 +1,21 @@
 # Phase 6: Automation and Maintenance
 
-Make deployments repeatable and record where configuration and credentials are owned. This phase is optional for a working core installation, but recommended before handover.
+This optional phase helps the technical owner publish future software updates more consistently and keep a record of where important settings and passwords are stored.
+
+**On this page**
+
+- [Is this phase required?](#is-this-phase-required)
+- [Before you begin](#before-you-begin)
+- [GitHub Actions deployment (optional)](#github-actions-deployment-optional)
+- [Where the important settings are stored](#where-the-important-settings-are-stored)
+- [Check that Phase 6 is complete](#check-that-phase-6-is-complete)
+- [Next step](#next-step)
+
+## Is this phase required?
+
+No. If your goal is simply to start using RAnS Booking, you can stop after Phase 5. The website and booking system do not require GitHub Actions to operate.
+
+This phase is for the technical owner who will update and redeploy the software in the future. **GitHub Actions** is an automation service that can run deployment steps after the required permissions and credentials have been configured.
 
 ## Before you begin
 
@@ -12,6 +27,8 @@ The repository includes:
 - `.github/workflows/validate.yml`: CI validation only, no production deployment.
 - `.github/workflows/deploy-worker.yml`: deploys Worker on qualifying pushes to `main`.
 - `.github/workflows/deploy-cloudflare.yml`: manually triggered Pages deployment.
+
+Only continue if you are responsible for technical maintenance and have permission to create Cloudflare API credentials. An **API token** is a password that lets GitHub perform approved deployment actions in your Cloudflare account. It should have only the permissions listed below.
 
 Before configuring the workflow secrets:
 
@@ -35,7 +52,9 @@ Optional build variables include `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` and `VITE
 
 The Worker workflow deploys only from `main`. A PR targeting `dev` does not deploy Worker or Pages.
 
-## Configuration and secret ownership
+## Where the important settings are stored
+
+The table below is a technical reference for the person maintaining the installation. You do not need to memorize these names. The important rule is that public identifiers and website addresses are different from private passwords.
 
 | Value | Configure in | Purpose |
 |---|---|---|
@@ -52,9 +71,9 @@ The Worker workflow deploys only from `main`. A PR targeting `dev` does not depl
 
 Never put secrets in Git, docs, frontend bundles, browser storage, or support messages. Rotate compromised secrets at every system that stores them, then redeploy/restart affected services.
 
-## Complete when
+## Check that Phase 6 is complete
 
-You have completed the instructions in this phase and verified the expected result.
+If you enabled automated deployment, the GitHub production environment should contain the required Cloudflare deployment credentials and public build settings. If you are not using automated deployment, document who owns the Cloudflare and Google accounts, where private passwords are stored, and who is responsible for future updates.
 
 ## Next step
 

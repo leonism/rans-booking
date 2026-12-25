@@ -1,6 +1,21 @@
 # Fase 6: Otomatisasi dan Pemeliharaan
 
-Buat proses deployment lebih konsisten dan catat lokasi penyimpanan konfigurasi serta kepemilikan kredensial. Fase ini opsional agar sistem inti dapat berjalan, tetapi disarankan sebelum serah terima.
+Fase opsional ini membantu penanggung jawab teknis menerbitkan pembaruan software dengan lebih konsisten serta mencatat lokasi penyimpanan pengaturan dan password penting.
+
+**Di halaman ini**
+
+- [Apakah fase ini wajib?](#apakah-fase-ini-wajib)
+- [Sebelum mulai](#sebelum-mulai)
+- [Deploy lewat GitHub Actions (opsional)](#deploy-lewat-github-actions-opsional)
+- [Lokasi penyimpanan pengaturan penting](#lokasi-penyimpanan-pengaturan-penting)
+- [Periksa hasil Fase 6](#periksa-hasil-fase-6)
+- [Langkah berikutnya](#langkah-berikutnya)
+
+## Apakah fase ini wajib?
+
+Tidak. Jika tujuan Anda hanya mulai menggunakan RAnS Booking, Anda dapat berhenti setelah Fase 5. Website dan sistem booking tidak memerlukan GitHub Actions agar dapat berjalan.
+
+Fase ini ditujukan bagi penanggung jawab teknis yang akan memperbarui dan menerbitkan ulang software di kemudian hari. **GitHub Actions** adalah layanan otomatisasi yang dapat menjalankan proses deployment setelah izin dan kredensial yang diperlukan diatur.
 
 ## Sebelum mulai
 
@@ -12,6 +27,8 @@ Repository menyediakan:
 - `.github/workflows/validate.yml`: validasi CI, tanpa deployment produksi.
 - `.github/workflows/deploy-worker.yml`: deploy Worker pada push tertentu ke `main`.
 - `.github/workflows/deploy-cloudflare.yml`: deployment Pages manual.
+
+Lanjutkan hanya jika Anda bertanggung jawab atas pemeliharaan teknis dan memiliki izin membuat kredensial API Cloudflare. **API token** adalah password yang memungkinkan GitHub menjalankan tindakan deployment tertentu pada akun Cloudflare Anda. Berikan hanya izin yang diperlukan seperti di bawah ini.
 
 Sebelum mengatur workflow secrets:
 
@@ -35,7 +52,9 @@ Variable build opsional termasuk `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` dan `VITE
 
 Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-deploy Worker atau Pages.
 
-## Pengelolaan konfigurasi dan secret
+## Lokasi penyimpanan pengaturan penting
+
+Tabel berikut merupakan referensi teknis bagi orang yang memelihara instalasi. Anda tidak perlu menghafal semua nama ini. Hal yang penting adalah membedakan kode pengenal dan alamat publik dari password rahasia.
 
 | Nilai | Diatur di | Fungsi |
 |---|---|---|
@@ -52,9 +71,9 @@ Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-de
 
 Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, atau pesan support. Rotasi secret yang bocor di semua sistem penyimpan nilainya, lalu deploy/restart service terkait.
 
-## Selesai jika
+## Periksa hasil Fase 6
 
-Semua langkah pada fase ini sudah selesai dan hasilnya sudah diverifikasi.
+Jika otomatisasi deployment diaktifkan, GitHub production environment harus berisi kredensial deployment Cloudflare dan pengaturan build publik yang diperlukan. Jika tidak menggunakan deployment otomatis, catat siapa pemilik akun Cloudflare dan Google, di mana password rahasia disimpan, serta siapa yang bertanggung jawab atas pembaruan berikutnya.
 
 ## Langkah berikutnya
 

@@ -1,10 +1,28 @@
 # Fase 3: Deploy Backend
 
-Deploy Cloudflare Worker yang menyediakan REST API dan gateway MCP remote.
+Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini menyiapkan layanan aman yang menerima request dari website dan meneruskannya ke Google.
+
+**Di halaman ini**
+
+- [Apa itu Cloudflare Worker?](#apa-itu-cloudflare-worker)
+- [Sebelum mulai](#sebelum-mulai)
+- [Menyiapkan dan deploy Cloudflare Worker](#menyiapkan-dan-deploy-cloudflare-worker)
+  - [Siapkan Worker](#siapkan-worker)
+  - [Login ke Wrangler](#login-ke-wrangler)
+  - [Tambahkan dua password rahasia](#tambahkan-dua-password-rahasia)
+  - [Deploy dan periksa hasilnya](#deploy-dan-periksa-hasilnya)
+- [Periksa hasil Fase 3](#periksa-hasil-fase-3)
+- [Langkah berikutnya](#langkah-berikutnya)
+
+## Apa itu Cloudflare Worker?
+
+**Worker** adalah layanan kecil yang berjalan di Cloudflare. Worker berada di antara website publik dan backend Google. Saat pengunjung memeriksa ketersediaan atau mengirim booking, Worker meneruskan request tersebut ke Google secara aman, lalu mengembalikan hasilnya.
+
+**Wrangler** adalah tools berbasis command line untuk mengatur dan menerbitkan Worker. Anda tidak perlu menulis kode Worker untuk instalasi ini. Anda cukup mengatur project yang sudah disediakan dan menjalankan perintah di bawah.
 
 ## Sebelum mulai
 
-Selesaikan Fase 2. Anda harus sudah memiliki URL Web App Apps Script `/exec`, webhook secret yang sudah diatur di Apps Script, dan akses ke akun Cloudflare yang akan digunakan.
+Selesaikan Fase 2. Siapkan alamat Apps Script yang berakhiran `/exec` dan webhook secret rahasia. Alamat akan dimasukkan ke pengaturan project, sedangkan secret akan dimasukkan saat Cloudflare memintanya. Pastikan Anda login ke akun Cloudflare yang benar.
 
 ## Menyiapkan dan deploy Cloudflare Worker
 
@@ -16,9 +34,9 @@ npm ci
 npm run typecheck
 ~~~
 
-Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
+Buka file `wrangler.jsonc` di folder `workers/booking-mcp`. File ini berisi pengaturan Worker. Cari bagian `vars`, lalu masukkan alamat koneksi berikut:
 
-- `RANS_BOOKING_WEBHOOK_URL`: URL Web App Apps Script Anda yang berakhiran `/exec`.
+- `RANS_BOOKING_WEBHOOK_URL`: masukkan URL Web App Apps Script yang berakhiran `/exec`. Walaupun nama pengaturannya mengandung kata “webhook”, nilai ini adalah alamat, bukan password.
 - `RANS_BOOKING_API_BASE`: REST fallback opsional. Untuk produksi normal, webhook harus tetap dikonfigurasi agar Google Sheets menjadi source of truth.
 - Tinjau pengaturan observability sesuai plan Cloudflare dan kebijakan retensi data.
 
@@ -33,17 +51,34 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### Tambahkan secret Worker
+### Tambahkan dua password rahasia
 
-Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
+Nilai berikut adalah password yang digunakan oleh layanan backend. Jangan masukkan ke file konfigurasi atau membagikannya kepada pengunjung. Jalankan perintah dari folder `workers/booking-mcp`.
+
+**Pertama, masukkan webhook secret yang sama dengan Fase 2:**
 
 ~~~bash
 npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
+~~~
+
+Saat Wrangler meminta nilai, tempel webhook secret yang sama persis dengan yang disimpan pada Fase 2.
+
+**Berikutnya, buat password berbeda untuk konfirmasi MCP.** Password ini melindungi langkah konfirmasi yang digunakan AI tools dan tidak boleh sama dengan webhook secret:
+
+~~~bash
 openssl rand -hex 32
+~~~
+
+Salin nilai yang baru dibuat ke password manager, lalu jalankan:
+
+~~~bash
 npx wrangler secret put MCP_CONFIRMATION_SECRET
 ~~~
 
-Gunakan `MCP_CONFIRMATION_SECRET` high-entropy yang berbeda dan stabil. Secret ini menandatangani token konfirmasi MCP. Rotasi secret akan membatalkan preview yang masih aktif. Jangan gunakan ulang webhook secret.
+Saat diminta, tempel password kedua tersebut.
+~~~
+
+`MCP_CONFIRMATION_SECRET` harus berbeda dari webhook secret. Simpan di password manager dan jangan gunakan ulang atau membagikannya.
 
 Variable Worker opsional: `RANS_BOOKING_ALLOWED_ORIGINS`, daftar origin browser dipisahkan koma jika perlu membatasi CORS.
 
@@ -65,9 +100,11 @@ Verifikasi endpoint read-only:
 
 Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check deployment. Gunakan spreadsheet dan deployment Apps Script staging untuk pengujian write.
 
-## Selesai jika
+## Periksa hasil Fase 3
 
-Semua langkah pada fase ini sudah selesai dan hasilnya sudah diverifikasi.
+Worker sekarang seharusnya sudah ter-deploy di akun Cloudflare Anda. Alamat health harus mengembalikan `success: true` dan menampilkan `mode: "webhook"`. Artinya, Cloudflare sudah dapat menghubungi backend Google. Pemeriksaan konfigurasi publik dan ketersediaan slot juga harus mengembalikan JSON tanpa error.
+
+Jangan menguji deployment dengan membuat atau membatalkan booking pengunjung sungguhan.
 
 ## Langkah berikutnya
 

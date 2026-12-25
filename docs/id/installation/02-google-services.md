@@ -1,6 +1,35 @@
 # Fase 2: Konfigurasi Layanan Google
 
-Atur Google Sign-In dan backend penyimpanan data berbasis Google. Selesaikan fase ini sebelum men-deploy Worker.
+Google menyediakan dua bagian penting untuk instalasi ini: login administrator dan tempat penyimpanan data booking. Pada fase ini, Anda akan menyiapkan keduanya.
+
+**Di halaman ini**
+
+- [Kenali istilah berikut terlebih dahulu](#kenali-istilah-berikut-terlebih-dahulu)
+- [Sebelum mulai](#sebelum-mulai)
+- [Menyiapkan Google Sign-In (Google Cloud OAuth)](#menyiapkan-google-sign-in-google-cloud-oauth)
+- [Membuat Google Spreadsheet dan backend Apps Script](#membuat-google-spreadsheet-dan-backend-apps-script)
+  - [Buat spreadsheet khusus](#buat-spreadsheet-khusus)
+  - [Siapkan file Apps Script](#siapkan-file-apps-script)
+  - [Buat project Apps Script](#buat-project-apps-script)
+  - [Buat password koneksi rahasia](#buat-password-koneksi-rahasia)
+  - [Buat webhook secret](#buat-webhook-secret)
+  - [Atur Script Properties di Apps Script](#atur-script-properties-di-apps-script)
+  - [Beri izin dan jalankan inisialisasi](#beri-izin-dan-jalankan-inisialisasi)
+  - [Deploy Web App](#deploy-web-app)
+- [Periksa hasil Fase 2](#periksa-hasil-fase-2)
+- [Langkah berikutnya](#langkah-berikutnya)
+
+## Kenali istilah berikut terlebih dahulu
+
+| Istilah pada panduan | Artinya |
+|---|---|
+| Google Cloud project | Project di Google untuk mengatur fitur login website. |
+| OAuth / Google Sign-In | Layanan login agar administrator dapat menggunakan akun Google. |
+| Client ID | Kode pengenal publik yang memberi tahu Google website mana yang meminta proses login. Ini bukan password. |
+| Google Spreadsheet | File untuk menyimpan data booking dan pengaturan RAnS Booking. |
+| Apps Script | Layanan Google yang menjalankan backend booking dan menghubungkan website dengan spreadsheet. |
+| Web App URL berakhiran `/exec` | Alamat internet untuk mengakses backend Apps Script tersebut. |
+| Webhook secret | Password rahasia yang hanya digunakan Apps Script dan Cloudflare Worker untuk saling mengenali. Jangan berikan kepada pengunjung. |
 
 ## Sebelum mulai
 
@@ -16,7 +45,7 @@ Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke
    - `http://localhost:3000`
    - `https://<your-pages-project>.pages.dev`
    - Custom production domain jika digunakan.
-6. Simpan dan salin **Client ID** yang berakhiran `.apps.googleusercontent.com`.
+6. Simpan dan salin **Client ID** yang berakhiran `.apps.googleusercontent.com`. Ini adalah kode pengenal, bukan password. Anda akan memasukkannya lagi saat menerbitkan website pada Fase 4.
 7. Gunakan Client ID yang sama pada variable build frontend `VITE_GOOGLE_CLIENT_ID` dan Apps Script property `GOOGLE_OAUTH_CLIENT_ID`.
 
 Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth client secret tidak diperlukan di browser dan tidak boleh dimasukkan ke variable `VITE_*`.
@@ -41,6 +70,8 @@ node --check < google-apps-script/Code.gs
 `google-apps-script/Code.gs` adalah file hasil generate. Jangan edit manual. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
 
 ### Buat project Apps Script
+
+Apps Script adalah layanan Google yang menjalankan logika booking. Layanan ini menerima request dari website, lalu membaca atau memperbarui spreadsheet yang dibuat sebelumnya.
 
 1. Buka spreadsheet dan pilih **Extensions -> Apps Script**.
 2. Ganti seluruh isi `Code.gs` di editor dengan isi `google-apps-script/Code.gs`.
@@ -69,6 +100,10 @@ node --check < google-apps-script/Code.gs
 
 Web App harus dapat dijangkau Worker. Webhook secret mengautentikasi request Worker-ke-Apps-Script. Operasi administrator tetap dilindungi Google Sign-In dan RBAC backend.
 
+### Buat password koneksi rahasia
+
+Dalam pengaturan teknis, password ini disebut **webhook secret**. Fungsinya agar backend Google dan Cloudflare dapat berkomunikasi dengan aman. Ini bukan password akun Google dan tidak pernah ditampilkan kepada pengunjung website.
+
 ### Buat webhook secret
 
 Generate nilai high-entropy secara lokal. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
@@ -90,7 +125,7 @@ Di Apps Script, buka **Project Settings -> Script properties**, lalu tambahkan:
 | `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | langkah pembuatan webhook secret di atas |
 | `LEGACY_KEY_AUTH_ENABLED` | `false` | Biarkan autentikasi legacy key nonaktif |
 
-Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau berbeda dari Worker secret, request gateway akan gagal secara fail-closed.
+Webhook secret yang sama harus dimasukkan lagi ke Cloudflare pada Fase 3. Nilainya harus sama persis. Jika berbeda, website tidak dapat mengirim perubahan booking ke Google dengan aman.
 
 ### Beri izin dan jalankan inisialisasi
 
@@ -112,9 +147,11 @@ Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan sched
 6. Uji URL GET. Respons harus JSON dengan `success: true` dan config/feed publik tersanitasi.
 7. Catat URL pada dokumentasi operasional internal. URL bukan pengganti webhook secret.
 
-## Selesai jika
+## Periksa hasil Fase 2
 
-Semua langkah pada fase ini sudah selesai dan hasilnya sudah diverifikasi.
+Pastikan Anda sudah memiliki Client ID Google untuk login website, spreadsheet baru milik organisasi, project Apps Script yang terhubung dengan spreadsheet, inisialisasi Apps Script yang selesai tanpa error, URL Web App berakhiran `/exec`, dan webhook secret yang tersimpan aman di Apps Script.
+
+Simpan URL `/exec` dan siapkan webhook secret untuk Fase 3. Jangan mengirimkan secret kepada siapa pun.
 
 ## Langkah berikutnya
 

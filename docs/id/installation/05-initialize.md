@@ -1,6 +1,19 @@
 # Fase 5: Inisialisasi Sistem
 
-Login sebagai Super Admin awal, periksa pengaturan organisasi, dan verifikasi sistem booking inti.
+Website sudah online. Sekarang login sebagai administrator pertama, masukkan informasi organisasi, dan pastikan proses booking berjalan sesuai kebutuhan.
+
+**Di halaman ini**
+
+- [Apa yang dilakukan pada fase ini?](#apa-yang-dilakukan-pada-fase-ini)
+- [Sebelum mulai](#sebelum-mulai)
+- [Login administrator pertama dan amankan instalasi](#login-administrator-pertama-dan-amankan-instalasi)
+- [Pemeriksaan sebelum mengundang pengunjung](#pemeriksaan-sebelum-mengundang-pengunjung)
+- [Instalasi siap digunakan jika](#instalasi-siap-digunakan-jika)
+- [Langkah berikutnya](#langkah-berikutnya)
+
+## Apa yang dilakukan pada fase ini?
+
+Website sudah terbit, tetapi belum siap digunakan pengunjung sebelum administrator login dan memeriksa aturan booking organisasi. Fase ini memastikan akun administrator sudah benar dan halaman booking menampilkan informasi yang sesuai.
 
 ## Sebelum mulai
 
@@ -17,7 +30,9 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 7. Biarkan `LEGACY_KEY_AUTH_ENABLED=false` dan aktifkan MFA/2FA pada akun Google admin.
 8. Backup Spreadsheet dan dokumentasikan kepemilikan akun serta secret.
 
-## Checklist akhir
+## Pemeriksaan sebelum mengundang pengunjung
+
+Lakukan checklist ini bersama administrator teknis. Tujuannya memastikan website, layanan Cloudflare, dan backend Google sudah saling terhubung dengan benar.
 
 - [ ] GET Apps Script `/exec` mengembalikan JSON tersanitasi.
 - [ ] Script Properties Apps Script berisi webhook secret yang cocok, OAuth Client ID dan email Super Admin.
@@ -30,9 +45,9 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 - [ ] Admin dapat login dengan akun Google bootstrap.
 - [ ] Backup Spreadsheet dan kepemilikan akun terdokumentasi.
 
-## Selesai jika
+## Instalasi siap digunakan jika
 
-Semua langkah pada fase ini sudah selesai dan hasilnya sudah diverifikasi.
+Administrator dapat login, pengaturan organisasi sudah benar, halaman booking publik dapat dibuka, dan administrator teknis sudah memastikan semua item checklist berhasil. Sebelum mengumumkan website kepada pengunjung, lakukan uji coba terbatas bersama tim terlebih dahulu.
 
 ## Langkah berikutnya
 

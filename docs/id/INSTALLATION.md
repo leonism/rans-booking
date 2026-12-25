@@ -1,8 +1,24 @@
 # Instalasi RAnS Booking
 
-Halaman ini menjadi titik awal untuk menyiapkan environment RAnS Booking yang baru. Proses instalasi dibagi menjadi enam fase agar setiap bagian dapat diselesaikan dan diperiksa sebelum melanjutkan ke tahap berikutnya.
+Panduan ini membantu Anda menerbitkan website RAnS Booking baru untuk organisasi. Ikuti keenam fase secara berurutan. Setiap fase menjelaskan apa yang sedang disiapkan, apa yang perlu tersedia sebelumnya, dan cara memeriksa hasilnya.
 
 > **Penting:** Gunakan resource Google dan Cloudflare milik organisasi. Jangan memakai ulang deployment Apps Script, spreadsheet, OAuth client, webhook secret, Worker, atau kredensial produksi milik organisasi lain. Jangan pernah menyimpan secret di repository. Untuk pengujian, gunakan spreadsheet dan deployment Apps Script staging yang terpisah.
+
+**Di halaman ini**
+
+- [Sebelum mulai](#sebelum-mulai)
+- [Pilih jalur instalasi](#pilih-jalur-instalasi)
+- [Tahapan instalasi](#tahapan-instalasi)
+- [Apa saja yang akan disiapkan?](#apa-saja-yang-akan-disiapkan)
+- [Komponen yang di-deploy](#komponen-yang-di-deploy)
+- [Urutan yang disarankan](#urutan-yang-disarankan)
+- [Dokumentasi terkait](#dokumentasi-terkait)
+
+## Sebelum mulai
+
+Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan GitHub milik organisasi. Beberapa langkah menggunakan terminal untuk menjalankan perintah. Jika ini pertama kalinya Anda memasang RAnS dan belum terbiasa dengan tools tersebut, minta administrator teknis mendampingi proses instalasi.
+
+**Anda tidak perlu memahami semua istilah teknis sebelum mulai.** Setiap fase akan menjelaskan istilah yang digunakan dan apa yang perlu dilakukan.
 
 ## Pilih jalur instalasi
 
@@ -19,6 +35,10 @@ Halaman ini menjadi titik awal untuk menyiapkan environment RAnS Booking yang ba
 | [04. Deploy frontend](/id/installation/04-frontend) | Membuat project Cloudflare Pages dan mengatur alamat gateway. | Website booking publik dan halaman administrator tersedia. |
 | [05. Inisialisasi sistem](/id/installation/05-initialize) | Login sebagai administrator pertama, mengatur sistem, dan melakukan pemeriksaan akhir. | Instalasi inti RAnS Booking sudah diverifikasi. |
 | [06. Otomatisasi dan pemeliharaan](/id/installation/06-automation) | Mengatur deployment opsional melalui GitHub Actions dan mendokumentasikan kepemilikan konfigurasi. | Proses deployment lebih konsisten dan operasional siap diserahterimakan. |
+
+## Apa saja yang akan disiapkan?
+
+Anda tidak perlu memahami cara kerja internal setiap komponen untuk memasangnya. Langkah-langkah instalasi akan menghubungkan semuanya. Bagian ini menjelaskan fungsi utama setiap komponen dengan bahasa sederhana.
 
 ## Komponen yang di-deploy
 
@@ -42,7 +62,7 @@ Browser pengunjung
   -> Gmail / Google Calendar (jika diaktifkan)
 ~~~
 
-Worker harus menggunakan Apps Script sebagai upstream produksi. Pages Functions memerlukan runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`. Pengaturan koneksi AI dan aturan wajib konfirmasi aksi tersedia terpisah di [Integrasi AI Agent](/id/AI_AGENT).
+Website menggunakan Cloudflare untuk meneruskan request booking ke backend Google. Koneksi antarlayanan ini akan diatur pada Fase 2 sampai 4. Integrasi AI Agent yang bersifat opsional dijelaskan terpisah pada [Integrasi AI Agent](/id/AI_AGENT).
 
 ## Urutan yang disarankan
 

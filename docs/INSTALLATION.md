@@ -1,8 +1,24 @@
 # RAnS Booking Installation
 
-This is the starting point for deploying a new RAnS Booking environment. The installation is divided into six phases so you can complete, verify, and understand one part of the system before moving to the next.
+This guide walks you through publishing a new RAnS Booking website for your organization. Follow the six phases in order. Each phase explains what you are setting up, what you need beforehand, and how to check that it worked.
 
 > **Important:** Use organization-owned Google and Cloudflare resources. Never reuse another organization's Apps Script deployment, spreadsheet, OAuth client, webhook secret, Worker, or production credentials. Never commit secrets. Use a separate test spreadsheet and Apps Script deployment for testing.
+
+**On this page**
+
+- [Before you start](#before-you-start)
+- [Choose your installation path](#choose-your-installation-path)
+- [Installation phases](#installation-phases)
+- [What will be set up for you](#what-will-be-set-up-for-you)
+- [What gets deployed](#what-gets-deployed)
+- [Recommended sequence](#recommended-sequence)
+- [Related documentation](#related-documentation)
+
+## Before you start
+
+You will need someone with access to your organization's Google, Cloudflare, and GitHub accounts. Some steps use a command-line terminal. If you are installing RAnS for the first time and are not familiar with these tools, ask your technical administrator to work through the steps with you.
+
+**You do not need to understand every technical term before you begin.** Each phase explains the terms it uses and what you need to do.
 
 ## Choose your installation path
 
@@ -19,6 +35,10 @@ This is the starting point for deploying a new RAnS Booking environment. The ins
 | [04. Deploy the frontend](/installation/04-frontend) | Create the Cloudflare Pages project and configure its gateway origin. | A public booking website and administrator entry point. |
 | [05. Initialize the system](/installation/05-initialize) | Sign in as the first administrator, configure the system, and run final checks. | A verified core RAnS Booking installation. |
 | [06. Automation and maintenance](/installation/06-automation) | Configure optional GitHub Actions deployment and document configuration ownership. | A repeatable deployment process and operational handover. |
+
+## What will be set up for you
+
+You do not need to understand the internal design of each component to install the system. The steps will connect them together. This section simply explains what each part does.
 
 ## What gets deployed
 
@@ -42,7 +62,7 @@ Visitor browser
   -> Gmail / Google Calendar (configured side effects)
 ~~~
 
-The Worker must use Apps Script as its production upstream. Pages Functions require the runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`. AI clients connect to the Worker `/mcp` endpoint; AI setup and mandatory confirmation rules are documented separately in [AI Agent Integration](/AI_AGENT).
+The website uses Cloudflare to send booking requests to the Google backend. You will connect these services during Phases 2 to 4. Optional AI-agent setup is documented separately in [AI Agent Integration](/AI_AGENT).
 
 ## Recommended sequence
 

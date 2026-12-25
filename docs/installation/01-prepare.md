@@ -1,6 +1,14 @@
 # Phase 1: Prepare the Environment
 
-Prepare the accounts, local tools, and repository before creating any cloud resources.
+Prepare the accounts and tools that will be used to publish your organization's own RAnS Booking website.
+
+**On this page**
+
+- [Before you begin](#before-you-begin)
+- [Accounts and prerequisites](#accounts-and-prerequisites)
+- [Clone and prepare the repository](#clone-and-prepare-the-repository)
+- [Check that Phase 1 is complete](#check-that-phase-1-is-complete)
+- [Next step](#next-step)
 
 ## Before you begin
 
@@ -15,9 +23,9 @@ Prepare accounts you control:
 - Google Cloud project access to create an OAuth 2.0 Web Client ID.
 - Cloudflare account with Pages and Workers enabled.
 - Google account email for the initial Super Admin. It may be the deployer account.
-- Node.js 22 or newer, npm, Git, and a terminal.
+- Node.js 22 or newer, npm, Git, and a terminal (the app where you type commands). If you are not comfortable using a terminal, ask your technical administrator to complete the command-line steps with you.
 
-Choose the Pages production hostname before creating OAuth credentials, for example `https://<project>.pages.dev`. Add every development and production frontend origin to the OAuth client.
+Decide the website address you want to use. If you do not have a custom domain, use the free Cloudflare address ending in `.pages.dev`. You will create the Pages project in Phase 4. Write down the project name because you will need its address when setting up Google Sign-In in Phase 2.
 
 ## Clone and prepare the repository
 
@@ -26,16 +34,14 @@ git clone https://github.com/leonism/rans-booking.git
 cd rans-booking
 git switch main
 npm ci
-cp .env.example .env
 ~~~
 
-Do not use the repository's existing live endpoints or credentials as the backend for a new organization.
+**Important:** You are downloading the software files only. This does not publish the website or connect it to an existing RAnS installation. Do not reuse another organization's live connection details or credentials.
 
-For isolated local development, leave `VITE_WEBHOOK_URL` blank and ensure browser storage does not contain an old `rans-config` webhook URL. Local Express uses in-memory data and is not a durable production database.
 
-## Complete when
+## Check that Phase 1 is complete
 
-You have completed the instructions in this phase and verified the expected result.
+You should now have access to the required Google, Cloudflare, and GitHub accounts, the required tools installed, and a local copy of the RAnS Booking project. No website has been published yet.
 
 ## Next step
 
