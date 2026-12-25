@@ -3,7 +3,7 @@
 > **Historical engineering record:** this audit captures earlier findings. It is not a current installation procedure. For current service ownership and request flow, use [Integration Architecture](./INTEGRATION_ARCHITECTURE.md).
 
 > [!NOTE]
-> **Historical design snapshot:** this audit records an earlier integration phase. Its findings about missing Worker configuration, legacy tool names, and absent deployment automation are not the current implementation. The deployed architecture is documented in [Integration Architecture](./INTEGRATION_ARCHITECTURE.md), [Remote MCP Server](./MCP_SERVER.md), and [Fresh Installation](../FRESH_INSTALL.md). Retained below for historical decision traceability.
+> **Historical design snapshot:** this audit records an earlier integration phase. Its findings about missing Worker configuration, legacy tool names, and absent deployment automation are not the current implementation. The deployed architecture is documented in [Integration Architecture](./INTEGRATION_ARCHITECTURE.md), [Remote MCP Server](./MCP_SERVER.md), and [Fresh Installation](../INSTALLATION.md). Retained below for historical decision traceability.
 
 # Integration Architecture Audit (REST API + Remote MCP)
 
