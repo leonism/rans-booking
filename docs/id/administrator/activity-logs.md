@@ -1,27 +1,35 @@
 ---
 title: Log Aktivitas
-description: Filter, tinjau, dan ekspor aktivitas administratif yang tercatat.
+description: Menelusuri dan mengunduh catatan aktivitas administrator.
 ---
 
 # Log Aktivitas
 
-Tab **Log Aktivitas** mencatat aktivitas autentikasi, akses, reservasi, konfigurasi, dan automasi.
+Menu **Log Aktivitas** membantu Anda menelusuri aktivitas yang tercatat di sistem, seperti login, perubahan akses, pengelolaan reservasi, perubahan konfigurasi, dan proses otomatis.
 
 ## Memfilter catatan
 
-Panel filter mendukung pencarian teks, jenis tindakan, aktor, tanggal mulai/akhir, hasil, dan jenis target. Pilih **Terapkan filter** untuk menjalankan query atau **Reset** untuk menghapus filter. Jumlah hasil ditampilkan bersama daftar.
+Anda bisa mempersempit daftar menggunakan pencarian teks, jenis tindakan, pelaku, rentang tanggal, hasil tindakan, atau jenis data yang menjadi sasaran. Pilih **Terapkan filter** untuk menampilkan hasil. Untuk menghapus semua filter dan memulai lagi, pilih **Reset**.
 
-## Meninjau catatan
+Jumlah catatan yang sesuai dengan filter akan ditampilkan bersama daftar hasil.
 
-1. Gunakan filter untuk mempersempit daftar.
-2. Perluas baris atau buka detail.
-3. Tinjau waktu, tindakan, aktor, target, hasil, dan detail yang tersedia.
-4. Bandingkan kejadian dengan reservasi atau konfigurasi saat ini.
+## Membaca detail aktivitas
 
-Detail dapat memuat identitas/role aktor, target, request ID, IP/user-agent, dan nilai sebelumnya/baru jika direkam. Tidak semua kejadian memiliki seluruh field.
+1. Gunakan filter untuk menemukan aktivitas yang dicari.
+2. Perluas baris atau buka detail aktivitas.
+3. Periksa waktu kejadian, tindakan, pelaku, sasaran, hasil, dan keterangan yang tersedia.
+4. Jika perlu, cocokkan catatan tersebut dengan data reservasi atau konfigurasi saat ini.
 
-## Refresh, halaman, dan ekspor
+Detail aktivitas dapat memuat identitas dan peran pelaku, data sasaran, request ID, alamat IP, informasi browser, serta nilai sebelum dan sesudah perubahan jika memang direkam. Tidak semua catatan memiliki seluruh informasi tersebut.
 
-Gunakan **Segarkan** untuk memuat ulang query dan **Sebelumnya/Berikutnya** untuk berpindah halaman. **Ekspor CSV** tersedia jika diizinkan dan ada hasil. Mode demo lokal berbasis browser tidak menyediakan riwayat audit server.
+## Memuat ulang, berpindah halaman, dan ekspor
 
-Catatan audit mengonfirmasi bahwa kejadian direkam, bukan bahwa email downstream atau operasi kalender eksternal berhasil. Melihat log memerlukan permission audit-view; ekspor memerlukan `audit.export`. Perlakukan ekspor sebagai informasi sensitif. Lihat [Troubleshooting](../TROUBLESHOOTING).
+Pilih **Segarkan** untuk memuat ulang hasil pencarian. Gunakan **Sebelumnya** dan **Berikutnya** untuk berpindah halaman. Jika akun Anda diizinkan dan ada data yang bisa diunduh, tombol **Ekspor CSV** akan tersedia.
+
+Mode demo lokal yang menyimpan data di browser tidak menyediakan riwayat audit dari server.
+
+Catatan audit menunjukkan bahwa suatu kejadian telah dicatat oleh sistem. Catatan tersebut tidak otomatis membuktikan bahwa email atau tindakan pada kalender eksternal berhasil dilakukan.
+
+Untuk melihat catatan audit, akun memerlukan hak akses melihat audit. Untuk mengunduhnya, akun memerlukan audit.export. Simpan file ekspor dengan hati-hati karena isinya dapat memuat informasi sensitif.
+
+Jika ada aktivitas yang tidak Anda kenali, simpan waktu kejadian dan request ID yang tersedia, lalu ikuti prosedur pemeriksaan internal. Lihat [Troubleshooting](../TROUBLESHOOTING).

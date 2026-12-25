@@ -1,6 +1,4 @@
-# Authentication, RBAC, and Audit Trail
-
-> **Bahasa Indonesia:** Dokumen ini diterjemahkan ke Bahasa Indonesia. Istilah teknis, nama field/API, dan kode tetap dipertahankan.
+# Autentikasi, Hak Akses (RBAC), dan Catatan Audit
 
 Dokumen ini menjelaskan model autentikasi [Google Sign-In](./GLOSSARY.md#oauth--google-sign-in), [Role-Based Access Control](./GLOSSARY.md#rbac-role-based-access-control) (RBAC) yang bisa dikonfigurasi, dan audit trail admin yang diimplementasikan di RAnS Booking.
 
@@ -50,7 +48,7 @@ RAnS Booking memakai **Google Identity Services (GIS)** untuk autentikasi admin.
 
 Otorisasi adalah **RBAC yang ditegakkan backend**. Pengecekan [permission](./GLOSSARY.md#permission) di [frontend](./GLOSSARY.md#frontend) hanya untuk tampilan. Setiap operasi terlindungi di [Apps Script](./GLOSSARY.md#apps-script-gas) dan Express menyelesaikan identitas aktor dari [session](./GLOSSARY.md#session) server lalu memeriksa izin yang dibutuhkan.
 
-## 2. Arsitektur Autentikasi
+## 2. Cara Kerja Autentikasi
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -135,7 +133,7 @@ This document includes three Mermaid diagrams; each explains a different auth/RB
 | Mindmap | [4. Model RBAC](#4-model-rbac) | RBAC structure at a glance: verified Google identity maps to provisioned users/roles/permissions; backend checks the required permission per action (frontend checks are presentation-only); privileged and operational actions are recorded in `ActivityLogs` with actor/target/outcome. |
 | Flowchart | [11.2 Rollback](#112-rollback) | Safe rollout/recovery path: deploy new auth/RBAC version → keep legacy bridge temporarily → verify Google Sign-In → provision users/roles and confirm audit logs → disable legacy bridge. If issues occur, recover by fixing OAuth/provisioning, redeploying the previous Apps Script version, or keeping additive RBAC/audit sheets intact (no audit-history deletion). |
 
-## 3. Bootstrap Super Admin
+## 3. Menyiapkan Super Admin Pertama
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -159,7 +157,7 @@ Behavior:
 > [!TIP]
 > Keep at least 2 active Super Admins. After Google Sign-In is verified in production, disable legacy key auth (`LEGACY_KEY_AUTH_ENABLED=false`; Express prod default is disabled).
 
-## 4. Model RBAC
+## 4. Pengaturan Hak Akses (RBAC)
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -196,7 +194,7 @@ mindmap
       Access denied events
 ```
 
-### 4.1 Role Default
+### 4.1 Peran Bawaan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -207,7 +205,7 @@ mindmap
 | **Booking Manager** | Booking/calendar/email operations | No config/system/user-role management. |
 | **Viewer** | Read-only monitoring | View-only; no export by default. |
 
-### 4.2 Katalog Izin
+### 4.2 Daftar Hak Akses
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -227,7 +225,7 @@ mindmap
 > `audit.export`. Both are enforced in the action layer and hidden in the UI
 > when absent.
 
-### 4.3 Aturan Otorisasi
+### 4.3 Aturan Pemeriksaan Hak Akses
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -240,7 +238,7 @@ mindmap
 - Permission/role/status changes revoke affected active sessions for immediate effect.
 - **Self-profile edit:** an authenticated user may update their own `displayName`, `username`, and avatar through the existing user-update/avatar path (`update_admin_user` / `PATCH /api/admin/users/:id`, `upload_profile_avatar` / profile avatar API) even without `users.edit`. Role/status/other-user edits still require the corresponding permissions. Username rules: required, 3–32 chars, `[A-Za-z0-9._-]`, no spaces, case-insensitive unique. Avatar uploads are stored as Drive-backed avatar files (private, resolved server-side) and shown in the admin profile/navbar account UI. Profile-only edits refresh session snapshots; role/status changes revoke sessions.
 
-## 5. Audit Trail
+## 5. Catatan Audit
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -275,7 +273,7 @@ New columns appended for backward-compatible migration:
 20. `IP Address`
 21. `User Agent`
 
-### 5.2 Aksi yang Dicatat
+### 5.2 Aktivitas yang Dicatat
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -296,7 +294,7 @@ The audit log includes authentication, authorization, access management, and ope
 - CSV export includes new fields.
 - Retention/pruning continues to work on the `Timestamp` column.
 
-## 6. UI Admin
+## 6. Tampilan Administrator
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -304,7 +302,7 @@ The audit log includes authentication, authorization, access management, and ope
 - **Akses & Peran** tab: manage users, roles, permissions, and sessions (visible based on permissions). Users can edit their own display name and username from **Akun Admin**; sensitive changes remain permission-gated.
 - **Log Aktivitas**: shows actor identity, role, target, outcome, previous/new values, request metadata, and expandable details; supports filters and CSV export.
 
-## 7. Setup Google OAuth
+## 7. Menyiapkan Google OAuth
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -399,7 +397,7 @@ Example manifest:
 
 > The key scope for Google ID token verification is `https://www.googleapis.com/auth/script.external_request`. After changing the manifest or permissions, run a function to reauthorize and deploy a **New version** of the web app.
 
-## 10. Langkah Deployment
+## 10. Langkah Penerapan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 

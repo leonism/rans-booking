@@ -1,9 +1,9 @@
-# Runbook Operasional Produksi RAnS Booking
+# Panduan Operasional Produksi RAnS Booking
 
 ## Cakupan
 Panduan troubleshooting read-only untuk alur produksi Worker + GAS. Structured log Worker tidak menyimpan secret, confirmation code, body request/response, atau PII pengunjung. Detail audit notifikasi di sheet Logs GAS juga diminimalkan; sheet audit terlindungi masih dapat memuat atribusi administrator untuk akuntabilitas.
 
-## Korelasi request
+## Melacak request
 - Worker selalu membuat UUID server sebagai `requestId` canonical dan mengembalikannya pada body/header response.
 - `x-request-id` dari client yang valid hanya disimpan sebagai nilai diagnostik terpisah `clientRequestIdHash` berbentuk SHA-256. Nilai mentah tidak dicatat dan tidak menjadi audit key canonical.
 - Worker meneruskan `requestId` canonical ke payload webhook GAS dan header `x-request-id`, termasuk panggilan MCP.
@@ -16,12 +16,12 @@ Gunakan `x-request-id` untuk menghubungkan:
 2. Log Worker (`api_result` / event error).
 3. Baris audit GAS (`Logs.requestId`) / baris error.
 
-## Field log yang aman (Worker)
+## Data yang aman dicatat di log Worker
 Diizinkan: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` adalah metadata diagnostik opsional dan bukan identitas authoritative.
 
 Jangan pernah mencatat webhook secret, MCP confirmation token, confirmation code, auth token, body request/response, email, nomor telepon, nama, atau catatan pengunjung.
 
-## Konfigurasi Cloudflare Workers Logs (baseline ter-deploy)
+## Pengaturan Cloudflare Workers Logs saat ini
 
 Konfigurasi Worker saat ini di `workers/booking-mcp/wrangler.jsonc` mengaktifkan structured log persisten, menonaktifkan invocation log dan trace, serta melakukan redaksi query string. Baseline yang digunakan:
 
@@ -51,7 +51,7 @@ Alasan:
 - Menonaktifkan trace otomatis. Trace tidak diperlukan untuk jalur audit Worker-ke-GAS saat ini dan dapat mengumpulkan metadata outbound tambahan.
 - Tidak ada Logpush, tujuan telemetry eksternal, Tail Worker, capture body request, atau service tambahan.
 
-### Penggunaan dan retensi paket Free
+### Batas penggunaan dan masa simpan paket Free
 Batas Workers Logs yang dipublikasikan Cloudflare untuk Workers Free:
 - Ingestion Observability harian 0,5 GB (500 MB) per akun, dibagi dengan produk Observability lain yang didukung.
 - Retensi tujuh hari.
@@ -59,7 +59,7 @@ Batas Workers Logs yang dipublikasikan Cloudflare untuk Workers Free:
 
 Pantau penggunaan ingestion pada level akun setelah aktivasi. Jika mendekati batas, kurangi sampling hanya setelah dampaknya pada cakupan audit dipahami. Jangan beralih ke plan berbayar atau tujuan eksternal tanpa persetujuan terpisah.
 
-### Checklist verifikasi setelah deployment
+### Pemeriksaan setelah deployment
 Untuk instalasi baru, selesaikan pemeriksaan berikut setelah deploy. Untuk Worker produksi yang sudah berjalan, ulangi setelah perubahan observability/configuration yang disetujui.
 
 1. Pastikan pengaturan Worker menunjukkan Logs aktif, invocation logs nonaktif, redaksi query string aktif, dan Traces nonaktif.
@@ -73,21 +73,21 @@ Untuk instalasi baru, selesaikan pemeriksaan berikut setelah deploy. Untuk Worke
 
 Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses troubleshooting produksi. Jangan mengekspor atau membagikan log mentah di luar kanal operasional yang disetujui.
 
-## Kegagalan umum
+## Masalah yang sering terjadi
 - `401/403 AUTH_*` dari proxy: admin token tidak ada/tidak valid; GAS adalah otoritas autentikasi.
 - `503 SERVICE_UNAVAILABLE`: konfigurasi webhook URL/secret tidak ada atau upstream tidak dapat dijangkau.
 - `502 UPSTREAM_ERROR`: GAS mengembalikan payload non-JSON/tidak sesuai.
 - Create/cancel/reschedule booking dapat mengembalikan `sideEffects.committed=true` dengan hasil notification dan calendar terpisah. Create melaporkan notifikasi pengunjung/admin terpisah; cancel/reschedule melaporkan notification sebagai satu kanal. Nilai: `ok`, `failed`, atau `skipped`.
 - `warnings[]` memakai kode eksplisit seperti `NOTIFICATION_FAILED` dan `CALENDAR_SYNC_FAILED`. Mutasi booking sudah committed ketika warning ini dikembalikan. Perlakukan sebagai rekonsiliasi pasca-commit, bukan booking gagal.
 
-## Pemeriksaan read-only
+## Pemeriksaan tanpa mengubah data
 - `GET /api/health`
 - `GET /api/config`
 - `GET /api/slots?date=YYYY-MM-DD`
 - `POST /api/webhook/proxy` dengan `{"action":"get_booking_config"}` (read-only)
 - MCP `initialize`, `tools/list`, `get_booking_config`
 
-## Jalur audit
+## Menelusuri catatan audit
 - Action GAS `get_logs` memerlukan permission admin terautentikasi `audit.view` (read-only).
 - Mengembalikan baris sheet Logs dengan filter dan pagination; gunakan `actionFilter` serta pencarian Booking ID untuk memisahkan hasil notifikasi.
 - Action notifikasi lifecycle pengunjung meliputi `EMAIL_PENDING_REGISTRATION`, `EMAIL_APPROVAL`, `EMAIL_SCHEDULE_CHANGE`, `EMAIL_CANCELLATION`, `EMAIL_REJECTION`, `EMAIL_REMINDER`, dan `EMAIL_THANK_YOU`.
@@ -96,7 +96,7 @@ Batasi akses Cloudflare Observability hanya untuk operator yang memerlukan akses
 - Status `sent` berarti pemanggilan `GmailApp.sendEmail()` selesai tanpa exception dan Gmail menerima permintaan pengiriman. Ini bukan bukti email masuk inbox, dibaca, atau tidak mengalami bounce.
 - Jangan ekspos `get_logs` atau sheet Logs melalui endpoint publik.
 
-## Rekonsiliasi notifikasi
+## Mencocokkan status notifikasi
 1. Mulai dari warning response Worker dan `requestId` canonical; cari baris audit GAS terkait menggunakan Booking ID dan, jika tersedia, request ID.
 2. Periksa action notifikasi pengunjung dan admin secara terpisah. `failed` berarti pemanggilan send melempar exception; `skipped` berarti tidak dicoba karena konfigurasi nonaktif atau tidak memenuhi syarat.
 3. Jangan mengirim ulang notifikasi secara manual sebelum memeriksa status booking, log, dan kemungkinan email yang sudah terkirim.

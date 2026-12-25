@@ -1,38 +1,40 @@
 ---
 title: Kalender
-description: Tinjau reservasi berdasarkan tanggal dan kelola ketersediaan kalender.
+description: Melihat jadwal reservasi dan memeriksa ketersediaan berdasarkan tanggal.
 ---
 
 # Kalender
 
-Kalender merupakan tampilan berdasarkan tanggal yang melengkapi Beranda. Kalender tidak menggantikan detail reservasi.
+Menu **Kalender** membantu Anda melihat reservasi berdasarkan tanggal. Gunakan kalender untuk memeriksa jadwal dan kapasitas. Untuk mengelola data reservasi secara lengkap, buka detailnya atau gunakan menu Beranda.
 
-## Tampilan
+## Pilihan tampilan
 
-- **Bulan:** berpindah ke bulan sebelumnya/berikutnya, kembali ke hari ini, dan memilih tanggal.
-- **Minggu:** meninjau rentang tujuh hari dan berpindah satu minggu.
-- **Agenda:** meninjau hari ini, besok, 7 hari ke depan, atau 30 hari ke depan.
+- **Bulanan:** berpindah ke bulan sebelumnya atau berikutnya, kembali ke hari ini, lalu memilih tanggal.
+- **Mingguan:** melihat jadwal selama tujuh hari dan berpindah dari satu minggu ke minggu berikutnya.
+- **Agenda:** melihat daftar jadwal hari ini, besok, tujuh hari ke depan, atau 30 hari ke depan.
 
-Tanggal terpilih digunakan oleh ringkasan dan panel reservasi harian. Indikator dapat menunjukkan hari buka, mendekati kuota, penuh, diblokir/tutup, atau sudah lewat.
+Tanggal yang dipilih akan menjadi acuan ringkasan dan daftar reservasi harian. Penanda pada kalender dapat menunjukkan hari operasional, kapasitas yang hampir penuh, kapasitas penuh, tanggal yang diblokir atau tutup, serta tanggal yang sudah lewat.
 
-## Meninjau hari
+## Memeriksa jadwal harian
 
-1. Buka **Kalender** dan pilih tampilan.
-2. Navigasikan ke tanggal atau rentang agenda.
-3. Pilih tanggal.
-4. Tinjau ringkasan dan daftar reservasi.
-5. Buka reservasi untuk melihat detail dan tindakan yang diizinkan.
+1. Buka menu **Kalender**, lalu pilih tampilan yang diinginkan.
+2. Cari tanggal atau rentang waktu yang ingin diperiksa.
+3. Pilih tanggal tersebut.
+4. Lihat ringkasan dan daftar reservasi pada hari itu.
+5. Pilih reservasi untuk membuka detail dan melihat tindakan yang tersedia.
 
-Panel harian berada di samping kalender pada layar lebar dan tersusun di bawahnya pada layar kecil.
+Di layar komputer, panel jadwal harian tampil di samping kalender. Di ponsel, panel tersebut muncul di bawah kalender.
 
-## Perubahan ketersediaan
+## Mengubah ketersediaan
 
-Kontrol tanggal hanya muncul jika akun diizinkan mengelola konfigurasi kalender. Sebelum memblokir atau membuka tanggal, periksa reservasi yang ada, hari/jam operasional, istirahat, tanggal blokir, aturan berulang, acara khusus, dan kapasitas. Pastikan tanggal tepat, terapkan perubahan jika kontrol aktif, lalu periksa kembali hasilnya.
+Kontrol untuk mengubah tanggal hanya muncul jika akun Anda memiliki hak untuk mengelola konfigurasi kalender.
 
-Perubahan ketersediaan memengaruhi booking baru. Perubahan tersebut tidak otomatis membatalkan atau menjadwalkan ulang reservasi yang sudah ada.
+Sebelum membuka atau memblokir tanggal, periksa terlebih dahulu reservasi yang sudah ada, hari dan jam operasional, jam istirahat, tanggal yang diblokir, aturan penutupan berulang, acara khusus, serta kapasitas. Pastikan tanggal yang dipilih sudah benar, lakukan perubahan, lalu periksa kembali hasilnya.
 
-## Tindakan dan permission
+Perubahan ketersediaan berlaku untuk pemesanan baru. Reservasi yang sudah terdaftar tidak otomatis dibatalkan atau dijadwalkan ulang.
 
-Tampilan kalender dapat menyediakan tindakan menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai tidak hadir, sesuai status dan permission. Melihat dan mengelola kalender merupakan kemampuan berbeda.
+## Tindakan dan hak akses
 
-Detail dan sinkronisasi event kalender dikonfigurasi di [Notifikasi](./notifications). Untuk perbedaan tanggal/jam, periksa zona waktu dan format tampilan di [Pengaturan](./system-settings), lalu tinjau aturan di [Reservasi](./reservation-setup).
+Bergantung pada status reservasi dan hak akses akun, kalender dapat menyediakan tindakan untuk menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai pengunjung tidak hadir. Hak untuk melihat kalender berbeda dengan hak untuk mengubahnya.
+
+Pengaturan detail dan sinkronisasi Google Calendar tersedia di menu [Notifikasi](./notifications). Jika tanggal atau jam terlihat tidak sesuai, periksa zona waktu dan format tampilan di [Pengaturan](./system-settings), lalu tinjau aturan jadwal di [Reservasi](./reservation-setup).

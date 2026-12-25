@@ -1,31 +1,35 @@
 ---
 title: Notifikasi
-description: Konfigurasikan notifikasi pengunjung/admin, automasi, kalender, dan template email.
+description: Mengatur email pengunjung dan administrator, pengingat otomatis, kalender, dan template email.
 ---
 
 # Notifikasi
 
-Tab **Notifikasi** memiliki lima bagian konfigurasi yang terlihat.
+Menu **Notifikasi** memiliki lima bagian untuk mengatur pesan yang dikirim kepada pengunjung dan administrator, termasuk pengingat serta sinkronisasi kalender.
 
-- **Notifikasi Pengunjung:** email untuk pengunjung. Periksa event yang diaktifkan dan alamat pengunjung pada reservasi.
-- **Notifikasi Admin:** penerima administrator dan pengaturan tingkat layanan. Pastikan penerima berwenang menerima informasi operasional.
-- **Perilaku Otomatisasi:** pengingat, pesan terima kasih, dan perilaku otomatis lainnya. Tinjau pemicu dan waktu.
-- **Pengaturan Kalender:** sinkronisasi Google Calendar dan detail event. Gunakan uji koneksi jika tersedia.
-- **Template Email Notifikasi:** pemilihan template, edit subjek/isi, pemformatan, penyisipan variabel, pratinjau, dan reset.
+- **Notifikasi Pengunjung:** mengatur email yang diterima pengunjung. Periksa jenis pemberitahuan yang aktif dan alamat email pada data reservasi.
+- **Notifikasi Admin:** mengatur penerima email administrator. Pastikan hanya orang yang berkepentingan yang menerima informasi operasional.
+- **Perilaku Otomatisasi:** mengatur pengingat, pesan terima kasih, dan tindakan otomatis lainnya. Periksa pemicu serta waktu pengirimannya.
+- **Pengaturan Kalender:** mengatur sinkronisasi Google Calendar dan detail acara. Gunakan fitur uji koneksi jika tersedia.
+- **Template Email Notifikasi:** memilih dan mengubah template, mengedit subjek serta isi email, menyisipkan variabel, melihat pratinjau, dan mengembalikan template ke pengaturan awal.
 
-## Mengedit template email
+## Mengubah template email
 
-1. Buka Template Email Notifikasi dan pilih jenis pesan.
-2. Periksa subjek dan isi.
-3. Pertahankan variabel template yang didukung. Jangan menghapus atau mengganti nama variabel tanpa memastikan renderer mendukungnya.
-4. Periksa pratinjau jika tersedia.
-5. Simpan dan tunggu hasilnya.
-6. Kirim email uji hanya jika kontrol tersedia dan akun memiliki permission yang diperlukan.
+1. Buka **Template Email Notifikasi**, lalu pilih jenis email yang ingin diubah.
+2. Periksa bagian subjek dan isi pesan.
+3. Pastikan variabel bawaan yang didukung sistem tetap ada. Jangan menghapus atau mengganti nama variabel sebelum memastikan sistem masih bisa membacanya.
+4. Lihat pratinjau jika tersedia.
+5. Klik **Simpan** dan tunggu sampai aplikasi menampilkan hasilnya.
+6. Kirim email percobaan jika tombolnya tersedia dan akun Anda memiliki hak akses yang diperlukan.
 
-Reset mengganti template terpilih dengan konten default dan memerlukan konfirmasi. Editor juga dapat menyediakan tindakan salin dan undo.
+Tindakan reset akan mengembalikan template yang dipilih ke isi bawaan dan biasanya meminta konfirmasi terlebih dahulu. Editor juga dapat menyediakan fitur salin dan urungkan perubahan.
 
-## Penyimpanan dan permission
+## Menyimpan perubahan dan hak akses
 
-Edit konfigurasi umumnya memerlukan `config.edit`; pengiriman email uji memerlukan `emails.send_test`. Keduanya terpisah. Sebagian pengaturan tetap dapat dilihat dalam mode hanya-baca. Gunakan Simpan/Batal dan buka kembali bagian untuk memverifikasi.
+Mengubah konfigurasi umumnya memerlukan hak akses config.edit, sedangkan mengirim email percobaan memerlukan emails.send_test. Keduanya merupakan hak akses yang berbeda. Sebagian pengaturan tetap bisa dilihat meskipun akun tidak diizinkan mengubahnya.
 
-Jika email pengunjung hilang, periksa Notifikasi Pengunjung, email reservasi, dan integrasi pengiriman. Jika email admin hilang, periksa penerima. Jika pengingat tidak sesuai, periksa Perilaku Otomatisasi. Jika event kalender hilang, periksa Pengaturan Kalender. Untuk template, pertahankan variabel wajib dan periksa pratinjau. Lihat [Troubleshooting](../TROUBLESHOOTING).
+Gunakan tombol **Simpan** atau **Batal** sesuai kebutuhan. Setelah menyimpan, buka kembali bagian tersebut untuk memastikan perubahan sudah diterapkan.
+
+Jika email pengunjung tidak terkirim, periksa Notifikasi Pengunjung, alamat email pada reservasi, dan layanan pengiriman email. Jika email administrator tidak diterima, periksa daftar penerimanya. Jika pengingat waktunya keliru, periksa Perilaku Otomatisasi. Jika acara kalender tidak muncul, periksa Pengaturan Kalender. Untuk template email, pastikan variabel yang diperlukan tidak terhapus dan lihat kembali pratinjaunya.
+
+Jika masalah belum teratasi, buka [Troubleshooting](../TROUBLESHOOTING).

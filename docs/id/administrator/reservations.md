@@ -1,40 +1,51 @@
 ---
 title: Beranda
-description: Pantau aktivitas booking harian dan kelola reservasi pengunjung.
+description: Memantau aktivitas harian dan mengelola reservasi pengunjung.
 ---
 
 # Beranda
 
-Tab pertama administrator adalah **Beranda**. Kode masih menggunakan ID internal `bookings`, tetapi label yang terlihat adalah Beranda. Halaman ini menggabungkan ringkasan dasbor dan daftar reservasi.
+Beranda adalah menu pertama yang muncul saat administrator membuka portal. Di dalam kode, menu ini masih memakai ID internal bookings, tetapi nama yang tampil di aplikasi adalah **Beranda**. Halaman ini menggabungkan ringkasan aktivitas dan daftar reservasi.
 
-## Dasbor
+## Ringkasan aktivitas
 
-Empat kartu KPI dapat ditampilkan: **Status** (jumlah berdasarkan status), **Mendatang** (beban reservasi dibanding kapasitas harian), **Tujuan** (rincian tujuan kunjungan), dan **Tren** (tren pendaftaran). Urutan kartu dapat diubah sebagai preferensi pribadi. Memilih ringkasan pending membuka reservasi yang menunggu.
+Ada empat kartu ringkasan yang bisa ditampilkan:
 
-## Menemukan reservasi
+- **Status:** jumlah reservasi menurut statusnya.
+- **Mendatang:** jumlah reservasi yang akan datang dibandingkan kapasitas harian.
+- **Tujuan:** ringkasan tujuan kunjungan.
+- **Tren:** perkembangan jumlah pendaftaran.
 
-1. Buka **Beranda** dan pilih filter status.
-2. Cari pengunjung atau reservasi. Di desktop, pencarian global dapat dibuka dengan `Ctrl+K` atau `⌘K`.
-3. Ubah urutan hasil jika diperlukan.
-4. Buka hasil untuk memeriksa pengunjung, jadwal, tujuan, catatan, status, dan tindakan.
+Urutan kartu bisa diatur sesuai preferensi masing-masing. Jika Anda memilih ringkasan reservasi yang masih menunggu, aplikasi akan membuka daftar reservasi terkait.
 
-Daftar menyesuaikan ukuran layar, berupa tabel pada layar besar dan kartu pada layar kecil. Hapus pencarian dan filter jika reservasi tidak ditemukan.
+## Mencari reservasi
 
-## Membuat reservasi manual
+1. Buka **Beranda**, lalu pilih filter status yang ingin dilihat.
+2. Ketik nama pengunjung atau informasi reservasi pada kolom pencarian. Di komputer, tekan Ctrl+K atau ⌘K untuk membuka pencarian cepat.
+3. Ubah urutan daftar jika diperlukan.
+4. Pilih salah satu hasil untuk melihat data pengunjung, jadwal, tujuan, catatan, status, dan tindakan yang tersedia.
 
-1. Pilih tindakan buat reservasi. Pada mobile, tindakan dapat muncul sebagai tombol plus di navigasi bawah; pada desktop gunakan tombol buat mengambang.
-2. Lengkapi kontak pengunjung dan detail reservasi.
-3. Pilih tanggal dan jam yang tersedia, periksa kembali, lalu kirim.
-4. Kembali ke Beranda dan verifikasi reservasi serta statusnya.
+Di layar komputer, daftar ditampilkan dalam bentuk tabel. Di ponsel, tampilannya berubah menjadi kartu agar lebih mudah dibaca. Jika reservasi belum ditemukan, coba hapus kata pencarian dan filter yang sedang aktif.
 
-Tindakan ini dibatasi permission. Formulir mengikuti aturan ketersediaan, kapasitas, dan kebijakan reservasi.
+## Membuat reservasi secara manual
+
+1. Pilih tombol untuk membuat reservasi. Di ponsel, tombol ini bisa tampil sebagai ikon plus di navigasi bawah. Di komputer, gunakan tombol buat reservasi.
+2. Isi informasi kontak pengunjung dan detail kunjungannya.
+3. Pilih tanggal serta jam yang masih tersedia. Periksa kembali semua informasi sebelum mengirim.
+4. Setelah tersimpan, kembali ke Beranda dan pastikan reservasi muncul dengan status yang benar.
+
+Fitur ini hanya bisa digunakan oleh akun yang memiliki hak akses untuk membuat reservasi. Formulir tetap mengikuti aturan jadwal, kapasitas, dan kebijakan pemesanan yang berlaku.
 
 ## Mengelola reservasi
 
-Buka detail terlebih dahulu. Bergantung pada status, kebijakan, dan permission, tindakan dapat mencakup menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai tidak hadir. Detail dapat menampilkan riwayat status dan sinkronisasi kalender. Sebagian tindakan memerlukan konfirmasi. Perubahan status/jadwal yang didukung dapat menyediakan waktu undo, tetapi efek email atau kalender eksternal belum tentu dapat dibatalkan.
+Buka detail reservasi terlebih dahulu. Tindakan yang tersedia bergantung pada status reservasi, kebijakan, dan hak akses akun. Anda mungkin bisa menyetujui, menolak, menjadwalkan ulang, membatalkan, menyelesaikan, atau menandai pengunjung tidak hadir.
 
-## Ekspor dan permission
+Detail reservasi dapat menampilkan riwayat perubahan status dan informasi sinkronisasi kalender. Beberapa tindakan meminta konfirmasi sebelum dijalankan. Untuk perubahan tertentu, tersedia waktu singkat untuk mengurungkan tindakan. Namun, email atau perubahan pada kalender eksternal yang sudah terkirim belum tentu bisa ditarik kembali.
 
-**Ekspor CSV** mengekspor hasil yang sedang difilter jika tersedia dan diizinkan. Kontrol dinonaktifkan jika tidak ada hasil. Melihat, membuat, mengekspor, menyetujui, menolak, membatalkan, menyelesaikan, dan menjadwalkan ulang dikontrol permission secara terpisah. Izin melihat tidak otomatis berarti izin mengubah.
+## Ekspor data dan hak akses
 
-Jika hasil tindakan belum jelas, buka kembali data sebelum mencoba lagi agar tidak terjadi operasi ganda. Lihat [Troubleshooting](../TROUBLESHOOTING).
+Jika diizinkan, tombol **Ekspor CSV** akan mengunduh data sesuai filter yang sedang digunakan. Tombol ini tidak aktif jika tidak ada data yang bisa diunduh.
+
+Hak untuk melihat, membuat, mengunduh, menyetujui, menolak, membatalkan, menyelesaikan, dan menjadwalkan ulang reservasi diatur secara terpisah. Jadi, akun yang boleh melihat reservasi belum tentu boleh mengubahnya.
+
+Jika hasil suatu tindakan belum jelas, buka kembali reservasi untuk memeriksa statusnya sebelum mencoba lagi. Cara ini membantu mencegah tindakan yang sama terkirim dua kali. Jika mengalami kendala, lihat [Troubleshooting](../TROUBLESHOOTING).

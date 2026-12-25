@@ -1,25 +1,25 @@
 ---
 title: Administrator
-description: Panduan praktis untuk delapan tab administrator RAnS Booking yang terlihat.
+description: Panduan mengelola RAnS Booking melalui menu administrator.
 ---
 
 # Administrator
 
-Panduan ini mencakup portal administrasi di `/buna/` dan mengikuti delapan tab yang terlihat. Akses menggunakan permission: akun Anda mungkin tidak menampilkan semua tab atau tindakan, dan server memeriksa permission saat tindakan dikirim.
+Di sini Anda bisa mempelajari menu-menu yang tersedia di halaman administrator RAnS Booking (/buna/). Menu dan tindakan yang muncul bisa berbeda, tergantung hak akses akun Anda. Sistem juga akan memeriksa hak akses setiap kali Anda melakukan perubahan.
 
-| Tab yang terlihat | Panduan |
+| Menu | Yang bisa Anda lakukan |
 |---|---|
-| [Beranda](./reservations) | Dasbor, mencari/membuat reservasi, tindakan status, ekspor |
-| [Kalender](./calendar) | Tampilan bulan, minggu, agenda, kapasitas harian, ketersediaan |
-| [Reservasi](./reservation-setup) | Ketersediaan, jadwal operasional, pengecualian, kuota, formulir, alur booking |
-| [Notifikasi](./notifications) | Notifikasi pengunjung/admin, automasi, kalender, template email |
-| [Log Aktivitas](./activity-logs) | Filter, detail kejadian, pagination, ekspor CSV |
-| [Akses & Peran](./access-roles) | Akun admin, role, permission, sesi |
-| [Profil](./profile) | Profil pribadi, bahasa/tampilan, preferensi notifikasi |
-| [Pengaturan](./system-settings) | Konten publik, organisasi, keamanan, tampilan, integrasi |
+| [Beranda](./reservations) | Melihat ringkasan, mencari dan membuat reservasi, memperbarui status, serta mengunduh data |
+| [Kalender](./calendar) | Melihat jadwal bulanan, mingguan, dan agenda; memeriksa kapasitas serta ketersediaan |
+| [Reservasi](./reservation-setup) | Mengatur jam operasional, tanggal khusus, kuota, formulir, dan aturan pemesanan |
+| [Notifikasi](./notifications) | Mengatur email pengunjung dan administrator, pengingat otomatis, kalender, serta template email |
+| [Log Aktivitas](./activity-logs) | Menelusuri aktivitas, melihat detail, memfilter, dan mengunduh catatan |
+| [Akses & Peran](./access-roles) | Mengelola akun administrator, peran, hak akses, dan sesi login |
+| [Profil](./profile) | Memperbarui profil, bahasa, tampilan, dan pilihan notifikasi pribadi |
+| [Pengaturan](./system-settings) | Mengatur informasi publik, data organisasi, keamanan, format, dan integrasi |
 
-Mulai dari [Beranda](./reservations), lalu pelajari [Kalender](./calendar) dan [Reservasi](./reservation-setup) sebelum mengubah aturan booking. Tinjau [Notifikasi](./notifications) sebelum mengubah pesan atau integrasi kalender. Baca [Akses & Peran](./access-roles) sebelum memprovisikan staf. Gunakan [Log Aktivitas](./activity-logs) untuk menyelidiki perubahan. Lengkapi [Profil](./profile) dan tinjau [Pengaturan](./system-settings) sesuai kebutuhan.
+Sebaiknya mulai dari [Beranda](./reservations) untuk mengenal aktivitas reservasi. Setelah itu, pelajari [Kalender](./calendar) dan [Reservasi](./reservation-setup) sebelum mengubah jadwal atau aturan pemesanan. Periksa [Notifikasi](./notifications) sebelum mengubah email atau sinkronisasi kalender. Jika perlu menambah atau mengubah akses staf, buka [Akses & Peran](./access-roles). Riwayat perubahan bisa ditelusuri melalui [Log Aktivitas](./activity-logs).
 
-Pastikan akun aktif dan status data/sinkronisasi sebelum perubahan operasional. Periksa permission, verifikasi data sebelum menyimpan, dan uji alur booking publik setelah perubahan ketersediaan, kuota, atau kebijakan reservasi.
+Sebelum melakukan perubahan, pastikan akun Anda masih aktif dan data sudah tersinkron. Periksa kembali nilai yang akan disimpan. Setelah mengubah jadwal, kuota, atau aturan pemesanan, coba alur reservasi dari sisi pengunjung untuk memastikan semuanya berjalan sebagaimana mestinya.
 
-Gunakan halaman bersama [Troubleshooting & Referensi](../TROUBLESHOOTING). [Administrator Guide versi lama](../ADMIN-GUIDE) tetap tersedia sebagai referensi tambahan.
+Untuk kendala umum, silakan lihat [Troubleshooting](../TROUBLESHOOTING). [Panduan Administrator versi lama](../ADMIN-GUIDE) masih tersedia sebagai arsip.

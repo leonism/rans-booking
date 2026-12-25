@@ -1,30 +1,36 @@
 ---
 title: Akses & Peran
-description: Kelola akun administrator, role, permission, dan sesi.
+description: Mengelola akun administrator, peran, hak akses, dan sesi login.
 ---
 
 # Akses & Peran
 
-Tab ini mengelola akun administrator dan permission role. Backend menegakkan permission secara terpisah dari tampilan antarmuka.
+Menu **Akses & Peran** digunakan untuk mengelola akun administrator dan menentukan tindakan apa saja yang boleh dilakukan setiap peran. Hak akses tetap diperiksa oleh server, bukan hanya oleh tampilan aplikasi.
 
-Terdapat dua bagian yang terlihat. Bagian pengelolaan akun menggunakan label **Akses & Peran** pada antarmuka Bahasa Indonesia. Bagian kedua berlabel **Peran & Izin**. Bagian dapat disembunyikan jika akun tidak memiliki izin melihatnya; jika hanya satu bagian tersedia, sub-navigasi mungkin tidak ditampilkan.
+Ada dua bagian di dalam menu ini. Bagian pertama mengelola akun administrator, sedangkan bagian kedua mengelola peran dan hak akses. Bagian yang terlihat bisa berbeda sesuai hak akses akun Anda. Jika hanya satu bagian yang boleh dibuka, pilihan sub-menu mungkin tidak ditampilkan.
 
-## Akses & Peran: akun administrator
+## Mengelola akun administrator
 
-Akun ditampilkan sebagai tabel desktop atau kartu mobile. Bergantung pada permission, Anda dapat menambahkan administrator dengan email Google, nama lengkap, username, dan role awal; meninjau identitas, role, status, dan login Google terakhir; mengedit detail atau role; menonaktifkan akun; mencabut sesi; atau menghapus akun.
+Di komputer, daftar akun ditampilkan sebagai tabel. Di ponsel, daftar akan menyesuaikan menjadi kartu.
 
-Pastikan email Google benar dan tetapkan role dengan hak minimum. Pastikan identitas target sebelum menonaktifkan, mencabut sesi, atau menghapus. Tindakan destruktif menggunakan dialog konfirmasi.
+Bergantung pada hak akses, Anda dapat menambahkan administrator baru dengan mengisi email Google, nama tampilan, username, dan peran awal. Anda juga dapat memeriksa identitas, peran, status akun, serta waktu login Google terakhir. Tindakan lain yang mungkin tersedia adalah mengubah detail akun atau perannya, menonaktifkan akun, mencabut sesi login, dan menghapus akun.
 
-## Peran & Izin
+Sebelum menambahkan akun, pastikan alamat email Google sudah benar. Berikan peran dengan hak akses secukupnya sesuai tanggung jawab orang tersebut. Sebelum menonaktifkan, mencabut sesi, atau menghapus akun, periksa kembali identitas akun yang dipilih. Tindakan yang berdampak besar akan meminta konfirmasi.
 
-Daftar role menampilkan jumlah permission tiap role. Pilih role untuk melihat atau mengedit nama, deskripsi, dan kelompok permission. Bergantung pada permission, Anda dapat membuat role, mengedit detail, menetapkan permission, menyimpan, atau menghapus role.
+## Mengatur peran dan hak akses
 
-Role bawaan Super Admin dilindungi dari pengeditan/penghapusan biasa. Role juga dapat dilindungi dari penghapusan selama masih ditetapkan kepada pengguna. Pemeriksaan hanya-baca dapat tersedia tanpa izin edit.
+Daftar peran menampilkan nama peran beserta jumlah hak akses yang dimilikinya. Pilih salah satu peran untuk melihat atau mengubah nama, keterangan, dan daftar hak akses yang dikelompokkan berdasarkan fungsi.
 
-## Administrasi aman
+Jika diizinkan, Anda dapat membuat peran baru, mengubah detailnya, memilih hak akses, menyimpan perubahan, atau menghapus peran.
 
-Operasi pengguna dan role menggunakan kelompok permission terpisah: `users.view/create/edit/suspend/delete/assign_roles` dan `roles.view/create/edit/delete/assign_permissions`. Pengelolaan sesi menggunakan `system.manage_sessions`. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengelola sesi dapat dibatasi secara independen.
+Peran bawaan **Super Admin** dilindungi sehingga tidak bisa diubah atau dihapus melalui pengelolaan biasa. Peran yang masih digunakan oleh akun administrator lain juga bisa ditolak saat akan dihapus. Akun yang hanya memiliki hak untuk melihat tetap dapat memeriksa informasi tanpa mengubahnya.
 
-Jangan berbagi akun administrator. Berikan akses minimum, verifikasi target, periksa dampak perubahan role pada tab/tindakan yang terlihat, dan cabut sesi jika akses harus dihentikan.
+## Menjaga keamanan akses
 
-Manajemen akses tidak tersedia dalam mode demo lokal. Gunakan Google Sign-In dan backend yang dikonfigurasi untuk pengelolaan akun sungguhan. Lihat [Troubleshooting](../TROUBLESHOOTING) dan [Autentikasi & Akses](../AUTHENTICATION).
+Hak akses untuk akun dan peran diatur secara terpisah. Contohnya, users.view/create/edit/suspend/delete/assign_roles mengatur tindakan terhadap akun administrator, sedangkan roles.view/create/edit/delete/assign_permissions mengatur pengelolaan peran. Pengelolaan sesi menggunakan system.manage_sessions.
+
+Jangan menggunakan satu akun bersama-sama. Berikan hak akses secukupnya, periksa kembali akun sebelum melakukan perubahan, dan pastikan dampak perubahan peran terhadap menu maupun tindakan yang tersedia. Jika akses seseorang harus dihentikan, cabut sesi login sesuai prosedur.
+
+Pengelolaan akun dan peran tidak tersedia dalam mode demo lokal. Untuk mengelola akun sungguhan, gunakan Google Sign-In dan backend yang sudah dikonfigurasi.
+
+Lihat juga [Troubleshooting](../TROUBLESHOOTING) dan [Autentikasi & Hak Akses](../AUTHENTICATION).

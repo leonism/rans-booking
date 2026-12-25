@@ -1,26 +1,34 @@
 ---
 title: Profil
-description: Kelola profil, preferensi pribadi, dan preferensi notifikasi.
+description: Mengatur informasi profil, tampilan, bahasa, dan notifikasi pribadi.
 ---
 
 # Profil
 
-Tab **Profil** memiliki tiga bagian yang terlihat: **Profil**, **Preferensi**, dan **Notifikasi**.
+Menu **Profil** memiliki tiga bagian: **Profil**, **Preferensi**, dan **Notifikasi**. Pengaturan di sini berlaku untuk akun Anda sendiri, bukan untuk seluruh sistem.
 
 ## Profil
 
-Perbarui nama tampilan dan username. Email dan role merupakan informasi hanya-baca. Kontrol avatar menerima PNG, JPEG, atau WebP jika tersedia. Gunakan **Simpan** untuk field profil dan **Batal** untuk membuang edit yang belum disimpan. Unggah avatar merupakan tindakan terpisah dan dapat langsung tersimpan.
+Anda dapat mengubah nama tampilan dan username. Alamat email serta peran akun hanya bisa dilihat, tidak bisa diubah dari bagian ini.
 
-Ikuti pesan validasi username pada formulir aktif. Jangan mengandalkan batas validasi dari panduan lama jika formulir saat ini menampilkan aturan berbeda.
+Jika tersedia, Anda juga bisa mengunggah foto profil dalam format PNG, JPEG, atau WebP. Perubahan nama dan username disimpan melalui tombol **Simpan**. Gunakan **Batal** jika ingin membuang perubahan yang belum disimpan. Unggah foto profil merupakan tindakan terpisah dan bisa langsung diterapkan.
+
+Ikuti petunjuk validasi username yang muncul pada formulir. Jika aturan di aplikasi berbeda dengan panduan lama, ikuti aturan yang ditampilkan saat ini.
 
 ## Preferensi
 
-Pilih bahasa akun (**Indonesia** atau **English**) dan tampilan (**Terang**, **Gelap**, atau **Sistem**), lalu simpan. Tampilan Sistem mengikuti pengaturan perangkat.
+Pilih bahasa yang ingin digunakan (**Indonesia** atau **English**) dan tampilan aplikasi (**Terang**, **Gelap**, atau **Sistem**), lalu simpan perubahan. Jika memilih **Sistem**, tampilan akan mengikuti pengaturan perangkat Anda.
 
 ## Notifikasi
 
-Switch preferensi akun mencakup email booking baru, booking disetujui, booking dibatalkan, pengingat booking, dan ringkasan harian. Preferensi pribadi ini berbeda dari aturan pengiriman dan template sistem pada [Notifikasi](./notifications).
+Anda bisa memilih pemberitahuan email pribadi yang ingin diterima, seperti email saat ada reservasi baru, reservasi disetujui, reservasi dibatalkan, pengingat kunjungan, dan ringkasan harian.
 
-## Simpan dan pemulihan
+Pilihan ini hanya mengatur email yang Anda terima sebagai pengguna akun. Pengaturan email untuk pengunjung dan seluruh administrator tetap dikelola melalui menu [Notifikasi](./notifications).
 
-Halaman menunjukkan perubahan yang belum disimpan serta kontrol Simpan/Batal. Draft lokal dapat dipulihkan setelah refresh; periksa nilainya sebelum menyimpan. Kontrol dapat dinonaktifkan pada mode demo atau ketika API preferensi akun tidak tersedia. Lihat [Troubleshooting](../TROUBLESHOOTING).
+## Menyimpan dan memulihkan perubahan
+
+Aplikasi akan memberi tahu jika masih ada perubahan yang belum disimpan. Gunakan **Simpan** untuk menerapkannya atau **Batal** untuk membuang perubahan tersebut.
+
+Jika halaman dimuat ulang, draft lokal mungkin masih bisa dipulihkan. Periksa kembali isinya sebelum menyimpan. Beberapa kontrol mungkin tidak aktif saat menggunakan mode demo atau ketika API preferensi akun tidak tersedia.
+
+Jika perubahan tidak tersimpan, lihat [Troubleshooting](../TROUBLESHOOTING).
