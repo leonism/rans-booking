@@ -22,6 +22,8 @@ Now publish the website. This is the address visitors will open to make bookings
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 **Cloudflare Pages** hosts the website people open in their browser. The **Worker** from Phase 3 handles the requests the website sends to the booking system.
 
 The setting `RANS_BOOKING_GATEWAY_ORIGIN` tells Pages where to find that Worker. It is an address, not a password. Copy the Worker address from Phase 3 and paste it into this setting.
@@ -30,11 +32,15 @@ The setting `RANS_BOOKING_GATEWAY_ORIGIN` tells Pages where to find that Worker.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Complete Phase 3. Keep the Worker address and Google Sign-In Client ID nearby. These are connection details, not passwords. Never enter either of the private backend passwords into the website build settings.
 
 ## Deploy the frontend and Pages Functions
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ### Create the Pages project
 
@@ -72,11 +78,16 @@ The project includes small Pages Functions that forward website requests to the 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Open the Cloudflare Pages address in a browser. The public booking page should load. The `/api/health` address should show a successful response, and `/buna/` should display the Google Sign-In option. You now have a published website, but finish Phase 5 before inviting visitors to use it.
 
 ## Next step
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Continue to [Phase 5: Initialize the System](/installation/05-initialize).
+
 

@@ -27,6 +27,8 @@ This document describes the deployed integration architecture, not the earlier d
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 ~~~text
 Visitor browser
   -> Cloudflare Pages static frontend
@@ -49,6 +51,8 @@ Google Sheets through Apps Script is the production source of truth. The Worker 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 | Component | Source | Responsibility |
 |---|---|---|
 | Frontend | React/Vite `src/` | Public booking wizard and admin UI |
@@ -63,6 +67,8 @@ Google Sheets through Apps Script is the production source of truth. The Worker 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Pages Functions read `RANS_BOOKING_GATEWAY_ORIGIN` at runtime. Set it to the Worker origin only, for example `https://<worker-host>`. Do not include `/api` or `/mcp`. A Cloudflare service binding `BOOKING_MCP` is supported if deliberately configured; the standard repository deployment uses the origin variable.
 
 If the origin is empty, Pages Functions return `SERVICE_UNAVAILABLE`. If it points back to the Pages host, they reject the loop to avoid recursive proxying.
@@ -70,6 +76,8 @@ If the origin is empty, Pages Functions return `SERVICE_UNAVAILABLE`. If it poin
 ## Worker configuration
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 Non-secret variables:
 
@@ -92,6 +100,8 @@ Set secrets with Wrangler. Never put them in `wrangler.jsonc`, Pages build varia
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 The Worker exposes:
 
 | Method | Path | Purpose |
@@ -110,6 +120,8 @@ The public Worker REST API exposes no admin endpoints. Pages `/api/*` proxy pres
 ## MCP surface
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 Endpoint: `POST /mcp` using Streamable HTTP. Server card routes:
 
@@ -133,6 +145,8 @@ Tokens expire after five minutes. The used-JTI map is isolate-local, not a globa
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 | BookingService method | Apps Script action |
 |---|---|
 | `getConfig` | `get_booking_config` |
@@ -148,6 +162,8 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - Public booking create does not require a visitor account.
 - Existing booking lookup/reschedule/cancel require `bookingId` and `confirmationCode`.
 - Wrong capability values return a generic not-found response.
@@ -161,6 +177,8 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 1. Create a dedicated Spreadsheet and Apps Script project.
 2. Generate and deploy `google-apps-script/Code.gs`.
 3. Set Apps Script Script Properties including OAuth client ID, bootstrap admin email and webhook secret.
@@ -171,4 +189,5 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 8. Verify health, public privacy fields, server card, tools/list and admin Google Sign-In.
 
 See [Fresh Installation](../INSTALLATION.md), [AI Agent Integration](../AI_AGENT.md), [Remote MCP Server](./MCP_SERVER.md), and [Integration Security](./SECURITY.md).
+
 

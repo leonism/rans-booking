@@ -30,6 +30,8 @@ are exposed.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 | Tool | Auth | Annotations | Behavior |
 | --- | --- | --- | --- |
 | `get_booking_config` | none | `readOnlyHint: true` | Sanitized public config |
@@ -52,6 +54,8 @@ safe structured payload; backend calls are not made for schema failures.
 ## Confirmation flow for state-changing tools
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 `create_booking`, `reschedule_booking`, and `cancel_booking` require explicit
 human confirmation that is enforced server-side.
@@ -93,6 +97,8 @@ Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy Worker sec
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 `lookup_booking`, `reschedule_booking`, and `cancel_booking` require
 `bookingId` and `confirmationCode`. Wrong IDs/codes return generic `NOT_FOUND`.
 Responses never include `confirmationCode`, admin notes, other visitors' PII,
@@ -101,6 +107,8 @@ or private configuration.
 ## Example JSON-RPC flow
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 Initialize:
 
@@ -155,6 +163,8 @@ Confirm using the returned `confirmationToken` with the same arguments plus
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Old names (`booking_get_rules`, `booking_list_slots`, `booking_create`,
 `booking_get`, `booking_reschedule`, `booking_cancel`) are removed. Clients
 must use the six names above.
@@ -163,10 +173,13 @@ must use the six names above.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 ```bash
 cd workers/booking-mcp
 npm run typecheck
 npx wrangler dev
 # connect an MCP inspector or client to http://localhost:8787/mcp
 ```
+
 
