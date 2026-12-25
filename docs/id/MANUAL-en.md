@@ -1,11 +1,5 @@
----
-title: Manual (Indonesia)
----
+# Legacy English manual route
 
-<script setup>
-if (typeof window !== 'undefined') {
-  window.location.replace('/docs/id/MANUAL-id' + window.location.search + window.location.hash)
-}
-</script>
+This page is retained for older bookmarks. The English administrator and operator procedures are maintained in the [Administrator Guide](../ADMIN-GUIDE.md). Visitor instructions are in the [User Guide](../USERGUIDE.md).
 
-Mengalihkan ke [Manual (Indonesia)](./MANUAL-id)...
+[Versi Bahasa Indonesia](./ADMIN-GUIDE.md).

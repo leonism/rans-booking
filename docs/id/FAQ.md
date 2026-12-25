@@ -2,7 +2,9 @@
 
 Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pengunjung publik dan admin/operator).
 
-> **Terkait:** lihat [`USERGUIDE.md`](./USERGUIDE.md) untuk panduan langkah demi langkah, [`README.md`](./README) untuk operasi/deployment, dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
+> [English version](../FAQ.md)
+
+> **Terkait:** pengunjung dapat mengikuti [`USERGUIDE.md`](./USERGUIDE.md); staf dan administrator perlu menggunakan [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md). Lihat [beranda dokumentasi](./index.md), [Pemecahan Masalah](./TROUBLESHOOTING.md), dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
 
 ## Daftar Isi
 
@@ -22,7 +24,7 @@ Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pen
 > **Catatan:** Jawaban di bawah mencerminkan perilaku aplikasi saat ini. Jika berbeda, cek mode [backend](./GLOSSARY.md#backend) (webhook/API/local), konfigurasi aktif, dan versi [Apps Script](./GLOSSARY.md#apps-script-gas) yang di-deploy.
 
 > [!TIP]
-> Triage cepat: pastikan mode (webhook/API/local), lalu cek config aktif, lalu `ping_test`/`version` Apps Script. Banyak laporan "bug" ternyata deployment lama atau environment salah.
+> Triage cepat: periksa Pages `GET /api/health`, pastikan `RANS_BOOKING_GATEWAY_ORIGIN` menunjuk ke Worker yang benar, lalu cek mode upstream Worker dan `ping_test`/`version` Apps Script. Banyak masalah berasal dari deployment lama atau variable environment yang salah.
 
 ## 1. Untuk pengunjung
 
@@ -73,6 +75,10 @@ A: Ikuti status resmi reservasi. Jika masih `pending`, tunggu keputusan operator
 **Q: Apa itu Hari Event Khusus?**  
 A: Tanggal yang dikonfigurasi untuk tujuan event/festif tertentu (mis. hari jadi RAnS, Maulid Nabi, Idul Fitri). Mode `full_day` menutup tujuan normal sepanjang hari dan mengunci wizard ke tujuan event; mode `time_window` hanya mereservasi rentang waktu event, tujuan normal tetap bisa booking di luar rentang itu.
 
+
+**Q: Kalender menampilkan angka pada tanggal yang sudah lewat. Apakah itu kuota yang masih tersedia?**  
+A: Untuk hari operasional yang sudah lewat, kalender menampilkan **catatan okupansi historis** (x/y) dengan tampilan redup untuk evaluasi, bukan slot yang masih dapat dipesan.
+
 ## 2. Untuk admin/operator
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
@@ -90,14 +96,48 @@ A: Pastikan pesan simpan mengonfirmasi tersimpan ke tujuan yang benar (mis. Goog
 A: Cek status booking, izin role Anda, dan validasi slot/kapasitas/aturan. Beberapa aksi hanya valid untuk status tertentu.
 
 **Q: Undo/Urungkan tidak mengirim notifikasi lagi?**  
-A: Benar. Undo memulihkan status+catatan admin dan memakai `skipNotification` agar aksi notifikasi tidak terkirim ulang; sinkronisasi kalender tetap berjalan.
+A: Tidak. Aksi perubahan status/jadwal admin meminta konfirmasi terlebih dahulu, lalu menyediakan jendela Undo selama 8 detik. Selama jendela ini status, jadwal, dan email belum difinalisasi. Jika Undo dipilih sebelum finalisasi, tidak ada notifikasi yang dikirim. Jika timer habis atau toast ditutup, aksi difinalisasi dan efek email/kalender terkait berjalan satu kali jika diaktifkan dan memenuhi syarat. Jika Undo dilakukan setelah commit dimulai/selesai, sistem memulihkan status/catatan/jadwal sebelumnya dengan `skipNotification` sehingga email tidak dikirim ulang. Sinkronisasi kalender tetap berjalan agar event sesuai dengan booking yang dipulihkan.
 
 **Q: Kalender Google tidak sinkron.**  
 A: Cek `calendarSettings.enabled`, izin Calendar pada Apps Script, deployment versi terbaru, dan status sinkron di detail booking. Gunakan **Resync Kalender** (mode webhook) jika tersedia.
 
+
+**Q: Apakah admin dapat menjadwalkan ulang booking yang sudah berstatus approved?**  
+A: Bisa jika toggle **Allow reschedule when Approved** (allowApprovedScheduleEdit) aktif di **System Configuration → Reservation Flow**. Default-nya nonaktif. Sistem tetap memvalidasi slot dan kapasitas. Jika tanggal/waktu tidak berubah, hasilnya unchanged tanpa menulis ulang data, mengirim email, atau membuat log baru. Jika berubah, email perubahan jadwal dan sinkronisasi kalender dapat berjalan sesuai konfigurasi.
+
+**Q: Mengapa reschedule booking pending atau approved gagal?**  
+A: Periksa toggle allowPendingScheduleEdit atau allowApprovedScheduleEdit, role/permission, status booking, serta validasi slot tujuan (kapasitas slot/harian, lead time, hari tutup, tanggal blokir, time blocker, atau aturan kebijakan). Jika tanggal dan waktu tidak berubah, sistem dapat menganggapnya unchanged.
+
+**Q: Apakah reschedule mengubah status booking?**  
+A: Tidak. Reschedule mengubah tanggal/slot dan mungkin memicu email perubahan jadwal atau sinkronisasi kalender. Status booking tetap sama selama tindakan tersebut valid.
+
+**Q: Apa perbedaan status declined, cancelled, dan no_show?**  
+A: declined berarti permintaan ditolak saat peninjauan; cancelled berarti reservasi dibatalkan oleh admin/pengunjung sesuai kebijakan; no_show berarti pengunjung yang sudah disetujui tidak hadir. Ketiganya menutup reservasi tanpa kunjungan selesai, tetapi konteks operasional dan pelaporannya berbeda.
+
+**Q: Kapan saya harus memilih completed dibanding no_show?**  
+A: Gunakan completed jika kunjungan benar-benar berlangsung. Gunakan no_show jika pengunjung tidak hadir pada jadwal yang disetujui. Jangan memakai cancelled untuk kasus tidak hadir agar laporan tetap akurat.
+
+**Q: Apakah booking yang sudah ada otomatis dibatalkan ketika tanggal ditutup atau diblokir?**  
+A: Tidak. Penutupan/blokir mencegah reservasi baru pada tanggal tersebut, tetapi tidak otomatis membatalkan booking yang sudah ada. Tindak lanjuti booking yang terdampak secara manual jika diperlukan.
+
+**Q: Apakah admin dapat membuat booking di luar aturan publik?**  
+A: Bergantung pada konfigurasi pengecualian admin, misalnya override lead time, slot/hari, atau blocked slot. Backend tetap melakukan validasi. Pengecualian hanya berlaku jika secara eksplisit diizinkan konfigurasi.
+
+**Q: Dapatkah saya mengubah nama tampilan atau username sendiri?**  
+A: Bisa. Buka **Akses & Peran → Admin Accounts**, temukan baris **Your account**, lalu pilih **Edit profile**. Anda dapat mengubah **Display name** dan **Username** tanpa permission users.edit. Username harus 3–32 karakter, hanya huruf/angka/titik/underscore/hyphen, tanpa spasi, dan harus unik. Perubahan role/status pengguna lain tetap memerlukan permission yang sesuai.
+
+**Q: Kapan fitur Block This Date atau Close This Date digunakan?**  
+A: Gunakan untuk penutupan mendadak pada tanggal tertentu saat meninjau hari tersebut di **Calendar & Density → Daily Detail**, misalnya ada kegiatan internal, pemeliharaan, kondisi operasional darurat, atau kebutuhan menahan booking baru. Tindakan ini memblokir tanggal dari reservasi baru. Booking yang sudah ada tidak otomatis dibatalkan dan tanggal dapat dibuka kembali.
+
+**Q: Apa bedanya Block This Date dan Closures & Date Blocks di System Configuration?**  
+A: Block This Date di Daily Detail adalah shortcut operasional untuk tanggal yang sedang dipilih, dengan konteks kapasitas dan reservasi aktif. Closures & Date Blocks di **System Configuration → Availability** adalah modul gabungan untuk mengelola (1) tanggal tutup sepanjang hari yang langsung disimpan dan dapat di-undo, serta (2) blokir rentang waktu pada tanggal tertentu yang disimpan bersama konfigurasi. Pola penutupan berulang dikelola terpisah sebagai recurring patterns.
+
+**Q: Mengapa Log Aktivitas menampilkan Automation sebagai aktor?**  
+A: Field Aktor mencatat siapa atau apa yang memicu tindakan. Identitas admin yang login muncul jika tindakan dilakukan dari UI. Automation muncul jika pekerjaan terjadwal Apps Script yang menjalankannya, misalnya otomatis menyelesaikan booking approved setelah masa tenggang atau mengirim email terima kasih susulan untuk booking completed yang thankYouSent-nya masih false. Aksi yang sama dapat memiliki aktor berbeda sesuai pemicunya.
+
 ### Kenapa `npm run dev` menampilkan/mengubah data Google Sheet asli?
 
-Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` (di `.env`, lihat `.env.example`) atau webhook URL tersimpan di admin (`localStorage` `rans-config`, diset di `/buna`) menunjuk ke Apps Script `/exec` asli, frontend memakai **webhook mode** dan membaca/menulis Sheet asli.
+Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` atau webhook URL tersimpan di `rans-config` menunjuk ke Apps Script `/exec` asli, request frontend memakai backend webhook terkonfigurasi. Di produksi, browser memanggil Pages Function same-origin yang mem-proxy ke Worker; Worker mengautentikasi dengan webhook secret Apps Script sebelum meneruskan request ke GAS. Konfigurasi live tetap dapat membaca/menulis Sheet produksi.
 
 Untuk sandbox terisolasi:
 - kosongkan `VITE_WEBHOOK_URL` lalu restart dev;
@@ -120,6 +160,37 @@ A: Pastikan URL `/exec` benar, deployment web app aktif (**Execute as: Me**, aks
 **Q: Perbedaan mode webhook / API / local?**  
 A: `webhook` = Google Sheets + Apps Script (durable, produksi). `api` = Express lokal/self-hosted in-memory. `local` = browser-local demo.
 
+
+**Q: Mengapa fitur baru masih menampilkan Unknown action setelah saya memperbarui Code.gs?**  
+A: Menempelkan kode di editor Apps Script belum cukup. Jalankan **Deploy → Manage deployments → Edit → New version → Deploy** agar URL /exec menggunakan versi terbaru. Setelah itu, jalankan test ping atau refresh portal admin.
+
+**Q: Mengapa Activity Log kosong atau menampilkan pesan unsupported?**  
+A: Server activity log tersedia pada mode webhook/API. Mode browser-local tidak menyimpan audit server. Pada mode webhook/API, hapus filter, perluas rentang tanggal, dan periksa retensi audit (securitySettings.auditRetentionDays).
+
+**Q: Mengapa test email gagal?**  
+A: Pastikan backend email Apps Script/Gmail sudah dikonfigurasi dan memiliki izin yang diperlukan. Pada local server mode non-Apps Script, pengiriman test email mungkin tidak didukung. Periksa pesan error, Apps Script execution log, dan konfigurasi penerima admin.
+
+**Q: Apakah email terima kasih selalu dikirim setelah booking selesai?**  
+A: Tidak selalu. Email terima kasih bergantung pada konfigurasi notifikasi/otomasi, kelayakan booking, dan flag thankYouSent untuk mencegah duplikasi. Undo yang menggunakan skipNotification juga tidak mengirim ulang email notifikasi.
+
+**Q: Apakah email status selalu dikirim saat status berubah?**  
+A: Tidak. Pengiriman bergantung pada event dan konfigurasi. Approval/decline/perubahan jadwal dapat mengirim email sesuai template dan toggle. Status no_show dan cancelled tidak mengirim email status; completed mengirim email terima kasih hanya jika memenuhi syarat dan belum pernah dikirim. Undo menggunakan skipNotification.
+
+**Q: Apakah reminder dikirim tepat pada menit yang ditentukan?**  
+A: Reminder diproses oleh trigger otomasi per jam berdasarkan konfigurasi lead time dan jendela eksekusi. Perlakukan sebagai otomasi operasional, bukan jaminan presisi hingga detik.
+
+**Q: Apa fungsi `{{bookingURL}}` di template email?**  
+A: Variable ini memasukkan URL booking publik yang dikonfigurasi. Jika kosong, implementasi dapat menggunakan URL fallback. Pastikan URL produksi benar sebelum email dikirim ke pengunjung.
+
+**Q: Apa yang terjadi pada event kalender saat status booking berubah?**  
+A: Secara umum, approved atau reschedule dapat membuat/memperbarui event; declined, cancelled, atau no_show dapat menghapus event; completed biasanya mempertahankan event. Perilaku akhir mengikuti konfigurasi kalender dan mode backend.
+
+**Q: Kapan saya perlu menggunakan Resync Calendar?**  
+A: Gunakan jika status booking dan event kalender tampak tidak sinkron, misalnya setelah gangguan jaringan, izin, atau deployment. Resync menjalankan ulang siklus kalender untuk booking tersebut pada mode webhook/GAS.
+
+**Q: Apakah perubahan maxVisitorsPerDay atau kuota lain memengaruhi booking yang sudah ada?**  
+A: Perubahan konfigurasi memengaruhi validasi/ketersediaan untuk booking baru atau perubahan jadwal berikutnya. Booking yang sudah ada tidak otomatis dibatalkan hanya karena kuota berubah.
+
 ## 4. Keamanan, akses, dan privasi
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
@@ -128,13 +199,23 @@ A: `webhook` = Google Sheets + Apps Script (durable, produksi). `api` = Express 
 A: Data sensitif (nama/email/WhatsApp/catatan) hanya untuk admin terautentikasi dengan izin yang sesuai. Feed publik disanitasi (hanya data kapasitas/slot).
 
 **Q: Apakah browser-local aman untuk produksi?**  
-A: Tidak. Browser-local hanya demo/lokal, bukan batas keamanan produksi. Gunakan Google Sign-In + webhook Apps Script di produksi.
+A: Tidak. Browser-local hanya demo/lokal, bukan batas keamanan produksi. Gunakan Google Sign-In + Pages/Worker gateway + Apps Script webhook di produksi.
 
 **Q: Bagaimana cara audit perubahan?**  
 A: Gunakan **Log Aktivitas** (filter aktor/aksi/outcome/target/tanggal) dan ekspor CSV jika perlu.
 
 **Q: Di mana melihat progres/riwayat status booking?**  
 A: Buka detail booking di **Reservasi**. Bagian **Status Progress** menampilkan timeline (registrasi + setiap perubahan status) dengan waktu, aktor, dan cara perubahan (`Manual`, `Otomatis`, atau `Publik`). Event yang sama juga tercatat di **Log Aktivitas**. Data lama sebelum fitur ini bisa memiliki metadata terbatas.
+
+
+**Q: Apa perbedaan role Super Admin, Administrator, Booking Manager, dan Viewer?**  
+A: Ini adalah role RBAC default. Super Admin memiliki akses penuh termasuk pengelolaan akses. Administrator mengelola operasional/konfigurasi, tetapi bagian Roles & Permissions bersifat read-only. Booking Manager berfokus pada operasional booking. Viewer hanya dapat membaca. Permission akhir ditegakkan backend; UI hanya menyembunyikan atau menonaktifkan tindakan.
+
+**Q: Berapa lama audit log disimpan?**  
+A: Mengikuti securitySettings.auditRetentionDays. Nilai 0 berarti disimpan selamanya; nilai di atas 0 memungkinkan pemangkasan otomatis oleh scheduled trigger.
+
+**Q: Apakah saya perlu berhati-hati saat mengekspor CSV?**  
+A: Ya. CSV booking/log dapat berisi data operasional atau PII. Simpan hanya di lokasi tepercaya, batasi akses, dan hapus sesuai kebijakan internal organisasi.
 
 ## 5. Pencarian global, shortcut, dan aksesibilitas
 
@@ -148,3 +229,13 @@ A: Teks bebas + filter: `status:`, `name:`/`nama:`, `email:`, `wa:`/`whatsapp:`/
 
 **Q: Aksesibilitas apa yang didukung?**  
 A: Dialog punya focus trap + Escape + restore focus, kontrol punya focus ring terlihat, status tidak hanya bergantung warna, dan UI menghormati `prefers-reduced-motion`.
+
+**Q: Mengapa shortcut huruf tidak berfungsi saat saya sedang mengetik?**  
+A: Ini disengaja. Shortcut satu huruf dinonaktifkan ketika fokus berada di input/textarea/select/contenteditable agar tidak mengganggu pengetikan.
+
+**Q: Apakah dashboard dapat digunakan dengan keyboard?**  
+A: Banyak fungsi utama mendukung keyboard: navigasi fokus, shortcut admin, dialog dengan focus trap/Escape, serta kontrol dengan label dan aria-keyshortcuts. Jika menemukan kontrol yang sulit diakses, catat sebagai gap aksesibilitas untuk diperbaiki.
+
+**Q: Apakah status dibedakan hanya dengan warna?**  
+A: Tidak. Status ditampilkan dengan label teks dan warna/badge. Ini membantu aksesibilitas dan mengurangi ambiguitas saat melakukan pemindaian cepat.
+

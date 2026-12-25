@@ -33,28 +33,27 @@ Visual guide to the main user flows and journeys in RAnS Booking, for both **pub
 
 [↑ Back to TOC](#table-of-contents)
 
-Where booking data lives (picked automatically).
+Production request paths and where booking data lives.
 
-```mermaid
-flowchart LR
-  V[Visitor<br/>public page] --> APP[RAnS Booking App]
-  AD[Admin /buna] --> APP
-
-  APP --> D{Connected to Google<br/>webhook URL?}
-  D -->|Yes| W[Live mode<br/>Google Apps Script]
-  D -->|No| H{Local server running?}
-  H -->|Yes| API[Dev server mode]
-  H -->|No| L[Demo mode<br/>this browser only]
-
-  W --> GS[(Google Sheets<br/>bookings & settings)]
-  W --> GM[Gmail<br/>notifications]
-  W --> GC[Google Calendar<br/>events]
-
-  API --> MEM[(Temporary memory)]
-  L --> LS[(Browser storage)]
-```
+~~~mermaid
+flowchart TD
+  V[Visitor browser] --> P[Cloudflare Pages frontend]
+  AD[Admin browser] --> P
+  P --> PF[Pages Function /api/*]
+  PF --> W[Cloudflare Worker REST gateway]
+  AI[AI client] --> MCP[Worker /mcp Streamable HTTP]
+  W --> S[Shared BookingService]
+  MCP --> S
+  S --> GAS[Apps Script Web App /exec]
+  GAS --> GS[(Google Sheets)]
+  GAS --> GM[Gmail notifications]
+  GAS --> GC[Google Calendar events]
+  P -. optional local dev .-> EX[Local Express API]
+  EX --> MEM[(In-memory state)]
+~~~
 
 What this means:
+- **Production mode** = browser API requests pass through Pages Functions and the Worker to Apps Script; AI clients connect to Worker MCP. Google Sheets remains the source of truth.
 - **Live mode** = real data for real operations (Sheets/Calendar/Gmail).
 - **Demo mode** = test only on one device; not shared.
 - If live connection fails, app shows sync error (does not silently switch to demo).

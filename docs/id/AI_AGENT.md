@@ -1,131 +1,158 @@
-# Integrasi Agen AI — RAnS Booking
+# Integrasi AI Agent
 
-Gunakan ini saat asisten AI bertindak atas nama pengunjung (tanpa akun pengguna, tanpa UI browser).
+RAnS Booking menyediakan tool booking publik untuk asisten AI yang bertindak atas nama pengunjung manusia. Operasi administrator tidak diekspos.
 
-## Model keamanan (baca dulu)
+## Arsitektur produksi
 
-- **Tidak ada aksi admin** lewat API publik/agen.
-- **Tidak perlu akun pengguna** untuk membuat reservasi pengunjung.
-- **Bukan "tanpa auth" untuk mutasi booking yang sudah ada**: lookup/reschedule/cancel butuh auth kapabilitas: `bookingId` + `confirmationCode`.
-- Perlakukan `confirmationCode` sebagai rahasia. Jangan log, jangan bocorkan, jangan tebak ID/kode.
-- Agen harus konfirmasi ke manusia sebelum create/reschedule/cancel.
+AI client terhubung ke Cloudflare Worker di `https://<worker-host>/mcp` menggunakan Streamable HTTP. Pages Functions website mem-proxy request same-origin `/api/*` ke Worker yang sama melalui variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`.
 
-## Kontrak mesin
+Kedua surface menggunakan `workers/booking-mcp/src/service.ts` dan meneruskan operasi produksi ke Apps Script Web App `/exec`. Apps Script memvalidasi webhook secret, menerapkan aturan booking dan ScriptLock, lalu menulis Google Sheets. Gmail dan Calendar menjadi side effect Apps Script jika diaktifkan.
 
-- OpenAPI (REST lokal): [`/openapi.yaml`](/openapi.yaml) (juga di `docs/public/openapi.yaml`)
-- MCP stdio server (Phase 2, tanpa dependency): `scripts/mcp-booking-server.mjs`
-- Tanggal: `YYYY-MM-DD` (Asia/Jakarta)
-- Jam: `HH:mm` 24 jam
+~~~text
+AI client -> Worker /mcp -> BookingService -> Apps Script /exec -> Google Sheets
+Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
+~~~
 
-## REST API lokal (same origin)
+Untuk deployment baru, ikuti [Panduan Instalasi Baru](./INSTALLATION.md). Untuk kepemilikan konfigurasi, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
-Base: `https://<host>`
+## Tool publik
 
-### 1) Ambil aturan/config
-```bash
-curl -s https://<host>/api/config
-```
+Remote Worker menyediakan tepat enam tool:
 
-### 2) Cek slot
-```bash
-curl -s "https://<host>/api/slots?date=2026-12-21"
-```
+| Tool | Input / output |
+|---|---|
+| `get_booking_config` | Tanpa argumen. Mengembalikan aturan dan config booking publik yang disanitasi. |
+| `get_available_slots` | `date: YYYY-MM-DD`. Mengembalikan slot tersedia dan kapasitas. |
+| `create_booking` | Detail pengunjung dan booking. Preview dahulu, lalu create setelah konfirmasi. |
+| `lookup_booking` | `bookingId` + `confirmationCode`. Mengembalikan booking tersanitasi dan permission. |
+| `reschedule_booking` | Capability booking dan tanggal/jam mulai baru. Preview dahulu, lalu reschedule setelah konfirmasi. |
+| `cancel_booking` | Capability booking dan reason opsional. Preview dahulu, lalu cancel setelah konfirmasi. |
 
-### 3) Buat reservasi
-```bash
-curl -s -X POST https://<host>/api/bookings \
-  -H 'content-type: application/json' \
-  -d '{
-    "visitorName":"Budi Santoso",
-    "whatsapp":"081234567890",
-    "email":"budi@example.com",
-    "organization":"Komunitas A",
-    "visitorCount":2,
-    "visitDate":"2026-12-21",
-    "timeSlotStart":"10:00",
-    "timeSlotEnd":"11:00",
-    "purpose":"donation",
-    "donationNotes":"Buku anak"
-  }'
-```
-Respons berisi `booking.id` dan `booking.confirmationCode` (jika tersedia). Simpan keduanya.
+Tidak ada login admin, data admin, pengelolaan RBAC, edit konfigurasi, atau log internal yang diekspos melalui MCP publik.
 
-### 4) Lookup reservasi (auth kapabilitas)
-```bash
-curl -s -X POST https://<host>/api/public/bookings/lookup \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-..."}'
-```
+## Alur booking end-to-end
 
-### 5) Reschedule
-```bash
-curl -s -X POST https://<host>/api/public/bookings/reschedule \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","visitDate":"2026-12-22","timeSlotStart":"11:00"}'
-```
+1. Panggil `get_booking_config` dan baca tujuan yang diizinkan, tanggal, jam operasional, batas pengunjung, kebijakan, serta flag self-service publik.
+2. Minta detail pengunjung yang belum tersedia. Jangan mengarang nama, kontak, organisasi, tujuan, tanggal, atau waktu.
+3. Panggil `get_available_slots` untuk tanggal yang diminta. Tawarkan hanya slot yang dilaporkan tersedia dengan kapasitas cukup.
+4. Tampilkan ringkasan booking secara lengkap, termasuk jumlah pengunjung, tanggal, jam mulai/selesai, tujuan, dan catatan yang diberikan.
+5. Panggil `create_booking` **tanpa** `confirm: true`. Worker memvalidasi request dan mengembalikan preview, `requiresConfirmation: true`, `confirmationToken` bertanda tangan, dan waktu kedaluwarsa.
+6. Tampilkan preview kepada manusia dan minta persetujuan eksplisit.
+7. Ulangi `create_booking` dengan argumen identik ditambah `confirm: true` dan token yang dikembalikan. Jangan mengubah field antara preview dan konfirmasi.
+8. Sampaikan hasil booking dan teruskan Booking ID serta Confirmation Code secara aman. Confirmation code adalah bearer capability dan harus diperlakukan sebagai rahasia.
 
-### 6) Batalkan
-```bash
-curl -s -X POST https://<host>/api/public/bookings/cancel \
-  -H 'content-type: application/json' \
-  -d '{"bookingId":"RANS-...","confirmationCode":"KNF-...","reason":"Perubahan rencana"}'
-```
+### Pengelolaan booking yang sudah ada
 
-## Mode Webhook / Google Apps Script
+Untuk lookup, reschedule, atau cancel:
 
-Saat frontend memakai `googleSheetWebhookUrl`, perilaku domain yang sama tersedia lewat aksi `POST /exec` Apps Script:
+1. Minta Booking ID dan Confirmation Code yang tepat dari manusia.
+2. Panggil `lookup_booking` terlebih dahulu dan jelaskan status serta aksi yang diizinkan.
+3. Untuk reschedule, baca slot pada tanggal usulan dan pastikan slot baru tersedia.
+4. Panggil tool mutasi tanpa konfirmasi untuk memperoleh preview.
+5. Tampilkan perubahan yang diusulkan dan minta persetujuan eksplisit.
+6. Ulangi pemanggilan yang sama dengan argumen identik, `confirm: true`, dan token dari preview.
+7. Laporkan hasil. Jangan tampilkan confirmation code dalam transcript umum atau log.
 
-- `create_booking` body `{ "action":"create_booking", "booking": { ... } }`
-- `lookup_public_booking` body `{ "action":"lookup_public_booking", "bookingId":"...", "confirmationCode":"..." }`
-- `public_reschedule_booking` body `{ "action":"public_reschedule_booking", "bookingId":"...", "confirmationCode":"...", "visitDate":"YYYY-MM-DD", "timeSlotStart":"HH:mm" }`
-- `public_cancel_booking` body `{ "action":"public_cancel_booking", "bookingId":"...", "confirmationCode":"...", "reason":"..." }`
+## Konfirmasi dan idempotency
 
-Read publik: `GET <WEB_APP_EXEC_URL>` mengembalikan config/slot context tersanitasi (lihat docs API).
+Worker mewajibkan preview/konfirmasi untuk `create_booking`, `reschedule_booking`, dan `cancel_booking`.
 
-## MCP server (Phase 2)
+- Preview memvalidasi request dan tidak melakukan commit mutasi.
+- Confirmation token ditandatangani HMAC-SHA256 menggunakan `MCP_CONFIRMATION_SECRET`.
+- Token kedaluwarsa setelah lima menit dan terikat pada action serta payload canonical. Argumen berubah menghasilkan `CONFIRMATION_MISMATCH`.
+- Worker melacak token ID yang telah digunakan dalam satu isolate. Ini bukan registry one-time-use global lintas semua isolate.
+- MCP confirmed call membuat idempotency key jika diperlukan. Apps Script memelihara `IdempotencyLedger` durable untuk perlindungan retry.
+- Pertahankan `MCP_CONFIRMATION_SECRET` stabil antar deployment. Rotasi secret membatalkan preview yang masih aktif.
 
-Server MCP stdio minimal (tanpa dependency tambahan). Tools: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`.
+Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan hasil awal. Key yang sama dengan payload berbeda akan ditolak.
 
-```bash
-# Backend REST lokal
-RANS_BOOKING_API_BASE=http://localhost:3000 node scripts/mcp-booking-server.mjs
+## Capability authentication dan privasi
 
-# Atau backend GAS webhook
-RANS_BOOKING_WEBHOOK_URL="https://script.google.com/macros/s/.../exec" node scripts/mcp-booking-server.mjs
-```
+- Discovery, config, slot, dan create tidak memerlukan akun pengunjung.
+- Lookup, reschedule, dan cancel memerlukan `bookingId` dan `confirmationCode`.
+- Kombinasi ID/kode yang salah menghasilkan respons not-found generik.
+- Hasil publik disanitasi dengan allowlist. Respons tidak mengembalikan PII pengunjung lain, catatan admin, field internal sheet, webhook secret, atau confirmation code dari respons lookup/mutasi.
+- API publik bukan API admin. Jangan mengotomasi operasi administrator melalui tool ini.
 
-Contoh config client MCP (stdio):
+## Koneksi Remote MCP
 
-```json
-{
-  "mcpServers": {
-    "rans-booking": {
-      "command": "node",
-      "args": ["/absolute/path/to/scripts/mcp-booking-server.mjs"],
-      "env": { "RANS_BOOKING_API_BASE": "https://your-host" }
-    }
-  }
-}
-```
+Gunakan endpoint remote Streamable HTTP:
 
-Keamanan: tool mutasi tetap butuh konfirmasi manusia di perilaku agen; mutasi booking yang sudah ada butuh `confirmationCode`.
+~~~text
+https://<worker-host>/mcp
+~~~
 
-## Alur agen yang disarankan
+Discovery card tersedia di:
 
-1. Baca config/aturan.
-2. Minta data yang kurang ke manusia (nama, WA, tanggal/slot, tujuan).
-3. Ambil slot untuk tanggal pilihan; pilih slot tersedia.
-4. Konfirmasi ringkasan ke manusia.
-5. Buat booking; laporkan ID/status booking.
-6. Untuk ubah/batal: minta ID booking + kode konfirmasi, lookup dulu, konfirmasi, lalu mutasi.
+~~~text
+https://<worker-host>/.well-known/mcp-server-card
+~~~
 
-## Batasan / catatan
+Untuk deployment RAnS saat ini:
 
-- `idempotencyKey` didukung untuk retry aman (local REST + GAS webhook + tool MCP); key sama + payload beda mengembalikan 409.
-- `dryRun:true` didukung pada create/cancel/reschedule (local REST + GAS create/cancel; local reschedule) untuk validasi/preview tanpa mutasi.
+~~~text
+https://rans-booking-mcp.gerryleonugroho.workers.dev/mcp
+~~~
 
+Contoh untuk client yang mendukung Claude CLI:
 
-- Ada rate limit; tangani 429 dengan retry.
-- Mode Express lokal in-memory (tidak durable). Mode stateful produksi: GAS + Google Sheets.
-- Jangan otomatisasi endpoint admin.
-- MCP server hanya wrapper tipis; backend tetap source of truth.
+~~~bash
+claude mcp add --transport http rans-booking https://<worker-host>/mcp
+claude mcp list
+~~~
+
+Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan masukkan endpoint remote yang sama. Ketersediaan connector dan UI dapat berbeda menurut plan dan workspace.
+
+## Alternatif lokal stdio
+
+Repository memiliki adapter stdio lokal ringan `scripts/mcp-booking-server.mjs`. Ini berguna untuk development lokal dan MCP client yang menjalankan proses lokal:
+
+~~~bash
+npm run dev
+node --env-file=.env scripts/mcp-booking-server.mjs
+~~~
+
+Upstream dipilih melalui `RANS_BOOKING_API_BASE` atau `RANS_BOOKING_WEBHOOK_URL`. Adapter stdio adalah wrapper lokal legacy dan tidak menerapkan signed preview-token flow milik remote Worker. Adapter ini tidak setara dengan remote MCP yang sudah di-deploy.
+
+## Endpoint REST
+
+Worker menyediakan:
+
+| Method | Path | Fungsi |
+|---|---|---|
+| GET | `/api/health` | Health gateway dan mode upstream |
+| GET | `/api/config` | Config publik tersanitasi |
+| GET | `/api/public/bookings` | Feed okupansi/status tersanitasi |
+| GET | `/api/slots?date=YYYY-MM-DD` | Ketersediaan slot |
+| POST | `/api/bookings` | Create booking publik |
+| POST | `/api/public/bookings/lookup` | Lookup dengan capability |
+| POST | `/api/public/bookings/reschedule` | Reschedule dengan capability |
+| POST | `/api/public/bookings/cancel` | Cancel dengan capability |
+
+Endpoint REST langsung tidak menerapkan protokol signed preview-token MCP. REST client wajib memperoleh persetujuan eksplisit manusia sebelum mengirim request yang mengubah state.
+
+## Konfigurasi operasional
+
+Worker produksi memerlukan:
+
+- `RANS_BOOKING_WEBHOOK_URL`: URL Apps Script `/exec`.
+- `RANS_BOOKING_WEBHOOK_SECRET`: Worker secret yang cocok dengan Script Property Apps Script.
+- `MCP_CONFIRMATION_SECRET`: Worker secret high-entropy terpisah dan stabil.
+- `RANS_BOOKING_API_BASE`: fallback REST opsional.
+- `RANS_BOOKING_ALLOWED_ORIGINS`: allowlist CORS opsional.
+
+Pages proxy membutuhkan `RANS_BOOKING_GATEWAY_ORIGIN` sebagai variable runtime Pages. Kredensial deployment GitHub Actions terpisah dari Worker runtime secrets.
+
+## Verifikasi
+
+Gunakan pemeriksaan read-only:
+
+- `GET /api/health` melaporkan `success: true` dan `mode: "webhook"`.
+- `GET /.well-known/mcp-server-card` mengembalikan server card.
+- MCP `initialize` dan `tools/list` berhasil dan mengembalikan enam tool.
+- `get_booking_config` dan `get_available_slots` mengembalikan data publik tersanitasi.
+- Preview mutasi mengembalikan `requiresConfirmation: true` dan tidak mengubah state.
+- Payload yang diubah dengan token preview ditolak.
+- Respons publik tidak berisi data admin, webhook secret, atau PII pengunjung lain.
+
+Jangan menggunakan mutasi booking live sebagai health check. Gunakan spreadsheet dan deployment Apps Script staging khusus untuk pengujian write end-to-end.

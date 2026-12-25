@@ -123,7 +123,7 @@ RAnS Booking is a **routine-protective booking system** for a sensitive child-ca
 
 [↑ Back to TOC](#table-of-contents)
 
-- Product/design documentation: `README.md`, `docs/DESIGN.md`, `docs/USERGUIDE.md`, `ARCHITECTURE.md`.
+- Product/design documentation: `README.md`, `docs/DESIGN.md`, `docs/USERGUIDE.md`, `docs/ADMIN-GUIDE.md`, `ARCHITECTURE.md`.
 - Codebase implementation: `src/` (React/Vite/Tailwind frontend), `server.ts` + `server/` (local Express backend), `src/utils/gas/*.gs` and `google-apps-script/Code.gs` (Apps Script source/generated output).
 - Confirmed brand assets: logo and icon set under `public/assets/img/` (referenced by `index.html` and design docs).
 - Confirmed contact channels: WhatsApp and email shown in README/design docs.

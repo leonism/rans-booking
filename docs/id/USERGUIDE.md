@@ -1,103 +1,51 @@
 # RAnS Booking — Panduan Pengguna
 
-Panduan singkat untuk pengunjung dan admin Rumah Anak Surga (RAnS) Semarang.
+Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Rumah Anak Surga (RAnS) Semarang.
 
-## Daftar Isi
+> [English version](../USERGUIDE.md)
 
-<details>
-<summary>Tampilkan / sembunyikan</summary>
+## Sebelum membuat booking
 
-- [1. Untuk Pengunjung (Publik `/`)](#1-untuk-pengunjung-publik-)
-- [2. Untuk Admin (`/buna`)](#2-untuk-admin-buna)
-  - [2.1 Login Pertama](#21-login-pertama)
-  - [2.2 Menambah User & Role](#22-menambah-user--role)
-  - [2.3 Konfigurasi Sistem](#23-konfigurasi-sistem)
-  - [2.4 Mengelola Reservasi](#24-mengelola-reservasi)
-- [3. Catatan Penting](#3-catatan-penting)
+- Buka halaman booking publik [RAnS Booking](https://rans-booking.pages.dev/).
+- Periksa informasi kunjungan, panduan pengunjung, dan tanggal yang tersedia pada halaman.
+- Siapkan informasi kontak yang benar dan jumlah orang yang akan berkunjung.
 
-</details>
+## Membuat booking
 
+Formulir publik menggunakan alur empat langkah:
 
-## 1. Untuk Pengunjung (Publik `/`)
+1. **Identitas Diri**: isi nama pengunjung, alamat email, nomor WhatsApp, dan informasi wajib lain yang ditampilkan pada formulir.
+2. **Jadwal & Slot Waktu**: pilih tanggal dan waktu kunjungan yang tersedia.
+3. **Rencana Kunjungan**: isi jumlah pengunjung dan pilih tujuan kunjungan. Isi catatan donasi hanya jika tersedia sebagai kolom opsional.
+4. **Konfirmasi**: periksa kembali informasi, baca persetujuan atau pernyataan, lalu kirim permintaan.
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Setelah pengiriman berhasil, sistem menampilkan referensi booking. Simpan **Booking ID** dan **Kode Konfirmasi**. Keduanya mungkin diperlukan untuk melihat atau mengelola booking di kemudian hari.
 
-```mermaid
-flowchart TD
-  A[Buka /] --> B[Isi wizard 4 langkah]
-  B --> C[Kirim booking]
-  C --> D{Disetujui otomatis?}
-  D -- Tidak --> E[Pending - tunggu admin]
-  D -- Ya --> F[Disetujui - terima konfirmasi]
-  E --> G[Terima email / cek status]
-  F --> G
-  G --> H{Perlu perubahan?}
-  H -->|Self-service aktif| I[Kelola booking dengan ID + Kode Konfirmasi]
-  I --> J[Batal atau Reschedule]
-  H -->|Tidak| K[Datang sesuai jadwal]
-```
+## Setelah mengirim booking
 
-1. Buka halaman utama di `/`.
-2. Isi wizard 4 langkah: **Identitas Diri** → **Jadwal & Slot** → **Rencana Kunjungan** → **Konfirmasi**.
-3. Kirim formulir. Anda akan menerima **Booking ID** dan **Kode Konfirmasi**. Simpan keduanya.
-4. Jika self-service publik aktif, gunakan Booking ID + Kode Konfirmasi untuk cek, batal, atau reschedule.
-5. Perubahan jadwal oleh admin/publik mengikuti aturan kapasitas dan ketersediaan yang sama.
+- Status booking mengikuti kebijakan persetujuan yang dikonfigurasi RAnS. Permintaan dapat berstatus **Pending** saat menunggu tinjauan operator, atau otomatis menjadi **Approved** jika aturan yang berlaku mengizinkan.
+- Periksa hasil yang ditampilkan setelah pengiriman. Email atau notifikasi lain hanya dikirim jika pengaturan notifikasi dan layanan pengiriman terkait diaktifkan.
+- Simpan Booking ID dan Kode Konfirmasi secara pribadi. Jangan membagikan kode konfirmasi secara publik.
 
-## 2. Untuk Admin (`/buna`)
+## Memeriksa atau mengubah booking
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Layanan mandiri publik hanya tersedia jika diaktifkan oleh RAnS dan status serta kebijakan booking mengizinkan tindakan tersebut.
 
-### 2.1 Login Pertama
+1. Buka **Kelola Booking** pada halaman booking publik.
+2. Masukkan Booking ID dan Kode Konfirmasi.
+3. Periksa detail booking dan status terkini.
+4. Jika kontrol yang diperlukan tersedia, ikuti petunjuk untuk membatalkan atau mengajukan perubahan waktu kunjungan.
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Jika booking tidak dapat ditemukan atau tindakan yang dibutuhkan tidak tersedia, hubungi operator RAnS melalui informasi kontak pada halaman publik. Operator mungkin perlu memverifikasi identitas sebelum membantu.
 
-1. Buka `/buna/` dan klik **Continue with Google**.
-2. **Syarat penting:** akun Google Anda harus cocok dengan `BOOTSTRAP_SUPERADMIN_EMAIL` (default: `ransbookingsystem@gmail.com`), atau sudah diprovinsi di **Akses & Peran** oleh Super Admin.
-3. Pastikan `VITE_GOOGLE_CLIENT_ID` (frontend) dan `GOOGLE_OAUTH_CLIENT_ID` (backend) sudah dikonfigurasi dengan benar.
+## Sebelum kunjungan
 
-### 2.2 Menambah User & Role
+- Datang sesuai tanggal dan waktu booking yang telah disetujui.
+- Baca panduan pengunjung yang tersedia pada halaman publik.
+- Gunakan informasi lokasi, peta, telepon, atau WhatsApp yang ditampilkan jika membutuhkan petunjuk arah atau bantuan.
+- Jika rencana berubah, gunakan Kelola Booking jika tersedia atau hubungi operator RAnS sedini mungkin.
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+## Perlu bantuan?
 
-Masuk ke tab **Akses & Peran** (butuh izin `users.view`/`roles.view`):
+Untuk pertanyaan umum tentang booking, lihat [FAQ](./FAQ.md). Dokumen ini ditujukan bagi pengunjung. Staf dan administrator RAnS perlu menggunakan [Panduan Administrator](./ADMIN-GUIDE.md).
 
-- **Akun Admin**: tambah user lewat email Google, suspend/aktifkan, assign role, cabut sesi, hapus. Daftar user menampilkan avatar unggahan (fallback inisial).
-- **Peran & Izin**: buat/edit role kustom; permission menentukan tab/aksi yang terlihat.
-- **Profil sendiri**: user bisa ubah **Nama tampilan**, **Username**, dan foto profil (avatar) di tab **Profil**.
-- Pertahankan minimal **2 Super Admin aktif** untuk recovery.
-
-### 2.3 Konfigurasi Sistem
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-Masuk ke tab **Konfigurasi Sistem**. Pengaturan utama:
-
-- **Identitas/Profil**: nama organisasi, alamat, kontak, WhatsApp.
-- **Aturan kunjungan**: slot, lead time, kapasitas slot/hari, mode approval.
-- **Ketersediaan**: jam operasional, break, hari operasional, tanggal diblokir/khusus.
-- **Formulir**: tujuan kunjungan dan field wajib/opsional.
-- **Notifikasi & otomatisasi**: email event, reminder, thank-you, kalender.
-- **Self-service publik**: izin cancel/reschedule publik.
-- **Integrasi**: URL webhook Apps Script dan ID spreadsheet.
-
-Simpan perubahan; config yang tersimpan diverifikasi ulang (read-back) dari backend.
-
-### 2.4 Mengelola Reservasi
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-- **Daftar Reservasi**: cari/filter/sort, buka detail, lihat **riwayat progres status** (registrasi + setiap perubahan status: waktu, aktor, manual/otomatis/publik), approve/decline/complete/no-show/cancel/reschedule, buat booking manual.
-- **Kalender & Kepadatan**: lihat kapasitas harian, breakdown slot, block/unblock tanggal.
-- **Template Email**: edit/preview/test kirim template.
-- **Log Aktivitas**: audit trail, filter, ekspor CSV. Transisi status booking dicatat (siapa/bagaimana/kapan).
-- **Google Sheets & Script**: cek koneksi webhook, simpan URL, salin `Code.gs`.
-
-## 3. Catatan Penting
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-- Gunakan **Google Sign-In**; jangan bergantung pada legacy key auth di produksi.
-- Webhook `/exec` harus deployment Apps Script versi terbaru.
-- Data sensitif pengunjung hanya tersedia untuk admin terautentikasi dengan izin yang sesuai.
-- Browser-local mode hanya untuk demo/lokal, bukan batas keamanan produksi.
-- `npm run dev` tidak memaksa mode lokal. Jika webhook URL terkonfigurasi (`VITE_WEBHOOK_URL` atau pengaturan webhook `/buna`), aksi bisa mengenai Google Sheet asli. Untuk sandbox terisolasi, kosongkan webhook URL / hapus `rans-config`, restart dev, dan pastikan traffic `/api/*`. Lihat Data modes in root `README.md` (section 5).

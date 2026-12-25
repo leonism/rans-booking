@@ -54,6 +54,9 @@ jobs:
       - name: Validate generated Apps Script syntax
         run: node --check < google-apps-script/Code.gs
 
+      - name: Documentation language parity
+        run: npm run docs:check:i18n
+
       - name: Typecheck
         run: npm run lint
 

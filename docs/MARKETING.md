@@ -360,8 +360,9 @@ For Rumah Anak Surga Semarang, this means more time and energy can be focused on
 
 [↑ Back to TOC](#table-of-contents)
 
-- [`../README.md`](./README) — operational and [deployment](./GLOSSARY.md#deploy--deployment) overview
-- [`USERGUIDE.md`](./USERGUIDE.md) — public & admin usage guide
+- [Documentation home](./index.md) — operational and [deployment](./GLOSSARY.md#deploy--deployment) overview
+- [`USERGUIDE.md`](./USERGUIDE.md) — public visitor booking guide
+- [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md) — staff and administrator operations guide
 - [`INSTALLATION.md`](./INSTALLATION.md) — installation and maintenance guide
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system architecture
 - [`DIAGRAM.md`](./DIAGRAM.md) — user flow and process diagrams

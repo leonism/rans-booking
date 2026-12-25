@@ -1,102 +1,51 @@
 # RAnS Booking — User Guide
 
-A short guide for visitors and admins of Rumah Anak Surga (RAnS) Semarang.
+This guide explains how visitors can request and manage a visit to Rumah Anak Surga (RAnS) Semarang.
 
-## Table of Contents
+> [Bahasa Indonesia](./id/USERGUIDE.md)
 
-<details>
-<summary>Show / hide</summary>
+## Before you book
 
-- [1. For Visitors (Public `/`)](#1-for-visitors-public-)
-- [2. For Admins (`/buna`)](#2-for-admins-buna)
-  - [2.1 First Login](#21-first-login)
-  - [2.2 Adding Users & Roles](#22-adding-users--roles)
-  - [2.3 System Configuration](#23-system-configuration)
-  - [2.4 Managing Reservations](#24-managing-reservations)
-- [3. Important Notes](#3-important-notes)
+- Open the public booking page at [RAnS Booking](https://rans-booking.pages.dev/).
+- Check the visit information, guidelines, and available dates shown on the page.
+- Prepare accurate contact details and the number of people who will visit.
 
-</details>
+## Make a booking
 
+The public form uses a four-step flow:
 
-## 1. For Visitors (Public `/`)
+1. **Personal Information**: enter the visitor's name, email address, WhatsApp number, and any other required details shown in the form.
+2. **Schedule & Time Slot**: choose an available visit date and time.
+3. **Visit Plan**: enter the visitor count and select a visit purpose. Add donation notes only if the form provides that optional field.
+4. **Confirmation**: review the information, read the consent or acknowledgment, and submit the request.
 
-[↑ Back to TOC](#table-of-contents)
+A successful submission displays a booking reference. Save both the **Booking ID** and **Confirmation Code**. You may need both to retrieve or manage the booking later.
 
-```mermaid
-flowchart TD
-  A[Open /] --> B[Fill 4-step wizard]
-  B --> C[Submit booking]
-  C --> D{Approved automatically?}
-  D -- No --> E[Pending - wait for admin]
-  D -- Yes --> F[Approved - receive confirmation]
-  E --> G[Receive email / check status]
-  F --> G
-  G --> H{Need change?}
-  H -->|Self-service enabled| I[Manage booking with ID + Confirmation Code]
-  I --> J[Cancel or Reschedule]
-  H -->|No| K[Visit as scheduled]
-```
+## After submitting
 
-1. Open the main page at `/`.
-2. Complete the **4-step wizard**:
-   - **Personal Information** (*Identitas Diri*): name, email, WhatsApp number, and other required details.
-   - **Schedule & Time [Slot](./GLOSSARY.md#slot)** (*Jadwal & Slot*): choose an available date and time slot.
-   - **Visit Plan** (*Rencana Kunjungan*): number of visitors, purpose, and donation notes (optional). On a `full_day` special event, the purpose is locked to the event. On a `time_window` special event, the event purpose is available inside the event window while normal purposes remain available outside it.
-   - **Confirmation** (*Konfirmasi*): review the details, accept the consent/acknowledgment, then submit.
-3. After a successful submission, save your **[Booking ID](./GLOSSARY.md#booking-id)** and **[Confirmation Code](./GLOSSARY.md#confirmation-code)**. You can copy the ID/code, add the visit to Google Calendar, download the `.ics` file, or send a pre-filled WhatsApp message.
-4. If the public self-service feature is enabled, use **Manage Booking** with your Booking ID + Confirmation Code to check status, cancel, or reschedule (depending on configuration policy).
+- The booking status depends on the approval policy configured by RAnS. A request may be **Pending** while an operator reviews it, or become **Approved** automatically when the configured rules allow it.
+- Check the result shown after submission. Email or other notifications are sent only when the relevant notification settings and delivery service are enabled.
+- Keep your Booking ID and Confirmation Code somewhere private. Do not post the confirmation code publicly.
 
-> [!TIP]
-> Save both Booking ID and Confirmation Code. Public self-service (lookup/cancel/reschedule) needs both, and admin can enable/disable it by policy.
+## Check or change an existing booking
 
-## 2. For Admins (`/buna`)
+Public self-service is available only when RAnS has enabled it and the current booking status and policy allow the requested action.
 
-[↑ Back to TOC](#table-of-contents)
+1. Open **Manage Booking** on the public booking page.
+2. Enter your Booking ID and Confirmation Code.
+3. Review the booking details and current status.
+4. If the relevant controls are available, follow the instructions to cancel or request a new visit time.
 
-### 2.1 First Login
+If you cannot retrieve the booking or the required action is unavailable, contact the RAnS operator using the contact information shown on the public page. An operator may need to verify your identity before helping.
 
-[↑ Back to TOC](#table-of-contents)
+## Before your visit
 
-1. Open `/buna`.
-2. Make sure `VITE_GOOGLE_CLIENT_ID` / the [OAuth](./GLOSSARY.md#oauth--google-sign-in) client is configured and the origin is allowed in Google Cloud Console.
-3. Click **Continue with Google**.
-4. The account must be **provisioned and active** in the [RBAC](./GLOSSARY.md#rbac-role-based-access-control) system. Bootstrap Super Admin comes from `BOOTSTRAP_SUPERADMIN_EMAIL` (code default: `ransbookingsystem@gmail.com`; for handover/new install use the Workspace account you control). The last active Super Admin cannot be demoted/suspended/deleted.
-5. If the [backend](./GLOSSARY.md#backend) connection has not been configured yet, open **Setting** on the login screen, enter the Google [Apps Script](./GLOSSARY.md#apps-script-gas) [webhook](./GLOSSARY.md#webhook) URL (`.../exec`), then click **Save & Test Connection**.
+- Arrive according to the approved booking date and time.
+- Review the visitor guidelines shown on the public page.
+- Use the location, map, phone, or WhatsApp information displayed on the page if you need directions or assistance.
+- If your plans change, use Manage Booking when available or contact the RAnS operator as early as possible.
 
-### 2.2 Adding Users & Roles
+## Need help?
 
-[↑ Back to TOC](#table-of-contents)
+For common booking questions, see the [FAQ](./FAQ.md). This document is for visitors. RAnS staff and administrators should use the [Administrator Guide](./ADMIN-GUIDE.md).
 
-Go to the **Access & Roles** tab (requires `users.view`/`roles.view` permissions):
-
-- **Admin Accounts**: add an account with a Google email, display name, username, and role. Users can be suspended, deleted, or have their sessions revoked.
-- **Roles & Permissions**: create/edit custom roles and configure granular permissions. Role/permission/suspension changes revoke active sessions according to policy.
-- **Own Profile**: users can edit their own **Display Name**, **Username**, and profile photo (avatar upload) in the **Profile** tab.
-- **Access list avatars**: Access & Roles user rows show the uploaded avatar (initials fallback).
-
-### 2.3 System Configuration
-
-[↑ Back to TOC](#table-of-contents)
-
-Go to **System Configuration** (requires `config.edit` permission):
-
-- Configure organization identity, operating hours, capacity, [lead time](./GLOSSARY.md#lead-time), blocked dates, special event days, and time slot blockers.
-- Configure email notifications, templates, calendar, approval workflow, public content, and security.
-- Save changes; in webhook mode, the system performs a read-back verification after saving.
-
-### 2.4 Managing Reservations
-
-[↑ Back to TOC](#table-of-contents)
-
-- **Reservation List**: view, filter, search, approve/decline/complete/no-show/cancel/reschedule, create manual reservations, export [CSV](./GLOSSARY.md#csv). Booking detail shows **status progress** timeline (registration + each status change: time, actor, manual/automated/public source).
-- **Calendar & Capacity**: view daily/slot load, block dates, monitor occupancy.
-- **Activity Log**: audit trail of admin/system actions, with filter, pagination, CSV export, and per-record copy. `Aktor` shows the signed-in admin identity or `Automation` for scheduled jobs. Status transitions are logged with who/how/when. See [Manual: Log Aktivitas](./id/MANUAL-id.md#83-log-aktivitas-log-aktivitas) and [FAQ](./FAQ.md#2-for-adminsoperators).
-
-## 3. Important Notes
-
-[↑ Back to TOC](#table-of-contents)
-
-- **Google Sign-In + RBAC** is the primary authentication model. Legacy key auth is only a migration bridge and should be disabled in [production](./GLOSSARY.md#production) after validation.
-- **Browser-local mode** is a demo/local mode, not a production security boundary.
-- `npm run dev` does not force local mode. If a webhook URL is configured (`VITE_WEBHOOK_URL` or `/buna` webhook setting), actions can hit the real Google Sheet. For isolated sandbox, blank webhook URL / clear stored `rans-config`, restart dev, and confirm `/api/*` traffic. See Data modes in root `README.md` (section 5).
-- For technical setup/deployment, see [`INSTALLATION.md`](./INSTALLATION.md), [`AUTHENTICATION.md`](./AUTHENTICATION.md), and [`README.md`](./README).
