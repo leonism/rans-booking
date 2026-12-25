@@ -19,11 +19,15 @@ Prepare the accounts and tools that will be used to publish your organization's 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 You do not need an existing RAnS deployment. Make sure you can access the organization-owned accounts that will own the new installation.
 
 ## Accounts and prerequisites
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 Prepare accounts you control:
 
@@ -42,6 +46,8 @@ Decide the website address you want to use. If you do not have a custom domain, 
 ## Clone and prepare the repository
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git
@@ -63,11 +69,16 @@ What each command does:
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 You should now have access to the required Google, Cloudflare, and GitHub accounts, the required tools installed, and a local copy of the RAnS Booking project. No website has been published yet.
 
 ## Next step
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Continue to [Phase 2: Configure Google Services](/installation/02-google-services).
+
 

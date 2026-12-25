@@ -23,6 +23,8 @@ Now connect Cloudflare to the Google backend from Phase 2. This creates the secu
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 A **Worker** is a small service hosted by Cloudflare. It sits between your public website and the Google backend. When a visitor checks availability or submits a booking, the Worker securely passes the request to Google and returns the result.
 
 **Wrangler** is the command-line tool used to configure and publish that Worker. You do not need to write Worker code for this installation; you will configure the supplied project and run the commands below.
@@ -31,11 +33,15 @@ A **Worker** is a small service hosted by Cloudflare. It sits between your publi
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Complete Phase 2. Keep the Apps Script address ending in `/exec` and the private webhook secret nearby. You will enter the address in the project settings and the secret when Cloudflare asks for it. Make sure you are signed in to the correct Cloudflare account.
 
 ## Configure and deploy the Cloudflare Worker
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ### Prepare the Worker
 
@@ -114,6 +120,8 @@ Do not create, cancel, or reschedule a real booking as a deployment health check
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 You should now have a Worker deployed in your Cloudflare account. The health address should return `success: true` and show `mode: "webhook"`. This means Cloudflare can reach the Google backend. The public configuration and availability checks should also return JSON without an error.
 
 Do not test deployment by creating or cancelling a real visitor booking.
@@ -122,5 +130,8 @@ Do not test deployment by creating or cancelling a real visitor booking.
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Continue to [Phase 4: Deploy the Frontend](/installation/04-frontend).
+
 

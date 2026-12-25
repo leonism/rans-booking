@@ -27,6 +27,8 @@ Google provides two important parts of your installation: administrator sign-in 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 | Name in the instructions | In plain language |
 |---|---|
 | Google Cloud project | A Google project used to configure sign-in for your website. |
@@ -41,11 +43,15 @@ Google provides two important parts of your installation: administrator sign-in 
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Complete Phase 1. You will need the production Pages hostname you intend to use, plus access to Google Cloud and the Google account that will own the spreadsheet and Apps Script project.
 
 ## Configure Google Sign-In (Google Cloud OAuth)
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and select or create an organization-owned project.
 2. Configure the OAuth consent screen. Choose **Internal** only if every administrator belongs to the same Google Workspace organization. Otherwise configure the external audience and test-user/publishing settings.
@@ -63,6 +69,8 @@ This flow uses a public Web Client ID and Google Identity Services. A Google OAu
 ## Create the Google Spreadsheet and Apps Script backend
 
 [↑ Back to TOC](#table-of-contents)
+
+
 
 ### Create a dedicated spreadsheet
 
@@ -161,6 +169,8 @@ Authorization covers spreadsheet, Gmail, Calendar, Drive, outbound HTTP, and sch
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 You should have a Google Sign-In Client ID, a new spreadsheet owned by your organization, an Apps Script project attached to that spreadsheet, a successful Apps Script setup, a deployed Web App URL ending in `/exec`, and the private webhook secret saved safely in Apps Script.
 
 Keep the `/exec` URL and the secret available for Phase 3. Do not send the secret to anyone.
@@ -169,5 +179,8 @@ Keep the `/exec` URL and the secret available for Phase 3. Do not send the secre
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Continue to [Phase 3: Deploy the Backend](/installation/03-backend).
+
 
