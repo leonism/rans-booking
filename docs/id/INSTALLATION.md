@@ -372,4 +372,4 @@ Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, ata
 - [REST API](../integrations/REST_API.md)
 - [Remote MCP Server](../integrations/MCP_SERVER.md)
 - [Keamanan integrasi](../integrations/SECURITY.md)
-- [Runbook operasional](../operations-runbook.md)
+- [Runbook operasional](../OPERATION-RUNBOOK.md)
