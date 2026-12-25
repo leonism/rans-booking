@@ -49,13 +49,14 @@ Before running browser tests, follow the local safety steps in [Developer Quicks
 The repository validation workflow currently:
 
 1. Installs dependencies with `npm ci` on Node.js 22.
-2. Installs Playwright Chromium.
-3. Regenerates Apps Script output from canonical source and checks that committed `Code.gs` is current.
-4. Syntax-checks generated Apps Script and type-checks TypeScript.
-5. Runs unit, integration, and component tests.
-6. Installs Worker dependencies, type-checks the Worker, validates its Wrangler bundle with a dry run, and runs Worker tests.
-7. Builds the documentation and frontend, generates Markdown exports, and compresses build assets.
-8. Runs Playwright end-to-end tests.
+2. Checks that every English Markdown page has an Indonesian counterpart, including nested integration and environment references.
+3. Installs Playwright Chromium.
+4. Regenerates Apps Script output from canonical source and checks that committed `Code.gs` is current.
+5. Syntax-checks generated Apps Script and type-checks TypeScript.
+6. Runs unit, integration, and component tests.
+7. Installs Worker dependencies, type-checks the Worker, validates its Wrangler bundle with a dry run, and runs Worker tests.
+8. Builds the documentation and frontend, generates Markdown exports, and compresses build assets.
+9. Runs Playwright end-to-end tests.
 
 The validation workflow does not publish Apps Script or deploy the Worker. Cloudflare Pages pull-request previews are separate preview builds and must not be confused with production deployment.
 

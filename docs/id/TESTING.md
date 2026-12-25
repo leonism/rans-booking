@@ -49,13 +49,14 @@ Sebelum menjalankan browser test, ikuti langkah keamanan lokal di [Panduan Cepat
 Workflow validasi repository saat ini:
 
 1. Menginstal dependency dengan `npm ci` pada Node.js 22.
-2. Menginstal Playwright Chromium.
-3. Generate ulang output Apps Script dari source canonical dan memastikan `Code.gs` yang di-commit sudah sesuai.
-4. Memeriksa sintaks Apps Script hasil generate dan melakukan type-check TypeScript.
-5. Menjalankan unit, integration, dan component test.
-6. Menginstal dependency Worker, melakukan type-check Worker, memvalidasi bundle Wrangler melalui dry run, dan menjalankan Worker test.
-7. Build dokumentasi dan frontend, membuat export Markdown, serta mengompresi asset build.
-8. Menjalankan Playwright end-to-end test.
+2. Memeriksa bahwa setiap halaman Markdown Inggris memiliki counterpart Bahasa Indonesia, termasuk referensi integrasi dan environment bertingkat.
+3. Menginstal Playwright Chromium.
+4. Generate ulang output Apps Script dari source canonical dan memastikan `Code.gs` yang di-commit sudah sesuai.
+5. Memeriksa sintaks Apps Script hasil generate dan melakukan type-check TypeScript.
+6. Menjalankan unit, integration, dan component test.
+7. Menginstal dependency Worker, melakukan type-check Worker, memvalidasi bundle Wrangler melalui dry run, dan menjalankan Worker test.
+8. Build dokumentasi dan frontend, membuat export Markdown, serta mengompresi asset build.
+9. Menjalankan Playwright end-to-end test.
 
 Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-request preview Cloudflare Pages adalah build preview terpisah dan tidak boleh dianggap sebagai deployment produksi.
 
