@@ -19,11 +19,15 @@ Siapkan akun dan tools yang akan digunakan untuk menerbitkan website RAnS Bookin
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Anda tidak perlu memiliki deployment RAnS yang sudah berjalan. Pastikan Anda dapat mengakses akun milik organisasi yang akan digunakan untuk instalasi baru.
 
 ## Akun dan persiapan
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Siapkan akun yang Anda kendalikan:
 
@@ -43,6 +47,8 @@ Tentukan alamat website yang akan digunakan. Jika belum memiliki domain sendiri,
 ## Menyiapkan repository
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git
@@ -64,11 +70,16 @@ Fungsi setiap perintah:
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Pastikan Anda dapat mengakses akun Google, Cloudflare, dan GitHub yang diperlukan. Tools sudah terpasang dan folder project RAnS Booking sudah tersedia di komputer. Website belum dipublikasikan pada tahap ini.
 
 ## Langkah berikutnya
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+
+
 Lanjutkan ke [Fase 2: Konfigurasi Layanan Google](/id/installation/02-google-services).
+
 
