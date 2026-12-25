@@ -177,7 +177,7 @@ A: Tidak. Pengiriman bergantung pada event dan konfigurasi. Approval/decline/per
 **Q: Apakah reminder dikirim tepat pada menit yang ditentukan?**  
 A: Reminder diproses oleh trigger otomasi per jam berdasarkan konfigurasi lead time dan jendela eksekusi. Perlakukan sebagai otomasi operasional, bukan jaminan presisi hingga detik.
 
-**Q: Apa fungsi {{bookingURL}} di template email?**  
+**Q: Apa fungsi `{{bookingURL}}` di template email?**  
 A: Variable ini memasukkan URL booking publik yang dikonfigurasi. Jika kosong, implementasi dapat menggunakan URL fallback. Pastikan URL produksi benar sebelum email dikirim ke pengunjung.
 
 **Q: Apa yang terjadi pada event kalender saat status booking berubah?**  
