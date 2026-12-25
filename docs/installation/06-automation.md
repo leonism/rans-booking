@@ -1,4 +1,4 @@
-# Phase 6: Automation and Maintenance
+# Phase 6: Automation
 
 This optional phase helps the technical owner publish future software updates more consistently and keep a record of where important settings and passwords are stored.
 
