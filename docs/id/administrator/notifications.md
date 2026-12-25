@@ -25,7 +25,7 @@ Menu **Notifikasi** memiliki lima bagian untuk mengatur pesan yang dikirim kepad
 
 ## Mengubah template email
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -40,7 +40,7 @@ Tindakan reset akan mengembalikan template yang dipilih ke isi bawaan dan biasan
 
 ## Menyimpan perubahan dan hak akses
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

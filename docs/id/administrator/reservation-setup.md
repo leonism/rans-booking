@@ -23,7 +23,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Ketersediaan dan jadwal operasional
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -33,7 +33,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Pengecualian tanggal
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -44,7 +44,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Aturan dan batas pemesanan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -53,7 +53,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Formulir pengunjung
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -62,7 +62,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Urutan pengaturan yang disarankan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -76,7 +76,7 @@ Menu **Reservasi** berisi 11 bagian untuk mengatur kapan kunjungan bisa dipesan 
 
 ## Menyimpan perubahan dengan aman
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

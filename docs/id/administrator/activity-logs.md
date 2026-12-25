@@ -20,7 +20,7 @@ Menu **Log Aktivitas** membantu Anda menelusuri aktivitas yang tercatat di siste
 
 ## Memfilter catatan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -30,7 +30,7 @@ Jumlah catatan yang sesuai dengan filter akan ditampilkan bersama daftar hasil.
 
 ## Membaca detail aktivitas
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -43,7 +43,7 @@ Detail aktivitas dapat memuat identitas dan peran pelaku, data sasaran, request 
 
 ## Memuat ulang, berpindah halaman, dan ekspor
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

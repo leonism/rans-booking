@@ -22,7 +22,7 @@ Ada dua bagian di dalam menu ini. Bagian pertama mengelola akun administrator, s
 
 ## Mengelola akun administrator
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -34,7 +34,7 @@ Sebelum menambahkan akun, pastikan alamat email Google sudah benar. Berikan pera
 
 ## Mengatur peran dan hak akses
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -46,7 +46,7 @@ Peran bawaan **Super Admin** dilindungi sehingga tidak bisa diubah atau dihapus 
 
 ## Menjaga keamanan akses
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

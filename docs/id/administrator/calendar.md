@@ -21,7 +21,7 @@ Menu **Kalender** membantu Anda melihat reservasi berdasarkan tanggal. Gunakan k
 
 ## Pilihan tampilan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -33,7 +33,7 @@ Tanggal yang dipilih akan menjadi acuan ringkasan dan daftar reservasi harian. P
 
 ## Memeriksa jadwal harian
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -47,7 +47,7 @@ Di layar komputer, panel jadwal harian tampil di samping kalender. Di ponsel, pa
 
 ## Mengubah ketersediaan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -59,7 +59,7 @@ Perubahan ketersediaan berlaku untuk pemesanan baru. Reservasi yang sudah terdaf
 
 ## Tindakan dan hak akses
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

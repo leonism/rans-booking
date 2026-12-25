@@ -22,7 +22,7 @@ Beranda adalah menu pertama yang muncul saat administrator membuka portal. Di da
 
 ## Ringkasan aktivitas
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -37,7 +37,7 @@ Urutan kartu bisa diatur sesuai preferensi masing-masing. Jika Anda memilih ring
 
 ## Mencari reservasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -50,7 +50,7 @@ Di layar komputer, daftar ditampilkan dalam bentuk tabel. Di ponsel, tampilannya
 
 ## Membuat reservasi secara manual
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -63,7 +63,7 @@ Fitur ini hanya bisa digunakan oleh akun yang memiliki hak akses untuk membuat r
 
 ## Mengelola reservasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -73,7 +73,7 @@ Detail reservasi dapat menampilkan riwayat perubahan status dan informasi sinkro
 
 ## Ekspor data dan hak akses
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 

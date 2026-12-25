@@ -21,7 +21,7 @@ Menu **Profil** memiliki tiga bagian: **Profil**, **Preferensi**, dan **Notifika
 
 ## Profil
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -33,7 +33,7 @@ Ikuti petunjuk validasi username yang muncul pada formulir. Jika aturan di aplik
 
 ## Preferensi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -41,7 +41,7 @@ Pilih bahasa yang ingin digunakan (**Indonesia** atau **English**) dan tampilan 
 
 ## Notifikasi
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
@@ -51,7 +51,7 @@ Pilihan ini hanya mengatur email yang Anda terima sebagai pengguna akun. Pengatu
 
 ## Menyimpan dan memulihkan perubahan
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 
 
