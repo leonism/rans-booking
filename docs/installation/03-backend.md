@@ -2,7 +2,10 @@
 
 Now connect Cloudflare to the Google backend from Phase 2. This creates the secure service that receives requests from your website and passes them to Google.
 
-**On this page**
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
 
 - [What is a Cloudflare Worker?](#what-is-a-cloudflare-worker)
 - [Before you begin](#before-you-begin)
@@ -14,7 +17,11 @@ Now connect Cloudflare to the Google backend from Phase 2. This creates the secu
 - [Check that Phase 3 is complete](#check-that-phase-3-is-complete)
 - [Next step](#next-step)
 
+</details>
+
 ## What is a Cloudflare Worker?
+
+[↑ Back to TOC](#table-of-contents)
 
 A **Worker** is a small service hosted by Cloudflare. It sits between your public website and the Google backend. When a visitor checks availability or submits a booking, the Worker securely passes the request to Google and returns the result.
 
@@ -22,9 +29,13 @@ A **Worker** is a small service hosted by Cloudflare. It sits between your publi
 
 ## Before you begin
 
+[↑ Back to TOC](#table-of-contents)
+
 Complete Phase 2. Keep the Apps Script address ending in `/exec` and the private webhook secret nearby. You will enter the address in the project settings and the secret when Cloudflare asks for it. Make sure you are signed in to the correct Cloudflare account.
 
 ## Configure and deploy the Cloudflare Worker
+
+[↑ Back to TOC](#table-of-contents)
 
 ### Prepare the Worker
 
@@ -101,10 +112,15 @@ Do not create, cancel, or reschedule a real booking as a deployment health check
 
 ## Check that Phase 3 is complete
 
+[↑ Back to TOC](#table-of-contents)
+
 You should now have a Worker deployed in your Cloudflare account. The health address should return `success: true` and show `mode: "webhook"`. This means Cloudflare can reach the Google backend. The public configuration and availability checks should also return JSON without an error.
 
 Do not test deployment by creating or cancelling a real visitor booking.
 
 ## Next step
 
+[↑ Back to TOC](#table-of-contents)
+
 Continue to [Phase 4: Deploy the Frontend](/installation/04-frontend).
+
