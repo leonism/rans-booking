@@ -1067,7 +1067,7 @@ Script step. Playwright E2E (`npm run test:e2e`) exists locally; run it separate
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
-- [`README.md`](./README) — deployment, configuration reference, webhook API, troubleshooting.
+- [`README.md`](./index.md) — deployment, configuration reference, webhook API, troubleshooting.
 - [`API.md`](./API.md) — developer API reference (webhook actions, local Express endpoints, auth, errors, examples).
 - [`DESIGN.md`](./DESIGN.md) — design system, tokens, typography, motion, accessibility.
 - [`DIAGRAM.md`](./DIAGRAM.md) — user-flow and journey diagrams (public and admin).
