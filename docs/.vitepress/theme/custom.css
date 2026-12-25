@@ -1631,7 +1631,7 @@ html.dark {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin: 0 0 14px;
+  margin: 0 0 6px;
 }
 .rans-footer-social a {
   display: inline-flex;
@@ -2171,3 +2171,15 @@ html.dark .VPNavBarTranslations .button:hover { background: var(--vp-c-bg-elv); 
   outline: 2px solid var(--rans-brand-primary);
   outline-offset: 2px;
 }
+
+
+/* Homepage polish: consistent card heights and pink hero emphasis. */
+.rans-hero-highlight {
+  color: var(--rans-accent) !important;
+  -webkit-text-fill-color: var(--rans-accent) !important;
+}
+.VPFeatures .items { align-items: stretch; }
+.VPFeatures .item { display: flex; }
+.VPFeature { height: 100%; }
+.rans-link-grid { align-items: stretch; grid-auto-rows: 1fr; }
+.rans-link-card { height: 100%; }
