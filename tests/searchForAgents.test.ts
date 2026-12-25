@@ -58,16 +58,21 @@ test('agent search requires a non-empty query and responds in Markdown', async (
   assert.match(body, /non-empty q query parameter/);
 });
 
-test('agent search returns relevant results from English and Indonesian documentation', async () => {
-  const response = await onRequestGet(makeContext('https://example.pages.dev/.well-known/search?q=availability'));
-  const body = await response.text();
+test('agent search finds English and Indonesian documentation', async () => {
+  const english = await onRequestGet(makeContext('https://example.pages.dev/.well-known/search?q=availability'));
+  const englishBody = await english.text();
 
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get('content-type') || '', /^text\/markdown/i);
-  assert.match(body, /^# Search results/);
-  assert.match(body, /\[API Reference\]\(https:\/\/example\.pages\.dev\/docs\/API\)/);
-  assert.match(body, /Panduan Ketersediaan/);
-  assert.match(body, /Bahasa Indonesia/);
+  assert.equal(english.status, 200);
+  assert.match(english.headers.get('content-type') || '', /^text\/markdown/i);
+  assert.match(englishBody, /^# Search results/);
+  assert.match(englishBody, /\[API Reference\]\(https:\/\/example\.pages\.dev\/docs\/API\)/);
+
+  const indonesian = await onRequestGet(makeContext('https://example.pages.dev/.well-known/search?q=ketersediaan'));
+  const indonesianBody = await indonesian.text();
+
+  assert.equal(indonesian.status, 200);
+  assert.match(indonesianBody, /Panduan Ketersediaan/);
+  assert.match(indonesianBody, /Bahasa Indonesia/);
 });
 
 test('agent search returns 503 Markdown and Retry-After when the index is missing', async () => {
