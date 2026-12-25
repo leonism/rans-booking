@@ -71,7 +71,7 @@ VitePress serves the documentation locally. The command first synchronizes the d
 | Check root-level English/Indonesian doc counterparts | `npm run docs:check:i18n` |
 | Build the complete application | `npm run build` |
 
-For test scope and prerequisites, see [Testing](./TESTING.md). For environment ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
+For environment ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## 7. Repository orientation
 

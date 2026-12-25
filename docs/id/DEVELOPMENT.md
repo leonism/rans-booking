@@ -71,7 +71,7 @@ VitePress menjalankan dokumentasi secara lokal. Perintah ini terlebih dahulu men
 | Memeriksa counterpart dokumentasi Inggris/Indonesia di root | `npm run docs:check:i18n` |
 | Build seluruh aplikasi | `npm run build` |
 
-Untuk cakupan dan prasyarat pengujian, lihat [Testing](./TESTING.md). Untuk kepemilikan environment variable, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
+Untuk kepemilikan environment variable, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## 7. Mengenal struktur repository
 
