@@ -20,7 +20,7 @@ Now publish the website. This is the address visitors will open to make bookings
 
 ## What are Cloudflare Pages and the gateway address?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -30,7 +30,7 @@ The setting `RANS_BOOKING_GATEWAY_ORIGIN` tells Pages where to find that Worker.
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -38,7 +38,7 @@ Complete Phase 3. Keep the Worker address and Google Sign-In Client ID nearby. T
 
 ## Deploy the frontend and Pages Functions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -76,7 +76,7 @@ The project includes small Pages Functions that forward website requests to the 
 
 ## Check that Phase 4 is complete
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -84,7 +84,7 @@ Open the Cloudflare Pages address in a browser. The public booking page should l
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

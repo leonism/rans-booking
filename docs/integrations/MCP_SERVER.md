@@ -28,7 +28,7 @@ are exposed.
 
 ## Tools (exactly six)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -53,7 +53,7 @@ safe structured payload; backend calls are not made for schema failures.
 
 ## Confirmation flow for state-changing tools
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -95,7 +95,7 @@ Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy Worker sec
 
 ## Capability auth and privacy
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -106,7 +106,7 @@ or private configuration.
 
 ## Example JSON-RPC flow
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -161,7 +161,7 @@ Confirm using the returned `confirmationToken` with the same arguments plus
 
 ## Legacy tool names
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -171,7 +171,7 @@ must use the six names above.
 
 ## Local verification
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

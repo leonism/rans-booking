@@ -15,7 +15,7 @@ Understand how RAnS Booking connects to external services and how to use its sup
 
 ## Start here
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -23,7 +23,7 @@ Understand how RAnS Booking connects to external services and how to use its sup
 
 ## Integration guides
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -35,7 +35,7 @@ Understand how RAnS Booking connects to external services and how to use its sup
 
 ## Choose the right guide
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

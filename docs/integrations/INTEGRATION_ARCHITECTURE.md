@@ -25,7 +25,7 @@ This document describes the deployed integration architecture, not the earlier d
 
 ## Runtime topology
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -49,7 +49,7 @@ Google Sheets through Apps Script is the production source of truth. The Worker 
 
 ## Components
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -65,7 +65,7 @@ Google Sheets through Apps Script is the production source of truth. The Worker 
 
 ## Pages proxy configuration
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -75,7 +75,7 @@ If the origin is empty, Pages Functions return `SERVICE_UNAVAILABLE`. If it poin
 
 ## Worker configuration
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -98,7 +98,7 @@ Set secrets with Wrangler. Never put them in `wrangler.jsonc`, Pages build varia
 
 ## REST surface
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -119,7 +119,7 @@ The public Worker REST API exposes no admin endpoints. Pages `/api/*` proxy pres
 
 ## MCP surface
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -143,7 +143,7 @@ Tokens expire after five minutes. The used-JTI map is isolate-local, not a globa
 
 ## Apps Script upstream mapping
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -160,7 +160,7 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 
 ## Privacy and safety boundaries
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -175,7 +175,7 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 
 ## Operational deployment sequence
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

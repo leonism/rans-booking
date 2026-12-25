@@ -35,7 +35,7 @@ otherwise the gateway generates a UUID.
 
 ## Common response shape
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -85,7 +85,7 @@ header.
 
 ## Production routing
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -95,7 +95,7 @@ The REST create/reschedule/cancel endpoints support `dryRun` previews but do not
 
 ## Authentication
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -108,7 +108,7 @@ The REST create/reschedule/cancel endpoints support `dryRun` previews but do not
 
 ## CORS
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -118,7 +118,7 @@ a comma-separated allowlist to restrict origins. Preflight `OPTIONS` returns
 
 ## Endpoints
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -212,7 +212,7 @@ Body: `bookingId`, `confirmationCode`, optional `reason`, `idempotencyKey`,
 
 ## Idempotency
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -227,7 +227,7 @@ a durable `IdempotencyLedger` sheet (6-hour TTL) under the script lock, with
 
 ## Rate limiting
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

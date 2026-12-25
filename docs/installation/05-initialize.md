@@ -18,7 +18,7 @@ The website is online. Now sign in as the first administrator, enter your organi
 
 ## What you are doing in this phase
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -26,7 +26,7 @@ The website is published, but it is not ready for visitors until an administrato
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -34,7 +34,7 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 
 ## First administrator login and hardening
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -49,7 +49,7 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 
 ## Final checks before inviting visitors
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -69,7 +69,7 @@ Use this checklist with your technical administrator. It checks that the website
 
 ## Installation is ready when
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -77,7 +77,7 @@ The administrator can sign in, the organization settings are correct, the public
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

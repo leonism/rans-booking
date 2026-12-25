@@ -18,7 +18,7 @@ This optional phase helps the technical owner publish future software updates mo
 
 ## Is this phase required?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -28,7 +28,7 @@ This phase is for the technical owner who will update and redeploy the software 
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -36,7 +36,7 @@ Complete Phase 5 and verify the core system. You should know which organization-
 
 ## GitHub Actions deployment (optional)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -71,7 +71,7 @@ The Worker workflow deploys only from `main`. A PR targeting `dev` does not depl
 
 ## Where the important settings are stored
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -94,7 +94,7 @@ Never put secrets in Git, docs, frontend bundles, browser storage, or support me
 
 ## Check that Phase 6 is complete
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -102,7 +102,7 @@ If you enabled automated deployment, the GitHub production environment should co
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
