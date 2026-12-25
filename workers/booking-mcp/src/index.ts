@@ -31,6 +31,7 @@ const SERVER_CARD = {
 const ALLOWED_METHODS: Record<string, string> = {
   '/api/health': 'GET',
   '/api/config': 'GET',
+  '/api/public/bookings': 'GET',
   '/api/slots': 'GET',
   '/api/bookings': 'POST',
   '/api/public/bookings/lookup': 'POST',
@@ -772,6 +773,10 @@ async function handleApi(
       },
       200
     );
+  }
+
+  if (route === '/api/public/bookings') {
+    return serviceResponse(request, env, requestId, await state.service.getPublicFeed(context));
   }
 
   if (route === '/api/config') {
