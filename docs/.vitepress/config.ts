@@ -92,36 +92,72 @@ function pairRoute(routePath: string): { en: string; id: string } {
 }
 
 const navEn = [
-  { text: 'Guide', link: '/USERGUIDE' },
-  { text: 'Installation', link: '/INSTALLATION' },
-  { text: 'API', link: '/API' },
+  { text: 'Visitor Guide', link: '/USERGUIDE' },
+  { text: 'Admin Guide', link: '/ADMIN-GUIDE' },
+  { text: 'Setup', link: '/INSTALLATION' },
+  { text: 'Integrations', link: '/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/FAQ' },
   { text: 'App', link: 'https://rans-booking.pages.dev/' },
 ];
 
 const navId = [
-  { text: 'Panduan', link: '/id/USERGUIDE' },
+  { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
+  { text: 'Panduan Admin', link: '/id/ADMIN-GUIDE' },
   { text: 'Instalasi', link: '/id/INSTALLATION' },
-  { text: 'API', link: '/id/API' },
+  { text: 'Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/id/FAQ' },
   { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
 ];
 
 const sidebarEn = [
   {
-    text: 'Getting Started',
+    text: 'Start Here',
     items: [
-      { text: 'Home', link: '/' },
-      { text: 'User Guide', link: '/USERGUIDE' },
+      { text: 'Documentation Home', link: '/' },
+      { text: 'Visitor Guide', link: '/USERGUIDE' },
       { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
-      { text: 'Installation & Handover', link: '/INSTALLATION' },
       { text: 'FAQ', link: '/FAQ' },
     ],
   },
   {
-    text: 'Environment & Secrets',
+    text: 'Installation & Operations',
+    collapsible: true,
     items: [
-      { text: 'Environment overview', link: '/ENVIRONMENT_VARIABLES' },
+      { text: 'Installation & Handover', link: '/INSTALLATION' },
+      { text: 'Environment Overview', link: '/ENVIRONMENT_VARIABLES' },
+      { text: 'Operations Runbook', link: '/OPERATION-RUNBOOK' },
+      { text: 'Authentication & Access', link: '/AUTHENTICATION' },
+    ],
+  },
+  {
+    text: 'Integrations',
+    collapsible: true,
+    items: [
+      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'REST API Guide', link: '/integrations/REST_API' },
+      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
+      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Integration Security', link: '/integrations/SECURITY' },
+    ],
+  },
+  {
+    text: 'Developer Reference',
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: 'Application Architecture', link: '/ARCHITECTURE' },
+      { text: 'Complete API Reference', link: '/API' },
+      { text: 'AI Agent / MCP', link: '/AI_AGENT' },
+      { text: 'Email & Notifications', link: '/EMAIL' },
+      { text: 'System Diagrams', link: '/DIAGRAM' },
+      { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
+    ],
+  },
+  {
+    text: 'Environment Variable Details',
+    collapsible: true,
+    collapsed: true,
+    items: [
       { text: 'Cloudflare API Token', link: '/environment/CLOUDFLARE_API_TOKEN' },
       { text: 'Cloudflare Account ID', link: '/environment/CLOUDFLARE_ACCOUNT_ID' },
       { text: 'Webhook Secret', link: '/environment/RANS_BOOKING_WEBHOOK_SECRET' },
@@ -131,53 +167,67 @@ const sidebarEn = [
     ],
   },
   {
-    text: 'Integrations',
-    items: [
-      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'REST API', link: '/integrations/REST_API' },
-      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
-      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Integration Security', link: '/integrations/SECURITY' },
-    ],
-  },
-  {
-    text: 'Operations & Technical',
-    items: [
-      { text: 'API Reference', link: '/API' },
-      { text: 'AI Agent / MCP', link: '/AI_AGENT' },
-      { text: 'Architecture', link: '/ARCHITECTURE' },
-      { text: 'Operations Runbook', link: '/OPERATION-RUNBOOK' },
-      { text: 'Authentication & Access', link: '/AUTHENTICATION' },
-      { text: 'Email & Notifications', link: '/EMAIL' },
-      { text: 'Diagrams', link: '/DIAGRAM' },
-    ],
-  },
-  {
-    text: 'Product & Design',
+    text: 'Brand & Project Reference',
+    collapsible: true,
+    collapsed: true,
     items: [
       { text: 'Product Context', link: '/PRODUCT' },
       { text: 'Positioning', link: '/MARKETING' },
-      { text: 'Design System', link: '/DESIGN' },
-      { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
+      { text: 'Brand & Design Guidelines', link: '/DESIGN' },
       { text: 'Glossary', link: '/GLOSSARY' },
     ],
-  },];
+  },
+];
 
 const sidebarId = [
   {
-    text: 'Mulai',
+    text: 'Mulai di Sini',
     items: [
-      { text: 'Beranda', link: '/id/' },
-      { text: 'Panduan Pengguna', link: '/id/USERGUIDE' },
+      { text: 'Beranda Dokumentasi', link: '/id/' },
+      { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
       { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
-      { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
       { text: 'FAQ', link: '/id/FAQ' },
     ],
   },
   {
-    text: 'Lingkungan & Secrets',
+    text: 'Instalasi & Operasional',
+    collapsible: true,
     items: [
-      { text: 'Ringkasan environment', link: '/id/ENVIRONMENT_VARIABLES' },
+      { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
+      { text: 'Ringkasan Environment', link: '/id/ENVIRONMENT_VARIABLES' },
+      { text: 'Runbook Operasional', link: '/id/OPERATION-RUNBOOK' },
+      { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
+    ],
+  },
+  {
+    text: 'Integrasi',
+    collapsible: true,
+    items: [
+      { text: 'Arsitektur Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'Panduan REST API', link: '/id/integrations/REST_API' },
+      { text: 'Server MCP Remote', link: '/id/integrations/MCP_SERVER' },
+      { text: 'Integrasi ChatGPT', link: '/id/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Keamanan Integrasi', link: '/id/integrations/SECURITY' },
+    ],
+  },
+  {
+    text: 'Referensi Developer',
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: 'Arsitektur Aplikasi', link: '/id/ARCHITECTURE' },
+      { text: 'Referensi API Lengkap', link: '/id/API' },
+      { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
+      { text: 'Email & Notifikasi', link: '/id/EMAIL' },
+      { text: 'Diagram Sistem', link: '/id/DIAGRAM' },
+      { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
+    ],
+  },
+  {
+    text: 'Detail Environment Variable',
+    collapsible: true,
+    collapsed: true,
+    items: [
       { text: 'Token API Cloudflare', link: '/id/environment/CLOUDFLARE_API_TOKEN' },
       { text: 'ID Akun Cloudflare', link: '/id/environment/CLOUDFLARE_ACCOUNT_ID' },
       { text: 'Secret Webhook', link: '/id/environment/RANS_BOOKING_WEBHOOK_SECRET' },
@@ -187,37 +237,17 @@ const sidebarId = [
     ],
   },
   {
-    text: 'Integrasi',
-    items: [
-      { text: 'Arsitektur Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'REST API', link: '/id/integrations/REST_API' },
-      { text: 'Server MCP Remote', link: '/id/integrations/MCP_SERVER' },
-      { text: 'Integrasi ChatGPT', link: '/id/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Keamanan Integrasi', link: '/id/integrations/SECURITY' },
-    ],
-  },
-  {
-    text: 'Operasional & Teknis',
-    items: [
-      { text: 'Referensi API', link: '/id/API' },
-      { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
-      { text: 'Arsitektur', link: '/id/ARCHITECTURE' },
-      { text: 'Runbook Operasional', link: '/id/OPERATION-RUNBOOK' },
-      { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
-      { text: 'Email & Notifikasi', link: '/id/EMAIL' },
-      { text: 'Diagram', link: '/id/DIAGRAM' },
-    ],
-  },
-  {
-    text: 'Produk & Desain',
+    text: 'Referensi Brand & Proyek',
+    collapsible: true,
+    collapsed: true,
     items: [
       { text: 'Konteks Produk', link: '/id/PRODUCT' },
       { text: 'Positioning', link: '/id/MARKETING' },
-      { text: 'Design System', link: '/id/DESIGN' },
-      { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
+      { text: 'Panduan Brand & Desain', link: '/id/DESIGN' },
       { text: 'Glosarium', link: '/id/GLOSSARY' },
     ],
-  },];
+  },
+];
 
 export default withMermaid(defineConfig({
   title: 'RAnS Booking Docs',
