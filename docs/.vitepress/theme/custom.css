@@ -1631,7 +1631,7 @@ html.dark {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin: 0 0 14px;
+  margin: 0 0 6px;
 }
 .rans-footer-social a {
   display: inline-flex;
