@@ -76,6 +76,44 @@ test('REST gateway: health, config sanitization, slots, request ids and CORS', a
   }
 });
 
+test('REST gateway: public feed returns occupancy-only booking data and availability', async () => {
+  const backend = await startBackend();
+  try {
+    const env = makeEnv(backend.url);
+    backend.bookings.set('private-booking-id', {
+      id: 'private-booking-id',
+      visitorName: 'Private Visitor',
+      email: 'private@example.com',
+      whatsapp: '081234567890',
+      confirmationCode: 'SECRET-CODE',
+      visitDate: '2099-01-05',
+      timeSlotStart: '10:00',
+      timeSlotEnd: '11:00',
+      visitorCount: 3,
+      status: 'pending'
+    });
+    const response = await call(env, '/api/public/bookings');
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.success, true);
+    assert.equal(body.bookings.length, 1);
+    assert.deepEqual(body.bookings[0], {
+      visitDate: '2099-01-05',
+      timeSlotStart: '10:00',
+      timeSlotEnd: '11:00',
+      visitorCount: 3,
+      status: 'pending'
+    });
+    assert.deepEqual(body.availability, {});
+    const serialized = JSON.stringify(body);
+    for (const secret of ['private-booking-id', 'Private Visitor', 'private@example.com', '081234567890', 'SECRET-CODE']) {
+      assert.equal(serialized.includes(secret), false);
+    }
+  } finally {
+    await backend.close();
+  }
+});
+
 test('REST gateway: create, lookup, dryRun reschedule/cancel, capability boundaries', async () => {
   const backend = await startBackend();
   try {

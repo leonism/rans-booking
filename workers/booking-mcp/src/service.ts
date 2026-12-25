@@ -767,6 +767,49 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     return promise;
   }
 
+  async function getPublicFeed(context: RequestContext = {}): Promise<ServiceResult> {
+    const limited = checkRateLimit('public-feed', context.clientId || 'anonymous', 60, 60_000);
+    if (limited) return limited;
+    const url = webhookUrl || `${apiBase}/api/public/bookings`;
+    const response = await callBackend('GET', url, undefined, context.requestId);
+    if (!response.ok) return response.failure;
+    if (response.body.success !== true || !Array.isArray(response.body.bookings)) {
+      return fail(502, 'UPSTREAM_ERROR', 'Layanan reservasi sedang bermasalah. Silakan coba lagi nanti.');
+    }
+
+    // Public feed contains occupancy data only, never personal or capability data.
+    const bookings = response.body.bookings.map((value) => {
+      const booking = asRecord(value) || {};
+      return {
+        visitDate: safeText(booking.visitDate, 10),
+        timeSlotStart: safeText(booking.timeSlotStart, 5),
+        timeSlotEnd: safeText(booking.timeSlotEnd, 5),
+        visitorCount: Math.max(0, Number(booking.visitorCount) || 0),
+        status: safeText(booking.status, 32)
+      };
+    }).filter((booking) => isValidDate(booking.visitDate) && isValidTime(booking.timeSlotStart) && isValidTime(booking.timeSlotEnd));
+
+    const rawAvailability = asRecord(response.body.availability);
+    const availability: JsonRecord = {};
+    if (rawAvailability) {
+      for (const [date, value] of Object.entries(rawAvailability)) {
+        if (!isValidDate(date) || !Array.isArray(value)) continue;
+        availability[date] = value.map((slot) => {
+          const item = asRecord(slot) || {};
+          return {
+            start: safeText(item.start, 5),
+            end: safeText(item.end, 5),
+            remainingCapacity: Math.max(0, Number(item.remainingCapacity) || 0),
+            isAvailable: item.isAvailable === true,
+            reason: safeText(item.reason, 300),
+            ...(item.warning ? { warning: safeText(item.warning, 300) } : {})
+          };
+        }).filter((slot) => isValidTime(slot.start) && isValidTime(slot.end));
+      }
+    }
+    return { ok: true, status: 200, body: { success: true, bookings, availability } };
+  }
+
   async function getConfig(context: RequestContext = {}): Promise<ServiceResult> {
     const limited = checkRateLimit('config', context.clientId || 'anonymous', 120, 60_000);
     if (limited) return limited;
@@ -1134,6 +1177,7 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
   }
 
   return {
+    getPublicFeed,
     getConfig,
     getSlots,
     createBooking,

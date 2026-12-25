@@ -295,7 +295,14 @@ export async function startBackend(): Promise<BackendState> {
       try {
         if (req.method === 'GET') {
           bump('get_config');
-          json(res, { success: true, config: state.config });
+          const bookings = Array.from(state.bookings.values()).map((booking) => ({
+            visitDate: booking.visitDate,
+            timeSlotStart: booking.timeSlotStart,
+            timeSlotEnd: booking.timeSlotEnd,
+            visitorCount: booking.visitorCount,
+            status: booking.status
+          }));
+          json(res, { success: true, config: state.config, bookings, availability: {} });
           return;
         }
         const requestHeaderId = String(req.headers['x-request-id'] || '');
