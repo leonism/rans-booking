@@ -146,6 +146,7 @@ const sidebarEn = [
     collapsible: true,
     collapsed: true,
     items: [
+      { text: 'Developer Quickstart', link: '/DEVELOPMENT' },
       { text: 'Application Architecture', link: '/ARCHITECTURE' },
       { text: 'Complete API Reference', link: '/API' },
       { text: 'AI Agent / MCP', link: '/AI_AGENT' },
@@ -217,6 +218,7 @@ const sidebarId = [
     collapsible: true,
     collapsed: true,
     items: [
+      { text: 'Panduan Cepat Developer', link: '/id/DEVELOPMENT' },
       { text: 'Arsitektur Aplikasi', link: '/id/ARCHITECTURE' },
       { text: 'Referensi API Lengkap', link: '/id/API' },
       { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
