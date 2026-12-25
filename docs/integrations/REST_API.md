@@ -1,4 +1,6 @@
-# Public REST API Integration
+# REST API Integration
+
+> **For operators:** this guide explains how an external application calls the deployed booking REST gateway, including endpoint purpose, request expectations, security boundaries, verification, and troubleshooting. It is not a repository development workflow.
 
 Base URL: the deployed Worker origin, or a local/self-hosted server origin.
 Local Workers use `wrangler dev`.

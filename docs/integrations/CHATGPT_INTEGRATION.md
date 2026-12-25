@@ -1,4 +1,6 @@
-# ChatGPT and MCP Client Integration
+# ChatGPT Integration
+
+> **For operators:** connect a ChatGPT client to an already deployed RAnS Booking service. No Git branch or pull-request work is required. You need the Worker MCP endpoint and a ChatGPT account or workspace that supports custom MCP connections.
 
 This guide connects ChatGPT or another MCP-capable assistant to the deployed RAnS Booking public tools.
 

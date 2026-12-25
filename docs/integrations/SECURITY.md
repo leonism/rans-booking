@@ -1,5 +1,7 @@
 # Integration Security
 
+> **For operators:** preserve the security boundaries when configuring integrations. Keep deployment credentials, Worker runtime secrets, Apps Script properties, and public browser configuration in their designated locations. Never expose secret values in source control, browser bundles, screenshots, or support messages.
+
 Scope: public REST `/api/*` and remote MCP `/mcp` in `workers/booking-mcp`, plus
 Express alignment for local/self-hosted mode.
 

@@ -1,4 +1,6 @@
-# Integration Architecture: Cloudflare Gateway, REST, and Remote MCP
+# Integration Architecture
+
+> **For operators:** understand how the deployed website, gateway, Apps Script backend, Google Sheets store, and AI clients communicate, and where each configuration belongs. This is an operational system map, not a contributor branching guide.
 
 This document describes the deployed integration architecture, not the earlier design proposal.
 

@@ -1,5 +1,7 @@
 # Remote MCP Server
 
+> **For operators:** this guide covers the deployed remote MCP endpoint used by AI clients, including connection details, safe verification, and troubleshooting. No Git branch or pull-request operations are required.
+
 Endpoint: `POST https://<worker-host>/mcp` (Streamable HTTP, JSON responses).
 Discovery card: `GET /server-card`, `/mcp/server-card`, or
 `/.well-known/mcp-server-card` (`application/mcp-server-card+json`).
