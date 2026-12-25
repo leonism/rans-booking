@@ -113,6 +113,7 @@ const sidebarEn = [
     items: [
       { text: 'Home', link: '/' },
       { text: 'User Guide', link: '/USERGUIDE' },
+      { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
       { text: 'Installation & Handover', link: '/INSTALLATION' },
       { text: 'FAQ', link: '/FAQ' },
     ],
@@ -168,6 +169,7 @@ const sidebarId = [
     items: [
       { text: 'Beranda', link: '/id/README' },
       { text: 'Panduan Pengguna', link: '/id/USERGUIDE' },
+      { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
       { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
       { text: 'FAQ', link: '/id/FAQ' },
     ],

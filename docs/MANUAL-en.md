@@ -1,3 +1,3 @@
-# User Manual
+# Legacy manual route
 
-This legacy route is retained for older bookmarks. The complete English manual is consolidated in the canonical User Guide at `/docs/USERGUIDE`.
+This page is retained for older bookmarks. The administrator and operator procedures are now maintained in the canonical [Administrator Guide](./ADMIN-GUIDE.md). Visitor instructions are in the [User Guide](./USERGUIDE.md).

@@ -20,7 +20,7 @@ hero:
 
 features:
   - title: Panduan Pengguna
-    details: Alur booking publik, cek/reschedule/cancel mandiri, dan langkah kerja admin harian.
+    details: Cara pengunjung mengirim booking, menyimpan referensi, dan mengelola kunjungan jika layanan mandiri diaktifkan.
     link: /id/USERGUIDE
   - title: Instalasi Baru
     details: Setup dari clone bersih untuk Google OAuth, Apps Script, Cloudflare Pages/Worker, secret, dan AI client.
@@ -53,7 +53,7 @@ features:
 
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/id/INSTALLATION" label="Setup" title="Instalasi Baru" desc="Dari clone bersih sampai setup Google OAuth, Apps Script, Cloudflare dan AI client." icon="setup" />
-    <DocCard href="/docs/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pakai portal publik dan admin untuk tugas harian." icon="guide" />
+    <DocCard href="/docs/id/USERGUIDE" label="Operasional" title="Panduan Pengguna" desc="Cara pengunjung membuat dan mengelola booking kunjungan." icon="guide" />
     <DocCard href="/docs/id/API" label="Teknis" title="Referensi API" desc="Endpoint, payload, validasi, dan perilaku webhook/local API." icon="api" />
   </div>
 </section>
@@ -63,7 +63,8 @@ features:
     <p class="rans-eyebrow">Untuk admin</p>
     <h3 class="rans-home-subheading">Kerja harian, tanpa menduga</h3>
     <ul class="rans-home-list">
-      <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
+      <li><a href="/docs/id/ADMIN-GUIDE">Panduan Administrator</a> — akses akun, konfigurasi, operasional booking, dan alur dukungan.</li>
+      <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — petunjuk booking dan layanan mandiri untuk pengunjung.</li>
       <li><a href="/docs/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
       <li><a href="/docs/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
       <li><a href="/docs/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>

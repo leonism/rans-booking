@@ -1,3 +1,5 @@
-# User Manual
+# Legacy English manual route
 
-This legacy route is retained for older bookmarks. The complete English manual is consolidated in the canonical User Guide at `/docs/USERGUIDE`. Panduan Bahasa Indonesia tersedia pada `/docs/id/USERGUIDE`.
+This page is retained for older bookmarks. The English administrator and operator procedures are maintained in the [Administrator Guide](../ADMIN-GUIDE.md). Visitor instructions are in the [User Guide](../USERGUIDE.md).
+
+[Versi Bahasa Indonesia](./ADMIN-GUIDE.md).

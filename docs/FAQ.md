@@ -2,7 +2,7 @@
 
 Common questions and troubleshooting guidance for **RAnS Booking** users (public visitors and admins/operators).
 
-> **Related:** see [`USERGUIDE.md`](./USERGUIDE.md) for step-by-step guidance, [`README.md`](./README) for operations/deployment, and [`DESIGN.md`](./DESIGN.md) for UI/accessibility rules.
+> **Related:** visitors can follow [`USERGUIDE.md`](./USERGUIDE.md); staff and administrators should use [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md). See [`README.md`](./README) for project overview and [`DESIGN.md`](./DESIGN.md) for UI/accessibility rules.
 
 ## Table of Contents
 

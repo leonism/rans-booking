@@ -20,7 +20,7 @@ hero:
 
 features:
   - title: User Guide
-    details: Public booking flow, self-service check/reschedule/cancel, and daily admin steps.
+    details: How visitors submit a booking, keep their reference details, and manage a visit when self-service is enabled.
     link: /USERGUIDE
   - title: Fresh Installation
     details: Clean-clone setup for Google OAuth, Apps Script, Cloudflare Pages/Worker, secrets, and AI clients.
@@ -53,7 +53,7 @@ features:
 
   <div class="rans-link-grid rans-link-grid--three">
     <DocCard href="/docs/INSTALLATION" label="Setup" title="Fresh Installation" desc="From clean clone through Google OAuth, Apps Script, Cloudflare and AI client setup." icon="setup" />
-    <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
+    <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How visitors book and manage a visit." icon="guide" />
     <DocCard href="/docs/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
   </div>
 </section>
@@ -63,7 +63,8 @@ features:
     <p class="rans-eyebrow">For admins</p>
     <h3 class="rans-home-subheading">Daily work, no guesswork</h3>
     <ul class="rans-home-list">
-      <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
+      <li><a href="/docs/ADMIN-GUIDE">Administrator Guide</a> — account access, configuration, booking operations, and support workflows.</li>
+      <li><a href="/docs/USERGUIDE">User Guide</a> — visitor booking and self-service instructions.</li>
       <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
       <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
       <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration flow visuals.</li>
