@@ -118,6 +118,29 @@ const sidebarEn = [
     ],
   },
   {
+    text: 'Environment & Secrets',
+    items: [
+      { text: 'Environment overview', link: '/ENVIRONMENT_VARIABLES' },
+      { text: 'Cloudflare API Token', link: '/environment/CLOUDFLARE_API_TOKEN' },
+      { text: 'Cloudflare Account ID', link: '/environment/CLOUDFLARE_ACCOUNT_ID' },
+      { text: 'Webhook Secret', link: '/environment/RANS_BOOKING_WEBHOOK_SECRET' },
+      { text: 'MCP Confirmation Secret', link: '/environment/MCP_CONFIRMATION_SECRET' },
+      { text: 'Webhook URL', link: '/environment/RANS_BOOKING_WEBHOOK_URL' },
+      { text: 'Pages Gateway Origin', link: '/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
+    ],
+  },
+  {
+    text: 'Integrations',
+    items: [
+      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'Architecture Audit (Historical)', link: '/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
+      { text: 'REST API', link: '/integrations/REST_API' },
+      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
+      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Integration Security', link: '/integrations/SECURITY' },
+    ],
+  },
+  {
     text: 'Operations & Technical',
     items: [
       { text: 'API Reference', link: '/API' },
@@ -163,6 +186,29 @@ const sidebarId = [
       { text: 'Panduan Pengguna', link: '/id/USERGUIDE' },
       { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
       { text: 'FAQ', link: '/id/FAQ' },
+    ],
+  },
+  {
+    text: 'Lingkungan & Secrets',
+    items: [
+      { text: 'Ringkasan environment', link: '/ENVIRONMENT_VARIABLES' },
+      { text: 'Token API Cloudflare', link: '/environment/CLOUDFLARE_API_TOKEN' },
+      { text: 'ID Akun Cloudflare', link: '/environment/CLOUDFLARE_ACCOUNT_ID' },
+      { text: 'Secret Webhook', link: '/environment/RANS_BOOKING_WEBHOOK_SECRET' },
+      { text: 'Secret Konfirmasi MCP', link: '/environment/MCP_CONFIRMATION_SECRET' },
+      { text: 'URL Webhook', link: '/environment/RANS_BOOKING_WEBHOOK_URL' },
+      { text: 'Origin Gateway Pages', link: '/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
+    ],
+  },
+  {
+    text: 'Integrasi',
+    items: [
+      { text: 'Arsitektur Integrasi', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'Audit Arsitektur (Historis)', link: '/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
+      { text: 'REST API', link: '/integrations/REST_API' },
+      { text: 'Server MCP Remote', link: '/integrations/MCP_SERVER' },
+      { text: 'Integrasi ChatGPT', link: '/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Keamanan Integrasi', link: '/integrations/SECURITY' },
     ],
   },
   {
