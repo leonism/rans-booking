@@ -5,11 +5,13 @@ description: Kelola akun administrator, role, permission, dan sesi.
 
 # Akses & Peran
 
-Tab ini mengelola akun administrator dan permission role. Backend menegakkan permission secara terpisah dari tampilan antarmuka. Terdapat dua bagian: **Pengguna** dan **Peran & Izin**. Bagian dapat disembunyikan jika akun tidak memiliki izin melihatnya; jika hanya satu bagian tersedia, sub-navigasi mungkin tidak ditampilkan.
+Tab ini mengelola akun administrator dan permission role. Backend menegakkan permission secara terpisah dari tampilan antarmuka.
 
-## Pengguna
+Terdapat dua bagian yang terlihat. Bagian pengelolaan akun menggunakan label **Akses & Peran** pada antarmuka Bahasa Indonesia. Bagian kedua berlabel **Peran & Izin**. Bagian dapat disembunyikan jika akun tidak memiliki izin melihatnya; jika hanya satu bagian tersedia, sub-navigasi mungkin tidak ditampilkan.
 
-Pengguna ditampilkan sebagai tabel desktop atau kartu mobile. Bergantung pada permission, Anda dapat menambahkan administrator dengan email Google, nama lengkap, username, dan role awal; meninjau identitas, role, status, dan login Google terakhir; mengedit detail/role; menonaktifkan akun; mencabut sesi; atau menghapus akun.
+## Akses & Peran: akun administrator
+
+Akun ditampilkan sebagai tabel desktop atau kartu mobile. Bergantung pada permission, Anda dapat menambahkan administrator dengan email Google, nama lengkap, username, dan role awal; meninjau identitas, role, status, dan login Google terakhir; mengedit detail atau role; menonaktifkan akun; mencabut sesi; atau menghapus akun.
 
 Pastikan email Google benar dan tetapkan role dengan hak minimum. Pastikan identitas target sebelum menonaktifkan, mencabut sesi, atau menghapus. Tindakan destruktif menggunakan dialog konfirmasi.
 
@@ -21,7 +23,7 @@ Role bawaan Super Admin dilindungi dari pengeditan/penghapusan biasa. Role juga 
 
 ## Administrasi aman
 
-Operasi pengguna dan role menggunakan kelompok permission terpisah. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengelola sesi dapat dibatasi secara independen. Jangan menyimpulkan akses hanya dari nama role.
+Operasi pengguna dan role menggunakan kelompok permission terpisah: `users.view/create/edit/suspend/delete/assign_roles` dan `roles.view/create/edit/delete/assign_permissions`. Pengelolaan sesi menggunakan `system.manage_sessions`. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengelola sesi dapat dibatasi secara independen.
 
 Jangan berbagi akun administrator. Berikan akses minimum, verifikasi target, periksa dampak perubahan role pada tab/tindakan yang terlihat, dan cabut sesi jika akses harus dihentikan.
 

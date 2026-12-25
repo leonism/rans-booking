@@ -147,14 +147,15 @@ Tab administrator yang terlihat adalah **Beranda**, **Kalender**, **Reservasi**,
 
 | Permission | Tujuan |
 |---|---|
-| `bookings.view`, `bookings.create`, `bookings.export` | Melihat, membuat, mengekspor reservasi |
-| `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule` | Tindakan siklus reservasi |
-| `calendar.view`, `calendar.manage` | Melihat/mengelola kalender |
-| `config.edit` | Menyimpan konfigurasi |
-| `emails.send_test` | Mengirim email uji |
-| `audit.view`, `audit.export` | Melihat/mengekspor audit |
-| `users.*`, `roles.*` | Operasi pengguna dan role yang diizinkan |
-| `system.manage_sessions` | Mengelola sesi administrator |
+| `bookings.view` | Visibilitas tab Beranda dan melihat reservasi |
+| `bookings.create`, `bookings.edit`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` | Membuat, mengubah, menjalankan tindakan siklus, dan mengekspor reservasi |
+| `calendar.view`, `calendar.manage` | Visibilitas dan pengelolaan kalender |
+| `config.view`, `config.edit`, `config.manage_integrations` | Melihat konfigurasi, mengedit, dan mengelola integrasi |
+| `emails.view`, `emails.send_test` | Melihat pengaturan notifikasi dan mengirim email uji |
+| `audit.view`, `audit.export` | Melihat dan mengekspor log aktivitas |
+| `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` | Operasi akun administrator |
+| `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` | Operasi role dan permission |
+| `system.view`, `system.manage_sessions` | Pengaturan sistem dan pengelolaan sesi |
 
 Akses efektif bergantung pada permission yang ditetapkan, bukan hanya label role. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengekspor dapat diperiksa secara terpisah. Periksa reservasi sebelum mengubah ketersediaan, kuota, atau kebijakan. Penutupan tanggal tidak membatalkan reservasi yang ada. Perlakukan detail pengunjung, ekspor audit, dan pengaturan integrasi sebagai informasi sensitif. Jangan membagikan password, kode konfirmasi, API token, secret webhook, atau URL yang memuat kredensial.
 

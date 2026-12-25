@@ -5,11 +5,13 @@ description: Manage administrator accounts, roles, permissions, and sessions.
 
 # Access & Roles
 
-This tab manages administrator accounts and role permissions. The backend enforces permissions independently of what the interface displays. It has two visible sections: **Users** and **Roles & Permissions**. A section may be hidden if your account cannot view it; when only one is available, the sub-navigation may not appear.
+This tab manages administrator accounts and role permissions. The backend enforces permissions independently of the interface.
 
-## Users
+There are two visible sections. The account-management section is labelled **Access & Roles** in the current English interface. The second section is **Roles & Permissions**. A section may be hidden if your account cannot view it; if only one is available, the sub-navigation may not appear.
 
-Users are displayed in a desktop table or mobile cards. Depending on permissions, you may add an administrator using Google email, display name, username, and initial role; review identity, role, status, and last successful Google sign-in; edit account details or role; disable an account; revoke sessions; or delete an account.
+## Access & Roles: administrator accounts
+
+Accounts appear in a desktop table or mobile cards. Depending on permissions, you may add an administrator using Google email, display name, username, and initial role; review identity, role, status, and last successful Google sign-in; edit account details or role; disable an account; revoke sessions; or delete an account.
 
 Verify the person's Google email and assign the least-privileged suitable role. Confirm the target identity before disabling, revoking sessions, or deleting. Destructive actions use confirmation dialogs.
 
@@ -21,7 +23,7 @@ The built-in Super Admin role is protected from ordinary editing and deletion. A
 
 ## Safe administration
 
-User and role operations use separate permission families. Viewing, creating, editing, deleting, assigning permissions, and managing sessions can be gated independently. Do not infer effective access from the role name alone.
+User and role operations use separate permission families: `users.view/create/edit/suspend/delete/assign_roles` and `roles.view/create/edit/delete/assign_permissions`. Session management uses `system.manage_sessions`. Viewing, creating, editing, deleting, assigning permissions, and managing sessions can be gated independently.
 
 Do not share administrator accounts. Grant minimum access, verify the target before changes, review the effect of role changes on visible tabs/actions, and revoke sessions when access must be withdrawn.
 

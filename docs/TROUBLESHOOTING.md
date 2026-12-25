@@ -147,14 +147,15 @@ The visible administrator tabs are **Home**, **Calendar**, **Reservations**, **N
 
 | Permission | Purpose |
 |---|---|
-| `bookings.view`, `bookings.create`, `bookings.export` | View, create, export reservations |
-| `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule` | Reservation lifecycle actions |
-| `calendar.view`, `calendar.manage` | View/manage calendar |
-| `config.edit` | Save configuration |
-| `emails.send_test` | Send test email |
-| `audit.view`, `audit.export` | View/export audit records |
-| `users.*`, `roles.*` | Permitted user and role operations |
-| `system.manage_sessions` | Manage administrator sessions |
+| `bookings.view` | Home tab visibility and reservation viewing |
+| `bookings.create`, `bookings.edit`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` | Reservation creation, changes, lifecycle actions, and export |
+| `calendar.view`, `calendar.manage` | Calendar visibility and management |
+| `config.view`, `config.edit`, `config.manage_integrations` | Configuration visibility, edits, and integration management |
+| `emails.view`, `emails.send_test` | Notification settings visibility and test email |
+| `audit.view`, `audit.export` | Activity log visibility and export |
+| `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` | Administrator account operations |
+| `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` | Role and permission operations |
+| `system.view`, `system.manage_sessions` | System settings and session management |
 
 Effective access depends on assigned permissions, not only the role label. Viewing, creating, editing, deleting, assigning permissions, and exporting may be checked separately. Check existing reservations before changing availability, quotas, or policies. A date closure does not cancel existing reservations. Treat visitor details, audit exports, and integration settings as sensitive. Never share passwords, confirmation codes, API tokens, webhook secrets, or credential-bearing URLs.
 
