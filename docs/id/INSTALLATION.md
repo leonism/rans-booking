@@ -174,7 +174,7 @@ Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth cli
 
 ## 7. Konfigurasi dan deploy Cloudflare Worker
 
-### 8.1 Siapkan Worker
+### 7.1 Siapkan Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -190,7 +190,7 @@ Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
 
 Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
 
-### 8.2 Autentikasi Wrangler
+### 7.2 Autentikasi Wrangler
 
 ~~~bash
 npx wrangler login
@@ -199,7 +199,7 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### 8.3 Tambahkan Worker secrets
+### 7.3 Tambahkan Worker secrets
 
 Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
 
@@ -233,7 +233,7 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 ## 8. Deploy frontend dan Pages Functions
 
-### 8.1 Buat project Pages
+### 7.1 Buat project Pages
 
 1. Di Cloudflare Dashboard, buka **Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Pilih repository dan production branch.
@@ -246,7 +246,7 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 `VITE_WEBHOOK_URL` bukan Worker webhook secret.
 
-### 8.2 Atur Pages gateway origin
+### 7.2 Atur Pages gateway origin
 
 Di Cloudflare Dashboard, buka Pages project -> **Settings -> Variables and Secrets**. Tambahkan production runtime variable:
 
@@ -258,7 +258,7 @@ Gunakan hanya origin Worker, tanpa `/api`, `/mcp`, atau trailing path. Ini varia
 
 Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` meneruskan request MCP ke Worker melalui `functions/mcp.ts`. AI client dapat langsung terhubung ke endpoint Worker.
 
-### 8.3 Verifikasi frontend
+### 7.3 Verifikasi frontend
 
 - Buka URL Pages dan pastikan wizard booking publik tampil.
 - Buka `/api/health` pada origin Pages. Respons harus berasal dari Worker gateway.

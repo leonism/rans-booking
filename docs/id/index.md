@@ -73,6 +73,7 @@ features:
     <h3 class="rans-home-subheading">Temukan referensi yang tepat</h3>
     <ul class="rans-home-list">
       <li><a href="/docs/id/FAQ">Pertanyaan umum</a> untuk situasi yang sering ditemui.</li>
+      <li><a href="/docs/id/TROUBLESHOOTING">Pemecahan masalah</a> untuk pemeriksaan langkah demi langkah saat terjadi kendala.</li>
       <li><a href="/docs/id/ADMIN-GUIDE">Panduan administrator</a> untuk alur kerja tim.</li>
       <li><a href="/docs/id/INSTALLATION">Panduan instalasi</a> untuk setup dan handover.</li>
       <li><a href="/docs/id/integrations/REST_API">Panduan REST API</a> untuk layanan eksternal.</li>
