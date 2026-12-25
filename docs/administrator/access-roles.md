@@ -22,7 +22,7 @@ There are two visible sections. The account-management section is labelled **Acc
 
 ## Access & Roles: administrator accounts
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -32,7 +32,7 @@ Verify the person's Google email and assign the least-privileged suitable role. 
 
 ## Roles & Permissions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -42,7 +42,7 @@ The built-in Super Admin role is protected from ordinary editing and deletion. A
 
 ## Safe administration
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -20,7 +20,7 @@ The **Activity Logs** tab records administrative activity related to authenticat
 
 ## Filter records
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -28,7 +28,7 @@ The filter panel supports free-text search, action type, actor, start/end dates,
 
 ## Review a record
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -41,7 +41,7 @@ Details may include actor identity and role, target, request ID, IP/user-agent, 
 
 ## Refresh, pagination, and export
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -21,7 +21,7 @@ The **Profile** tab has three visible sections: **Profile**, **Preferences**, an
 
 ## Profile
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -31,7 +31,7 @@ Follow the live form's username validation messages. Do not rely on validation l
 
 ## Preferences
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -39,7 +39,7 @@ Choose the account language (**Indonesian** or **English**) and appearance (**Li
 
 ## Notifications
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -47,7 +47,7 @@ Account-level switches cover new booking, booking approved, booking cancelled, b
 
 ## Save and recovery
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

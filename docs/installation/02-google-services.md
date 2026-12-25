@@ -25,7 +25,7 @@ Google provides two important parts of your installation: administrator sign-in 
 
 ## First, understand these terms
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -41,7 +41,7 @@ Google provides two important parts of your installation: administrator sign-in 
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -49,7 +49,7 @@ Complete Phase 1. You will need the production Pages hostname you intend to use,
 
 ## Configure Google Sign-In (Google Cloud OAuth)
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -68,7 +68,7 @@ This flow uses a public Web Client ID and Google Identity Services. A Google OAu
 
 ## Create the Google Spreadsheet and Apps Script backend
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -167,7 +167,7 @@ Authorization covers spreadsheet, Gmail, Calendar, Drive, outbound HTTP, and sch
 
 ## Check that Phase 2 is complete
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -177,7 +177,7 @@ Keep the `/exec` URL and the secret available for Phase 3. Do not send the secre
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

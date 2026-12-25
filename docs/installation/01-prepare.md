@@ -17,7 +17,7 @@ Prepare the accounts and tools that will be used to publish your organization's 
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -25,7 +25,7 @@ You do not need an existing RAnS deployment. Make sure you can access the organi
 
 ## Accounts and prerequisites
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -45,7 +45,7 @@ Decide the website address you want to use. If you do not have a custom domain, 
 
 ## Clone and prepare the repository
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -67,7 +67,7 @@ What each command does:
 
 ## Check that Phase 1 is complete
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -75,7 +75,7 @@ You should now have access to the required Google, Cloudflare, and GitHub accoun
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

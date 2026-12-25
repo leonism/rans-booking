@@ -21,7 +21,7 @@ Now connect Cloudflare to the Google backend from Phase 2. This creates the secu
 
 ## What is a Cloudflare Worker?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -31,7 +31,7 @@ A **Worker** is a small service hosted by Cloudflare. It sits between your publi
 
 ## Before you begin
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -39,7 +39,7 @@ Complete Phase 2. Keep the Apps Script address ending in `/exec` and the private
 
 ## Configure and deploy the Cloudflare Worker
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -118,7 +118,7 @@ Do not create, cancel, or reschedule a real booking as a deployment health check
 
 ## Check that Phase 3 is complete
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -128,7 +128,7 @@ Do not test deployment by creating or cancelling a real visitor booking.
 
 ## Next step
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

@@ -21,7 +21,7 @@ This guide walks you through publishing a new RAnS Booking website for your orga
 
 ## Before you start
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -31,7 +31,7 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 ## Choose your installation path
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -40,7 +40,7 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 ## Installation phases
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -55,7 +55,7 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 ## What will be set up for you
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -63,7 +63,7 @@ You do not need to understand the internal design of each component to install t
 
 ## What gets deployed
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -91,7 +91,7 @@ The website uses Cloudflare to send booking requests to the Google backend. You 
 
 ## Recommended sequence
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -102,7 +102,7 @@ The website uses Cloudflare to send booking requests to the Google backend. You 
 
 ## Related documentation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
