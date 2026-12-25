@@ -9,6 +9,8 @@ This guide installs a new RAnS Booking instance from a clean GitHub clone. It co
 
 This guide supports two paths. **New environment:** follow the clean-clone sequence and create organization-owned Google and Cloudflare resources. **Existing deployment or component replacement:** follow only the relevant component sections, preserve existing resource ownership and credentials, and verify the changed layer with read-only checks. Do not repeat initial account setup or change production resources unless required and explicitly approved.
 
+## 2. Components and request paths
+
 | Component | Responsibility | Deployment |
 |---|---|---|
 | React + Vite frontend | Visitor booking wizard and `/buna/` admin portal | Cloudflare Pages |
@@ -173,7 +175,7 @@ This flow uses a public Web Client ID and Google Identity Services. A Google OAu
 
 ## 7. Configure and deploy the Cloudflare Worker
 
-### 8.1 Prepare the Worker
+### 7.1 Prepare the Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -189,7 +191,7 @@ Open `wrangler.jsonc` and configure its non-secret `vars` for the new environmen
 
 Do not put webhook or MCP confirmation secrets in `wrangler.jsonc`.
 
-### 8.2 Authenticate Wrangler
+### 7.2 Authenticate Wrangler
 
 ~~~bash
 npx wrangler login
@@ -198,7 +200,7 @@ npx wrangler whoami
 
 Select and verify the intended Cloudflare account.
 
-### 8.3 Add Worker secrets
+### 7.3 Add Worker secrets
 
 Run from `workers/booking-mcp`. Wrangler prompts for each value:
 
@@ -232,20 +234,20 @@ Do not create, cancel, or reschedule a real booking as a deployment health check
 
 ## 8. Deploy the frontend and Pages Functions
 
-### 8.1 Create the Pages project
+### 7.1 Create the Pages project
 
 1. In Cloudflare Dashboard, open **Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Select the repository and production branch.
 3. Configure build command `npm run build` and output directory `dist`.
 4. Add build variables:
-   - `VITE_GOOGLE_CLIENT_ID`: Client ID from section 5.
+   - `VITE_GOOGLE_CLIENT_ID`: Client ID from section 6.
    - `VITE_WEBHOOK_URL`: your Apps Script `/exec` URL if you want it to seed frontend connection configuration.
    - Optional analytics variables.
 5. Deploy Pages. The repository's `functions/` directory supplies Pages Functions for `/api/*` and `/mcp`.
 
 `VITE_WEBHOOK_URL` is not the Worker webhook secret.
 
-### 8.2 Set the Pages gateway origin
+### 7.2 Set the Pages gateway origin
 
 In Cloudflare Dashboard, open Pages project -> **Settings -> Variables and Secrets**. Add a production runtime variable:
 
@@ -257,7 +259,7 @@ Use only the Worker origin, without `/api`, `/mcp`, or a trailing path. This is 
 
 Pages Functions proxy same-origin browser API requests to the Worker. The Pages `/mcp` Function forwards MCP client requests to the Worker through `functions/mcp.ts`; clients may also connect directly to the Worker endpoint. AI clients can connect directly to the Worker endpoint.
 
-### 8.3 Verify the frontend
+### 7.3 Verify the frontend
 
 - Open the Pages URL and confirm the public booking wizard loads.
 - Open `/api/health` on the Pages origin. It should return the Worker gateway health response.
