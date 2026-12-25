@@ -4,7 +4,10 @@ This guide installs a new RAnS Booking instance from a clean GitHub clone. It co
 
 > **Important:** create a separate environment. Do not reuse another organization's Apps Script deployment, spreadsheet, OAuth client, webhook secret, Worker, or production credentials. Never commit secrets. Use a separate test spreadsheet and Apps Script deployment for testing.
 
-## 1. What you are installing
+## 1. Overview and installation paths
+
+
+This guide supports two paths. **New environment:** follow the clean-clone sequence and create organization-owned Google and Cloudflare resources. **Existing deployment or component replacement:** follow only the relevant component sections, preserve existing resource ownership and credentials, and verify the changed layer with read-only checks. Do not repeat initial account setup or change production resources unless required and explicitly approved.
 
 | Component | Responsibility | Deployment |
 |---|---|---|
@@ -48,7 +51,7 @@ Prepare accounts you control:
 
 Choose the Pages production hostname before creating OAuth credentials, for example `https://<project>.pages.dev`. Add every development and production frontend origin to the OAuth client.
 
-## 5. Clone and prepare the repository
+## 4. Clone and prepare the repository
 
 ~~~bash
 git clone https://github.com/leonism/rans-booking.git
@@ -62,15 +65,15 @@ Do not use the repository's existing live endpoints or credentials as the backen
 
 For isolated local development, leave `VITE_WEBHOOK_URL` blank and ensure browser storage does not contain an old `rans-config` webhook URL. Local Express uses in-memory data and is not a durable production database.
 
-## 6. Create the Google Spreadsheet and Apps Script backend
+## 5. Create the Google Spreadsheet and Apps Script backend
 
-### 4.1 Create a dedicated spreadsheet
+### 5.1 Create a dedicated spreadsheet
 
 1. Create a new Google Spreadsheet, for example `RAnS Booking - Production`.
 2. Copy its Spreadsheet ID from the URL between `/d/` and `/edit`.
 3. Keep ownership with the organization and share it only with trusted operators.
 
-### 4.2 Generate the Apps Script file
+### 5.2 Generate the Apps Script file
 
 From the repository root:
 
@@ -81,7 +84,7 @@ node --check < google-apps-script/Code.gs
 
 `google-apps-script/Code.gs` is generated. Do not hand-edit it. Canonical source files are in `src/utils/gas/*.gs`. Do not commit organization-specific spreadsheet IDs or secrets.
 
-### 4.3 Create the Apps Script project
+### 5.3 Create the Apps Script project
 
 1. Open the spreadsheet and select **Extensions -> Apps Script**.
 2. Replace the editor's complete `Code.gs` contents with `google-apps-script/Code.gs`.
@@ -110,7 +113,7 @@ node --check < google-apps-script/Code.gs
 
 The Web App must be reachable by the Worker. The webhook secret authenticates Worker-to-Apps-Script requests. Administrator operations remain protected by Google Sign-In and backend RBAC.
 
-### 4.4 Generate the webhook secret
+### 5.4 Generate the webhook secret
 
 Generate a high-entropy value locally. Never paste it into chat, source files, documentation, or a `VITE_*` variable.
 
@@ -120,20 +123,20 @@ openssl rand -hex 32
 
 Store it temporarily in your approved password manager. You will configure the exact same value in Apps Script Script Properties and as a Cloudflare Worker secret.
 
-### 4.5 Set Apps Script Script Properties
+### 5.5 Set Apps Script Script Properties
 
 In Apps Script, open **Project Settings -> Script properties** and add:
 
 | Property | Value | Source |
 |---|---|---|
-| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, section 5 |
+| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, section 6 |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Initial Super Admin email | An account you control |
-| `RANS_BOOKING_WEBHOOK_SECRET` | Generated high-entropy secret | Section 4.4 |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Generated high-entropy secret | Section 5.4 |
 | `LEGACY_KEY_AUTH_ENABLED` | `false` | Keep legacy key authentication disabled |
 
 The webhook secret is required for authenticated POST actions. If absent or different from the Worker secret, gateway requests fail closed.
 
-### 4.6 Authorize and initialize
+### 5.6 Authorize and initialize
 
 1. In Apps Script editor, select `initialSetup` and click **Run**.
 2. Review the Google permission screen and authorize using the spreadsheet owner's account.
@@ -143,7 +146,7 @@ The webhook secret is required for authenticated POST actions. If absent or diff
 
 Authorization covers spreadsheet, Gmail, Calendar, Drive, outbound HTTP, and scheduled triggers used by enabled automations. If manifest scopes change, authorize again and publish a new Web App version.
 
-### 4.7 Deploy the Web App
+### 5.7 Deploy the Web App
 
 1. Select **Deploy -> New deployment**.
 2. Choose **Web app**.
@@ -153,7 +156,7 @@ Authorization covers spreadsheet, Gmail, Calendar, Drive, outbound HTTP, and sch
 6. Test the public GET URL. It should return JSON with `success: true` and sanitized public config/feed.
 7. Record the URL in internal operations documentation. The URL is not a substitute for the webhook secret.
 
-## 7. Configure Google Sign-In (Google Cloud OAuth)
+## 6. Configure Google Sign-In (Google Cloud OAuth)
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and select or create an organization-owned project.
 2. Configure the OAuth consent screen. Choose **Internal** only if every administrator belongs to the same Google Workspace organization. Otherwise configure the external audience and test-user/publishing settings.
@@ -168,9 +171,9 @@ Authorization covers spreadsheet, Gmail, Calendar, Drive, outbound HTTP, and sch
 
 This flow uses a public Web Client ID and Google Identity Services. A Google OAuth client secret is not required in the browser and must never be added to `VITE_*` variables.
 
-## 8. Configure and deploy the Cloudflare Worker
+## 7. Configure and deploy the Cloudflare Worker
 
-### 6.1 Prepare the Worker
+### 8.1 Prepare the Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -186,7 +189,7 @@ Open `wrangler.jsonc` and configure its non-secret `vars` for the new environmen
 
 Do not put webhook or MCP confirmation secrets in `wrangler.jsonc`.
 
-### 6.2 Authenticate Wrangler
+### 8.2 Authenticate Wrangler
 
 ~~~bash
 npx wrangler login
@@ -195,7 +198,7 @@ npx wrangler whoami
 
 Select and verify the intended Cloudflare account.
 
-### 6.3 Add Worker secrets
+### 8.3 Add Worker secrets
 
 Run from `workers/booking-mcp`. Wrangler prompts for each value:
 
@@ -209,7 +212,7 @@ Use a separate, stable, high-entropy `MCP_CONFIRMATION_SECRET`. It signs short-l
 
 Optional Worker variable: `RANS_BOOKING_ALLOWED_ORIGINS`, a comma-separated browser-origin allowlist if you need to restrict CORS.
 
-### 6.4 Deploy and verify
+### 7.4 Deploy and verify
 
 ~~~bash
 npx wrangler deploy --dry-run --config wrangler.jsonc
@@ -227,9 +230,9 @@ Verify read-only endpoints:
 
 Do not create, cancel, or reschedule a real booking as a deployment health check. Use a separate staging spreadsheet and Apps Script deployment for write tests.
 
-## 9. Deploy the frontend and Pages Functions
+## 8. Deploy the frontend and Pages Functions
 
-### 7.1 Create the Pages project
+### 8.1 Create the Pages project
 
 1. In Cloudflare Dashboard, open **Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Select the repository and production branch.
@@ -242,7 +245,7 @@ Do not create, cancel, or reschedule a real booking as a deployment health check
 
 `VITE_WEBHOOK_URL` is not the Worker webhook secret.
 
-### 7.2 Set the Pages gateway origin
+### 8.2 Set the Pages gateway origin
 
 In Cloudflare Dashboard, open Pages project -> **Settings -> Variables and Secrets**. Add a production runtime variable:
 
@@ -254,14 +257,14 @@ Use only the Worker origin, without `/api`, `/mcp`, or a trailing path. This is 
 
 Pages Functions proxy same-origin browser API requests to the Worker. The Pages `/mcp` Function forwards MCP client requests to the Worker through `functions/mcp.ts`; clients may also connect directly to the Worker endpoint. AI clients can connect directly to the Worker endpoint.
 
-### 7.3 Verify the frontend
+### 8.3 Verify the frontend
 
 - Open the Pages URL and confirm the public booking wizard loads.
 - Open `/api/health` on the Pages origin. It should return the Worker gateway health response.
 - Open `/api/config` and `/api/public/bookings`. Confirm valid JSON and verify the public feed contains no visitor PII.
 - Open `/buna/` and confirm Google Sign-In loads.
 
-## 10. First administrator login and hardening
+## 9. First administrator login and hardening
 
 1. Open the deployed `/buna/` route.
 2. Sign in with the exact Google account configured as `BOOTSTRAP_SUPERADMIN_EMAIL`.
@@ -272,9 +275,9 @@ Pages Functions proxy same-origin browser API requests to the Worker. The Pages 
 7. Keep `LEGACY_KEY_AUTH_ENABLED=false` and enable MFA/2FA on administrator Google accounts.
 8. Back up the Spreadsheet and document account and secret ownership.
 
-## 11. Connect an AI client to remote MCP
+## 10. Connect an AI client to remote MCP
 
-The remote MCP endpoint is `https://<worker-host>/mcp`. For a current RAnS deployment, see [AI Agent Integration](./AI_AGENT.md). For a new installation, use the Worker hostname from section 6.
+The remote MCP endpoint is `https://<worker-host>/mcp`. For a current RAnS deployment, see [AI Agent Integration](./AI_AGENT.md). For a new installation, use the Worker hostname from section 7.
 
 The Worker exposes six tools: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, and `cancel_booking`.
 
@@ -298,7 +301,7 @@ For ChatGPT, use the MCP/custom connector setup available in your account and en
 
 Tokens expire after five minutes. The used-token cache is isolate-local, so do not claim globally one-time token consumption. The Apps Script durable idempotency ledger protects repeated confirmed booking mutations.
 
-## 12. GitHub Actions deployment (optional)
+## 11. GitHub Actions deployment (optional)
 
 The repository includes:
 - `.github/workflows/validate.yml`: CI validation only, no production deployment.
@@ -315,7 +318,7 @@ Before configuring the workflow secrets:
 6. Open that environment's **Environment secrets and variables**, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then add `VITE_GOOGLE_CLIENT_ID` and `VITE_WEBHOOK_URL` as environment variables or secrets for the Pages build.
 7. If your workflow uses repository-level secrets instead, add them under **Settings -> Secrets and variables -> Actions**. Prefer environment-scoped credentials for production deployment.
 
-The Cloudflare token is a deployment credential, not a Worker runtime secret. The Worker runtime secrets `RANS_BOOKING_WEBHOOK_SECRET` and `MCP_CONFIRMATION_SECRET` remain configured with Wrangler in section 6.
+The Cloudflare token is a deployment credential, not a Worker runtime secret. The Worker runtime secrets `RANS_BOOKING_WEBHOOK_SECRET` and `MCP_CONFIRMATION_SECRET` remain configured with Wrangler in section 7.
 
 Configure the GitHub `production` environment with:
 - `CLOUDFLARE_API_TOKEN`: Cloudflare API token with required Workers Scripts and Pages deployment permissions.
@@ -327,7 +330,7 @@ Optional build variables include `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` and `VITE
 
 The Worker workflow deploys only from `main`. A PR targeting `dev` does not deploy Worker or Pages.
 
-## 13. Configuration and secret ownership
+## 12. Configuration and secret ownership
 
 | Value | Configure in | Purpose |
 |---|---|---|
@@ -344,7 +347,7 @@ The Worker workflow deploys only from `main`. A PR targeting `dev` does not depl
 
 Never put secrets in Git, docs, frontend bundles, browser storage, or support messages. Rotate compromised secrets at every system that stores them, then redeploy/restart affected services.
 
-## 14. Final verification checklist
+## 13. Final verification checklist
 
 - [ ] Apps Script GET `/exec` returns sanitized JSON.
 - [ ] Apps Script Script Properties contain matching webhook secret, OAuth Client ID and Super Admin email.
