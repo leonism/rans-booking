@@ -12,7 +12,6 @@ Google menyediakan dua bagian penting untuk instalasi ini: login administrator d
   - [Siapkan file Apps Script](#siapkan-file-apps-script)
   - [Buat project Apps Script](#buat-project-apps-script)
   - [Buat password koneksi rahasia](#buat-password-koneksi-rahasia)
-  - [Buat webhook secret](#buat-webhook-secret)
   - [Atur Script Properties di Apps Script](#atur-script-properties-di-apps-script)
   - [Beri izin dan jalankan inisialisasi](#beri-izin-dan-jalankan-inisialisasi)
   - [Deploy Web App](#deploy-web-app)
@@ -104,9 +103,7 @@ Web App harus dapat dijangkau Worker. Webhook secret mengautentikasi request Wor
 
 Dalam pengaturan teknis, password ini disebut **webhook secret**. Fungsinya agar backend Google dan Cloudflare dapat berkomunikasi dengan aman. Ini bukan password akun Google dan tidak pernah ditampilkan kepada pengunjung website.
 
-### Buat webhook secret
-
-Generate nilai high-entropy secara lokal. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
+Buat nilai acak yang kuat di komputer. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
 
 ~~~bash
 openssl rand -hex 32

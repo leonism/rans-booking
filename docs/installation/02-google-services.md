@@ -12,7 +12,6 @@ Google provides two important parts of your installation: administrator sign-in 
   - [Generate the Apps Script file](#generate-the-apps-script-file)
   - [Create the Apps Script project](#create-the-apps-script-project)
   - [Create the private connection password](#create-the-private-connection-password)
-  - [Generate the webhook secret](#generate-the-webhook-secret)
   - [Save the connection settings in Apps Script](#save-the-connection-settings-in-apps-script)
   - [Authorize and initialize](#authorize-and-initialize)
   - [Deploy the Web App](#deploy-the-web-app)

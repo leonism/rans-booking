@@ -9,7 +9,7 @@ Now connect Cloudflare to the Google backend from Phase 2. This creates the secu
 - [Configure and deploy the Cloudflare Worker](#configure-and-deploy-the-cloudflare-worker)
   - [Prepare the Worker](#prepare-the-worker)
   - [Authenticate Wrangler](#authenticate-wrangler)
-  - [Add the two private passwords](#add-the-two-private-passwords)
+  - [Add the private connection password](#add-the-private-connection-password)
   - [Deploy and verify](#deploy-and-verify)
 - [Check that Phase 3 is complete](#check-that-phase-3-is-complete)
 - [Next step](#next-step)
@@ -65,11 +65,15 @@ When Wrangler asks for the value, paste the exact same webhook secret you saved 
 
 ~~~bash
 openssl rand -hex 32
+~~~
+
+Copy the generated value into your password manager. Then run:
+
+~~~bash
 npx wrangler secret put MCP_CONFIRMATION_SECRET
 ~~~
 
-When Wrangler asks for the value, paste the newly generated password. Do not reuse the webhook secret. See [AI Agent Integration](/AI_AGENT) for the remaining setup.
-~~~
+When Wrangler asks for the value, paste the password you just generated. Do not reuse the webhook secret. See [AI Agent Integration](/AI_AGENT) for the remaining setup.
 
 If you enabled AI integration, keep `MCP_CONFIRMATION_SECRET` different from the webhook secret and store it safely. It is not required for the standard website booking flow.
 

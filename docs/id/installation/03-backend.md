@@ -9,7 +9,7 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 - [Menyiapkan dan deploy Cloudflare Worker](#menyiapkan-dan-deploy-cloudflare-worker)
   - [Siapkan Worker](#siapkan-worker)
   - [Login ke Wrangler](#login-ke-wrangler)
-  - [Tambahkan dua password rahasia](#tambahkan-dua-password-rahasia)
+  - [Tambahkan password koneksi rahasia](#tambahkan-password-koneksi-rahasia)
   - [Deploy dan periksa hasilnya](#deploy-dan-periksa-hasilnya)
 - [Periksa hasil Fase 3](#periksa-hasil-fase-3)
 - [Langkah berikutnya](#langkah-berikutnya)
@@ -65,11 +65,15 @@ Saat Wrangler meminta nilai, tempel webhook secret yang sama persis dengan yang 
 
 ~~~bash
 openssl rand -hex 32
+~~~
+
+Salin nilai yang dihasilkan ke password manager. Setelah itu jalankan:
+
+~~~bash
 npx wrangler secret put MCP_CONFIRMATION_SECRET
 ~~~
 
 Saat Wrangler meminta nilai, tempel password yang baru dibuat. Jangan gunakan webhook secret yang sama. Lihat [Integrasi AI Agent](/id/AI_AGENT) untuk langkah selanjutnya.
-~~~
 
 Jika integrasi AI diaktifkan, pastikan `MCP_CONFIRMATION_SECRET` berbeda dari webhook secret dan simpan dengan aman. Nilai ini tidak diperlukan untuk alur booking website standar.
 
