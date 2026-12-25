@@ -40,12 +40,15 @@ export function usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSync
       try {
         const health = await fetchJson('/api/health', undefined, 3000);
         if (health?.success) {
-          mode = 'api';
+          mode = health.mode === 'webhook' ? 'webhook' : 'api';
           const [configData, publicData] = await Promise.all([
             fetchJson('/api/config'),
             fetchJson('/api/public/bookings')
           ]);
           if (configData?.config) remoteConfig = configData.config;
+          if (publicData?.availability && typeof publicData.availability === 'object') {
+            remoteAvailability = publicData.availability;
+          }
           if (Array.isArray(publicData?.bookings)) {
             remoteBookings = publicData.bookings.map((item: any, index: number) =>
               normalizeBooking({ ...item, id: item?.id || `public-${index}` })
@@ -57,7 +60,7 @@ export function usePublicFeed({ configRef, getWebhookUrl, setConfig, setLastSync
       }
 
       // No direct browser->GAS calls. If no same-origin API is available, stay in local mode.
-      if (mode !== 'api' && url) {
+      if (mode !== 'api' && mode !== 'webhook' && url) {
         mode = 'local';
       }
 
