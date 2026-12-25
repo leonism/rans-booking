@@ -40,7 +40,7 @@ Buka file `wrangler.jsonc` di folder `workers/booking-mcp`. File ini berisi peng
 - `RANS_BOOKING_API_BASE`: REST fallback opsional. Untuk produksi normal, webhook harus tetap dikonfigurasi agar Google Sheets menjadi source of truth.
 - Tinjau pengaturan observability sesuai plan Cloudflare dan kebijakan retensi data.
 
-Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
+Jangan letakkan webhook secret atau MCP confirmation secret opsional di `wrangler.jsonc`.
 
 ### Login ke Wrangler
 
@@ -51,11 +51,9 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### Tambahkan dua password rahasia
+### Tambahkan password koneksi rahasia
 
-Nilai berikut adalah password yang digunakan oleh layanan backend. Jangan masukkan ke file konfigurasi atau membagikannya kepada pengunjung. Jalankan perintah dari folder `workers/booking-mcp`.
-
-**Pertama, masukkan webhook secret yang sama dengan Fase 2:**
+Jalankan perintah berikut dari folder `workers/booking-mcp`. Ini adalah webhook secret yang sama dengan yang dibuat pada Fase 2. Wrangler akan meminta Anda memasukkan nilainya:
 
 ~~~bash
 npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
@@ -63,22 +61,17 @@ npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
 
 Saat Wrangler meminta nilai, tempel webhook secret yang sama persis dengan yang disimpan pada Fase 2.
 
-**Berikutnya, buat password berbeda untuk konfirmasi MCP.** Password ini melindungi langkah konfirmasi yang digunakan AI tools dan tidak boleh sama dengan webhook secret:
+**Opsional: hanya jika Anda akan menghubungkan AI Agent.** Konfirmasi MCP menggunakan password kedua yang berbeda. Jika hanya memasang website booking, lewati langkah opsional ini. Jika memerlukan integrasi AI, buat nilai yang berbeda dan simpan di password manager:
 
 ~~~bash
 openssl rand -hex 32
-~~~
-
-Salin nilai yang baru dibuat ke password manager, lalu jalankan:
-
-~~~bash
 npx wrangler secret put MCP_CONFIRMATION_SECRET
 ~~~
 
-Saat diminta, tempel password kedua tersebut.
+Saat Wrangler meminta nilai, tempel password yang baru dibuat. Jangan gunakan webhook secret yang sama. Lihat [Integrasi AI Agent](/id/AI_AGENT) untuk langkah selanjutnya.
 ~~~
 
-`MCP_CONFIRMATION_SECRET` harus berbeda dari webhook secret. Simpan di password manager dan jangan gunakan ulang atau membagikannya.
+Jika integrasi AI diaktifkan, pastikan `MCP_CONFIRMATION_SECRET` berbeda dari webhook secret dan simpan dengan aman. Nilai ini tidak diperlukan untuk alur booking website standar.
 
 Variable Worker opsional: `RANS_BOOKING_ALLOWED_ORIGINS`, daftar origin browser dipisahkan koma jika perlu membatasi CORS.
 

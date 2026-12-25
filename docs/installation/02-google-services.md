@@ -104,9 +104,7 @@ The Apps Script Web App must be reachable by the Cloudflare service you will set
 
 This password is called a **webhook secret** in the technical settings. It lets the Google backend and Cloudflare backend communicate securely. It is not your Google password and is never shown to website visitors.
 
-### Generate the webhook secret
-
-Generate a high-entropy value locally. Never paste it into chat, source files, documentation, or a `VITE_*` variable.
+Generate a strong random value on your computer. Never paste it into chat, source files, documentation, or a `VITE_*` variable.
 
 ~~~bash
 openssl rand -hex 32

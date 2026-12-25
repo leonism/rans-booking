@@ -40,7 +40,7 @@ Open `wrangler.jsonc` in the `workers/booking-mcp` folder. This is the Worker co
 - `RANS_BOOKING_API_BASE`: optional REST fallback. For normal production, keep the webhook URL configured so Google Sheets remains the source of truth.
 - Review observability settings against your Cloudflare plan and data-retention policy.
 
-Do not put webhook or MCP confirmation secrets in `wrangler.jsonc`.
+Do not put the webhook secret or optional MCP confirmation secret in `wrangler.jsonc`.
 
 ### Authenticate Wrangler
 
@@ -51,11 +51,9 @@ npx wrangler whoami
 
 Select and verify the intended Cloudflare account.
 
-### Add the two private passwords
+### Add the private connection password
 
-These values are passwords used by backend services. Never add them to the configuration file or share them with visitors. Run the commands from the `workers/booking-mcp` folder.
-
-**First, add the same webhook secret you created in Phase 2:**
+Run these commands from the `workers/booking-mcp` folder. This is the same private webhook secret you created in Phase 2. Wrangler will ask you to enter its value:
 
 ~~~bash
 npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
@@ -63,22 +61,17 @@ npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
 
 When Wrangler asks for the value, paste the exact same webhook secret you saved in Phase 2.
 
-**Next, create a different password for MCP confirmations.** This protects confirmation steps used by AI tools. It must not be the same as the webhook secret:
+**Optional: only if you plan to connect an AI agent.** MCP confirmations use a second, separate password. If you are only installing the booking website, skip this optional step. If you need AI integration, create a different value and store it in your password manager:
 
 ~~~bash
 openssl rand -hex 32
-~~~
-
-Copy the newly generated value into your password manager, then run:
-
-~~~bash
 npx wrangler secret put MCP_CONFIRMATION_SECRET
 ~~~
 
-When prompted, paste that second value.
+When Wrangler asks for the value, paste the newly generated password. Do not reuse the webhook secret. See [AI Agent Integration](/AI_AGENT) for the remaining setup.
 ~~~
 
-`MCP_CONFIRMATION_SECRET` must be different from the webhook secret. Keep it in your password manager; do not reuse or publish it.
+If you enabled AI integration, keep `MCP_CONFIRMATION_SECRET` different from the webhook secret and store it safely. It is not required for the standard website booking flow.
 
 Optional Worker variable: `RANS_BOOKING_ALLOWED_ORIGINS`, a comma-separated browser-origin allowlist if you need to restrict CORS.
 
