@@ -132,12 +132,11 @@ const sidebarEn = [
   {
     text: 'Integrations',
     items: [
-      { text: 'Integration Architecture', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'Architecture Audit (Historical)', link: '/id/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
-      { text: 'REST API', link: '/id/integrations/REST_API' },
-      { text: 'Remote MCP Server', link: '/id/integrations/MCP_SERVER' },
-      { text: 'ChatGPT Integration', link: '/id/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Integration Security', link: '/id/integrations/SECURITY' },
+      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'REST API', link: '/integrations/REST_API' },
+      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
+      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Integration Security', link: '/integrations/SECURITY' },
     ],
   },
   {
@@ -161,16 +160,7 @@ const sidebarEn = [
       { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
       { text: 'Glossary', link: '/GLOSSARY' },
     ],
-  },
-  {
-    text: 'Internal',
-    collapsed: true,
-    items: [
-      { text: 'Agent Guide', link: '/AGENTS' },
-      { text: 'Concepts Brief', link: '/concepts/concepts_brief' },
-    ],
-  },
-];
+  },];
 
 const sidebarId = [
   {
@@ -185,24 +175,23 @@ const sidebarId = [
   {
     text: 'Lingkungan & Secrets',
     items: [
-      { text: 'Ringkasan environment', link: '/ENVIRONMENT_VARIABLES' },
-      { text: 'Token API Cloudflare', link: '/environment/CLOUDFLARE_API_TOKEN' },
-      { text: 'ID Akun Cloudflare', link: '/environment/CLOUDFLARE_ACCOUNT_ID' },
-      { text: 'Secret Webhook', link: '/environment/RANS_BOOKING_WEBHOOK_SECRET' },
-      { text: 'Secret Konfirmasi MCP', link: '/environment/MCP_CONFIRMATION_SECRET' },
-      { text: 'URL Webhook', link: '/environment/RANS_BOOKING_WEBHOOK_URL' },
-      { text: 'Origin Gateway Pages', link: '/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
+      { text: 'Ringkasan environment', link: '/id/ENVIRONMENT_VARIABLES' },
+      { text: 'Token API Cloudflare', link: '/id/environment/CLOUDFLARE_API_TOKEN' },
+      { text: 'ID Akun Cloudflare', link: '/id/environment/CLOUDFLARE_ACCOUNT_ID' },
+      { text: 'Secret Webhook', link: '/id/environment/RANS_BOOKING_WEBHOOK_SECRET' },
+      { text: 'Secret Konfirmasi MCP', link: '/id/environment/MCP_CONFIRMATION_SECRET' },
+      { text: 'URL Webhook', link: '/id/environment/RANS_BOOKING_WEBHOOK_URL' },
+      { text: 'Origin Gateway Pages', link: '/id/environment/RANS_BOOKING_GATEWAY_ORIGIN' },
     ],
   },
   {
     text: 'Integrasi',
     items: [
-      { text: 'Arsitektur Integrasi', link: '/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'Audit Arsitektur (Historis)', link: '/integrations/INTEGRATION_ARCHITECTURE_AUDIT' },
-      { text: 'REST API', link: '/integrations/REST_API' },
-      { text: 'Server MCP Remote', link: '/integrations/MCP_SERVER' },
-      { text: 'Integrasi ChatGPT', link: '/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Keamanan Integrasi', link: '/integrations/SECURITY' },
+      { text: 'Arsitektur Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
+      { text: 'REST API', link: '/id/integrations/REST_API' },
+      { text: 'Server MCP Remote', link: '/id/integrations/MCP_SERVER' },
+      { text: 'Integrasi ChatGPT', link: '/id/integrations/CHATGPT_INTEGRATION' },
+      { text: 'Keamanan Integrasi', link: '/id/integrations/SECURITY' },
     ],
   },
   {
@@ -226,16 +215,7 @@ const sidebarId = [
       { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
       { text: 'Glosarium', link: '/id/GLOSSARY' },
     ],
-  },
-  {
-    text: 'Internal',
-    collapsed: true,
-    items: [
-      { text: 'Agent Guide', link: '/id/AGENTS' },
-      { text: 'Concepts Brief', link: '/id/concepts/concepts_brief' },
-    ],
-  },
-];
+  },];
 
 export default withMermaid(defineConfig({
   title: 'RAnS Booking Docs',

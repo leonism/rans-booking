@@ -1,5 +1,7 @@
 # Arsitektur Integrasi
 
+> **Ruang lingkup:** Panduan operator ini mencakup batas layanan, routing Pages ke Worker, koneksi Apps Script, antarmuka REST/MCP, dan tanggung jawab deployment. Untuk struktur source code, state frontend, aturan domain, dan hubungan modul internal, lihat [Arsitektur Aplikasi](../ARCHITECTURE.md).
+
 > Panduan operator untuk memahami hubungan website, gateway Cloudflare, backend Apps Script, penyimpanan Google Sheets, dan client AI. Dokumen ini menjelaskan arsitektur runtime yang digunakan, bukan rancangan lama.
 
 ## Topologi runtime

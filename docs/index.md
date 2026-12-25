@@ -40,6 +40,9 @@ features:
   - title: Design System
     details: Color tokens, typography, components, and RAnS product UI rules.
     link: /DESIGN
+  - title: Diagrams
+    details: System context, booking lifecycle, integration flows, and deployment topology.
+    link: /DIAGRAM
 ---
 
 <div class="rans-home-sections">
@@ -63,7 +66,7 @@ features:
       <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
       <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
       <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
-      <li><a href="/docs/USERGUIDE">User Guide</a> — the canonical English guide.</li>
+      <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration flow visuals.</li>
     </ul>
   </div>
   <div class="rans-home-panel">

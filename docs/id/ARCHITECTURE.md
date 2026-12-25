@@ -1,4 +1,6 @@
-# Architecture — RAnS Booking
+# Arsitektur Kode — RAnS Booking
+
+> **Ruang lingkup:** Referensi arsitektur tingkat kode: modul aplikasi, kepemilikan state, aturan domain, persistence, dan implementasi backend. Untuk topologi layanan, routing Cloudflare, konfigurasi Worker, batas REST/MCP, dan langkah deployment operator, lihat [Arsitektur Integrasi](./integrations/INTEGRATION_ARCHITECTURE.md).
 
 > **Bahasa Indonesia:** Dokumen ini diterjemahkan ke Bahasa Indonesia. Istilah teknis, nama field/API, dan kode tetap dipertahankan.
 

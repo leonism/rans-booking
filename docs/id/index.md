@@ -40,6 +40,9 @@ features:
   - title: Design System
     details: Token warna, tipografi, komponen, dan aturan UI produk RAnS.
     link: /id/DESIGN
+  - title: Diagram
+    details: Visual konteks sistem, lifecycle booking, alur integrasi, dan topologi deployment.
+    link: /id/DIAGRAM
 ---
 
 <div class="rans-home-sections">
@@ -63,7 +66,7 @@ features:
       <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — alur booking, approval, reschedule, cancel.</li>
       <li><a href="/docs/id/AUTHENTICATION">Autentikasi &amp; Akses</a> — login Google, peran, dan izin tab.</li>
       <li><a href="/docs/id/FAQ">FAQ</a> — jawaban cepat untuk masalah umum.</li>
-      <li><a href="/docs/id/USERGUIDE">Panduan Pengguna</a> — panduan utama Bahasa Indonesia.</li>
+      <li><a href="/docs/id/DIAGRAM">Diagram</a> — visual alur sistem dan integrasi.</li>
     </ul>
   </div>
   <div class="rans-home-panel">

@@ -1,5 +1,7 @@
 # Integration Architecture
 
+> **Scope:** This operator-facing guide covers deployed service boundaries, Pages-to-Worker routing, Apps Script connectivity, REST/MCP interfaces, and deployment responsibilities. For source-code structure, frontend state, domain rules, and internal module relationships, see [Application Architecture](../ARCHITECTURE.md).
+
 > **For operators:** understand how the deployed website, gateway, Apps Script backend, Google Sheets store, and AI clients communicate, and where each configuration belongs. This is an operational system map, not a contributor branching guide.
 
 This document describes the deployed integration architecture, not the earlier design proposal.

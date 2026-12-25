@@ -1,5 +1,7 @@
 # Architecture — RAnS Booking
 
+> **Scope:** This is the code-level architecture reference: application modules, state ownership, domain rules, persistence, and backend implementation. For deployed service topology, Cloudflare routing, Worker configuration, REST/MCP boundaries, and operator deployment steps, see [Integration Architecture](./integrations/INTEGRATION_ARCHITECTURE.md).
+
 How the RAnS Booking system is put together: the layers, who owns state, how a booking travels
 from the public wizard to Google Sheets, and where the seams are for future changes.
 
