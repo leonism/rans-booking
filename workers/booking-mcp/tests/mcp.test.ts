@@ -52,7 +52,8 @@ test('MCP: exactly six tools with annotations, server card and discovery remain 
     const env = makeEnv(backend.url);
     const { res, body } = await rpc(env, 'tools/list', {}, 1);
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get('x-request-id'), 'mcp-test-1');
+    assert.match(res.headers.get('x-request-id') || '', /^[0-9a-f-]{36}$/i);
+    assert.notEqual(res.headers.get('x-request-id'), 'mcp-test-1');
     assert.equal(res.headers.get('access-control-allow-origin'), '*');
     assert.ok(Array.isArray(body.result.tools));
     const names = body.result.tools.map((tool: Json) => tool.name).sort();
@@ -94,8 +95,19 @@ test('MCP: read tools validate arguments and sanitize config', async () => {
   const backend = await startBackend();
   try {
     const env = makeEnv(backend.url);
-    const config = toolPayload(await callTool(env, 'get_booking_config', {}, 10));
+    const originalLog = console.log;
+    const logLines: string[] = [];
+    console.log = (...args: unknown[]) => { logLines.push(args.map(String).join(' ')); };
+    const { res: configResponse, body: configRpc } = await rpc(env, 'tools/call', { name: 'get_booking_config', arguments: {} }, 10);
+    console.log = originalLog;
+    const config = toolPayload(configRpc);
+    const canonicalRequestId = configResponse.headers.get('x-request-id') || '';
     assert.equal(config.success, true);
+    assert.ok(logLines.some((line) => line.includes('"event":"mcp_tool_result"') && line.includes('"action":"get_booking_config"') && line.includes(canonicalRequestId)));
+    assert.equal(backend.requestIds.length > 0, true);
+    assert.ok(backend.requestIds.every((id) => /^[0-9a-f-]{36}$/i.test(id)));
+    assert.ok(backend.requestIds.every((id) => id !== 'mcp-test-10'));
+    assert.ok(backend.requestHeaderIds.includes(backend.requestIds[0]));
     assert.equal(config.config.googleSheetId, undefined);
     assert.equal(config.config.googleSheetWebhookUrl, undefined);
     assert.equal(config.config.emailTemplates, undefined);
@@ -308,6 +320,9 @@ test('MCP: reschedule and cancel previews, confirmation, idempotency and cross-i
     );
     assert.equal(cancelled.success, true);
     assert.equal(cancelled.booking.status, 'cancelled');
+    const cancelTrace = backend.requestIdActions.filter((item) => item.action === 'public_cancel_booking');
+    assert.ok(cancelTrace.length > 0);
+    assert.ok(cancelTrace.every((item) => /^[0-9a-f-]{36}$/i.test(item.requestId)));
     // Two dry-run previews and one real mutation reached the backend.
     assert.equal(backend.calls.public_cancel_booking, 3);
     assert.equal(backend.bookings.get(bookingId).status, 'cancelled');

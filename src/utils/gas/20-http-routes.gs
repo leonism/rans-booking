@@ -313,8 +313,10 @@ function doPost(e) {
     // User-Agent reliably, so those fields stay blank in webhook mode.
     var auditToken = "";
     try { auditToken = getSessionToken_(payload); } catch (auditErr) { auditToken = ""; }
+    var incomingRequestId = String(payload.requestId || payload.request_id || "").trim();
+    var safeRequestId = /^[A-Za-z0-9._:-]{1,100}$/.test(incomingRequestId) ? incomingRequestId : ("req-" + Utilities.getUuid());
     setAuditRequestContext_({
-      requestId: "req-" + Utilities.getUuid(),
+      requestId: safeRequestId,
       token: auditToken,
       actor: auditToken ? getSessionActor_(auditToken) : null,
       ipAddress: String(payload.ipAddress || payload.clientIp || ""),
@@ -1361,14 +1363,35 @@ function handleCreateBooking_(payload) {
 
   getBookingSheet_().appendRow(bookingToRow_(booking));
 
+  var sideEffects = {
+    committed: true,
+    notification: { visitor: "skipped", admin: "skipped" },
+    calendar: "skipped"
+  };
+  var visitorTemplate = booking.status === "approved" ? "approvalNotification" : "pendingRegistration";
   try {
-    if (booking.status === "approved") {
-      sendTemplateEmail_("approvalNotification", booking, config, null, { actor: "Public" });
-    } else {
-      sendTemplateEmail_("pendingRegistration", booking, config, null, { actor: "Public" });
-    }
-    sendAdminBookingNotification_(booking, config);
-    booking = syncBookingCalendarLifecycle_(booking, config, "");
+    var visitorEmailResult = sendTemplateEmail_(visitorTemplate, booking, config, null, { actor: "Public", returnStatus: true });
+    sideEffects.notification.visitor = visitorEmailResult && visitorEmailResult.status ? visitorEmailResult.status : "failed";
+  } catch (visitorEmailErr) {
+    sideEffects.notification.visitor = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:visitor_email", booking.id, String(visitorEmailErr), visitorEmailErr && visitorEmailErr.stack ? visitorEmailErr.stack : "");
+  }
+  try {
+    var adminEmailResult = sendAdminBookingNotification_(booking, config, { returnStatus: true });
+    sideEffects.notification.admin = adminEmailResult && adminEmailResult.status ? adminEmailResult.status : "failed";
+  } catch (adminEmailErr) {
+    sideEffects.notification.admin = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:admin_email", booking.id, String(adminEmailErr), adminEmailErr && adminEmailErr.stack ? adminEmailErr.stack : "");
+  }
+  try {
+    var calendarResult = syncBookingCalendarLifecycle_(booking, config, "", { returnStatus: true });
+    booking = calendarResult && calendarResult.booking ? calendarResult.booking : booking;
+    sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
+  } catch (calendarErr) {
+    sideEffects.calendar = "failed";
+    appendErrorLog_("WARN", "handleCreateBooking_:calendar", booking.id, String(calendarErr), calendarErr && calendarErr.stack ? calendarErr.stack : "");
+  }
+  try {
     appendLog_("BOOKING_CREATE", "Public", "New booking from " + booking.visitorName + " for " + booking.visitDate, booking.id, "success", {
       targetType: "booking",
       targetId: booking.id,
@@ -1376,18 +1399,22 @@ function handleCreateBooking_(payload) {
       previousValue: JSON.stringify({ status: "" }),
       newValue: JSON.stringify({ status: booking.status || "pending", how: "public_submit", source: "public_form" })
     });
-  } catch (notifyErr) {
-    appendErrorLog_("WARN", "handleCreateBooking_:notify", booking.id, notifyErr.toString(), notifyErr && notifyErr.stack ? notifyErr.stack : "");
-    Logger.log("Notification warning (booking saved): " + notifyErr.toString());
+  } catch (auditErr) {
+    appendErrorLog_("WARN", "handleCreateBooking_:audit", booking.id, String(auditErr), auditErr && auditErr.stack ? auditErr.stack : "");
   }
 
+  var warnings = [];
+  if (sideEffects.notification.visitor === "failed" || sideEffects.notification.admin === "failed") warnings.push("NOTIFICATION_FAILED");
+  if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
   var out = {
     success: true,
     booking: booking,
     message: booking.status === "approved"
       ? "Kunjungan Anda otomatis terkonfirmasi."
-      : "Permohonan kunjungan diterima dan menunggu persetujuan admin."
+      : "Permohonan kunjungan diterima dan menunggu persetujuan admin.",
+    sideEffects: sideEffects
   };
+  if (warnings.length) out.warnings = warnings;
   idemPut_(idem, out);
   return jsonResponse_(out);
 }
@@ -1819,25 +1846,33 @@ function handlePublicCancelBooking_(payload) {
     if (nextNotes !== (current.adminNotes || "")) data[i][13] = nextNotes;
 
     var updated = rowToBooking_(data[i]);
+    var sideEffects = { committed: true, notification: "skipped", calendar: "skipped" };
     try {
-      updated = syncBookingCalendarLifecycle_(updated, config, current.status);
+      var calendarResult = syncBookingCalendarLifecycle_(updated, config, current.status, { returnStatus: true });
+      updated = calendarResult && calendarResult.booking ? calendarResult.booking : updated;
+      sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
     } catch (syncErr) {
+      sideEffects.calendar = "failed";
       appendErrorLog_("WARN", "handlePublicCancelBooking_:sync", targetId, String(syncErr), syncErr && syncErr.stack ? syncErr.stack : "");
     }
     try {
       if (typeof sendTemplateEmail_ === "function") {
-        var cancellationEmailSent = sendTemplateEmail_("cancellation", updated, config, null, { actor: "Public" });
-        if (!cancellationEmailSent) {
-          appendErrorLog_("INFO", "handlePublicCancelBooking_:email", targetId, "Cancellation email not sent (disabled, skipped, or failed). Check ActivityLogs for EMAIL_CANCELLATION.", "");
-        }
+        var cancellationEmailResult = sendTemplateEmail_("cancellation", updated, config, null, { actor: "Public", returnStatus: true });
+        sideEffects.notification = cancellationEmailResult && cancellationEmailResult.status ? cancellationEmailResult.status : "failed";
       } else {
+        sideEffects.notification = "failed";
         appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, "sendTemplateEmail_ is unavailable in this deployment.", "");
       }
     } catch (emailErr) {
+      sideEffects.notification = "failed";
       appendErrorLog_("WARN", "handlePublicCancelBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
     }
     appendLog_("STATUS_CHANGE", "Public", "Booking " + targetId + " cancelled by visitor self-service", targetId);
-    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully.") };
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Reservasi berhasil dibatalkan.", "Booking cancelled successfully."), sideEffects: sideEffects };
+    var warnings = [];
+    if (sideEffects.notification === "failed") warnings.push("NOTIFICATION_FAILED");
+    if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
+    if (warnings.length) out.warnings = warnings;
     idemPut_(idem, out);
     return jsonResponse_(out);
   }
@@ -1946,20 +1981,33 @@ function handlePublicRescheduleBooking_(payload) {
     data[i][8] = selectedSlot.end;
 
     var updated = rowToBooking_(data[i]);
-    try {
-      Logger.log("[DIAG] handlePublicUpdateBooking_ notify branch bookingId=" + targetId + " skipNotification=" + skipNotification);
-      if (!skipNotification) {
+    var sideEffects = { committed: true, notification: "skipped", calendar: "skipped" };
+    if (!skipNotification) {
+      try {
         Logger.log("[DIAG] handlePublicUpdateBooking_ SENDING scheduleChange bookingId=" + targetId);
-        sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public");
-      } else {
-        logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
+        var scheduleEmailResult = sendScheduleChangeEmail_(updated, previousVisitDate, previousStart, previousEnd, config, "Public", { returnStatus: true });
+        sideEffects.notification = scheduleEmailResult && scheduleEmailResult.status ? scheduleEmailResult.status : "failed";
+      } catch (emailErr) {
+        sideEffects.notification = "failed";
+        appendErrorLog_("WARN", "handlePublicRescheduleBooking_:email", targetId, String(emailErr), emailErr && emailErr.stack ? emailErr.stack : "");
       }
-      updated = syncBookingCalendarLifecycle_(updated, config, booking.status);
-    } catch (notifyErr) {
-      appendErrorLog_("WARN", "handlePublicRescheduleBooking_:notify", targetId, String(notifyErr), notifyErr && notifyErr.stack ? notifyErr.stack : "");
+    } else {
+      logLifecycleEmail_("scheduleChange", updated, "skipped", "Public", "Dilewati oleh pengunjung (skip notification)");
+    }
+    try {
+      var calendarResult = syncBookingCalendarLifecycle_(updated, config, booking.status, { returnStatus: true });
+      updated = calendarResult && calendarResult.booking ? calendarResult.booking : updated;
+      sideEffects.calendar = calendarResult && calendarResult.status ? calendarResult.status : "failed";
+    } catch (calendarErr) {
+      sideEffects.calendar = "failed";
+      appendErrorLog_("WARN", "handlePublicRescheduleBooking_:calendar", targetId, String(calendarErr), calendarErr && calendarErr.stack ? calendarErr.stack : "");
     }
     appendLog_("SCHEDULE_CHANGE", "Public", "Booking " + targetId + " rescheduled by visitor self-service from " + previousVisitDate + " " + previousStart + "-" + previousEnd + " to " + visitDate + " " + selectedSlot.start + "-" + selectedSlot.end, targetId);
-    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully.") };
+    var out = { success: true, booking: sanitizePublicManagedBooking_(updated), message: publicMsg_(lang, "Jadwal reservasi berhasil diperbarui.", "Booking schedule updated successfully."), sideEffects: sideEffects };
+    var warnings = [];
+    if (sideEffects.notification === "failed") warnings.push("NOTIFICATION_FAILED");
+    if (sideEffects.calendar === "failed") warnings.push("CALENDAR_SYNC_FAILED");
+    if (warnings.length) out.warnings = warnings;
     idemPut_(idem, out);
     return jsonResponse_(out);
   }

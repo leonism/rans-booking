@@ -8,6 +8,7 @@ export interface Env {
 
 export interface RequestContext {
   clientId?: string;
+  requestId?: string;
 }
 
 export interface ServiceSuccess {
@@ -441,6 +442,40 @@ function sanitizePublicManagedBooking(booking: JsonRecord): JsonRecord {
   return out;
 }
 
+const SIDE_EFFECT_STATUSES = new Set(['ok', 'failed', 'skipped']);
+const SIDE_EFFECT_WARNINGS = new Set(['NOTIFICATION_FAILED', 'CALENDAR_SYNC_FAILED']);
+
+function sanitizeSideEffectStatus(value: unknown): string | undefined {
+  return typeof value === 'string' && SIDE_EFFECT_STATUSES.has(value) ? value : undefined;
+}
+
+function sanitizeSideEffects(raw: unknown): JsonRecord | undefined {
+  const source = asRecord(raw);
+  if (!source || source.committed !== true) return undefined;
+  const out: JsonRecord = { committed: true };
+  const notification = asRecord(source.notification);
+  if (notification) {
+    const safeNotification: JsonRecord = {};
+    const visitor = sanitizeSideEffectStatus(notification.visitor);
+    const admin = sanitizeSideEffectStatus(notification.admin);
+    if (visitor) safeNotification.visitor = visitor;
+    if (admin) safeNotification.admin = admin;
+    if (Object.keys(safeNotification).length) out.notification = safeNotification;
+  } else {
+    const status = sanitizeSideEffectStatus(source.notification);
+    if (status) out.notification = status;
+  }
+  const calendar = sanitizeSideEffectStatus(source.calendar);
+  if (calendar) out.calendar = calendar;
+  return out;
+}
+
+function sanitizeSideEffectWarnings(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const warnings = raw.filter((item): item is string => typeof item === 'string' && SIDE_EFFECT_WARNINGS.has(item));
+  return warnings.length ? Array.from(new Set(warnings)) : undefined;
+}
+
 function sanitizeSlot(raw: unknown): JsonRecord | null {
   const slot = asRecord(raw);
   if (!slot) return null;
@@ -599,26 +634,31 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     }
   }
 
-  function webhookPayload(action: string, payload: JsonRecord = {}): { ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure } {
+  function webhookPayload(action: string, payload: JsonRecord = {}, requestId?: string): { ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure } {
     if (!webhookSecret) {
       return { ok: false, failure: fail(503, 'SERVICE_UNAVAILABLE', 'Layanan reservasi belum dikonfigurasi.') };
     }
-    return { ok: true, body: { webhookSecret, action, ...payload } };
+    const body: JsonRecord = { webhookSecret, action, ...payload };
+    if (requestId) body.requestId = requestId;
+    return { ok: true, body };
   }
 
   async function callBackend(
     method: 'GET' | 'POST',
     url: string,
-    payload?: unknown
+    payload?: unknown,
+    requestId?: string
   ): Promise<{ ok: true; body: JsonRecord } | { ok: false; failure: ServiceFailure }> {
     let response: Response;
     try {
+      const headers: Record<string, string> =
+        method === 'POST'
+          ? { 'content-type': 'application/json', accept: 'application/json' }
+          : { accept: 'application/json' };
+      if (requestId) headers['x-request-id'] = requestId;
       response = await fetchImpl(url, {
         method,
-        headers:
-          method === 'POST'
-            ? { 'content-type': 'application/json', accept: 'application/json' }
-            : { accept: 'application/json' },
+        headers,
         ...(method === 'POST' ? { body: JSON.stringify(payload) } : {}),
         redirect: 'follow',
         signal: AbortSignal.timeout(15_000)
@@ -727,16 +767,59 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     return promise;
   }
 
+  async function getPublicFeed(context: RequestContext = {}): Promise<ServiceResult> {
+    const limited = checkRateLimit('public-feed', context.clientId || 'anonymous', 60, 60_000);
+    if (limited) return limited;
+    const url = webhookUrl || `${apiBase}/api/public/bookings`;
+    const response = await callBackend('GET', url, undefined, context.requestId);
+    if (!response.ok) return response.failure;
+    if (response.body.success !== true || !Array.isArray(response.body.bookings)) {
+      return fail(502, 'UPSTREAM_ERROR', 'Layanan reservasi sedang bermasalah. Silakan coba lagi nanti.');
+    }
+
+    // Public feed contains occupancy data only, never personal or capability data.
+    const bookings = response.body.bookings.map((value) => {
+      const booking = asRecord(value) || {};
+      return {
+        visitDate: safeText(booking.visitDate, 10),
+        timeSlotStart: safeText(booking.timeSlotStart, 5),
+        timeSlotEnd: safeText(booking.timeSlotEnd, 5),
+        visitorCount: Math.max(0, Number(booking.visitorCount) || 0),
+        status: safeText(booking.status, 32)
+      };
+    }).filter((booking) => isValidDate(booking.visitDate) && isValidTime(booking.timeSlotStart) && isValidTime(booking.timeSlotEnd));
+
+    const rawAvailability = asRecord(response.body.availability);
+    const availability: JsonRecord = {};
+    if (rawAvailability) {
+      for (const [date, value] of Object.entries(rawAvailability)) {
+        if (!isValidDate(date) || !Array.isArray(value)) continue;
+        availability[date] = value.map((slot) => {
+          const item = asRecord(slot) || {};
+          return {
+            start: safeText(item.start, 5),
+            end: safeText(item.end, 5),
+            remainingCapacity: Math.max(0, Number(item.remainingCapacity) || 0),
+            isAvailable: item.isAvailable === true,
+            reason: safeText(item.reason, 300),
+            ...(item.warning ? { warning: safeText(item.warning, 300) } : {})
+          };
+        }).filter((slot) => isValidTime(slot.start) && isValidTime(slot.end));
+      }
+    }
+    return { ok: true, status: 200, body: { success: true, bookings, availability } };
+  }
+
   async function getConfig(context: RequestContext = {}): Promise<ServiceResult> {
     const limited = checkRateLimit('config', context.clientId || 'anonymous', 120, 60_000);
     if (limited) return limited;
     let response;
     if (webhookUrl) {
-      const payload = webhookPayload('get_booking_config');
+      const payload = webhookPayload('get_booking_config', {}, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
-      response = await callBackend('GET', `${apiBase}/api/config`);
+      response = await callBackend('GET', `${apiBase}/api/config`, undefined, context.requestId);
     }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
@@ -756,11 +839,11 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
     }
     let response;
     if (webhookUrl) {
-      const payload = webhookPayload('get_slots', { date });
+      const payload = webhookPayload('get_slots', { date }, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
-      response = await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`);
+      response = await callBackend('GET', `${apiBase}/api/slots?date=${encodeURIComponent(date)}`, undefined, context.requestId);
     }
     if (!response.ok) return response.failure;
     if (response.body.success !== true) return mapFailure(response.body);
@@ -809,9 +892,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           ...(data.dryRun ? { dryRun: true } : {}),
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/bookings`, {
           ...booking,
@@ -837,6 +920,10 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
         out.valid = response.body.valid !== false;
       }
       if (response.body.duplicate === true) out.duplicate = true;
+      const sideEffects = sanitizeSideEffects(response.body.sideEffects);
+      if (sideEffects) out.sideEffects = sideEffects;
+      const warnings = sanitizeSideEffectWarnings(response.body.warnings);
+      if (warnings) out.warnings = warnings;
       return { ok: true, status: response.body.dryRun === true ? 200 : 201, body: out };
     };
     return withIdempotency(
@@ -875,9 +962,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
         bookingId,
         confirmationCode,
         ...(context.clientId ? { clientId: context.clientId } : {})
-      });
+      }, context.requestId);
       if (!payload.ok) return payload.failure;
-      response = await callBackend('POST', webhookUrl, payload.body);
+      response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
     } else {
       response = await callBackend('POST', `${apiBase}/api/public/bookings/lookup`, {
         bookingId,
@@ -925,6 +1012,10 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
       if (isValidTime(body.timeSlotStart)) out.timeSlotStart = body.timeSlotStart;
       if (isValidTime(body.timeSlotEnd)) out.timeSlotEnd = body.timeSlotEnd;
     }
+    const sideEffects = sanitizeSideEffects(body.sideEffects);
+    if (sideEffects) out.sideEffects = sideEffects;
+    const warnings = sanitizeSideEffectWarnings(body.warnings);
+    if (warnings) out.warnings = warnings;
     return { ok: true, status: 200, body: out };
   }
 
@@ -1008,9 +1099,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           timeSlotStart: data.timeSlotStart,
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/public/bookings/reschedule`, {
           bookingId: data.bookingId,
@@ -1056,9 +1147,9 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
           ...(data.dryRun ? { dryRun: true } : {}),
           ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
           ...(context.clientId ? { clientId: context.clientId } : {})
-        });
+        }, context.requestId);
         if (!payload.ok) return payload.failure;
-        response = await callBackend('POST', webhookUrl, payload.body);
+        response = await callBackend('POST', webhookUrl, payload.body, context.requestId);
       } else {
         response = await callBackend('POST', `${apiBase}/api/public/bookings/cancel`, {
           bookingId: data.bookingId,
@@ -1086,6 +1177,7 @@ export function createBookingService(envInput: Env, deps: ServiceDeps = {}) {
   }
 
   return {
+    getPublicFeed,
     getConfig,
     getSlots,
     createBooking,

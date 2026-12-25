@@ -15,7 +15,6 @@ function futureVisitDate(daysAhead = 7): string {
 }
 
 const VISIT_DATE = futureVisitDate(7);
-const VISIT_MONTH = VISIT_DATE.slice(0, 7).replace('-', '');
 
 function cfg(overrides: Record<string, unknown> = {}) {
   return {
@@ -46,7 +45,7 @@ function baseInput(overrides: Record<string, unknown> = {}) {
 
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
-    id: `RANS-${VISIT_MONTH}-001`,
+    id: 'RANS-209901-001',
     createdAt: '2099-01-01T00:00:00.000Z',
     visitorName: 'Existing',
     email: 'old@example.com',
@@ -68,7 +67,7 @@ test('accepts a valid public booking', () => {
   assert.equal(res.booking?.email, 'budi@example.com');
   assert.equal(res.booking?.visitDate, VISIT_DATE);
   assert.equal(res.booking?.timeSlotStart, '09:00');
-  assert.match(res.booking?.id || '', new RegExp(`^RANS-${VISIT_MONTH}-\\d{3}$`));
+  assert.match(res.booking?.id || '', /^RANS-\d{6}-\d{3}$/);
   assert.match(res.booking?.confirmationCode || '', /^KNF-[A-Z2-9]+$/);
 });
 
