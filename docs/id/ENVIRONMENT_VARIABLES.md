@@ -60,6 +60,16 @@ Atur di Apps Script -> Project Settings -> Script properties.
 | `RANS_BOOKING_WEBHOOK_SECRET` | Autentikasi Worker-ke-GAS | Nilai yang sama persis dengan Worker secret `RANS_BOOKING_WEBHOOK_SECRET`. |
 | `LEGACY_KEY_AUTH_ENABLED` | Baseline keamanan | Biarkan `false` atau tidak disetel. |
 
+## Membuat Cloudflare deployment token
+
+1. Cloudflare Dashboard -> **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
+2. Berikan permission akun **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, dan **Account Settings: Read**.
+3. Batasi token pada akun Cloudflare yang digunakan deployment ini.
+4. Salin token sekali dan simpan di password manager. GitHub Actions menyimpannya sebagai `CLOUDFLARE_API_TOKEN`; jangan letakkan di `.env`, `wrangler.jsonc`, atau variable `VITE_*`.
+5. Salin Account ID dari dashboard Cloudflare dan simpan sebagai `CLOUDFLARE_ACCOUNT_ID`.
+
+Di GitHub, buat environment `production` melalui **Settings -> Environments** dan tambahkan kredensial pada environment tersebut. Tambahkan konfigurasi build publik seperti `VITE_GOOGLE_CLIENT_ID` dan `VITE_WEBHOOK_URL` sebagai environment variable atau secret yang dipakai workflow Pages.
+
 ## Secret dan variable GitHub Actions
 
 Workflow produksi menggunakan GitHub `production` environment.

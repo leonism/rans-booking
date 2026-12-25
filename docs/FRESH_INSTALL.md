@@ -305,6 +305,18 @@ The repository includes:
 - `.github/workflows/deploy-worker.yml`: deploys Worker on qualifying pushes to `main`.
 - `.github/workflows/deploy-cloudflare.yml`: manually triggered Pages deployment.
 
+Before configuring the workflow secrets:
+
+1. In Cloudflare Dashboard, open **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
+2. Add account-level permissions for **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, and **Account Settings: Read**. Restrict the token's account resource to the one hosting this installation.
+3. Create the token and copy it once. Store it in a password manager. Do not paste it into repository files or chat.
+4. Find the Cloudflare **Account ID** on the account overview page or in the Pages/Workers project overview.
+5. In GitHub, open **Settings -> Environments** and create an environment named `production` if it does not exist.
+6. Open that environment's **Environment secrets and variables**, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then add `VITE_GOOGLE_CLIENT_ID` and `VITE_WEBHOOK_URL` as environment variables or secrets for the Pages build.
+7. If your workflow uses repository-level secrets instead, add them under **Settings -> Secrets and variables -> Actions**. Prefer environment-scoped credentials for production deployment.
+
+The Cloudflare token is a deployment credential, not a Worker runtime secret. The Worker runtime secrets `RANS_BOOKING_WEBHOOK_SECRET` and `MCP_CONFIRMATION_SECRET` remain configured with Wrangler in section 6.
+
 Configure the GitHub `production` environment with:
 - `CLOUDFLARE_API_TOKEN`: Cloudflare API token with required Workers Scripts and Pages deployment permissions.
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.

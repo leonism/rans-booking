@@ -305,6 +305,18 @@ Repository menyediakan:
 - `.github/workflows/deploy-worker.yml`: deploy Worker pada push tertentu ke `main`.
 - `.github/workflows/deploy-cloudflare.yml`: deployment Pages manual.
 
+Sebelum mengatur workflow secrets:
+
+1. Di Cloudflare Dashboard, buka **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
+2. Tambahkan permission level akun **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, dan **Account Settings: Read**. Batasi resource account pada akun yang meng-host instalasi ini.
+3. Buat token dan salin sekali. Simpan di password manager. Jangan tempelkan ke file repository atau chat.
+4. Temukan **Account ID** Cloudflare pada halaman ringkasan akun atau halaman overview project Pages/Workers.
+5. Di GitHub, buka **Settings -> Environments** dan buat environment bernama `production` jika belum ada.
+6. Buka **Environment secrets and variables**, tambahkan `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`, lalu tambahkan `VITE_GOOGLE_CLIENT_ID` dan `VITE_WEBHOOK_URL` sebagai environment variable atau secret untuk build Pages.
+7. Jika workflow menggunakan repository-level secrets, tambahkan di **Settings -> Secrets and variables -> Actions**. Untuk deployment produksi, utamakan kredensial yang dibatasi pada environment.
+
+Cloudflare token adalah kredensial deployment, bukan Worker runtime secret. Worker runtime secret `RANS_BOOKING_WEBHOOK_SECRET` dan `MCP_CONFIRMATION_SECRET` tetap diatur melalui Wrangler pada bagian 6.
+
 Atur GitHub `production` environment dengan:
 - `CLOUDFLARE_API_TOKEN`: Cloudflare API token dengan izin deployment Workers Scripts dan Pages yang diperlukan.
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
