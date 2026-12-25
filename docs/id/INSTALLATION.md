@@ -174,7 +174,7 @@ Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth cli
 
 ## 7. Konfigurasi dan deploy Cloudflare Worker
 
-### 8.1 Siapkan Worker
+### 7.1 Siapkan Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -190,7 +190,7 @@ Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
 
 Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
 
-### 8.2 Autentikasi Wrangler
+### 7.2 Autentikasi Wrangler
 
 ~~~bash
 npx wrangler login
@@ -199,7 +199,7 @@ npx wrangler whoami
 
 Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-### 8.3 Tambahkan Worker secrets
+### 7.3 Tambahkan Worker secrets
 
 Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
 

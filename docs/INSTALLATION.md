@@ -177,7 +177,7 @@ This flow uses a public Web Client ID and Google Identity Services. A Google OAu
 
 ## 7. Configure and deploy the Cloudflare Worker
 
-### 8.1 Prepare the Worker
+### 7.1 Prepare the Worker
 
 ~~~bash
 cd workers/booking-mcp
@@ -193,7 +193,7 @@ Open `wrangler.jsonc` and configure its non-secret `vars` for the new environmen
 
 Do not put webhook or MCP confirmation secrets in `wrangler.jsonc`.
 
-### 8.2 Authenticate Wrangler
+### 7.2 Authenticate Wrangler
 
 ~~~bash
 npx wrangler login
@@ -202,7 +202,7 @@ npx wrangler whoami
 
 Select and verify the intended Cloudflare account.
 
-### 8.3 Add Worker secrets
+### 7.3 Add Worker secrets
 
 Run from `workers/booking-mcp`. Wrangler prompts for each value:
 
