@@ -10,7 +10,32 @@ returned in the `X-Request-Id` response header and in JSON (`requestId`).
 A valid client-supplied `X-Request-Id` (`[A-Za-z0-9._-]{1,64}`) is echoed;
 otherwise the gateway generates a UUID.
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Common response shape](#common-response-shape)
+  - [Error codes and statuses](#error-codes-and-statuses)
+- [Production routing](#production-routing)
+- [Authentication](#authentication)
+- [CORS](#cors)
+- [Endpoints](#endpoints)
+  - [`GET /api/health`](#get-apihealth)
+  - [`GET /api/config`](#get-apiconfig)
+  - [`GET /api/slots?date=YYYY-MM-DD`](#get-apislotsdateyyyy-mm-dd)
+  - [`POST /api/bookings`](#post-apibookings)
+  - [`POST /api/public/bookings/lookup`](#post-apipublicbookingslookup)
+  - [`POST /api/public/bookings/reschedule`](#post-apipublicbookingsreschedule)
+  - [`POST /api/public/bookings/cancel`](#post-apipublicbookingscancel)
+- [Idempotency](#idempotency)
+- [Rate limiting](#rate-limiting)
+
+</details>
+
 ## Common response shape
+
+[↑ Back to TOC](#table-of-contents)
 
 Success:
 
@@ -58,11 +83,15 @@ header.
 
 ## Production routing
 
+[↑ Back to TOC](#table-of-contents)
+
 The website's Pages Functions forward same-origin `/api/*` requests to the Worker using Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`. Direct API clients use the Worker origin. The Worker forwards production requests to Apps Script `/exec` using `RANS_BOOKING_WEBHOOK_URL` and the matching server-side webhook secret. Google Sheets remains the source of truth.
 
 The REST create/reschedule/cancel endpoints support `dryRun` previews but do not use the remote MCP signed confirmation-token protocol. REST clients must obtain explicit human approval before sending a real state-changing request.
 
 ## Authentication
+
+[↑ Back to TOC](#table-of-contents)
 
 - Discovery and create endpoints require no account.
 - Lookup, reschedule, and cancel require a capability: `bookingId` plus
@@ -73,11 +102,15 @@ The REST create/reschedule/cancel endpoints support `dryRun` previews but do not
 
 ## CORS
 
+[↑ Back to TOC](#table-of-contents)
+
 Default is `*` for public agent access. Set `RANS_BOOKING_ALLOWED_ORIGINS` to
 a comma-separated allowlist to restrict origins. Preflight `OPTIONS` returns
 204 with allowed methods/headers and max-age 86400.
 
 ## Endpoints
+
+[↑ Back to TOC](#table-of-contents)
 
 ### `GET /api/health`
 
@@ -169,6 +202,8 @@ Body: `bookingId`, `confirmationCode`, optional `reason`, `idempotencyKey`,
 
 ## Idempotency
 
+[↑ Back to TOC](#table-of-contents)
+
 Send `Idempotency-Key` header or `idempotencyKey` body field (max 128 visible
 ASCII characters). Same key + same payload returns the original result; same
 key + different payload returns `409 IDEMPOTENCY_CONFLICT`. Failed mutations
@@ -180,7 +215,10 @@ a durable `IdempotencyLedger` sheet (6-hour TTL) under the script lock, with
 
 ## Rate limiting
 
+[↑ Back to TOC](#table-of-contents)
+
 Gateway buckets are per client IP (from Cloudflare/platform headers), per email
 for booking creation, and per booking ID for manage actions. Standard 429
 responses include `retryAfter` and `Retry-After`. Limits are per Worker isolate
 and not a global quota; add Cloudflare edge rate limiting for global control.
+

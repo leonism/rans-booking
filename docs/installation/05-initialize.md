@@ -2,7 +2,10 @@
 
 The website is online. Now sign in as the first administrator, enter your organization's details, and make sure the booking process works as expected.
 
-**On this page**
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
 
 - [What you are doing in this phase](#what-you-are-doing-in-this-phase)
 - [Before you begin](#before-you-begin)
@@ -11,15 +14,23 @@ The website is online. Now sign in as the first administrator, enter your organi
 - [Installation is ready when](#installation-is-ready-when)
 - [Next step](#next-step)
 
+</details>
+
 ## What you are doing in this phase
+
+[↑ Back to TOC](#table-of-contents)
 
 The website is published, but it is not ready for visitors until an administrator has signed in and checked the organization's booking rules. This phase confirms that the right person has administrator access and that the public booking page shows the correct information.
 
 ## Before you begin
 
+[↑ Back to TOC](#table-of-contents)
+
 Complete Phase 4. The Pages website and its `/buna/` administrator route must be deployed, and the Apps Script bootstrap properties must match the Google account you will use.
 
 ## First administrator login and hardening
+
+[↑ Back to TOC](#table-of-contents)
 
 1. Open the deployed `/buna/` route.
 2. Sign in with the exact Google account whose email address you entered in Apps Script as `BOOTSTRAP_SUPERADMIN_EMAIL` during Phase 2. This identifies the first account that receives full administrator access.
@@ -31,6 +42,8 @@ Complete Phase 4. The Pages website and its `/buna/` administrator route must be
 8. Back up the Spreadsheet and document account and secret ownership.
 
 ## Final checks before inviting visitors
+
+[↑ Back to TOC](#table-of-contents)
 
 Use this checklist with your technical administrator. It checks that the website, Cloudflare service, and Google backend are connected correctly.
 
@@ -48,8 +61,13 @@ Use this checklist with your technical administrator. It checks that the website
 
 ## Installation is ready when
 
+[↑ Back to TOC](#table-of-contents)
+
 The administrator can sign in, the organization settings are correct, the public booking page loads, and your technical administrator has confirmed every item in the checklist. Run a controlled test with your team before announcing the booking website to visitors.
 
 ## Next step
 
+[↑ Back to TOC](#table-of-contents)
+
 The core installation is complete. Continue to [Phase 6: Automation and Maintenance](/installation/06-automation) to configure optional deployment automation and operational ownership.
+

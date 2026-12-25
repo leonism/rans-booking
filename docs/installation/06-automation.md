@@ -2,7 +2,10 @@
 
 This optional phase helps the technical owner publish future software updates more consistently and keep a record of where important settings and passwords are stored.
 
-**On this page**
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
 
 - [Is this phase required?](#is-this-phase-required)
 - [Before you begin](#before-you-begin)
@@ -11,7 +14,11 @@ This optional phase helps the technical owner publish future software updates mo
 - [Check that Phase 6 is complete](#check-that-phase-6-is-complete)
 - [Next step](#next-step)
 
+</details>
+
 ## Is this phase required?
+
+[↑ Back to TOC](#table-of-contents)
 
 No. If your goal is simply to start using RAnS Booking, you can stop after Phase 5. The website and booking system do not require GitHub Actions to operate.
 
@@ -19,9 +26,13 @@ This phase is for the technical owner who will update and redeploy the software 
 
 ## Before you begin
 
+[↑ Back to TOC](#table-of-contents)
+
 Complete Phase 5 and verify the core system. You should know which organization-owned Google and Cloudflare accounts control the deployment.
 
 ## GitHub Actions deployment (optional)
+
+[↑ Back to TOC](#table-of-contents)
 
 The repository includes:
 - `.github/workflows/validate.yml`: CI validation only, no production deployment.
@@ -54,6 +65,8 @@ The Worker workflow deploys only from `main`. A PR targeting `dev` does not depl
 
 ## Where the important settings are stored
 
+[↑ Back to TOC](#table-of-contents)
+
 The table below is a technical reference for the person maintaining the installation. You do not need to memorize these names. The important rule is that public identifiers and website addresses are different from private passwords.
 
 | Value | Configure in | Purpose |
@@ -73,8 +86,13 @@ Never put secrets in Git, docs, frontend bundles, browser storage, or support me
 
 ## Check that Phase 6 is complete
 
+[↑ Back to TOC](#table-of-contents)
+
 If you enabled automated deployment, the GitHub production environment should contain the required Cloudflare deployment credentials and public build settings. If you are not using automated deployment, document who owns the Cloudflare and Google accounts, where private passwords are stored, and who is responsible for future updates.
 
 ## Next step
 
+[↑ Back to TOC](#table-of-contents)
+
 For AI-assisted booking, continue with [AI Agent Integration](/AI_AGENT). For day-to-day operations, use the [Operations Runbook](/OPERATION-RUNBOOK).
+
