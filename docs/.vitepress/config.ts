@@ -114,6 +114,7 @@ const sidebarEn = [
     text: 'Start Here',
     items: [
       { text: 'Documentation Home', link: '/' },
+      { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
       { text: 'Visitor Guide', link: '/USERGUIDE' },
       { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
       { text: 'FAQ', link: '/FAQ' },
@@ -184,6 +185,7 @@ const sidebarId = [
     text: 'Mulai di Sini',
     items: [
       { text: 'Beranda Dokumentasi', link: '/id/' },
+      { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
       { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
       { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
       { text: 'FAQ', link: '/id/FAQ' },
