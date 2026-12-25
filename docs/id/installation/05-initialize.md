@@ -2,7 +2,10 @@
 
 Website sudah online. Sekarang login sebagai administrator pertama, masukkan informasi organisasi, dan pastikan proses booking berjalan sesuai kebutuhan.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Apa yang dilakukan pada fase ini?](#apa-yang-dilakukan-pada-fase-ini)
 - [Sebelum mulai](#sebelum-mulai)
@@ -11,15 +14,23 @@ Website sudah online. Sekarang login sebagai administrator pertama, masukkan inf
 - [Instalasi siap digunakan jika](#instalasi-siap-digunakan-jika)
 - [Langkah berikutnya](#langkah-berikutnya)
 
+</details>
+
 ## Apa yang dilakukan pada fase ini?
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Website sudah terbit, tetapi belum siap digunakan pengunjung sebelum administrator login dan memeriksa aturan booking organisasi. Fase ini memastikan akun administrator sudah benar dan halaman booking menampilkan informasi yang sesuai.
 
 ## Sebelum mulai
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di-deploy. Pastikan properti bootstrap Apps Script sesuai dengan akun Google yang akan digunakan.
 
 ## Login administrator pertama dan amankan instalasi
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 1. Buka route `/buna/` yang sudah deploy.
 2. Login dengan akun Google yang sama persis dengan `BOOTSTRAP_SUPERADMIN_EMAIL`.
@@ -31,6 +42,8 @@ Selesaikan Fase 4. Website Pages dan route administrator `/buna/` harus sudah di
 8. Backup Spreadsheet dan dokumentasikan kepemilikan akun serta secret.
 
 ## Pemeriksaan sebelum mengundang pengunjung
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Lakukan checklist ini bersama administrator teknis. Tujuannya memastikan website, layanan Cloudflare, dan backend Google sudah saling terhubung dengan benar.
 
@@ -47,8 +60,13 @@ Lakukan checklist ini bersama administrator teknis. Tujuannya memastikan website
 
 ## Instalasi siap digunakan jika
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Administrator dapat login, pengaturan organisasi sudah benar, halaman booking publik dapat dibuka, dan administrator teknis sudah memastikan semua item checklist berhasil. Sebelum mengumumkan website kepada pengunjung, lakukan uji coba terbatas bersama tim terlebih dahulu.
 
 ## Langkah berikutnya
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Instalasi inti sudah selesai. Lanjutkan ke [Fase 6: Otomatisasi dan Pemeliharaan](/id/installation/06-automation) untuk mengatur otomatisasi deployment dan kepemilikan operasional.
+

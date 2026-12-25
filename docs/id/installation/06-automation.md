@@ -2,7 +2,10 @@
 
 Fase opsional ini membantu penanggung jawab teknis menerbitkan pembaruan software dengan lebih konsisten serta mencatat lokasi penyimpanan pengaturan dan password penting.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Apakah fase ini wajib?](#apakah-fase-ini-wajib)
 - [Sebelum mulai](#sebelum-mulai)
@@ -11,7 +14,11 @@ Fase opsional ini membantu penanggung jawab teknis menerbitkan pembaruan softwar
 - [Periksa hasil Fase 6](#periksa-hasil-fase-6)
 - [Langkah berikutnya](#langkah-berikutnya)
 
+</details>
+
 ## Apakah fase ini wajib?
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Tidak. Jika tujuan Anda hanya mulai menggunakan RAnS Booking, Anda dapat berhenti setelah Fase 5. Website dan sistem booking tidak memerlukan GitHub Actions agar dapat berjalan.
 
@@ -19,9 +26,13 @@ Fase ini ditujukan bagi penanggung jawab teknis yang akan memperbarui dan menerb
 
 ## Sebelum mulai
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Selesaikan Fase 5 dan pastikan sistem inti sudah berjalan. Anda juga perlu mengetahui akun Google dan Cloudflare milik organisasi yang mengelola deployment.
 
 ## Deploy lewat GitHub Actions (opsional)
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Repository menyediakan:
 - `.github/workflows/validate.yml`: validasi CI, tanpa deployment produksi.
@@ -54,6 +65,8 @@ Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-de
 
 ## Lokasi penyimpanan pengaturan penting
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Tabel berikut merupakan referensi teknis bagi orang yang memelihara instalasi. Anda tidak perlu menghafal semua nama ini. Hal yang penting adalah membedakan kode pengenal dan alamat publik dari password rahasia.
 
 | Nilai | Diatur di | Fungsi |
@@ -73,8 +86,13 @@ Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, ata
 
 ## Periksa hasil Fase 6
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Jika otomatisasi deployment diaktifkan, GitHub production environment harus berisi kredensial deployment Cloudflare dan pengaturan build publik yang diperlukan. Jika tidak menggunakan deployment otomatis, catat siapa pemilik akun Cloudflare dan Google, di mana password rahasia disimpan, serta siapa yang bertanggung jawab atas pembaruan berikutnya.
 
 ## Langkah berikutnya
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Untuk booking berbantuan AI, lanjutkan ke [Integrasi AI Agent](/id/AI_AGENT). Untuk operasional harian, gunakan [Panduan Operasional](/id/OPERATION-RUNBOOK).
+
