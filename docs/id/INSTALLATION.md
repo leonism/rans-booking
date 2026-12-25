@@ -47,7 +47,7 @@
 
 | Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Google-hosted production** (disarankan) | Static `dist/` (Cloudflare Pages/Vercel/Netlify) | Apps Script Web App (`/exec`) | Google Sheets | Ya | Google Sign-In + Apps Script session (RBAC) | Ya |
+| **Cloudflare production** (disarankan) | Static `dist/` di Cloudflare Pages + Pages Functions | Worker REST gateway -> Apps Script Web App (`/exec`) | Google Sheets | Ya | Google Sign-In + Apps Script session (RBAC) | Ya |
 | **Self-hosted Express** | Node serve SPA (`npm start`) | Express 5 (`server.ts`, `/api/*`) | In-memory (`server/state.ts`, kosong saat boot) | Tidak (hilang saat restart) | Google Sign-In bila dikonfigurasi; dev-only legacy key bridge bila diaktifkan eksplisit | Tidak |
 | **Browser-local fallback** | Static/local browser | Tidak ada (client-only) | Browser `localStorage` | Hanya di browser/profil itu sampai dibersihkan | Identitas demo lokal saja (bukan akun admin nyata) | Tidak |
 
