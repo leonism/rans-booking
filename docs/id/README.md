@@ -32,7 +32,7 @@ Konvensi desain/UI didokumentasikan terpisah di [`docs/DESIGN.md`](./DESIGN.md).
 
 ### Admin (`/buna/`)
 - **Google Sign-In + RBAC** (tanpa password aplikasi; izin ditegakkan backend). Peran bawaan: Super Admin, Administrator, Booking Manager, Viewer.
-- **8 tab admin**: Daftar Reservasi, Kalender & Kepadatan, Template Email Notifikasi, Log Aktivitas, Akses & Peran, Konfigurasi Sistem, Google Sheets & Script, Profil.
+- **8 tab admin**: Reservasi, Kalender, Pengaturan Reservasi, Notifikasi, Log Aktivitas, Akses, Profil, dan Pengaturan. Lihat [Panduan Administrator](./administrator/) untuk panduan per tab.
 - **Akses & Peran**: kelola user/role/izin/sesi. Baris user menampilkan avatar unggahan (fallback inisial). User bisa ubah Nama tampilan, Username, dan avatar sendiri.
 - **Operasi booking**: approve/decline/complete/no-show/cancel/reschedule, detail modal, status sync kalender, resync manual (webhook), buat booking manual, undo dengan `skipNotification`.
 - **Kalender & kapasitas**: Bulan/Minggu/Agenda, ambang kapasitas, breakdown slot, blokir/buka blokir tanggal.
