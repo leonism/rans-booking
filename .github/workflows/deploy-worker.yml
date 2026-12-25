@@ -1,0 +1,87 @@
+name: Deploy Booking Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/booking-mcp/**"
+      - ".github/workflows/deploy-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rans-booking-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, deploy, and verify production Worker
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: workers/booking-mcp/package-lock.json
+
+      - name: Install Worker dependencies
+        working-directory: workers/booking-mcp
+        run: npm ci
+
+      - name: Typecheck Worker
+        working-directory: workers/booking-mcp
+        run: npm run typecheck
+
+      - name: Validate production bundle
+        working-directory: workers/booking-mcp
+        run: npx wrangler deploy --dry-run --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy production Worker
+        working-directory: workers/booking-mcp
+        run: npx wrangler deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify live Worker gateway and public feed
+        env:
+          WORKER_URL: https://rans-booking-mcp.gerryleonugroho.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.WORKER_URL;
+          const healthResponse = await fetch(`${base}/api/health`);
+          if (!healthResponse.ok) throw new Error(`Health check HTTP ${healthResponse.status}`);
+          const health = await healthResponse.json();
+          if (health.success !== true || health.mode !== "webhook") {
+            throw new Error("Worker health response is not healthy webhook mode");
+          }
+
+          const feedResponse = await fetch(`${base}/api/public/bookings`);
+          if (!feedResponse.ok) throw new Error(`Public feed HTTP ${feedResponse.status}`);
+          const feed = await feedResponse.json();
+          if (feed.success !== true || !Array.isArray(feed.bookings)) {
+            throw new Error("Public feed response is invalid");
+          }
+
+          const allowed = new Set(["visitDate", "timeSlotStart", "timeSlotEnd", "visitorCount", "status"]);
+          for (const booking of feed.bookings) {
+            for (const key of Object.keys(booking)) {
+              if (!allowed.has(key)) throw new Error(`Unexpected public booking field: ${key}`);
+            }
+          }
+          console.log(JSON.stringify({
+            health: { success: health.success, mode: health.mode },
+            publicFeed: { success: feed.success, bookingCount: feed.bookings.length, piiFieldCheck: "passed" }
+          }));
+          NODE
