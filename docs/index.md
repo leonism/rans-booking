@@ -11,9 +11,6 @@ hero:
     src: /assets/img/rans-dashboard.png
     alt: RAnS Booking administration dashboard
   actions:
-    - theme: brand
-      text: Book or manage a visit
-      link: /USERGUIDE
     - theme: alt
       text: Administrator guide
       link: /ADMIN-GUIDE
@@ -31,23 +28,13 @@ features:
   - title: Developers
     details: Understand the application structure, local setup, and technical references.
     link: /DEVELOPMENT
-  - title: Integration Partners
-    details: Connect through the REST API or remote MCP service with the documented safeguards.
-    link: /integrations/INTEGRATION_ARCHITECTURE
 ---
 
 <div class="rans-home-sections">
 
 <section class="rans-home-section">
-  <h2 class="rans-home-heading">Welcome to RAnS Booking</h2>
-  <p class="rans-home-lead">RAnS Booking helps coordinate visits to Rumah Anak Surga Semarang. Visitors can submit a reservation and keep the reference details needed to check or manage it. The RAnS team uses the administration area to review bookings and coordinate daily operations. Choose the guide that matches what you need to do. You do not need to understand the technical setup to arrange or manage a visit.</p>
-</section>
-
-<section class="rans-home-section">
   <h2 class="rans-home-heading">Choose your path</h2>
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/USERGUIDE" label="For visitors" title="Book or manage a visit" desc="Follow the booking steps, keep your booking ID and confirmation code, or look up an existing reservation." icon="guide" />
-    <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="arch" />
     <DocCard href="/docs/INSTALLATION" label="For installers" title="Set up the system" desc="Follow the installation and handover process, including the required service configuration." icon="setup" />
     <DocCard href="/docs/DEVELOPMENT" label="For developers" title="Set up and develop safely" desc="Prepare a safe local environment, run checks, and find the technical references you need." icon="api" />
     <DocCard href="/docs/integrations/INTEGRATION_ARCHITECTURE" label="For integration partners" title="Connect a service" desc="Understand the integration architecture before using REST or remote MCP." icon="shield" />
