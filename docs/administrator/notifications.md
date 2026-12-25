@@ -27,8 +27,6 @@ The **Notifications** tab has five visible configuration sections.
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 1. Open Notification Email Templates and choose a message type.
 2. Review subject and body.
 3. Preserve supported template variables. Do not remove or rename variables without confirming renderer support.
@@ -41,8 +39,6 @@ Reset replaces the selected template with its default content and requires confi
 ## Save and permissions
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 Configuration edits generally require `config.edit`; test email sending requires `emails.send_test`. These permissions are separate. Some settings may remain visible in read-only mode. Use Save/Cancel and reopen the section to verify persistence.
 

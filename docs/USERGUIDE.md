@@ -22,8 +22,6 @@ This guide explains how visitors can request and manage a visit to Rumah Anak Su
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 - Open the public booking page at [RAnS Booking](https://rans-booking.pages.dev/).
 - Check the visit information, guidelines, and available dates shown on the page.
 - Prepare accurate contact details and the number of people who will visit.
@@ -31,8 +29,6 @@ This guide explains how visitors can request and manage a visit to Rumah Anak Su
 ## Make a booking
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 The public form uses a four-step flow:
 
@@ -47,8 +43,6 @@ A successful submission displays a booking reference. Save both the **Booking ID
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 - The booking status depends on the approval policy configured by RAnS. A request may be **Pending** while an operator reviews it, or become **Approved** automatically when the configured rules allow it.
 - Check the result shown after submission. Email or other notifications are sent only when the relevant notification settings and delivery service are enabled.
 - Keep your Booking ID and Confirmation Code somewhere private. Do not post the confirmation code publicly.
@@ -56,8 +50,6 @@ A successful submission displays a booking reference. Save both the **Booking ID
 ## Check or change an existing booking
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 Public self-service is available only when RAnS has enabled it and the current booking status and policy allow the requested action.
 
@@ -72,8 +64,6 @@ If you cannot retrieve the booking or the required action is unavailable, contac
 
 [**↑ Back to TOC**](#table-of-contents)
 
-
-
 - Arrive according to the approved booking date and time.
 - Review the visitor guidelines shown on the public page.
 - Use the location, map, phone, or WhatsApp information displayed on the page if you need directions or assistance.
@@ -82,8 +72,6 @@ If you cannot retrieve the booking or the required action is unavailable, contac
 ## Need help?
 
 [**↑ Back to TOC**](#table-of-contents)
-
-
 
 For common booking questions, see the [FAQ](./FAQ.md). This document is for visitors. RAnS staff and administrators should use the [Administrator Guide](./ADMIN-GUIDE.md).
 
