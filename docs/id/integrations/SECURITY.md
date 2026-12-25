@@ -4,7 +4,29 @@
 
 Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, serta penyelarasan Express untuk mode lokal/self-hosted.
 
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [Model kepercayaan](#model-kepercayaan)
+- [Kontrol yang diterapkan](#kontrol-yang-diterapkan)
+  - [Validasi input](#validasi-input)
+  - [Batas capability](#batas-capability)
+  - [Keamanan MCP](#keamanan-mcp)
+  - [Penanganan error dan logging](#penanganan-error-dan-logging)
+  - [Rate limiting](#rate-limiting)
+  - [CORS dan header](#cors-dan-header)
+- [Concurrency dan idempotency](#concurrency-dan-idempotency)
+- [Checklist deployment (terverifikasi vs tindakan pemilik)](#checklist-deployment-terverifikasi-vs-tindakan-pemilik)
+- [Risiko terbuka dan tindakan operator](#risiko-terbuka-dan-tindakan-operator)
+- [Pelaporan](#pelaporan)
+
+</details>
+
 ## Model kepercayaan
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 - Pengunjung/agent tidak memerlukan autentikasi untuk discovery dan create booking.
 - Pengelolaan booking yang sudah ada menggunakan capability berupa `bookingId` + `confirmationCode`. Perlakukan `confirmationCode` sebagai kredensial bearer rahasia.
@@ -12,6 +34,8 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 - Data produksi berada di Google Sheets melalui Apps Script. Worker adalah gateway stateless dan tidak menyimpan booking atau secret durable.
 
 ## Kontrol yang diterapkan
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 ### Validasi input
 
@@ -61,6 +85,8 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 
 ## Concurrency dan idempotency
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 - Apps Script menahan script lock selama validasi mutasi dan append. Dengan jalur normal Apps Script, create yang berjalan bersamaan tidak akan melampaui kapasitas slot secara normal.
 - Idempotency gateway mendeduplikasi request in-flight dan selesai per Worker isolate (TTL 6 jam, jumlah entry dibatasi), menolak payload konflik dengan `409 IDEMPOTENCY_CONFLICT`, dan melepaskan percobaan yang gagal.
 - Idempotency Apps Script menggunakan sheet `IdempotencyLedger` yang ditulis di bawah script lock yang sama dengan row booking, dengan `CacheService` sebagai fast path 6 jam. Fingerprint canonical mengabaikan field transport dan urutan key. Perlindungan duplikat produksi memerlukan deploy `Code.gs` terbaru ke Apps Script Web App.
@@ -70,6 +96,8 @@ Cakupan: REST publik `/api/*` dan MCP remote `/mcp` di `workers/booking-mcp`, se
 - Race kapasitas tetap bergantung pada Apps Script script lock, bukan transaksi database global.
 
 ## Checklist deployment (terverifikasi vs tindakan pemilik)
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 Baseline implementasi yang telah diverifikasi:
 
@@ -92,6 +120,8 @@ Tindakan pemilik yang wajib untuk setiap instalasi atau environment baru:
 
 ## Risiko terbuka dan tindakan operator
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 - Konfigurasikan Cloudflare Rate Limiting/WAF untuk `/api/*` dan `/mcp` (kuota edge global). Limit Worker hanya best-effort per isolate.
 - Atur `MCP_CONFIRMATION_SECRET` yang stabil; rotasi hanya setelah mempertimbangkan token yang sedang aktif. Atur `RANS_BOOKING_WEBHOOK_SECRET` yang sama pada Worker secrets dan Apps Script Script Properties.
 - Perhatikan lock dan kuota Apps Script; dedupe gateway mengurangi beban tetapi tidak menghilangkannya.
@@ -99,4 +129,7 @@ Tindakan pemilik yang wajib untuk setiap instalasi atau environment baru:
 
 ## Pelaporan
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 Laporkan dugaan kebocoran kredensial atau penyalahgunaan capability kepada pemilik situs dengan menyertakan `X-Request-Id` dan timestamp. Jangan pernah menyertakan confirmation code lengkap.
+
