@@ -68,7 +68,7 @@ verify the same unexpired token; Worker derives `idempotencyKey=mcp-<jti>` for
 confirmed calls without an explicit key, so Apps Script durable ledger dedupes
 the mutation after redeploy. This is not a globally shared one-time-use registry.
 
-Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy Worker secret. Also set Worker secret `RANS_BOOKING_WEBHOOK_SECRET` to the exact value stored in Apps Script Script Properties, and configure Worker variable `RANS_BOOKING_WEBHOOK_URL` to the Apps Script `/exec` URL. If `MCP_CONFIRMATION_SECRET` is unset, a random per-isolate secret is used and cross-isolate confirmation verification fails. See [Environment Variables](../ENVIRONMENT_VARIABLES.md) and [Fresh Installation](../FRESH_INSTALL.md).
+Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy Worker secret. Also set Worker secret `RANS_BOOKING_WEBHOOK_SECRET` to the exact value stored in Apps Script Script Properties, and configure Worker variable `RANS_BOOKING_WEBHOOK_URL` to the Apps Script `/exec` URL. If `MCP_CONFIRMATION_SECRET` is unset, a random per-isolate secret is used and cross-isolate confirmation verification fails. See [Environment Variables](../ENVIRONMENT_VARIABLES.md) and [Fresh Installation](../INSTALLATION.md).
 
 ## Capability auth and privacy
 
