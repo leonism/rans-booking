@@ -17,16 +17,12 @@ Semua panduan untuk memahami, menjalankan, menguji, dan berkontribusi pada codeb
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 - [Panduan Memulai Developer](../DEVELOPMENT) menjelaskan setup development lokal, alur kerja repository, dan pemeriksaan awal.
 - [Arsitektur Aplikasi](../ARCHITECTURE) menjelaskan lapisan utama aplikasi dan hubungan antarkomponen.
 
 ## Panduan pengembangan
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 - [Pengujian & Validasi](../TESTING) untuk pemeriksaan otomatis dan kesiapan rilis.
 - [Autentikasi & Hak Akses](../AUTHENTICATION) untuk sign-in, otorisasi, dan batas peran.
@@ -40,8 +36,6 @@ Semua panduan untuk memahami, menjalankan, menguji, dan berkontribusi pada codeb
 ## Urutan membaca yang disarankan
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Kontributor baru sebaiknya membaca panduan memulai dan arsitektur terlebih dahulu, menjalankan test suite, lalu membuka panduan terkait sebelum mengubah suatu subsistem.
 

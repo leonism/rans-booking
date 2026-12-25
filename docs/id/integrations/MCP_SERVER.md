@@ -26,8 +26,6 @@ Server diimplementasikan di `workers/booking-mcp` menggunakan `@modelcontextprot
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 | Tool | Auth | Annotation | Perilaku |
 |---|---|---|---|
 | `get_booking_config` | Tidak ada | `readOnlyHint: true` | Konfigurasi publik yang disanitasi |
@@ -48,8 +46,6 @@ Argumen tidak valid menghasilkan MCP `isError: true` dengan payload terstruktur 
 ## Alur konfirmasi untuk tool yang mengubah data
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Tool `create_booking`, `reschedule_booking`, dan `cancel_booking` memerlukan konfirmasi manusia eksplisit yang ditegakkan server-side.
 
@@ -81,8 +77,6 @@ Konfigurasi: atur `MCP_CONFIRMATION_SECRET` sebagai Worker secret high-entropy y
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 Tool `lookup_booking`, `reschedule_booking`, dan `cancel_booking` memerlukan `bookingId` dan `confirmationCode`. ID atau kode yang salah menghasilkan `NOT_FOUND` generik.
 
 Respons tidak menyertakan `confirmationCode`, catatan admin, PII pengunjung lain, atau konfigurasi privat.
@@ -90,8 +84,6 @@ Respons tidak menyertakan `confirmationCode`, catatan admin, PII pengunjung lain
 ## Contoh alur JSON-RPC
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Inisialisasi:
 
@@ -145,15 +137,11 @@ Konfirmasi menggunakan `confirmationToken` yang dikembalikan, dengan argumen sam
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 Nama lama (`booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`) sudah dihapus. Client wajib menggunakan enam nama tool di atas.
 
 ## Verifikasi lokal
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 ```bash
 cd workers/booking-mcp
