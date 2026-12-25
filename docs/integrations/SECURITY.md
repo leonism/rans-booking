@@ -1,5 +1,7 @@
 # Integration Security
 
+> **For operators:** preserve the security boundaries when configuring integrations. Keep deployment credentials, Worker runtime secrets, Apps Script properties, and public browser configuration in their designated locations. Never expose secret values in source control, browser bundles, screenshots, or support messages.
+
 Scope: public REST `/api/*` and remote MCP `/mcp` in `workers/booking-mcp`, plus
 Express alignment for local/self-hosted mode.
 
@@ -41,7 +43,9 @@ Express alignment for local/self-hosted mode.
 
 - Exactly six public tools; no admin or arbitrary-URL/action tool.
 - State-changing tools require a server-verified preview/confirmation token
-  (HMAC-SHA256, 5-minute TTL, bound to tool + exact payload, one-time use).
+  (HMAC-SHA256, 5-minute TTL, bound to tool + exact payload). Same-isolate replay
+  is rejected; the used-token cache is isolate-local, not a globally shared
+  one-time-use registry.
 - Tool annotations are advisory only; confirmation and auth are enforced in
   code.
 - Tool errors are structured and safe; stack traces and upstream HTML are not
@@ -110,16 +114,17 @@ Express alignment for local/self-hosted mode.
 
 ## Deployment checklist (verified vs owner action)
 
-Verified in repo/CI (not production):
+Verified implementation baseline:
+- The current production RAnS deployment has a deployed Worker and Apps Script webhook-auth/idempotency code. A fresh installation must still complete the owner actions below for its own accounts and environment.
 - [x] Worker code builds/tests locally and in CI (`npm run lint`, unit/integration/component/worker tests, Vite build, Playwright smoke+wizard).
 - [x] Playwright CI installs Chromium + OS deps via `npx playwright install --with-deps chromium` and caches `~/.cache/ms-playwright`.
 - [x] Playwright webServer starts production build + local Express API (`npx vite build && PORT=4173 NODE_ENV=production npx tsx server.ts`), `reuseExistingServer: !process.env.CI`.
 - [x] Worker MCP confirmation/idempotency/rate-limit tests pass.
 - [x] Apps Script idempotency ledger code exists in template/Code.gs; deterministic build check passes.
 
-Owner action required (not performed):
-- [ ] Redeploy updated Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger`).
-- [ ] Set Worker secrets/vars: `RANS_BOOKING_WEBHOOK_URL`, stable `MCP_CONFIRMATION_SECRET`, optional `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
+Owner actions required for each new installation or environment:
+- [ ] Deploy the current Google Apps Script web app from `google-apps-script/Code.gs` (required for `IdempotencyLedger` and webhook authentication).
+- [ ] Set Worker variable `RANS_BOOKING_WEBHOOK_URL` to Apps Script `/exec`; set Worker secret `RANS_BOOKING_WEBHOOK_SECRET` to match Apps Script Script Properties; set stable `MCP_CONFIRMATION_SECRET`; optionally set `RANS_BOOKING_API_BASE`/`RANS_BOOKING_ALLOWED_ORIGINS`.
 - [ ] Deploy `workers/booking-mcp` (`wrangler deploy`) after approval.
 - [ ] Configure same-origin/public routing for `/api/*` and `/mcp` if desired (`https://rans-booking.pages.dev/api/*` currently serves SPA HTML).
 - [ ] Configure Cloudflare edge/WAF rate limiting for `/api/*` and `/mcp` (Worker limits are per-isolate only).
@@ -130,7 +135,7 @@ Owner action required (not performed):
 ## Open risks / operator actions
 
 - Configure Cloudflare Rate Limiting rules/WAF for `/api/*` and `/mcp` (global edge quota). Worker limits are best-effort per isolate.
-- Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid.
+- Set a stable `MCP_CONFIRMATION_SECRET`; rotate only with awareness that in-flight tokens become invalid. Set matching `RANS_BOOKING_WEBHOOK_SECRET` in both Worker secrets and Apps Script Script Properties.
 - Keep Apps Script lock/quotas in mind; gateway dedupe reduces but cannot remove load.
 - No PII/secret logging added; review Cloudflare log retention before production.
 

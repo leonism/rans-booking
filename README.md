@@ -104,7 +104,7 @@ Design and UI conventions are documented separately in [`docs/DESIGN.md`](./docs
 - **Keyboard shortcuts**: `Ctrl/⌘+K`, `/`/`F`, `N`, `R`, `1`–`7`, `?`, `Esc` (typing-aware; permission-aware actions).
 - **Config & templates**: runtime config with verified save/read-back, email template editor/preview/test send, CSV export for bookings and activity logs.
 - **Audit trail**: ActivityLogs with actor/target/previous-new/request/outcome context; booking status transitions logged (who/how/when, manual vs automated/public); filters, pagination, CSV export.
-- **AI-agent / machine API (Phase 1)**: no-user-account public flow for AI assistants acting on behalf of a human (`config/slots` + create booking + lookup/reschedule/cancel by `bookingId + confirmationCode` capability auth). No admin endpoints. See [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) and [`docs/public/openapi.yaml`](./docs/public/openapi.yaml).
+- **Agentic AI booking (production)**: a Cloudflare Worker exposes remote MCP (Streamable HTTP) and public REST tools. It uses a shared booking service and calls the Apps Script webhook backed by Google Sheets. Create/reschedule/cancel over MCP require a server-enforced preview and signed confirmation token; existing-booking actions require `bookingId + confirmationCode`. Admin operations are not exposed. See [AI Agent Integration](./docs/AI_AGENT.md) and [Fresh Installation](./docs/INSTALLATION.md).
 
 ### 1.3 Backend Automations (Apps Script)
 
@@ -188,7 +188,7 @@ RAnS Booking is a TypeScript React SPA with a Google Apps Script + Google Sheets
 | **Auth (admin)** | [Google Identity Services](https://developers.google.com/identity/gsi/web) + backend RBAC | Frontend gets GIS credential; Apps Script/Express verify ID token and enforce sessions/permissions. |
 | **Local/self-hosted server** | [Express 5](https://expressjs.com/) + [tsx](https://tsx.is/) | `server.ts` serves local API, Vite middleware in dev, and static SPA in production. |
 | **Primary production backend** | [Google Apps Script](https://developers.google.com/apps-script) | Web app endpoint (`/exec`) for bookings, config, RBAC, audit logs, email, and calendar automation. |
-| **Data/storage** | Google Sheets, browser-local storage, in-memory Express state, HttpOnly Express cookie | Sheets are durable production storage. Remote session tokens remain in memory / HttpOnly cookies; browser Web Storage stores booking PII only in explicit local demo mode. |
+| **Data/storage** | Google Sheets, browser-local storage, in-memory Express state, HttpOnly Express cookie | Sheets are durable production storage. Apps Script admin session tokens are persisted in `localStorage` with an absolute expiry; Express browser sessions use HttpOnly cookies; only the local demo identity uses `sessionStorage`. Booking PII is stored in browser Web Storage only in explicit local demo mode. |
 | **External Google services** | Gmail / MailApp, Google Calendar, Sheets API via Apps Script | Transactional emails, calendar sync, and durable spreadsheet persistence. |
 | **Testing** | Node test runner + `tsx`, Playwright (E2E) | `npm test` runs unit/integration/component Node tests (`*.test.ts`/`*.test.tsx`); `npm run test:e2e` runs Playwright E2E. |
 | **Build/deploy tooling** | Node scripts, Cloudflare Pages/Vercel (static SPA) | `build:gas` renders `Code.gs`; `compress` emits `.br/.zst/.gz`; SPA rewrites needed for `/buna/`. |
@@ -288,56 +288,44 @@ edits stay in sync and saving from any of them persists the whole configuration.
 
 ---
 
-## 5. Data modes
+## 5. Production topology and data modes
 
 [↑ Back to TOC](#table-of-contents)
 
-The frontend picks a backend at **runtime** (not by `npm run dev`). Resolution is in [`src/hooks/rans/usePublicFeed.ts`](./src/hooks/rans/usePublicFeed.ts) and the stored config loader in [`src/utils/appPersistence.ts`](./src/utils/appPersistence.ts).
+Production uses Cloudflare Pages, Pages Functions, a Cloudflare Worker gateway, and Google Apps Script backed by Google Sheets. The browser does not call the production Apps Script endpoint directly for its same-origin API requests.
 
-| Order | Mode | Selected when | Storage |
-| --- | --- | --- | --- |
-| 1 | **Google Sheets** (`webhook`) | `googleSheetWebhookUrl` is non-empty | Google Sheets, Gmail, Calendar (via Apps Script `/exec`) |
-| 2 | **Local API** (`api`) | No webhook URL and `GET /api/health` responds within 3 s | Express memory (lost on restart) |
-| 3 | **Browser-local** (`local`) | Neither of the above | `localStorage` / `sessionStorage` (browser only) |
+~~~text
+Visitor browser -> Cloudflare Pages -> Pages Function /api/*
+  -> Cloudflare Worker REST gateway -> Apps Script /exec -> Google Sheets
 
-**How the webhook URL is resolved:** `VITE_WEBHOOK_URL` (`.env`, build-time) seeds the initial config when no stored config exists, or fills a stored config that has an empty webhook URL. The runtime admin setting (`/buna` → login screen **Pengaturan Koneksi Google Apps Script** or **Google Sheets & Script → URL Webhook**) is stored in browser `localStorage` config (`rans-config`) and used by `getWebhookUrl()`.
+AI client -> Cloudflare Worker /mcp (Streamable HTTP)
+  -> shared BookingService -> Apps Script /exec -> Google Sheets
+~~~
 
-**Important:** if a webhook URL is configured, the app stays in `webhook` mode even when the health check/request fails (it shows a sync error instead of silently switching stores). The Express `/api/health` probe runs **only when no webhook URL is configured**.
+Pages Functions use runtime variable `RANS_BOOKING_GATEWAY_ORIGIN` to proxy `/api/*` to the Worker. The Worker uses `RANS_BOOKING_WEBHOOK_URL` and matching `RANS_BOOKING_WEBHOOK_SECRET` to reach Apps Script. MCP preview confirmation uses separate Worker secret `MCP_CONFIRMATION_SECRET`.
+
+| Layer | Component | Responsibility |
+|---|---|---|
+| Frontend | React/Vite on Cloudflare Pages | Public wizard and admin portal |
+| Same-origin API proxy | Pages Functions `functions/api/[[path]].ts` | Forwards browser `/api/*` requests to Worker |
+| Gateway | Cloudflare Worker `workers/booking-mcp` | REST, remote MCP, validation, rate limiting, confirmation and response sanitization |
+| Booking source of truth | Apps Script Web App | Business rules, Google Sheets writes, ScriptLock, durable idempotency, RBAC and audit |
+| Durable store | Google Sheets | Booking and configuration records |
+
+The frontend resolves its runtime data mode through `src/hooks/rans/usePublicFeed.ts`:
+
+| Mode | Selected when | Storage |
+|---|---|---|
+| **Webhook** | Same-origin `GET /api/health` responds with `mode: "webhook"` | Google Sheets through Worker -> Apps Script |
+| **API** | Same-origin health responds with `mode: "api"` | Express in-memory state for local/self-hosted mode |
+| **Browser-local** | No usable same-origin API is available | Browser local storage/demo state |
+
+`VITE_WEBHOOK_URL` is a build-time seed for frontend connection configuration. It is not the Worker secret and does not configure the Pages proxy. The Pages proxy needs `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variable.
 
 > [!WARNING]
-> `npm run dev` starts the Express/Vite dev server; it does **not** force local/in-memory data. If `.env` / stored config points `VITE_WEBHOOK_URL` (or `googleSheetWebhookUrl`) at a real/production Apps Script `/exec`, local actions (view/create/edit/status changes) hit that real Google Sheet.
+> `npm run dev` can still connect to real data if a webhook or production gateway is configured locally or saved in browser storage. For isolated testing, use a separate Apps Script deployment and test spreadsheet, clear stale `rans-config`, and verify the API origin before any write.
 
-### 5.1 Pre-dev safety checklist (isolated sandbox)
-
-1. Check `.env` (see `.env.example`): is `VITE_WEBHOOK_URL` a production `/exec` URL?
-2. Check browser-stored config (`localStorage` key `rans-config`) for `googleSheetWebhookUrl` (admin UI can set it).
-3. For a truly isolated sandbox:
-   - leave `VITE_WEBHOOK_URL` blank in `.env`, restart `npm run dev`;
-   - clear the stored webhook URL in `/buna` (login screen / Google Sheets & Script) or clear `rans-config` in browser devtools;
-   - confirm Network calls go to `/api/*` (Local API mode) or no `/exec` calls (Browser-local mode).
-4. Use a separate staging Apps Script deployment + test Sheet for safe end-to-end webhook testing.
-
-### 5.2 Deployment approach comparison
-
-| Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Google-hosted production** (recommended) | Static `dist/` on Cloudflare Pages / Vercel / Netlify | Google Apps Script Web App (`/exec`) | Google Sheets (`Bookings`, `Settings`, logs, RBAC sheets) | Yes (Sheets) | Google Sign-In (GIS) + Apps Script session token (RBAC) | Yes |
-| **Self-hosted Express** | Same Node process serves SPA (`npm start`) or separate static host calling same origin API | Express 5 (`server.ts`, `/api/*`) | In-memory arrays (`server/state.ts`), empty on boot | No (lost on restart) | Google Sign-In when configured; dev-only legacy key bridge when explicitly enabled (`NODE_ENV!=production`, `RANS_DEV_AUTH=true`, keys set) | No |
-| **Browser-local fallback** | Any static host / local dev page | None (client-only) | Browser `localStorage` (`rans-config`, `rans-bookings`, local demo session) | Only in that browser/profile until cleared | Explicit local demo identity only (not a real admin account) | No |
-
-**Public data is sanitized.** The public feed returns only `id`, `visitDate`,
-`timeSlotStart`, `timeSlotEnd`, `visitorCount`, and `status`. Names, emails, WhatsApp numbers,
-and donation notes are only available through authenticated admin calls.
-
-Full booking rows are cached in `localStorage` **only in explicit browser-local demo mode**. In API/webhook modes, booking PII remains in application memory and the local booking cache is removed. Remote bearer tokens are never written to `localStorage` or `sessionStorage`. Express browser sessions use an HttpOnly same-origin cookie; Apps Script tokens remain memory-only and require a fresh sign-in after a page reload.
-
-### 5.3 Caveats (short)
-
-- **Apps Script contract:** POST uses `Content-Type: text/plain;charset=utf-8` body to avoid CORS preflight; responses are JSON. Deploy a new `/exec` version after code changes.
-- **Latency/quota:** Apps Script calls are slower than local API and subject to Google quotas/rate limits; frontend uses timeouts (health 3s, webhook GET 20s, webhook POST default 25s / booking 30s).
-- **When to move to a real server:** need durable DB with SQL, high QPS, file uploads, WebSockets/realtime, or background workers. Keep the frontend contract and swap `server/state.ts` in-memory store for a real DB (SQLite/Supabase/Postgres) behind the same `/api/*` shape.
-
----
+For a clean deployment, follow [Fresh Installation](./docs/INSTALLATION.md). For the complete variable map, see [Environment Variables](./docs/ENVIRONMENT_VARIABLES.md).
 
 ## 6. Configuration reference
 
@@ -830,6 +818,8 @@ curl -i -H "Accept: */*" http://localhost:8788/
 
 ### MCP server (Streamable HTTP)
 
+The Pages frontend proxy requires runtime variable `RANS_BOOKING_GATEWAY_ORIGIN` set to the Worker origin. See `docs/ENVIRONMENT_VARIABLES.md` for the complete variable/secret map.
+
 Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`.
 
 - Endpoint (after deploy): `https://rans-booking-mcp.<account-subdomain>.workers.dev/mcp`
@@ -837,7 +827,7 @@ Remote MCP server (separate Worker, not Pages Functions): `workers/booking-mcp/`
 - REST gateway: `/api/health`, `/api/config`, `/api/slots`, `/api/bookings`, `/api/public/bookings/{lookup,reschedule,cancel}` on the same Worker
 - Tools (exactly six): `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, `cancel_booking`
 - State-changing MCP tools require a preview + signed confirmation token (`confirm: true`); legacy `booking_*` tool names are removed
-- Worker secrets required for production: `RANS_BOOKING_WEBHOOK_URL` (Apps Script `/exec`) and `MCP_CONFIRMATION_SECRET`
+- Worker production configuration: `RANS_BOOKING_WEBHOOK_URL` (Apps Script `/exec` variable), matching `RANS_BOOKING_WEBHOOK_SECRET` (Worker secret and Apps Script Script Property), and separate stable `MCP_CONFIRMATION_SECRET` (Worker secret).
 - Integration docs: [`docs/integrations/INTEGRATION_ARCHITECTURE.md`](./docs/integrations/INTEGRATION_ARCHITECTURE.md), [`REST_API.md`](./docs/integrations/REST_API.md), [`MCP_SERVER.md`](./docs/integrations/MCP_SERVER.md), [`SECURITY.md`](./docs/integrations/SECURITY.md), [`CHATGPT_INTEGRATION.md`](./docs/integrations/CHATGPT_INTEGRATION.md)
 
 Deploy / verify:
@@ -876,7 +866,8 @@ Discovery: `public/.well-known/ai-catalog.json` lists the MCP server card entry 
 [↑ Back to TOC](#table-of-contents)
 
 - [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — DevOps → SysAdmin handover: Google Cloud/OAuth, Apps Script, Cloudflare/Vercel deployment, first `/buna` sign-in.
-- [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — end-user/admin onboarding: first login, add users, configure system, booking flows from `/` and `/buna`.
+- [`docs/USERGUIDE.md`](./docs/USERGUIDE.md) — visitor booking, confirmation details, and public self-service.
+- [`docs/ADMIN-GUIDE.md`](./docs/ADMIN-GUIDE.md) — admin login, roles, system configuration, booking operations, and support workflows.
 - [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Google Sign-In, RBAC, bootstrap Super Admin, sessions, audit trail.
 - [`docs/API.md`](./docs/API.md) — webhook actions and local Express endpoints.
 - [`docs/AI_AGENT.md`](./docs/AI_AGENT.md) — AI-agent/MCP booking flow, capability auth, idempotency, and dry-run.

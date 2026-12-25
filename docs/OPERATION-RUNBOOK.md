@@ -1,4 +1,4 @@
-# RAnS Booking Operations Runbook (Stage 4A / 4B / 4C)
+# RAnS Booking Production Operations Runbook
 
 ## Scope
 Read-only troubleshooting guide for Worker + GAS production flow. Worker structured logs exclude secrets, confirmation codes, request/response bodies, and visitor PII. Notification audit details in the GAS Logs sheet are also privacy-minimized; the protected audit sheet may still contain administrator attribution fields for accountability.
@@ -20,8 +20,8 @@ Use `x-request-id` to correlate:
 Allowed: `ts,level,service,event,requestId,clientRequestIdHash,method,path,action,status,code,ok,errorType,warnings,sideEffects`. `clientRequestIdHash` is optional hashed diagnostic metadata and never authoritative.
 Never log: webhook secrets, MCP confirmation tokens, confirmation codes, auth tokens, request/response bodies, email/phone/name/notes.
 
-## Cloudflare Workers Logs configuration (proposed, not deployed)
-The Stage 4C branch configures the following in `workers/booking-mcp/wrangler.jsonc`:
+## Cloudflare Workers Logs configuration (deployed baseline)
+The current production Worker configuration in `workers/booking-mcp/wrangler.jsonc` enables persisted structured logs, disables invocation logs and traces, and redacts query strings. The deployed baseline is:
 
 ```jsonc
 {
@@ -54,9 +54,10 @@ Cloudflare's published Workers Logs limits for Workers Free are:
 - Seven days of retention.
 - When the Free daily ingestion allowance is reached, Cloudflare stops ingesting new events until the UTC daily reset. Existing data remains queryable until its retention expires.
 
-Review account-level ingestion usage after enablement. If the account approaches its allowance, reduce the log sampling rate only after confirming the impact on audit coverage. Do not switch to a paid plan or external destination as part of this phase.
+Review account-level ingestion usage after enablement. If the account approaches its allowance, reduce the log sampling rate only after confirming the impact on audit coverage. Do not switch to a paid plan or external destination without separate approval.
 
-### Post-deployment verification checklist (requires separate production approval)
+### Post-deployment verification checklist
+For a fresh installation, complete these checks after deployment. For an existing production Worker, repeat them after an approved observability/configuration change.
 1. Confirm Worker settings show Logs enabled, invocation logs disabled, query-string redaction enabled, and Traces disabled.
 2. Generate only safe read-only traffic: `GET /api/health`, `GET /api/config`, and a known available `GET /api/slots?date=YYYY-MM-DD`.
 3. In Cloudflare Workers & Pages → `rans-booking-mcp` → Observability, verify `request_received` and `api_result` events appear and are searchable.

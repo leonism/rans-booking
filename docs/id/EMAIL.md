@@ -1515,7 +1515,7 @@ flowchart TD
 
 **Aktor:** `Automation` when sent by an automation job (auto-complete after grace period, or daily catch-up for `completed` bookings not yet sent). Admin identity when sent because an admin changed booking status to `completed` from the UI.
 
-**Log note:** actor detail is recorded in [Activity Log](./MANUAL-id.md#83-log-aktivitas-log-aktivitas). See also [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
+**Log note:** actor detail is recorded in [Activity Log](./ADMIN-GUIDE.md#83-log-aktivitas-log-aktivitas). See also [Architecture §7.5 Side effects](./ARCHITECTURE.md#75-side-effects).
 
 ```html
 <!DOCTYPE html>

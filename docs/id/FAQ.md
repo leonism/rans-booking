@@ -2,7 +2,7 @@
 
 Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pengunjung publik dan admin/operator).
 
-> **Terkait:** lihat [`USERGUIDE.md`](./USERGUIDE.md) untuk panduan langkah demi langkah, [`README.md`](./README) untuk operasi/deployment, dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
+> **Terkait:** pengunjung dapat mengikuti [`USERGUIDE.md`](./USERGUIDE.md); staf dan administrator perlu menggunakan [`ADMIN-GUIDE.md`](./ADMIN-GUIDE.md). Lihat [`README.md`](./README) untuk ringkasan proyek dan [`DESIGN.md`](./DESIGN.md) untuk aturan UI/aksesibilitas.
 
 ## Daftar Isi
 
@@ -22,7 +22,7 @@ Pertanyaan umum dan panduan troubleshooting untuk pengguna **RAnS Booking** (pen
 > **Catatan:** Jawaban di bawah mencerminkan perilaku aplikasi saat ini. Jika berbeda, cek mode [backend](./GLOSSARY.md#backend) (webhook/API/local), konfigurasi aktif, dan versi [Apps Script](./GLOSSARY.md#apps-script-gas) yang di-deploy.
 
 > [!TIP]
-> Triage cepat: pastikan mode (webhook/API/local), lalu cek config aktif, lalu `ping_test`/`version` Apps Script. Banyak laporan "bug" ternyata deployment lama atau environment salah.
+> Triage cepat: periksa Pages `GET /api/health`, pastikan `RANS_BOOKING_GATEWAY_ORIGIN` menunjuk ke Worker yang benar, lalu cek mode upstream Worker dan `ping_test`/`version` Apps Script. Banyak masalah berasal dari deployment lama atau variable environment yang salah.
 
 ## 1. Untuk pengunjung
 
@@ -97,7 +97,7 @@ A: Cek `calendarSettings.enabled`, izin Calendar pada Apps Script, deployment ve
 
 ### Kenapa `npm run dev` menampilkan/mengubah data Google Sheet asli?
 
-Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` (di `.env`, lihat `.env.example`) atau webhook URL tersimpan di admin (`localStorage` `rans-config`, diset di `/buna`) menunjuk ke Apps Script `/exec` asli, frontend memakai **webhook mode** dan membaca/menulis Sheet asli.
+Karena data mode dipilih saat **runtime**, bukan oleh `npm run dev`. Jika `VITE_WEBHOOK_URL` atau webhook URL tersimpan di `rans-config` menunjuk ke Apps Script `/exec` asli, request frontend memakai backend webhook terkonfigurasi. Di produksi, browser memanggil Pages Function same-origin yang mem-proxy ke Worker; Worker mengautentikasi dengan webhook secret Apps Script sebelum meneruskan request ke GAS. Konfigurasi live tetap dapat membaca/menulis Sheet produksi.
 
 Untuk sandbox terisolasi:
 - kosongkan `VITE_WEBHOOK_URL` lalu restart dev;
@@ -128,7 +128,7 @@ A: `webhook` = Google Sheets + Apps Script (durable, produksi). `api` = Express 
 A: Data sensitif (nama/email/WhatsApp/catatan) hanya untuk admin terautentikasi dengan izin yang sesuai. Feed publik disanitasi (hanya data kapasitas/slot).
 
 **Q: Apakah browser-local aman untuk produksi?**  
-A: Tidak. Browser-local hanya demo/lokal, bukan batas keamanan produksi. Gunakan Google Sign-In + webhook Apps Script di produksi.
+A: Tidak. Browser-local hanya demo/lokal, bukan batas keamanan produksi. Gunakan Google Sign-In + Pages/Worker gateway + Apps Script webhook di produksi.
 
 **Q: Bagaimana cara audit perubahan?**  
 A: Gunakan **Log Aktivitas** (filter aktor/aksi/outcome/target/tanggal) dan ekspor CSV jika perlu.

@@ -1,220 +1,101 @@
-# Installation & Handover Guide — RAnS Booking
+# Panduan Instalasi RAnS Booking
 
-> Panduan ini menjelaskan deployment RAnS Booking langkah demi langkah. Istilah teknis/kode tetap dipertahankan.
+Panduan ini memasang instance RAnS Booking baru dari clone GitHub yang bersih. Cakupannya meliputi website booking publik, portal admin, backend Google Sheets, gateway Cloudflare, dan integrasi AI/MCP remote.
 
-> **Goal:** deploy RAnS Booking to production (static frontend + Google Sheet + Apps Script) and sign in as Super Admin at `/buna`.
+> **Penting:** buat environment terpisah. Jangan menggunakan ulang deployment Apps Script, spreadsheet, OAuth client, webhook secret, Worker, atau kredensial produksi organisasi lain. Jangan commit secret. Gunakan spreadsheet dan deployment Apps Script terpisah untuk pengujian.
 
----
+## 1. Tujuan dan jalur instalasi
 
-## Daftar Isi
+Panduan ini memiliki dua tujuan. **Deployment baru:** ikuti seluruh urutan clean-clone dan buat resource Google, Cloudflare, serta koneksi AI baru. **Deployment yang sudah ada atau penggantian komponen:** gunakan hanya bagian komponen terkait, pertahankan resource dan kredensial yang ada, deploy hanya lapisan yang berubah, lalu jalankan verifikasi read-only. Jangan ulangi pembuatan akun atau otorisasi awal kecuali resource memang baru. Jangan gunakan mutasi booking produksi sebagai health check.
 
-<details>
-<summary>Tampilkan / sembunyikan</summary>
+## 2. Komponen yang dipasang
 
-- [1. What You Are Deploying](#1-what-you-are-deploying)
-- [2. Before You Start](#2-before-you-start)
-- [3. Step 1 — Get the Code](#3-step-1-get-the-code)
-- [4. Step 2 — Set Your Super Admin Email (Important)](#4-step-2-set-your-super-admin-email-important)
-- [5. Step 3 — Create Google Sheet + Apps Script Backend](#5-step-3-create-google-sheet-apps-script-backend)
-- [6. Step 4 — Set Up Google Sign-In (OAuth)](#6-step-4-set-up-google-sign-in-oauth)
-- [7. Step 5 — Deploy the Frontend](#7-step-5-deploy-the-frontend)
-- [8. Step 6 — Connect Webhook and First Login](#8-step-6-connect-webhook-and-first-login)
-- [9. After Go-Live (Must Do)](#9-after-go-live-must-do)
-- [10. When You Update Code Later](#10-when-you-update-code-later)
-- [11. Troubleshooting](#11-troubleshooting)
-- [12. Key Files](#12-key-files)
-
-</details>
-
----
-
-## 1. Apa yang Anda Deploy
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-| Part | What it is |
-|---|---|
-| Public page | `/` — visitor reservation form |
-| Admin page | `/buna/` — admin dashboard (Google Sign-In) |
-| Frontend | React + Vite static app (Cloudflare Pages / Vercel / Netlify) |
-| Backend | Google Apps Script Web App (`/exec`) |
-| Database | Google Sheets (created/managed by Apps Script) |
-
-**How it works:** frontend calls Apps Script webhook URL → Apps Script reads/writes Google Sheet.
-
-| Approach | Frontend host | Backend | Database | Persists across restart | Admin auth | Google Sheets involved |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Google-hosted production** (disarankan) | Static `dist/` (Cloudflare Pages/Vercel/Netlify) | Apps Script Web App (`/exec`) | Google Sheets | Ya | Google Sign-In + Apps Script session (RBAC) | Ya |
-| **Self-hosted Express** | Node serve SPA (`npm start`) | Express 5 (`server.ts`, `/api/*`) | In-memory (`server/state.ts`, kosong saat boot) | Tidak (hilang saat restart) | Google Sign-In bila dikonfigurasi; dev-only legacy key bridge bila diaktifkan eksplisit | Tidak |
-| **Browser-local fallback** | Static/local browser | Tidak ada (client-only) | Browser `localStorage` | Hanya di browser/profil itu sampai dibersihkan | Identitas demo lokal saja (bukan akun admin nyata) | Tidak |
-
-**Catatan singkat:** POST Apps Script memakai body JSON `text/plain` (hindari CORS preflight) dan tunduk pada kuota/latensi Google. Untuk QPS tinggi, upload file, WebSockets, atau DB SQL durable, pindah ke DB nyata di belakang kontrak `/api/*` yang sama (mis. SQLite/Supabase).
-
-**Outputs you now have:** clear deployment target.
-
----
-
-## 2. Sebelum Mulai
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-Prepare these:
-
-- Node.js 22+ and npm installed.
-- Git access to this repo.
-- A Google/Workspace account to own the Spreadsheet + Apps Script (deployer).
-- A Google/Workspace account for the first Super Admin (can be same account).
-- Google Cloud access (to create OAuth Client ID).
-- Frontend hosting account: Cloudflare Pages, Vercel, or Netlify.
-
-**Outputs you now have:** access ready.
-
----
-
-## 3. Langkah 1 — Ambil Kode
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-```bash
-git clone <REPO_URL>
-cd Rans-Booking
-npm install
-cp .env.example .env
-```
-
-Optional local check:
-
-```bash
-npm run dev
-```
-
-- Public: `http://localhost:3000/`
-- Admin: `http://localhost:3000/buna/`
-
-> [!WARNING]
-> `npm run dev` menjalankan dev server Express/Vite; ini **tidak** memaksa data lokal/in-memory. Frontend memilih backend saat runtime: webhook terkonfigurasi (`VITE_WEBHOOK_URL` / `googleSheetWebhookUrl` tersimpan) → Local Express API (`/api/health`) → fallback browser-local. Jika `.env` menunjuk ke URL `/exec` produksi, aksi lokal bisa membaca/menulis Google Sheet produksi.
-
-**Sandbox terisolasi sebelum dev:**
-
-```bash
-# .env: kosongkan VITE_WEBHOOK_URL untuk sandbox lokal
-VITE_WEBHOOK_URL=
-```
-
-Lalu restart `npm run dev`, dan hapus pengaturan webhook di `/buna` / key `localStorage` `rans-config` jika berisi webhook produksi. Gunakan deployment Apps Script staging + Sheet uji untuk E2E webhook yang aman. Lihat Data modes in root `README.md` (section 5) dan [Architecture](./ARCHITECTURE.md#3-runtime-topology-the-three-data-modes).
-
-**Outputs you now have:** project runs locally.
-
----
-
-## 4. Langkah 2 — Set Email Super Admin (Penting)
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-Default Super Admin email in code is `ransbookingsystem@gmail.com`. For a fresh install, change it to **your own Google/Workspace email**.
-
-### Opsi A (disarankan): set Script Property nanti (tanpa edit kode)
-
-You will set `BOOTSTRAP_SUPERADMIN_EMAIL` in Apps Script Script Properties (Step 5.4). This is best for handover because no code rebuild is needed.
-
-> [!TIP]
-> Prefer Option A for handover: setting `BOOTSTRAP_SUPERADMIN_EMAIL` as Script Property avoids source edits and frontend rebuild.
-
-### Opsi B: edit file sumber (instalasi baru)
-
-Open these files and replace the email:
-
-1. **`src/data/rbac.ts`** (line 117)
-   - Find:
-     ```ts
-     export const BOOTSTRAP_SUPERADMIN_EMAIL = 'ransbookingsystem@gmail.com';
-     ```
-   - Change to:
-     ```ts
-     export const BOOTSTRAP_SUPERADMIN_EMAIL = 'you@yourdomain.com';
-     ```
-
-2. **`src/utils/gas/15-auth-rbac.gs`** (line 3)
-   - Find:
-     ```gs
-     var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "ransbookingsystem@gmail.com";
-     ```
-   - Change to:
-     ```gs
-     var BOOTSTRAP_SUPERADMIN_DEFAULT_EMAIL = "you@yourdomain.com";
-     ```
-
-3. **`src/data/defaultConfig.ts`** (line 30, optional but recommended — contact/admin mailbox default)
-   - Find:
-     ```ts
-     contactEmail: 'ransbookingsystem@gmail.com',
-     ```
-   - Change to:
-     ```ts
-     contactEmail: 'you@yourdomain.com',
-     ```
-
-After code edits, regenerate Apps Script output:
-
-```bash
-npm run build:gas
-node --check < google-apps-script/Code.gs
-npm run lint
-npm test
-```
-
-> Do **not** edit `google-apps-script/Code.gs` manually. It is generated.
-
-**Rule (real system guard):** Super Admin cannot be demoted/suspended/deleted when it is the **last active Super Admin**. So after first login, add another trusted Super Admin in Access & Roles. Do not leave zero active Super Admin accounts you control.
-
-**Outputs you now have:** your own Super Admin email configured.
-
----
-
-## 5. Langkah 3 — Buat Google Sheet + Backend Apps Script
-
-[↑ Kembali ke Daftar Isi](#daftar-isi)
-
-### 5.1 Buat Spreadsheet
-
-1. Create a new Google Spreadsheet (example name: `RAnS Booking - Production`).
-2. Copy Spreadsheet ID from URL:
-   `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
-
-### 5.2 Generate `Code.gs`
-
-```bash
-SPREADSHEET_ID="<SPREADSHEET_ID>" ADMIN_EMAIL="you@yourdomain.com" npm run build:gas
-node --check < google-apps-script/Code.gs
-```
-
-### 5.3 Tempel ke Apps Script
-
-1. In Spreadsheet: **Extensions → Apps Script**.
-2. Open `Code.gs`, delete old content, paste `google-apps-script/Code.gs`.
-3. Save.
-
-### 5.4 Set Script Properties
-
-Apps Script → **Project Settings → Script properties**:
-
-| Property | Value | Where to get it |
+| Komponen | Tanggung jawab | Deployment |
 |---|---|---|
-| `GOOGLE_OAUTH_CLIENT_ID` | your OAuth Web Client ID (`...apps.googleusercontent.com`) | Google Cloud Console → **APIs & Services → Credentials** → your **OAuth 2.0 Client ID (Web application)** → copy **Client ID** (see Step 6.1) |
-| `BOOTSTRAP_SUPERADMIN_EMAIL` | your Super Admin email (`you@yourdomain.com`) | The Google/Workspace email you control (same one you will use to sign in) |
-| `LEGACY_KEY_AUTH_ENABLED` | unset or `false` | Missing/empty now fails closed. Set `true` only for a documented temporary migration/recovery window. |
+| Frontend React + Vite | Wizard booking pengunjung dan portal admin `/buna/` | Cloudflare Pages |
+| Pages Functions | Proxy same-origin `/api/*` dan proxy `/mcp` opsional | Ter-deploy bersama Pages |
+| Booking gateway | REST API dan tool MCP remote, validasi, rate limit, enforcement konfirmasi | Cloudflare Worker di `workers/booking-mcp` |
+| Backend utama booking | Aturan booking, penulisan Google Sheets, RBAC admin, audit, notifikasi dan kalender | Google Apps Script Web App |
+| Data durable | Booking, pengaturan, user, role, sesi dan audit/idempotency | Google Spreadsheet |
+| AI client | Terhubung ke endpoint MCP remote dan memanggil tool publik | ChatGPT atau client MCP lain |
 
-> **Override rule:** if `BOOTSTRAP_SUPERADMIN_EMAIL` Script Property is set, Apps Script uses it first and ignores the hardcoded default in `src/utils/gas/15-auth-rbac.gs`. If empty, it falls back to that hardcoded default. (Same idea for local/server env: env value overrides `src/data/rbac.ts` default.)
+Alur produksi:
 
-### 5.5 Cek scope manifest
+~~~text
+Browser pengunjung
+  -> Frontend Cloudflare Pages
+  -> Pages Function /api/*
+  -> Cloudflare Worker REST gateway
+  -> Apps Script /exec
+  -> Google Sheets
+  -> Gmail / Google Calendar (side effect terkonfigurasi)
 
-Apps Script → **Project Settings → Show "appsscript.json" manifest file in editor**. Ensure scopes include:
+AI client
+  -> Cloudflare Worker /mcp (Streamable HTTP)
+  -> BookingService bersama
+  -> Apps Script /exec
+  -> Google Sheets
+~~~
 
-```json
+Pages Functions membutuhkan variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`. AI client dapat terhubung langsung ke endpoint `/mcp` Worker. Worker harus memakai Apps Script sebagai upstream produksi. Server stdio lokal adalah alternatif development, bukan layanan MCP remote produksi.
+
+## 3. Akun dan prasyarat
+
+Siapkan akun yang Anda kendalikan:
+
+- Akses GitHub ke `leonism/rans-booking`.
+- Akun Google pemilik Spreadsheet dan deployment Apps Script baru.
+- Akses project Google Cloud untuk membuat OAuth 2.0 Web Client ID.
+- Akun Cloudflare dengan Pages dan Workers aktif.
+- Email akun Google untuk Super Admin pertama. Boleh sama dengan akun deployer.
+- Node.js 22 atau lebih baru, npm, Git, dan terminal.
+
+Tentukan hostname Pages produksi sebelum membuat OAuth, misalnya `https://<project>.pages.dev`. Tambahkan setiap origin frontend development dan production ke OAuth client.
+
+## 5. Clone dan siapkan repository
+
+~~~bash
+git clone https://github.com/leonism/rans-booking.git
+cd rans-booking
+git switch main
+npm ci
+cp .env.example .env
+~~~
+
+Jangan gunakan endpoint live atau kredensial yang sudah ada di repository sebagai backend organisasi baru.
+
+Untuk development lokal terisolasi, kosongkan `VITE_WEBHOOK_URL` dan pastikan browser storage tidak menyimpan webhook lama pada `rans-config`. Express lokal memakai data in-memory dan bukan database produksi durable.
+
+## 6. Buat Google Spreadsheet dan backend Apps Script
+
+### 4.1 Buat spreadsheet khusus
+
+1. Buat Google Spreadsheet baru, misalnya `RAnS Booking - Production`.
+2. Salin Spreadsheet ID dari URL, yaitu teks di antara `/d/` dan `/edit`.
+3. Pertahankan ownership di organisasi dan batasi sharing hanya untuk operator tepercaya.
+
+### 4.2 Generate file Apps Script
+
+Dari root repository:
+
+~~~bash
+SPREADSHEET_ID="YOUR_SPREADSHEET_ID" ADMIN_EMAIL="admin@example.com" npm run build:gas
+node --check < google-apps-script/Code.gs
+~~~
+
+`google-apps-script/Code.gs` adalah file hasil generate. Jangan edit manual. Source canonical ada di `src/utils/gas/*.gs`. Jangan commit Spreadsheet ID khusus organisasi atau secret.
+
+### 4.3 Buat project Apps Script
+
+1. Buka spreadsheet dan pilih **Extensions -> Apps Script**.
+2. Ganti seluruh isi `Code.gs` di editor dengan isi `google-apps-script/Code.gs`.
+3. Simpan project.
+4. Di **Project Settings**, aktifkan **Show "appsscript.json" manifest file in editor**.
+5. Pastikan manifest mencakup scope berikut. Pertahankan field generated lain yang valid.
+
+~~~json
 {
   "timeZone": "Asia/Jakarta",
-  "dependencies": {},
-  "exceptionLogging": "STACKDRIVER",
   "runtimeVersion": "V8",
   "oauthScopes": [
     "https://www.googleapis.com/auth/spreadsheets",
@@ -229,214 +110,266 @@ Apps Script → **Project Settings → Show "appsscript.json" manifest file in e
     "access": "ANYONE_ANONYMOUS"
   }
 }
-```
+~~~
 
-### 5.6 Jalankan `initialSetup`
+Web App harus dapat dijangkau Worker. Webhook secret mengautentikasi request Worker-ke-Apps-Script. Operasi administrator tetap dilindungi Google Sign-In dan RBAC backend.
 
-1. Apps Script editor → select function `initialSetup` → **Run**.
-2. Approve permissions (Advanced → Allow).
-3. This creates sheets: `Bookings`, `Settings`, `ActivityLogs`, `ErrorLogs`, `AdminUsers`, `Roles`, `RolePermissions`, `AdminSessions`.
+### 4.4 Generate webhook secret
 
-### 5.7 Deploy Web App (`/exec`)
+Generate nilai high-entropy secara lokal. Jangan kirim melalui chat, simpan di source file, dokumentasi, atau variable `VITE_*`.
 
-1. **Deploy → New deployment**.
-2. Type: **Web app**.
-3. Execute as: **Me**.
-4. Who has access: **Anyone**.
-5. Deploy and copy the Web App URL ending with `/exec`.
+~~~bash
+openssl rand -hex 32
+~~~
 
-> [!TIP]
-> After code changes, paste new `Code.gs`, then **Deploy → Manage deployments → Edit → New version → Deploy**. Pasting code alone does not update existing `/exec`. Use `ping_test` version to confirm the live deployment.
+Simpan sementara di password manager yang disetujui. Nilai yang sama akan diatur pada Apps Script Script Properties dan sebagai Cloudflare Worker secret.
 
-**Outputs you now have:** Spreadsheet ID, `/exec` webhook URL, Script Properties set.
+### 4.5 Atur Apps Script Script Properties
 
----
+Di Apps Script, buka **Project Settings -> Script properties**, lalu tambahkan:
 
-## 6. Langkah 4 — Siapkan Google Sign-In (OAuth)
+| Property | Nilai | Sumber |
+|---|---|---|
+| `GOOGLE_OAUTH_CLIENT_ID` | OAuth Web Client ID | Google Cloud Console, bagian 5 |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Email Super Admin awal | Akun yang Anda kendalikan |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Secret high-entropy yang digenerate | Bagian 4.4 |
+| `LEGACY_KEY_AUTH_ENABLED` | `false` | Biarkan autentikasi legacy key nonaktif |
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Webhook secret wajib untuk aksi POST yang terautentikasi. Jika tidak ada atau berbeda dari Worker secret, request gateway akan gagal secara fail-closed.
 
-### 6.1 Buat OAuth Client ID
+### 4.6 Otorisasi dan inisialisasi
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/).
-2. Select/create project.
-3. **APIs & Services → OAuth consent screen**.
-   - Use **Internal** for Workspace-only admin users (recommended).
-4. **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
-5. Type: **Web application**.
-6. Add **Authorized JavaScript origins** (no trailing slash/path):
+1. Di Apps Script editor, pilih `initialSetup` lalu klik **Run**.
+2. Tinjau layar izin Google dan berikan otorisasi menggunakan akun pemilik spreadsheet.
+3. Jika Google menampilkan peringatan aplikasi belum diverifikasi untuk script sendiri, gunakan **Advanced** hanya setelah memverifikasi project yang Anda buat.
+4. Pastikan sheet booking, settings, admin/RBAC dan audit dibuat. Idempotency ledger diinisialisasi backend saat diperlukan.
+5. Periksa execution log Apps Script untuk error setup.
 
-| Environment | Origin |
-|---|---|
-| Local dev | `http://localhost:3000` |
-| Production domain | `https://your-domain.example` |
-| Cloudflare Pages | `https://<project>.pages.dev` |
-| Vercel | `https://<project>.vercel.app` |
-| Netlify | `https://<project>.netlify.app` |
+Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan scheduled trigger untuk automasi aktif. Jika scope manifest berubah, otorisasi ulang dan publish versi Web App baru.
 
-7. Copy the **Client ID** (`...apps.googleusercontent.com`).
+### 4.7 Deploy Web App
 
-Use the same Client ID in:
-- frontend env `VITE_GOOGLE_CLIENT_ID`
-- Apps Script Script Property `GOOGLE_OAUTH_CLIENT_ID`
+1. Pilih **Deploy -> New deployment**.
+2. Pilih **Web app**.
+3. Atur **Execute as** menjadi **Me**.
+4. Atur akses menjadi **Anyone** agar Worker dapat menjangkau endpoint.
+5. Deploy dan salin URL yang berakhiran `/exec`.
+6. Uji URL GET. Respons harus JSON dengan `success: true` dan config/feed publik tersanitasi.
+7. Catat URL pada dokumentasi operasional internal. URL bukan pengganti webhook secret.
 
-> No Client Secret needed.
+## 7. Konfigurasi Google Sign-In (Google Cloud OAuth)
 
-**Outputs you now have:** OAuth Client ID and correct origins.
+1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan pilih atau buat project milik organisasi.
+2. Atur OAuth consent screen. Pilih **Internal** hanya jika semua admin berasal dari organisasi Google Workspace yang sama. Jika tidak, atur audience external dan test-user/publishing.
+3. Buka **APIs & Services -> Credentials -> Create Credentials -> OAuth client ID**.
+4. Pilih **Web application**.
+5. Tambahkan **Authorized JavaScript origins**. Origin hanya berisi scheme, host dan port opsional, tanpa path atau trailing slash:
+   - `http://localhost:3000`
+   - `https://<your-pages-project>.pages.dev`
+   - Custom production domain jika digunakan.
+6. Simpan dan salin **Client ID** yang berakhiran `.apps.googleusercontent.com`.
+7. Gunakan Client ID yang sama pada variable build frontend `VITE_GOOGLE_CLIENT_ID` dan Apps Script property `GOOGLE_OAUTH_CLIENT_ID`.
 
----
+Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth client secret tidak diperlukan di browser dan tidak boleh dimasukkan ke variable `VITE_*`.
 
-## 7. Langkah 5 — Deploy Frontend
+## 8. Konfigurasi dan deploy Cloudflare Worker
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+### 6.1 Siapkan Worker
 
-Build settings (all hosts):
+~~~bash
+cd workers/booking-mcp
+npm ci
+npm run typecheck
+~~~
 
-- Build command: `npm run build`
-- Output directory: `dist`
+Buka `wrangler.jsonc` dan atur `vars` non-secret untuk environment baru:
 
-Frontend env vars:
+- `RANS_BOOKING_WEBHOOK_URL`: URL Web App Apps Script Anda yang berakhiran `/exec`.
+- `RANS_BOOKING_API_BASE`: REST fallback opsional. Untuk produksi normal, webhook harus tetap dikonfigurasi agar Google Sheets menjadi source of truth.
+- Tinjau pengaturan observability sesuai plan Cloudflare dan kebijakan retensi data.
 
-```text
-VITE_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
-VITE_WEBHOOK_URL=https://script.google.com/macros/s/.../exec
-```
+Jangan letakkan webhook atau MCP confirmation secret di `wrangler.jsonc`.
 
-### Cloudflare Pages
+### 6.2 Autentikasi Wrangler
 
-1. Workers & Pages → Create → Pages → Connect to Git.
-2. Set build command/output as above.
-3. Add env vars.
-4. Deploy.
+~~~bash
+npx wrangler login
+npx wrangler whoami
+~~~
 
-SPA fallback already included: `public/_redirects`
+Pilih dan verifikasi akun Cloudflare yang dimaksud.
 
-```text
-/*    /index.html   200
-```
+### 6.3 Tambahkan Worker secrets
 
-### Vercel
+Jalankan dari `workers/booking-mcp`. Wrangler akan meminta nilainya:
 
-1. Import Git repo.
-2. Framework: Vite, build/output as above.
-3. Add env vars.
-4. Add `vercel.json` for SPA fallback:
+~~~bash
+npx wrangler secret put RANS_BOOKING_WEBHOOK_SECRET
+openssl rand -hex 32
+npx wrangler secret put MCP_CONFIRMATION_SECRET
+~~~
 
-```json
-{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
-```
+Gunakan `MCP_CONFIRMATION_SECRET` high-entropy yang berbeda dan stabil. Secret ini menandatangani token konfirmasi MCP. Rotasi secret akan membatalkan preview yang masih aktif. Jangan gunakan ulang webhook secret.
 
-### Netlify
+Variable Worker opsional: `RANS_BOOKING_ALLOWED_ORIGINS`, daftar origin browser dipisahkan koma jika perlu membatasi CORS.
 
-1. Import Git repo.
-2. Build/output as above.
-3. Add env vars.
-4. SPA fallback already works via `public/_redirects` (or add `netlify.toml`).
+### 6.4 Deploy dan verifikasi
 
-> [!TIP]
-> After changing `VITE_*`, rebuild/redeploy. `VITE_*` values are baked into the frontend bundle.
+~~~bash
+npx wrangler deploy --dry-run --config wrangler.jsonc
+npx wrangler deploy --config wrangler.jsonc
+~~~
 
-**Outputs you now have:** live frontend URL.
+Gunakan URL Worker dari Wrangler, biasanya `https://<worker-name>.<account-subdomain>.workers.dev`.
 
----
+Verifikasi endpoint read-only:
 
-## 8. Langkah 6 — Hubungkan Webhook dan Login Pertama
+- `GET https://<worker-host>/api/health`: `success: true` dan `mode: "webhook"`.
+- `GET https://<worker-host>/api/config`: konfigurasi publik tersanitasi.
+- `GET https://<worker-host>/api/slots?date=YYYY-MM-DD`: ketersediaan slot tersanitasi.
+- `GET https://<worker-host>/.well-known/mcp-server-card`: MCP server card.
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check deployment. Gunakan spreadsheet dan deployment Apps Script staging untuk pengujian write.
 
-1. Open `https://<your-domain>/buna`.
-2. In webhook settings, paste `/exec` URL → **Simpan & Uji Koneksi** (if not set by `VITE_WEBHOOK_URL`).
-3. Click **Continue with Google**.
-4. Sign in with the same email as `BOOTSTRAP_SUPERADMIN_EMAIL`.
-5. Confirm you can open **Access & Roles**.
-6. Add another admin user (least privilege). Keep at least 2 active Super Admins for recovery.
+## 9. Deploy frontend dan Pages Functions
 
-If sign-in fails, check:
-- `VITE_GOOGLE_CLIENT_ID` matches `GOOGLE_OAUTH_CLIENT_ID`
-- domain is in Google OAuth Authorized JavaScript origins
-- `BOOTSTRAP_SUPERADMIN_EMAIL` is correct
-- Apps Script deployed as New version
-- you signed in with the correct Google account
+### 7.1 Buat project Pages
 
-**Outputs you now have:** working admin login.
+1. Di Cloudflare Dashboard, buka **Workers & Pages -> Create -> Pages -> Connect to Git**.
+2. Pilih repository dan production branch.
+3. Atur build command `npm run build` dan output directory `dist`.
+4. Tambahkan build variables:
+   - `VITE_GOOGLE_CLIENT_ID`: Client ID dari bagian 5.
+   - `VITE_WEBHOOK_URL`: URL Apps Script `/exec` jika ingin mengisi konfigurasi koneksi frontend.
+   - Variable analytics opsional.
+5. Deploy Pages. Direktori `functions/` menyediakan Pages Functions untuk `/api/*` dan `/mcp`.
 
-> [!TIP]
-> If sign-in works but data does not load, check webhook URL ends with `/exec` and the deployment was published as **New version**.
+`VITE_WEBHOOK_URL` bukan Worker webhook secret.
 
----
+### 7.2 Atur Pages gateway origin
 
-## 9. Setelah Go-Live (Wajib)
+Di Cloudflare Dashboard, buka Pages project -> **Settings -> Variables and Secrets**. Tambahkan production runtime variable:
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+~~~text
+RANS_BOOKING_GATEWAY_ORIGIN=https://<your-worker-host>
+~~~
 
-- Keep `LEGACY_KEY_AUTH_ENABLED` unset or explicitly `false`. If it was enabled on an older installation, set it to `false` before normal production use.
-- Enable MFA/2FA for admin Google accounts.
-- Do not share Super Admin account.
-- Add admins by role in **Access & Roles**.
-- After deploying the SHA-256 session registry migration, expect all existing Apps Script admin sessions to be revoked once; administrators must sign in again. Existing spreadsheet backups/version history may still contain historical raw tokens and must be protected under the data-retention policy.
-- Back up Spreadsheet periodically.
-- Record: production URL, `/exec` URL, Spreadsheet ID, OAuth Client ID, deployer owner.
+Gunakan hanya origin Worker, tanpa `/api`, `/mcp`, atau trailing path. Ini variable runtime Pages, bukan build variable `VITE_*`.
 
----
+Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` meneruskan request MCP ke Worker melalui `functions/mcp.ts`. AI client dapat langsung terhubung ke endpoint Worker.
 
-## 10. Saat Update Kode Nanti
+### 7.3 Verifikasi frontend
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+- Buka URL Pages dan pastikan wizard booking publik tampil.
+- Buka `/api/health` pada origin Pages. Respons harus berasal dari Worker gateway.
+- Buka `/api/config` dan `/api/public/bookings`. Pastikan JSON valid dan feed publik tidak berisi PII pengunjung.
+- Buka `/buna/` dan pastikan Google Sign-In tampil.
 
-### Perubahan frontend
+## 10. Login admin pertama dan hardening
 
-```bash
-npm run lint
-npm test
-npm run build
-```
+1. Buka route `/buna/` yang sudah deploy.
+2. Login dengan akun Google yang sama persis dengan `BOOTSTRAP_SUPERADMIN_EMAIL`.
+3. Pastikan akun ter-provision sebagai Super Admin dan dapat membuka **Access & Roles**.
+4. Buat minimal satu administrator tepercaya tambahan dengan prinsip least privilege dan dokumentasikan jalur pemulihan Super Admin.
+5. Tinjau nama organisasi, kontak, timezone, jam operasional, kapasitas, tujuan kunjungan, approval workflow, template email dan pengaturan Calendar.
+6. Pastikan akun yang benar memiliki Spreadsheet, Apps Script project, Cloudflare project dan kredensial deployment.
+7. Biarkan `LEGACY_KEY_AUTH_ENABLED=false` dan aktifkan MFA/2FA pada akun Google admin.
+8. Backup Spreadsheet dan dokumentasikan kepemilikan akun serta secret.
 
-Deploy `dist/` (or let hosting auto-build).
+## 11. Hubungkan AI client ke remote MCP
 
-### Perubahan Apps Script
+Endpoint remote MCP adalah `https://<worker-host>/mcp`. Untuk deployment RAnS saat ini, lihat [Integrasi AI Agent](./AI_AGENT.md). Untuk instalasi baru, gunakan hostname Worker dari bagian 6.
 
-```bash
-npm run build:gas
-node --check < google-apps-script/Code.gs
-```
+Worker menyediakan enam tool: `get_booking_config`, `get_available_slots`, `create_booking`, `lookup_booking`, `reschedule_booking`, dan `cancel_booking`.
 
-Paste new `Code.gs` to Apps Script → Save → **Deploy New version**.
+Atur client MCP-capable menggunakan server **remote Streamable HTTP**. Contoh untuk client yang mendukung sintaks Claude CLI:
 
----
+~~~bash
+claude mcp add --transport http rans-booking https://<worker-host>/mcp
+claude mcp list
+~~~
 
-## 11. Troubleshooting
+Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan masukkan endpoint yang sama. Ketersediaan connector dan UI dapat berbeda menurut plan dan workspace.
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+### Keamanan aksi wajib
 
-| Problem | Fix |
-|---|---|
-| Google login says Client ID missing | Set `VITE_GOOGLE_CLIENT_ID`, rebuild/redeploy frontend |
-| Login success but access denied | Check `BOOTSTRAP_SUPERADMIN_EMAIL`, user status/provisioning in Access & Roles |
-| `origin_mismatch` | Add exact frontend origin in Google Cloud OAuth |
-| `/buna` 404 on refresh | Enable SPA fallback (`_redirects` / `vercel.json`) |
-| New Apps Script feature not working | Paste latest `Code.gs` and deploy **New version** |
-| Data not syncing | Check webhook URL, Test Ping, verified save |
-| `UrlFetchApp.fetch` permission error | Add `script.external_request` scope, reauthorize, deploy New version |
+- Baca config dan slot sebelum mengusulkan booking.
+- Tampilkan detail pengunjung, tanggal, jam, jumlah pengunjung dan tujuan.
+- Untuk create, reschedule dan cancel, panggil tool pertama kali tanpa konfirmasi. Tampilkan preview dan minta persetujuan eksplisit.
+- Setelah disetujui, ulangi pemanggilan yang sama dengan argumen identik, `confirm: true`, dan `confirmationToken` dari preview.
+- Untuk booking lama, wajib minta `bookingId` dan `confirmationCode` dari manusia. Perlakukan kode sebagai rahasia.
+- Jangan mengekspos atau mengotomasi operasi administrator melalui MCP publik.
 
----
+Token kedaluwarsa setelah lima menit. Cache token yang telah digunakan bersifat per-isolate, jadi jangan mengklaim konsumsi token one-time secara global. Durable idempotency ledger Apps Script melindungi mutasi booking terkonfirmasi dari pengulangan.
 
-## 12. File Kunci
+## 12. Deployment GitHub Actions (opsional)
 
-[↑ Kembali ke Daftar Isi](#daftar-isi)
+Repository menyediakan:
+- `.github/workflows/validate.yml`: validasi CI, tanpa deployment produksi.
+- `.github/workflows/deploy-worker.yml`: deploy Worker pada push tertentu ke `main`.
+- `.github/workflows/deploy-cloudflare.yml`: deployment Pages manual.
 
-| File | Purpose |
-|---|---|
-| `src/data/rbac.ts` | Frontend/bootstrap Super Admin default (`BOOTSTRAP_SUPERADMIN_EMAIL`, line 117) |
-| `src/utils/gas/15-auth-rbac.gs` | Apps Script bootstrap default (line 3) |
-| `src/data/defaultConfig.ts` | Default contact/admin email (line 30) |
-| `src/utils/gas/*.gs` | Apps Script source (edit here) |
-| `google-apps-script/Code.gs` | Generated Apps Script (do not edit manually) |
-| `scripts/build-apps-script.ts` | Generates `Code.gs` |
-| `.env.example` | Env template |
-| `public/_redirects` | SPA fallback |
-| `docs/AUTHENTICATION.md` | Auth/RBAC details |
-| `docs/API.md` | API details |
+Sebelum mengatur workflow secrets:
+
+1. Di Cloudflare Dashboard, buka **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
+2. Tambahkan permission level akun **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, dan **Account Settings: Read**. Batasi resource account pada akun yang meng-host instalasi ini.
+3. Buat token dan salin sekali. Simpan di password manager. Jangan tempelkan ke file repository atau chat.
+4. Temukan **Account ID** Cloudflare pada halaman ringkasan akun atau halaman overview project Pages/Workers.
+5. Di GitHub, buka **Settings -> Environments** dan buat environment bernama `production` jika belum ada.
+6. Buka **Environment secrets and variables**, tambahkan `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`, lalu tambahkan `VITE_GOOGLE_CLIENT_ID` dan `VITE_WEBHOOK_URL` sebagai environment variable atau secret untuk build Pages.
+7. Jika workflow menggunakan repository-level secrets, tambahkan di **Settings -> Secrets and variables -> Actions**. Untuk deployment produksi, utamakan kredensial yang dibatasi pada environment.
+
+Cloudflare token adalah kredensial deployment, bukan Worker runtime secret. Worker runtime secret `RANS_BOOKING_WEBHOOK_SECRET` dan `MCP_CONFIRMATION_SECRET` tetap diatur melalui Wrangler pada bagian 6.
+
+Atur GitHub `production` environment dengan:
+- `CLOUDFLARE_API_TOKEN`: Cloudflare API token dengan izin deployment Workers Scripts dan Pages yang diperlukan.
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
+- `VITE_GOOGLE_CLIENT_ID`: OAuth Client ID publik untuk build frontend.
+- `VITE_WEBHOOK_URL`: URL Apps Script `/exec` untuk mengisi konfigurasi frontend.
+
+Variable build opsional termasuk `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN` dan `VITE_POSTHOG_HOST`. Worker secrets diatur langsung pada Worker melalui Wrangler, bukan pada build frontend Pages. Jangan gunakan `VITE_*` untuk secret.
+
+Workflow Worker hanya deploy dari `main`. PR yang menargetkan `dev` tidak men-deploy Worker atau Pages.
+
+## 13. Kepemilikan konfigurasi dan secret
+
+| Nilai | Diatur di | Fungsi |
+|---|---|---|
+| `VITE_GOOGLE_CLIENT_ID` | Pages build env / GitHub Actions | OAuth Client ID publik browser |
+| `VITE_WEBHOOK_URL` | Pages build env / GitHub Actions | Mengisi konfigurasi koneksi frontend dengan URL Apps Script |
+| `GOOGLE_OAUTH_CLIENT_ID` | Apps Script Script Properties | Memverifikasi audience Google ID token |
+| `BOOTSTRAP_SUPERADMIN_EMAIL` | Apps Script Script Properties | Akun admin awal |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Apps Script Script Properties dan Worker secret | Autentikasi POST Worker-ke-GAS |
+| `MCP_CONFIRMATION_SECRET` | Worker secret | Menandatangani token konfirmasi preview MCP |
+| `RANS_BOOKING_WEBHOOK_URL` | Variable `wrangler.jsonc` Worker | URL upstream Apps Script `/exec` |
+| `RANS_BOOKING_GATEWAY_ORIGIN` | Variable runtime Pages | Origin Worker untuk Pages Functions |
+| `CLOUDFLARE_API_TOKEN` | GitHub Actions secret / Wrangler login | Autentikasi deployment |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secret | Identitas akun Cloudflare |
+
+Jangan menaruh secret di Git, dokumentasi, bundle frontend, browser storage, atau pesan support. Rotasi secret yang bocor di semua sistem penyimpan nilainya, lalu deploy/restart service terkait.
+
+## 14. Checklist verifikasi akhir
+
+- [ ] GET Apps Script `/exec` mengembalikan JSON tersanitasi.
+- [ ] Script Properties Apps Script berisi webhook secret yang cocok, OAuth Client ID dan email Super Admin.
+- [ ] `initialSetup` selesai dan scope yang diperlukan sudah diotorisasi.
+- [ ] Health Worker melaporkan mode webhook.
+- [ ] MCP server card Worker dapat diakses dan `tools/list` mengembalikan enam tool.
+- [ ] `RANS_BOOKING_GATEWAY_ORIGIN` Pages menunjuk ke origin Worker yang benar.
+- [ ] Pages `/api/health` dan `/api/config` mengembalikan JSON valid.
+- [ ] Feed publik tidak berisi nama pengunjung, email, nomor telepon, confirmation code atau data admin.
+- [ ] Admin dapat login dengan akun Google bootstrap.
+- [ ] AI client terhubung, menampilkan daftar tool, dan menjalankan pembacaan config/slot.
+- [ ] Mutasi MCP mengembalikan preview dan tidak mengubah state sebelum konfirmasi eksplisit.
+- [ ] Backup Spreadsheet dan kepemilikan akun terdokumentasi.
+
+## Dokumentasi terkait
+
+- [Integrasi AI Agent](./AI_AGENT.md)
+- [Environment variables dan secrets](./ENVIRONMENT_VARIABLES.md)
+- [Arsitektur](./ARCHITECTURE.md)
+- [Autentikasi dan RBAC](./AUTHENTICATION.md)
+- [REST API](../integrations/REST_API.md)
+- [Remote MCP Server](../integrations/MCP_SERVER.md)
+- [Keamanan integrasi](../integrations/SECURITY.md)
+- [Runbook operasional](../OPERATION-RUNBOOK.md)

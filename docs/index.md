@@ -1,85 +1,88 @@
 ---
 layout: home
 title: RAnS Booking Documentation
-description: Official setup, admin operations, API, and design reference for the Rumah Anak Surga Semarang visit booking system.
+description: Clear guides for visitors, staff, administrators, installers, developers, and integration partners.
 
 hero:
   name: RAnS Booking
-  text: Operational and technical guides
-  tagline: Everything the RAnS team needs to run visit reservations — from setup and daily operations to API reference.
+  text: Documentation and task guides
+  tagline: Find instructions for booking a visit, managing reservations, setting up the system, or connecting an integration.
   image:
     src: /assets/img/rans-dashboard.png
-    alt: RAnS Booking - Rumah Anak Surga Semarang visit reservation system
+    alt: RAnS Booking administration dashboard
   actions:
     - theme: brand
-      text: Get Started
-      link: /INSTALLATION
-    - theme: alt
-      text: User Guide
+      text: Book or manage a visit
       link: /USERGUIDE
+    - theme: alt
+      text: Administrator guide
+      link: /ADMIN-GUIDE
 
 features:
-  - title: User Guide
-    details: Public booking flow, self-service check/reschedule/cancel, and daily admin steps.
+  - title: Visitors
+    details: Arrange a visit, understand what happens next, and manage an existing booking.
     link: /USERGUIDE
-  - title: Installation & Handover
-    details: Google Sheet, Apps Script, OAuth, webhook, domain, and go-live checklist.
+  - title: Staff & Administrators
+    details: Review reservations, manage daily operations, and understand account access.
+    link: /ADMIN-GUIDE
+  - title: Installation & Operations
+    details: Set up the system, configure its services, and verify a deployment.
     link: /INSTALLATION
-  - title: API Reference
-    details: Webhook/local endpoint contracts, payloads, validation, errors, and behavior notes.
-    link: /API
-  - title: Architecture
-    details: Frontend/backend structure, data model, and booking status flow.
+  - title: Developers
+    details: Understand the application structure, local setup, and technical references.
     link: /ARCHITECTURE
-  - title: Authentication & Access
-    details: Google login, Super Admin bootstrap, per-tab RBAC, and access boundaries.
-    link: /AUTHENTICATION
-  - title: Design System
-    details: Color tokens, typography, components, and RAnS product UI rules.
-    link: /DESIGN
+  - title: Integration Partners
+    details: Connect through the REST API or remote MCP service with the documented safeguards.
+    link: /integrations/INTEGRATION_ARCHITECTURE
 ---
 
 <div class="rans-home-sections">
 
-<section class="rans-home-section">  
-  <h2 class="rans-home-heading">Pick the right path</h2>
-  <p class="rans-home-lead">Three common paths. Use search <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to a topic.</p>
+<section class="rans-home-section">
+  <h2 class="rans-home-heading">Welcome to RAnS Booking</h2>
+  <p class="rans-home-lead">RAnS Booking helps coordinate visits to Rumah Anak Surga Semarang. Visitors can submit a reservation and keep the reference details needed to check or manage it. The RAnS team uses the administration area to review bookings and coordinate daily operations.</p>
+  <p>Choose the guide that matches what you need to do. You do not need to understand the technical setup to arrange or manage a visit.</p>
+</section>
 
+<section class="rans-home-section">
+  <h2 class="rans-home-heading">Choose your path</h2>
+  <p class="rans-home-lead">Start with a task, not a technical document.</p>
   <div class="rans-link-grid rans-link-grid--three">
-    <DocCard href="/docs/INSTALLATION" label="Setup" title="Installation & Handover" desc="From Google Sheet, Apps Script, OAuth, to go-live." icon="setup" />
-    <DocCard href="/docs/USERGUIDE" label="Operations" title="User Guide" desc="How to use the public portal and admin dashboard for daily work." icon="guide" />
-    <DocCard href="/docs/API" label="Technical" title="API Reference" desc="Endpoints, payloads, validation, and webhook/local API behavior." icon="api" />
+    <DocCard href="/docs/USERGUIDE" label="For visitors" title="Book or manage a visit" desc="Follow the booking steps, keep your booking ID and confirmation code, or look up an existing reservation." icon="guide" />
+    <DocCard href="/docs/ADMIN-GUIDE" label="For the RAnS team" title="Manage reservations" desc="Find instructions for reviewing bookings, using the admin portal, and handling routine work." icon="arch" />
+    <DocCard href="/docs/INSTALLATION" label="For installers" title="Set up the system" desc="Follow the installation and handover process, including the required service configuration." icon="setup" />
+    <DocCard href="/docs/ARCHITECTURE" label="For developers" title="Understand the application" desc="Explore the application structure, data flow, development setup, and technical references." icon="api" />
+    <DocCard href="/docs/integrations/INTEGRATION_ARCHITECTURE" label="For integration partners" title="Connect a service" desc="Understand the integration architecture before using REST or remote MCP." icon="shield" />
   </div>
 </section>
 
 <section class="rans-home-section rans-home-section--split">
   <div class="rans-home-panel">
-    <p class="rans-eyebrow">For admins</p>
-    <h3 class="rans-home-subheading">Daily work, no guesswork</h3>
-    <ul class="rans-home-list">
-      <li><a href="/docs/USERGUIDE">User Guide</a> — booking, approval, reschedule, cancel flow.</li>
-      <li><a href="/docs/AUTHENTICATION">Authentication &amp; Access</a> — Google login, roles, and tab permissions.</li>
-      <li><a href="/docs/FAQ">FAQ</a> — quick answers for common issues.</li>
-      <li><a href="/docs/MANUAL-en">Manual (English)</a> / <a href="/docs/id/MANUAL-id">Manual (Indonesia)</a>.</li>
-    </ul>
+    <p class="rans-eyebrow">New to the booking process?</p>
+    <h3 class="rans-home-subheading">A clear path from request to reference</h3>
+    <ol class="rans-home-list">
+      <li>Enter visitor and organization details.</li>
+      <li>Choose an available visit date and time.</li>
+      <li>Review the information before submitting.</li>
+      <li>Keep the booking ID and confirmation code shown after submission.</li>
+    </ol>
+    <p><a href="/docs/USERGUIDE">Read the visitor guide</a> for the complete instructions and self-service conditions.</p>
   </div>
   <div class="rans-home-panel">
-    <p class="rans-eyebrow">For developers</p>
-    <h3 class="rans-home-subheading">Understand before changing</h3>
+    <p class="rans-eyebrow">Need a specific answer?</p>
+    <h3 class="rans-home-subheading">Find the right reference</h3>
     <ul class="rans-home-list">
-      <li><a href="/docs/ARCHITECTURE">Architecture</a> — module map and data flow.</li>
-      <li><a href="/docs/API">API Reference</a> — webhook/local endpoints and payloads.</li>
-      <li><a href="/docs/AI_AGENT">AI Agent / MCP</a> — machine booking flow, MCP server card, and safety rules.</li>
-      <li><a href="/docs/DIAGRAM">Diagrams</a> — system and integration visuals.</li>
-      <li><a href="/docs/EMAIL">Email &amp; Notifications</a> — templates, variables, send behavior.</li>
-      <li><a href="/docs/GLOSSARY">Glossary</a> — RAnS domain terms.</li>
+      <li><a href="/docs/FAQ">Frequently asked questions</a> for common situations.</li>
+      <li><a href="/docs/ADMIN-GUIDE">Administrator guide</a> for staff workflows.</li>
+      <li><a href="/docs/INSTALLATION">Installation guide</a> for setup and handover.</li>
+      <li><a href="/docs/integrations/REST_API">REST API guide</a> for external services.</li>
     </ul>
   </div>
 </section>
 
 <section class="rans-home-section rans-home-section--note">
-  <p class="rans-eyebrow">Note</p>
-  <p class="rans-home-note-text">This documentation follows the code in the <code>rans-booking</code> repository. If behavior differs, check the active Apps Script deployment, webhook config, and the running frontend environment.</p>
+  <p class="rans-eyebrow">Documentation note</p>
+  <p class="rans-home-note-text">These guides describe the repository implementation. Deployment-specific settings can differ. If a live screen or service behaves differently, verify the active application version and its configured environment before making changes.</p>
 </section>
 
 </div>
