@@ -23,8 +23,6 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 **Worker** adalah layanan kecil yang berjalan di Cloudflare. Worker berada di antara website publik dan backend Google. Saat pengunjung memeriksa ketersediaan atau mengirim booking, Worker meneruskan request tersebut ke Google secara aman, lalu mengembalikan hasilnya.
 
 **Wrangler** adalah tools berbasis command line untuk mengatur dan menerbitkan Worker. Anda tidak perlu menulis kode Worker untuk instalasi ini. Anda cukup mengatur project yang sudah disediakan dan menjalankan perintah di bawah.
@@ -33,15 +31,11 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 Selesaikan Fase 2. Siapkan alamat Apps Script yang berakhiran `/exec` dan webhook secret rahasia. Alamat akan dimasukkan ke pengaturan project, sedangkan secret akan dimasukkan saat Cloudflare memintanya. Pastikan Anda login ke akun Cloudflare yang benar.
 
 ## Menyiapkan dan deploy Cloudflare Worker
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 ### Siapkan Worker
 
@@ -120,8 +114,6 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
-
-
 Worker sekarang seharusnya sudah ter-deploy di akun Cloudflare Anda. Alamat health harus mengembalikan `success: true` dan menampilkan `mode: "webhook"`. Artinya, Cloudflare sudah dapat menghubungi backend Google. Pemeriksaan konfigurasi publik dan ketersediaan slot juga harus mengembalikan JSON tanpa error.
 
 Jangan menguji deployment dengan membuat atau membatalkan booking pengunjung sungguhan.
@@ -129,8 +121,6 @@ Jangan menguji deployment dengan membuat atau membatalkan booking pengunjung sun
 ## Langkah berikutnya
 
 [**↑ Kembali ke Daftar Isi**](#daftar-isi)
-
-
 
 Lanjutkan ke [Fase 4: Deploy Frontend](/id/installation/04-frontend).
 
