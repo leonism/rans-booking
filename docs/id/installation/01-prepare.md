@@ -18,12 +18,16 @@ Anda tidak perlu memiliki deployment RAnS yang sudah berjalan. Pastikan Anda dap
 
 Siapkan akun yang Anda kendalikan:
 
-- Akses GitHub ke `leonism/rans-booking`.
-- Akun Google pemilik Spreadsheet dan deployment Apps Script baru.
-- Akses project Google Cloud untuk membuat OAuth 2.0 Web Client ID.
-- Akun Cloudflare dengan Pages dan Workers aktif.
-- Email akun Google untuk Super Admin pertama. Boleh sama dengan akun deployer.
-- Node.js 22 atau lebih baru, npm, Git, dan terminal (aplikasi untuk mengetik perintah). Jika belum terbiasa menggunakan terminal, minta administrator teknis membantu menjalankan langkah-langkah yang menggunakan perintah.
+| Akun atau tools | Kegunaannya |
+|---|---|
+| GitHub | Tempat penyimpanan source code RAnS Booking. |
+| Akun Google | Memiliki spreadsheet booking dan backend Apps Script. |
+| Google Cloud | Mengatur tombol Google Sign-In yang digunakan administrator. |
+| Cloudflare | Menayangkan website dan layanan penghubungnya dengan Google. |
+| Node.js dan npm | Tools untuk menyiapkan software sebelum deployment. |
+| Git dan terminal | Git mengunduh project; terminal digunakan untuk menjalankan perintah di bawah. |
+
+Anda juga perlu menyiapkan email akun Google untuk Super Admin pertama. Email ini boleh sama dengan akun yang melakukan deployment. Jika belum terbiasa menggunakan terminal, minta administrator teknis mendampingi langkah-langkah yang menggunakan perintah.
 
 Tentukan alamat website yang akan digunakan. Jika belum memiliki domain sendiri, Anda dapat memakai alamat gratis dari Cloudflare yang berakhiran `.pages.dev`. Project Pages baru dibuat pada Fase 4. Catat nama project karena alamatnya akan diperlukan saat mengatur Google Sign-In pada Fase 2.
 
@@ -36,8 +40,14 @@ git switch main
 npm ci
 ~~~
 
-Jangan gunakan endpoint live atau kredensial yang sudah ada di repository sebagai backend organisasi baru.
+Fungsi setiap perintah:
 
+- `git clone` mengunduh salinan project software dari GitHub ke komputer.
+- `cd` membuka folder project yang baru diunduh melalui terminal.
+- `git switch main` memilih branch stabil.
+- `npm ci` mengunduh paket software yang diperlukan project. Proses ini mungkin memerlukan beberapa menit.
+
+**Penting:** Pada tahap ini Anda baru mengunduh file software. Website belum dipublikasikan dan belum terhubung ke instalasi RAnS mana pun. Jangan gunakan alamat koneksi atau kredensial milik organisasi lain.
 
 ## Periksa hasil Fase 1
 
