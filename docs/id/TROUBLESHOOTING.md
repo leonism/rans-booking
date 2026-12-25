@@ -159,4 +159,18 @@ Tab administrator yang terlihat adalah **Beranda**, **Kalender**, **Reservasi**,
 
 Akses efektif bergantung pada permission yang ditetapkan, bukan hanya label role. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengekspor dapat diperiksa secara terpisah. Periksa reservasi sebelum mengubah ketersediaan, kuota, atau kebijakan. Penutupan tanggal tidak membatalkan reservasi yang ada. Perlakukan detail pengunjung, ekspor audit, dan pengaturan integrasi sebagai informasi sensitif. Jangan membagikan password, kode konfirmasi, API token, secret webhook, atau URL yang memuat kredensial.
 
+### Pemeriksaan administrator tambahan
+
+| Gejala | Pemeriksaan |
+|---|---|
+| Simpan menampilkan offline atau error | Periksa koneksi/mode data dan indikator sinkronisasi. Buka kembali bagian dan verifikasi nilai sebelum mencoba lagi. |
+| Reservasi tidak ditemukan | Hapus filter pencarian/status di Beranda, segarkan data, lalu periksa tanggal atau status yang dipilih. |
+| Tanggal atau jam terlihat salah | Periksa zona waktu dan format tampilan, lalu bandingkan dengan tanggal/jam kunjungan pada data booking. |
+| Tanggal kalender tidak tersedia tanpa dugaan penyebab | Periksa hari/jam operasional, jam istirahat, tanggal blokir, penutupan berulang, acara khusus, dan kuota/kapasitas. |
+| Ekspor audit tidak tersedia | Pastikan catatan audit tersedia dan akun memiliki `audit.export`. |
+| Bagian pengguna atau role tidak terlihat | Pastikan ada `users.view` atau `roles.view`; tiap bagian dapat difilter permission secara terpisah. |
+| Pengaturan integrasi tidak dapat diubah | Pastikan `config.manage_integrations` dan akses konfigurasi terkait. Jangan melewati antarmuka atau mengungkap kredensial. |
+
+Visibilitas tab utama juga mengikuti permission: Beranda menggunakan `bookings.view`; Kalender menggunakan `calendar.view`; Reservasi dan Pengaturan menggunakan `config.view`; Notifikasi menggunakan `config.view` atau `emails.view`; Log Aktivitas menggunakan `audit.view`; Akses & Peran menggunakan `users.view` atau `roles.view`. Profil tersedia bagi administrator yang sudah login.
+
 Untuk instruksi tugas, lihat [Panduan Administrator](./administrator/).
