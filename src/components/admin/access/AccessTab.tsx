@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, RotateCcw, Save, Shield } from 'lucide-react';
 import { useI18n } from '@/src/i18n/LanguageContext';
 import type { AccessApi } from '@/src/types/rbac';
@@ -40,6 +40,14 @@ export const AccessTab: React.FC<AccessTabProps> = ({ session, accessApi, isDemo
   ];
   const visibleTabs = tabs.filter((tab) => tab.visible);
   const [activeSubTab, setActiveSubTab] = useState<AccessSubTab>('users');
+  useEffect(() => {
+    const handleSubTab = (event: Event) => {
+      const detail = (event as CustomEvent<{ section?: string; tab?: string }>).detail;
+      if (detail?.section === 'access' && (detail.tab === 'users' || detail.tab === 'roles')) setActiveSubTab(detail.tab);
+    };
+    window.addEventListener('rans:admin-subtab', handleSubTab);
+    return () => window.removeEventListener('rans:admin-subtab', handleSubTab);
+  }, []);
   const resolvedSubTab = visibleTabs.some((tab) => tab.id === activeSubTab) ? activeSubTab : (visibleTabs[0]?.id ?? 'users');
 
   if (isDemo) {
