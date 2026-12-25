@@ -9,6 +9,25 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 - [Purpose and scope](#purpose-and-scope)
 - [Field pattern](#field-pattern)
+  - [Field anatomy](#field-anatomy)
+  - [Field tokens and components](#field-tokens-and-components)
+  - [Field example](#field-example)
+- [Record card pattern](#record-card-pattern)
+  - [Record card tiers](#record-card-tiers)
+  - [Record card anatomy](#record-card-anatomy)
+  - [Record card states](#record-card-states)
+- [Adoption checklist](#adoption-checklist)
+- [Related files](#related-files)
+
+</details>
+
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Purpose and scope](#purpose-and-scope)
+- [Field pattern](#field-pattern)
   - [Anatomy](#field-anatomy)
   - [Tokens and components](#field-tokens-and-components)
   - [Example](#field-example)
@@ -24,6 +43,8 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 
 ## Purpose and scope
 
+[↑ Back to TOC](#table-of-contents)
+
 **Use this doc when:** building or refactoring admin form fields, config/list cards, mobile record cards, or rich entity cards in `/buna`.
 
 **Goals:**
@@ -34,6 +55,8 @@ Canonical UI patterns for RAnS Booking admin surfaces. Use these patterns and ex
 **Out of scope:** public wizard styling (`docs/DESIGN.md` covers brand/public UI), new visual tokens, and one-off layouts that cannot use shared tokens without a clear reason.
 
 ## Field pattern
+
+[↑ Back to TOC](#table-of-contents)
 
 Use for admin form inputs, selects, textareas, and compact settings controls.
 
@@ -81,6 +104,8 @@ Use for admin form inputs, selects, textareas, and compact settings controls.
 
 ## Record card pattern
 
+[↑ Back to TOC](#table-of-contents)
+
 Use record cards for admin list items that need a scannable identity, metadata, and actions. Pick the smallest tier that fits the content.
 
 ### Record card tiers
@@ -114,6 +139,8 @@ Tokens live in `src/components/admin/config/shared/recordCardStyles.ts`.
 
 ## Adoption checklist
 
+[↑ Back to TOC](#table-of-contents)
+
 Use this before shipping a new/refactored admin field or record card:
 
 - [ ] **Label:** Visible label, or `sr-only`/`aria-label` for compact controls.
@@ -128,9 +155,12 @@ Use this before shipping a new/refactored admin field or record card:
 
 ## Related files
 
+[↑ Back to TOC](#table-of-contents)
+
 - `src/components/admin/shared/AdminField.tsx` — standard field wrapper.
 - `src/components/admin/config/shared/fieldStyles.ts` — field/control tokens.
 - `src/components/admin/config/shared/InlineInfo.tsx` — hint/info UI.
 - `src/components/admin/config/shared/recordCardStyles.ts` — record/entity card shell tokens.
 - `src/components/admin/shared/BookingStatusBadge.tsx` — booking status badge.
 - `docs/DESIGN.md` — broader design system and accessibility rules.
+

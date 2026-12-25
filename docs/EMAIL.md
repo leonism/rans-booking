@@ -16,8 +16,26 @@
 
 </details>
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [1. Template behavior notes](#1-template-behavior-notes)
+- [2. Registration Received (Pending)](#2-registration-received-pending)
+- [3. Schedule Approved (Approval)](#3-schedule-approved-approval)
+- [4. Schedule Changed (Reschedule)](#4-schedule-changed-reschedule)
+- [5. Booking Cancelled (Cancellation)](#5-booking-cancelled-cancellation)
+- [6. Booking Declined (Rejected)](#6-booking-declined-rejected)
+- [7. Reminder](#7-reminder)
+- [8. Thank You (post visit)](#8-thank-you-post-visit)
+
+</details>
+
 
 ## 1. Template behavior notes
+
+[↑ Back to TOC](#table-of-contents)
 
 [↑ Back to TOC](#table-of-contents)
 
@@ -50,6 +68,8 @@ flowchart TD
 ---
 
 ## 2. Registration Received (Pending)
+
+[↑ Back to TOC](#table-of-contents)
 
 [↑ Back to TOC](#table-of-contents)
 
@@ -271,6 +291,8 @@ flowchart TD
 ```
 
 ## 3. Schedule Approved (Approval)
+
+[↑ Back to TOC](#table-of-contents)
 
 [↑ Back to TOC](#table-of-contents)
 
@@ -605,6 +627,8 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
+[↑ Back to TOC](#table-of-contents)
+
 **When sent:** When an admin/manager changes the booking schedule (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
 **Actor:** `Admin` (schedule-change action from the admin/manager panel).
@@ -922,6 +946,8 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
+[↑ Back to TOC](#table-of-contents)
+
 **When sent:** When the visitor cancels their own booking through public self-service and the cancellation notification event is active. This email is confirmed for guest-triggered cancellations; calendar sync still runs as part of the booking lifecycle.
 
 **Actor:** `Public` (self-service action by the booking owner/visitor).
@@ -1118,6 +1144,8 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
+[↑ Back to TOC](#table-of-contents)
+
 **When sent:** When the booking status changes to `declined` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
 **Actor:** `Admin` (decline action from the admin/manager panel).
@@ -1310,6 +1338,8 @@ flowchart TD
 
 
 ## 7. Reminder
+
+[↑ Back to TOC](#table-of-contents)
 
 [↑ Back to TOC](#table-of-contents)
 
@@ -1510,6 +1540,8 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
+[↑ Back to TOC](#table-of-contents)
+
 **When sent:** When booking status changes to `completed` (manual/automatic), only if `thankYouSent` is not true and `shouldSendThankYou_`/automation policy allows it. Changes to `no_show` or `cancelled` do not send a status email. Undo with `skipNotification=true` does not resend this email.
 
 **Actor:** `Automation` when sent by an automation job (auto-complete after grace period, or daily catch-up for `completed` bookings not yet sent). Admin identity when sent because an admin changed booking status to `completed` from the UI.
@@ -1701,3 +1733,4 @@ flowchart TD
 </body>
 </html>
 ```
+

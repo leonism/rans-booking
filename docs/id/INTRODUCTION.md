@@ -14,13 +14,29 @@ Sistem ini berpegang pada prinsip sederhana: kunjungan perlu mudah diatur sekali
 
 </details>
 
+## Table of Contents
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [Siapa yang menggunakan sistem ini?](#siapa-yang-menggunakan-sistem-ini)
+- [Bagaimana proses booking pengunjung?](#bagaimana-proses-booking-pengunjung)
+- [Apa langkah selanjutnya?](#apa-langkah-selanjutnya)
+- [Catatan akses dan privasi](#catatan-akses-dan-privasi)
+
+</details>
+
 ## Siapa yang menggunakan sistem ini?
+
+[↑ Kembali ke Daftar Isi](#table-of-contents)
 
 - **Pengunjung dan keluarga** menggunakan halaman booking publik untuk mengajukan kunjungan, memeriksa informasi yang ditampilkan RAnS, dan menyimpan nomor referensi booking.
 - **Pengurus dan administrator RAnS** menggunakan portal administrasi untuk meninjau permintaan, mengelola jadwal, dan menjalankan tugas operasional sesuai izin akun.
 - **Developer dan mitra integrasi** menggunakan dokumentasi teknis untuk memahami aplikasi, menghubungkan layanan yang didukung, dan memelihara sistem.
 
 ## Bagaimana proses booking pengunjung?
+
+[↑ Kembali ke Daftar Isi](#table-of-contents)
 
 Formulir booking publik memandu pengunjung melalui empat langkah:
 
@@ -35,6 +51,8 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Apa langkah selanjutnya?
 
+[↑ Kembali ke Daftar Isi](#table-of-contents)
+
 - [Buat atau kelola kunjungan](./USERGUIDE.md) jika Anda pengunjung.
 - [Gunakan portal administrasi](./ADMIN-GUIDE.md) jika Anda pengurus yang memiliki akses.
 - [Instalasi dan serah terima sistem](./INSTALLATION.md) jika Anda bertanggung jawab atas deployment.
@@ -43,6 +61,9 @@ Permintaan yang sudah dikirim belum tentu langsung disetujui. Statusnya bergantu
 
 ## Catatan akses dan privasi
 
+[↑ Kembali ke Daftar Isi](#table-of-contents)
+
 Pengalaman booking publik dan portal administrasi memiliki batas akses yang berbeda. Pengunjung perlu menjaga kerahasiaan ID Booking dan Kode Konfirmasi. Tindakan administratif hanya tersedia melalui portal yang berwenang dan diatur berdasarkan izin akun.
 
 Untuk petunjuk terperinci, gunakan panduan sesuai peran Anda. Jika deployment aktif berperilaku berbeda dari dokumentasi ini, verifikasi versi dan konfigurasinya sebelum melakukan tindakan operasional.
+
