@@ -133,4 +133,4 @@ Apps Script validates `RANS_BOOKING_WEBHOOK_SECRET` on POST, serializes mutating
 7. Build/deploy Pages with `VITE_GOOGLE_CLIENT_ID` and `VITE_WEBHOOK_URL`.
 8. Verify health, public privacy fields, server card, tools/list and admin Google Sign-In.
 
-See [Fresh Installation](../FRESH_INSTALL.md), [AI Agent Integration](../AI_AGENT.md), [Remote MCP Server](./MCP_SERVER.md), and [Integration Security](./SECURITY.md).
+See [Fresh Installation](../INSTALLATION.md), [AI Agent Integration](../AI_AGENT.md), [Remote MCP Server](./MCP_SERVER.md), and [Integration Security](./SECURITY.md).
