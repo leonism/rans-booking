@@ -74,7 +74,6 @@ export function useAdminSessionActions({
 
       // Legacy direct-GAS mode (self-hosted/explicit). Breaks when PR #18 webhook secret is configured.
       if (mode === 'webhook' || url) {
-        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
         const data = await callWebhook(url, { action: 'admin_login', key });
         if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
@@ -161,7 +160,6 @@ export function useAdminSessionActions({
 
       // Legacy direct-GAS mode (self-hosted/explicit). Breaks when PR #18 webhook secret is configured.
       if (mode === 'webhook' || url) {
-        if (!url) return { ok: false, message: 'URL webhook Google Apps Script belum dikonfigurasi.' };
         const data = await callWebhook(url, { action: 'admin_google_login', credential });
         if (!data.token) return { ok: false, message: 'Server tidak mengembalikan sesi admin.' };
         const activeSession: AdminSession = {
@@ -201,10 +199,7 @@ export function useAdminSessionActions({
     }
 
     if (current?.mode === 'webhook') {
-      const url = getWebhookUrl();
-      if (url) {
-        callWebhook(url, { action: 'admin_logout', token: current.token }).catch(() => {});
-      }
+      callWebhook(getWebhookUrl(), { action: 'admin_logout', token: current.token }).catch(() => {});
     } else if (current?.mode === 'api') {
       fetch('/api/admin/logout', {
         method: 'POST',
