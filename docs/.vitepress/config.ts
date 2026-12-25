@@ -92,22 +92,22 @@ function pairRoute(routePath: string): { en: string; id: string } {
 }
 
 const navEn = [
-  { text: 'Visitor Guide', link: '/USERGUIDE' },
-  { text: 'Admin Guide', link: '/ADMIN-GUIDE' },
+  { text: 'Visitor', link: '/USERGUIDE' },
+  { text: 'Admin', link: '/ADMIN-GUIDE' },
   { text: 'Setup', link: '/INSTALLATION' },
   { text: 'Integrations', link: '/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/FAQ' },
-      { text: 'Troubleshooting', link: '/TROUBLESHOOTING' },
+  { text: 'Troubleshooting', link: '/TROUBLESHOOTING' },
   { text: 'App', link: 'https://rans-booking.pages.dev/' },
 ];
 
 const navId = [
-  { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
-  { text: 'Panduan Admin', link: '/id/ADMIN-GUIDE' },
+  { text: 'Pengunjung', link: '/id/USERGUIDE' },
+  { text: 'Admin', link: '/id/ADMIN-GUIDE' },
   { text: 'Instalasi', link: '/id/INSTALLATION' },
   { text: 'Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
   { text: 'FAQ', link: '/id/FAQ' },
-      { text: 'Pemecahan Masalah', link: '/id/TROUBLESHOOTING' },
+  { text: 'Troubleshooting', link: '/id/TROUBLESHOOTING' },
   { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
 ];
 

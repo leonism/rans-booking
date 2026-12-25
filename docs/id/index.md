@@ -11,6 +11,9 @@ hero:
     src: /assets/img/rans-dashboard.png
     alt: Dashboard administrasi RAnS Booking
   actions:
+    - theme: brand
+      text: Apa itu RAnS Booking?
+      link: /id/INTRODUCTION
     - theme: alt
       text: Panduan administrator
       link: /id/ADMIN-GUIDE

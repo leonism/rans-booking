@@ -11,6 +11,9 @@ hero:
     src: /assets/img/rans-dashboard.png
     alt: RAnS Booking administration dashboard
   actions:
+    - theme: brand
+      text: What is RAnS Booking?
+      link: /INTRODUCTION
     - theme: alt
       text: Administrator guide
       link: /ADMIN-GUIDE
