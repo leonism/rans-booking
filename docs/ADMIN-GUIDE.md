@@ -9,6 +9,22 @@
 
 > [Indonesian version](./id/ADMIN-GUIDE.md)
 
+## Quick task finder
+
+Use these shortcuts to go directly to a common administrator task:
+
+- [Sign in and check your access](#21-admin-login)
+- [Complete first administrator onboarding](#4-first-admin-onboarding-example-bookingsrumahanaksurgacom)
+- [Review and update a reservation](#7-booking-operations-daftar-reservasi)
+- [Adjust availability, hours, or blocked dates](#64-ketersediaan-availability)
+- [Manage accounts and permissions](#5-managing-accounts--roles-in-access--roles)
+- [Edit notification email templates](#82-email-notification-templates-template-email-notifikasi)
+- [Troubleshoot a configuration or operations issue](#10-troubleshooting-for-users)
+
+If you are looking for a visitor-facing instruction, use the [User Guide](./USERGUIDE.md) instead.
+
+---
+
 <details>
 <summary>Show / hide</summary>
 
@@ -87,7 +103,7 @@
 | User | URL | Purpose |
 |---|---|---|
 | **Public / visitors** | `/` | Submit a visit reservation request |
-| **Staff / admin** | `/buna//` | Review, approve, reject, create, change, and manage reservations and configuration |
+| **Staff / admin** | `/buna/` | Review, approve, reject, create, change, and manage reservations and configuration |
 
 ### 1.1 What can admins do?
 

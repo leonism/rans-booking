@@ -9,6 +9,22 @@
 
 > [English version](../ADMIN-GUIDE.md)
 
+## Pencarian tugas cepat
+
+Gunakan tautan berikut untuk langsung menuju tugas administrator yang umum:
+
+- [Login dan periksa akses](#21-login-admin)
+- [Selesaikan onboarding administrator pertama](#4-onboarding-admin-pertama-contoh-bookingsrumahanaksurgacom)
+- [Tinjau dan perbarui reservasi](#7-operasional-booking-daftar-reservasi)
+- [Atur ketersediaan, jam operasional, atau tanggal tutup](#64-ketersediaan-availability)
+- [Kelola akun dan izin](#5-mengelola-akun--peran-di-akses--peran)
+- [Edit template email notifikasi](#82-template-email-notifikasi-template-email-notifikasi)
+- [Atasi masalah konfigurasi atau operasional](#10-troubleshooting-untuk-pengguna)
+
+Jika Anda mencari petunjuk untuk pengunjung, gunakan [Panduan Pengguna](./USERGUIDE.md).
+
+---
+
 <details>
 <summary>Tampilkan / sembunyikan</summary>
 
