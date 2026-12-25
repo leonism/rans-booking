@@ -29,12 +29,12 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 | Phase | What you will do | Outcome |
 |---|---|---|
-| [01. Prepare the environment](/installation/01-prepare) | Check accounts and tools, clone the repository, and prepare a clean environment. | A ready local project and dedicated service accounts. |
-| [02. Configure Google services](/installation/02-google-services) | Configure Google OAuth, create the spreadsheet, and deploy Apps Script. | A working Google-backed system of record. |
-| [03. Deploy the backend](/installation/03-backend) | Configure and deploy the Cloudflare Worker gateway. | A live REST and MCP gateway connected to Apps Script. |
-| [04. Deploy the frontend](/installation/04-frontend) | Create the Cloudflare Pages project and configure its gateway origin. | A public booking website and administrator entry point. |
-| [05. Initialize the system](/installation/05-initialize) | Sign in as the first administrator, configure the system, and run final checks. | A verified core RAnS Booking installation. |
-| [06. Automation and maintenance](/installation/06-automation) | Configure optional GitHub Actions deployment and document configuration ownership. | A repeatable deployment process and operational handover. |
+| [1. Prepare the environment](/installation/01-prepare) | Check accounts and tools, clone the repository, and prepare a clean environment. | A ready local project and dedicated service accounts. |
+| [2. Configure Google services](/installation/02-google-services) | Configure Google OAuth, create the spreadsheet, and deploy Apps Script. | A working Google-backed system of record. |
+| [3. Deploy the backend](/installation/03-backend) | Configure and deploy the Cloudflare Worker gateway. | A live REST and MCP gateway connected to Apps Script. |
+| [4. Deploy the frontend](/installation/04-frontend) | Create the Cloudflare Pages project and configure its gateway origin. | A public booking website and administrator entry point. |
+| [5. Initialize the system](/installation/05-initialize) | Sign in as the first administrator, configure the system, and run final checks. | A verified core RAnS Booking installation. |
+| [6. Automation and maintenance](/installation/06-automation) | Configure optional GitHub Actions deployment and document configuration ownership. | A repeatable deployment process and operational handover. |
 
 ## What will be set up for you
 
