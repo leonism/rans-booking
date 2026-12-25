@@ -18,8 +18,26 @@
 
 </details>
 
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [1. Catatan perilaku template](#1-catatan-perilaku-template)
+- [2. Registrasi Diterima (Pending)](#2-registrasi-diterima-pending)
+- [3. Jadwal Disetujui](#3-jadwal-disetujui)
+- [4. Jadwal Diubah (Reschedule)](#4-jadwal-diubah-reschedule)
+- [5. Booking Dibatalkan](#5-booking-dibatalkan)
+- [6. Booking Ditolak](#6-booking-ditolak)
+- [7. Pengingat](#7-pengingat)
+- [8. Ucapan Terima Kasih](#8-ucapan-terima-kasih)
+
+</details>
+
 
 ## 1. Catatan perilaku template
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -51,6 +69,8 @@ flowchart TD
 ---
 
 ## 2. Registrasi Diterima (Pending)
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -272,6 +292,8 @@ flowchart TD
 ```
 
 ## 3. Jadwal Disetujui
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -606,6 +628,8 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 **Kapan dikirim:** When an admin/manager changes the booking schedule (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
 **Aktor:** `Admin` (schedule-change action from the admin/manager panel).
@@ -923,6 +947,8 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 **Kapan dikirim:** When the visitor cancels their own booking through public self-service and the cancellation notification event is active. This email is confirmed for guest-triggered cancellations; calendar sync still runs as part of the booking lifecycle.
 
 **Aktor:** `Public` (self-service action by the booking owner/visitor).
@@ -1119,6 +1145,8 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 **Kapan dikirim:** When the booking status changes to `declined` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
 **Aktor:** `Admin` (decline action from the admin/manager panel).
@@ -1311,6 +1339,8 @@ flowchart TD
 
 
 ## 7. Pengingat
+
+[↑ Kembali ke Daftar Isi](#daftar-isi)
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
@@ -1511,6 +1541,8 @@ flowchart TD
 
 [↑ Kembali ke Daftar Isi](#daftar-isi)
 
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
 **Kapan dikirim:** When booking status changes to `completed` (manual/automatic), only if `thankYouSent` is not true and `shouldSendThankYou_`/automation policy allows it. Changes to `no_show` or `cancelled` do not send a status email. Undo with `skipNotification=true` does not resend this email.
 
 **Aktor:** `Automation` when sent by an automation job (auto-complete after grace period, or daily catch-up for `completed` bookings not yet sent). Admin identity when sent because an admin changed booking status to `completed` from the UI.
@@ -1702,3 +1734,4 @@ flowchart TD
 </body>
 </html>
 ```
+
