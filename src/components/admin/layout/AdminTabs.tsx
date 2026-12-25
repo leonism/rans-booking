@@ -11,7 +11,8 @@ import {
   Settings,
   Shield,
   ClipboardList,
-  UserRound
+  UserRound,
+  ChevronDown
 } from 'lucide-react';
 import type { AdminTabId } from '@/src/components/admin/types';
 import { Skeleton } from '@/src/components/ui/skeleton';
@@ -74,6 +75,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
   const TABS = TAB_DEFS.map(tab => ({ ...tab, label: String(t(tab.labelKey)), shortLabel: String(t(tab.shortKey)) }));
   const MORE_TABS = TABS.filter(tab => tab.id !== 'bookings' && tab.id !== 'calendar');
   const [moreOpen, setMoreOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<AdminTabId[]>(['access', 'profile']);
   const [moreRendered, setMoreRendered] = useState(false);
   const [moreClosing, setMoreClosing] = useState(false);
   const [moreEntered, setMoreEntered] = useState(false);
@@ -287,61 +289,61 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
 
   return (
     <>
-      {/* Desktop: top tab strip */}
-      <div className="mb-4 hidden md:block sm:mb-5">
-        {isLoading ? (
-          <div className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-2.5 pt-0.5" aria-busy="true" aria-label={String(t('admin.a11y.adminNavLoading'))}>
-            <div className="flex min-w-max flex-nowrap items-center gap-2">
-              {TABS.map(tab => (
-                <Skeleton key={tab.id} className="h-10 w-40 rounded-xl" />
-              ))}
+      {/* Desktop: persistent navigation rail */}
+      <aside className="hidden w-60 shrink-0 self-stretch border-r border-slate-200 pr-4 dark:border-slate-700 md:block lg:w-64" aria-label={String(t('admin.a11y.adminNav'))}>
+        <div className="sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-y-auto pr-1">
+          {isLoading ? (
+            <div className="space-y-2 py-2" aria-busy="true" aria-label={String(t('admin.a11y.adminNavLoading'))}>
+              {TABS.map(tab => <Skeleton key={tab.id} className="h-10 w-full rounded-lg" />)}
             </div>
+          ) : (
+            <nav className="space-y-1 py-1">
+              {visibleTabs.map(tab => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                const hasChildren = tab.id === 'access' || tab.id === 'profile';
+                const expanded = expandedGroups.includes(tab.id);
+                const children = tab.id === 'access'
+                  ? [{ id: 'users', label: tr('Akses & Peran') }, { id: 'roles', label: String(t('admin.nav.rolesPerms')) }]
+                  : tab.id === 'profile'
+                    ? [{ id: 'profile', label: String(t('admin.profile.title')) }, { id: 'preferences', label: String(t('admin.profile.preferences')) }, { id: 'notifications', label: String(t('admin.profile.notifications')) }]
+                    : [];
+                return (
+                  <div key={tab.id} className="border-b border-slate-100 pb-1 last:border-0 dark:border-slate-700/70">
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => onSelect(tab.id)} aria-current={isActive ? 'page' : undefined}
+                        className={`flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary ${isActive ? 'bg-brand-light/70 text-brand-dark dark:bg-rose-500/15 dark:text-rose-100' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}>
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate">{tab.label}</span>
+                        {tab.id === 'bookings' && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-bold text-white tabular-nums">{pendingCount > 0 ? pendingCount : bookingsCount}</span>}
+                      </button>
+                      {hasChildren && (
+                        <button type="button" onClick={() => setExpandedGroups(current => current.includes(tab.id) ? current.filter(id => id !== tab.id) : [...current, tab.id])}
+                          aria-label={expanded ? `Hide ${tab.label} links` : `Show ${tab.label} links`} aria-expanded={expanded}
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">
+                          <ChevronDown className={`h-4 w-4 transition-transform duration-150 motion-reduce:transition-none ${expanded ? '' : '-rotate-90'}`} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                    {hasChildren && expanded && (
+                      <div className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-700">
+                        {children.map(child => <button key={child.id} type="button" onClick={() => { onSelect(tab.id); window.dispatchEvent(new CustomEvent('rans:admin-subtab', { detail: { section: tab.id, tab: child.id } })); }}
+                          className="flex min-h-8 w-full items-center rounded-md px-2 text-left text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-100">
+                          {child.label}
+                        </button>)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+          )}
+          <div className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-700">
+            {onOpenSearch && <button type="button" onClick={onOpenSearch} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"><Search className="h-4 w-4" aria-hidden="true" />{String(t('admin.nav.search'))}</button>}
+            {onLogout && <button type="button" onClick={onLogout} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"><LogOut className="h-4 w-4" aria-hidden="true" />{String(t('admin.nav.logout'))}</button>}
           </div>
-        ) : (
-          <Tabs selectedKey={activeTab} onSelectionChange={(key) => onSelect(key as AdminTabId)} followHover>
-            <Tabs.ListContainer className="overflow-x-auto scrollbar-none border-b border-slate-200/70 pb-0 dark:border-slate-700/80">
-              <Tabs.List
-                aria-label={String(t('admin.a11y.adminNav'))}
-                className="flex min-w-max flex-nowrap items-end gap-1"
-                indicatorClassName="rounded-t-xl rounded-b-none bg-brand-light/70 dark:bg-rose-500/15 dark:ring-1 dark:ring-rose-400/20"
-              >
-                {visibleTabs.map(tab => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <Tabs.Tab
-                      key={tab.id}
-                      id={tab.id}
-                      className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-t-xl rounded-b-none px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[var(--outline-offset-tight)] focus-visible:outline-brand-primary ${
-                        isActive
-                          ? 'text-brand-dark dark:text-rose-100!'
-                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400! dark:hover:bg-slate-800/70 dark:hover:text-slate-100!'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{tab.label}</span>
-                      {tab.id === 'bookings' && pendingCount > 0 && (
-                        <span className="relative -translate-y-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-[length:var(--text-10)] font-bold leading-none text-white tabular-nums shadow-sm">
-                          {pendingCount}
-                        </span>
-                      )}
-                      {tab.id === 'bookings' && pendingCount === 0 && (
-                        <span
-                          className={`relative -translate-y-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[length:var(--text-10)] font-bold leading-none tabular-nums shadow-sm ${
-                            isActive ? 'bg-white/80 text-brand-dark dark:bg-rose-400/20 dark:text-rose-100' : 'bg-brand-primary text-white'
-                          }`}
-                        >
-                          {bookingsCount}
-                        </span>
-                      )}
-                    </Tabs.Tab>
-                  );
-                })}
-              </Tabs.List>
-            </Tabs.ListContainer>
-          </Tabs>
-        )}
-      </div>
+        </div>
+      </aside>
 
       {/* Mobile: bottom navigation bar */}
       <nav
