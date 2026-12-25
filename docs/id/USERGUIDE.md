@@ -4,7 +4,7 @@ Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Ru
 
 > [English version](../USERGUIDE.md)
 
-## Table of Contents
+## Daftar Isi
 
 <details>
 <summary>Tampilkan / sembunyikan</summary>
@@ -20,7 +20,9 @@ Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Ru
 
 ## Sebelum membuat booking
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 - Buka halaman booking publik [RAnS Booking](https://rans-booking.pages.dev/).
 - Periksa informasi kunjungan, panduan pengunjung, dan tanggal yang tersedia pada halaman.
@@ -28,7 +30,9 @@ Panduan ini menjelaskan cara pengunjung mengajukan dan mengelola kunjungan ke Ru
 
 ## Membuat booking
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Formulir publik menggunakan alur empat langkah:
 
@@ -41,7 +45,9 @@ Setelah pengiriman berhasil, sistem menampilkan referensi booking. Simpan **Book
 
 ## Setelah mengirim booking
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 - Status booking mengikuti kebijakan persetujuan yang dikonfigurasi RAnS. Permintaan dapat berstatus **Pending** saat menunggu tinjauan operator, atau otomatis menjadi **Approved** jika aturan yang berlaku mengizinkan.
 - Periksa hasil yang ditampilkan setelah pengiriman. Email atau notifikasi lain hanya dikirim jika pengaturan notifikasi dan layanan pengiriman terkait diaktifkan.
@@ -49,7 +55,9 @@ Setelah pengiriman berhasil, sistem menampilkan referensi booking. Simpan **Book
 
 ## Memeriksa atau mengubah booking
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Layanan mandiri publik hanya tersedia jika diaktifkan oleh RAnS dan status serta kebijakan booking mengizinkan tindakan tersebut.
 
@@ -62,7 +70,9 @@ Jika booking tidak dapat ditemukan atau tindakan yang dibutuhkan tidak tersedia,
 
 ## Sebelum kunjungan
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 - Datang sesuai tanggal dan waktu booking yang telah disetujui.
 - Baca panduan pengunjung yang tersedia pada halaman publik.
@@ -71,8 +81,11 @@ Jika booking tidak dapat ditemukan atau tindakan yang dibutuhkan tidak tersedia,
 
 ## Perlu bantuan?
 
-[↑ Kembali ke Daftar Isi](#table-of-contents)
+[↑ Kembali ke Daftar Isi](#daftar-isi)
+
+
 
 Untuk pertanyaan umum tentang booking, lihat [FAQ](./FAQ.md). Dokumen ini ditujukan bagi pengunjung. Staf dan administrator RAnS perlu menggunakan [Panduan Administrator](./ADMIN-GUIDE.md).
+
 
 

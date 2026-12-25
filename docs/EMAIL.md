@@ -5,6 +5,7 @@
 <details>
 <summary>Show / hide</summary>
 
+- [Table of Contents](#table-of-contents)
 - [1. Template behavior notes](#1-template-behavior-notes)
 - [2. Registration Received (Pending)](#2-registration-received-pending)
 - [3. Schedule Approved (Approval)](#3-schedule-approved-approval)
@@ -17,6 +18,8 @@
 </details>
 
 ## Table of Contents
+
+[↑ Back to TOC](#table-of-contents)
 
 <details>
 <summary>Show / hide</summary>
@@ -37,7 +40,9 @@
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 - **Variables:** Templates support variables such as `{{visitorName}}`, `{{bookingId}}`, `{{visitDate}}`, `{{timeSlot}}`, `{{visitorCount}}`, `{{purpose}}`, `{{donationNotes}}`, `{{adminNotes}}`, `{{orgName}}`, `{{orgPhone}}`, `{{orgAddress}}`, `{{confirmationCode}}`, `{{bookingURL}}` (alias `{{bookingUrl}}`), `{{logoUrl}}`, `{{previousVisitDate}}`, `{{previousTimeSlot}}`, `{{timezone}}`.
 - **[Fallback](./GLOSSARY.md#fallback) `{{bookingURL}}` / `{{logoUrl}}`:** If `publicContent.bookingUrl` is empty/not set, the system uses fallback `https://rans-booking.pages.dev/` when building template variables (GAS) and preview. `{{logoUrl}}` is derived from that base URL (`/assets/img/rans-logo.png`).
@@ -71,7 +76,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When a new booking is created with initial status `pending` (waiting for admin approval), from either a public submission or admin manual input (if the notification event is active). A new booking created directly as `approved` (auto-confirm) receives [Schedule Approved](#3-schedule-approved-approval) instead of this email. Undo with `skipNotification=true` does not resend this email.
 
@@ -294,7 +301,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When the booking status changes to `approved` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -627,7 +636,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When an admin/manager changes the booking schedule (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -946,7 +957,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When the visitor cancels their own booking through public self-service and the cancellation notification event is active. This email is confirmed for guest-triggered cancellations; calendar sync still runs as part of the booking lifecycle.
 
@@ -1144,7 +1157,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When the booking status changes to `declined` (if the notification event is active). Undo with `skipNotification=true` does not resend this email.
 
@@ -1341,7 +1356,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** Sent automatically by the visit reminder job for bookings that match reminder rules (e.g. D-1 / per reminder config), if the notification event is active.
 
@@ -1540,7 +1557,9 @@ flowchart TD
 
 [↑ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+
+
+
 
 **When sent:** When booking status changes to `completed` (manual/automatic), only if `thankYouSent` is not true and `shouldSendThankYou_`/automation policy allows it. Changes to `no_show` or `cancelled` do not send a status email. Undo with `skipNotification=true` does not resend this email.
 
@@ -1733,4 +1752,5 @@ flowchart TD
 </body>
 </html>
 ```
+
 

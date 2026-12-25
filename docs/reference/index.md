@@ -16,6 +16,8 @@ A quick directory of product, brand, and terminology material. Use these documen
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 - [Product Context](../PRODUCT) describes the product purpose, scope, users, and operating assumptions.
 - [Positioning](../MARKETING) explains the product's audience, value proposition, and messaging.
 - [Brand & Design Guidelines](../DESIGN) provides the visual and communication standards.
@@ -25,5 +27,8 @@ A quick directory of product, brand, and terminology material. Use these documen
 
 [↑ Back to TOC](#table-of-contents)
 
+
+
 Use Product Context to understand what the system is intended to do, Positioning and Brand Guidelines for external communication, and the Glossary when a term is unclear.
+
 
