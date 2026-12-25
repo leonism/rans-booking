@@ -68,7 +68,7 @@ VitePress serves the documentation locally. The command first synchronizes the d
 | Run component tests | `npm run test:component` |
 | Run browser end-to-end tests | `npm run test:e2e` |
 | Build the documentation site | `npm run docs:build` |
-| Check recursive English/Indonesian doc counterpart check | `npm run docs:check:i18n` |
+| Check recursive English/Indonesian doc counterparts | `npm run docs:check:i18n` |
 | Build the complete application | `npm run build` |
 
 See [Testing](./TESTING.md) for the test commands, scope, and CI checks. For environment ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
