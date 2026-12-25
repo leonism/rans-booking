@@ -128,6 +128,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ session, accessApi, onPr
   })();
 
   const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>(initialDraft?.activeSubTab === 'notifications' ? 'notifications' : 'profile');
+  useEffect(() => {
+    const handleSubTab = (event: Event) => {
+      const detail = (event as CustomEvent<{ section?: string; tab?: string }>).detail;
+      if (detail?.section === 'profile' && (detail.tab === 'profile' || detail.tab === 'preferences' || detail.tab === 'notifications')) setActiveSubTab(detail.tab);
+    };
+    window.addEventListener('rans:admin-subtab', handleSubTab);
+    return () => window.removeEventListener('rans:admin-subtab', handleSubTab);
+  }, []);
   const [displayName, setDisplayName] = useState(typeof initialDraft?.displayName === 'string' ? initialDraft.displayName : (user?.displayName || savedHint?.displayName || ''));
   const [username, setUsername] = useState(typeof initialDraft?.username === 'string' ? initialDraft.username : (user?.username || savedHint?.username || ''));
   // Avatar uploads persist to the server immediately, so treat the session/cache as
