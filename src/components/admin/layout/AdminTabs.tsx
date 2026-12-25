@@ -327,7 +327,7 @@ export const AdminTabs: React.FC<AdminTabsProps> = ({
                     </div>
                     {hasChildren && expanded && (
                       <div className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-700">
-                        {children.map(child => <button key={child.id} type="button" onClick={() => { onSelect(tab.id); window.dispatchEvent(new CustomEvent('rans:admin-subtab', { detail: { section: tab.id, tab: child.id } })); }}
+                        {children.map(child => <button key={child.id} type="button" onClick={() => { onSelect(tab.id); window.setTimeout(() => window.dispatchEvent(new CustomEvent('rans:admin-subtab', { detail: { section: tab.id, tab: child.id } })), 0); }}
                           className="flex min-h-8 w-full items-center rounded-md px-2 text-left text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-100">
                           {child.label}
                         </button>)}
