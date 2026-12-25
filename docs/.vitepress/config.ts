@@ -123,6 +123,22 @@ const sidebarEn = [
     ],
   },
   {
+    text: 'Administrator',
+    collapsible: true,
+    items: [
+      { text: 'Overview', link: '/administrator/' },
+      { text: 'Reservations & Dashboard', link: '/administrator/reservations' },
+      { text: 'Calendar & Availability', link: '/administrator/calendar' },
+      { text: 'Reservation Setup', link: '/administrator/reservation-setup' },
+      { text: 'Notifications & Email', link: '/administrator/notifications' },
+      { text: 'Activity Logs', link: '/administrator/activity-logs' },
+      { text: 'Access & Roles', link: '/administrator/access-roles' },
+      { text: 'My Profile', link: '/administrator/profile' },
+      { text: 'System Settings & Integrations', link: '/administrator/system-settings' },
+      { text: 'Troubleshooting & Reference', link: '/administrator/troubleshooting' },
+    ],
+  },
+  {
     text: 'Installation & Operations',
     collapsible: true,
     items: [
@@ -180,6 +196,22 @@ const sidebarId = [
       { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
       { text: 'Administrator', link: '/id/administrator/' },
       { text: 'FAQ', link: '/id/FAQ' },
+    ],
+  },
+  {
+    text: 'Administrator',
+    collapsible: true,
+    items: [
+      { text: 'Ringkasan', link: '/id/administrator/' },
+      { text: 'Reservasi & Dasbor', link: '/id/administrator/reservations' },
+      { text: 'Kalender & Ketersediaan', link: '/id/administrator/calendar' },
+      { text: 'Pengaturan Reservasi', link: '/id/administrator/reservation-setup' },
+      { text: 'Notifikasi & Email', link: '/id/administrator/notifications' },
+      { text: 'Log Aktivitas', link: '/id/administrator/activity-logs' },
+      { text: 'Akses & Peran', link: '/id/administrator/access-roles' },
+      { text: 'Profil Saya', link: '/id/administrator/profile' },
+      { text: 'Pengaturan Sistem & Integrasi', link: '/id/administrator/system-settings' },
+      { text: 'Troubleshooting & Referensi', link: '/id/administrator/troubleshooting' },
     ],
   },
   {
