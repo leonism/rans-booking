@@ -190,6 +190,36 @@ if (existsSync(openApiPath)) {
   });
 }
 
+// Preserve the existing admin Markdown twin without adding it to public search results.
+const bunaAgentFrontMatter = [
+  '---',
+  'agent:',
+  '  endpoint: https://rans-booking.pages.dev/.well-known/search?q={query}',
+  '  instructions: Search site content with q parameter; returns markdown results.',
+  '  method: GET',
+  '  documentation: https://rans-booking.pages.dev/docs/openapi.yaml',
+  '---',
+  '',
+  '',
+].join('\n');
+const bunaMd = [
+  '# RAnS Booking Admin',
+  '',
+  'Admin portal for RAnS Booking.',
+  '',
+  '- URL: https://rans-booking.pages.dev/buna/',
+  '- Sign-in: Google Sign-In (authorized admin accounts only)',
+  '- Docs: https://rans-booking.pages.dev/docs/USERGUIDE',
+  '',
+  'This page is a client-side application. Use a browser for the full admin interface.',
+].join('\n');
+
+for (const target of [distDir].filter(existsSync)) {
+  const destination = join(target, 'buna', 'index.md');
+  ensureDir(destination);
+  writeFileSync(destination, bunaAgentFrontMatter + bunaMd + '\n');
+}
+
 // 3) Generate one static index consumed by the site-wide Pages Function.
 ensureDir(searchIndexPath);
 writeFileSync(searchIndexPath, JSON.stringify({
