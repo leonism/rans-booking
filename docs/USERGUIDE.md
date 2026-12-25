@@ -20,7 +20,7 @@ This guide explains how visitors can request and manage a visit to Rumah Anak Su
 
 ## Before you book
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -30,7 +30,7 @@ This guide explains how visitors can request and manage a visit to Rumah Anak Su
 
 ## Make a booking
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -45,7 +45,7 @@ A successful submission displays a booking reference. Save both the **Booking ID
 
 ## After submitting
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -55,7 +55,7 @@ A successful submission displays a booking reference. Save both the **Booking ID
 
 ## Check or change an existing booking
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -70,7 +70,7 @@ If you cannot retrieve the booking or the required action is unavailable, contac
 
 ## Before your visit
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -81,7 +81,7 @@ If you cannot retrieve the booking or the required action is unavailable, contac
 
 ## Need help?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

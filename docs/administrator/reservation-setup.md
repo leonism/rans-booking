@@ -23,7 +23,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Availability and operating schedule
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -33,7 +33,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Date exceptions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -44,7 +44,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Reservation behavior and limits
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -53,7 +53,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Visitor form
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -62,7 +62,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Suggested sequence
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -76,7 +76,7 @@ The **Reservations** tab has 11 visible configuration sections.
 
 ## Save and safeguards
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

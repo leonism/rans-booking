@@ -25,7 +25,7 @@ The **Notifications** tab has five visible configuration sections.
 
 ## Edit an email template
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -40,7 +40,7 @@ Reset replaces the selected template with its default content and requires confi
 
 ## Save and permissions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

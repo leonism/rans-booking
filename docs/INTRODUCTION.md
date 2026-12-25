@@ -18,7 +18,7 @@ The system is designed around a simple principle: visits should be easy to arran
 
 ## Who uses it?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -29,7 +29,7 @@ The system is designed around a simple principle: visits should be easy to arran
 
 ## How a visitor booking works
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -47,7 +47,7 @@ A submitted request is not necessarily approved immediately. Its status depends 
 
 ## What can I do next?
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -60,7 +60,7 @@ A submitted request is not necessarily approved immediately. Its status depends 
 
 ## A note about access and privacy
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

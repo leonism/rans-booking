@@ -22,7 +22,7 @@ The first administrator tab is **Home**. The code still uses the internal tab ID
 
 ## Dashboard
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -30,7 +30,7 @@ Four KPI cards may appear: **Status** (counts by reservation status), **Upcoming
 
 ## Find a reservation
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -43,7 +43,7 @@ The list adapts to screen size, using a table on larger screens and cards on sma
 
 ## Create manually
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -56,7 +56,7 @@ The action is permission-gated. The form applies configured availability, capaci
 
 ## Manage reservations
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -64,7 +64,7 @@ Open the detail view first. Depending on status, policy, and permissions, action
 
 ## Export and permissions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

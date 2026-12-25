@@ -21,7 +21,7 @@ Calendar is the date-oriented companion to Home. It does not replace the reserva
 
 ## Views
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -33,7 +33,7 @@ The selected date feeds the day summary and reservation panels. Indicators can s
 
 ## Review a day
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -46,7 +46,7 @@ Day panels sit beside the calendar on wide screens and stack on smaller screens.
 
 ## Availability changes
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 
@@ -56,7 +56,7 @@ Availability changes affect booking eligibility. They do not automatically cance
 
 ## Actions and permissions
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 
 

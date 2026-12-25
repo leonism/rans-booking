@@ -16,7 +16,7 @@ description: A practical guide to the eight visible RAnS Booking administrator t
 
 ## Administrator guides
 
-[↑ Back to TOC](#table-of-contents)
+[**↑ Back to TOC**](#table-of-contents)
 
 Use the guides below to learn about each administrator area.
 
