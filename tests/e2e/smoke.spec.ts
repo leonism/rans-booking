@@ -66,3 +66,27 @@ test('public visitor can complete a booking through the wizard', async ({ page }
   await expect(page.locator('body')).toContainText(payload.booking!.id);
   await expect(page.locator('body')).toContainText(payload.booking!.confirmationCode!);
 });
+
+test('mobile docs appearance menu closes the expanded navigation pane', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/');
+
+  const hamburger = page.locator('.VPNavBarHamburger');
+  const navScreen = page.locator('.VPNavScreen');
+  const appearanceButton = page.locator('.rans-mode-toggle__btn');
+  const appearanceMenu = page.getByRole('menu', { name: 'Theme' });
+
+  await expect(hamburger).toBeVisible();
+  await hamburger.click();
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'true');
+  await expect(navScreen).toBeVisible();
+
+  await appearanceButton.click();
+
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  await expect(navScreen).toBeHidden();
+  await expect(appearanceMenu).toBeVisible();
+  await expect(appearanceMenu.getByRole('menuitemradio', { name: 'Light' })).toBeVisible();
+  await expect(appearanceMenu.getByRole('menuitemradio', { name: 'Dark' })).toBeVisible();
+  await expect(appearanceMenu.getByRole('menuitemradio', { name: 'System' })).toBeVisible();
+});
