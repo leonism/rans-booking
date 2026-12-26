@@ -2,8 +2,10 @@
 
 This reference separates browser build variables, Pages runtime variables, Worker variables/secrets, Apps Script Script Properties, and GitHub Actions credentials.
 
+## Table of Contents
+
 <details>
-<summary>Table of Contents</summary>
+<summary>Show / hide</summary>
 
 - [Browser build variables](#browser-build-variables)
 - [Cloudflare Pages runtime](#cloudflare-pages-runtime)
@@ -19,6 +21,8 @@ This reference separates browser build variables, Pages runtime variables, Worke
 
 ## Browser build variables
 
+[**↑ Back to TOC**](#table-of-contents)
+
 Variables prefixed with `VITE_` are embedded in the frontend bundle. They are public to every visitor and must never contain secrets.
 
 | Variable | Required | Where configured | Source / purpose |
@@ -31,6 +35,8 @@ Variables prefixed with `VITE_` are embedded in the frontend bundle. They are pu
 
 ## Cloudflare Pages runtime
 
+[**↑ Back to TOC**](#table-of-contents)
+
 | Variable | Required | Where configured | Source / purpose |
 |---|---|---|---|
 | `RANS_BOOKING_GATEWAY_ORIGIN` | Yes for Pages proxy | Cloudflare Pages -> Settings -> Variables and Secrets | Origin of deployed Worker, e.g. `https://<worker-host>`. Do not append `/api` or `/mcp`. |
@@ -38,6 +44,8 @@ Variables prefixed with `VITE_` are embedded in the frontend bundle. They are pu
 Pages Functions `functions/api/[[path]].ts` and `functions/mcp.ts` proxy requests to this Worker origin. A Cloudflare service binding named `BOOKING_MCP` is supported if deliberately configured, but the standard repository setup uses the origin variable.
 
 ## Cloudflare Worker variables
+
+[**↑ Back to TOC**](#table-of-contents)
 
 Non-secret values are configured in `workers/booking-mcp/wrangler.jsonc` under `vars`, or via Wrangler environment configuration.
 
@@ -48,6 +56,8 @@ Non-secret values are configured in `workers/booking-mcp/wrangler.jsonc` under `
 | `RANS_BOOKING_ALLOWED_ORIGINS` | Optional | Comma-separated browser origins allowed by Worker CORS behavior. |
 
 ## Cloudflare Worker secrets
+
+[**↑ Back to TOC**](#table-of-contents)
 
 Set these with `npx wrangler secret put NAME` from `workers/booking-mcp`. Wrangler prompts for the value; do not put values in source files.
 
@@ -66,6 +76,8 @@ Generate two independent values. Do not reuse one secret for both purposes.
 
 ## Google Apps Script Script Properties
 
+[**↑ Back to TOC**](#table-of-contents)
+
 Set under Apps Script -> Project Settings -> Script properties.
 
 | Property | Required | Value |
@@ -77,6 +89,8 @@ Set under Apps Script -> Project Settings -> Script properties.
 
 ## Creating the Cloudflare deployment token
 
+[**↑ Back to TOC**](#table-of-contents)
+
 1. Cloudflare Dashboard -> **My Profile -> API Tokens -> Create Token -> Create Custom Token**.
 2. Grant account permissions **Cloudflare Workers Scripts: Edit**, **Cloudflare Pages: Edit**, and **Account Settings: Read**.
 3. Restrict the token to the specific Cloudflare account used by this deployment.
@@ -86,6 +100,8 @@ Set under Apps Script -> Project Settings -> Script properties.
 In GitHub, create a `production` environment under **Settings -> Environments** and add the credentials under that environment's secrets. Add public build configuration such as `VITE_GOOGLE_CLIENT_ID` and `VITE_WEBHOOK_URL` as environment variables or secrets consumed by the Pages workflow.
 
 ## GitHub Actions secrets and variables
+
+[**↑ Back to TOC**](#table-of-contents)
 
 Production workflows use the GitHub `production` environment.
 
@@ -103,6 +119,8 @@ The Worker workflow deploys from `main` when Worker paths change. The Pages work
 
 ## Local-only MCP stdio variables
 
+[**↑ Back to TOC**](#table-of-contents)
+
 The local stdio adapter `scripts/mcp-booking-server.mjs` can use:
 
 | Variable | Purpose |
@@ -115,9 +133,14 @@ The stdio adapter does not implement the Cloudflare Worker's signed preview/conf
 
 ## Secret-handling rules
 
+[**↑ Back to TOC**](#table-of-contents)
+
 - Never put a secret in a `VITE_*` variable, Git commit, README, issue, screenshot, or chat.
 - `VITE_GOOGLE_CLIENT_ID` is public; the browser flow does not use a Google OAuth client secret.
 - The Apps Script webhook URL is an endpoint address, not a substitute for the webhook secret.
 - Keep `RANS_BOOKING_WEBHOOK_SECRET` identical between Apps Script and Worker.
 - Keep `MCP_CONFIRMATION_SECRET` separate and stable.
 - Rotate leaked secrets at every system storing the value, then redeploy/restart affected services.
+
+
+

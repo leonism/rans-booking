@@ -11,7 +11,24 @@ The server is implemented in `workers/booking-mcp` with
 It is stateless (`sessionIdGenerator` disabled, JSON responses). No admin tools
 are exposed.
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Tools (exactly six)](#tools-exactly-six)
+  - [Argument validation](#argument-validation)
+- [Confirmation flow for state-changing tools](#confirmation-flow-for-state-changing-tools)
+- [Capability auth and privacy](#capability-auth-and-privacy)
+- [Example JSON-RPC flow](#example-json-rpc-flow)
+- [Legacy tool names](#legacy-tool-names)
+- [Local verification](#local-verification)
+
+</details>
+
 ## Tools (exactly six)
+
+[**↑ Back to TOC**](#table-of-contents)
 
 | Tool | Auth | Annotations | Behavior |
 | --- | --- | --- | --- |
@@ -33,6 +50,8 @@ dates, times are 24-hour `HH:mm`, lengths/counts bounded, `_hp` empty,
 safe structured payload; backend calls are not made for schema failures.
 
 ## Confirmation flow for state-changing tools
+
+[**↑ Back to TOC**](#table-of-contents)
 
 `create_booking`, `reschedule_booking`, and `cancel_booking` require explicit
 human confirmation that is enforced server-side.
@@ -72,12 +91,16 @@ Configuration: set `MCP_CONFIRMATION_SECRET` to a stable high-entropy Worker sec
 
 ## Capability auth and privacy
 
+[**↑ Back to TOC**](#table-of-contents)
+
 `lookup_booking`, `reschedule_booking`, and `cancel_booking` require
 `bookingId` and `confirmationCode`. Wrong IDs/codes return generic `NOT_FOUND`.
 Responses never include `confirmationCode`, admin notes, other visitors' PII,
 or private configuration.
 
 ## Example JSON-RPC flow
+
+[**↑ Back to TOC**](#table-of-contents)
 
 Initialize:
 
@@ -130,11 +153,15 @@ Confirm using the returned `confirmationToken` with the same arguments plus
 
 ## Legacy tool names
 
+[**↑ Back to TOC**](#table-of-contents)
+
 Old names (`booking_get_rules`, `booking_list_slots`, `booking_create`,
 `booking_get`, `booking_reschedule`, `booking_cancel`) are removed. Clients
 must use the six names above.
 
 ## Local verification
+
+[**↑ Back to TOC**](#table-of-contents)
 
 ```bash
 cd workers/booking-mcp
@@ -142,3 +169,5 @@ npm run typecheck
 npx wrangler dev
 # connect an MCP inspector or client to http://localhost:8787/mcp
 ```
+
+

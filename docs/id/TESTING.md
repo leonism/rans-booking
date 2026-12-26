@@ -2,8 +2,10 @@
 
 Panduan ini menjelaskan pemeriksaan yang tersedia, cakupannya, dan cara menjalankannya sebelum membuka pull request. Jalankan pengujian hanya terhadap resource lokal atau khusus pengujian. Jangan menggunakan mutasi booking aktif sebagai test case.
 
+## Daftar Isi
+
 <details>
-<summary>Daftar Isi</summary>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [1. Urutan validasi cepat](#1-urutan-validasi-cepat)
 - [2. Perintah yang tersedia](#2-perintah-yang-tersedia)
@@ -16,6 +18,8 @@ Panduan ini menjelaskan pemeriksaan yang tersedia, cakupannya, dan cara menjalan
 
 ## 1. Urutan validasi cepat
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Untuk perubahan dokumentasi:
 
 ~~~bash
@@ -27,6 +31,8 @@ npm run docs:build
 Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relevan, lalu jalankan urutan yang setara dengan CI di bawah.
 
 ## 2. Perintah yang tersedia
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 | Perintah | Pemeriksaan |
 |---|---|
@@ -43,6 +49,8 @@ Untuk perubahan aplikasi atau Worker, mulai dari pemeriksaan terfokus yang relev
 
 ## 3. Browser end-to-end test
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Konfigurasi Playwright menggunakan server lokal mirip production pada port 4173 secara default. Konfigurasi membangun frontend dan menjalankan Express lokal selama test.
 
 ~~~bash
@@ -57,6 +65,8 @@ Untuk mengarahkan Playwright ke environment test yang sudah berjalan, atur `E2E_
 Sebelum menjalankan browser test, ikuti langkah keamanan lokal di [Panduan Cepat Developer](./DEVELOPMENT.md): kosongkan `VITE_WEBHOOK_URL`, hapus pengaturan koneksi `rans-config` yang lama, dan pastikan mode API lokal sebelum test apa pun yang menulis data.
 
 ## 4. Pemeriksaan yang dilakukan CI
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 Workflow validasi repository saat ini:
 
@@ -74,6 +84,8 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 
 ## 5. Pemeriksaan yang disarankan berdasarkan jenis perubahan
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 | Perubahan | Pemeriksaan terfokus minimum | Pemeriksaan lebih luas |
 |---|---|---|
 | Teks atau navigasi dokumentasi | `npm run docs:check:i18n`, `npm run docs:build` | Full validation workflow |
@@ -84,6 +96,8 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 
 ## 6. Memahami kegagalan
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 - **Type error:** perbaiki tipe source, jangan menekan error secara luas.
 - **Unit atau integration test gagal:** periksa test dan kontrak domain yang terdampak sebelum mengubah hasil yang diharapkan.
 - **Output Apps Script stale:** jalankan `npm run build:gas` tanpa override spreadsheet atau email khusus organisasi, lalu commit output canonical hasil generate jika perubahan source memang memerlukannya.
@@ -92,3 +106,6 @@ Workflow validasi tidak mem-publish Apps Script atau men-deploy Worker. Pull-req
 - **Playwright gagal:** periksa trace/log dan pastikan test memakai data terisolasi serta server lokal yang benar.
 
 Jangan menyatakan pull request tervalidasi hanya karena preview Pages berhasil. Pastikan workflow validasi repository dan test yang relevan sudah selesai dengan sukses.
+
+
+
