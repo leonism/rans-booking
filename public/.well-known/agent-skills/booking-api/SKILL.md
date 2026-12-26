@@ -1,6 +1,11 @@
 ---
 name: rans-booking-api
 description: Book, look up, reschedule, or cancel a Rumah Anak Surga visit through the public RAnS Booking API.
+agent:
+  endpoint: "https://rans-booking.pages.dev/.well-known/search?q={query}"
+  instructions: "Search public RAnS Booking pages and documentation using the q query parameter."
+  method: GET
+  documentation: "https://rans-booking.pages.dev/docs/AI_AGENT"
 ---
 
 # RAnS Booking API

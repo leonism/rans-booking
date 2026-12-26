@@ -399,6 +399,10 @@ export default withMermaid(defineConfig({
     const isHome = routePath === '/docs/' || routePath === '/docs/id/' || mdPath === 'index.md' || mdPath === 'id/index.md';
     const is404 = routePath.endsWith('/404') || mdPath.endsWith('404.md');
     const head: HeadConfig[] = [
+      ['meta', { name: 'agent:instructions', content: 'Search public RAnS Booking pages and documentation using the q query parameter.' }],
+      ['meta', { name: 'agent:endpoint', content: `${SITE}/.well-known/search?q={query}` }],
+      ['meta', { name: 'agent:method', content: 'GET' }],
+      ['meta', { name: 'agent:documentation', content: `${SITE}/docs/AI_AGENT` }],
       ['link', { rel: 'canonical', href: canonical }],
       ['link', { rel: 'alternate', hreflang: 'en', href: `${SITE}${pair.en}` }],
       ['link', { rel: 'alternate', hreflang: 'id', href: `${SITE}${pair.id}` }],
