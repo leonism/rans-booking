@@ -5,6 +5,22 @@ description: A practical guide to the eight visible RAnS Booking administrator t
 
 # Administrator
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Administrator guides](#administrator-guides)
+
+</details>
+
+## Administrator guides
+
+[**↑ Back to TOC**](#table-of-contents)
+
+Use the guides below to learn about each administrator area.
+
+
 This guide covers the portal at `/buna/` and follows the eight visible tabs. Access is permission-based: your account may not show every tab or action, and the server checks permissions when actions are submitted.
 
 | Visible tab | Guide |
@@ -23,3 +39,4 @@ Start with [Home](./reservations), then learn [Calendar](./calendar) and [Reserv
 Confirm the active account and data/sync status before operational changes. Check permissions, verify the affected record before saving, and test the public booking flow after changing availability, quotas, or reservation policies.
 
 Use the shared [Troubleshooting & Reference](../TROUBLESHOOTING) page. The [legacy Administrator Guide](../ADMIN-GUIDE) remains available as supplementary reference.
+

@@ -2,7 +2,10 @@
 
 Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini menyiapkan layanan aman yang menerima request dari website dan meneruskannya ke Google.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Apa itu Cloudflare Worker?](#apa-itu-cloudflare-worker)
 - [Sebelum mulai](#sebelum-mulai)
@@ -14,7 +17,11 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 - [Periksa hasil Fase 3](#periksa-hasil-fase-3)
 - [Langkah berikutnya](#langkah-berikutnya)
 
+</details>
+
 ## Apa itu Cloudflare Worker?
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 **Worker** adalah layanan kecil yang berjalan di Cloudflare. Worker berada di antara website publik dan backend Google. Saat pengunjung memeriksa ketersediaan atau mengirim booking, Worker meneruskan request tersebut ke Google secara aman, lalu mengembalikan hasilnya.
 
@@ -22,9 +29,13 @@ Sekarang hubungkan Cloudflare dengan backend Google dari Fase 2. Langkah ini men
 
 ## Sebelum mulai
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Selesaikan Fase 2. Siapkan alamat Apps Script yang berakhiran `/exec` dan webhook secret rahasia. Alamat akan dimasukkan ke pengaturan project, sedangkan secret akan dimasukkan saat Cloudflare memintanya. Pastikan Anda login ke akun Cloudflare yang benar.
 
 ## Menyiapkan dan deploy Cloudflare Worker
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 ### Siapkan Worker
 
@@ -101,10 +112,16 @@ Jangan membuat, membatalkan, atau mengubah booking nyata sebagai health check de
 
 ## Periksa hasil Fase 3
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Worker sekarang seharusnya sudah ter-deploy di akun Cloudflare Anda. Alamat health harus mengembalikan `success: true` dan menampilkan `mode: "webhook"`. Artinya, Cloudflare sudah dapat menghubungi backend Google. Pemeriksaan konfigurasi publik dan ketersediaan slot juga harus mengembalikan JSON tanpa error.
 
 Jangan menguji deployment dengan membuat atau membatalkan booking pengunjung sungguhan.
 
 ## Langkah berikutnya
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Lanjutkan ke [Fase 4: Deploy Frontend](/id/installation/04-frontend).
+
+
