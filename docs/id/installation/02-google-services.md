@@ -2,7 +2,10 @@
 
 Google menyediakan dua bagian penting untuk instalasi ini: login administrator dan tempat penyimpanan data booking. Pada fase ini, Anda akan menyiapkan keduanya.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Kenali istilah berikut terlebih dahulu](#kenali-istilah-berikut-terlebih-dahulu)
 - [Sebelum mulai](#sebelum-mulai)
@@ -18,7 +21,11 @@ Google menyediakan dua bagian penting untuk instalasi ini: login administrator d
 - [Periksa hasil Fase 2](#periksa-hasil-fase-2)
 - [Langkah berikutnya](#langkah-berikutnya)
 
+</details>
+
 ## Kenali istilah berikut terlebih dahulu
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 | Istilah pada panduan | Artinya |
 |---|---|
@@ -32,9 +39,13 @@ Google menyediakan dua bagian penting untuk instalasi ini: login administrator d
 
 ## Sebelum mulai
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke Google Cloud, serta akun Google yang akan memiliki spreadsheet dan project Apps Script.
 
 ## Menyiapkan Google Sign-In (Google Cloud OAuth)
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan pilih atau buat project milik organisasi.
 2. Atur OAuth consent screen. Pilih **Internal** hanya jika semua admin berasal dari organisasi Google Workspace yang sama. Jika tidak, atur audience external dan test-user/publishing.
@@ -50,6 +61,8 @@ Selesaikan Fase 1. Siapkan hostname Pages produksi yang akan digunakan, akses ke
 Flow ini memakai Client ID publik dan Google Identity Services. Google OAuth client secret tidak diperlukan di browser dan tidak boleh dimasukkan ke variable `VITE_*`.
 
 ## Membuat Google Spreadsheet dan backend Apps Script
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 ### Buat spreadsheet khusus
 
@@ -146,10 +159,16 @@ Otorisasi mencakup spreadsheet, Gmail, Calendar, Drive, HTTP outbound, dan sched
 
 ## Periksa hasil Fase 2
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Pastikan Anda sudah memiliki Client ID Google untuk login website, spreadsheet baru milik organisasi, project Apps Script yang terhubung dengan spreadsheet, inisialisasi Apps Script yang selesai tanpa error, URL Web App berakhiran `/exec`, dan webhook secret yang tersimpan aman di Apps Script.
 
 Simpan URL `/exec` dan siapkan webhook secret untuk Fase 3. Jangan mengirimkan secret kepada siapa pun.
 
 ## Langkah berikutnya
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Lanjutkan ke [Fase 3: Deploy Backend](/id/installation/03-backend).
+
+

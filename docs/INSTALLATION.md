@@ -4,7 +4,10 @@ This guide walks you through publishing a new RAnS Booking website for your orga
 
 > **Important:** Use organization-owned Google and Cloudflare resources. Never reuse another organization's Apps Script deployment, spreadsheet, OAuth client, webhook secret, Worker, or production credentials. Never commit secrets. Use a separate test spreadsheet and Apps Script deployment for testing.
 
-**On this page**
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
 
 - [Before you start](#before-you-start)
 - [Choose your installation path](#choose-your-installation-path)
@@ -14,7 +17,11 @@ This guide walks you through publishing a new RAnS Booking website for your orga
 - [Recommended sequence](#recommended-sequence)
 - [Related documentation](#related-documentation)
 
+</details>
+
 ## Before you start
+
+[**↑ Back to TOC**](#table-of-contents)
 
 You will need someone with access to your organization's Google, Cloudflare, and GitHub accounts. Some steps use a command-line terminal. If you are installing RAnS for the first time and are not familiar with these tools, ask your technical administrator to work through the steps with you.
 
@@ -22,10 +29,14 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 ## Choose your installation path
 
+[**↑ Back to TOC**](#table-of-contents)
+
 - **New environment:** Start at Phase 1 and follow the phases in order. Complete Phases 1 to 5 to bring the core booking system online. Phase 6 adds deployment automation and operational handover.
 - **Existing deployment or component replacement:** Open only the phase that covers the component you are replacing. Preserve existing resource ownership and credentials, and verify the changed layer with read-only checks. Do not repeat initial account setup or change production resources unless required and explicitly approved.
 
 ## Installation phases
+
+[**↑ Back to TOC**](#table-of-contents)
 
 | Phase | What you will do | Outcome |
 |---|---|---|
@@ -38,9 +49,13 @@ You will need someone with access to your organization's Google, Cloudflare, and
 
 ## What will be set up for you
 
+[**↑ Back to TOC**](#table-of-contents)
+
 You do not need to understand the internal design of each component to install the system. The steps will connect them together. This section simply explains what each part does.
 
 ## What gets deployed
+
+[**↑ Back to TOC**](#table-of-contents)
 
 | Component | Responsibility | Where it runs |
 |---|---|---|
@@ -66,6 +81,8 @@ The website uses Cloudflare to send booking requests to the Google backend. You 
 
 ## Recommended sequence
 
+[**↑ Back to TOC**](#table-of-contents)
+
 1. Complete each phase in order for a new installation.
 2. Do not proceed while a phase's verification steps are failing.
 3. Keep credentials in an approved password manager and configure secrets only in their designated services.
@@ -73,8 +90,12 @@ The website uses Cloudflare to send booking requests to the Google backend. You 
 
 ## Related documentation
 
+[**↑ Back to TOC**](#table-of-contents)
+
 - [Environment variables and secrets](/ENVIRONMENT_VARIABLES)
 - [Architecture](/ARCHITECTURE)
 - [Authentication and access](/AUTHENTICATION)
 - [AI Agent Integration](/AI_AGENT)
 - [Operations Runbook](/OPERATION-RUNBOOK)
+
+

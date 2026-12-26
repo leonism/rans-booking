@@ -2,7 +2,28 @@
 
 RAnS Booking exposes public booking tools for an AI assistant acting on behalf of a human visitor. Administrator operations are not exposed.
 
+## Table of Contents
+
+<details>
+<summary>Show / hide</summary>
+
+- [Production architecture](#production-architecture)
+- [Public tools](#public-tools)
+- [Actual end-to-end booking flow](#actual-end-to-end-booking-flow)
+  - [Existing booking management](#existing-booking-management)
+- [Confirmation and idempotency](#confirmation-and-idempotency)
+- [Capability authentication and privacy](#capability-authentication-and-privacy)
+- [Remote MCP connection](#remote-mcp-connection)
+- [Local stdio alternative](#local-stdio-alternative)
+- [REST endpoints](#rest-endpoints)
+- [Operational configuration](#operational-configuration)
+- [Verification](#verification)
+
+</details>
+
 ## Production architecture
+
+[**↑ Back to TOC**](#table-of-contents)
 
 AI clients connect to the Cloudflare Worker at `https://<worker-host>/mcp` using Streamable HTTP. The website's Pages Functions proxy same-origin `/api/*` requests to the same Worker through the Pages runtime variable `RANS_BOOKING_GATEWAY_ORIGIN`.
 
@@ -16,6 +37,8 @@ Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
 For a clean deployment, follow [Fresh Installation](./INSTALLATION.md). For configuration ownership, see [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
 ## Public tools
+
+[**↑ Back to TOC**](#table-of-contents)
 
 The remote Worker exposes exactly six tools:
 
@@ -31,6 +54,8 @@ The remote Worker exposes exactly six tools:
 No admin login, admin data, RBAC management, configuration editing, or internal logs are exposed through the public MCP server.
 
 ## Actual end-to-end booking flow
+
+[**↑ Back to TOC**](#table-of-contents)
 
 1. Call `get_booking_config` and read allowed purposes, dates, operating hours, visitor limits, policies, and public self-service flags.
 2. Ask the human for missing visitor details. Never invent a visitor name, contact detail, organization, purpose, date, or time.
@@ -55,6 +80,8 @@ For lookup, reschedule, or cancel:
 
 ## Confirmation and idempotency
 
+[**↑ Back to TOC**](#table-of-contents)
+
 The Worker requires preview/confirmation for `create_booking`, `reschedule_booking`, and `cancel_booking`.
 
 - Preview calls validate the request and do not commit the mutation.
@@ -68,6 +95,8 @@ A repeated mutation with the same idempotency key and same payload should replay
 
 ## Capability authentication and privacy
 
+[**↑ Back to TOC**](#table-of-contents)
+
 - Discovery, config, slots, and create do not require an end-user account.
 - Lookup, reschedule, and cancel require both `bookingId` and `confirmationCode`.
 - Invalid ID/code combinations return a generic not-found response.
@@ -75,6 +104,8 @@ A repeated mutation with the same idempotency key and same payload should replay
 - The public API is not an admin API. Never automate administrator operations through these tools.
 
 ## Remote MCP connection
+
+[**↑ Back to TOC**](#table-of-contents)
 
 Use the remote Streamable HTTP endpoint:
 
@@ -105,6 +136,8 @@ For ChatGPT, use the MCP/custom connector setup available in the account and sup
 
 ## Local stdio alternative
 
+[**↑ Back to TOC**](#table-of-contents)
+
 The repository also contains `scripts/mcp-booking-server.mjs`, a lightweight local stdio adapter. It is useful for local development and MCP clients that launch a local process:
 
 ~~~bash
@@ -115,6 +148,8 @@ node --env-file=.env scripts/mcp-booking-server.mjs
 Its upstream is selected with `RANS_BOOKING_API_BASE` or `RANS_BOOKING_WEBHOOK_URL`. The stdio adapter is a legacy local wrapper and does not implement the remote Worker's signed preview-token flow. It is not equivalent to the deployed remote MCP server.
 
 ## REST endpoints
+
+[**↑ Back to TOC**](#table-of-contents)
 
 The Worker exposes:
 
@@ -133,6 +168,8 @@ Raw REST endpoints do not enforce the MCP signed preview-token protocol. A REST 
 
 ## Operational configuration
 
+[**↑ Back to TOC**](#table-of-contents)
+
 The production Worker requires:
 
 - `RANS_BOOKING_WEBHOOK_URL`: Apps Script `/exec` URL.
@@ -145,6 +182,8 @@ The Pages proxy requires `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variab
 
 ## Verification
 
+[**↑ Back to TOC**](#table-of-contents)
+
 Use read-only checks:
 
 - `GET /api/health` reports `success: true` and `mode: "webhook"`.
@@ -156,3 +195,5 @@ Use read-only checks:
 - Public responses contain no admin data, webhook secrets, or another visitor's PII.
 
 Do not use a live booking mutation as a health check. Use a dedicated staging spreadsheet and Apps Script deployment for end-to-end write tests.
+
+

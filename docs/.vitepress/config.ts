@@ -130,7 +130,7 @@ const sidebarEn = [
     { text: '3. Deploy the Backend', link: '/installation/03-backend' },
     { text: '4. Deploy the Frontend', link: '/installation/04-frontend' },
     { text: '5. Initialize the System', link: '/installation/05-initialize' },
-    { text: '6. Automation and Maintenance', link: '/installation/06-automation' },
+    { text: '6. Automation', link: '/installation/06-automation' },
   ]},
   { text: 'Integrations', collapsible: true, items: [
     { text: 'Overview', link: '/integrations/' },

@@ -4,7 +4,10 @@ Panduan ini membantu Anda menerbitkan website RAnS Booking baru untuk organisasi
 
 > **Penting:** Gunakan resource Google dan Cloudflare milik organisasi. Jangan memakai ulang deployment Apps Script, spreadsheet, OAuth client, webhook secret, Worker, atau kredensial produksi milik organisasi lain. Jangan pernah menyimpan secret di repository. Untuk pengujian, gunakan spreadsheet dan deployment Apps Script staging yang terpisah.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Sebelum mulai](#sebelum-mulai)
 - [Pilih jalur instalasi](#pilih-jalur-instalasi)
@@ -14,7 +17,11 @@ Panduan ini membantu Anda menerbitkan website RAnS Booking baru untuk organisasi
 - [Urutan yang disarankan](#urutan-yang-disarankan)
 - [Dokumentasi terkait](#dokumentasi-terkait)
 
+</details>
+
 ## Sebelum mulai
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan GitHub milik organisasi. Beberapa langkah menggunakan terminal untuk menjalankan perintah. Jika ini pertama kalinya Anda memasang RAnS dan belum terbiasa dengan tools tersebut, minta administrator teknis mendampingi proses instalasi.
 
@@ -22,10 +29,14 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 ## Pilih jalur instalasi
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 - **Environment baru:** Mulai dari Fase 1 dan ikuti urutannya. Selesaikan Fase 1 sampai 5 untuk menjalankan sistem booking inti. Fase 6 menambahkan otomatisasi deployment dan serah terima operasional.
 - **Deployment yang sudah berjalan atau penggantian komponen:** Buka fase yang membahas komponen terkait saja. Pertahankan kepemilikan resource dan kredensial yang sudah digunakan, lalu verifikasi komponen yang diubah dengan pemeriksaan read-only. Jangan mengulang setup awal atau mengubah resource produksi kecuali memang diperlukan dan sudah mendapat persetujuan.
 
 ## Tahapan instalasi
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 | Fase | Yang dikerjakan | Hasil |
 |---|---|---|
@@ -38,9 +49,13 @@ Anda memerlukan seseorang yang memiliki akses ke akun Google, Cloudflare, dan Gi
 
 ## Apa saja yang akan disiapkan?
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Anda tidak perlu memahami cara kerja internal setiap komponen untuk memasangnya. Langkah-langkah instalasi akan menghubungkan semuanya. Bagian ini menjelaskan fungsi utama setiap komponen dengan bahasa sederhana.
 
 ## Komponen yang di-deploy
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 | Komponen | Fungsi | Lokasi berjalan |
 |---|---|---|
@@ -66,6 +81,8 @@ Website menggunakan Cloudflare untuk meneruskan request booking ke backend Googl
 
 ## Urutan yang disarankan
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 1. Untuk instalasi baru, selesaikan setiap fase secara berurutan.
 2. Jangan lanjut jika pemeriksaan pada fase saat ini masih gagal.
 3. Simpan kredensial di password manager yang disetujui dan atur secret hanya pada layanan yang ditentukan.
@@ -73,8 +90,12 @@ Website menggunakan Cloudflare untuk meneruskan request booking ke backend Googl
 
 ## Dokumentasi terkait
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 - [Environment variables dan secrets](/id/ENVIRONMENT_VARIABLES)
 - [Arsitektur](/id/ARCHITECTURE)
 - [Autentikasi dan hak akses](/id/AUTHENTICATION)
 - [Integrasi AI Agent](/id/AI_AGENT)
 - [Panduan Operasional](/id/OPERATION-RUNBOOK)
+
+

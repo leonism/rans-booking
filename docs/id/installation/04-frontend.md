@@ -2,7 +2,10 @@
 
 Sekarang terbitkan website. Inilah alamat yang akan dibuka pengunjung untuk membuat booking dan administrator untuk login.
 
-**Di halaman ini**
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
 
 - [Apa itu Cloudflare Pages dan alamat gateway?](#apa-itu-cloudflare-pages-dan-alamat-gateway)
 - [Sebelum mulai](#sebelum-mulai)
@@ -13,7 +16,11 @@ Sekarang terbitkan website. Inilah alamat yang akan dibuka pengunjung untuk memb
 - [Periksa hasil Fase 4](#periksa-hasil-fase-4)
 - [Langkah berikutnya](#langkah-berikutnya)
 
+</details>
+
 ## Apa itu Cloudflare Pages dan alamat gateway?
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 **Cloudflare Pages** adalah layanan untuk menayangkan website yang dibuka orang melalui browser. **Worker** dari Fase 3 menangani request yang dikirim website ke sistem booking.
 
@@ -21,9 +28,13 @@ Pengaturan `RANS_BOOKING_GATEWAY_ORIGIN` memberi tahu Pages alamat Worker yang h
 
 ## Sebelum mulai
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Selesaikan Fase 3. Siapkan alamat Worker dan Google Sign-In Client ID. Keduanya merupakan informasi koneksi, bukan password. Jangan pernah memasukkan dua password rahasia backend ke pengaturan build website.
 
 ## Deploy frontend dan Pages Functions
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 ### Buat project Pages
 
@@ -59,8 +70,14 @@ Pages Functions mem-proxy API browser same-origin ke Worker. Proxy Pages `/mcp` 
 
 ## Periksa hasil Fase 4
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Buka alamat Cloudflare Pages melalui browser. Halaman booking publik seharusnya sudah tampil. Alamat `/api/health` harus memberikan respons berhasil, dan `/buna/` harus menampilkan pilihan Google Sign-In. Website sudah terbit, tetapi selesaikan Fase 5 sebelum mengundang pengunjung menggunakannya.
 
 ## Langkah berikutnya
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Lanjutkan ke [Fase 5: Inisialisasi Sistem](/id/installation/05-initialize).
+
+

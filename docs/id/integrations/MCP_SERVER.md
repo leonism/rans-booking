@@ -7,7 +7,24 @@ Discovery card: `GET /server-card`, `/mcp/server-card`, atau `/.well-known/mcp-s
 
 Server diimplementasikan di `workers/booking-mcp` menggunakan `@modelcontextprotocol/sdk` dan berbagi `src/service.ts` dengan REST API. Server bersifat stateless (`sessionIdGenerator` dinonaktifkan, respons JSON). Tidak ada tool administrator yang diekspos.
 
+## Daftar Isi
+
+<details>
+<summary>Tampilkan / sembunyikan</summary>
+
+- [Tool yang tersedia (tepat enam)](#tool-yang-tersedia-tepat-enam)
+  - [Validasi argumen](#validasi-argumen)
+- [Alur konfirmasi untuk tool yang mengubah data](#alur-konfirmasi-untuk-tool-yang-mengubah-data)
+- [Capability auth dan privasi](#capability-auth-dan-privasi)
+- [Contoh alur JSON-RPC](#contoh-alur-json-rpc)
+- [Nama tool lama](#nama-tool-lama)
+- [Verifikasi lokal](#verifikasi-lokal)
+
+</details>
+
 ## Tool yang tersedia (tepat enam)
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 | Tool | Auth | Annotation | Perilaku |
 |---|---|---|---|
@@ -27,6 +44,8 @@ Setiap tool memiliki skema Zod ketat (`additionalProperties: false`). Argumen di
 Argumen tidak valid menghasilkan MCP `isError: true` dengan payload terstruktur yang aman. Backend tidak dipanggil jika validasi skema gagal.
 
 ## Alur konfirmasi untuk tool yang mengubah data
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 Tool `create_booking`, `reschedule_booking`, dan `cancel_booking` memerlukan konfirmasi manusia eksplisit yang ditegakkan server-side.
 
@@ -56,11 +75,15 @@ Konfigurasi: atur `MCP_CONFIRMATION_SECRET` sebagai Worker secret high-entropy y
 
 ## Capability auth dan privasi
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Tool `lookup_booking`, `reschedule_booking`, dan `cancel_booking` memerlukan `bookingId` dan `confirmationCode`. ID atau kode yang salah menghasilkan `NOT_FOUND` generik.
 
 Respons tidak menyertakan `confirmationCode`, catatan admin, PII pengunjung lain, atau konfigurasi privat.
 
 ## Contoh alur JSON-RPC
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 Inisialisasi:
 
@@ -112,9 +135,13 @@ Konfirmasi menggunakan `confirmationToken` yang dikembalikan, dengan argumen sam
 
 ## Nama tool lama
 
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
 Nama lama (`booking_get_rules`, `booking_list_slots`, `booking_create`, `booking_get`, `booking_reschedule`, `booking_cancel`) sudah dihapus. Client wajib menggunakan enam nama tool di atas.
 
 ## Verifikasi lokal
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
 
 ```bash
 cd workers/booking-mcp
@@ -122,3 +149,5 @@ npm run typecheck
 npx wrangler dev
 # hubungkan MCP inspector atau client ke http://localhost:8787/mcp
 ```
+
+
