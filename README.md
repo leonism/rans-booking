@@ -540,7 +540,7 @@ The public form, confirmation emails, Google Calendar, RBAC, and audit trail are
 
 [↑ Back to TOC](#table-of-contents)
 
-The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna/` and deep links.
+The frontend is a static Vite SPA (`dist/`). Cloudflare Pages provides its automatic SPA fallback when no top-level `404.html` is present, so an explicit catch-all rewrite is unnecessary. Vercel requires its own rewrite configuration.
 
 ### 12.1 Cloudflare Pages
 
@@ -549,7 +549,7 @@ The frontend is a static Vite SPA (`dist/`). SPA fallback is required for `/buna
 - **Build command:** `npm run build`
 - **Output directory:** `dist`
 - **Env vars:** `VITE_GOOGLE_CLIENT_ID`, `VITE_WEBHOOK_URL` (recommended)
-- **SPA fallback:** `public/_redirects` is included in repo (`/* /index.html 200`).
+- **SPA fallback:** Cloudflare Pages automatically serves the SPA entry point for unmatched paths when no top-level `404.html` is present. `public/_redirects` contains only the explicit `/docs` and `/buna` trailing-slash redirects.
 
 ### 12.2 Vercel
 
