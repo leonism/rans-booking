@@ -4,7 +4,7 @@ RAnS Booking menyediakan tool booking publik untuk asisten AI yang bertindak ata
 
 ## Arsitektur produksi
 
-AI client terhubung ke Cloudflare Worker di `https://<worker-host>/mcp` menggunakan Streamable HTTP. Pages Functions website mem-proxy request same-origin `/api/*` ke Worker yang sama melalui variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`.
+Aplikasi AI terhubung ke Cloudflare Worker di `https://<worker-host>/mcp` menggunakan Streamable HTTP. Pages Functions website mem-proxy request same-origin `/api/*` ke Worker yang sama melalui variable runtime Pages `RANS_BOOKING_GATEWAY_ORIGIN`.
 
 Kedua surface menggunakan `workers/booking-mcp/src/service.ts` dan meneruskan operasi produksi ke Apps Script Web App `/exec`. Apps Script memvalidasi webhook secret, menerapkan aturan booking dan ScriptLock, lalu menulis Google Sheets. Gmail dan Calendar menjadi side effect Apps Script jika diaktifkan.
 
@@ -15,7 +15,7 @@ Browser   -> Pages /api/* -> Worker REST -> BookingService -> Apps Script /exec
 
 Untuk deployment baru, ikuti [Panduan Instalasi Baru](./INSTALLATION.md). Untuk kepemilikan konfigurasi, lihat [Environment Variables](./ENVIRONMENT_VARIABLES.md).
 
-## Tool publik
+## Tool yang tersedia untuk pengunjung
 
 Remote Worker menyediakan tepat enam tool:
 
@@ -30,7 +30,7 @@ Remote Worker menyediakan tepat enam tool:
 
 Tidak ada login admin, data admin, pengelolaan RBAC, edit konfigurasi, atau log internal yang diekspos melalui MCP publik.
 
-## Alur booking end-to-end
+## Alur pemesanan dari awal sampai selesai
 
 1. Panggil `get_booking_config` dan baca tujuan yang diizinkan, tanggal, jam operasional, batas pengunjung, kebijakan, serta flag self-service publik.
 2. Minta detail pengunjung yang belum tersedia. Jangan mengarang nama, kontak, organisasi, tujuan, tanggal, atau waktu.
@@ -41,7 +41,7 @@ Tidak ada login admin, data admin, pengelolaan RBAC, edit konfigurasi, atau log 
 7. Ulangi `create_booking` dengan argumen identik ditambah `confirm: true` dan token yang dikembalikan. Jangan mengubah field antara preview dan konfirmasi.
 8. Sampaikan hasil booking dan teruskan Booking ID serta Confirmation Code secara aman. Confirmation code adalah bearer capability dan harus diperlakukan sebagai rahasia.
 
-### Pengelolaan booking yang sudah ada
+### Mengelola pemesanan yang sudah dibuat
 
 Untuk lookup, reschedule, atau cancel:
 
@@ -53,7 +53,7 @@ Untuk lookup, reschedule, atau cancel:
 6. Ulangi pemanggilan yang sama dengan argumen identik, `confirm: true`, dan token dari preview.
 7. Laporkan hasil. Jangan tampilkan confirmation code dalam transcript umum atau log.
 
-## Konfirmasi dan idempotency
+## Konfirmasi dan pencegahan proses ganda
 
 Worker mewajibkan preview/konfirmasi untuk `create_booking`, `reschedule_booking`, dan `cancel_booking`.
 
@@ -66,7 +66,7 @@ Worker mewajibkan preview/konfirmasi untuk `create_booking`, `reschedule_booking
 
 Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan hasil awal. Key yang sama dengan payload berbeda akan ditolak.
 
-## Capability authentication dan privasi
+## Autentikasi berbasis capability dan privasi
 
 - Discovery, config, slot, dan create tidak memerlukan akun pengunjung.
 - Lookup, reschedule, dan cancel memerlukan `bookingId` dan `confirmationCode`.
@@ -74,7 +74,7 @@ Mutasi berulang dengan idempotency key dan payload sama seharusnya mengembalikan
 - Hasil publik disanitasi dengan allowlist. Respons tidak mengembalikan PII pengunjung lain, catatan admin, field internal sheet, webhook secret, atau confirmation code dari respons lookup/mutasi.
 - API publik bukan API admin. Jangan mengotomasi operasi administrator melalui tool ini.
 
-## Koneksi Remote MCP
+## Menghubungkan Remote MCP
 
 Gunakan endpoint remote Streamable HTTP:
 
@@ -103,7 +103,7 @@ claude mcp list
 
 Untuk ChatGPT, gunakan setup MCP/custom connector yang tersedia pada akun dan masukkan endpoint remote yang sama. Ketersediaan connector dan UI dapat berbeda menurut plan dan workspace.
 
-## Alternatif lokal stdio
+## Alternatif koneksi lokal melalui stdio
 
 Repository memiliki adapter stdio lokal ringan `scripts/mcp-booking-server.mjs`. Ini berguna untuk development lokal dan MCP client yang menjalankan proses lokal:
 
@@ -131,7 +131,7 @@ Worker menyediakan:
 
 Endpoint REST langsung tidak menerapkan protokol signed preview-token MCP. REST client wajib memperoleh persetujuan eksplisit manusia sebelum mengirim request yang mengubah state.
 
-## Konfigurasi operasional
+## Pengaturan operasional
 
 Worker produksi memerlukan:
 

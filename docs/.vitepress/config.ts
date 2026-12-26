@@ -93,9 +93,9 @@ function pairRoute(routePath: string): { en: string; id: string } {
 
 const navEn = [
   { text: 'Visitor', link: '/USERGUIDE' },
-  { text: 'Admin', link: '/ADMIN-GUIDE' },
-  { text: 'Setup', link: '/INSTALLATION' },
-  { text: 'Integrations', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+  { text: 'Administrator', link: '/administrator/' },
+  { text: 'Installation', link: '/INSTALLATION' },
+  { text: 'Integrations', link: '/integrations/' },
   { text: 'FAQ', link: '/FAQ' },
   { text: 'Troubleshooting', link: '/TROUBLESHOOTING' },
   { text: 'App', link: 'https://rans-booking.pages.dev/' },
@@ -103,132 +103,94 @@ const navEn = [
 
 const navId = [
   { text: 'Pengunjung', link: '/id/USERGUIDE' },
-  { text: 'Admin', link: '/id/ADMIN-GUIDE' },
+  { text: 'Administrator', link: '/id/administrator/' },
   { text: 'Instalasi', link: '/id/INSTALLATION' },
-  { text: 'Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
+  { text: 'Integrasi', link: '/id/integrations/' },
   { text: 'FAQ', link: '/id/FAQ' },
   { text: 'Troubleshooting', link: '/id/TROUBLESHOOTING' },
   { text: 'Aplikasi', link: 'https://rans-booking.pages.dev/' },
 ];
 
 const sidebarEn = [
-  {
-    text: 'Start Here',
-    items: [
-      { text: 'Home', link: '/' },
-      { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
-      { text: 'Visitor Guide', link: '/USERGUIDE' },
-      { text: 'Administrator Guide', link: '/ADMIN-GUIDE' },
-      { text: 'FAQ', link: '/FAQ' },
-    ],
-  },
-  {
-    text: 'Installation & Operations',
-    collapsible: true,
-    items: [
-      { text: 'Installation & Handover', link: '/INSTALLATION' },
-      { text: 'Operations Runbook', link: '/OPERATION-RUNBOOK' },
-      { text: 'Authentication & Access', link: '/AUTHENTICATION' },
-    ],
-  },
-  {
-    text: 'Integrations',
-    collapsible: true,
-    items: [
-      { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'REST API Guide', link: '/integrations/REST_API' },
-      { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
-      { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Integration Security', link: '/integrations/SECURITY' },
-    ],
-  },
-  {
-    text: 'Developer',
-    collapsible: true,
-    collapsed: true,
-    items: [
-      { text: 'Quickstart', link: '/DEVELOPMENT' },
-      { text: 'Testing & Validation', link: '/TESTING' },
-      { text: 'Architecture', link: '/ARCHITECTURE' },
-      { text: 'API Reference', link: '/API' },
-      { text: 'AI Agent / MCP', link: '/AI_AGENT' },
-      { text: 'Email & Notifications', link: '/EMAIL' },
-      { text: 'System Diagrams', link: '/DIAGRAM' },
-      { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' },
-      { text: 'Environment Variables', link: '/ENVIRONMENT_VARIABLES' },
-    ],
-  },
-  {
-    text: 'Reference',
-    collapsible: true,
-    collapsed: true,
-    items: [
-      { text: 'Product Context', link: '/PRODUCT' },
-      { text: 'Positioning', link: '/MARKETING' },
-      { text: 'Brand & Design Guidelines', link: '/DESIGN' },
-      { text: 'Glossary', link: '/GLOSSARY' },
-    ],
-  },
+  { text: 'Start Here', items: [
+    { text: 'Home', link: '/' }, { text: 'What is RAnS Booking?', link: '/INTRODUCTION' },
+    { text: 'Visitor Guide', link: '/USERGUIDE' }, { text: 'Administrator', link: '/administrator/' }, { text: 'FAQ', link: '/FAQ' },
+  ]},
+  { text: 'Administrator', collapsible: true, items: [
+    { text: 'Overview', link: '/administrator/' }, { text: 'Home', link: '/administrator/reservations' },
+    { text: 'Calendar', link: '/administrator/calendar' }, { text: 'Reservations', link: '/administrator/reservation-setup' },
+    { text: 'Notifications', link: '/administrator/notifications' }, { text: 'Activity Logs', link: '/administrator/activity-logs' },
+    { text: 'Access & Roles', link: '/administrator/access-roles' }, { text: 'Profile', link: '/administrator/profile' },
+    { text: 'Settings', link: '/administrator/system-settings' },
+  ]},
+  { text: 'Installation', collapsible: true, items: [
+    { text: 'Overview', link: '/INSTALLATION' },
+    { text: '1. Prepare the Environment', link: '/installation/01-prepare' },
+    { text: '2. Configure Google Services', link: '/installation/02-google-services' },
+    { text: '3. Deploy the Backend', link: '/installation/03-backend' },
+    { text: '4. Deploy the Frontend', link: '/installation/04-frontend' },
+    { text: '5. Initialize the System', link: '/installation/05-initialize' },
+    { text: '6. Automation and Maintenance', link: '/installation/06-automation' },
+  ]},
+  { text: 'Integrations', collapsible: true, items: [
+    { text: 'Overview', link: '/integrations/' },
+    { text: 'Integration Architecture', link: '/integrations/INTEGRATION_ARCHITECTURE' },
+    { text: 'REST API Guide', link: '/integrations/REST_API' }, { text: 'Remote MCP Server', link: '/integrations/MCP_SERVER' },
+    { text: 'ChatGPT Integration', link: '/integrations/CHATGPT_INTEGRATION' }, { text: 'AI Agent Integration', link: '/AI_AGENT' },
+    { text: 'Integration Security', link: '/integrations/SECURITY' },
+  ]},
+  { text: 'Developer', collapsible: true, collapsed: true, items: [
+    { text: 'Overview', link: '/developer/' }, { text: 'Quickstart', link: '/DEVELOPMENT' }, { text: 'Testing & Validation', link: '/TESTING' },
+    { text: 'Architecture', link: '/ARCHITECTURE' }, { text: 'Authentication & Access', link: '/AUTHENTICATION' },
+    { text: 'Operations Runbook', link: '/OPERATION-RUNBOOK' }, { text: 'API Reference', link: '/API' },
+    { text: 'Email & Notifications', link: '/EMAIL' }, { text: 'System Diagrams', link: '/DIAGRAM' },
+    { text: 'Admin UI Patterns', link: '/ADMIN_UI_PATTERNS' }, { text: 'Environment Variables', link: '/ENVIRONMENT_VARIABLES' },
+  ]},
+  { text: 'Reference', collapsible: true, collapsed: true, items: [
+    { text: 'Overview', link: '/reference/' }, { text: 'Product Context', link: '/PRODUCT' }, { text: 'Positioning', link: '/MARKETING' },
+    { text: 'Brand & Design Guidelines', link: '/DESIGN' }, { text: 'Glossary', link: '/GLOSSARY' },
+  ]},
 ];
 
 const sidebarId = [
-  {
-    text: 'Mulai di Sini',
-    items: [
-      { text: 'Beranda', link: '/id/' },
-      { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
-      { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' },
-      { text: 'Panduan Administrator', link: '/id/ADMIN-GUIDE' },
-      { text: 'FAQ', link: '/id/FAQ' },
-    ],
-  },
-  {
-    text: 'Instalasi & Operasional',
-    collapsible: true,
-    items: [
-      { text: 'Instalasi & Handover', link: '/id/INSTALLATION' },
-      { text: 'Runbook Operasional', link: '/id/OPERATION-RUNBOOK' },
-      { text: 'Autentikasi & Akses', link: '/id/AUTHENTICATION' },
-    ],
-  },
-  {
-    text: 'Integrasi',
-    collapsible: true,
-    items: [
-      { text: 'Arsitektur Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
-      { text: 'Panduan REST API', link: '/id/integrations/REST_API' },
-      { text: 'Server MCP Remote', link: '/id/integrations/MCP_SERVER' },
-      { text: 'Integrasi ChatGPT', link: '/id/integrations/CHATGPT_INTEGRATION' },
-      { text: 'Keamanan Integrasi', link: '/id/integrations/SECURITY' },
-    ],
-  },
-  {
-    text: 'Developer',
-    collapsible: true,
-    collapsed: true,
-    items: [
-      { text: 'Quickstart', link: '/id/DEVELOPMENT' },
-      { text: 'Pengujian & Validasi', link: '/id/TESTING' },
-      { text: 'Arsitektur', link: '/id/ARCHITECTURE' },
-      { text: 'Referensi API', link: '/id/API' },
-      { text: 'AI Agent / MCP', link: '/id/AI_AGENT' },
-      { text: 'Email & Notifikasi', link: '/id/EMAIL' },
-      { text: 'Diagram Sistem', link: '/id/DIAGRAM' },
-      { text: 'Pola UI Admin', link: '/id/ADMIN_UI_PATTERNS' },
-      { text: 'Environment Variables', link: '/id/ENVIRONMENT_VARIABLES' },
-    ],
-  },
-  {
-    text: 'Referensi',
-    collapsible: true,
-    collapsed: true,
-    items: [
-      { text: 'Konteks Produk', link: '/id/PRODUCT' },
-      { text: 'Positioning', link: '/id/MARKETING' },
-      { text: 'Panduan Brand & Desain', link: '/id/DESIGN' },
-      { text: 'Glosarium', link: '/id/GLOSSARY' },
-    ],
-  },
+  { text: 'Mulai di Sini', items: [
+    { text: 'Beranda', link: '/id/' }, { text: 'Mengenal RAnS Booking', link: '/id/INTRODUCTION' },
+    { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' }, { text: 'Administrator', link: '/id/administrator/' }, { text: 'FAQ', link: '/id/FAQ' },
+  ]},
+  { text: 'Administrator', collapsible: true, items: [
+    { text: 'Ringkasan', link: '/id/administrator/' }, { text: 'Beranda', link: '/id/administrator/reservations' },
+    { text: 'Kalender', link: '/id/administrator/calendar' }, { text: 'Reservasi', link: '/id/administrator/reservation-setup' },
+    { text: 'Notifikasi', link: '/id/administrator/notifications' }, { text: 'Log Aktivitas', link: '/id/administrator/activity-logs' },
+    { text: 'Akses & Peran', link: '/id/administrator/access-roles' }, { text: 'Profil', link: '/id/administrator/profile' },
+    { text: 'Pengaturan', link: '/id/administrator/system-settings' },
+  ]},
+  { text: 'Instalasi', collapsible: true, items: [
+    { text: 'Gambaran Umum', link: '/id/INSTALLATION' },
+    { text: '1. Persiapan Environment', link: '/id/installation/01-prepare' },
+    { text: '2. Konfigurasi Layanan Google', link: '/id/installation/02-google-services' },
+    { text: '3. Deploy Backend', link: '/id/installation/03-backend' },
+    { text: '4. Deploy Frontend', link: '/id/installation/04-frontend' },
+    { text: '5. Inisialisasi Sistem', link: '/id/installation/05-initialize' },
+    { text: '6. Otomatisasi dan Pemeliharaan', link: '/id/installation/06-automation' },
+  ]},
+  { text: 'Integrasi', collapsible: true, items: [
+    { text: 'Gambaran Umum', link: '/id/integrations/' },
+    { text: 'Arsitektur Integrasi', link: '/id/integrations/INTEGRATION_ARCHITECTURE' },
+    { text: 'Panduan REST API', link: '/id/integrations/REST_API' }, { text: 'Server MCP Remote', link: '/id/integrations/MCP_SERVER' },
+    { text: 'Integrasi ChatGPT', link: '/id/integrations/CHATGPT_INTEGRATION' }, { text: 'Integrasi AI Agent', link: '/id/AI_AGENT' },
+    { text: 'Keamanan Integrasi', link: '/id/integrations/SECURITY' },
+  ]},
+  { text: 'Pengembang', collapsible: true, collapsed: true, items: [
+    { text: 'Gambaran Umum', link: '/id/developer/' }, { text: 'Panduan Memulai', link: '/id/DEVELOPMENT' }, { text: 'Pengujian & Validasi', link: '/id/TESTING' },
+    { text: 'Arsitektur', link: '/id/ARCHITECTURE' }, { text: 'Autentikasi & Hak Akses', link: '/id/AUTHENTICATION' },
+    { text: 'Panduan Operasional', link: '/id/OPERATION-RUNBOOK' }, { text: 'Referensi API', link: '/id/API' },
+    { text: 'Email & Notifikasi', link: '/id/EMAIL' }, { text: 'Diagram Sistem', link: '/id/DIAGRAM' },
+    { text: 'Pola UI Administrator', link: '/id/ADMIN_UI_PATTERNS' }, { text: 'Environment Variables', link: '/id/ENVIRONMENT_VARIABLES' },
+  ]},
+  { text: 'Referensi', collapsible: true, collapsed: true, items: [
+    { text: 'Gambaran Umum', link: '/id/reference/' }, { text: 'Gambaran Produk', link: '/id/PRODUCT' }, { text: 'Positioning', link: '/id/MARKETING' },
+    { text: 'Panduan Identitas & Desain', link: '/id/DESIGN' }, { text: 'Glosarium', link: '/id/GLOSSARY' },
+  ]},
 ];
 
 export default withMermaid(defineConfig({
