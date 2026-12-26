@@ -139,3 +139,38 @@ Provide only the minimum non-sensitive diagnostic information:
 - Whether the issue affects one user or multiple users.
 
 Never include passwords, confirmation codes, full visitor records, access tokens, webhook secrets, or screenshots that expose personal data.
+
+
+## Administrator reference
+
+The visible administrator tabs are **Home**, **Calendar**, **Reservations**, **Notifications**, **Activity Logs**, **Access & Roles**, **Profile**, and **Settings**. Available tabs/actions depend on assigned permissions.
+
+| Permission | Purpose |
+|---|---|
+| `bookings.view` | Home tab visibility and reservation viewing |
+| `bookings.create`, `bookings.edit`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` | Reservation creation, changes, lifecycle actions, and export |
+| `calendar.view`, `calendar.manage` | Calendar visibility and management |
+| `config.view`, `config.edit`, `config.manage_integrations` | Configuration visibility, edits, and integration management |
+| `emails.view`, `emails.send_test` | Notification settings visibility and test email |
+| `audit.view`, `audit.export` | Activity log visibility and export |
+| `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` | Administrator account operations |
+| `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` | Role and permission operations |
+| `system.view`, `system.manage_sessions` | System settings and session management |
+
+Effective access depends on assigned permissions, not only the role label. Viewing, creating, editing, deleting, assigning permissions, and exporting may be checked separately. Check existing reservations before changing availability, quotas, or policies. A date closure does not cancel existing reservations. Treat visitor details, audit exports, and integration settings as sensitive. Never share passwords, confirmation codes, API tokens, webhook secrets, or credential-bearing URLs.
+
+### Additional administrator checks
+
+| Symptom | Checks |
+|---|---|
+| Save reports offline or an error | Check the connection/data mode and sync indicator. Reopen the section and verify the saved value before retrying. |
+| A reservation is missing | Clear Home search/status filters, refresh, and check the selected date or status. |
+| Date or time looks incorrect | Check the configured timezone and display format, then compare the booking's stored visit date/time. |
+| A calendar date is unexpectedly unavailable | Review operating days/hours, break hours, blocked dates, recurring closures, special events, and quota/capacity. |
+| Audit export is unavailable | Confirm that audit records are available and the account has `audit.export`. |
+| A user or role section is missing | Confirm `users.view` or `roles.view`; each section can be permission-filtered independently. |
+| Integration settings cannot be changed | Confirm `config.manage_integrations` and the relevant configuration access. Do not bypass the UI or expose credentials. |
+
+Main-tab visibility is also permission-filtered: Home uses `bookings.view`; Calendar uses `calendar.view`; Reservations and Settings use `config.view`; Notifications uses `config.view` or `emails.view`; Activity Logs uses `audit.view`; Access & Roles uses `users.view` or `roles.view`. Profile is available to signed-in administrators.
+
+For task instructions, see the [Administrator guide](./administrator/).

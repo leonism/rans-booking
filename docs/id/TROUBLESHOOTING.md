@@ -139,3 +139,38 @@ Berikan hanya informasi diagnostik minimum yang tidak sensitif:
 - Apakah kendala dialami satu pengguna atau beberapa pengguna.
 
 Jangan sertakan password, kode konfirmasi, data pengunjung lengkap, access token, webhook secret, atau screenshot yang menampilkan data pribadi.
+
+
+## Referensi administrator
+
+Tab administrator yang terlihat adalah **Beranda**, **Kalender**, **Reservasi**, **Notifikasi**, **Log Aktivitas**, **Akses & Peran**, **Profil**, dan **Pengaturan**. Tab/tindakan bergantung pada permission akun.
+
+| Permission | Tujuan |
+|---|---|
+| `bookings.view` | Visibilitas tab Beranda dan melihat reservasi |
+| `bookings.create`, `bookings.edit`, `bookings.approve`, `bookings.decline`, `bookings.cancel`, `bookings.complete`, `bookings.reschedule`, `bookings.export` | Membuat, mengubah, menjalankan tindakan siklus, dan mengekspor reservasi |
+| `calendar.view`, `calendar.manage` | Visibilitas dan pengelolaan kalender |
+| `config.view`, `config.edit`, `config.manage_integrations` | Melihat konfigurasi, mengedit, dan mengelola integrasi |
+| `emails.view`, `emails.send_test` | Melihat pengaturan notifikasi dan mengirim email uji |
+| `audit.view`, `audit.export` | Melihat dan mengekspor log aktivitas |
+| `users.view`, `users.create`, `users.edit`, `users.suspend`, `users.delete`, `users.assign_roles` | Operasi akun administrator |
+| `roles.view`, `roles.create`, `roles.edit`, `roles.delete`, `roles.assign_permissions` | Operasi role dan permission |
+| `system.view`, `system.manage_sessions` | Pengaturan sistem dan pengelolaan sesi |
+
+Akses efektif bergantung pada permission yang ditetapkan, bukan hanya label role. Melihat, membuat, mengedit, menghapus, menetapkan permission, dan mengekspor dapat diperiksa secara terpisah. Periksa reservasi sebelum mengubah ketersediaan, kuota, atau kebijakan. Penutupan tanggal tidak membatalkan reservasi yang ada. Perlakukan detail pengunjung, ekspor audit, dan pengaturan integrasi sebagai informasi sensitif. Jangan membagikan password, kode konfirmasi, API token, secret webhook, atau URL yang memuat kredensial.
+
+### Pemeriksaan administrator tambahan
+
+| Gejala | Pemeriksaan |
+|---|---|
+| Simpan menampilkan offline atau error | Periksa koneksi/mode data dan indikator sinkronisasi. Buka kembali bagian dan verifikasi nilai sebelum mencoba lagi. |
+| Reservasi tidak ditemukan | Hapus filter pencarian/status di Beranda, segarkan data, lalu periksa tanggal atau status yang dipilih. |
+| Tanggal atau jam terlihat salah | Periksa zona waktu dan format tampilan, lalu bandingkan dengan tanggal/jam kunjungan pada data booking. |
+| Tanggal kalender tidak tersedia tanpa dugaan penyebab | Periksa hari/jam operasional, jam istirahat, tanggal blokir, penutupan berulang, acara khusus, dan kuota/kapasitas. |
+| Ekspor audit tidak tersedia | Pastikan catatan audit tersedia dan akun memiliki `audit.export`. |
+| Bagian pengguna atau role tidak terlihat | Pastikan ada `users.view` atau `roles.view`; tiap bagian dapat difilter permission secara terpisah. |
+| Pengaturan integrasi tidak dapat diubah | Pastikan `config.manage_integrations` dan akses konfigurasi terkait. Jangan melewati antarmuka atau mengungkap kredensial. |
+
+Visibilitas tab utama juga mengikuti permission: Beranda menggunakan `bookings.view`; Kalender menggunakan `calendar.view`; Reservasi dan Pengaturan menggunakan `config.view`; Notifikasi menggunakan `config.view` atau `emails.view`; Log Aktivitas menggunakan `audit.view`; Akses & Peran menggunakan `users.view` atau `roles.view`. Profil tersedia bagi administrator yang sudah login.
+
+Untuk instruksi tugas, lihat [Panduan Administrator](./administrator/).
