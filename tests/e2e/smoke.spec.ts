@@ -90,3 +90,28 @@ test('mobile docs appearance menu closes the expanded navigation pane', async ({
   await expect(appearanceMenu.getByRole('menuitemradio', { name: 'Dark' })).toBeVisible();
   await expect(appearanceMenu.getByRole('menuitemradio', { name: 'System' })).toBeVisible();
 });
+
+test('docs home links, hero accent, and mobile pressed-link styling stay on brand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/');
+
+  const administratorButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'Administrator guide' });
+  await expect(administratorButton).toHaveAttribute('href', /\/docs\/administrator\/$/);
+
+  const brandButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'What is RAnS Booking?' });
+  const buttonBackground = await brandButton.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const heroHighlight = page.locator('.rans-hero-highlight').first();
+  await expect(heroHighlight).toBeVisible();
+  const highlightColor = await heroHighlight.evaluate((el) => getComputedStyle(el).color);
+  expect(highlightColor).toBe(buttonBackground);
+
+  const mobileTapHighlight = await administratorButton.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'));
+  expect(mobileTapHighlight).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('Indonesian docs home points to the localized administrator guide', async ({ page }) => {
+  await page.goto('/docs/id/');
+
+  const administratorButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'Panduan administrator' });
+  await expect(administratorButton).toHaveAttribute('href', /\/docs\/id\/administrator\/$/);
+});

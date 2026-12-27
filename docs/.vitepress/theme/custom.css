@@ -2175,11 +2175,17 @@ html.dark .VPNavBarTranslations .button:hover { background: var(--vp-c-bg-elv); 
 
 /* Homepage polish: consistent card heights and pink hero emphasis. */
 .rans-hero-highlight {
-  color: var(--rans-accent) !important;
-  -webkit-text-fill-color: var(--rans-accent) !important;
+  color: var(--rans-brand-primary) !important;
+  -webkit-text-fill-color: var(--rans-brand-primary) !important;
 }
 .VPFeatures .items { align-items: stretch; }
 .VPFeatures .item { display: flex; }
 .VPFeature { height: 100%; }
 .rans-link-grid { align-items: stretch; grid-auto-rows: 1fr; }
 .rans-link-card { height: 100%; }
+
+/* Mobile links: remove the browser's green pressed/tap highlight across docs pages. */
+@media (max-width: 767px) {
+  a, a * { -webkit-tap-highlight-color: transparent; }
+  a:active { background-color: transparent !important; }
+}
