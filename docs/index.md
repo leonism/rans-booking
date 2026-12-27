@@ -16,7 +16,7 @@ hero:
       link: /INTRODUCTION
     - theme: alt
       text: Administrator guide
-      link: /ADMIN-GUIDE
+      link: /administrator/
 
 features:
   - title: Visitors
@@ -24,7 +24,7 @@ features:
     link: /USERGUIDE
   - title: Staff & Administrators
     details: Review reservations, manage daily operations, and understand account access.
-    link: /ADMIN-GUIDE
+    link: /administrator/
   - title: Installation & Operations
     details: Set up the system, configure its services, and verify a deployment.
     link: /INSTALLATION
@@ -62,7 +62,7 @@ features:
     <ul class="rans-home-list">
       <li><a href="/docs/FAQ">Frequently asked questions</a> for common situations.</li>
       <li><a href="/docs/TROUBLESHOOTING">Troubleshooting</a> for step-by-step checks when something does not work.</li>
-      <li><a href="/docs/ADMIN-GUIDE">Administrator guide</a> for staff workflows.</li>
+      <li><a href="/docs/administrator/">Administrator guide</a> for staff workflows.</li>
       <li><a href="/docs/INSTALLATION">Installation guide</a> for setup and handover.</li>
       <li><a href="/docs/integrations/REST_API">REST API guide</a> for external services.</li>
     </ul>

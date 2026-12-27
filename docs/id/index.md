@@ -16,7 +16,7 @@ hero:
       link: /id/INTRODUCTION
     - theme: alt
       text: Panduan administrator
-      link: /id/ADMIN-GUIDE
+      link: /id/administrator/
 
 features:
   - title: Pengunjung
@@ -24,7 +24,7 @@ features:
     link: /id/USERGUIDE
   - title: Pengurus & Administrator
     details: Tinjau reservasi, kelola operasional harian, dan pahami akses akun.
-    link: /id/ADMIN-GUIDE
+    link: /id/administrator/
   - title: Instalasi & Operasional
     details: Siapkan sistem, konfigurasi layanan, dan verifikasi deployment.
     link: /id/INSTALLATION
@@ -62,7 +62,7 @@ features:
     <ul class="rans-home-list">
       <li><a href="/docs/id/FAQ">Pertanyaan umum</a> untuk situasi yang sering ditemui.</li>
       <li><a href="/docs/id/TROUBLESHOOTING">Pemecahan masalah</a> untuk pemeriksaan langkah demi langkah saat terjadi kendala.</li>
-      <li><a href="/docs/id/ADMIN-GUIDE">Panduan administrator</a> untuk alur kerja tim.</li>
+      <li><a href="/docs/id/administrator/">Panduan administrator</a> untuk alur kerja tim.</li>
       <li><a href="/docs/id/INSTALLATION">Panduan instalasi</a> untuk setup dan handover.</li>
       <li><a href="/docs/id/integrations/REST_API">Panduan REST API</a> untuk layanan eksternal.</li>
     </ul>
