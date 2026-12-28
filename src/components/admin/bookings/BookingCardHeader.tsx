@@ -104,15 +104,15 @@ export const BookingCardHeader: React.FC<BookingCardHeaderProps> = ({
   });
 
   return (
-    <header className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
+    <header className="flex flex-wrap items-center gap-1.5 min-[400px]:flex-nowrap sm:gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         <span
-          className={`inline-flex min-h-[26px] shrink-0 items-center rounded-lg bg-brand-light px-2 font-mono text-[10px] font-medium tracking-tight text-brand-dark whitespace-nowrap sm:min-h-[28px] sm:px-2.5 sm:text-[length:var(--text-11)] ${
+          className={`inline-flex min-h-[26px] min-w-0 max-w-full items-center rounded-lg bg-brand-light px-2 font-mono text-[10px] font-medium tracking-tight text-brand-dark sm:min-h-[28px] sm:px-2.5 sm:text-[length:var(--text-11)] ${
             compact ? 'min-h-[24px] px-1.5 text-[10px]' : ''
           }`}
           title={booking.id}
         >
-          {booking.id}
+          <span className="truncate min-[400px]:overflow-visible min-[400px]:whitespace-nowrap">{booking.id}</span>
         </span>
         <CopyBookingIdButton
           value={booking.id}

@@ -41,7 +41,7 @@ export const ActivityLogsTab: React.FC<ActivityLogsTabProps> = ({ onFetchLogs, c
             <History className="h-4 w-4 text-brand-dark" aria-hidden="true" />
             <span>{String(t('admin.nav.logs'))}</span>
           </h2>
-          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-[length:var(--text-13)]">{tr('Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.')}</p>
+          <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:block sm:text-[length:var(--text-13)]">{tr('Jejak audit autentikasi, perubahan akses, reservasi, konfigurasi, dan otomasi.')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
