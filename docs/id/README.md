@@ -69,6 +69,8 @@ npm run dev
 - App: <http://localhost:3000>
 - Admin: <http://localhost:3000/buna/>
 
+Untuk dev lokal berbasis spreadsheet/GAS, set `RANS_BOOKING_WEBHOOK_URL` (+ `RANS_BOOKING_WEBHOOK_SECRET` bila wajib) di `.env`, lalu restart server. Express lokal akan melaporkan `mode:"webhook"` dan data diambil dari GAS/Spreadsheet.
+
 Untuk deployment, kontrak API, arsitektur, auth, dan troubleshooting lengkap, lihat:
 - [Panduan Instalasi Baru](./INSTALLATION.md)
 - [Environment Variables](./ENVIRONMENT_VARIABLES.md)

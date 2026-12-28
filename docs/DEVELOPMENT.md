@@ -53,7 +53,7 @@ The development server can use the configured webhook. A local browser can also 
 2. Do not add a production Apps Script `/exec` URL or production gateway origin.
 3. Keep `RANS_DEV_AUTH="false"` unless a specific, reviewed test requires the legacy local auth bridge.
 4. Use a fresh browser profile for local work, or remove the old `rans-config` entry from that local origin's browser storage.
-5. Start the server and check `http://localhost:3000/api/health`. For the isolated local Express path, expect `mode: "api"`. If it reports `mode: "webhook"`, stop before creating or changing any booking and correct the connection configuration.
+5. Start the server and check `http://localhost:3000/api/health`. For isolated local in-memory Express, expect `mode: "api"`. For spreadsheet/GAS-backed local dev, set `RANS_BOOKING_WEBHOOK_URL` (+ `RANS_BOOKING_WEBHOOK_SECRET` when required) and expect `mode: "webhook"` (requests go to GAS/Spreadsheet). Confirm the mode before creating or changing any booking.
 
 The local Express data store is in memory. Data is not durable and is lost when the process restarts. Do not treat it as a production database.
 

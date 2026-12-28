@@ -322,6 +322,15 @@ The frontend resolves its runtime data mode through `src/hooks/rans/usePublicFee
 
 `VITE_WEBHOOK_URL` is a build-time seed for frontend connection configuration. It is not the Worker secret and does not configure the Pages proxy. The Pages proxy needs `RANS_BOOKING_GATEWAY_ORIGIN` as a Pages runtime variable.
 
+### Local dev (Spreadsheet/GAS-backed)
+
+For local development against real spreadsheet data, set in `.env`:
+
+- `RANS_BOOKING_WEBHOOK_URL=https://script.google.com/macros/s/.../exec`
+- `RANS_BOOKING_WEBHOOK_SECRET=<same secret as Apps Script Script Property>` (required when GAS enforces it)
+
+When `RANS_BOOKING_WEBHOOK_URL` is configured, local Express `/api/health` reports `mode:"webhook"`, and public config/bookings + admin login/data flow through the server-side GAS bridge/proxy (spreadsheet-backed). Without it, local Express stays in in-memory API mode.
+
 > [!WARNING]
 > `npm run dev` can still connect to real data if a webhook or production gateway is configured locally or saved in browser storage. For isolated testing, use a separate Apps Script deployment and test spreadsheet, clear stale `rans-config`, and verify the API origin before any write.
 
@@ -701,6 +710,12 @@ to the `zstd` CLI; gzip and brotli always come from Node's `zlib`.
 | `GOOGLE_OAUTH_CLIENT_ID` | Express / Apps Script verification | OAuth Web Client ID used to verify Google ID token audience. Must match frontend Client ID. |
 | `BOOTSTRAP_SUPERADMIN_EMAIL` | Apps Script → Project Settings → Script properties (recommended). For fresh install source default: `src/data/rbac.ts` line 117 (+ `src/utils/gas/15-auth-rbac.gs` line 3). | Bootstrap Super Admin email. Default: `ransbookingsystem@gmail.com`. Set to your own Google/Workspace email before first login. |
 | `VITE_WEBHOOK_URL` | Frontend build | Build-time fallback Apps Script `/exec` URL for fresh browsers/incognito. Redeploy after change. |
+| `RANS_BOOKING_WEBHOOK_URL` | Express / local MCP stdio / Worker var | Apps Script `/exec` URL. In local Express, setting this enables spreadsheet/GAS-backed webhook mode. |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Express / Worker / Apps Script Script Property | Shared secret for server/worker -> GAS calls. Must match Apps Script `RANS_BOOKING_WEBHOOK_SECRET`. Generate with `openssl rand -hex 32`; never commit. |
+| `RANS_BOOKING_GATEWAY_ORIGIN` | Cloudflare Pages runtime | Worker origin for Pages `/api/*,/mcp` proxy (not VITE, no `/api`/`/mcp`). |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions | Cloudflare account ID for deploy workflows. |
+| `CLOUDFLARE_API_TOKEN` | GitHub Actions | Cloudflare API token (Pages/Workers deploy permissions). Secret only. |
+| `MCP_CONFIRMATION_SECRET` | Worker secret | Separate secret for MCP confirmation tokens. Keep stable. |
 | `RANS_DEV_AUTH` | Express | Legacy key bridge opt-in. Requires a non-empty `ADMIN_KEY`; production always disables it. |
 | `LEGACY_KEY_AUTH_ENABLED` | Apps Script Script Property | Defaults to `false` when unset/empty; enable only for temporary, documented migration/recovery. |
 | `ADMIN_KEY` | Express / Apps Script legacy bridge | Optional explicit secret for controlled recovery only; no built-in key is created. |
