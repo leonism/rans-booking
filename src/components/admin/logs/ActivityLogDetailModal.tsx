@@ -1,7 +1,9 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { ActivityLogEntry } from '@/src/types/booking';
 import { actionLabel, formatLogDetails, formatTimestamp, outcomeBadgeClass, statusLabel } from '@/src/components/admin/logs/activityLogUtils';
+import { useDialogA11y } from '@/src/hooks/useDialogA11y';
 import { useI18n } from '@/src/i18n/LanguageContext';
 
 interface ActivityLogDetailModalProps {
@@ -11,22 +13,28 @@ interface ActivityLogDetailModalProps {
 
 export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ log, onClose }) => {
   const { t, language } = useI18n();
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   const outcome = log.outcome || (log.status ? (log.status === 'failed' ? 'failure' : log.status === 'sent' ? 'success' : log.status) : '');
-  return (
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-4 sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label={String(t('admin.logs.detailTitle'))}
-      onClick={onClose}
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center overflow-y-auto bg-slate-900/50 p-3 backdrop-blur-sm animate-fade sm:items-center sm:p-4"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200/80 sm:p-5"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        className="my-auto max-h-[85dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200/80 sm:p-5"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="activity-log-detail-title"
+        tabIndex={-1}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900">{String(t('admin.logs.detailTitle'))}</h3>
+            <h3 id="activity-log-detail-title" className="text-base font-semibold text-slate-900">{String(t('admin.logs.detailTitle'))}</h3>
             <p className="mt-0.5 text-xs text-slate-500">{formatTimestamp(log.timestamp)}</p>
           </div>
           <button
@@ -55,6 +63,7 @@ export const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({ 
           <div className="sm:col-span-2"><span className="font-medium text-slate-700">{String(t('admin.logs.fieldNew'))}:</span> <span className="whitespace-pre-wrap break-all">{log.newValue || '-'}</span></div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
