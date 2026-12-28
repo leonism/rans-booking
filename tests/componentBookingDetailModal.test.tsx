@@ -30,7 +30,6 @@ test('desktop booking detail modal portals above the admin application shell', a
   const { BookingDetailModal } = await import('@/src/components/admin/bookings/modals/BookingDetailModal.tsx');
   const { LanguageProvider } = await import('@/src/i18n/LanguageContext.tsx');
 
-  const root = document.getElementById('root')!;
   render(
     React.createElement(
       LanguageProvider,
