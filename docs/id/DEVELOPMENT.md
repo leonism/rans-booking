@@ -53,7 +53,7 @@ Development server dapat menggunakan webhook yang dikonfigurasi. Browser lokal j
 2. Jangan masukkan URL Apps Script `/exec` produksi atau origin gateway produksi.
 3. Biarkan `RANS_DEV_AUTH="false"` kecuali pengujian tertentu yang sudah ditinjau membutuhkan legacy local auth bridge.
 4. Gunakan profil browser baru untuk pekerjaan lokal, atau hapus entri `rans-config` lama dari browser storage untuk origin lokal tersebut.
-5. Jalankan server dan periksa `http://localhost:3000/api/health`. Untuk jalur Express lokal yang terisolasi, respons yang diharapkan adalah `mode: "api"`. Jika menunjukkan `mode: "webhook"`, hentikan sebelum membuat atau mengubah booking, lalu perbaiki konfigurasi koneksi.
+5. Jalankan server dan periksa `http://localhost:3000/api/health`. Untuk Express lokal in-memory yang terisolasi, respons yang diharapkan `mode: "api"`. Untuk dev lokal berbasis Spreadsheet/GAS, set `RANS_BOOKING_WEBHOOK_URL` (+ `RANS_BOOKING_WEBHOOK_SECRET` bila wajib) dan pastikan `mode: "webhook"` (request ke GAS/Spreadsheet). Konfirmasi mode sebelum membuat atau mengubah booking.
 
 Penyimpanan Express lokal menggunakan memori. Data tidak durable dan akan hilang saat proses restart. Jangan menganggapnya sebagai database produksi.
 

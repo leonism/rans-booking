@@ -14,6 +14,7 @@ This reference separates browser build variables, Pages runtime variables, Worke
 - [Google Apps Script Script Properties](#google-apps-script-script-properties)
 - [Creating the Cloudflare deployment token](#creating-the-cloudflare-deployment-token)
 - [GitHub Actions secrets and variables](#github-actions-secrets-and-variables)
+- [Local development (Express + optional GAS-backed mode)](#local-development-express--optional-gas-backed-mode)
 - [Local-only MCP stdio variables](#local-only-mcp-stdio-variables)
 - [Secret-handling rules](#secret-handling-rules)
 
@@ -116,6 +117,20 @@ Production workflows use the GitHub `production` environment.
 | `VITE_POSTHOG_HOST` | Variable | Pages build | PostHog host, optional. |
 
 The Worker workflow deploys from `main` when Worker paths change. The Pages workflow is manually triggered. CI validation does not deploy production.
+
+## Local development (Express + optional GAS-backed mode)
+
+[**↑ Back to TOC**](#table-of-contents)
+
+Local Express (`npm run dev`, `server.ts`) loads `.env` via dotenv.
+
+| Variable | Purpose |
+|---|---|
+| `RANS_BOOKING_WEBHOOK_URL` | When set, local Express `/api/health` reports `mode:"webhook"` and public config/bookings + admin login/data proxy to Apps Script/Spreadsheet through the server bridge. |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Shared secret for local server -> GAS calls. Must match Apps Script Script Property `RANS_BOOKING_WEBHOOK_SECRET` when GAS enforces it. |
+| `RANS_BOOKING_API_BASE` | Local/self-hosted REST origin for stdio adapter; defaults to `http://localhost:3000`. |
+
+Without `RANS_BOOKING_WEBHOOK_URL`, local Express uses in-memory API mode.
 
 ## Local-only MCP stdio variables
 

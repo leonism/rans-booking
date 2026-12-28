@@ -7,6 +7,7 @@ import { clientIp, consumeRateLimit, enforceRateLimit } from '@/server/rateLimit
 import { normalizeApprovalWorkflow } from '@/src/data/approvalWorkflow.js';
 import { attachRequestContext } from '@/server/requestContext.js';
 import { isValidDateString } from '@/src/utils/date.js';
+import { callGasGet, isGasBackendEnabled } from '@/server/gas.js';
 
 type IdempotencyRecord = { fingerprint: string; status: number; body: any; expiresAt: number };
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -155,16 +156,43 @@ function getPublicSystemConfig() {
 export function registerPublicRoutes(app: Express) {
   app.use(attachRequestContext);
   app.get('/api/health', (_req, res) => {
-    res.json({ success: true, mode: 'api', uptime: process.uptime() });
+    const mode = isGasBackendEnabled() ? 'webhook' : 'api';
+    res.json({ success: true, mode, uptime: process.uptime() });
   });
 
-  app.get('/api/config', (req, res) => {
+  app.get('/api/config', async (req, res) => {
     if (!enforceRateLimit(req, res, 'public-config', 120, 60_000)) return;
+    if (isGasBackendEnabled()) {
+      try {
+        const data = await callGasGet();
+        if (!data?.success || !data?.config) {
+          return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: data?.error || 'Konfigurasi publik tidak tersedia.' });
+        }
+        return res.json({ success: true, config: data.config });
+      } catch (error: any) {
+        return res.status(error?.status || 503).json({ success: false, code: error?.code || 'SERVICE_UNAVAILABLE', error: error?.message || 'Layanan webhook sedang tidak dapat dihubungi.' });
+      }
+    }
     res.json({ success: true, config: getPublicSystemConfig() });
   });
 
-  app.get('/api/public/bookings', (req, res) => {
+  app.get('/api/public/bookings', async (req, res) => {
     if (!enforceRateLimit(req, res, 'public-feed', 60, 60_000)) return;
+    if (isGasBackendEnabled()) {
+      try {
+        const data = await callGasGet();
+        if (!data?.success) {
+          return res.status(502).json({ success: false, code: 'UPSTREAM_ERROR', error: data?.error || 'Data publik tidak tersedia.' });
+        }
+        return res.json({
+          success: true,
+          bookings: [],
+          availability: data?.availability && typeof data.availability === 'object' ? data.availability : {}
+        });
+      } catch (error: any) {
+        return res.status(error?.status || 503).json({ success: false, code: error?.code || 'SERVICE_UNAVAILABLE', error: error?.message || 'Layanan webhook sedang tidak dapat dihubungi.' });
+      }
+    }
     res.json({ success: true, bookings: bookings.map(sanitizeBooking) });
   });
 

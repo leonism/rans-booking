@@ -14,6 +14,7 @@ Referensi ini memisahkan variable build browser, variable runtime Pages, variabl
 - [Apps Script Script Properties](#apps-script-script-properties)
 - [Membuat Cloudflare deployment token](#membuat-cloudflare-deployment-token)
 - [Secret dan variable GitHub Actions](#secret-dan-variable-github-actions)
+- [Pengembangan lokal (Express + mode GAS/Spreadsheet opsional)](#pengembangan-lokal-express--mode-gasspreadsheet-opsional)
 - [Variable lokal MCP stdio](#variable-lokal-mcp-stdio)
 - [Aturan penanganan secret](#aturan-penanganan-secret)
 
@@ -116,6 +117,20 @@ Workflow produksi menggunakan GitHub `production` environment.
 | `VITE_POSTHOG_HOST` | Variable | Build Pages | Host PostHog, opsional. |
 
 Workflow Worker deploy dari `main` ketika path Worker berubah. Workflow Pages dipicu manual. CI validation tidak melakukan deployment produksi.
+
+## Pengembangan lokal (Express + mode GAS/Spreadsheet opsional)
+
+[**↑ Kembali ke Daftar Isi**](#daftar-isi)
+
+Express lokal (`npm run dev`, `server.ts`) memuat `.env` via dotenv.
+
+| Variable | Fungsi |
+|---|---|
+| `RANS_BOOKING_WEBHOOK_URL` | Jika disetel, `/api/health` lokal melaporkan `mode:"webhook"` dan config/bookings publik + login/data admin diproxy ke Apps Script/Spreadsheet melalui bridge server. |
+| `RANS_BOOKING_WEBHOOK_SECRET` | Secret bersama untuk panggilan server lokal -> GAS. Harus sama dengan Script Property Apps Script `RANS_BOOKING_WEBHOOK_SECRET` bila GAS mewajibkannya. |
+| `RANS_BOOKING_API_BASE` | Origin API REST lokal/self-hosted untuk adapter stdio; default `http://localhost:3000`. |
+
+Tanpa `RANS_BOOKING_WEBHOOK_URL`, Express lokal memakai mode API in-memory.
 
 ## Variable lokal MCP stdio
 
