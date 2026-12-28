@@ -2184,6 +2184,7 @@ html.dark .VPNavBarTranslations .button:hover { background: var(--vp-c-bg-elv); 
 .rans-link-grid { align-items: stretch; grid-auto-rows: 1fr; }
 .rans-link-card { height: 100%; }
 
+
 /* Mobile links: remove the browser's green pressed/tap highlight across docs pages. */
 @media (max-width: 767px) {
   a, a * { -webkit-tap-highlight-color: transparent; }

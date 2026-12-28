@@ -91,12 +91,13 @@ test('mobile docs appearance menu closes the expanded navigation pane', async ({
   await expect(appearanceMenu.getByRole('menuitemradio', { name: 'System' })).toBeVisible();
 });
 
+
 test('docs home links, hero accent, and mobile pressed-link styling stay on brand', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/docs/');
 
   const administratorButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'Administrator guide' });
-  await expect(administratorButton).toHaveAttribute('href', /\/docs\/administrator\/$/);
+  await expect(administratorButton).toHaveAttribute('href', '/docs/administrator/');
 
   const brandButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'What is RAnS Booking?' });
   const buttonBackground = await brandButton.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -113,5 +114,5 @@ test('Indonesian docs home points to the localized administrator guide', async (
   await page.goto('/docs/id/');
 
   const administratorButton = page.locator('.VPHomeHero .action a').filter({ hasText: 'Panduan administrator' });
-  await expect(administratorButton).toHaveAttribute('href', /\/docs\/id\/administrator\/$/);
+  await expect(administratorButton).toHaveAttribute('href', '/docs/id/administrator/');
 });
