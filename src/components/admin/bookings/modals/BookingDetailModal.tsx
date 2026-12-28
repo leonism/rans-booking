@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Clock3, X } from 'lucide-react';
 import type { Booking, BookingStatusHistoryEntry, SystemConfig } from '@/src/types/booking';
 import { useDialogA11y } from '@/src/hooks/useDialogA11y';
@@ -199,8 +200,8 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     );
   }
 
-  return (
-    <div className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}>
+  return createPortal(
+    <div className={`fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-slate-900/50 backdrop-blur-sm animate-fade ${desktopClosing ? 'animate-fade-out' : ''}`}>
       <div
         className="flex min-h-full items-center justify-center p-4"
         onClick={(e) => { if (e.target === e.currentTarget) dismissDesktop(); }}
@@ -219,6 +220,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           {header}{body}{footer}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
