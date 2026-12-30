@@ -126,7 +126,7 @@ const sidebarEn = [
   { text: 'Installation', collapsible: true, items: [
     { text: 'Overview', link: '/INSTALLATION' },
     { text: '1. Prepare the Environment', link: '/installation/01-prepare' },
-    { text: '2. Configure Google Services', link: '/installation/02-google-services' },
+    { text: '2. Configure Google', link: '/installation/02-google-services' },
     { text: '3. Deploy the Backend', link: '/installation/03-backend' },
     { text: '4. Deploy the Frontend', link: '/installation/04-frontend' },
     { text: '5. Initialize the System', link: '/installation/05-initialize' },
@@ -158,7 +158,7 @@ const sidebarId = [
     { text: 'Panduan Pengunjung', link: '/id/USERGUIDE' }, { text: 'Administrator', link: '/id/administrator/' }, { text: 'FAQ', link: '/id/FAQ' },
   ]},
   { text: 'Administrator', collapsible: true, items: [
-    { text: 'Ringkasan', link: '/id/administrator/' }, { text: 'Beranda', link: '/id/administrator/reservations' },
+    { text: 'Gambaran Umum', link: '/id/administrator/' }, { text: 'Beranda', link: '/id/administrator/reservations' },
     { text: 'Kalender', link: '/id/administrator/calendar' }, { text: 'Reservasi', link: '/id/administrator/reservation-setup' },
     { text: 'Notifikasi', link: '/id/administrator/notifications' }, { text: 'Log Aktivitas', link: '/id/administrator/activity-logs' },
     { text: 'Akses & Peran', link: '/id/administrator/access-roles' }, { text: 'Profil', link: '/id/administrator/profile' },
@@ -167,7 +167,7 @@ const sidebarId = [
   { text: 'Instalasi', collapsible: true, items: [
     { text: 'Gambaran Umum', link: '/id/INSTALLATION' },
     { text: '1. Persiapan Environment', link: '/id/installation/01-prepare' },
-    { text: '2. Konfigurasi Layanan Google', link: '/id/installation/02-google-services' },
+    { text: '2. Konfigurasi Google', link: '/id/installation/02-google-services' },
     { text: '3. Deploy Backend', link: '/id/installation/03-backend' },
     { text: '4. Deploy Frontend', link: '/id/installation/04-frontend' },
     { text: '5. Inisialisasi Sistem', link: '/id/installation/05-initialize' },
