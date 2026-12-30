@@ -33,7 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   sessionUser = null,
 }) => {
   const { language, setLanguage, t } = useI18n();
-  const manualHref = language === 'id' ? 'https://rans-booking.pages.dev/docs/id/MANUAL-id' : 'https://rans-booking.pages.dev/docs/MANUAL-en';
+  const manualHref = language === 'id' ? 'https://rans-booking.pages.dev/docs/id/administrator/' : 'https://rans-booking.pages.dev/docs/administrator/';
   const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
